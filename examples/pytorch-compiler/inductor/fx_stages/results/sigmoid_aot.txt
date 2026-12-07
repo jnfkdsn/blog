@@ -1,0 +1,30 @@
+ ===== Joint graph 0 =====
+class inner_f(torch.nn.Module):
+    def forward(self, primals, tangents):
+        primals_1: "f32[3][1]cpu"; tangents_1: "f32[][]cpu";
+        primals_1, tangents_1, = fx_pytree.tree_flatten_spec([primals, tangents], self._in_spec)
+        sigmoid: "f32[3][1]cpu" = torch.ops.aten.sigmoid.default(primals_1);  primals_1 = None
+        alias: "f32[3][1]cpu" = torch.ops.aten.alias.default(sigmoid)
+        sum_1: "f32[][]cpu" = torch.ops.aten.sum.default(sigmoid);  sigmoid = None
+        expand: "f32[3][0]cpu" = torch.ops.aten.expand.default(tangents_1, [3]);  tangents_1 = None
+        alias_1: "f32[3][1]cpu" = torch.ops.aten.alias.default(alias);  alias = None
+        sub: "f32[3][1]cpu" = torch.ops.aten.sub.Tensor(1, alias_1)
+        mul: "f32[3][1]cpu" = torch.ops.aten.mul.Tensor(alias_1, sub);  alias_1 = sub = None
+        mul_1: "f32[3][1]cpu" = torch.ops.aten.mul.Tensor(expand, mul);  expand = mul = None
+        return pytree.tree_unflatten([sum_1, mul_1], self._out_spec)
+aot_config id: 0, fw_metadata=ViewAndMutationMeta(input_info=[InputAliasInfo(is_leaf=True, mutates_data=False, mutates_metadata=False, mutations_hidden_from_autograd=True, mutations_under_no_grad_or_inference_mode=False, mutation_inductor_storage_resize=False, mutates_storage_metadata=False, mutation_is_shallow_copy_data=False, requires_grad=True, keep_input_mutations=True)], output_info=[OutputAliasInfo(output_type=<OutputType.non_alias: 1>, raw_type=<class 'torch._subclasses.functional_tensor.FunctionalTensor'>, base_idx=None, dynamic_dims=set(), requires_grad=True, requires_grad_for_backward=True, view_meta_sequence=None)], num_intermediate_bases=0, keep_input_mutations=True, traced_tangents=[FakeTensor(..., size=())], traced_tangents_descs=[TangentAOTInput(output=PlainAOTOutput(idx=0))], subclass_inp_meta=[PlainTensorMeta(unwrapped_idx=0, memory_format=None, size_symbol_placeholders=(), stride_symbol_placeholders=())], subclass_fw_graph_out_meta=[PlainTensorMeta(unwrapped_idx=0, memory_format=None, size_symbol_placeholders=(), stride_symbol_placeholders=())], subclass_tangent_meta=[PlainTensorMeta(unwrapped_idx=0, memory_format=MemoryFormatMeta(size=torch.Size([]), stride=(), memory_format=None), size_symbol_placeholders=(), stride_symbol_placeholders=())], traced_tangent_metas=None, num_symints_saved_for_bw=0, num_tensors_saved_with_no_vc_check=0, num_opaque_objects_saved_for_bw=0, saved_tensor_is_graph_input=[True], grad_enabled_mutation=None, deterministic=False, static_input_indices=[], act_input_paths=[], tokens={}, indices_of_inputs_that_requires_grad_with_mutations_in_bw=[], bw_donated_idxs=[], num_backward_tokens=0, num_graphsafe_rng_states=0, graphsafe_rng_state_index=None, graphsafe_rng_device=None, mutated_inp_stream_indices=[], compile_id_str=None, tangent_source_stack_traces=['  File "/tmp/inductor-prefx-3ItE1j/aot.py", line 3, in loss\n    return torch.sigmoid(x).sum()\n           ^^^^^^^^^^^^^^^^^^^^^^\n']), inner_meta=ViewAndMutationMeta(input_info=[InputAliasInfo(is_leaf=True, mutates_data=False, mutates_metadata=False, mutations_hidden_from_autograd=True, mutations_under_no_grad_or_inference_mode=False, mutation_inductor_storage_resize=False, mutates_storage_metadata=False, mutation_is_shallow_copy_data=False, requires_grad=True, keep_input_mutations=True)], output_info=[OutputAliasInfo(output_type=<OutputType.non_alias: 1>, raw_type=<class 'torch._subclasses.functional_tensor.FunctionalTensor'>, base_idx=None, dynamic_dims=set(), requires_grad=True, requires_grad_for_backward=True, view_meta_sequence=None)], num_intermediate_bases=0, keep_input_mutations=True, traced_tangents=[FakeTensor(..., size=())], traced_tangents_descs=[TangentAOTInput(output=PlainAOTOutput(idx=0))], subclass_inp_meta=[PlainTensorMeta(unwrapped_idx=0, memory_format=None, size_symbol_placeholders=(), stride_symbol_placeholders=())], subclass_fw_graph_out_meta=[PlainTensorMeta(unwrapped_idx=0, memory_format=None, size_symbol_placeholders=(), stride_symbol_placeholders=())], subclass_tangent_meta=[PlainTensorMeta(unwrapped_idx=0, memory_format=MemoryFormatMeta(size=torch.Size([]), stride=(), memory_format=None), size_symbol_placeholders=(), stride_symbol_placeholders=())], traced_tangent_metas=None, num_symints_saved_for_bw=0, num_tensors_saved_with_no_vc_check=0, num_opaque_objects_saved_for_bw=0, saved_tensor_is_graph_input=[True], grad_enabled_mutation=None, deterministic=False, static_input_indices=[], act_input_paths=[], tokens={}, indices_of_inputs_that_requires_grad_with_mutations_in_bw=[], bw_donated_idxs=[], num_backward_tokens=0, num_graphsafe_rng_states=0, graphsafe_rng_state_index=None, graphsafe_rng_device=None, mutated_inp_stream_indices=[], compile_id_str=None, tangent_source_stack_traces=['  File "/tmp/inductor-prefx-3ItE1j/aot.py", line 3, in loss\n    return torch.sigmoid(x).sum()\n           ^^^^^^^^^^^^^^^^^^^^^^\n'])
+ ===== Forward graph 0 =====
+class GraphModule(torch.nn.Module):
+    def forward(self, primals_1: "f32[3][1]cpu"):
+        sigmoid: "f32[3][1]cpu" = torch.ops.aten.sigmoid.default(primals_1)
+        sum_1: "f32[][]cpu" = torch.ops.aten.sum.default(sigmoid);  sigmoid = None
+        return (sum_1, primals_1)
+ ===== Backward graph 0 =====
+class GraphModule(torch.nn.Module):
+    def forward(self, primals_1: "f32[3][1]cpu", tangents_1: "f32[][]cpu"):
+        expand: "f32[3][0]cpu" = torch.ops.aten.expand.default(tangents_1, [3]);  tangents_1 = None
+        sigmoid: "f32[3][1]cpu" = torch.ops.aten.sigmoid.default(primals_1);  primals_1 = None
+        sub: "f32[3][1]cpu" = torch.ops.aten.sub.Tensor(1, sigmoid)
+        mul: "f32[3][1]cpu" = torch.ops.aten.mul.Tensor(sigmoid, sub);  sigmoid = sub = None
+        mul_1: "f32[3][1]cpu" = torch.ops.aten.mul.Tensor(expand, mul);  expand = mul = None
+        return (mul_1,)

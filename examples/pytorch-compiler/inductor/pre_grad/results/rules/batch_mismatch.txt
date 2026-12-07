@@ -1,0 +1,26 @@
+## before
+
+
+
+def forward(self, xs):
+    weights_0 = getattr(self.weights, "0")
+    getitem = xs[0]
+    linear = torch._C._nn.linear(getitem, weights_0);  getitem = weights_0 = None
+    weights_1 = getattr(self.weights, "1")
+    getitem_1 = xs[1];  xs = None
+    linear_1 = torch._C._nn.linear(getitem_1, weights_1);  getitem_1 = weights_1 = None
+    return (linear, linear_1)
+    
+## batch_linear
+
+
+
+def forward(self, xs):
+    weights_0 = getattr(self.weights, "0")
+    getitem = xs[0]
+    linear = torch._C._nn.linear(getitem, weights_0);  getitem = weights_0 = None
+    weights_1 = getattr(self.weights, "1")
+    getitem_1 = xs[1];  xs = None
+    linear_1 = torch._C._nn.linear(getitem_1, weights_1);  getitem_1 = weights_1 = None
+    return (linear, linear_1)
+    

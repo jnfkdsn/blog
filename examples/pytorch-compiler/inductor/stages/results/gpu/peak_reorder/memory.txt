@@ -1,0 +1,5 @@
+Reordering for peak memory -- 6 nodes
+Baseline peak memory: 262176
+topological_sort_lpmf peak memory: 131106
+topological_sort_bfs peak memory: 262176
+topological_sort_dfs peak memory: 131106

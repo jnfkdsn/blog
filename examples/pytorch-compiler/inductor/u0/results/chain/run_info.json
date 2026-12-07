@@ -1,0 +1,49 @@
+{
+  "origin": "Codex ran the standalone observation script on GPU; output compared with eager. Imported prior to relocation.",
+  "recorded_at": "2026-11-25",
+  "device": {
+    "torch": "2.14.1+cu126",
+    "cuda_runtime": "12.6",
+    "triton": "3.8.0",
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "capability": "8.9",
+    "sm_count": 24,
+    "l2_bytes": 33554432,
+    "memory_bytes": 8585216000
+  },
+  "inputs": [
+    {
+      "shape": [
+        4096
+      ],
+      "dtype": "float32",
+      "device": "cuda"
+    },
+    {
+      "shape": [
+        4096
+      ],
+      "dtype": "float32",
+      "device": "cuda"
+    },
+    {
+      "shape": [
+        4096
+      ],
+      "dtype": "float32",
+      "device": "cuda"
+    }
+  ],
+  "seed": 0,
+  "numerical_check": "torch.testing.assert_close passed",
+  "timing": "Not measured; this example observes compilation.",
+  "reproduce": "python examples/pytorch-compiler/inductor/u0/inspect_model.py",
+  "snapshot_sha256": {
+    "fx_graph_readable.py": "b56f23a5d7ec532af62b32b89d5a6f5bf10f48de77c94cbca0b71fb9a4ed6f01",
+    "fx_graph_transformed.py": "b56f23a5d7ec532af62b32b89d5a6f5bf10f48de77c94cbca0b71fb9a4ed6f01",
+    "fx_graph_runnable.py": "e6232579d882806413978db62904d94ced11280730ea4a18811326d7fabd6efd",
+    "ir_pre_fusion.txt": "7161e697be7c9f36c571316d9d2a005c20c5dcbac1cbc0bf362fca803def024b",
+    "ir_post_fusion.txt": "776fbf739e8b083890333166afe0046cb4e78dbf996361ea56f0c665de2914f7",
+    "output_code.py": "dbb27e9ceb7bfb7c9f1aab1ebc0273feb9da05d0450332ecde1517c497c27098"
+  }
+}

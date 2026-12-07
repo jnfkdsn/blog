@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="250" viewBox="0 0 760 250" role="img" aria-labelledby="title desc">
+<title id="title">Inductor 两阶段融合：Lowering 物化与 Scheduler 合并</title>
+<desc id="desc">FX 运算先经 GraphLowering 选择内联表达式或物化为 ComputedBuffer，形成 ir_pre_fusion 节点；再由 Scheduler 检查 MemoryDep 与收益，合并为 FusedSchedulerNode。</desc>
+<defs>
+  <marker id="tip" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+    <path d="M1 1 L8 4.5 L1 8" fill="none" stroke="#465d71" stroke-width="1.7"/>
+  </marker>
+</defs>
+<rect x="1" y="1" width="758" height="248" rx="8" fill="#fafbfd" stroke="#ccd5df"/>
+<g font-family="system-ui, sans-serif" fill="#182c42">
+  <rect x="18" y="88" width="116" height="68" rx="6" fill="#e3edf8" stroke="#8293a3"/>
+  <text x="76" y="116" font-size="15" text-anchor="middle" font-weight="600">AOT FX 图</text>
+  <text x="76" y="139" font-size="13" text-anchor="middle" fill="#3a5068">ATen 基本算子</text>
+
+  <rect x="172" y="24" width="206" height="196" rx="6" fill="#ffffff" stroke="#8293a3" stroke-dasharray="5 3"/>
+  <text x="275" y="48" font-size="14" text-anchor="middle" font-weight="600">阶段一：GraphLowering</text>
+
+  <rect x="190" y="64" width="170" height="58" rx="5" fill="#daf0e7" stroke="#8293a3"/>
+  <text x="275" y="88" font-size="14" text-anchor="middle" font-weight="500">保持内联 (Pointwise)</text>
+  <text x="275" y="109" font-size="12" text-anchor="middle" fill="#2c5446">在消费者中展开计算</text>
+
+  <rect x="190" y="142" width="170" height="58" rx="5" fill="#fff0d8" stroke="#8293a3"/>
+  <text x="275" y="166" font-size="14" text-anchor="middle" font-weight="500">realize() 物化</text>
+  <text x="275" y="187" font-size="12" text-anchor="middle" fill="#6b4e1e">建立具名 IR buffer</text>
+
+  <rect x="416" y="84" width="132" height="76" rx="6" fill="#e3edf8" stroke="#8293a3"/>
+  <text x="482" y="111" font-size="14" text-anchor="middle" font-weight="600">ir_pre_fusion</text>
+  <text x="482" y="132" font-size="12" text-anchor="middle" fill="#3a5068">SchedulerNode</text>
+  <text x="482" y="149" font-size="12" text-anchor="middle" fill="#3a5068">+ MemoryDep 读写</text>
+
+  <rect x="586" y="42" width="156" height="160" rx="6" fill="#ffffff" stroke="#8293a3" stroke-dasharray="5 3"/>
+  <text x="664" y="66" font-size="14" text-anchor="middle" font-weight="600">阶段二：Scheduler</text>
+  <rect x="600" y="80" width="128" height="48" rx="5" fill="#daf0e7" stroke="#8293a3"/>
+  <text x="664" y="101" font-size="13" text-anchor="middle" font-weight="500">FusedSchedulerNode</text>
+  <text x="664" y="119" font-size="12" text-anchor="middle" fill="#2c5446">依赖与调度条件允许</text>
+  <rect x="600" y="140" width="128" height="48" rx="5" fill="#fce8e6" stroke="#8293a3"/>
+  <text x="664" y="161" font-size="13" text-anchor="middle" font-weight="500">保留独立调度节点</text>
+  <text x="664" y="179" font-size="12" text-anchor="middle" fill="#6e2c26">WhyNoFuse 记录原因</text>
+
+  <path d="M134 122 H169" fill="none" stroke="#465d71" stroke-width="1.8" marker-end="url(#tip)"/>
+  <path d="M378 122 H413" fill="none" stroke="#465d71" stroke-width="1.8" marker-end="url(#tip)"/>
+  <path d="M548 122 H583" fill="none" stroke="#465d71" stroke-width="1.8" marker-end="url(#tip)"/>
+</g>
+</svg>

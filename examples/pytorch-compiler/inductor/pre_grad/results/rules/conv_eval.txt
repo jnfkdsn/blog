@@ -1,0 +1,19 @@
+## before
+
+
+
+def forward(self, x):
+    conv = self.conv(x);  x = None
+    bn = self.bn(conv);  conv = None
+    return bn
+    
+## efficient_conv_bn
+
+
+
+def forward(self, x):
+    get_conv = self.conv
+    get_bn = self.bn
+    efficient_conv_bn_eval = torch__inductor_fx_passes_efficient_conv_bn_eval_efficient_conv_bn_eval(get_bn, get_conv, x);  get_bn = get_conv = x = None
+    return efficient_conv_bn_eval
+    

@@ -1,0 +1,132 @@
+{
+  "date": "2026-11-29",
+  "torch": "2.14.1+cu126",
+  "commit": "5c4886908584029761b579af026dcfb627c84070",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "evidence": {
+    "aot": "CPU execution of real AOT partitioner; 3 sizes per policy, 3 value and gradient checks per size; networkx cut edges recorded",
+    "configs": "CPU invocation of upstream CUDA heuristic with recorded device metadata; 5 contexts per policy",
+    "gpu": "Actual CUDA compilation for original and extended proposals; three value checks per policy; measured candidate timings, not repeated speedup study",
+    "decision_probes": "Actual reorder_for_locality; isolated Scheduler dependency predicate and Pointwise operation-count/reuse methods; no GPU execution for these probes"
+  },
+  "commands": [
+    "python examples/pytorch-compiler/inductor/stages/practice.py aot --policy baseline",
+    "python examples/pytorch-compiler/inductor/stages/practice.py aot --policy reference",
+    "python examples/pytorch-compiler/inductor/stages/practice.py configs --policy baseline",
+    "python examples/pytorch-compiler/inductor/stages/practice.py configs --policy reference",
+    "python examples/pytorch-compiler/inductor/stages/practice.py configs --policy baseline --gpu",
+    "python examples/pytorch-compiler/inductor/stages/practice.py configs --policy reference --gpu"
+  ],
+  "files": [
+    {
+      "path": "decision-probes.json",
+      "sha256": "21efe1643b6aef0619fd55671ec860ab2e8cfbd7e12de12d79322cced4f3dccd",
+      "source": "artifacts/inductor-source-walkthrough-20261129/decision-probes.json"
+    },
+    {
+      "path": "aot-baseline/report.json",
+      "sha256": "ddfd7fa300f4762713c2e303ff909f4fe3623efa4d3c175a25d88a017b04f37e",
+      "source": "artifacts/inductor-source-walkthrough-20261129/aot-baseline/report.json"
+    },
+    {
+      "path": "aot-reference/report.json",
+      "sha256": "2673c4105f180aeaefd0dcca2330d92b52ee23b9f51a221fccd915279b244ac9",
+      "source": "artifacts/inductor-source-walkthrough-20261129/aot-reference/report.json"
+    },
+    {
+      "path": "configs-baseline/report.json",
+      "sha256": "cdedb0ab87605543a629a77a1cc8572d822ccc776626ff5f55be51aaaa2d2880",
+      "source": "artifacts/inductor-source-walkthrough-20261129/configs-baseline/report.json"
+    },
+    {
+      "path": "configs-reference/report.json",
+      "sha256": "7a584a0f8e2a36a9f8536afb08eed08018fd3c2f715584177a100cc2c48b01e8",
+      "source": "artifacts/inductor-source-walkthrough-20261129/configs-reference/report.json"
+    },
+    {
+      "path": "gpu-baseline/gpu/report.json",
+      "sha256": "aaa07e594e19fe3bfb6b89b139d31810d2c745cd19a61c72be3481ee2268a6a3",
+      "source": "artifacts/inductor-source-walkthrough-20261129/gpu-baseline/gpu/report.json"
+    },
+    {
+      "path": "gpu-reference/gpu/report.json",
+      "sha256": "f2f0c3960aaf8a0c97e55e31e1bffdcffadbb7207aa520a146a8293b7c911c80",
+      "source": "artifacts/inductor-source-walkthrough-20261129/gpu-reference/gpu/report.json"
+    },
+    {
+      "path": "gpu-baseline/gpu/output_code.py",
+      "sha256": "d530dcb1c51d8e7b40dcc30ca228a4135d2a8932129e930b4a49996125fa2c01",
+      "source": "artifacts/inductor-source-walkthrough-20261129/gpu-baseline/gpu/output_code.py"
+    },
+    {
+      "path": "gpu-reference/gpu/output_code.py",
+      "sha256": "3bd8c4ea12b257aa983cae94e47f6d243c4b0241eed42f3e9dd034e901a625c9",
+      "source": "artifacts/inductor-source-walkthrough-20261129/gpu-reference/gpu/output_code.py"
+    },
+    {
+      "path": "aot-baseline/n4/forward.py",
+      "sha256": "02ae4b1dd95c134e2f245e8e166b7506e3cf317314529ad3ad4997b9ec9b492b",
+      "source": "artifacts/inductor-source-walkthrough-20261129/aot-baseline/n4/forward.py"
+    },
+    {
+      "path": "aot-baseline/n4/backward.py",
+      "sha256": "78fff66d859c02326d1faf50486c86273a603e5e90da5c924c8f1dfc322d874d",
+      "source": "artifacts/inductor-source-walkthrough-20261129/aot-baseline/n4/backward.py"
+    },
+    {
+      "path": "aot-baseline/n63/forward.py",
+      "sha256": "02ae4b1dd95c134e2f245e8e166b7506e3cf317314529ad3ad4997b9ec9b492b",
+      "source": "artifacts/inductor-source-walkthrough-20261129/aot-baseline/n63/forward.py"
+    },
+    {
+      "path": "aot-baseline/n63/backward.py",
+      "sha256": "1b5cde399b7c681f15f31e9d0b70a5d35299fd34fbef1b5967c84324b1c27d5f",
+      "source": "artifacts/inductor-source-walkthrough-20261129/aot-baseline/n63/backward.py"
+    },
+    {
+      "path": "aot-baseline/n64/forward.py",
+      "sha256": "02ae4b1dd95c134e2f245e8e166b7506e3cf317314529ad3ad4997b9ec9b492b",
+      "source": "artifacts/inductor-source-walkthrough-20261129/aot-baseline/n64/forward.py"
+    },
+    {
+      "path": "aot-baseline/n64/backward.py",
+      "sha256": "6cd6a16f5e020178d02a8c5c191cdd019783cdf72adb49e1ab24e491f359b238",
+      "source": "artifacts/inductor-source-walkthrough-20261129/aot-baseline/n64/backward.py"
+    },
+    {
+      "path": "aot-reference/n4/forward.py",
+      "sha256": "02ae4b1dd95c134e2f245e8e166b7506e3cf317314529ad3ad4997b9ec9b492b",
+      "source": "artifacts/inductor-source-walkthrough-20261129/aot-reference/n4/forward.py"
+    },
+    {
+      "path": "aot-reference/n4/backward.py",
+      "sha256": "78fff66d859c02326d1faf50486c86273a603e5e90da5c924c8f1dfc322d874d",
+      "source": "artifacts/inductor-source-walkthrough-20261129/aot-reference/n4/backward.py"
+    },
+    {
+      "path": "aot-reference/n63/forward.py",
+      "sha256": "02ae4b1dd95c134e2f245e8e166b7506e3cf317314529ad3ad4997b9ec9b492b",
+      "source": "artifacts/inductor-source-walkthrough-20261129/aot-reference/n63/forward.py"
+    },
+    {
+      "path": "aot-reference/n63/backward.py",
+      "sha256": "1b5cde399b7c681f15f31e9d0b70a5d35299fd34fbef1b5967c84324b1c27d5f",
+      "source": "artifacts/inductor-source-walkthrough-20261129/aot-reference/n63/backward.py"
+    },
+    {
+      "path": "aot-reference/n64/forward.py",
+      "sha256": "d5592e9ef806e17c09d258908baf63be14435372d08a3c2584c6a30d0ff1789b",
+      "source": "artifacts/inductor-source-walkthrough-20261129/aot-reference/n64/forward.py"
+    },
+    {
+      "path": "aot-reference/n64/backward.py",
+      "sha256": "dbdb2668a1cc8cd9df97e00ada82e0379080c8700cfe4ea5803962438379ef52",
+      "source": "artifacts/inductor-source-walkthrough-20261129/aot-reference/n64/backward.py"
+    }
+  ],
+  "scripts": {
+    "examples/pytorch-compiler/inductor/stages/practice.py": "c7dfc7dada0a41c3e87e7fd68226ec9c315d2e0ecdc6b108ab7cefb26482adfd",
+    "examples/pytorch-compiler/inductor/stages/solutions/local_policies.py": "18821c25bc6960434a24c133025b0013cccca00ad6e988b5d493709da1c1083f",
+    "examples/pytorch-compiler/inductor/stages/codegen.py": "248fca008fb4b89467b4efc0830a5fcd744bed200d7ca24425a76a9aa80e534b"
+  }
+}

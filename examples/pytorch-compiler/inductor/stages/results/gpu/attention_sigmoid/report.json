@@ -1,0 +1,86 @@
+{
+  "environment": {
+    "torch": "2.14.1+cu126",
+    "cuda_runtime": "12.6",
+    "triton": "3.8.0",
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "capability": "8.9",
+    "sm_count": 24,
+    "l2_bytes": 33554432,
+    "memory_bytes": 8585216000
+  },
+  "commit": "5c4886908584029761b579af026dcfb627c84070",
+  "case": "attention_sigmoid",
+  "shape": [
+    [
+      2,
+      4,
+      32,
+      64
+    ],
+    [
+      2,
+      4,
+      32,
+      64
+    ],
+    [
+      2,
+      4,
+      32,
+      64
+    ]
+  ],
+  "options": {
+    "compile_threads": 1,
+    "triton.cudagraphs": false
+  },
+  "candidate_gate_override": false,
+  "pre_fusion": [
+    "op0: ExternKernelSchedulerNode",
+    "op1: SchedulerNode",
+    "op2: ExternKernelSchedulerNode"
+  ],
+  "post_fusion": [
+    "op0: ExternKernelSchedulerNode",
+    "op1: SchedulerNode",
+    "op2: ExternKernelSchedulerNode"
+  ],
+  "triton_kernels": [
+    "triton_poi_fused_mul_sigmoid_view_0"
+  ],
+  "extern_calls": [
+    "bmm"
+  ],
+  "median_ms_samples": [
+    0.014336000196635723,
+    0.013311999849975109,
+    0.012384000234305859
+  ],
+  "allocator_peak_increment_bytes": 49152,
+  "profiler_launch_events": [
+    "## Call CompiledFxGraph None ##",
+    "cuLaunchKernel"
+  ],
+  "counters": {
+    "stats": {
+      "calls_captured": 5,
+      "unique_graphs": 1
+    },
+    "aot_autograd": {
+      "total": 1,
+      "ok": 1
+    },
+    "inductor": {
+      "pattern_matcher_count": 8,
+      "pattern_matcher_nodes": 8,
+      "extern_calls": 2,
+      "async_compile_cache_miss": 1
+    },
+    "aten_mm_info": {
+      "aten.bmm_8_32_32_64": 1,
+      "aten.bmm_8_32_64_32": 1
+    }
+  },
+  "value_checks": 3
+}

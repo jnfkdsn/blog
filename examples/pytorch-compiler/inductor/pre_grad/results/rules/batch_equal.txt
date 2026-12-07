@@ -1,0 +1,37 @@
+## before
+
+
+
+def forward(self, xs):
+    weights_0 = getattr(self.weights, "0")
+    getitem = xs[0]
+    linear = torch._C._nn.linear(getitem, weights_0);  getitem = weights_0 = None
+    weights_1 = getattr(self.weights, "1")
+    getitem_1 = xs[1]
+    linear_1 = torch._C._nn.linear(getitem_1, weights_1);  getitem_1 = weights_1 = None
+    weights_2 = getattr(self.weights, "2")
+    getitem_2 = xs[2];  xs = None
+    linear_2 = torch._C._nn.linear(getitem_2, weights_2);  getitem_2 = weights_2 = None
+    return (linear, linear_1, linear_2)
+    
+## batch_linear
+
+
+
+def forward(self, xs):
+    weights_0 = getattr(self.weights, "0")
+    getitem = xs[0]
+    weights_1 = getattr(self.weights, "1")
+    getitem_1 = xs[1]
+    weights_2 = getattr(self.weights, "2")
+    stack_1 = torch.stack([weights_0, weights_1, weights_2], dim = 0);  weights_0 = weights_1 = weights_2 = None
+    transpose = torch.transpose(stack_1, 1, 2);  stack_1 = None
+    getitem_2 = xs[2];  xs = None
+    stack = torch.stack([getitem, getitem_1, getitem_2], dim = 0);  getitem = getitem_1 = getitem_2 = None
+    bmm = torch.bmm(stack, transpose);  stack = transpose = None
+    unbind = torch.unbind(bmm, dim = 0);  bmm = None
+    getitem_5 = unbind[2]
+    getitem_4 = unbind[1]
+    getitem_3 = unbind[0];  unbind = None
+    return (getitem_3, getitem_4, getitem_5)
+    

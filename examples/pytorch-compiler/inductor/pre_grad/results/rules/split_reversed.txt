@@ -1,0 +1,52 @@
+## before
+
+
+
+def forward(self, x):
+    split = x.split(4, dim = -1);  x = None
+    getitem = split[0]
+    getitem_1 = split[1]
+    getitem_2 = split[2];  split = None
+    cat = torch.cat([getitem_2, getitem_1, getitem], dim = -1);  getitem_2 = getitem_1 = getitem = None
+    add = cat + 1;  cat = None
+    return add
+    
+## split_cat_before_normalization
+
+
+
+def forward(self, x):
+    split = x.split(4, dim = -1);  x = None
+    getitem = split[0]
+    getitem_1 = split[1]
+    getitem_2 = split[2];  split = None
+    cat = torch.cat([getitem_2, getitem_1, getitem], dim = -1);  getitem_2 = getitem_1 = getitem = None
+    add = cat + 1;  cat = None
+    return add
+    
+## normalized
+
+
+
+def forward(self, x):
+    split_1 = torch.functional.split(x, [4, 4, 4], dim = 1);  x = None
+    getitem = split_1[0]
+    getitem_1 = split_1[1]
+    getitem_2 = split_1[2];  split_1 = None
+    cat_1 = torch.cat([getitem_2, getitem_1, getitem], dim = 1);  getitem_2 = getitem_1 = getitem = None
+    add = cat_1 + 1;  cat_1 = None
+    return add
+    
+## split_cat
+
+
+
+def forward(self, x):
+    split_1 = torch.functional.split(x, [4, 4, 4], dim = 1);  x = None
+    getitem = split_1[0]
+    getitem_1 = split_1[1]
+    getitem_2 = split_1[2];  split_1 = None
+    cat_1 = torch.cat([getitem_2, getitem_1, getitem], dim = 1);  getitem_2 = getitem_1 = getitem = None
+    add = cat_1 + 1;  cat_1 = None
+    return add
+    

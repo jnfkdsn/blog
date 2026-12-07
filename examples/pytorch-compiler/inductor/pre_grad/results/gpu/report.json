@@ -1,0 +1,379 @@
+{
+  "torch": "2.14.1+cu126",
+  "torch_commit": "5c4886908584029761b579af026dcfb627c84070",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "dtype": "float32",
+  "tf32": false,
+  "method": "CUDA events over repeated host calls; warm cache; alternating order",
+  "warmup_calls_per_round": 20,
+  "repeat": 100,
+  "rounds": 6,
+  "includes_host_submission_gaps": true,
+  "cudagraphs": false,
+  "comparison": "selected pre-grad rewrite off/on; same downstream settings",
+  "cases": {
+    "batch_small": {
+      "input_shapes": [
+        [
+          4,
+          64
+        ],
+        [
+          4,
+          64
+        ],
+        [
+          4,
+          64
+        ]
+      ],
+      "parameter_shapes": [
+        [
+          64,
+          64
+        ],
+        [
+          64,
+          64
+        ],
+        [
+          64,
+          64
+        ]
+      ],
+      "fx_before": {
+        "getitem": 3,
+        "linear": 3
+      },
+      "fx_after": {
+        "getitem": 6,
+        "stack": 2,
+        "transpose": 1,
+        "bmm": 1,
+        "unbind": 1
+      },
+      "samples_ms": {
+        "before": [
+          0.11166080474853515,
+          0.0930303955078125,
+          0.09529088020324707,
+          0.09414463996887207,
+          0.09763808250427246,
+          0.08348671913146972
+        ],
+        "after": [
+          0.09216896057128907,
+          0.09286656379699706,
+          0.09019583702087403,
+          0.09824128150939941,
+          0.10340352058410644,
+          0.08466624259948731
+        ]
+      },
+      "median_ms": {
+        "before": 0.09471776008605956,
+        "after": 0.09251776218414307
+      },
+      "numerics": "passed: before vs after, and each compiled vs FX",
+      "artifacts_sha256": {
+        "before": {
+          "fx_graph_readable.py": "c6d866d410504e2f0bedfd87554a184a984327b8d35bb23d467633988abd312c",
+          "fx_graph_transformed.py": "c6d866d410504e2f0bedfd87554a184a984327b8d35bb23d467633988abd312c",
+          "ir_pre_fusion.txt": "fd4c0491fc8acaa828da1734b09f1a2cbf30983b4ed7593629f447f449c9f5df",
+          "ir_post_fusion.txt": "fd4c0491fc8acaa828da1734b09f1a2cbf30983b4ed7593629f447f449c9f5df",
+          "output_code.py": "72b92fb96d677654b3d0ce93ef98e9fdb50d6215515654eb70aeca1a65b7c494"
+        },
+        "after": {
+          "fx_graph_readable.py": "40ef88f1db3d0c033d3997f609832924358ec248e1917db0e08e519f74caac0c",
+          "fx_graph_transformed.py": "3064a43699bd87d7fe6ae13807ca3027ae82eeaad78854b23c69e4a19f009a1c",
+          "ir_pre_fusion.txt": "5b64da078d8f2996f5f4582a3ff7e10270270fba8d1dd287fd6987cd577dee94",
+          "ir_post_fusion.txt": "261a35f3e63e482c8a1b823ca56bc869164fa2b53f484a5830e357d1fb4e96e2",
+          "output_code.py": "bfc7c03e5209435252231ffa7e13c0b5025ac368684f419aee6570d93bf28bbb"
+        }
+      }
+    },
+    "batch_large": {
+      "input_shapes": [
+        [
+          256,
+          256
+        ],
+        [
+          256,
+          256
+        ],
+        [
+          256,
+          256
+        ]
+      ],
+      "parameter_shapes": [
+        [
+          256,
+          256
+        ],
+        [
+          256,
+          256
+        ],
+        [
+          256,
+          256
+        ]
+      ],
+      "fx_before": {
+        "getitem": 3,
+        "linear": 3
+      },
+      "fx_after": {
+        "getitem": 6,
+        "stack": 2,
+        "transpose": 1,
+        "bmm": 1,
+        "unbind": 1
+      },
+      "samples_ms": {
+        "before": [
+          0.12114944458007812,
+          0.12042240142822265,
+          0.09717760086059571,
+          0.09138848304748536,
+          0.09862144470214844,
+          0.12150783538818359
+        ],
+        "after": [
+          0.10583904266357422,
+          0.10432512283325196,
+          0.0890777587890625,
+          0.08967167854309083,
+          0.10239744186401367,
+          0.10835968017578125
+        ]
+      },
+      "median_ms": {
+        "before": 0.10952192306518554,
+        "after": 0.10336128234863282
+      },
+      "numerics": "passed: before vs after, and each compiled vs FX",
+      "artifacts_sha256": {
+        "before": {
+          "fx_graph_readable.py": "20401f8cf88b12bde2c507a4c3e65c8146cf0fb8b9e8c5380282c6c71aabb72b",
+          "fx_graph_transformed.py": "20401f8cf88b12bde2c507a4c3e65c8146cf0fb8b9e8c5380282c6c71aabb72b",
+          "ir_pre_fusion.txt": "f39caab48c18b63284ea6c06431a10036fccfe105b6ecc3cccee98db08e3406a",
+          "ir_post_fusion.txt": "f39caab48c18b63284ea6c06431a10036fccfe105b6ecc3cccee98db08e3406a",
+          "output_code.py": "3aadaf69e78d0d942fb5e941e28ddbc8392addb2fc8c968bf6890d53dc575c4b"
+        },
+        "after": {
+          "fx_graph_readable.py": "70ae8526434fc623391ee5a5efd41ae1bae5ad034c1d6ee5779c9df1ea27bd2c",
+          "fx_graph_transformed.py": "eb0a78d5f80088909d71db660577d88e49319e866f9213eb02e2da3dbe20e01c",
+          "ir_pre_fusion.txt": "8e3f9a3d3d3182b16840be4351e942e51a91b59ada93da8bf55f332b3b57e026",
+          "ir_post_fusion.txt": "df6bd94107582df4b129cb8cedaf68c7e38052a44069a71d647cf20b054483f4",
+          "output_code.py": "e53c8ed1eeb00fa5f6bc8a083bdc723fd81a3f7b54ce2d293622bf6498ca2c1f"
+        }
+      }
+    },
+    "conv_small": {
+      "input_shapes": [
+        [
+          1,
+          8,
+          4,
+          4
+        ]
+      ],
+      "parameter_shapes": [
+        [
+          8,
+          8,
+          3,
+          3
+        ],
+        [
+          8
+        ],
+        [
+          8
+        ],
+        [
+          8
+        ]
+      ],
+      "fx_before": {
+        "Conv2d": 1,
+        "BatchNorm2d": 1
+      },
+      "fx_after": {
+        "inner": 1
+      },
+      "samples_ms": {
+        "before": [
+          0.11016032218933106,
+          0.10352800369262695,
+          0.07925631999969482,
+          0.07950047969818115,
+          0.08342911720275879,
+          0.08286496162414551
+        ],
+        "after": [
+          0.11161600112915039,
+          0.11105600357055664,
+          0.09055232048034668,
+          0.09394175529479981,
+          0.10171551704406738,
+          0.09210880279541016
+        ]
+      },
+      "median_ms": {
+        "before": 0.08314703941345215,
+        "after": 0.0978286361694336
+      },
+      "numerics": "passed: before vs after, and each compiled vs FX",
+      "artifacts_sha256": {
+        "before": {
+          "fx_graph_readable.py": "127c06dbc3c2bbb01b7c4b36e9e75c0cb0d4f96d54405062ef963642fad194cb",
+          "fx_graph_transformed.py": "c0c3fad43b36cafdce22ec59680d0ce8ee05fdff281d913a911422f83e818f0d",
+          "ir_pre_fusion.txt": "a67a1600dd2e385b7637ad8491da0f8b1683dd6e51e0063439d5b520855725ad",
+          "ir_post_fusion.txt": "ac420d4ca1eef51d4d8495990fc2342c8920cf0806a61bec36a2a5ebc0618a6a",
+          "output_code.py": "96294aed4257dc812143c269a5df8b56a8f03f70c238e9b703a026ed5ca84d77"
+        },
+        "after": {
+          "fx_graph_readable.py": "9e142589a473c49197df46ce22982110eaebffc4dbd33364eafe7f98127e1120",
+          "fx_graph_transformed.py": "dfafce9f85fe648994a4640c142de778d700a1324b41ecbb1f90e0f689ec0a54",
+          "ir_pre_fusion.txt": "763511a969830bae3e8899bcf1963f2bb7ee147ab1caad752122bae6ccf8a70a",
+          "ir_post_fusion.txt": "d5635914c94eb2024f8a1afb339d5bd0116ca5cd3f377fedc967f2dbda9033cf",
+          "output_code.py": "c005bad82cc5e12d27b212b958e43b234c206eac1478cd1e0131321bd3f78aea"
+        }
+      }
+    },
+    "conv_large": {
+      "input_shapes": [
+        [
+          4,
+          8,
+          64,
+          64
+        ]
+      ],
+      "parameter_shapes": [
+        [
+          8,
+          8,
+          3,
+          3
+        ],
+        [
+          8
+        ],
+        [
+          8
+        ],
+        [
+          8
+        ]
+      ],
+      "fx_before": {
+        "Conv2d": 1,
+        "BatchNorm2d": 1
+      },
+      "fx_after": {
+        "inner": 1
+      },
+      "samples_ms": {
+        "before": [
+          0.0845900821685791,
+          0.08159232139587402,
+          0.08116352081298828,
+          0.07798783779144287,
+          0.09003007888793946,
+          0.10267647743225097
+        ],
+        "after": [
+          0.09465855598449707,
+          0.10079232215881348,
+          0.10754143714904785,
+          0.09588704109191895,
+          0.09525376319885254,
+          0.11066368103027344
+        ]
+      },
+      "median_ms": {
+        "before": 0.08309120178222656,
+        "after": 0.09833968162536622
+      },
+      "numerics": "passed: before vs after, and each compiled vs FX",
+      "artifacts_sha256": {
+        "before": {
+          "fx_graph_readable.py": "7120e63036dcb2b4d2365725fa00024b92c8e6cc3eb4a6a26434cdaf5c653c9a",
+          "fx_graph_transformed.py": "3fb9edeb07c12e37bc13ac5be5786cd685dfaf063a8ccfe9f7cdae2f221d7eed",
+          "ir_pre_fusion.txt": "98759102a9654c8d08601ed56d0d9dbd4c9d33a9f7aec14ad87d56e56bb653c2",
+          "ir_post_fusion.txt": "e04b3e184c2b0db5765ecaff9e6b8f77eac8bd3d5fa0b27ee82ecf899e2f4e88",
+          "output_code.py": "20059fa3607b767466b70f4c25b643b8e61cbd4a69554b2cba82c905b2dc4873"
+        },
+        "after": {
+          "fx_graph_readable.py": "84865433c3961fd5ec59d6c05f11e287513654ff648c67d3d5482f10fedef1d7",
+          "fx_graph_transformed.py": "410116d98627065673138de0a5b4b41521c7502c946a1b1cb2a5a22e9b925747",
+          "ir_pre_fusion.txt": "a3e6677119a94150a196f9101ccef93a350bddb8f3594e1e9518f354d6dc18fe",
+          "ir_post_fusion.txt": "b9d5c52447bf7efc3f1e41ba56eed986552b0a57a686235c7908ff61fee0f54e",
+          "output_code.py": "833e5f8b51a54a99fb5582a06fbfae23cf438edc6df18abd5746e179bc8d50a1"
+        }
+      }
+    },
+    "split": {
+      "input_shapes": [
+        [
+          262144,
+          12
+        ]
+      ],
+      "parameter_shapes": [],
+      "fx_before": {
+        "split": 1,
+        "getitem": 3,
+        "cat": 1,
+        "add": 1
+      },
+      "fx_after": {
+        "add": 1
+      },
+      "samples_ms": {
+        "before": [
+          0.03026815891265869,
+          0.02802367925643921,
+          0.027648000717163085,
+          0.0275763201713562,
+          0.03156991958618164,
+          0.027238399982452394
+        ],
+        "after": [
+          0.030023679733276368,
+          0.027249600887298584,
+          0.028015999794006347,
+          0.027627520561218262,
+          0.028473920822143554,
+          0.027299840450286866
+        ]
+      },
+      "median_ms": {
+        "before": 0.02783583998680115,
+        "after": 0.027821760177612304
+      },
+      "numerics": "passed: before vs after, and each compiled vs FX",
+      "artifacts_sha256": {
+        "before": {
+          "fx_graph_readable.py": "aded264f89725f5e66884f0c0f1cab0981e70389305d5f8d2219fffb1947a5ac",
+          "fx_graph_transformed.py": "aded264f89725f5e66884f0c0f1cab0981e70389305d5f8d2219fffb1947a5ac",
+          "ir_pre_fusion.txt": "add6b17ee73a2ad674940817f41adea645ae3cf73f9b7e96ac3db1079cbaddc3",
+          "ir_post_fusion.txt": "5d5c8b588002a17ac9a81efa263cbb5fa98bbe2ce5da5b4b77c27b68e413d8a2",
+          "output_code.py": "ae00f901d9156e1c6ab1becf438849dcaea0b924b4a963a8c02bfe4e7c714a12"
+        },
+        "after": {
+          "fx_graph_readable.py": "2f62da0b43978a3787ebb28268f747d159ec2bb627bf72726a46f6b9a4783d84",
+          "fx_graph_transformed.py": "2f62da0b43978a3787ebb28268f747d159ec2bb627bf72726a46f6b9a4783d84",
+          "ir_pre_fusion.txt": "9f1e94fdfd3605b294ddd71d229e40d4249b08fda4b41a295c9cda4a02402286",
+          "ir_post_fusion.txt": "3a3e935cdffed0231cbdeb4f966569927398cb44255c8fb3b5b05729df79dadb",
+          "output_code.py": "300f1c9465cc342daa89b6d65d765382dbbbe88531f22ac5d5f5192030201667"
+        }
+      }
+    }
+  }
+}

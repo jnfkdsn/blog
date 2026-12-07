@@ -1,0 +1,32 @@
+## before
+
+
+
+def forward(self, xs):
+    getitem = xs[0];  xs = None
+    weights_0 = getattr(self.weights, "0")
+    linear = torch._C._nn.linear(getitem, weights_0);  weights_0 = None
+    weights_1 = getattr(self.weights, "1")
+    linear_1 = torch._C._nn.linear(getitem, weights_1);  weights_1 = None
+    weights_2 = getattr(self.weights, "2")
+    linear_2 = torch._C._nn.linear(getitem, weights_2);  getitem = weights_2 = None
+    return (linear, linear_1, linear_2)
+    
+## batch_linear_lhs
+
+
+
+def forward(self, xs):
+    getitem = xs[0];  xs = None
+    weights_0 = getattr(self.weights, "0")
+    weights_1 = getattr(self.weights, "1")
+    weights_2 = getattr(self.weights, "2")
+    cat = torch.cat([weights_0, weights_1, weights_2], dim = 0);  weights_0 = weights_1 = weights_2 = None
+    transpose = torch.transpose(cat, 0, 1);  cat = None
+    mm = torch.mm(getitem, transpose);  getitem = transpose = None
+    split = torch.functional.split(mm, [8, 12, 16], dim = 1);  mm = None
+    getitem_3 = split[2]
+    getitem_2 = split[1]
+    getitem_1 = split[0];  split = None
+    return (getitem_1, getitem_2, getitem_3)
+    

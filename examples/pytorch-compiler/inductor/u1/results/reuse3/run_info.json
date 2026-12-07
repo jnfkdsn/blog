@@ -1,0 +1,31 @@
+{
+  "origin": "Imported from the existing author-run U1 report and compiler dumps; not a new benchmark.",
+  "recorded_at": null,
+  "imported_on": "2026-11-25",
+  "device": {
+    "torch": "2.14.1+cu126",
+    "cuda_runtime": "12.6",
+    "triton": "3.8.0",
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "capability": "8.9",
+    "sm_count": 24,
+    "l2_bytes": 33554432,
+    "memory_bytes": 8585216000
+  },
+  "case": "reuse3",
+  "options": {},
+  "inputs_from_fx": [
+    "f32[16777216]",
+    "f32[16777216]",
+    "f32[16777216]"
+  ],
+  "reproduce": "python examples/pytorch-compiler/inductor/u1/observe.py reuse3",
+  "snapshot_sha256": {
+    "fx_graph_readable.py": "9e4ac9df17f4fcb33d99fd728851050a560e038345da554263329b973f48d3ff",
+    "fx_graph_transformed.py": "d362ee77e72e2ed10e8255593fdb2d71cf8fa971ae7d3d9186555559ad604748",
+    "fx_graph_runnable.py": "11764dfb254aa429748f60076f6c8cf39ce18aa2e9ab392caaf14c4229882dc4",
+    "ir_pre_fusion.txt": "4c1844b0660a06888fd4d7a984096e2c32cd99d7e2b4566c6efac36e5397b23e",
+    "ir_post_fusion.txt": "ed7bf9307b3a916e5ea5e46ceb7251817803fcfcbfe4d1a595978c98eee2b091",
+    "output_code.py": "9b96eeca8d77e918af63d57c12f5597c700f7f6021119ea436493a4ce6a9a8f3"
+  }
+}

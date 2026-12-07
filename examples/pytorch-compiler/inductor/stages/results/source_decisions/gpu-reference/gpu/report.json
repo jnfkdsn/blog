@@ -1,0 +1,85 @@
+{
+  "environment": {
+    "torch": "2.14.1+cu126",
+    "cuda_runtime": "12.6",
+    "triton": "3.8.0",
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "capability": "8.9",
+    "sm_count": 24,
+    "l2_bytes": 33554432,
+    "memory_bytes": 8585216000
+  },
+  "shape": [
+    4096,
+    1000
+  ],
+  "options": {
+    "compile_threads": 1,
+    "triton.cudagraphs": false,
+    "autotune_local_cache": false,
+    "autotune_remote_cache": false,
+    "triton.autotune_at_compile_time": false,
+    "use_static_cuda_launcher": false,
+    "max_autotune": true,
+    "triton.persistent_reductions": true
+  },
+  "tuning": [
+    {
+      "kernel": "triton_per_fused_amax_0",
+      "candidates": [
+        {
+          "kwargs": {
+            "XBLOCK": 1
+          },
+          "num_warps": 8,
+          "num_stages": 1,
+          "n_regs": 15,
+          "n_spills": 0,
+          "shared_bytes": 32,
+          "ms": 0.09523200243711472
+        },
+        {
+          "kwargs": {
+            "XBLOCK": 2
+          },
+          "num_warps": 8,
+          "num_stages": 1,
+          "n_regs": 18,
+          "n_spills": 0,
+          "shared_bytes": 64,
+          "ms": 0.09625600278377533
+        },
+        {
+          "kwargs": {
+            "XBLOCK": 4
+          },
+          "num_warps": 8,
+          "num_stages": 1,
+          "n_regs": 23,
+          "n_spills": 0,
+          "shared_bytes": 128,
+          "ms": 0.09734400361776352
+        }
+      ]
+    }
+  ],
+  "selected": {
+    "triton_per_fused_amax_0": [
+      {
+        "kwargs": {
+          "XBLOCK": 1
+        },
+        "num_warps": 8,
+        "n_regs": 15,
+        "n_spills": 0,
+        "shared_bytes": 32
+      }
+    ]
+  },
+  "median_ms_samples": [
+    0.09216000139713287,
+    0.09113600105047226,
+    0.09216000139713287
+  ],
+  "exact_value_checks": 3
+}

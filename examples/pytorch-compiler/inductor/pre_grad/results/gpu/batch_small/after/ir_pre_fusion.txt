@@ -1,0 +1,166 @@
+op0: SchedulerNode(ComputedBuffer)
+op0.writes = [MemoryDep('buf0', 64*d0 + d1, {d0: 12, d1: 64})]
+op0.unmet_dependencies = []
+op0.met_dependencies = 
+    [   MemoryDep('arg3_1', d1 + 64*((d0)), {d0: 12, d1: 64}),
+        MemoryDep('arg4_1', d1 + 64*((d0 - 4)), {d0: 12, d1: 64}),
+        MemoryDep('arg5_1', d1 + 64*((d0 - 8)), {d0: 12, d1: 64})]
+op0.min_input_distance = 0
+op0.max_input_distance = 0
+op0.outputs = [
+    buf0: ComputedBuffer
+    buf0.layout = FixedLayout('cuda:0', torch.float32, size=[12, 64], stride=[64, 1])
+    buf0.users = [NodeUser(node=ExternKernelSchedulerNode(name='op2'), can_inplace=False, is_weak=False)]
+]
+op0.group.device = cuda:0
+op0.group.iteration = (768, 1)
+op0.sizes = ([12, 64], [])
+arg3_1_layout = FixedLayout('cuda:0', torch.float32, size=[4, 64], stride=[64, 1])
+arg4_1_layout = FixedLayout('cuda:0', torch.float32, size=[4, 64], stride=[64, 1])
+arg5_1_layout = FixedLayout('cuda:0', torch.float32, size=[4, 64], stride=[64, 1])
+buf0_layout = FixedLayout('cuda:0', torch.float32, size=[12, 64], stride=[64, 1])
+class op0_loop_body:
+    var_ranges = {p0: 12, p1: 64}
+    index0 = p0
+    index1 = p1 + 64*((p0))
+    index2 = p1 + 64*((p0 - 4))
+    index3 = p1 + 64*((p0 - 8))
+    index4 = 64*p0 + p1
+    def body(self, ops):
+        get_index = self.get_index('index0')
+        index_expr = ops.index_expr(get_index, torch.int64)
+        constant = ops.constant(0, torch.int64)
+        ge = ops.ge(index_expr, constant)
+        get_index_1 = self.get_index('index0')
+        index_expr_1 = ops.index_expr(get_index_1, torch.int64)
+        constant_1 = ops.constant(4, torch.int64)
+        lt = ops.lt(index_expr_1, constant_1)
+        masked_subblock1 = self.masked_subblock1(lt, 0.0)
+        get_index_2 = self.get_index('index0')
+        index_expr_2 = ops.index_expr(get_index_2, torch.int64)
+        constant_2 = ops.constant(4, torch.int64)
+        ge_1 = ops.ge(index_expr_2, constant_2)
+        get_index_3 = self.get_index('index0')
+        index_expr_3 = ops.index_expr(get_index_3, torch.int64)
+        constant_3 = ops.constant(8, torch.int64)
+        lt_1 = ops.lt(index_expr_3, constant_3)
+        and_ = ops.and_(ge_1, lt_1)
+        masked_subblock2 = self.masked_subblock2(and_, 0.0)
+        get_index_4 = self.get_index('index0')
+        index_expr_4 = ops.index_expr(get_index_4, torch.int64)
+        constant_4 = ops.constant(8, torch.int64)
+        ge_2 = ops.ge(index_expr_4, constant_4)
+        get_index_5 = self.get_index('index0')
+        index_expr_5 = ops.index_expr(get_index_5, torch.int64)
+        constant_5 = ops.constant(12, torch.int64)
+        lt_2 = ops.lt(index_expr_5, constant_5)
+        masked_subblock3 = self.masked_subblock3(ge_2, 0.0)
+        where = ops.where(and_, masked_subblock2, masked_subblock3)
+        where_1 = ops.where(lt, masked_subblock1, where)
+        get_index_6 = self.get_index('index4')
+        store = ops.store('buf0', get_index_6, where_1, None)
+        return store
+    def masked_subblock1(self, ops):
+        get_index = self.get_index('index1')
+        load = ops.load('arg3_1', get_index)
+        return load
+    def masked_subblock2(self, ops):
+        get_index = self.get_index('index2')
+        load = ops.load('arg4_1', get_index)
+        return load
+    def masked_subblock3(self, ops):
+        get_index = self.get_index('index3')
+        load = ops.load('arg5_1', get_index)
+        return load
+
+
+op1: SchedulerNode(ComputedBuffer)
+op1.writes = [MemoryDep('buf1', 64*d0 + d1, {d0: 192, d1: 64})]
+op1.unmet_dependencies = []
+op1.met_dependencies = 
+    [   MemoryDep('arg0_1', d1 + 64*((d0)), {d0: 192, d1: 64}),
+        MemoryDep('arg1_1', d1 + 64*((d0 - 64)), {d0: 192, d1: 64}),
+        MemoryDep('arg2_1', d1 + 64*((d0 - 128)), {d0: 192, d1: 64})]
+op1.min_input_distance = 0
+op1.max_input_distance = 0
+op1.outputs = [
+    buf1: ComputedBuffer
+    buf1.layout = FixedLayout('cuda:0', torch.float32, size=[192, 64], stride=[64, 1])
+    buf1.users = [NodeUser(node=ExternKernelSchedulerNode(name='op2'), can_inplace=False, is_weak=False)]
+]
+op1.group.device = cuda:0
+op1.group.iteration = (12288, 1)
+op1.sizes = ([192, 64], [])
+arg0_1_layout = FixedLayout('cuda:0', torch.float32, size=[64, 64], stride=[64, 1])
+arg1_1_layout = FixedLayout('cuda:0', torch.float32, size=[64, 64], stride=[64, 1])
+arg2_1_layout = FixedLayout('cuda:0', torch.float32, size=[64, 64], stride=[64, 1])
+buf1_layout = FixedLayout('cuda:0', torch.float32, size=[192, 64], stride=[64, 1])
+class op1_loop_body:
+    var_ranges = {p0: 192, p1: 64}
+    index0 = p0
+    index1 = p1 + 64*((p0))
+    index2 = p1 + 64*((p0 - 64))
+    index3 = p1 + 64*((p0 - 128))
+    index4 = 64*p0 + p1
+    def body(self, ops):
+        get_index = self.get_index('index0')
+        index_expr = ops.index_expr(get_index, torch.int64)
+        constant = ops.constant(0, torch.int64)
+        ge = ops.ge(index_expr, constant)
+        get_index_1 = self.get_index('index0')
+        index_expr_1 = ops.index_expr(get_index_1, torch.int64)
+        constant_1 = ops.constant(64, torch.int64)
+        lt = ops.lt(index_expr_1, constant_1)
+        masked_subblock1 = self.masked_subblock1(lt, 0.0)
+        get_index_2 = self.get_index('index0')
+        index_expr_2 = ops.index_expr(get_index_2, torch.int64)
+        constant_2 = ops.constant(64, torch.int64)
+        ge_1 = ops.ge(index_expr_2, constant_2)
+        get_index_3 = self.get_index('index0')
+        index_expr_3 = ops.index_expr(get_index_3, torch.int64)
+        constant_3 = ops.constant(128, torch.int64)
+        lt_1 = ops.lt(index_expr_3, constant_3)
+        and_ = ops.and_(ge_1, lt_1)
+        masked_subblock2 = self.masked_subblock2(and_, 0.0)
+        get_index_4 = self.get_index('index0')
+        index_expr_4 = ops.index_expr(get_index_4, torch.int64)
+        constant_4 = ops.constant(128, torch.int64)
+        ge_2 = ops.ge(index_expr_4, constant_4)
+        get_index_5 = self.get_index('index0')
+        index_expr_5 = ops.index_expr(get_index_5, torch.int64)
+        constant_5 = ops.constant(192, torch.int64)
+        lt_2 = ops.lt(index_expr_5, constant_5)
+        masked_subblock3 = self.masked_subblock3(ge_2, 0.0)
+        where = ops.where(and_, masked_subblock2, masked_subblock3)
+        where_1 = ops.where(lt, masked_subblock1, where)
+        get_index_6 = self.get_index('index4')
+        store = ops.store('buf1', get_index_6, where_1, None)
+        return store
+    def masked_subblock1(self, ops):
+        get_index = self.get_index('index1')
+        load = ops.load('arg0_1', get_index)
+        return load
+    def masked_subblock2(self, ops):
+        get_index = self.get_index('index2')
+        load = ops.load('arg1_1', get_index)
+        return load
+    def masked_subblock3(self, ops):
+        get_index = self.get_index('index3')
+        load = ops.load('arg2_1', get_index)
+        return load
+
+
+op2: ExternKernelSchedulerNode(ExternKernelOut)
+op2.writes = [StarDep(name='buf2', mode=None)]
+op2.unmet_dependencies = [StarDep(name='buf0', mode=None), StarDep(name='buf1', mode=None)]
+op2.met_dependencies = []
+op2.min_input_distance = 1
+op2.max_input_distance = 1
+op2.outputs = [
+    buf2: ExternKernelOut
+    buf2.layout = FixedLayout('cuda:0', torch.float32, size=[3, 4, 64], stride=[256, 64, 1])
+    buf2.users = [NodeUser(node=OUTPUT, can_inplace=False, is_weak=False)]
+]
+op2.node.kernel = extern_kernels.bmm
+
+

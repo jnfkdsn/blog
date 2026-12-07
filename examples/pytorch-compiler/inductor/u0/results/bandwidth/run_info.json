@@ -1,0 +1,17 @@
+{
+  "origin": "Imported existing author-run copy bandwidth and launch report; not a new benchmark.",
+  "recorded_at": null,
+  "imported_on": "2026-11-25",
+  "device": {
+    "torch": "2.14.1+cu126",
+    "cuda_runtime": "12.6",
+    "triton": "3.8.0",
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "capability": "8.9",
+    "sm_count": 24,
+    "l2_bytes": 33554432,
+    "memory_bytes": 8585216000
+  },
+  "reproduce": "python examples/pytorch-compiler/inductor/u0/measure.py",
+  "report_sha256": "633c4bf7d9521e5e11348ab6529ea6f4322ff812e9b3c0fc2fa2d2b1660aa885"
+}

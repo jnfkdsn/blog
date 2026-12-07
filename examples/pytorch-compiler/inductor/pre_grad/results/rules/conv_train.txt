@@ -1,0 +1,18 @@
+## before
+
+
+
+def forward(self, x):
+    conv = self.conv(x);  x = None
+    bn = self.bn(conv);  conv = None
+    return bn
+    
+## efficient_conv_bn
+
+
+
+def forward(self, x):
+    conv = self.conv(x);  x = None
+    bn = self.bn(conv);  conv = None
+    return bn
+    

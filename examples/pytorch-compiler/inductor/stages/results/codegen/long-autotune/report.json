@@ -1,0 +1,125 @@
+{
+  "environment": {
+    "torch": "2.14.1+cu126",
+    "cuda_runtime": "12.6",
+    "triton": "3.8.0",
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "capability": "8.9",
+    "sm_count": 24,
+    "l2_bytes": 33554432,
+    "memory_bytes": 8585216000
+  },
+  "shape": [
+    4096,
+    3001
+  ],
+  "options": {
+    "compile_threads": 1,
+    "triton.cudagraphs": false,
+    "autotune_local_cache": false,
+    "autotune_remote_cache": false,
+    "triton.autotune_at_compile_time": false,
+    "use_static_cuda_launcher": false,
+    "max_autotune": true,
+    "triton.persistent_reductions": true
+  },
+  "tuning": [
+    {
+      "kernel": "triton_red_fused_amax_0",
+      "candidates": [
+        {
+          "kwargs": {
+            "XBLOCK": 1,
+            "R0_BLOCK": 2048
+          },
+          "num_warps": 16,
+          "num_stages": 1,
+          "n_regs": 20,
+          "n_spills": 0,
+          "shared_bytes": 64,
+          "ms": 0.26521599292755127
+        },
+        {
+          "kwargs": {
+            "XBLOCK": 16,
+            "R0_BLOCK": 32
+          },
+          "num_warps": 2,
+          "num_stages": 1,
+          "n_regs": 37,
+          "n_spills": 0,
+          "shared_bytes": 64,
+          "ms": 0.2590720057487488
+        },
+        {
+          "kwargs": {
+            "XBLOCK": 64,
+            "R0_BLOCK": 64
+          },
+          "num_warps": 2,
+          "num_stages": 1,
+          "n_regs": 148,
+          "n_spills": 0,
+          "shared_bytes": 256,
+          "ms": 0.24063999950885773
+        },
+        {
+          "kwargs": {
+            "XBLOCK": 8,
+            "R0_BLOCK": 512
+          },
+          "num_warps": 4,
+          "num_stages": 1,
+          "n_regs": 62,
+          "n_spills": 0,
+          "shared_bytes": 128,
+          "ms": 0.24371199309825897
+        },
+        {
+          "kwargs": {
+            "XBLOCK": 64,
+            "R0_BLOCK": 4
+          },
+          "num_warps": 8,
+          "num_stages": 1,
+          "n_regs": 16,
+          "n_spills": 0,
+          "shared_bytes": 256,
+          "ms": 0.7147520184516907
+        },
+        {
+          "kwargs": {
+            "XBLOCK": 8,
+            "R0_BLOCK": 256
+          },
+          "num_warps": 4,
+          "num_stages": 1,
+          "n_regs": 40,
+          "n_spills": 0,
+          "shared_bytes": 128,
+          "ms": 0.24985599517822266
+        }
+      ]
+    }
+  ],
+  "selected": {
+    "triton_red_fused_amax_0": [
+      {
+        "kwargs": {
+          "XBLOCK": 64,
+          "R0_BLOCK": 64
+        },
+        "num_warps": 2,
+        "n_regs": 148,
+        "n_spills": 0,
+        "shared_bytes": 256
+      }
+    ]
+  },
+  "median_ms_samples": [
+    0.2519040107727051,
+    0.2529279887676239,
+    0.25193600356578827
+  ],
+  "exact_value_checks": 3
+}

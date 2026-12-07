@@ -1,0 +1,166 @@
+{
+  "locality": [
+    {
+      "name": "independent",
+      "before": [
+        "x_1",
+        "w1_1",
+        "w2_1",
+        "mm",
+        "mm_1",
+        "sum_1",
+        "sum_2",
+        "output"
+      ],
+      "moves": [
+        {
+          "consumer": "output",
+          "producer": "sum_1",
+          "users": [
+            "output"
+          ]
+        },
+        {
+          "consumer": "output",
+          "producer": "sum_2",
+          "users": [
+            "output"
+          ]
+        },
+        {
+          "consumer": "sum_2",
+          "producer": "mm_1",
+          "users": [
+            "sum_2"
+          ]
+        },
+        {
+          "consumer": "sum_1",
+          "producer": "mm",
+          "users": [
+            "sum_1"
+          ]
+        }
+      ],
+      "after": [
+        "x_1",
+        "w1_1",
+        "w2_1",
+        "mm",
+        "sum_1",
+        "mm_1",
+        "sum_2",
+        "output"
+      ]
+    },
+    {
+      "name": "shared",
+      "before": [
+        "x_1",
+        "w1_1",
+        "w2_1",
+        "mm",
+        "mm_1",
+        "sum_1",
+        "add",
+        "sum_2",
+        "output"
+      ],
+      "moves": [
+        {
+          "consumer": "output",
+          "producer": "sum_1",
+          "users": [
+            "output"
+          ]
+        },
+        {
+          "consumer": "output",
+          "producer": "sum_2",
+          "users": [
+            "output"
+          ]
+        },
+        {
+          "consumer": "sum_2",
+          "producer": "add",
+          "users": [
+            "sum_2"
+          ]
+        },
+        {
+          "consumer": "add",
+          "producer": "mm_1",
+          "users": [
+            "add"
+          ]
+        },
+        {
+          "consumer": "sum_1",
+          "producer": "mm",
+          "users": [
+            "sum_1",
+            "add"
+          ]
+        }
+      ],
+      "after": [
+        "x_1",
+        "w1_1",
+        "w2_1",
+        "mm",
+        "sum_1",
+        "mm_1",
+        "add",
+        "sum_2",
+        "output"
+      ]
+    }
+  ],
+  "dependency_match": [
+    {
+      "case": "same",
+      "read": "MemoryDep('buf0', d0, {d0: 8})",
+      "write": "MemoryDep('buf0', d0, {d0: 8})",
+      "match": true
+    },
+    {
+      "case": "shift",
+      "read": "MemoryDep('buf0', d0 + 1, {d0: 7})",
+      "write": "MemoryDep('buf0', d0, {d0: 8})",
+      "match": false
+    },
+    {
+      "case": "other",
+      "read": "MemoryDep('buf1', d0, {d0: 8})",
+      "write": "MemoryDep('buf0', d0, {d0: 8})",
+      "match": false
+    },
+    {
+      "case": "atomic",
+      "read": "MemoryDep('buf0', d0, {d0: 8})",
+      "write": "MemoryDep('buf0', d0, {d0: 8}, atomic_add)",
+      "match": false
+    }
+  ],
+  "realize": [
+    {
+      "inputs": 3,
+      "num_ops": 5,
+      "reads": 3,
+      "realize_two_users": false
+    },
+    {
+      "inputs": 4,
+      "num_ops": 7,
+      "reads": 4,
+      "realize_two_users": false
+    },
+    {
+      "inputs": 5,
+      "num_ops": 9,
+      "reads": 5,
+      "realize_two_users": true
+    }
+  ]
+}

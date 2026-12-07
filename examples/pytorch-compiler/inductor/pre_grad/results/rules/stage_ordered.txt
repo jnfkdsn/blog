@@ -1,0 +1,21 @@
+## before
+
+
+
+def forward(self, x):
+    split = x.split(4, dim = -1);  x = None
+    getitem = split[0]
+    getitem_1 = split[1]
+    getitem_2 = split[2];  split = None
+    cat = torch.cat([getitem, getitem_1, getitem_2], dim = -1);  getitem = getitem_1 = getitem_2 = None
+    add = cat + 1;  cat = None
+    return add
+    
+## pre_grad_passes
+
+
+
+def forward(self, x):
+    add = x + 1;  x = None
+    return add
+    

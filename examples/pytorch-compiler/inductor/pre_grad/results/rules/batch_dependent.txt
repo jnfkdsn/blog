@@ -1,0 +1,22 @@
+## before
+
+
+
+def forward(self, x):
+    w1 = self.w1
+    linear = torch._C._nn.linear(x, w1);  x = w1 = None
+    w2 = self.w2
+    linear_1 = torch._C._nn.linear(linear, w2);  w2 = None
+    return (linear, linear_1)
+    
+## batch_linear
+
+
+
+def forward(self, x):
+    w1 = self.w1
+    linear = torch._C._nn.linear(x, w1);  x = w1 = None
+    w2 = self.w2
+    linear_1 = torch._C._nn.linear(linear, w2);  w2 = None
+    return (linear, linear_1)
+    

@@ -1,0 +1,38 @@
+{
+  "environment": {
+    "torch": "2.14.1+cu126",
+    "cuda_runtime": "12.6",
+    "triton": "3.8.0",
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "capability": "8.9",
+    "sm_count": 24,
+    "l2_bytes": 33554432,
+    "memory_bytes": 8585216000
+  },
+  "commit": "5c4886908584029761b579af026dcfb627c84070",
+  "seed": 123,
+  "shape": [
+    2,
+    4,
+    32,
+    64
+  ],
+  "dtype": "float16",
+  "atol": 0.002,
+  "rtol": 0.02,
+  "cases": [
+    {
+      "dim": -1,
+      "max_abs_error": 0.0009765625,
+      "passes_numerics": true,
+      "attention_rewrites": 1
+    },
+    {
+      "dim": -2,
+      "max_abs_error": 0.66943359375,
+      "passes_numerics": false,
+      "attention_rewrites": 1
+    }
+  ],
+  "purpose": "Regression observation; a failed comparison is retained explicitly."
+}

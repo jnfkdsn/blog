@@ -1,0 +1,43 @@
+## before
+
+
+
+def forward(self, x):
+    split = torch.functional.split(x, [8, 4], dim = 1);  x = None
+    getitem = split[0]
+    getitem_1 = split[1];  split = None
+    split_1 = torch.functional.split(getitem, [4, 4], dim = 1);  getitem = None
+    getitem_2 = split_1[0]
+    getitem_3 = split_1[1];  split_1 = None
+    add = getitem_2 + getitem_3;  getitem_2 = getitem_3 = None
+    add_1 = getitem_1 + 1;  getitem_1 = None
+    return (add, add_1)
+    
+## normalized
+
+
+
+def forward(self, x):
+    split = torch.functional.split(x, [8, 4], dim = 1);  x = None
+    getitem = split[0]
+    getitem_1 = split[1];  split = None
+    split_1 = torch.functional.split(getitem, [4, 4], dim = 1);  getitem = None
+    getitem_2 = split_1[0]
+    getitem_3 = split_1[1];  split_1 = None
+    add = getitem_2 + getitem_3;  getitem_2 = getitem_3 = None
+    add_1 = getitem_1 + 1;  getitem_1 = None
+    return (add, add_1)
+    
+## merged_splits
+
+
+
+def forward(self, x):
+    split_2 = torch.functional.split(x, [4, 4, 4], dim = 1);  x = None
+    getitem_5 = split_2[1]
+    getitem_4 = split_2[0]
+    getitem_1 = split_2[2];  split_2 = None
+    add = getitem_4 + getitem_5;  getitem_4 = getitem_5 = None
+    add_1 = getitem_1 + 1;  getitem_1 = None
+    return (add, add_1)
+    

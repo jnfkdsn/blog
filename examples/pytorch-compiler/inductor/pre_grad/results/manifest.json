@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-28",
+  "torch": "2.14.1+cu126",
+  "torch_commit": "5c4886908584029761b579af026dcfb627c84070",
+  "python": "3.12.4",
+  "source_sha256": {
+    "_inductor/fx_passes/pre_grad.py": "f487c3f3359b7dd55effe7a62823f16f17a8689ef539099a09462bd50da89c75",
+    "_inductor/fx_passes/split_cat.py": "be118a81c1f5844addc9eb14faada879b98eb223e0da1da3b29b3c051c0d80f9",
+    "_inductor/fx_passes/group_batch_fusion.py": "de32d96a7c9a087dad437d95a1e1bbe196ea585ff3f9c5565e48a0d6331287a9",
+    "_inductor/fx_passes/efficient_conv_bn_eval.py": "05ecd1be8013f7088e80fc1d1ac5f8a42c14c206dea07c3f282834b3a1418fd6",
+    "_inductor/config.py": "9171c2ed249e13a19a2ae22dba0db14f3c4fe11762108f87c8a4e85f96945b0a"
+  },
+  "script_sha256": {
+    "benchmark.py": "523ccf0432d7758d39276c93eaad4fce08802f63458a08abc473051b7c2eb5ca",
+    "models.py": "959f15c5d3d78e401a26096574f8ff0d548f51252f2e287c45e51993bcfc5ef9",
+    "observe.py": "e4d61ceab693df12d79f18ca3a68f9f8fe6d62c136feda1685f2a3c7fd2df668"
+  },
+  "commands_from_blog_root": [
+    "python examples/pytorch-compiler/inductor/pre_grad/observe.py --out examples/pytorch-compiler/inductor/pre_grad/results/rules",
+    "python examples/pytorch-compiler/inductor/pre_grad/benchmark.py --out ../artifacts/pre-grad-chapter-20261128/gpu-v2"
+  ],
+  "gpu_results_origin": "Selected files copied byte-for-byte from artifacts/pre-grad-chapter-20261128/gpu-v2; trace dirs and cache omitted",
+  "rule_harness": "symbolic_trace + example_value metadata, selected actual upstream rules; stage_ordered and conv_frozen invoke pre_grad_passes",
+  "verification": {
+    "cpu": "13 graphs, each 3 input value sets, retained BN state compared",
+    "gpu": "5 before/after pairs, forward numerical checks; six alternating timing rounds",
+    "timing_scope": "CUDA events over 100 repeated host calls, warm caches; includes host submission gaps, excludes compilation",
+    "not_tested": [
+      "training backward correctness",
+      "all dynamic-shape/alias/mutation variants",
+      "per-kernel profiler attribution",
+      "GPU performance of batch_linear_lhs"
+    ]
+  }
+}

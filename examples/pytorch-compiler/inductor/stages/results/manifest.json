@@ -1,0 +1,837 @@
+{
+  "recorded": "2026-11-29",
+  "torch": "2.14.1+cu126",
+  "commit": "5c4886908584029761b579af026dcfb627c84070",
+  "triton": "3.8.0",
+  "python": "3.12.4",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "commands_from_blog": [
+    "python examples/pytorch-compiler/inductor/stages/graphs.py all",
+    "python examples/pytorch-compiler/inductor/stages/gpu.py attention",
+    "python examples/pytorch-compiler/inductor/stages/gpu.py attention_sigmoid",
+    "python examples/pytorch-compiler/inductor/stages/gpu.py cudagraph",
+    "python examples/pytorch-compiler/inductor/stages/gpu.py flatten",
+    "python examples/pytorch-compiler/inductor/stages/gpu.py gemm_default",
+    "python examples/pytorch-compiler/inductor/stages/gpu.py live",
+    "python examples/pytorch-compiler/inductor/stages/gpu.py no_reuse",
+    "python examples/pytorch-compiler/inductor/stages/gpu.py pad_default",
+    "python examples/pytorch-compiler/inductor/stages/gpu.py pad_forced",
+    "python examples/pytorch-compiler/inductor/stages/gpu.py peak_baseline",
+    "python examples/pytorch-compiler/inductor/stages/gpu.py peak_reorder",
+    "python examples/pytorch-compiler/inductor/stages/gpu.py pool",
+    "python examples/pytorch-compiler/inductor/stages/gpu.py reuse",
+    "python examples/pytorch-compiler/inductor/stages/gpu.py template_fused",
+    "python examples/pytorch-compiler/inductor/stages/gpu.py template_separate",
+    "python examples/pytorch-compiler/inductor/stages/gpu.py view",
+    "python examples/pytorch-compiler/inductor/stages/attention_axes.py",
+    "python examples/pytorch-compiler/inductor/stages/codegen.py index",
+    "python examples/pytorch-compiler/inductor/stages/codegen.py reduction",
+    "python examples/pytorch-compiler/inductor/stages/codegen.py reduction --looped",
+    "python examples/pytorch-compiler/inductor/stages/codegen.py reduction --autotune",
+    "python examples/pytorch-compiler/inductor/stages/codegen.py reduction --cols 3001 --autotune",
+    "python examples/pytorch-compiler/inductor/stages/cache.py"
+  ],
+  "files": {
+    "graphs/clone_internal_after.py": {
+      "sha256": "7e83209d1301bdef99f244c0df8e65ba7e3193e6c407cbea18b66cee7a8e0bde",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/clone_internal_after.py"
+    },
+    "graphs/clone_internal_before.py": {
+      "sha256": "4eea7afdfa57af071b21761c80d68ee33d160b7920c70b67c25372c81fd1bb1e",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/clone_internal_before.py"
+    },
+    "graphs/clone_output_after.py": {
+      "sha256": "7c59ccad56f449c1aa8b183206ae07f658eadd74dbfafc38db72efe0d4c3a2ab",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/clone_output_after.py"
+    },
+    "graphs/clone_output_before.py": {
+      "sha256": "7c59ccad56f449c1aa8b183206ae07f658eadd74dbfafc38db72efe0d4c3a2ab",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/clone_output_before.py"
+    },
+    "graphs/constant_after.py": {
+      "sha256": "8216a83fa35bbb8a07b6eeac2916e6674fbedbf1644235a476fc579fbe7fb9e6",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/constant_after.py"
+    },
+    "graphs/constant_before.py": {
+      "sha256": "1fd53dd3965bcbea339c1282aa2a68d42811eb0edf988173f83750ff53abc89e",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/constant_before.py"
+    },
+    "graphs/double_relu_after.py": {
+      "sha256": "6295c967c482f83f96013c35b0ce0714562dd7d651ec0630a737ff06de7fb419",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/double_relu_after.py"
+    },
+    "graphs/double_relu_before.py": {
+      "sha256": "e7ef38486a7058d5dd157c0588f1d685f759016e6cc24035c39203cf718827c1",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/double_relu_before.py"
+    },
+    "graphs/double_relu_shared_after.py": {
+      "sha256": "2c5b808fff37fad6cf822e360ddfb54e2dbe6f54b73f5e97778cea2d7ea961ed",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/double_relu_shared_after.py"
+    },
+    "graphs/double_relu_shared_before.py": {
+      "sha256": "2c5b808fff37fad6cf822e360ddfb54e2dbe6f54b73f5e97778cea2d7ea961ed",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/double_relu_shared_before.py"
+    },
+    "graphs/index_input_after.py": {
+      "sha256": "c5ef436f5302bf82d4c5c21caccf3714f12eb6f1f82b627a554a201230fc7d4c",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/index_input_after.py"
+    },
+    "graphs/index_input_before.py": {
+      "sha256": "c5ef436f5302bf82d4c5c21caccf3714f12eb6f1f82b627a554a201230fc7d4c",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/index_input_before.py"
+    },
+    "graphs/index_live_after.py": {
+      "sha256": "4a01ac5939dde9ff571b86051d34c3f2ee07c2c546495baa5a5fe0243a5279a7",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/index_live_after.py"
+    },
+    "graphs/index_live_before.py": {
+      "sha256": "4a01ac5939dde9ff571b86051d34c3f2ee07c2c546495baa5a5fe0243a5279a7",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/index_live_before.py"
+    },
+    "graphs/index_local_after.py": {
+      "sha256": "04ce9bb1fa4925fa95323c93db6b2d074623999e606ac334b6c48d1272cfa45e",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/index_local_after.py"
+    },
+    "graphs/index_local_before.py": {
+      "sha256": "6c2ef3a5f35b23737e9bc431475d1e24ca117a3e0f09feb74fc0f4999f4901cf",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/index_local_before.py"
+    },
+    "graphs/index_mutating_after.py": {
+      "sha256": "8871bb17911278a9e02b94205470270f242e3c6200e437abaf1721fca27f7419",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/index_mutating_after.py"
+    },
+    "graphs/index_mutating_before.py": {
+      "sha256": "7e7c31fd9a279898491f7eaa04fa0f9bac0ba664a66b16e2250bb1bbb53e2b30",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/index_mutating_before.py"
+    },
+    "graphs/locality_after.py": {
+      "sha256": "aead0c47dcd8e513335549457aecacbf53560e1072ee27203d943d2b86e3a59e",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/locality_after.py"
+    },
+    "graphs/locality_before.py": {
+      "sha256": "2134303c404eed6193191244d6515169d3e6bf4cea0f3b3d1f89006cc3438749",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/locality_before.py"
+    },
+    "graphs/recompute_sigmoid_bw.py": {
+      "sha256": "78fff66d859c02326d1faf50486c86273a603e5e90da5c924c8f1dfc322d874d",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/recompute_sigmoid_bw.py"
+    },
+    "graphs/recompute_sigmoid_fw.py": {
+      "sha256": "02ae4b1dd95c134e2f245e8e166b7506e3cf317314529ad3ad4997b9ec9b492b",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/recompute_sigmoid_fw.py"
+    },
+    "graphs/report.json": {
+      "sha256": "ec9613f22a9fc83f90e9766b10461f6085adde6c455fbf2d31cd8a11e5d8b3b3",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/report.json"
+    },
+    "graphs/returned_sigmoid_bw.py": {
+      "sha256": "3341f66902767e2f7190357e8c9b3d6926d80b9ba1b11eca76f5e7672c9a81c2",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/returned_sigmoid_bw.py"
+    },
+    "graphs/returned_sigmoid_fw.py": {
+      "sha256": "ccac85f8b97da10b4e06674267aaa72d896ac85c068927920ff9c37a0c41df09",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/returned_sigmoid_fw.py"
+    },
+    "graphs/runtime_after.py": {
+      "sha256": "63200baef14debf1e3dfbc59881046850b140c253abf194299b4cf117c8862d2",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/runtime_after.py"
+    },
+    "graphs/runtime_before.py": {
+      "sha256": "63200baef14debf1e3dfbc59881046850b140c253abf194299b4cf117c8862d2",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/runtime_before.py"
+    },
+    "graphs/save_sigmoid_bw.py": {
+      "sha256": "7653799a4ca3343d9cfe55b8f989cfbf8fb60dee76a14690c3d4144f9a742b39",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/save_sigmoid_bw.py"
+    },
+    "graphs/save_sigmoid_fw.py": {
+      "sha256": "ff023d63442d7ca3bd91fdb4ca8c12aa462d97c683c6741b510a55685434f786",
+      "original": "artifacts/inductor-stages-20261129/graphs-final/save_sigmoid_fw.py"
+    },
+    "gpu/attention/fx_graph_transformed.py": {
+      "sha256": "26ec40be8fe3c142639d7cf42f599358bc51a3785529e502ee1b6ee0f24eb41d",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/attention/fx_graph_transformed.py"
+    },
+    "gpu/attention/ir_pre_fusion.txt": {
+      "sha256": "47542cff657cdacbc4f9da2c8a51f527ea5a2817afb8568f4304097c2a626cf0",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/attention/ir_pre_fusion.txt"
+    },
+    "gpu/attention/report.json": {
+      "sha256": "922da8f0bc23831f513a025081d87988812573ec8296929c56ee07ac1cc500f7",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/attention/report.json"
+    },
+    "gpu/attention/output_code.py": {
+      "sha256": "2d0e032d1a2e6ac01540f99e36de322d448721e26dbfbeae0413170de44f971a",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/attention/output_code.py"
+    },
+    "gpu/attention/memory.txt": {
+      "sha256": "cfc2c76af4f750da0c436062cfedc61b0fbf9664449e4aa06c2aa94c96dff93f",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/attention/memory.log"
+    },
+    "gpu/attention/joint_before.py": {
+      "sha256": "3b99041affa984a3bc644bf7aa8f21a8c9bae7887ef7457fbe539ed0e2ed478a",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/attention/joint_before.py"
+    },
+    "gpu/attention/fx_graph_readable.py": {
+      "sha256": "26ec40be8fe3c142639d7cf42f599358bc51a3785529e502ee1b6ee0f24eb41d",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/attention/fx_graph_readable.py"
+    },
+    "gpu/attention/ir_post_fusion.txt": {
+      "sha256": "47542cff657cdacbc4f9da2c8a51f527ea5a2817afb8568f4304097c2a626cf0",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/attention/ir_post_fusion.txt"
+    },
+    "gpu/attention/joint_after.py": {
+      "sha256": "2a0c8a6ab4c3ab2f81510c37919dec8e31061f19dc59c57be70817acf84ebfa4",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/attention/joint_after.py"
+    },
+    "gpu/attention_sigmoid/fx_graph_transformed.py": {
+      "sha256": "3072d6f0d8cc78891e048f3fdd8609634c6aba0627b4a1853a245b72aa81f738",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/attention_sigmoid/fx_graph_transformed.py"
+    },
+    "gpu/attention_sigmoid/ir_pre_fusion.txt": {
+      "sha256": "b5e1dfec0b06a204df90b7abe8cb71ca8fd357c11859f3935a1ef44d9ed85e89",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/attention_sigmoid/ir_pre_fusion.txt"
+    },
+    "gpu/attention_sigmoid/report.json": {
+      "sha256": "0197dcea38fc402ce683dd6ca46458204ce63c6ee1e8c86eb6e4d3081fff5fc7",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/attention_sigmoid/report.json"
+    },
+    "gpu/attention_sigmoid/output_code.py": {
+      "sha256": "59d2cd7348f9cbc7529df2c8e36770f5366177f4be27f6f1015ac9d1a9da2e01",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/attention_sigmoid/output_code.py"
+    },
+    "gpu/attention_sigmoid/memory.txt": {
+      "sha256": "9260a3724d62f184734052928a9864a02e8a9f9aed27e57a19ef63352a448bd8",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/attention_sigmoid/memory.log"
+    },
+    "gpu/attention_sigmoid/joint_before.py": {
+      "sha256": "129870db2f1243b0c5f02f775c95d09a60100d81b257abc05d9c540b8e4aba55",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/attention_sigmoid/joint_before.py"
+    },
+    "gpu/attention_sigmoid/fx_graph_readable.py": {
+      "sha256": "e50e2c9d207007954a7bede6d966baa5839ecbcc456072a56120a8e158ae2b78",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/attention_sigmoid/fx_graph_readable.py"
+    },
+    "gpu/attention_sigmoid/ir_post_fusion.txt": {
+      "sha256": "8cee657fc97fb4833fff322d929f88016dfe78635ae4731ece038a2234768fd3",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/attention_sigmoid/ir_post_fusion.txt"
+    },
+    "gpu/attention_sigmoid/joint_after.py": {
+      "sha256": "129870db2f1243b0c5f02f775c95d09a60100d81b257abc05d9c540b8e4aba55",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/attention_sigmoid/joint_after.py"
+    },
+    "gpu/cudagraph/fx_graph_transformed.py": {
+      "sha256": "84cf03d6852d089503776c729576102bebfe0a8e7b63fa60c2811a5e48477c49",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/cudagraph/fx_graph_transformed.py"
+    },
+    "gpu/cudagraph/ir_pre_fusion.txt": {
+      "sha256": "aa580506a2e17783864f021af4deda625734e64f820fb2df336ebba940d06c7e",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/cudagraph/ir_pre_fusion.txt"
+    },
+    "gpu/cudagraph/report.json": {
+      "sha256": "a0103753bdbbe20c690e1a78e3c757a5bbb36095099165425585440c3df73b97",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/cudagraph/report.json"
+    },
+    "gpu/cudagraph/output_code.py": {
+      "sha256": "0b53a5213f95063eeea93cc4a73d6974c303f05e83df56dcb9dec0b6947f10e7",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/cudagraph/output_code.py"
+    },
+    "gpu/cudagraph/memory.txt": {
+      "sha256": "76c3ac367df58004b5c7360cbfb4e6b271d53671a6c71bd7a0af6f769e1bae82",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/cudagraph/memory.log"
+    },
+    "gpu/cudagraph/joint_before.py": {
+      "sha256": "c77569273c1538d64c3800ae147b96c6641d3f96d7cd4955aca5d0c39f63dbc7",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/cudagraph/joint_before.py"
+    },
+    "gpu/cudagraph/fx_graph_readable.py": {
+      "sha256": "84cf03d6852d089503776c729576102bebfe0a8e7b63fa60c2811a5e48477c49",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/cudagraph/fx_graph_readable.py"
+    },
+    "gpu/cudagraph/ir_post_fusion.txt": {
+      "sha256": "aa580506a2e17783864f021af4deda625734e64f820fb2df336ebba940d06c7e",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/cudagraph/ir_post_fusion.txt"
+    },
+    "gpu/cudagraph/joint_after.py": {
+      "sha256": "c77569273c1538d64c3800ae147b96c6641d3f96d7cd4955aca5d0c39f63dbc7",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/cudagraph/joint_after.py"
+    },
+    "gpu/flatten/fx_graph_transformed.py": {
+      "sha256": "98e1c702e595f733df6d8c79ae2bd00a3cea5c3499384b33a5a9e18d7b6f83d5",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/flatten/fx_graph_transformed.py"
+    },
+    "gpu/flatten/ir_pre_fusion.txt": {
+      "sha256": "6ff0304a70ff4267584bfce1f9b7c85c5de59c12581c49141bac4bf3b882788e",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/flatten/ir_pre_fusion.txt"
+    },
+    "gpu/flatten/report.json": {
+      "sha256": "d4681ec0c07bb7c8be0eb64461867ad8b00c1541fb18c21a3e0ad3b6e740b061",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/flatten/report.json"
+    },
+    "gpu/flatten/output_code.py": {
+      "sha256": "36bfa2582fa7781216855b665c9eeac5e1de237b05654c61e4268762f3fd7fb3",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/flatten/output_code.py"
+    },
+    "gpu/flatten/memory.txt": {
+      "sha256": "c45b1a9d04b90d754ecd7074ae243c4448b0fd341ede0f40baeae1305a7e81b8",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/flatten/memory.log"
+    },
+    "gpu/flatten/joint_before.py": {
+      "sha256": "dda7f8499c27644cf66f0e1bfe6b7131ff91ffd701382f1964d74d20f540a0a7",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/flatten/joint_before.py"
+    },
+    "gpu/flatten/fx_graph_readable.py": {
+      "sha256": "d1e28cf10f90c65af0d4f66c8dde1272042f56c66b8fca617f48e95e6b04ba38",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/flatten/fx_graph_readable.py"
+    },
+    "gpu/flatten/ir_post_fusion.txt": {
+      "sha256": "8294eaf80f542e3fa1a45f007dae04253ce84a72e6bcf802106b154f6b67e74e",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/flatten/ir_post_fusion.txt"
+    },
+    "gpu/flatten/joint_after.py": {
+      "sha256": "dda7f8499c27644cf66f0e1bfe6b7131ff91ffd701382f1964d74d20f540a0a7",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/flatten/joint_after.py"
+    },
+    "gpu/gemm_default/fx_graph_transformed.py": {
+      "sha256": "9bd6cefaf413b9714e54df1c5356449f55b4d97cc8f5574f9049e7db2ad65a74",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/gemm_default/fx_graph_transformed.py"
+    },
+    "gpu/gemm_default/ir_pre_fusion.txt": {
+      "sha256": "5c9e2fd934fb8bec9f64581c2a000f02bac9b3d9952f10b37752341fcb60bb14",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/gemm_default/ir_pre_fusion.txt"
+    },
+    "gpu/gemm_default/report.json": {
+      "sha256": "362791f4424873298160efff4498756df296bcf3e0c0d13f570dd2ec9ccac623",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/gemm_default/report.json"
+    },
+    "gpu/gemm_default/output_code.py": {
+      "sha256": "e1e625a58424f608f1b9ef4e9d91567c9f78184153f8d8b11cb46a1d812104d3",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/gemm_default/output_code.py"
+    },
+    "gpu/gemm_default/memory.txt": {
+      "sha256": "44a0c87ff03f3535a1ce778cce42d94612a177b9959304433bee2cd55e400926",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/gemm_default/memory.log"
+    },
+    "gpu/gemm_default/joint_before.py": {
+      "sha256": "3ccd8b3d033bc64cadeed04529f575f39c3ea6826e4c4cce85ced25758a6018e",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/gemm_default/joint_before.py"
+    },
+    "gpu/gemm_default/fx_graph_readable.py": {
+      "sha256": "9bd6cefaf413b9714e54df1c5356449f55b4d97cc8f5574f9049e7db2ad65a74",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/gemm_default/fx_graph_readable.py"
+    },
+    "gpu/gemm_default/ir_post_fusion.txt": {
+      "sha256": "6dc785975b5b5f594397006e4d7b649aca4f2110f5f17f761f828a891ab1cce1",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/gemm_default/ir_post_fusion.txt"
+    },
+    "gpu/gemm_default/joint_after.py": {
+      "sha256": "3ccd8b3d033bc64cadeed04529f575f39c3ea6826e4c4cce85ced25758a6018e",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/gemm_default/joint_after.py"
+    },
+    "gpu/live/fx_graph_transformed.py": {
+      "sha256": "750eeb3e85d541b95755de43a2436987c9ec838e9588d0728ff718dce0c4b22c",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/live/fx_graph_transformed.py"
+    },
+    "gpu/live/ir_pre_fusion.txt": {
+      "sha256": "2aef19aff7ba7dd71acfd0a74f67433385fd279d62bc0d9ccb931214f0561d41",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/live/ir_pre_fusion.txt"
+    },
+    "gpu/live/report.json": {
+      "sha256": "53dccf565ebffd8de346260f113f262882e071b424ec69baf488d3d1b5f9354e",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/live/report.json"
+    },
+    "gpu/live/output_code.py": {
+      "sha256": "a3ab39b87bdc2f0a8626a64b9039aacb019c4d58b29bbfa1215eb8769dc130d4",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/live/output_code.py"
+    },
+    "gpu/live/memory.txt": {
+      "sha256": "043e406971e01f0e8d9641e71bb0696a209253da8e28b3fd827c363fb588cb2e",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/live/memory.log"
+    },
+    "gpu/live/joint_before.py": {
+      "sha256": "04568ce5976b2d8441ec77408adf985e3231c8a1ee06901045d4d10c1986cbb7",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/live/joint_before.py"
+    },
+    "gpu/live/fx_graph_readable.py": {
+      "sha256": "750eeb3e85d541b95755de43a2436987c9ec838e9588d0728ff718dce0c4b22c",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/live/fx_graph_readable.py"
+    },
+    "gpu/live/ir_post_fusion.txt": {
+      "sha256": "2aef19aff7ba7dd71acfd0a74f67433385fd279d62bc0d9ccb931214f0561d41",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/live/ir_post_fusion.txt"
+    },
+    "gpu/live/joint_after.py": {
+      "sha256": "04568ce5976b2d8441ec77408adf985e3231c8a1ee06901045d4d10c1986cbb7",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/live/joint_after.py"
+    },
+    "gpu/no_reuse/fx_graph_transformed.py": {
+      "sha256": "84cf03d6852d089503776c729576102bebfe0a8e7b63fa60c2811a5e48477c49",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/no_reuse/fx_graph_transformed.py"
+    },
+    "gpu/no_reuse/ir_pre_fusion.txt": {
+      "sha256": "aa580506a2e17783864f021af4deda625734e64f820fb2df336ebba940d06c7e",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/no_reuse/ir_pre_fusion.txt"
+    },
+    "gpu/no_reuse/report.json": {
+      "sha256": "b99b90057e9a2ce6b8786f6b3ec84dfa2ed7768541735065bf3d0fe2d3fa85e9",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/no_reuse/report.json"
+    },
+    "gpu/no_reuse/output_code.py": {
+      "sha256": "83b644443f06f7f8632fe60334d793890b0ea2fb60cca26321ec9a48305ceccc",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/no_reuse/output_code.py"
+    },
+    "gpu/no_reuse/memory.txt": {
+      "sha256": "76c3ac367df58004b5c7360cbfb4e6b271d53671a6c71bd7a0af6f769e1bae82",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/no_reuse/memory.log"
+    },
+    "gpu/no_reuse/joint_before.py": {
+      "sha256": "c77569273c1538d64c3800ae147b96c6641d3f96d7cd4955aca5d0c39f63dbc7",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/no_reuse/joint_before.py"
+    },
+    "gpu/no_reuse/fx_graph_readable.py": {
+      "sha256": "84cf03d6852d089503776c729576102bebfe0a8e7b63fa60c2811a5e48477c49",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/no_reuse/fx_graph_readable.py"
+    },
+    "gpu/no_reuse/ir_post_fusion.txt": {
+      "sha256": "aa580506a2e17783864f021af4deda625734e64f820fb2df336ebba940d06c7e",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/no_reuse/ir_post_fusion.txt"
+    },
+    "gpu/no_reuse/joint_after.py": {
+      "sha256": "c77569273c1538d64c3800ae147b96c6641d3f96d7cd4955aca5d0c39f63dbc7",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/no_reuse/joint_after.py"
+    },
+    "gpu/pad_default/fx_graph_transformed.py": {
+      "sha256": "6b9d658bccd8b80421a3c970bde8831e49f956b909834544253b99917db2dcaf",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pad_default/fx_graph_transformed.py"
+    },
+    "gpu/pad_default/ir_pre_fusion.txt": {
+      "sha256": "e9349a3f49693830283cd2c4599fcdc27c44c45ca931aed1da99e1e8c4c68b78",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pad_default/ir_pre_fusion.txt"
+    },
+    "gpu/pad_default/report.json": {
+      "sha256": "83ac503aeebe17958838b9b22187196255412d0a03f48e5ae1b2ae80265338b1",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pad_default/report.json"
+    },
+    "gpu/pad_default/output_code.py": {
+      "sha256": "f4ea0c970b6af196473cdaf7a89eb2ab8d2e8f35b4511ae07d38a592e0c76259",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pad_default/output_code.py"
+    },
+    "gpu/pad_default/memory.txt": {
+      "sha256": "3aa1316a51324bbbbedc0ed393a0b3ef82d5a73f2ab9f56bee82b865cd1b7cfc",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pad_default/memory.log"
+    },
+    "gpu/pad_default/joint_before.py": {
+      "sha256": "c4da98436553a30930225e20f7cfe6cf683bc1e6bee9695c22b8abdd5fa7cc05",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pad_default/joint_before.py"
+    },
+    "gpu/pad_default/fx_graph_readable.py": {
+      "sha256": "6b9d658bccd8b80421a3c970bde8831e49f956b909834544253b99917db2dcaf",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pad_default/fx_graph_readable.py"
+    },
+    "gpu/pad_default/ir_post_fusion.txt": {
+      "sha256": "e9349a3f49693830283cd2c4599fcdc27c44c45ca931aed1da99e1e8c4c68b78",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pad_default/ir_post_fusion.txt"
+    },
+    "gpu/pad_default/joint_after.py": {
+      "sha256": "c4da98436553a30930225e20f7cfe6cf683bc1e6bee9695c22b8abdd5fa7cc05",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pad_default/joint_after.py"
+    },
+    "gpu/pad_forced/fx_graph_transformed.py": {
+      "sha256": "818fcd75fc29cfce566066e294fb2b6de59c8977500b6cf8e5dc8dfb7445e0fd",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pad_forced/fx_graph_transformed.py"
+    },
+    "gpu/pad_forced/ir_pre_fusion.txt": {
+      "sha256": "1b743ef7d8a6cdb89746a22e5b7379c72839955498e7d1916947a39d10b0401e",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pad_forced/ir_pre_fusion.txt"
+    },
+    "gpu/pad_forced/report.json": {
+      "sha256": "f0da5893a33fb0906dbf03a6510cc569ab42abc629ecd89a495c49a8a58b2fe2",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pad_forced/report.json"
+    },
+    "gpu/pad_forced/output_code.py": {
+      "sha256": "c1c9bda2d3de527d8a9c57bec7fe1d4d7e30ebc1fde371f3a86e435336adaa05",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pad_forced/output_code.py"
+    },
+    "gpu/pad_forced/memory.txt": {
+      "sha256": "043e406971e01f0e8d9641e71bb0696a209253da8e28b3fd827c363fb588cb2e",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pad_forced/memory.log"
+    },
+    "gpu/pad_forced/joint_before.py": {
+      "sha256": "c4da98436553a30930225e20f7cfe6cf683bc1e6bee9695c22b8abdd5fa7cc05",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pad_forced/joint_before.py"
+    },
+    "gpu/pad_forced/fx_graph_readable.py": {
+      "sha256": "818fcd75fc29cfce566066e294fb2b6de59c8977500b6cf8e5dc8dfb7445e0fd",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pad_forced/fx_graph_readable.py"
+    },
+    "gpu/pad_forced/ir_post_fusion.txt": {
+      "sha256": "dc336f6d35149ee05338c864881f4fbe1439a56a477cb8e5eb035749b2b232a4",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pad_forced/ir_post_fusion.txt"
+    },
+    "gpu/pad_forced/joint_after.py": {
+      "sha256": "9794fed4315498caca214d073793ad5dccaa67442021cb8e488f3a659d6cbc47",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pad_forced/joint_after.py"
+    },
+    "gpu/peak_baseline/fx_graph_transformed.py": {
+      "sha256": "024f0f857c2e6e45e7d3e70a5fc2297ccdceb922f3a3a74cc9d966abbd55c055",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/peak_baseline/fx_graph_transformed.py"
+    },
+    "gpu/peak_baseline/ir_pre_fusion.txt": {
+      "sha256": "1c3ef52c875c012675f4c66e643c6aba07cd00202ed4c1e6c09768ba83ee4cbd",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/peak_baseline/ir_pre_fusion.txt"
+    },
+    "gpu/peak_baseline/report.json": {
+      "sha256": "5ccf20452cbb15e15f5b8d8a49af59fc43566a7bdee3533c7540456cf88ebed4",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/peak_baseline/report.json"
+    },
+    "gpu/peak_baseline/output_code.py": {
+      "sha256": "f3cd5423a6d31d5b6dc676223e7c5a5ba85f4a93d92e5d75b4c462489d4f1382",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/peak_baseline/output_code.py"
+    },
+    "gpu/peak_baseline/joint_before.py": {
+      "sha256": "6041b8b7df5eefbb495841a462de8e381ea97e1ca16ed91b948f35b8d2058171",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/peak_baseline/joint_before.py"
+    },
+    "gpu/peak_baseline/fx_graph_readable.py": {
+      "sha256": "024f0f857c2e6e45e7d3e70a5fc2297ccdceb922f3a3a74cc9d966abbd55c055",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/peak_baseline/fx_graph_readable.py"
+    },
+    "gpu/peak_baseline/ir_post_fusion.txt": {
+      "sha256": "f9783bf91b2ab9b5e6958599ea8c0b34dd57247109e28e6d704d96f963d5a54b",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/peak_baseline/ir_post_fusion.txt"
+    },
+    "gpu/peak_baseline/joint_after.py": {
+      "sha256": "6041b8b7df5eefbb495841a462de8e381ea97e1ca16ed91b948f35b8d2058171",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/peak_baseline/joint_after.py"
+    },
+    "gpu/peak_reorder/fx_graph_transformed.py": {
+      "sha256": "024f0f857c2e6e45e7d3e70a5fc2297ccdceb922f3a3a74cc9d966abbd55c055",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/peak_reorder/fx_graph_transformed.py"
+    },
+    "gpu/peak_reorder/ir_pre_fusion.txt": {
+      "sha256": "1c3ef52c875c012675f4c66e643c6aba07cd00202ed4c1e6c09768ba83ee4cbd",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/peak_reorder/ir_pre_fusion.txt"
+    },
+    "gpu/peak_reorder/report.json": {
+      "sha256": "27489b363d2c21c64cd9f863d3db925758064b400b22ee7b023ab9addc326d15",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/peak_reorder/report.json"
+    },
+    "gpu/peak_reorder/output_code.py": {
+      "sha256": "306d07c35337775ebdb6ad1c400fb9ce2896c691b7fc912c118f24133f6fa8dc",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/peak_reorder/output_code.py"
+    },
+    "gpu/peak_reorder/memory.txt": {
+      "sha256": "765335ecb8b8f3db98020673511c4600be01052f9efe0d29a7153eb43d7e4d2d",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/peak_reorder/memory.log"
+    },
+    "gpu/peak_reorder/joint_before.py": {
+      "sha256": "6041b8b7df5eefbb495841a462de8e381ea97e1ca16ed91b948f35b8d2058171",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/peak_reorder/joint_before.py"
+    },
+    "gpu/peak_reorder/fx_graph_readable.py": {
+      "sha256": "024f0f857c2e6e45e7d3e70a5fc2297ccdceb922f3a3a74cc9d966abbd55c055",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/peak_reorder/fx_graph_readable.py"
+    },
+    "gpu/peak_reorder/ir_post_fusion.txt": {
+      "sha256": "abf28e3266dd8a1303736aaba9f337adac8e67cd10c39877499579222e2c2450",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/peak_reorder/ir_post_fusion.txt"
+    },
+    "gpu/peak_reorder/joint_after.py": {
+      "sha256": "6041b8b7df5eefbb495841a462de8e381ea97e1ca16ed91b948f35b8d2058171",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/peak_reorder/joint_after.py"
+    },
+    "gpu/pool/fx_graph_transformed.py": {
+      "sha256": "84cf03d6852d089503776c729576102bebfe0a8e7b63fa60c2811a5e48477c49",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pool/fx_graph_transformed.py"
+    },
+    "gpu/pool/ir_pre_fusion.txt": {
+      "sha256": "aa580506a2e17783864f021af4deda625734e64f820fb2df336ebba940d06c7e",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pool/ir_pre_fusion.txt"
+    },
+    "gpu/pool/report.json": {
+      "sha256": "58493b9b1c78ff11d5ea278a0428b2cfceac3dfd6ea7ce4cc88f0c58ea6a410c",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pool/report.json"
+    },
+    "gpu/pool/output_code.py": {
+      "sha256": "7a65ab180f213618d27cb7d81a20b5b416cba1ffe87a0436c390e6b1374e8148",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pool/output_code.py"
+    },
+    "gpu/pool/memory.txt": {
+      "sha256": "76c3ac367df58004b5c7360cbfb4e6b271d53671a6c71bd7a0af6f769e1bae82",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pool/memory.log"
+    },
+    "gpu/pool/joint_before.py": {
+      "sha256": "c77569273c1538d64c3800ae147b96c6641d3f96d7cd4955aca5d0c39f63dbc7",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pool/joint_before.py"
+    },
+    "gpu/pool/fx_graph_readable.py": {
+      "sha256": "84cf03d6852d089503776c729576102bebfe0a8e7b63fa60c2811a5e48477c49",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pool/fx_graph_readable.py"
+    },
+    "gpu/pool/ir_post_fusion.txt": {
+      "sha256": "aa580506a2e17783864f021af4deda625734e64f820fb2df336ebba940d06c7e",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pool/ir_post_fusion.txt"
+    },
+    "gpu/pool/joint_after.py": {
+      "sha256": "c77569273c1538d64c3800ae147b96c6641d3f96d7cd4955aca5d0c39f63dbc7",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/pool/joint_after.py"
+    },
+    "gpu/reuse/fx_graph_transformed.py": {
+      "sha256": "84cf03d6852d089503776c729576102bebfe0a8e7b63fa60c2811a5e48477c49",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/reuse/fx_graph_transformed.py"
+    },
+    "gpu/reuse/ir_pre_fusion.txt": {
+      "sha256": "aa580506a2e17783864f021af4deda625734e64f820fb2df336ebba940d06c7e",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/reuse/ir_pre_fusion.txt"
+    },
+    "gpu/reuse/report.json": {
+      "sha256": "9ce255e46b43c53adc4b1fabfaf9ed5e10f4c7fc3e5d5ce6ac4bb2b8d1d6b6a3",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/reuse/report.json"
+    },
+    "gpu/reuse/output_code.py": {
+      "sha256": "c34df55e5ce929e0b4645d4e1e7f34359173e6b3af287e997dda4d4e83a6cbae",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/reuse/output_code.py"
+    },
+    "gpu/reuse/memory.txt": {
+      "sha256": "76c3ac367df58004b5c7360cbfb4e6b271d53671a6c71bd7a0af6f769e1bae82",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/reuse/memory.log"
+    },
+    "gpu/reuse/joint_before.py": {
+      "sha256": "c77569273c1538d64c3800ae147b96c6641d3f96d7cd4955aca5d0c39f63dbc7",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/reuse/joint_before.py"
+    },
+    "gpu/reuse/fx_graph_readable.py": {
+      "sha256": "84cf03d6852d089503776c729576102bebfe0a8e7b63fa60c2811a5e48477c49",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/reuse/fx_graph_readable.py"
+    },
+    "gpu/reuse/ir_post_fusion.txt": {
+      "sha256": "aa580506a2e17783864f021af4deda625734e64f820fb2df336ebba940d06c7e",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/reuse/ir_post_fusion.txt"
+    },
+    "gpu/reuse/joint_after.py": {
+      "sha256": "c77569273c1538d64c3800ae147b96c6641d3f96d7cd4955aca5d0c39f63dbc7",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/reuse/joint_after.py"
+    },
+    "gpu/template_fused/fx_graph_transformed.py": {
+      "sha256": "9bd6cefaf413b9714e54df1c5356449f55b4d97cc8f5574f9049e7db2ad65a74",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/template_fused/fx_graph_transformed.py"
+    },
+    "gpu/template_fused/ir_pre_fusion.txt": {
+      "sha256": "49a977c9454ea83d2e6ac6ce842bd0f0397d61595896ba631330e8cdc79edb5b",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/template_fused/ir_pre_fusion.txt"
+    },
+    "gpu/template_fused/report.json": {
+      "sha256": "dcedc1979a6e20cfbad6ab051287974096fa4fe58a59aa0371b9c93c50cc3658",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/template_fused/report.json"
+    },
+    "gpu/template_fused/output_code.py": {
+      "sha256": "57bd0d65bc3beaf276a7be1dd0355dcad51b197d5f8612b841ccc0c767a6b089",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/template_fused/output_code.py"
+    },
+    "gpu/template_fused/memory.txt": {
+      "sha256": "3a8f9fbe0295cf1dac79fcf29403f3092a576c195e27684d0568084b86b18c5e",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/template_fused/memory.log"
+    },
+    "gpu/template_fused/joint_before.py": {
+      "sha256": "3ccd8b3d033bc64cadeed04529f575f39c3ea6826e4c4cce85ced25758a6018e",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/template_fused/joint_before.py"
+    },
+    "gpu/template_fused/fx_graph_readable.py": {
+      "sha256": "9bd6cefaf413b9714e54df1c5356449f55b4d97cc8f5574f9049e7db2ad65a74",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/template_fused/fx_graph_readable.py"
+    },
+    "gpu/template_fused/ir_post_fusion.txt": {
+      "sha256": "fbe76d5d62641188662f33ddcde0afa0b8ecb740d586f41eea719075fe61b1fc",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/template_fused/ir_post_fusion.txt"
+    },
+    "gpu/template_fused/joint_after.py": {
+      "sha256": "3ccd8b3d033bc64cadeed04529f575f39c3ea6826e4c4cce85ced25758a6018e",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/template_fused/joint_after.py"
+    },
+    "gpu/template_separate/fx_graph_transformed.py": {
+      "sha256": "9bd6cefaf413b9714e54df1c5356449f55b4d97cc8f5574f9049e7db2ad65a74",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/template_separate/fx_graph_transformed.py"
+    },
+    "gpu/template_separate/ir_pre_fusion.txt": {
+      "sha256": "49a977c9454ea83d2e6ac6ce842bd0f0397d61595896ba631330e8cdc79edb5b",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/template_separate/ir_pre_fusion.txt"
+    },
+    "gpu/template_separate/report.json": {
+      "sha256": "5121f09b5ab2f8c4e917701942e5cb4a5c5cfebe5ec675cb3dafd7cacf3b8e82",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/template_separate/report.json"
+    },
+    "gpu/template_separate/output_code.py": {
+      "sha256": "cf2b396f8b9bc65b8f691a51305ac0bfce0d3e5637b8c4e7ed9e62b44484a18f",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/template_separate/output_code.py"
+    },
+    "gpu/template_separate/memory.txt": {
+      "sha256": "44a0c87ff03f3535a1ce778cce42d94612a177b9959304433bee2cd55e400926",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/template_separate/memory.log"
+    },
+    "gpu/template_separate/joint_before.py": {
+      "sha256": "3ccd8b3d033bc64cadeed04529f575f39c3ea6826e4c4cce85ced25758a6018e",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/template_separate/joint_before.py"
+    },
+    "gpu/template_separate/fx_graph_readable.py": {
+      "sha256": "9bd6cefaf413b9714e54df1c5356449f55b4d97cc8f5574f9049e7db2ad65a74",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/template_separate/fx_graph_readable.py"
+    },
+    "gpu/template_separate/ir_post_fusion.txt": {
+      "sha256": "b565cd9e7cb661656838972e8d957e2eac0c643a394708f71bd9b1be8426d250",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/template_separate/ir_post_fusion.txt"
+    },
+    "gpu/template_separate/joint_after.py": {
+      "sha256": "3ccd8b3d033bc64cadeed04529f575f39c3ea6826e4c4cce85ced25758a6018e",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/template_separate/joint_after.py"
+    },
+    "gpu/view/fx_graph_transformed.py": {
+      "sha256": "e44b825c41ff900d7f21c7e94bce1092fad26cdff1ccc9220e038abe8c23effa",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/view/fx_graph_transformed.py"
+    },
+    "gpu/view/ir_pre_fusion.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/view/ir_pre_fusion.txt"
+    },
+    "gpu/view/report.json": {
+      "sha256": "3186507bec164351cdb513e76e71a927bb4a10ec568282901b58cb7b452a9fdf",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/view/report.json"
+    },
+    "gpu/view/output_code.py": {
+      "sha256": "147937b0ab3be82668f7d024c971b81bea562c77823b1325c30580d3fdf781a3",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/view/output_code.py"
+    },
+    "gpu/view/memory.txt": {
+      "sha256": "3485828dc340a606f474a9f42c663371d1d3651ba0c89df3c98c548f22d04b53",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/view/memory.log"
+    },
+    "gpu/view/joint_before.py": {
+      "sha256": "9a1a156dd3750892a259d0d3197e3e95b7277254898e72790826e203f668690b",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/view/joint_before.py"
+    },
+    "gpu/view/fx_graph_readable.py": {
+      "sha256": "e44b825c41ff900d7f21c7e94bce1092fad26cdff1ccc9220e038abe8c23effa",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/view/fx_graph_readable.py"
+    },
+    "gpu/view/ir_post_fusion.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/view/ir_post_fusion.txt"
+    },
+    "gpu/view/joint_after.py": {
+      "sha256": "9a1a156dd3750892a259d0d3197e3e95b7277254898e72790826e203f668690b",
+      "original": "artifacts/inductor-stages-20261129/gpu-final/view/joint_after.py"
+    },
+    "codegen/short/report.json": {
+      "sha256": "edf86eb4fdaa5e0abd6fc37b94e71722b0cac50f1a5d3aa4183913d37831ed40",
+      "original": "artifacts/inductor-stages-20261129/codegen-final/short/report.json"
+    },
+    "codegen/short/output_code.py": {
+      "sha256": "eb3271f9f5a05de27ef98e8222722cb41bc231164e5937a288f0e3fbeeb8db7f",
+      "original": "artifacts/inductor-stages-20261129/codegen-final/short/output_code.py"
+    },
+    "codegen/short-looped/report.json": {
+      "sha256": "ab92c572f39aca23482c7a827ce740c673cc011830524f62a185fe0dcc9606e3",
+      "original": "artifacts/inductor-stages-20261129/codegen-final/short-looped/report.json"
+    },
+    "codegen/short-looped/output_code.py": {
+      "sha256": "a08a271f20dfe74c7f427b36db05c0a8f474123e7fa9c0806214cf2e01651e61",
+      "original": "artifacts/inductor-stages-20261129/codegen-final/short-looped/output_code.py"
+    },
+    "codegen/autotune/report.json": {
+      "sha256": "53383cd6be3a941d48cb0f72593d6cdfbef68c9ef2c7cf2c52575cc271db451f",
+      "original": "artifacts/inductor-stages-20261129/codegen-final/autotune/report.json"
+    },
+    "codegen/autotune/output_code.py": {
+      "sha256": "8c8d8bb2f45ca642f30544240fc93de2e04f298cc98424b7ca87984ed1c5d033",
+      "original": "artifacts/inductor-stages-20261129/codegen-final/autotune/output_code.py"
+    },
+    "codegen/long-autotune/report.json": {
+      "sha256": "a3f178d69c7c8a3a9e3b7f67ac24233b44d1ea548b38c9f5bf5febbbd6f6c37c",
+      "original": "artifacts/inductor-stages-20261129/codegen-final/long-autotune/report.json"
+    },
+    "codegen/long-autotune/output_code.py": {
+      "sha256": "25c9d587a8ed06cc76f21271a0f76a996a8813dc0adfced0e25aea5927083b98",
+      "original": "artifacts/inductor-stages-20261129/codegen-final/long-autotune/output_code.py"
+    },
+    "codegen/index/report.json": {
+      "sha256": "72f4d9e43e9af0ad4f4c2c06a1de897863f7386d30b54b04fedf8ba47bbf469c",
+      "original": "artifacts/inductor-stages-20261129/index/report.json"
+    },
+    "cache/kernel_cache.json": {
+      "sha256": "d00980992c92aee1506c9e9a22dca27535b583132623f92364d5f66cbe1c6ada",
+      "original": "artifacts/inductor-stages-20261129/cache-final/kernel_cache.json"
+    },
+    "cache/changed_shape.json": {
+      "sha256": "8c36d48c61d6ae42325c298dc1f07a873970d2fd21e270ab4edf422a0feb689a",
+      "original": "artifacts/inductor-stages-20261129/cache-final/changed_shape.json"
+    },
+    "cache/report.json": {
+      "sha256": "76a1544c7ea9215b97f7bf8e7973aed299f974021143655e02f66c09e83395a3",
+      "original": "artifacts/inductor-stages-20261129/cache-final/report.json"
+    },
+    "cache/cold.json": {
+      "sha256": "1b74f4926873fd283017dcc3aa98922806e02e4be096e7bb7a1f609c5418aebd",
+      "original": "artifacts/inductor-stages-20261129/cache-final/cold.json"
+    },
+    "cache/graph_cache.json": {
+      "sha256": "761eb03692a7a7b82045d69fd8a49b1cc6cba754f425db528bd728e68411cb5b",
+      "original": "artifacts/inductor-stages-20261129/cache-final/graph_cache.json"
+    },
+    "attention-axis-regression/report.json": {
+      "sha256": "3caae76d7441a5854d3af4c5ef883d44f6aab0471d589ac8494c62bb07007d1e",
+      "original": "artifacts/inductor-stages-20261129/attention-axes-final/report.json"
+    },
+    "attention-axis-regression/last_axis/fx_graph_transformed.py": {
+      "sha256": "72ba5e621baf38295168b1af1ba786d1355ebb85e909b2be0633043e4e61794c",
+      "original": "artifacts/inductor-stages-20261129/attention-axes-final/last_axis/fx_graph_transformed.py"
+    },
+    "attention-axis-regression/last_axis/output_code.py": {
+      "sha256": "2d0e032d1a2e6ac01540f99e36de322d448721e26dbfbeae0413170de44f971a",
+      "original": "artifacts/inductor-stages-20261129/attention-axes-final/last_axis/output_code.py"
+    },
+    "attention-axis-regression/last_axis/fx_graph_readable.py": {
+      "sha256": "72ba5e621baf38295168b1af1ba786d1355ebb85e909b2be0633043e4e61794c",
+      "original": "artifacts/inductor-stages-20261129/attention-axes-final/last_axis/fx_graph_readable.py"
+    },
+    "attention-axis-regression/penultimate_axis/fx_graph_transformed.py": {
+      "sha256": "72ba5e621baf38295168b1af1ba786d1355ebb85e909b2be0633043e4e61794c",
+      "original": "artifacts/inductor-stages-20261129/attention-axes-final/penultimate_axis/fx_graph_transformed.py"
+    },
+    "attention-axis-regression/penultimate_axis/output_code.py": {
+      "sha256": "242d2e74eb72f966a3ac6b7a07476a50a30072f890f83e325fc8cb0d7e6eec36",
+      "original": "artifacts/inductor-stages-20261129/attention-axes-final/penultimate_axis/output_code.py"
+    },
+    "attention-axis-regression/penultimate_axis/fx_graph_readable.py": {
+      "sha256": "72ba5e621baf38295168b1af1ba786d1355ebb85e909b2be0633043e4e61794c",
+      "original": "artifacts/inductor-stages-20261129/attention-axes-final/penultimate_axis/fx_graph_readable.py"
+    }
+  },
+  "script_sha256": {
+    "examples/pytorch-compiler/inductor/stages/attention_axes.py": "1bbea1b012a1ac62cf5cecfcfc3611cfe470948399eb95fe6f9d6e4e0663385b",
+    "examples/pytorch-compiler/inductor/stages/cache.py": "e9f79bd61c3255cda46936cb8bca64065ff185d4b85460cc2395cd6f33489424",
+    "examples/pytorch-compiler/inductor/stages/codegen.py": "248fca008fb4b89467b4efc0830a5fcd744bed200d7ca24425a76a9aa80e534b",
+    "examples/pytorch-compiler/inductor/stages/gpu.py": "8e0898f89595acc12725aefeaf883be7656677cb994ec22329414938f42cd7b2",
+    "examples/pytorch-compiler/inductor/stages/graphs.py": "398e1a2569bd682936a09578dea71b80f23dfd75fcccec5f1ab3872aa0f1574e",
+    "examples/pytorch-compiler/inductor/common.py": "a6c270307f7bc5bcfcc4d3ca840cd216e3f1da5ec6466dc2e60d85c116271788"
+  },
+  "verification": {
+    "graphs": "14 CPU cases; each checks 3 value samples; 3 AOT cases also check gradients; clone_output additionally checks independent storage.",
+    "gpu": "16 CUDA cases, three value checks per case; atol=0.002 rtol=0.02. Three warmed do_bench median samples with rep=100; L2-flush mode, CUDA Graphs disabled except named case.",
+    "codegen": "4 GPU configurations, exact row-max comparison on 3 value samples; 3001-column case measures 6 candidate kernels. Fresh temporary Inductor/Triton caches and Python launcher for observation; local/remote autotune result cache disabled.",
+    "index": "4 range simplifications; exhaustive enumeration of the given finite integer domain.",
+    "cache": "4 fresh GPU processes share an initially empty task cache; each also verifies a second call with different data. First-call times are synchronized wall times, not kernel performance.",
+    "peaks": "allocator_peak_increment_bytes measures max_memory_allocated minus allocation after warmup. Captured CUDA Graph pool already exists at baseline.",
+    "attention_axis_regression": "Separate diagnostic: last-axis comparison passes; penultimate-axis comparison fails at max error 0.66943359375 on the recorded environment, despite an SDPA rewrite. No upstream fix claimed.",
+    "historical": "U1/U2 and online-softmax results referenced elsewhere are preserved historical evidence, not rerun for this batch."
+  },
+  "explicit_overrides": {
+    "template_fused/template_separate": "In-process patch torch._inductor.utils.is_big_gpu -> True, max_autotune_gemm_backends=TRITON; this device has 24 SMs and the version gate is 68. No installed source files edited.",
+    "pad_forced": "force_shape_pad=True to observe a legal padding transform, distinct from default profitability selection.",
+    "peak_baseline/peak_reorder": "reorder_for_locality=False to expose the later Scheduler peak-order decision.",
+    "codegen": "compile_threads=1; use_static_cuda_launcher=False; autotune_at_compile_time=False. Short max-autotune remains one candidate because persistent candidate ranges are filtered."
+  },
+  "notes": [
+    "Original source/cache paths inside generated .py files are retained as capture provenance. Reproduce using scripts, not those paths.",
+    "GPU runs execute sequentially; notebook GPU frequency/thermal variation remains. Three repeated median calls are not a broad hardware benchmark.",
+    "Main Attention comparison uses last-axis softmax versus sigmoid. The separate attention-axis-regression directory records a reproducible failed comparison; it is not counted as a passing example. Earlier exploratory output is not published."
+  ]
+}

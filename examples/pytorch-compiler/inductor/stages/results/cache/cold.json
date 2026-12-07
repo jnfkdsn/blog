@@ -1,0 +1,51 @@
+{
+  "phase": "cold",
+  "torch": "2.14.1+cu126",
+  "commit": "5c4886908584029761b579af026dcfb627c84070",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "shape": [
+    1048576
+  ],
+  "first_call_seconds": 2.666279922996182,
+  "next_call_seconds": 0.0003305659629404545,
+  "counters": {
+    "stats": {
+      "calls_captured": 3,
+      "unique_graphs": 1
+    },
+    "aot_autograd": {
+      "total": 1,
+      "ok": 1
+    },
+    "inductor": {
+      "fxgraph_cache_miss": 1,
+      "async_compile_cache_miss": 1,
+      "triton_bundler_save_kernel": 16,
+      "triton_bundler_save_static_autotuner": 1,
+      "benchmarking.InductorBenchmarker.benchmark": 2,
+      "benchmarking.InductorBenchmarker.benchmark_gpu": 2
+    }
+  },
+  "autotune_files": [
+    "inductor/em/4758977271f6142e65d267badb0287251d6d5024728b69aaaf990dfebf5c9d50.best_config"
+  ],
+  "autotune_cache_reads": [
+    {
+      "hit": false,
+      "candidate_count": 2,
+      "selected": null
+    }
+  ],
+  "autotune_records": {
+    "inductor/em/4758977271f6142e65d267badb0287251d6d5024728b69aaaf990dfebf5c9d50.best_config": {
+      "XBLOCK": 1024,
+      "num_warps": 4,
+      "num_stages": 1,
+      "configs_hash": "3ca5c3e34d35093f3c9ab2829a9faeebad5e61c4ca13d5ed6053d7b71ce60d5a",
+      "found_by_coordesc": false,
+      "time_taken_ms": 102,
+      "triton_cache_hash": "MHGTOFJYGYSMWMCWJYDK5MP2VQDU7HH6MY4ZVN6R2WTPGCAKH24Q"
+    }
+  },
+  "value_checks": 2
+}

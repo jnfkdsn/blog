@@ -1,0 +1,149 @@
+{
+  "device": {
+    "torch": "2.14.1+cu126",
+    "cuda_runtime": "12.6",
+    "triton": "3.8.0",
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "capability": "8.9",
+    "sm_count": 24,
+    "l2_bytes": 33554432,
+    "memory_bytes": 8585216000
+  },
+  "torch_commit": "5c4886908584029761b579af026dcfb627c84070",
+  "timing": "common.bench_ms, CUDA events, do_bench median, warmup=50 ms, rep=200 ms, flush_l2=True",
+  "cases": [
+    {
+      "case": "short",
+      "shape": [
+        4096,
+        1000
+      ],
+      "dtype": "float32",
+      "options": {},
+      "exact_match_with_eager": true,
+      "launcher_configs": {
+        "triton_per_fused_amax_0": {
+          "XBLOCK": 1,
+          "num_warps": 1
+        }
+      },
+      "median_ms": 0.11059200018644333,
+      "output_code": "short/output_code.py",
+      "output_code_sha256": "54797dce3a5ecd9d975b4710f33e2c7759c1663052ac5a9ee57ef55c2e1c568b"
+    },
+    {
+      "case": "short_loop",
+      "shape": [
+        4096,
+        1000
+      ],
+      "dtype": "float32",
+      "options": {
+        "triton.persistent_reductions": false
+      },
+      "exact_match_with_eager": true,
+      "launcher_configs": {
+        "triton_red_fused_amax_0": {
+          "XBLOCK": 2,
+          "R0_BLOCK": 1024,
+          "num_warps": 8
+        }
+      },
+      "median_ms": 0.09830400347709656,
+      "output_code": "short_loop/output_code.py",
+      "output_code_sha256": "8bbb604b0d12d99fb0c3b04aae52e6fe9b1e5c260b8df55a3273b3604d4170a4"
+    },
+    {
+      "case": "long",
+      "shape": [
+        4096,
+        8193
+      ],
+      "dtype": "float32",
+      "options": {},
+      "exact_match_with_eager": true,
+      "launcher_configs": {
+        "triton_red_fused_amax_0": {
+          "XBLOCK": 1,
+          "R0_BLOCK": 2048,
+          "num_warps": 16
+        }
+      },
+      "median_ms": 0.5796000063419342,
+      "output_code": "long/output_code.py",
+      "output_code_sha256": "e431c8aadc44a5287cf31694f34366ccd5711df21c2f3aae27b717fa923e0db4"
+    },
+    {
+      "case": "split",
+      "shape": [
+        4,
+        1048576
+      ],
+      "dtype": "float32",
+      "options": {
+        "triton.cooperative_reductions": false
+      },
+      "exact_match_with_eager": true,
+      "launcher_configs": {
+        "triton_red_fused_amax_0": {
+          "XBLOCK": 1,
+          "R0_BLOCK": 2048,
+          "num_warps": 16
+        },
+        "triton_per_fused_amax_1": {
+          "XBLOCK": 1,
+          "num_warps": 2
+        }
+      },
+      "median_ms": 0.10239999741315842,
+      "output_code": "split/output_code.py",
+      "output_code_sha256": "4d8d554fed95d0ed12a72a6143fa3bf671d21cfbca5f104fc5ee4de79528c34a"
+    },
+    {
+      "case": "unsplit",
+      "shape": [
+        4,
+        1048576
+      ],
+      "dtype": "float32",
+      "options": {
+        "triton.cooperative_reductions": false,
+        "split_reductions": false
+      },
+      "exact_match_with_eager": true,
+      "launcher_configs": {
+        "triton_red_fused_amax_0": {
+          "XBLOCK": 1,
+          "R0_BLOCK": 2048,
+          "num_warps": 16
+        }
+      },
+      "median_ms": 0.1085439994931221,
+      "output_code": "unsplit/output_code.py",
+      "output_code_sha256": "b2b920adfda29f4498d12ae9344b8876d9655ae17ef6be6c42f37d0889d828b7"
+    },
+    {
+      "case": "exercise",
+      "shape": [
+        2048,
+        3001
+      ],
+      "dtype": "float32",
+      "options": {},
+      "exact_match_with_eager": true,
+      "launcher_configs": {
+        "triton_red_fused_amax_0": {
+          "XBLOCK": 1,
+          "R0_BLOCK": 2048,
+          "num_warps": 16
+        }
+      },
+      "median_ms": 0.14188800007104874,
+      "output_code": "exercise/output_code.py",
+      "output_code_sha256": "0807d3ac89e9d70d28aff1eac1aba53df1a74b2d17cd726a75d54499df7832f2"
+    }
+  ],
+  "command": "python examples/pytorch-compiler/inductor/u2/observe.py",
+  "source_run": "20261128-142153-506235-1780636-row-max",
+  "seed": 0
+}

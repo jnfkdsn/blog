@@ -1,0 +1,542 @@
+{
+  "torch": "2.14.1+cu126",
+  "commit": "5c4886908584029761b579af026dcfb627c84070",
+  "policy": "baseline",
+  "task": "aot",
+  "cases": [
+    {
+      "size": 4,
+      "marked": [],
+      "backward_contains_sigmoid": true,
+      "cuts": [
+        {
+          "cost": 19,
+          "edges": [
+            {
+              "from": "source",
+              "to": "primals_1_in",
+              "capacity": "inf",
+              "reason": "cannot recompute: primal input",
+              "cut": false
+            },
+            {
+              "from": "source",
+              "to": "sum_1_in",
+              "capacity": "inf",
+              "reason": "cannot recompute: materialized in backward",
+              "cut": false
+            },
+            {
+              "from": "primals_1_in",
+              "to": "primals_1_out",
+              "capacity": 19,
+              "reason": null,
+              "cut": true
+            },
+            {
+              "from": "primals_1_out",
+              "to": "sigmoid_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "sigmoid_in",
+              "to": "sigmoid_out",
+              "capacity": 34,
+              "reason": null,
+              "cut": false
+            },
+            {
+              "from": "tangents_1_in",
+              "to": "sink",
+              "capacity": "inf",
+              "reason": "must be computed in backward: required for gradient",
+              "cut": false
+            },
+            {
+              "from": "sigmoid_out",
+              "to": "alias_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "sigmoid_out",
+              "to": "sum_1_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "alias_in",
+              "to": "alias_out",
+              "capacity": 34,
+              "reason": null,
+              "cut": false
+            },
+            {
+              "from": "sum_1_in",
+              "to": "sum_1_out",
+              "capacity": 55122,
+              "reason": null,
+              "cut": false
+            },
+            {
+              "from": "alias_out",
+              "to": "alias_1_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "alias_1_in",
+              "to": "alias_1_out",
+              "capacity": 34,
+              "reason": null,
+              "cut": false
+            },
+            {
+              "from": "sum_1_out",
+              "to": "output_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "expand_in",
+              "to": "sink",
+              "capacity": "inf",
+              "reason": "must be computed in backward: required for gradient",
+              "cut": false
+            },
+            {
+              "from": "alias_1_out",
+              "to": "sub_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "alias_1_out",
+              "to": "mul_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "sub_in",
+              "to": "sub_out",
+              "capacity": 34,
+              "reason": null,
+              "cut": false
+            },
+            {
+              "from": "mul_in",
+              "to": "mul_out",
+              "capacity": 34,
+              "reason": null,
+              "cut": false
+            },
+            {
+              "from": "sub_out",
+              "to": "mul_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "mul_out",
+              "to": "mul_1_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "mul_1_in",
+              "to": "sink",
+              "capacity": "inf",
+              "reason": "must be computed in backward: required for gradient",
+              "cut": false
+            }
+          ],
+          "saved": [
+            "primals_1"
+          ]
+        }
+      ],
+      "ops": {
+        "forward": [
+          "aten.sigmoid.default",
+          "aten.sum.default"
+        ],
+        "backward": [
+          "aten.expand.default",
+          "aten.sigmoid.default",
+          "aten.alias.default",
+          "aten.alias.default",
+          "aten.sub.Tensor",
+          "aten.mul.Tensor",
+          "aten.mul.Tensor"
+        ]
+      },
+      "value_and_gradient_checks": 3
+    },
+    {
+      "size": 63,
+      "marked": [],
+      "backward_contains_sigmoid": true,
+      "cuts": [
+        {
+          "cost": 304,
+          "edges": [
+            {
+              "from": "source",
+              "to": "primals_1_in",
+              "capacity": "inf",
+              "reason": "cannot recompute: primal input",
+              "cut": false
+            },
+            {
+              "from": "source",
+              "to": "sum_1_in",
+              "capacity": "inf",
+              "reason": "cannot recompute: materialized in backward",
+              "cut": false
+            },
+            {
+              "from": "primals_1_in",
+              "to": "primals_1_out",
+              "capacity": 304,
+              "reason": null,
+              "cut": true
+            },
+            {
+              "from": "primals_1_out",
+              "to": "sigmoid_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "sigmoid_in",
+              "to": "sigmoid_out",
+              "capacity": 554,
+              "reason": null,
+              "cut": false
+            },
+            {
+              "from": "tangents_1_in",
+              "to": "sink",
+              "capacity": "inf",
+              "reason": "must be computed in backward: required for gradient",
+              "cut": false
+            },
+            {
+              "from": "sigmoid_out",
+              "to": "alias_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "sigmoid_out",
+              "to": "sum_1_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "alias_in",
+              "to": "alias_out",
+              "capacity": 554,
+              "reason": null,
+              "cut": false
+            },
+            {
+              "from": "sum_1_in",
+              "to": "sum_1_out",
+              "capacity": 55122,
+              "reason": null,
+              "cut": false
+            },
+            {
+              "from": "alias_out",
+              "to": "alias_1_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "alias_1_in",
+              "to": "alias_1_out",
+              "capacity": 554,
+              "reason": null,
+              "cut": false
+            },
+            {
+              "from": "sum_1_out",
+              "to": "output_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "expand_in",
+              "to": "sink",
+              "capacity": "inf",
+              "reason": "must be computed in backward: required for gradient",
+              "cut": false
+            },
+            {
+              "from": "alias_1_out",
+              "to": "sub_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "alias_1_out",
+              "to": "mul_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "sub_in",
+              "to": "sub_out",
+              "capacity": 554,
+              "reason": null,
+              "cut": false
+            },
+            {
+              "from": "mul_in",
+              "to": "mul_out",
+              "capacity": 554,
+              "reason": null,
+              "cut": false
+            },
+            {
+              "from": "sub_out",
+              "to": "mul_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "mul_out",
+              "to": "mul_1_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "mul_1_in",
+              "to": "sink",
+              "capacity": "inf",
+              "reason": "must be computed in backward: required for gradient",
+              "cut": false
+            }
+          ],
+          "saved": [
+            "primals_1"
+          ]
+        }
+      ],
+      "ops": {
+        "forward": [
+          "aten.sigmoid.default",
+          "aten.sum.default"
+        ],
+        "backward": [
+          "aten.expand.default",
+          "aten.sigmoid.default",
+          "aten.alias.default",
+          "aten.alias.default",
+          "aten.sub.Tensor",
+          "aten.mul.Tensor",
+          "aten.mul.Tensor"
+        ]
+      },
+      "value_and_gradient_checks": 3
+    },
+    {
+      "size": 64,
+      "marked": [],
+      "backward_contains_sigmoid": true,
+      "cuts": [
+        {
+          "cost": 309,
+          "edges": [
+            {
+              "from": "source",
+              "to": "primals_1_in",
+              "capacity": "inf",
+              "reason": "cannot recompute: primal input",
+              "cut": false
+            },
+            {
+              "from": "source",
+              "to": "sum_1_in",
+              "capacity": "inf",
+              "reason": "cannot recompute: materialized in backward",
+              "cut": false
+            },
+            {
+              "from": "primals_1_in",
+              "to": "primals_1_out",
+              "capacity": 309,
+              "reason": null,
+              "cut": true
+            },
+            {
+              "from": "primals_1_out",
+              "to": "sigmoid_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "sigmoid_in",
+              "to": "sigmoid_out",
+              "capacity": 562,
+              "reason": null,
+              "cut": false
+            },
+            {
+              "from": "tangents_1_in",
+              "to": "sink",
+              "capacity": "inf",
+              "reason": "must be computed in backward: required for gradient",
+              "cut": false
+            },
+            {
+              "from": "sigmoid_out",
+              "to": "alias_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "sigmoid_out",
+              "to": "sum_1_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "alias_in",
+              "to": "alias_out",
+              "capacity": 562,
+              "reason": null,
+              "cut": false
+            },
+            {
+              "from": "sum_1_in",
+              "to": "sum_1_out",
+              "capacity": 55122,
+              "reason": null,
+              "cut": false
+            },
+            {
+              "from": "alias_out",
+              "to": "alias_1_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "alias_1_in",
+              "to": "alias_1_out",
+              "capacity": 562,
+              "reason": null,
+              "cut": false
+            },
+            {
+              "from": "sum_1_out",
+              "to": "output_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "expand_in",
+              "to": "sink",
+              "capacity": "inf",
+              "reason": "must be computed in backward: required for gradient",
+              "cut": false
+            },
+            {
+              "from": "alias_1_out",
+              "to": "sub_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "alias_1_out",
+              "to": "mul_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "sub_in",
+              "to": "sub_out",
+              "capacity": 562,
+              "reason": null,
+              "cut": false
+            },
+            {
+              "from": "mul_in",
+              "to": "mul_out",
+              "capacity": 562,
+              "reason": null,
+              "cut": false
+            },
+            {
+              "from": "sub_out",
+              "to": "mul_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "mul_out",
+              "to": "mul_1_in",
+              "capacity": "inf",
+              "reason": "data dependency",
+              "cut": false
+            },
+            {
+              "from": "mul_1_in",
+              "to": "sink",
+              "capacity": "inf",
+              "reason": "must be computed in backward: required for gradient",
+              "cut": false
+            }
+          ],
+          "saved": [
+            "primals_1"
+          ]
+        }
+      ],
+      "ops": {
+        "forward": [
+          "aten.sigmoid.default",
+          "aten.sum.default"
+        ],
+        "backward": [
+          "aten.expand.default",
+          "aten.sigmoid.default",
+          "aten.alias.default",
+          "aten.alias.default",
+          "aten.sub.Tensor",
+          "aten.mul.Tensor",
+          "aten.mul.Tensor"
+        ]
+      },
+      "value_and_gradient_checks": 3
+    }
+  ]
+}

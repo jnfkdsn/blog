@@ -1,0 +1,181 @@
+{
+  "torch": "2.14.1+cu126",
+  "torch_commit": "5c4886908584029761b579af026dcfb627c84070",
+  "device": "cpu",
+  "mode": "selected upstream FX rules",
+  "min_branches": 2,
+  "cases": {
+    "split_ordered": {
+      "before": {
+        "split": 1,
+        "getitem": 3,
+        "cat": 1,
+        "add": 1
+      },
+      "after": {
+        "add": 1
+      },
+      "numerics": "passed: 3 input value sets",
+      "changed": true
+    },
+    "stage_ordered": {
+      "before": {
+        "split": 1,
+        "getitem": 3,
+        "cat": 1,
+        "add": 1
+      },
+      "after": {
+        "add": 1
+      },
+      "numerics": "passed: 3 input value sets",
+      "changed": true
+    },
+    "split_reversed": {
+      "before": {
+        "split": 1,
+        "getitem": 3,
+        "cat": 1,
+        "add": 1
+      },
+      "after": {
+        "split": 1,
+        "getitem": 3,
+        "cat": 1,
+        "add": 1
+      },
+      "numerics": "passed: 3 input value sets",
+      "changed": true
+    },
+    "split_shared": {
+      "before": {
+        "split": 1,
+        "getitem": 3,
+        "cat": 1,
+        "add": 1,
+        "mul": 1
+      },
+      "after": {
+        "split": 1,
+        "getitem": 3,
+        "cat": 1,
+        "add": 1,
+        "mul": 1
+      },
+      "numerics": "passed: 3 input value sets",
+      "changed": true
+    },
+    "nested_splits": {
+      "before": {
+        "split": 2,
+        "getitem": 4,
+        "add": 2
+      },
+      "after": {
+        "split": 1,
+        "getitem": 3,
+        "add": 2
+      },
+      "numerics": "passed: 3 input value sets",
+      "changed": true
+    },
+    "conv_eval": {
+      "before": {
+        "Conv2d": 1,
+        "BatchNorm2d": 1
+      },
+      "after": {
+        "efficient_conv_bn_eval": 1
+      },
+      "numerics": "passed: 3 input value sets",
+      "changed": true
+    },
+    "conv_extra": {
+      "before": {
+        "Conv2d": 1,
+        "BatchNorm2d": 1
+      },
+      "after": {
+        "Conv2d": 1,
+        "BatchNorm2d": 1
+      },
+      "numerics": "passed: 3 input value sets",
+      "changed": false
+    },
+    "conv_train": {
+      "before": {
+        "Conv2d": 1,
+        "BatchNorm2d": 1
+      },
+      "after": {
+        "Conv2d": 1,
+        "BatchNorm2d": 1
+      },
+      "numerics": "passed: 3 input value sets",
+      "changed": false
+    },
+    "conv_frozen": {
+      "before": {
+        "Conv2d": 1,
+        "BatchNorm2d": 1
+      },
+      "after": {
+        "Conv2d": 1
+      },
+      "numerics": "passed: 3 input value sets",
+      "changed": true
+    },
+    "batch_equal": {
+      "before": {
+        "getitem": 3,
+        "linear": 3
+      },
+      "after": {
+        "getitem": 6,
+        "stack": 2,
+        "transpose": 1,
+        "bmm": 1,
+        "unbind": 1
+      },
+      "numerics": "passed: 3 input value sets",
+      "changed": true
+    },
+    "batch_mismatch": {
+      "before": {
+        "getitem": 2,
+        "linear": 2
+      },
+      "after": {
+        "getitem": 2,
+        "linear": 2
+      },
+      "numerics": "passed: 3 input value sets",
+      "changed": false
+    },
+    "batch_dependent": {
+      "before": {
+        "linear": 2
+      },
+      "after": {
+        "linear": 2
+      },
+      "numerics": "passed: 3 input value sets",
+      "changed": false
+    },
+    "batch_lhs": {
+      "before": {
+        "getitem": 1,
+        "linear": 3
+      },
+      "after": {
+        "getitem": 4,
+        "cat": 1,
+        "transpose": 1,
+        "mm": 1,
+        "split": 1
+      },
+      "numerics": "passed: 3 input value sets",
+      "changed": true
+    }
+  }
+}

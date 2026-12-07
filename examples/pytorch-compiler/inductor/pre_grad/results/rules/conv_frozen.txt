@@ -1,0 +1,17 @@
+## before
+
+
+
+def forward(self, x):
+    conv = self.conv(x);  x = None
+    bn = self.bn(conv);  conv = None
+    return bn
+    
+## frozen_parameters
+
+
+
+def forward(self, x):
+    conv = self.conv(x);  x = None
+    return conv
+    

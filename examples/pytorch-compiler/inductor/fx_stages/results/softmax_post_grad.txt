@@ -1,0 +1,22 @@
+online_softmax = on
+ ===== AFTER POST GRAD =====
+class <lambda>(torch.nn.Module):
+    def forward(self, arg0_1: "f32[8, 128][128, 1]cuda:0"):
+        prepare_softmax_online_default = torch.ops.prims.prepare_softmax_online.default(arg0_1, -1)
+        getitem: "f32[8, 1][1, 1]cuda:0" = prepare_softmax_online_default[0]
+        getitem_1: "f32[8, 1][1, 1]cuda:0" = prepare_softmax_online_default[1];  prepare_softmax_online_default = None
+        sub_tensor: "f32[8, 128][128, 1]cuda:0" = torch.ops.aten.sub.Tensor(arg0_1, getitem);  arg0_1 = getitem = None
+        exp_default: "f32[8, 128][128, 1]cuda:0" = torch.ops.aten.exp.default(sub_tensor);  sub_tensor = None
+        div: "f32[8, 128][128, 1]cuda:0" = torch.ops.aten.div.Tensor(exp_default, getitem_1);  exp_default = getitem_1 = None
+        return (div,)
+
+online_softmax = off
+ ===== AFTER POST GRAD =====
+class <lambda>(torch.nn.Module):
+    def forward(self, arg0_1: "f32[8, 128][128, 1]cuda:0"):
+        amax: "f32[8, 1][1, 1]cuda:0" = torch.ops.aten.amax.default(arg0_1, [-1], True)
+        sub: "f32[8, 128][128, 1]cuda:0" = torch.ops.aten.sub.Tensor(arg0_1, amax);  arg0_1 = amax = None
+        exp: "f32[8, 128][128, 1]cuda:0" = torch.ops.aten.exp.default(sub);  sub = None
+        sum_1: "f32[8, 1][1, 1]cuda:0" = torch.ops.aten.sum.dim_IntList(exp, [-1], True)
+        div: "f32[8, 128][128, 1]cuda:0" = torch.ops.aten.div.Tensor(exp, sum_1);  exp = sum_1 = None
+        return (div,)

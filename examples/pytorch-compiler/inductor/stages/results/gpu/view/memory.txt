@@ -1,0 +1,5 @@
+Reordering for peak memory -- 0 nodes
+Baseline peak memory: 0
+topological_sort_lpmf peak memory: 0
+topological_sort_bfs peak memory: 0
+topological_sort_dfs peak memory: 0

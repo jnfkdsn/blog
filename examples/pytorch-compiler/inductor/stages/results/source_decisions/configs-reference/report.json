@@ -1,0 +1,166 @@
+{
+  "torch": "2.14.1+cu126",
+  "commit": "5c4886908584029761b579af026dcfb627c84070",
+  "policy": "reference",
+  "task": "configs",
+  "cases": [
+    {
+      "size_hints": {
+        "x": 4096,
+        "r0_": 1024
+      },
+      "max_autotune": true,
+      "proposed_xblocks": [
+        1,
+        2,
+        4,
+        8,
+        32,
+        128
+      ],
+      "configs": [
+        {
+          "kwargs": {
+            "XBLOCK": 1
+          },
+          "num_warps": 8
+        },
+        {
+          "kwargs": {
+            "XBLOCK": 2
+          },
+          "num_warps": 8
+        },
+        {
+          "kwargs": {
+            "XBLOCK": 4
+          },
+          "num_warps": 8
+        }
+      ]
+    },
+    {
+      "size_hints": {
+        "x": 4096,
+        "r0_": 1024
+      },
+      "max_autotune": false,
+      "proposed_xblocks": [
+        1,
+        2,
+        4,
+        8,
+        32,
+        128
+      ],
+      "configs": [
+        {
+          "kwargs": {
+            "XBLOCK": 1
+          },
+          "num_warps": 1
+        }
+      ]
+    },
+    {
+      "size_hints": {
+        "x": 4096,
+        "r0_": 256
+      },
+      "max_autotune": true,
+      "proposed_xblocks": [
+        1,
+        2,
+        4,
+        8,
+        32,
+        128
+      ],
+      "configs": [
+        {
+          "kwargs": {
+            "XBLOCK": 1
+          },
+          "num_warps": 2
+        },
+        {
+          "kwargs": {
+            "XBLOCK": 2
+          },
+          "num_warps": 2
+        },
+        {
+          "kwargs": {
+            "XBLOCK": 4
+          },
+          "num_warps": 2
+        },
+        {
+          "kwargs": {
+            "XBLOCK": 8
+          },
+          "num_warps": 2
+        }
+      ]
+    },
+    {
+      "size_hints": {
+        "x": 2,
+        "r0_": 1024
+      },
+      "max_autotune": true,
+      "proposed_xblocks": [
+        1,
+        2,
+        4,
+        8,
+        32,
+        128
+      ],
+      "configs": [
+        {
+          "kwargs": {
+            "XBLOCK": 1
+          },
+          "num_warps": 8
+        },
+        {
+          "kwargs": {
+            "XBLOCK": 2
+          },
+          "num_warps": 8
+        }
+      ]
+    },
+    {
+      "size_hints": {
+        "x": 4096,
+        "r0_": 2048
+      },
+      "max_autotune": true,
+      "proposed_xblocks": [
+        1,
+        2,
+        4,
+        8,
+        32,
+        128
+      ],
+      "configs": [
+        {
+          "kwargs": {
+            "XBLOCK": 1
+          },
+          "num_warps": 8
+        },
+        {
+          "kwargs": {
+            "XBLOCK": 2
+          },
+          "num_warps": 8
+        }
+      ]
+    }
+  ],
+  "device_description": "Recorded CUDA metadata; configuration generation runs on CPU"
+}

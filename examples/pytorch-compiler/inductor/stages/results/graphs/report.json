@@ -1,0 +1,165 @@
+{
+  "torch": "2.14.1+cu126",
+  "commit": "5c4886908584029761b579af026dcfb627c84070",
+  "device": "cpu",
+  "cases": [
+    {
+      "case": "constant",
+      "before": [
+        "aten.full.default",
+        "aten.mul.Tensor",
+        "aten.add.Tensor"
+      ],
+      "after": [
+        "aten.full.default",
+        "aten.add.Tensor"
+      ],
+      "value_checks": 3
+    },
+    {
+      "case": "runtime",
+      "before": [
+        "aten.mul.Tensor",
+        "aten.add.Tensor"
+      ],
+      "after": [
+        "aten.mul.Tensor",
+        "aten.add.Tensor"
+      ],
+      "value_checks": 3
+    },
+    {
+      "case": "save_sigmoid",
+      "forward": "\n\n\ndef forward(self, primals_1):\n    sigmoid = torch.ops.aten.sigmoid.default(primals_1);  primals_1 = None\n    alias = torch.ops.aten.alias.default(sigmoid)\n    sum_1 = torch.ops.aten.sum.default(sigmoid);  sigmoid = None\n    return (sum_1, alias)\n    ",
+      "backward": "\n\n\ndef forward(self, alias, tangents_1):\n    expand = torch.ops.aten.expand.default(tangents_1, [4]);  tangents_1 = None\n    alias_1 = torch.ops.aten.alias.default(alias);  alias = None\n    sub = torch.ops.aten.sub.Tensor(1, alias_1)\n    mul = torch.ops.aten.mul.Tensor(alias_1, sub);  alias_1 = sub = None\n    mul_1 = torch.ops.aten.mul.Tensor(expand, mul);  expand = mul = None\n    return (mul_1,)\n    ",
+      "value_and_gradient_checks": 3
+    },
+    {
+      "case": "recompute_sigmoid",
+      "forward": "\n\n\ndef forward(self, primals_1):\n    sigmoid = torch.ops.aten.sigmoid.default(primals_1)\n    sum_1 = torch.ops.aten.sum.default(sigmoid);  sigmoid = None\n    return (sum_1, primals_1)\n    ",
+      "backward": "\n\n\ndef forward(self, primals_1, tangents_1):\n    expand = torch.ops.aten.expand.default(tangents_1, [4]);  tangents_1 = None\n    sigmoid = torch.ops.aten.sigmoid.default(primals_1);  primals_1 = None\n    alias = torch.ops.aten.alias.default(sigmoid);  sigmoid = None\n    alias_1 = torch.ops.aten.alias.default(alias);  alias = None\n    sub = torch.ops.aten.sub.Tensor(1, alias_1)\n    mul = torch.ops.aten.mul.Tensor(alias_1, sub);  alias_1 = sub = None\n    mul_1 = torch.ops.aten.mul.Tensor(expand, mul);  expand = mul = None\n    return (mul_1,)\n    ",
+      "value_and_gradient_checks": 3
+    },
+    {
+      "case": "returned_sigmoid",
+      "forward": "\n\n\ndef forward(self, primals_1):\n    sigmoid = torch.ops.aten.sigmoid.default(primals_1);  primals_1 = None\n    sum_1 = torch.ops.aten.sum.default(sigmoid)\n    return (sum_1, sigmoid, sigmoid)\n    ",
+      "backward": "\n\n\ndef forward(self, sigmoid, tangents_1, tangents_2):\n    expand = torch.ops.aten.expand.default(tangents_1, [4]);  tangents_1 = None\n    add = torch.ops.aten.add.Tensor(tangents_2, expand);  tangents_2 = expand = None\n    alias = torch.ops.aten.alias.default(sigmoid);  sigmoid = None\n    alias_1 = torch.ops.aten.alias.default(alias);  alias = None\n    sub = torch.ops.aten.sub.Tensor(1, alias_1)\n    mul = torch.ops.aten.mul.Tensor(alias_1, sub);  alias_1 = sub = None\n    mul_1 = torch.ops.aten.mul.Tensor(add, mul);  add = mul = None\n    return (mul_1,)\n    ",
+      "value_and_gradient_checks": 3
+    },
+    {
+      "case": "clone_internal",
+      "before": [
+        "aten.clone.default",
+        "aten.sin.default"
+      ],
+      "after": [
+        "aten.sin.default"
+      ],
+      "value_checks": 3
+    },
+    {
+      "case": "clone_output",
+      "before": [
+        "aten.clone.default"
+      ],
+      "after": [
+        "aten.clone.default"
+      ],
+      "value_checks": 3
+    },
+    {
+      "case": "index_local",
+      "before": [
+        "aten.add.Tensor",
+        "aten.index_put.default"
+      ],
+      "after": [
+        "aten.add.Tensor",
+        "aten.index_put_.default"
+      ],
+      "value_checks": 3
+    },
+    {
+      "case": "index_live",
+      "before": [
+        "aten.add.Tensor",
+        "aten.index_put.default",
+        "aten.sin.default"
+      ],
+      "after": [
+        "aten.add.Tensor",
+        "aten.index_put.default",
+        "aten.sin.default"
+      ],
+      "value_checks": 3
+    },
+    {
+      "case": "index_input",
+      "before": [
+        "aten.index_put.default"
+      ],
+      "after": [
+        "aten.index_put.default"
+      ],
+      "value_checks": 3
+    },
+    {
+      "case": "index_mutating",
+      "before": [
+        "aten.index_put.default",
+        "aten.sin.default",
+        "aten.copy_.default"
+      ],
+      "after": [
+        "aten.index_put_.default",
+        "aten.sin.default"
+      ],
+      "value_checks": 3
+    },
+    {
+      "case": "locality",
+      "before": [
+        "aten.mm.default",
+        "aten.mm.default",
+        "aten.sum.default",
+        "aten.sum.default"
+      ],
+      "after": [
+        "aten.mm.default",
+        "aten.sum.default",
+        "aten.mm.default",
+        "aten.sum.default"
+      ],
+      "value_checks": 3
+    },
+    {
+      "case": "double_relu",
+      "before": [
+        "aten.relu.default",
+        "aten.relu.default",
+        "aten.mul.Tensor"
+      ],
+      "after": [
+        "aten.relu.default",
+        "aten.mul.Tensor"
+      ],
+      "value_checks": 3
+    },
+    {
+      "case": "double_relu_shared",
+      "before": [
+        "aten.relu.default",
+        "aten.relu.default",
+        "aten.mul.Tensor",
+        "aten.sin.default"
+      ],
+      "after": [
+        "aten.relu.default",
+        "aten.relu.default",
+        "aten.mul.Tensor",
+        "aten.sin.default"
+      ],
+      "value_checks": 3
+    }
+  ]
+}

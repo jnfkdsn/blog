@@ -2,3 +2,14 @@ node_modules/
 docs/.vitepress/cache/
 docs/.vitepress/dist/
 docs/.vitepress/.temp/
+
+# Local experiment output; selected results/ snapshots are versioned.
+examples/**/runs/
+examples/**/.cache/
+examples/**/.venv/
+examples/**/__pycache__/
+examples/**/*.pyc
+# Generated from examples/ for the website by predev/prebuild.
+docs/public/examples/
+# Per-checkout links to installed upstream source for local Markdown readers.
+/.sources/

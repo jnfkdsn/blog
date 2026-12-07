@@ -1,0 +1,28 @@
+op0: SchedulerNode(ComputedBuffer)
+op0.writes = [MemoryDep('buf0', c0, {c0: 12})]
+op0.unmet_dependencies = []
+op0.met_dependencies = [MemoryDep('arg0_1', c0 + 4*c1, {c0: 4, c1: 3})]
+op0.min_input_distance = 0
+op0.max_input_distance = 0
+op0.outputs = [
+    buf0: ComputedBuffer
+    buf0.layout = FixedLayout('cuda:0', torch.float32, size=[4, 3], stride=[3, 1])
+    buf0.users = [NodeUser(node=OUTPUT, can_inplace=False, is_weak=False)]
+]
+op0.group.device = cuda:0
+op0.group.iteration = (12, 1)
+op0.sizes = ((4, 3), ())
+arg0_1_layout = FixedLayout('cuda:0', torch.float32, size=[3, 4], stride=[4, 1])
+buf0_layout = FixedLayout('cuda:0', torch.float32, size=[4, 3], stride=[3, 1])
+class op0_loop_body:
+    var_ranges = {p0: 4, p1: 3}
+    index0 = p0 + 4*p1
+    index1 = 3*p0 + p1
+    def body(self, ops):
+        get_index = self.get_index('index0')
+        load = ops.load('arg0_1', get_index)
+        get_index_1 = self.get_index('index1')
+        store = ops.store('buf0', get_index_1, load, None)
+        return store
+
+
