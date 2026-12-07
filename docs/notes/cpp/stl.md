@@ -1,7 +1,7 @@
 ---
 order: 4
 title: STL、算法与非拥有视图
-updated: 2026-09-09
+updated: 2026-11-24
 tags: [cpp, stl, containers, views]
 ---
 
@@ -15,7 +15,7 @@ tags: [cpp, stl, containers, views]
 | --- | --- | --- |
 | `array<T, N>` | 固定大小元数据 | 元素内嵌，N 在编译期确定 |
 | `vector<T>` | 动态连续序列 | 随机访问 O(1)，尾部追加摊销 O(1)，中间插删 O(n) |
-| `deque<T>` | 两端增长的序列 | 两端插入 O(1)，存储不保证整体连续 |
+| `deque<T>` | 两端增长的序列 | 两端插入 O(1)，通常采用分段存储 |
 | `list<T>` | 已持有迭代器的节点插删 | 节点分配与指针追逐成本；按值寻找位置仍 O(n) |
 | `unordered_map<K,V>` | 按 key 查任务或缓存项 | 查找平均 O(1)、最坏 O(n)，需要合适的 hash/equality |
 | `map<K,V>` | 有序遍历、范围查找 | 查找和插入 O(log n) |
@@ -38,9 +38,9 @@ std::vector<int> make_ids() {
 }
 ```
 
-`reserve(4)` 后直接写 `ids[0]` 仍然越界。`operator[]` 不检查边界；`at()` 对越界抛异常。`emplace_back(args...)` 在容器中构造元素，但不保证比 push_back 更快，也不阻止扩容或其他元素的移动。
+`reserve(4)` 增加容量，size 仍为零，此时 `ids[0]` 越界。`operator[]` 要求调用方保证范围，`at()` 会检查并抛出异常。emplace_back 在元素位置构造对象，容量不足时仍需扩容和迁移已有元素。
 
-对 unordered_map，`operator[]` 在 key 不存在时会插入默认值；只查询用 `find()`，C++20 也可用 `contains()`。`try_emplace()` 可在缺失时原位构造值，但传参表达式仍会先求值，不是任意昂贵计算的惰性执行器。
+unordered_map 的 `operator[]` 会为缺失 key 插入默认值；查询可用 find 或 C++20 contains。try_emplace 在 key 缺失时构造值，但调用参数表达式会先求值。
 
 ## 迭代器和借用何时失效
 
@@ -52,7 +52,7 @@ std::vector<int> make_ids() {
 | unordered_map rehash | 迭代器失效，已有元素的指针和引用保留 |
 | map/list erase | 指向被删元素的借用失效，其他元素通常保持有效 |
 
-每类容器有独立契约，特别不要把 vector 的规则套到 deque。即使指针在容器操作后仍有效，也不等于该操作允许与读线程并发执行。
+各容器分别规定迭代器和指针失效条件。多线程使用时，还需要检查并发访问规则。
 
 ## 算法与比较器
 
@@ -85,7 +85,7 @@ bool is_cuda(std::string_view name) {
 }
 ```
 
-函数内同步读取临时 string 对应的视图可以安全，但把该视图保存到以后使用可能悬空。返回指向局部 string 的 string_view 也不安全。string_view 的 `data()` 不保证在视图末尾有 NUL，不能直接当作任意 C 字符串 API 的输入。
+string_view 借用字符串存储，长期保存时要保证原数据存活。`data()` 返回起始地址，使用接受零结尾字符串的 C API 前还需确认结尾条件。
 
 C++20 示例：
 
@@ -99,13 +99,13 @@ float sum(std::span<const float> values) {
 }
 ```
 
-`span<const T>` 表达元素只读；`const span<T>` 只是视图对象不可修改，元素仍可以写。span 不保证自动做越界检查，也不能描述任意带 stride 的 tensor，需要额外布局信息。
+`span<const T>` 提供只读元素，`const span<T>` 固定视图对象而允许修改 T 元素。访问需要保证索引有效；带 stride 的 tensor 还需要额外布局信息。
 
 LLVM 的 `StringRef`、`ArrayRef` 同样强调借用，`SmallVector` 则拥有元素并提供内嵌容量；阅读接口时先分清这两类。[LLVM Programmer’s Manual](https://www.llvm.org/docs/ProgrammersManual.html)
 
 ## 常用值类型与回调
 
-`optional<T>` 表达可能没有值，访问前检查；`variant<A,B>` 表达有限类型中的一种，可用 `std::visit` 分派；`pair/tuple` 表达组合值，C++17 结构化绑定便于解包。它们不替代所有错误处理：optional 的空值不携带详细错误原因。
+`optional<T>` 表达有值或空值，`variant<A,B>` 保存有限类型之一，`pair/tuple` 组合多个值。需要详细错误原因时，可选择额外携带错误信息的返回类型。
 
 `std::function` 对回调做类型擦除，可能分配，调用也存在间接开销；C++17 要求目标可复制。模板回调更容易内联但增加实例化。选择应由 API 需求和测量决定。
 

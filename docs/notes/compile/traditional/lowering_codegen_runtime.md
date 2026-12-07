@@ -1,7 +1,7 @@
 ---
 order: 5
 title: Lowering、Codegen、Runtime
-updated: 2026-07-16
+updated: 2026-11-24
 tags: [compiler, lowering, codegen, runtime, jit]
 status: draft
 ---
@@ -139,7 +139,7 @@ fallback to SIMT scalar/vector FMA
 - library call 开销与生成 kernel 的预期收益。
 - 后续是否需要融合 bias、activation、dequantize 等 epilogue。
 
-这一步更接近 target selection / dispatch，不是最终的机器指令选择。
+这一步选择目标实现或分派路径，后续指令选择再生成相应机器操作。
 
 ### 第二步：Tiling 与 Parallel Mapping
 
@@ -185,7 +185,7 @@ Ampere 上可以把同步 copy 继续 lowering 为 `cp.async`，并插入 commit
 - shared-memory layout 与 bank conflict 约束。
 - stage 数量带来的 shared memory 成本。
 
-因此 async pipeline 不是把 `load` 文本替换成 `cp.async`，而是一次依赖和调度变换。
+异步 pipeline 同时改写数据依赖和执行安排，使 `load` 的搬运与独立计算重叠。
 
 ### 第四步：MMA Instruction Selection
 
@@ -386,4 +386,4 @@ record event if async dependency exists
 return tensor handle
 ```
 
-Runtime 不是后端之外的杂项。很多 AI Compiler 的性能问题来自 runtime：反复编译、过多 kernel launch、同步过多、workspace 重复分配、cache key 过细或过粗。
+Runtime 的编译缓存、kernel launch、同步和 workspace 管理都会影响整体性能。排查时应一起检查重复编译、过多启动或同步，以及 cache key 的划分。

@@ -1,7 +1,7 @@
 ---
 order: 3
 title: IR、CFG、SSA
-updated: 2026-07-01
+updated: 2026-11-24
 tags: [compiler, ir, cfg, ssa, dominator]
 status: draft
 ---
@@ -144,7 +144,7 @@ pred(merge0) = {then0, else0}
 succ(entry) = {then0, else0}
 ```
 
-优化和分析经常在 CFG 上运行，而不是在原始 AST 上运行。
+优化和分析常在 CFG 上进行，利用显式的基本块及控制流边追踪执行关系。
 
 ## SSA
 
@@ -208,7 +208,7 @@ merge0:
   ret x3
 ```
 
-`phi` 不是运行时函数调用。它表示：如果控制流从 `then0` 来，`x3` 取 `x1`；如果从 `else0` 来，`x3` 取 `x2`。
+`phi` 根据到达当前块的前驱选择值：从 `then0` 到达取 `x1`，从 `else0` 到达取 `x2`。
 
 工程实现里 phi 通常放在 block 开头：
 

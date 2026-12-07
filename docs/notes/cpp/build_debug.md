@@ -1,7 +1,7 @@
 ---
 order: 6
 title: 编译、链接与调试
-updated: 2026-09-30
+updated: 2026-11-24
 tags: [cpp, cmake, linking, sanitizer, pybind11]
 ---
 
@@ -30,7 +30,7 @@ void inspect(const Tensor& tensor);
 
 前向声明可用于声明指针、引用和部分函数接口；按值保存对象、访问成员等需要完整定义。`unique_ptr<Impl>` 可支持 PImpl，但用默认 deleter 执行删除的地方需要 Impl 完整，常把拥有者的析构定义放到 `.cpp`。
 
-ODR（单一定义规则）约束实体的定义。普通外部链接函数不能在多个翻译单元重复定义；inline 函数、模板等允许满足规则的多处定义。inline 不保证编译器一定内联调用。头文件保护只防止同一翻译单元重复包含，不能解决跨翻译单元的重复定义。
+ODR 约束实体定义：普通外部链接函数通常有一个定义，inline 函数和模板可按规则出现在多个翻译单元。inline 的定义规则与优化器是否内联调用分别处理。头文件保护防止同一翻译单元重复包含，跨翻译单元则依靠 ODR。
 
 模板定义通常放头文件；有限类型可用显式实例化管理。constexpr 函数的定义要在需要常量求值的地方可达，也通常写在头文件。
 
@@ -110,17 +110,17 @@ g++ -std=c++17 -g -O1 -pthread -fsanitize=thread main.cpp -o demo_tsan
 ./demo_tsan
 ```
 
-ASan 用于越界、释放后访问等；UBSan 检测部分未定义行为；TSan 检测执行路径中的 CPU data race。TSan 与 ASan 使用独立构建，不组合为一个程序。工具未报错不代表所有路径都正确；CPU Sanitizer 也不能代替 CUDA Compute Sanitizer。[Clang TSan 文档](https://clang.llvm.org/docs/ThreadSanitizer.html)
+ASan 检查越界和释放后访问，UBSan 检查部分未定义行为，TSan 检查执行到的 CPU data race。TSan 与 ASan 分别构建；GPU 访问和同步问题使用 CUDA Compute Sanitizer 等目标工具。测试输入需要覆盖相关执行路径。[Clang TSan 文档](https://clang.llvm.org/docs/ThreadSanitizer.html)
 
 使用 gdb/lldb 时先拿到调用栈，定位首个无效地址来源，再检查其分配、最后一次合法使用和释放位置。Release/RelWithDebInfo 用于性能分析；Debug 的时序和内联情况不能代表线上性能。
 
-benchmark 应固定输入规模、预热、重复测量，避免结果被优化掉，记录编译选项和分配次数。CPU 可用 perf 等采样分析；GPU 应使用适当 event 或同步测实际执行时间，不能只计 launch 返回耗时。
+benchmark 固定输入、预热和采样方式，使用输出并记录编译选项与分配次数。CPU 可用 perf 采样，GPU 则用 event 或同步覆盖设备实际执行时间。
 
 ## Python 绑定与 GIL
 
 pybind11 暴露 C++ 函数时要明确参数类型、返回值所有权和异常转换。对传统带 GIL 的 CPython，pybind11 不会自动释放 GIL；长时间纯 C++ 计算可在明确不访问 Python 对象的范围内使用 `gil_scoped_release`，回调 Python 前要持有 GIL。free-threaded 构建有额外要求，不能把 GIL 当作所有环境中的全局业务锁。[pybind11 GIL 文档](https://pybind11.readthedocs.io/en/stable/advanced/misc.html#global-interpreter-lock-gil)
 
-借用 NumPy/Tensor 数据时确认 dtype、shape、stride、device、可写性与生命周期；零拷贝不等于没有所有权责任。异步工作不能只保存临时 Python 对象提供的裸地址。Torch extension 还要检查当前 stream 等框架约定，见 [CUDA 导读](/notes/kernels/cuda/cpp)。
+借用 NumPy/Tensor 数据时，核对 dtype、shape、stride、device、可写性和生命周期。异步工作要保活底层数据，并遵守当前 stream 等框架约定，见 [CUDA 导读](/notes/kernels/cuda/cpp)。
 
 ## 自查与练习
 

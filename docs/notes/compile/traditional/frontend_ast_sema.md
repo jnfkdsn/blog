@@ -1,7 +1,7 @@
 ---
 order: 2
 title: 前端：Lexer、Parser、AST、语义分析
-updated: 2026-07-01
+updated: 2026-11-24
 tags: [compiler, frontend, lexer, parser, ast, sema]
 status: draft
 ---
@@ -10,7 +10,7 @@ status: draft
 
 相关入口：[传统编译器](/notes/compile/traditional/) / [编译器基础](/notes/compile/traditional/compiler_basic)
 
-前端把源码字符串变成后续阶段能处理的结构化程序。它的输出通常不是最终可优化的 IR，而是带语义信息的 AST 或 typed AST。
+前端将源码转换为带语义信息的 AST 或 typed AST，再交给后续 IR 构建和优化。
 
 ```text
 source text
