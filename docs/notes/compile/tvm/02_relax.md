@@ -1,113 +1,161 @@
 ---
 order: 2
 title: 模型导入、Relax 数据流与形状信息
-updated: 2026-11-24
+updated: 2026-12-13
 ---
 
 # 模型导入、Relax 数据流与形状信息
 
-第一章直接写出了模型的 Relax 表示。现在假设手里只有一个已有的 PyTorch 模型 `relu(x @ weight + bias)`：TVM 首先要拿到一份自己能够检查、改写的程序，后续才能为它选择实现。
-
-导入后，模型关系可以写成：
-
-```text
-x、weight → matmul → mm
-mm、bias  → add    → added
-added     → relu   → y → 返回
-```
-
-但仅有这些连线还不够。例如 x 是 `[B,3]`、weight 是 `[3,2]`，才能推出 mm 是 `[B,2]`；weight 是每次调用传入的参数，还是模型中固定的常量，也会影响编译时能提前完成哪些工作。**本章要说明的，是 TVM 怎样把计算关系及其成立条件一起保存在 Relax 中。**
-
-下面先观察源图怎样成为 Relax 绑定，再沿着同一份结果解释形状信息、数据流边界和参数。最后改变 batch，检查哪些信息可以保留为符号。这里还没有为矩阵乘法选择循环；我们正在为下一章的实现转换准备一份信息足够的模型表示。
-
-## 1. 捕获源图与翻译 IR
-
-本例先通过 PyTorch FX 取得简单的图，再由 TVM 翻译：
+第一章的程序只接受两行输入。把同一个模型写回 PyTorch，找不到任何地方规定了行数。
 
 ```python
 import torch
-from tvm.relax.frontend.torch import from_fx
 
 class Model(torch.nn.Module):
     def forward(self, x, weight, bias):
         return torch.relu(x @ weight + bias)
+```
 
-fx_model = torch.fx.symbolic_trace(Model())
-mod = from_fx(fx_model, [
+给它两行，它算两行。给它五行，只要每行仍有三个数，照样可以和那份 3×2 的权重相乘。**两行这个限制究竟是在哪里加上的？**
+
+把模型交给 TVM，要先取得一份计算图，再把图翻译成 Relax。分开观察这两步，就能看到每一步给程序添了什么信息。
+
+## 1. 一张图，两份输入说明
+
+用 PyTorch 的 FX 跟踪上面的 `forward`。本章的导入实验都可以在[完整脚本](../../../../examples/tvm/import_relax.py)里找到。也可以直接打开[运行记录](../../../../examples/tvm/results/import_relax.txt)，从 `[1] FX` 开始读。
+
+```python
+from tvm.relax.frontend.torch import from_fx
+
+fx = torch.fx.symbolic_trace(Model())
+print(fx.graph)
+```
+
+跟踪时，代替真实输入的对象会记录它们参与了哪些运算。这里没有送进任何矩阵。将打印出的节点略写如下，百分号后面是图中的名字。
+
+```text
+%x      = placeholder[target=x]
+%weight = placeholder[target=weight]
+%bias   = placeholder[target=bias]
+%matmul = matmul(%x, %weight)
+%add    = add(%matmul, %bias)
+%relu   = relu(%add)
+return %relu
+```
+
+这张图已经足以回答“加法用到哪两个值”，还回答不了“加法要算多少个数”。在这次导入里，形状和元素类型由调用 `from_fx` 的人另行提供。
+
+```python
+spec = [
     ((2, 3), "float32"),
     ((3, 2), "float32"),
-    ((2,), "float32"),
+    ((2,),   "float32"),
+]
+two = from_fx(fx, spec)
+print(two.script())
+```
+
+三个 `placeholder` 是等待实参填入的位置。导入器按图中出现的顺序读它们，依次取用 `spec` 里的说明。所以第一项给 `x`，第二项给 `weight`，第三项给 `bias`。这里的顺序有意义，换了图的参数顺序就要一起改。
+
+现在只换第一项，把同一个 `fx` 再导入一次。
+
+```python
+five = from_fx(fx, [
+    ((5, 3), "float32"), *spec[1:]
+])
+print(five.script())
+```
+
+对照记录的 `[2]` 与 `[3]`。第一份 `main` 接收 `(2, 3)`，返回 `(2, 2)`。第二份接收 `(5, 3)`，返回 `(5, 2)`。两份各自编译后都能算对。把五行数据交给第一份，日志里出现 `match_cast error, shape[0] mismatch`。这是第一章 VM 指令里的 [`match_shape`](https://github.com/apache/tvm/blob/v0.20.0/src/runtime/relax_vm/builtin.cc#L133-L150) 报出的错误。第一个输入的第 0 维实际为 5，要求为 2。
+
+`symbolic_trace` 的名字里有 symbolic，指这里可以借助代理对象记录计算。导入时写进 `spec` 的那个 2 仍然是确定的整数。要让**同一份编译产物**接受不同行数，得把行数之间的关系留在程序里。还可以给这张图第三种输入说明。
+
+```python
+import tvm
+
+batch = tvm.tir.Var("B", "int64")
+dynamic = from_fx(fx, [
+    ((batch, 3), "float32"), *spec[1:]
 ])
 ```
 
-导入器沿 FX 图的节点和引用关系翻译计算。对本例，可以按下面的步骤追踪，变量名作示意：
+这次给行数留了一个符号 `B`。静态说明要求“输入两行，输出两行”，符号说明只要求“输入几行，输出就几行”。[独立的 FX 导入实验](../../../../examples/compiler_comparison/batches.py)用同一份构建产物依次算了两行、五行、两行。第六节会把这个符号一路追到循环边界。
 
-| 读到的源节点 | 在 Relax 中建立的结果 | 后续保存的对应关系 |
-|---|---|---|
-| 输入 x、weight、bias | 三个有 shape/dtype 的参数 | 源输入节点 → Relax 参数 |
-| matmul(x, weight) | `mm = R.matmul(x, weight)` | 源 matmul 节点 → mm |
-| add(matmul, bias) | `added = R.add(mm, bias)` | 源 add 节点 → added |
-| relu(add) | `result = R.nn.relu(added)` | 源 relu 节点 → result |
-| 输出 relu | 返回 result | 函数输出连接完成 |
+## 2. 跟着一项加法读导入器
 
-例如翻译 add 时，不能把参数中的 matmul 当成已经算出的矩阵。导入器查出它先前对应的 Relax 值 mm，再把 mm 作为新加法的输入。这样源图的依赖才能完整保留下来。
+先回到两行的版本，沿 `%add` 的第一个参数往前找。它指向 FX 节点 `%matmul`，而 Relax 的加法要接收一个 Relax 值。把两个名字联系起来的是导入器里的一张表 `self.env`。
 
-两步职责不同。FX tracer 将这个简单 Python 模型变成图；`from_fx` 读取已有图，根据节点含义生成 Relax。不能把“TVM 能导入 FX”理解为“TVM 自动支持任意 Python 语义”。源图能否取得、导入器是否认识某个节点，都有各自边界。
+| 刚读完的 FX 节点 | 表中相应的 Relax 值 |
+|---|---|
+| `%x`、`%weight`、`%bias` | `inp_0`、`inp_1`、`inp_2` |
+| `%matmul` | `lv`，由前两个参数相乘得到 |
+| `%add` | `lv1`，由 `lv` 和 `inp_2` 相加得到 |
+| `%relu` | `lv2`，激活后的结果 |
 
-本例使用普通 symbolic tracing，不等同于 PyTorch Compiler 中 Dynamo 的全部捕获能力。针对 ExportedProgram，固定 TVM 版本还有单独的导入入口；本实验不把不同入口的支持范围混在一起。
+翻译 `%add` 时，最后两行还没填。导入器拿着 `(%matmul, %bias)` 分别查表，得到的恰好是 `(lv, inp_2)`。接着建立 `R.add(lv, inp_2)`，把这个表达式的结果绑定到新变量 `lv1`，再把 `%add` 和 `lv1` 的对应关系记下来。后面的 ReLU 就能引用它了。整个过程都不需要算出 `lv` 里面的四个数。
 
-## 2. 节点到 Relax 绑定
+这里的 `lv1 = R.add(lv, inp_2)` 称为一次**绑定**。右边的表达式定义一个值，左边的变量给这份值起名。在这个数据流块里，同一变量只有一处定义，可以有多处使用。把每个变量的定义和所有用到它的地方连起来，就得到数据流图。打印出来的程序按行排列，我们仍可以沿它问两种不同的事。
 
-实际导入结果的核心如下，参数重命名为正文名称：
+- 从 `lv1` 往前读，知道它从哪两个值算来。输入的形状一旦确定，就能继续推导这个和的形状。
+- 从 `lv1` 往后读，知道它要送给谁。若除了 ReLU 还有别的使用者，只把加法移进 ReLU，另一个使用者就会找不到原来的和。
 
-```python
-with R.dataflow():
-    mm: R.Tensor((2, 2), "float32") = R.matmul(x, weight, out_dtype="float32")
-    added: R.Tensor((2, 2), "float32") = R.add(mm, bias)
-    result: R.Tensor((2, 2), "float32") = R.nn.relu(added)
-    R.output(result)
-return result
-```
+在源码里沿这一次加法走，先看[遍历节点的循环](https://github.com/apache/tvm/blob/v0.20.0/python/tvm/relax/frontend/torch/fx_translator.py#L896-L948)怎样把转换结果写入 `self.env[node]`。`operator.add` 的名字是 `add`，[转换表](https://github.com/apache/tvm/blob/v0.20.0/python/tvm/relax/frontend/torch/fx_translator.py#L708-L731)把它交给 `_binary_op`。其中的 [`retrieve_args`](https://github.com/apache/tvm/blob/v0.20.0/python/tvm/relax/frontend/torch/base_fx_graph_translator.py#L89-L104) 负责查表，[`block_builder.emit`](https://github.com/apache/tvm/blob/v0.20.0/python/tvm/relax/frontend/torch/base_fx_graph_translator.py#L379-L391) 建立新绑定。
 
-每个绑定把一个计算结果关联到变量，后续表达式引用这些变量。编译器可以沿 mm→added→result 追踪数据流，分析某个中间值被谁使用，决定怎样分组或改写。
-
-Relax 函数和后续 TensorIR `PrimFunc` 可以同时放在 IRModule 中。全局函数引用将不同层次连接起来：模型层调用一个张量程序，不必把所有循环直接嵌入每个模型节点。
-
-这也让导入和优化可以分开演进。导入器首先负责正确表达源计算；后续 pass 再根据目标和实现策略修改它。导入时就强行固定所有循环选择，会过早丢失优化空间。
-
-把两层函数放在同一模块中，也让模型优化能够检查底层实现。例如第三章会查看 TensorIR 的访问模式，再据此决定 Relax 中哪些调用可以融合。修改实现时，必须同步检查调用参数、结果类型和形状，否则模型入口可能调用一份不再符合要求的函数。
+现在能分辨两种失败了。若跟踪时 Python 就要根据一个未知元素决定往哪条分支走，普通 FX 跟踪可能连图都取不到。若 `fx.graph` 已经能打印，翻译时遇到没有转换规则的函数，才需要回到导入器查找它支持什么。本例用的是普通 FX 跟踪，Dynamo 和 `ExportedProgram` 各有不同的入口与约束。
 
 ## 3. StructInfo 与后续决策
 
-上面的绑定给出了“谁依赖谁”。后续转换还要知道结果是什么形状和类型，才能为它生成合法的计算与输出空间。
-
-Relax 的 **StructInfo** 描述表达式的结构信息，例如某个值是 Tensor、dtype 是 float32、秩为 2、形状是 `(2,2)`。它可以比一般类型信息更细，并允许某些信息暂时未知或使用符号表达。
-
-对本例，推理过程是：
+`lv1` 除了告诉下一步该取哪个值，还带有一份结构信息。把记录 `[2]` 中的一行断开看。
 
 ```text
-x[2,3] 与 weight[3,2]
-  → 内积维3匹配
-  → matmul结果[2,2]
-  → bias[2]可沿首维广播
-  → add与relu结果仍为[2,2]
+lv1: R.Tensor((2, 2), dtype="float32")
+    = R.add(lv, inp_2)
 ```
 
-跟踪一个输出位置 `(i,j)`，这些结构信息会真正进入决定：内积维 3 让生成实现知道要累加三项；bias 的末维长度 2 让访问表达式使用 `bias[j]`；输出 `[2,2]` 和 float32 让后续知道结果需要四个元素、共 16 字节的元素空间。运行时还要核对实际输入是否符合这份程序的约定。
+等号左边的 `(2, 2)` 是推出来的。`lv` 由 2×3 与 3×2 相乘得到，里面的两个 3 指定每个内积累加三项，留下两行两列。现在再加长度为 2 的偏置。广播从最右边的维度开始对齐。
 
-例如把 bias 改为 `[3]`，它就无法与 `[2,2]` 按原规则广播。编译器需要拒绝这种组合，而不能仍按 `bias[j]` 生成原来的计算。StructInfo 提供的 shape 和 dtype，正是检查广播、推导结果形状和安排输出空间的依据。
+```text
+             两行版本       五行版本
+              行   列        行   列
+lv             2    2         5    2
+inp_2               2              2
+结果           2    2         5    2
+```
 
-即使完整 shape 未知，已知的 rank、dtype 和部分维度也能支持分析。每项优化根据自己所需的条件使用这些信息。
+列数相等，偏置没有行维，因而同一列上的所有行共用同一项 `bias[j]`。用两行版本的数据，第 0 行第 1 列取 `8 + (−0.5)`，第 1 行第 1 列取 `−3 + (−0.5)`。这就是下一章要在循环里找的索引。
 
-## 4. Dataflow 区域的意义
+Relax 用 **StructInfo** 记录一个值已知的结构。这里是 `TensorStructInfo`，能查到它是二维张量，元素类型是 `float32`，两个维度各长 2。对输出而言，这些信息足够算出四个元素的数据占 16 字节。两个完全不同的矩阵也能共用这份描述。单看 `StructInfo`，看不出哪个位置为负，也看不出这 16 字节是否需要单独分配。别的程序可能只知道维数，或知道某一维和另一个张量相等。能做哪项推断，取决于手里已有的信息。
 
-模型内部还有一个问题：哪些中间值只在这一段计算里使用，哪些值必须保留给外面的代码？
+再做两个很接近的改动。这次保持矩阵不变，只动偏置。
 
-`R.dataflow()` 标出适合以纯数据依赖分析和变换的区域，内部变量通常作为区域局部数据流值，`R.output` 指定哪些值可以流向外部。
+- **改成一项。** 重新导入时，长度 1 可以扩展到两列。把唯一的数设成 0.5，右上角从 7.5 变成 8.5。但把同一份一项偏置直接交给原来的 VM，入口会拒绝，原先约定的长度是 2。
+- **改成三项。** 即使重新导入，末维 2 和 3 也无法对齐。两个长度已经是常数，[广播检查](https://github.com/apache/tvm/blob/v0.20.0/src/relax/op/op_common.cc#L120-L144)在建立加法时就能报告冲突，等不到调用 VM。
 
-本例中 mm 和 added 只服务于最终 result，因此只将 result 输出。若模型需要同时返回激活前后的结果，就要让相应值都越过区域边界，后续融合和存储复用也必须保留两者。
+前一种失败可以换一份适合的输入说明重新构建。后一种需要先弄清模型到底想把哪三个数加到哪几个位置。
 
-可以把区域出口和函数出口分别写清楚：
+## 4. 区域里的值怎样交出去
+
+打印结果里还有一处容易忽略的变化。运算只有三步，`R.dataflow()` 里却有四个绑定。下面保留原名，略去形状与类型。
+
+```text
+with R.dataflow():
+    lv  = R.matmul(inp_0, inp_1, …)
+    lv1 = R.add(lv, inp_2)
+    lv2 = R.nn.relu(lv1)
+    gv  = lv2
+    R.output(gv)
+return gv
+```
+
+先看记录中紧跟函数的四行变量信息。`lv` 到 `lv2` 都是 `DataflowVar`，只能在这个数据流块里引用。这个块给编译器划出一段可以按纯数据依赖分析的计算。一个会改写外部状态的调用，就不能只凭返回值没人用而把它消掉。
+
+导入器[把 `lv2` 交给 `emit_output`](https://github.com/apache/tvm/blob/v0.20.0/python/tvm/relax/frontend/torch/fx_translator.py#L907-L926)，建立了可以在块外引用的普通 `Var`，这里叫 `gv`。`gv = lv2` 让这个张量多了一个名字。它没有要求复制四个数，离开块也没有要求释放存储。`R.output` 指出哪些名字可以离开这个块，`return` 决定哪一份值离开整个函数。
+
+[第一章手写的程序](./01_execution.md)直接用 `R.output(result)`，为什么少一行？写 TVMScript 时，构造器可以[把列出的输出改成普通变量](https://github.com/apache/tvm/blob/v0.20.0/src/script/ir_builder/relax/frame.cc#L150-L174)。FX 导入器则是在已有局部变量后再建一个输出绑定。还有一处小差别，导入版给乘法显式写了 `out_dtype="float32"`，手写版让 TVM 从输入推导。这里两种写法算的是同一个模型。
+
+### 若还想拿到激活之前的值
+
+保留第一章的形参，去掉原来只返回单个张量的返回类型标注，让 TVM 推导新的返回类型。下面是[下一章脚本中的 `ReturnAdded`](../../../../examples/tvm/fusion.py) 的函数体。
 
 ```python
 with R.dataflow():
@@ -118,55 +166,47 @@ with R.dataflow():
 return added, result
 ```
 
-主例现在多返回一个结果：`R.output` 将值传出 dataflow 区域，`return` 再交给调用方。假如 added 的一个元素为 -3.5，两个返回结果就分别需要保留 -3.5 和 0，因此存储安排必须保留这两种值。
+现在右下角要同时交出 −3.5 和 0。如果在保存 −3.5 的唯一位置直接写入 0，第一个返回值就错了。至于要调用几个函数才能交出两份结果，单看这段代码还不能确定。[下一章](./03_graph_optimization.md)会实际编译这个版本。
 
-如果这段计算只通过输入输出传递结果，编译器就可以沿数据依赖判断哪些操作可以移动、合并。若一个调用还会修改其他存储或产生外部效果，就必须一并保留这些行为，不能随意把它标为纯操作来参与融合。
+再看[从 FX 导入双返回模型的记录](../../../../examples/compiler_comparison/results/from_fx.txt)，找到 `with_bias`。导入器在块内先写 `gv = (lv1, lv2)`，接着只写 `R.output(gv)`。交出去的是一个元组，里面仍有两项。要数模型交给调用者的张量，得看 `return` 返回的值里装着什么。
 
-与 MLIR 的 Region 类似，这里也需要关注值的作用域和出口，但不应直接套用 MLIR 的所有结构规则。应以 Relax 自己的数据流和函数语义为准。
+这里还有一层区别。手写版的 `added` 自己就是区域出口。导入版的 `lv1` 仍是局部变量，可是除了 ReLU，**构造元组的表达式也用到了它**。如果想把三次运算换成只交出激活值的库调用，光查加法变量能否离开数据流块，会漏掉后一个用法。
 
-这里要区分变量的可见范围与存储的使用时间。DataflowVar 能否在区域外引用，由 IR 的结构规则决定；内存能否释放或复用，则要看之后是否还有代码通过其他引用读取它。因此，离开 `R.dataflow()` 不会直接执行 free，`R.output` 也不会直接分配或复制数据。
+## 5. 权重放在哪里，会改变函数签名
 
-## 5. 权重作为输入或常量
+主例的三个输入都是 `placeholder`。如果把权重和偏置存成 PyTorch 模块的 `nn.Parameter`，`forward` 就只需要传入 `x`。看记录里的 `%weight = get_attr[target=weight]`。原先的 `placeholder` 变成了 `get_attr`，表示从模块上取得权重，偏置同理。这样一来，输入说明只给 `x`，另外两项的形状和值可以从模块读出。
 
-数据流区域说明了计算内部的关系，但函数边界还有一个选择：权重是运行时输入，还是编译器已经知道的值？
+运行记录 `[4]` 用同一份参数做了两次导入。对照生成的 `main` 签名。
 
-这里 weight、bias 显式作为输入，相同结构的不同权重可复用同一程序。若要在编译时利用其数值，需要先将它们绑定为常量。
+| 调用 `from_fx` 的方式 | `main` 接收的参数 |
+|---|---|
+| 默认 | `inp_0` |
+| `keep_params_as_input=True` | `inp_0, bias, weight` |
 
-若源模型将它们保存为模块参数，导入过程可以按选项把参数保留为输入，或将数据绑定为常量。两者影响后续工作：
+默认情况下权重和偏置已经作为常量出现在模块里。固定权重并不能算出整份矩阵乘法。例如第一列的计算仍然是 `x[i,0] + 2*x[i,1] + x[i,2]`，要等输入到来。若经常更换权重，可以保留参数入口。
 
-- 绑定常量使常量计算、预处理和特定优化有更多机会，但产物与这些参数值发生关联。
-- 保留输入更便于更换权重或把参数存储与程序分开管理，但编译时不能假设其元素值已知。
+第二行的顺序也值得留意。这个版本[按名字排序后追加模块参数](https://github.com/apache/tvm/blob/v0.20.0/python/tvm/relax/frontend/torch/fx_translator.py#L871-L895)，所以 `bias` 在 `weight` 前面。脚本用 `detach_params` 取出参数并按返回顺序调用。开头那个显式写成三个形参的模型不会因这个开关丢掉两个输入。
 
-固定版本的 FX 导入器支持 `keep_params_as_input`。导入后可以查看函数签名和参数元数据，确认哪些模型参数作为运行输入、哪些已绑定为常量。
+## 6. 让同一份程序接受五行
 
-仅固定 weight，仍然不能提前算出依赖 x 的矩阵乘法。例如已知一列权重为 `[1,2]`，输出仍是 `x[0]*1 + x[1]*2`；乘数已知，输入数值未知。编译器可能预处理权重或简化特定运算，但不能把整个结果变成常量。
+回到第一节的符号行数。现在直接把这种关系写成 Relax，方便对照导入后程序中的符号。权重和偏置仍然作为输入。把 `x` 声明中的 `(2, 3)` 改成 `("batch", 3)`，返回值中的 `(2, 2)` 改成 `("batch", 2)`。两个位置用同一个符号，表示输入和输出的行数必须相等。
 
-常量折叠处理已经确定的数值。主例的三个 Tensor 都是运行输入，其计算保留到执行阶段。
-
-## 6. 符号 batch 与动态执行
-
-常量绑定解决了哪些数据在编译时已知。现在保留同一模型，只让输入 batch 在调用时才确定，观察形状关系怎样继续传递。
-
-将输入 shape 从 `(2,3)` 改成 `("batch",3)`，输出则为 `("batch",2)`。权重内积维仍然固定，编译器可以表达：
+看 `[5]` 中第一次出现的 `batch`，它从 `x` 的第一维取得。沿着它往下找，乘法、加法和 ReLU 的结果都写着 `(batch, 2)`。执行 `zero` 以后，计算函数的缓冲区和循环仍然保留这个关系。略去整数类型，乘法那一行是
 
 ```text
-输入行数 B 来自运行时
-输出行数也是 B
-每行输出2个元素，内积遍历3个元素
+for i0, i1, k in T.grid(batch, 2, 3)
 ```
 
-在对应的手写 Relax 实验中，一次编译后用 batch 1、2、5 执行，结果均与 NumPy 参考一致。生成程序需要读取维度、计算输出需求，并在数值函数中使用相应动态边界。
+当本次输入有五行，外层要算五行，内积仍是三项。每行两个 `float32`，输出元素一共占 `5 × 2 × 4 = 40` 字节。
 
-B=5 时，程序准备 `[5,2]` 输出，i 遍历五行，j 遍历两列，k 累加三项。动态 B 决定本次行数，同时保持输出与输入行数相同。
+| 同一个 VM 的三次调用 | 输出形状 | 输出元素占用 |
+|---|---|---:|
+| 一行 | `(1, 2)` | 8 字节 |
+| 两行 | `(2, 2)` | 16 字节 |
+| 五行 | `(5, 2)` | 40 字节 |
 
-这里使用手写的符号 Relax，前面的 FX 导入示例仍使用静态形状。若从其他模型导入动态形状，需要另行确认对应导入器是否支持其中的符号维度、数据相关形状和控制流。
+三次都通过了 NumPy 核对。第一节的 FX 导入版和这里的手写版，给符号起的名字不同。两份程序都可以从本次输入取得行数，把它同时用在输出形状和外层循环上。
 
-后续变换必须继续保留这个 B。例如输入有 5 行，若错误地按固定 2 行准备输出和生成循环，就会漏算三行，甚至使读写越界。形状信息会直接影响运行行为。
+下一步先固定两行，用第一章的手写模块分别返回一份和两份结果。要解释它们的分组差异，先得看[谁把高层加法变成了对 `bias[j]` 的读取](./03_graph_optimization.md)。
 
-## 7. 推演与实践入口
-
-1. 导入 add 节点时，它的第一个参数引用源 matmul 节点。导入器怎样找到对应的 Relax 值？如果尚不支持这个源操作，问题属于图捕获还是图翻译？
-2. x 未知而 weight 固定时，为什么仍然算不出整个模型？若额外返回 added，为什么不能直接将其唯一存储覆盖为 ReLU 结果？
-3. 对 `x[B,3] @ weight[3,2]`，B=5 时结果形状是什么？i、j、k 的哪些边界由运行输入决定？
-
-实验见 [TVM labs 的 import_model](https://github.com/jnfkdsn/aicompiler/tree/main/tvm-e2e)。对应固定源码为 [FX importer](https://github.com/apache/tvm/blob/v0.20.0/python/tvm/relax/frontend/torch/fx_translator.py)、[StructInfo 定义](https://github.com/apache/tvm/blob/v0.20.0/include/tvm/relax/struct_info.h) 和 [BlockBuilder](https://github.com/apache/tvm/blob/v0.20.0/python/tvm/relax/block_builder.py)。
+复现时使用 TVM v0.20.0（启用 LLVM）、PyTorch 2.7.1 CPU 和 NumPy，运行 `python import_relax.py`。脚本有意捕获两种输入不匹配和一次非法广播。最后一种在构造块的中途退出，TVM 还可能打印一条 `BlockBuilder` 未完成的警告。可用最后三次动态调用的输出核对脚本是否正常结束。

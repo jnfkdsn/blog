@@ -1,0 +1,727 @@
+TVM 0.20.0 1c60502cfba5ca4ed948e07bf6c064426418187d LLVM 14.0.0
+[1] Inline attempts
+Rejected matmul ScheduleError: The block has init statement: tir.Block#0
+Rejected compute The block tir.Block#0 is an output block
+
+[2] Build input direct
+# from tvm.script import ir as I
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @R.function
+    def main(x: R.Tensor((2, 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+        with R.dataflow():
+            mm: R.Tensor((2, 2), dtype="float32") = R.matmul(x, weight, out_dtype="void")
+            added: R.Tensor((2, 2), dtype="float32") = R.add(mm, bias)
+            result: R.Tensor((2, 2), dtype="float32") = R.nn.relu(added)
+            R.output(result)
+        return result
+VM direct
+@main:
+  call  vm.builtin.check_tensor_info in: %0, i2, c[0], c[1] dst: %void
+  call  vm.builtin.check_tensor_info in: %1, i2, c[2], c[3] dst: %void
+  call  vm.builtin.check_tensor_info in: %2, i1, c[4], c[5] dst: %void
+  call  vm.builtin.match_shape in: %0, %void, i2, i0, i2, i0, i3, c[1] dst: %void
+  call  vm.builtin.match_shape in: %1, %void, i2, i0, i3, i0, i2, c[3] dst: %void
+  call  vm.builtin.match_shape in: %2, %void, i1, i0, i2, c[5] dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[7], c[8] dst: %3
+  call  vm.builtin.alloc_tensor in: %3, i0, c[9], c[10] dst: %4
+  call  vm.builtin.null_value in:              dst: %3
+  call  matmul           in: %0, %1, %4   dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[11], c[8] dst: %5
+  call  vm.builtin.alloc_tensor in: %5, i0, c[9], c[12] dst: %6
+  call  vm.builtin.null_value in:              dst: %5
+  call  add              in: %4, %2, %6   dst: %void
+  call  vm.builtin.null_value in:              dst: %4
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[13], c[8] dst: %7
+  call  vm.builtin.alloc_tensor in: %7, i0, c[9], c[14] dst: %8
+  call  vm.builtin.null_value in:              dst: %7
+  call  relu             in: %6, %8       dst: %void
+  call  vm.builtin.null_value in:              dst: %6
+  ret   %8
+
+@vm.builtin.check_tensor_info packed_func;
+
+@vm.builtin.match_shape packed_func;
+
+@vm.builtin.alloc_storage packed_func;
+
+@vm.builtin.alloc_tensor packed_func;
+
+@vm.builtin.null_value packed_func;
+
+@matmul packed_func;
+
+@add packed_func;
+
+@relu packed_func;
+
+
+Calls ['vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.match_shape', 'vm.builtin.match_shape', 'vm.builtin.match_shape', 'vm.builtin.alloc_storage', 'vm.builtin.alloc_tensor', 'vm.builtin.null_value', 'matmul', 'vm.builtin.alloc_storage', 'vm.builtin.alloc_tensor', 'vm.builtin.null_value', 'add', 'vm.builtin.null_value', 'vm.builtin.alloc_storage', 'vm.builtin.alloc_tensor', 'vm.builtin.null_value', 'relu', 'vm.builtin.null_value']
+Arguments of relu match returned addresses: [[False], [True]]
+Results [[[0.5, 7.5], [1.5, 0.0]]]
+
+[2] Build input zero
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @T.prim_func(private=True)
+    def fused_matmul_add_relu(x: T.Buffer((T.int64(2), T.int64(3)), "float32"), weight: T.Buffer((T.int64(3), T.int64(2)), "float32"), bias: T.Buffer((T.int64(2),), "float32"), compute_intermediate: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        matmul_intermediate = T.alloc_buffer((T.int64(2), T.int64(2)))
+        T_add_intermediate = T.alloc_buffer((T.int64(2), T.int64(2)))
+        for i0, i1, k in T.grid(T.int64(2), T.int64(2), T.int64(3)):
+            with T.block("matmul"):
+                v_i0, v_i1, v_k = T.axis.remap("SSR", [i0, i1, k])
+                T.reads(x[v_i0, v_k], weight[v_k, v_i1])
+                T.writes(matmul_intermediate[v_i0, v_i1])
+                with T.init():
+                    matmul_intermediate[v_i0, v_i1] = T.float32(0.0)
+                matmul_intermediate[v_i0, v_i1] = matmul_intermediate[v_i0, v_i1] + x[v_i0, v_k] * weight[v_k, v_i1]
+        for ax0, ax1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("T_add"):
+                v_ax0, v_ax1 = T.axis.remap("SS", [ax0, ax1])
+                T.reads(matmul_intermediate[v_ax0, v_ax1], bias[v_ax1])
+                T.writes(T_add_intermediate[v_ax0, v_ax1])
+                T_add_intermediate[v_ax0, v_ax1] = matmul_intermediate[v_ax0, v_ax1] + bias[v_ax1]
+        for i0, i1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("compute"):
+                v_i0, v_i1 = T.axis.remap("SS", [i0, i1])
+                T.reads(T_add_intermediate[v_i0, v_i1])
+                T.writes(compute_intermediate[v_i0, v_i1])
+                compute_intermediate[v_i0, v_i1] = T.max(T_add_intermediate[v_i0, v_i1], T.float32(0.0))
+
+    @R.function
+    def main(x: R.Tensor((2, 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+        cls = Module
+        with R.dataflow():
+            gv = R.call_tir(cls.fused_matmul_add_relu, (x, weight, bias), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            R.output(gv)
+        return gv
+CallTIRRewrite
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((2, 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+    R.func_attr({"relax.force_pure": True})
+    alloc: R.Tensor((2, 2), dtype="float32") = R.builtin.alloc_tensor(R.shape([2, 2]), R.dtype("float32"), R.prim_value(0), R.str("global"))
+    fused_matmul_add_relu(x, weight, bias, alloc)
+    gv: R.Tensor((2, 2), dtype="float32") = alloc
+    return gv
+StaticPlanBlockMemory
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((2, 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+    R.func_attr({"relax.force_pure": True})
+    alloc: R.Tensor((2, 2), dtype="float32") = R.builtin.alloc_tensor(R.shape([2, 2]), R.dtype("float32"), R.prim_value(0), R.str("global"))
+    fused_matmul_add_relu(x, weight, bias, alloc)
+    gv: R.Tensor((2, 2), dtype="float32") = alloc
+    return gv
+LowerAllocTensor
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((2, 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+    R.func_attr({"relax.force_pure": True})
+    storage: R.Object = R.memory.alloc_storage(R.shape([16]), R.prim_value(0), R.str("global"), R.dtype("uint8"))
+    alloc: R.Tensor((2, 2), dtype="float32") = R.memory.alloc_tensor(storage, R.prim_value(0), R.shape([2, 2]), R.dtype("float32"))
+    fused_matmul_add_relu(x, weight, bias, alloc)
+    gv: R.Tensor((2, 2), dtype="float32") = alloc
+    return gv
+KillAfterLastUse
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((2, 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+    R.func_attr({"relax.force_pure": True})
+    storage: R.Object = R.memory.alloc_storage(R.shape([16]), R.prim_value(0), R.str("global"), R.dtype("uint8"))
+    alloc: R.Tensor((2, 2), dtype="float32") = R.memory.alloc_tensor(storage, R.prim_value(0), R.shape([2, 2]), R.dtype("float32"))
+    R.memory.kill_storage(storage)
+    fused_matmul_add_relu(x, weight, bias, alloc)
+    return alloc
+tir.FlattenBuffer
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def fused_matmul_add_relu(x: T.Buffer((T.int64(2), T.int64(3)), "float32"), weight: T.Buffer((T.int64(3), T.int64(2)), "float32"), bias: T.Buffer((T.int64(2),), "float32"), compute_intermediate: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"target": T.target({"host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}, "keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}), "tir.noalias": T.bool(True)})
+        matmul = T.allocate([T.int64(4)], "float32", "global")
+        T_add = T.allocate([T.int64(4)], "float32", "global")
+        matmul_intermediate = T.Buffer((T.int64(4),), data=matmul)
+        for i0, i1, k in T.grid(T.int64(2), T.int64(2), T.int64(3)):
+            if k == T.int64(0):
+                matmul_intermediate[i0 * T.int64(2) + i1] = T.float32(0.0)
+            x_1 = T.Buffer((T.int64(6),), data=x.data)
+            weight_1 = T.Buffer((T.int64(6),), data=weight.data)
+            matmul_intermediate[i0 * T.int64(2) + i1] = matmul_intermediate[i0 * T.int64(2) + i1] + x_1[i0 * T.int64(3) + k] * weight_1[k * T.int64(2) + i1]
+        T_add_intermediate = T.Buffer((T.int64(4),), data=T_add)
+        for ax0, ax1 in T.grid(T.int64(2), T.int64(2)):
+            bias_1 = T.Buffer((T.int64(2),), data=bias.data)
+            T_add_intermediate[ax0 * T.int64(2) + ax1] = matmul_intermediate[ax0 * T.int64(2) + ax1] + bias_1[ax1]
+        for i0, i1 in T.grid(T.int64(2), T.int64(2)):
+            compute_intermediate_1 = T.Buffer((T.int64(4),), data=compute_intermediate.data)
+            compute_intermediate_1[i0 * T.int64(2) + i1] = T.max(T_add_intermediate[i0 * T.int64(2) + i1], T.float32(0.0))
+tir.StorageRewrite
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def fused_matmul_add_relu(x: T.Buffer((T.int64(2), T.int64(3)), "float32"), weight: T.Buffer((T.int64(3), T.int64(2)), "float32"), bias: T.Buffer((T.int64(2),), "float32"), compute_intermediate: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"target": T.target({"host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}, "keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}), "tir.noalias": T.bool(True)})
+        matmul = T.allocate([4], "float32", "global")
+        matmul_1 = T.Buffer((T.int64(4),), data=matmul)
+        for i0, i1, k in T.grid(2, 2, 3):
+            if k == 0:
+                matmul_1[i0 * 2 + i1] = T.float32(0.0)
+            x_1 = T.Buffer((T.int64(6),), data=x.data)
+            weight_1 = T.Buffer((T.int64(6),), data=weight.data)
+            matmul_1[i0 * 2 + i1] = matmul_1[i0 * 2 + i1] + x_1[i0 * 3 + k] * weight_1[k * 2 + i1]
+        matmul_2 = T.Buffer((T.int64(4),), data=matmul)
+        for ax0, ax1 in T.grid(2, 2):
+            bias_1 = T.Buffer((T.int64(2),), data=bias.data)
+            matmul_2[ax0 * 2 + ax1] = matmul_1[ax0 * 2 + ax1] + bias_1[ax1]
+        for i0, i1 in T.grid(2, 2):
+            compute_intermediate_1 = T.Buffer((T.int64(4),), data=compute_intermediate.data)
+            compute_intermediate_1[i0 * 2 + i1] = T.max(matmul_2[i0 * 2 + i1], T.float32(0.0))
+LLVM wrapper: output argument and call
+  %16 = getelementptr inbounds i8, i8* %args, i64 24, !dbg !18
+  %17 = bitcast i8* %16 to i8**, !dbg !18
+  %p_output0 = load i8*, i8** %17, align 8, !dbg !18
+  %63 = bitcast i8* %p_output0 to float**, !dbg !18
+  %compute_void_ptr103 = load float*, float** %63, align 8, !dbg !18
+  tail call fastcc void @fused_matmul_add_relu_compute_(float* nonnull %x_void_ptr97, float* nonnull %weight_void_ptr99, float* nonnull %bias_void_ptr101, float* nonnull %compute_void_ptr103), !dbg !18
+LLVM compute body
+define internal fastcc void @fused_matmul_add_relu_compute_(float* noalias nocapture readonly align 64 %x, float* noalias nocapture readonly align 64 %weight, float* noalias nocapture readonly align 64 %bias, float* noalias nocapture writeonly align 64 %compute) unnamed_addr #3 !dbg !159 {
+entry:
+  call void @llvm.dbg.value(metadata float* %x, metadata !163, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.value(metadata float* %weight, metadata !164, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.value(metadata float* %bias, metadata !165, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.value(metadata float* %compute, metadata !166, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i32 0, metadata !168, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !168, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i32 0, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i32 0, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !171, metadata !DIExpression()), !dbg !167
+  %0 = load float, float* %x, align 64, !dbg !167, !tbaa !172
+  call void @llvm.dbg.declare(metadata i64 1, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !171, metadata !DIExpression()), !dbg !167
+  %1 = getelementptr inbounds float, float* %x, i64 1, !dbg !167
+  %2 = load float, float* %1, align 4, !dbg !167, !tbaa !172
+  %3 = getelementptr inbounds float, float* %weight, i64 2, !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !171, metadata !DIExpression()), !dbg !167
+  %4 = getelementptr inbounds float, float* %x, i64 2, !dbg !167
+  %5 = load float, float* %4, align 8, !dbg !167, !tbaa !172
+  %6 = getelementptr inbounds float, float* %weight, i64 4, !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.value(metadata float undef, metadata !174, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i32 0, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !171, metadata !DIExpression()), !dbg !167
+  %7 = bitcast float* %weight to <2 x float>*, !dbg !167
+  %8 = load <2 x float>, <2 x float>* %7, align 64, !dbg !167, !tbaa !175
+  %shuffle29 = shufflevector <2 x float> %8, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !171, metadata !DIExpression()), !dbg !167
+  %9 = bitcast float* %3 to <2 x float>*, !dbg !167
+  %10 = load <2 x float>, <2 x float>* %9, align 8, !dbg !167, !tbaa !175
+  %shuffle27 = shufflevector <2 x float> %10, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !171, metadata !DIExpression()), !dbg !167
+  %11 = bitcast float* %6 to <2 x float>*, !dbg !167
+  %12 = load <2 x float>, <2 x float>* %11, align 16, !dbg !167, !tbaa !175
+  %shuffle25 = shufflevector <2 x float> %12, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !168, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !168, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i32 0, metadata !169, metadata !DIExpression()), !dbg !167
+  %13 = getelementptr inbounds float, float* %x, i64 3, !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i32 0, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !171, metadata !DIExpression()), !dbg !167
+  %14 = load float, float* %13, align 4, !dbg !167, !tbaa !172
+  call void @llvm.dbg.declare(metadata i64 1, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !171, metadata !DIExpression()), !dbg !167
+  %15 = getelementptr inbounds float, float* %x, i64 4, !dbg !167
+  %16 = load float, float* %15, align 16, !dbg !167, !tbaa !172
+  call void @llvm.dbg.declare(metadata i64 2, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !171, metadata !DIExpression()), !dbg !167
+  %17 = getelementptr inbounds float, float* %x, i64 5, !dbg !167
+  %18 = load float, float* %17, align 4, !dbg !167, !tbaa !172
+  call void @llvm.dbg.declare(metadata i64 3, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i32 0, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !171, metadata !DIExpression()), !dbg !167
+  %19 = insertelement <4 x float> poison, float %0, i64 0, !dbg !167
+  %20 = insertelement <4 x float> %19, float %14, i64 1, !dbg !167
+  %shuffle28 = shufflevector <4 x float> %20, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 1, i32 1>, !dbg !167
+  %21 = call <4 x float> @llvm.fmuladd.v4f32(<4 x float> %shuffle28, <4 x float> %shuffle29, <4 x float> zeroinitializer), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !171, metadata !DIExpression()), !dbg !167
+  %22 = insertelement <4 x float> poison, float %2, i64 0, !dbg !167
+  %23 = insertelement <4 x float> %22, float %16, i64 1, !dbg !167
+  %shuffle26 = shufflevector <4 x float> %23, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 1, i32 1>, !dbg !167
+  %24 = call <4 x float> @llvm.fmuladd.v4f32(<4 x float> %shuffle26, <4 x float> %shuffle27, <4 x float> %21), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !171, metadata !DIExpression()), !dbg !167
+  %25 = insertelement <4 x float> poison, float %5, i64 0, !dbg !167
+  %26 = insertelement <4 x float> %25, float %18, i64 1, !dbg !167
+  %shuffle24 = shufflevector <4 x float> %26, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 1, i32 1>, !dbg !167
+  %27 = call <4 x float> @llvm.fmuladd.v4f32(<4 x float> %shuffle24, <4 x float> %shuffle25, <4 x float> %24), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !168, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !177, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i32 0, metadata !178, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !178, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !179, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !179, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.value(metadata float undef, metadata !174, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !178, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !178, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !179, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !179, metadata !DIExpression()), !dbg !167
+  %28 = bitcast float* %bias to <2 x float>*, !dbg !167
+  %29 = load <2 x float>, <2 x float>* %28, align 64, !dbg !167, !tbaa !180
+  %shuffle = shufflevector <2 x float> %29, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !178, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !177, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !177, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i32 0, metadata !178, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !178, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !179, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !179, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !178, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !178, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !179, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !179, metadata !DIExpression()), !dbg !167
+  %30 = fadd <4 x float> %shuffle, %27, !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !178, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !177, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !168, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i32 0, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !182, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !182, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !182, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !182, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !168, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !168, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i32 0, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !182, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !182, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !182, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !182, metadata !DIExpression()), !dbg !167
+  %31 = fcmp ogt <4 x float> %30, zeroinitializer, !dbg !167
+  %32 = select <4 x i1> %31, <4 x float> %30, <4 x float> zeroinitializer, !dbg !167
+  %33 = bitcast float* %compute to <4 x float>*, !dbg !167
+  store <4 x float> %32, <4 x float>* %33, align 64, !dbg !167, !tbaa !183
+  call void @llvm.dbg.declare(metadata i64 2, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !168, metadata !DIExpression()), !dbg !167
+  ret void, !dbg !167
+}
+LLVM compute stores ['store <4 x float> %32']
+VM zero
+@main:
+  call  vm.builtin.check_tensor_info in: %0, i2, c[0], c[1] dst: %void
+  call  vm.builtin.check_tensor_info in: %1, i2, c[2], c[3] dst: %void
+  call  vm.builtin.check_tensor_info in: %2, i1, c[4], c[5] dst: %void
+  call  vm.builtin.match_shape in: %0, %void, i2, i0, i2, i0, i3, c[1] dst: %void
+  call  vm.builtin.match_shape in: %1, %void, i2, i0, i3, i0, i2, c[3] dst: %void
+  call  vm.builtin.match_shape in: %2, %void, i1, i0, i2, c[5] dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[7], c[8] dst: %3
+  call  vm.builtin.alloc_tensor in: %3, i0, c[9], c[10] dst: %4
+  call  vm.builtin.null_value in:              dst: %3
+  call  fused_matmul_add_relu in: %0, %1, %2, %4 dst: %void
+  ret   %4
+
+@vm.builtin.check_tensor_info packed_func;
+
+@vm.builtin.match_shape packed_func;
+
+@vm.builtin.alloc_storage packed_func;
+
+@vm.builtin.alloc_tensor packed_func;
+
+@vm.builtin.null_value packed_func;
+
+@fused_matmul_add_relu packed_func;
+
+
+Calls ['vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.match_shape', 'vm.builtin.match_shape', 'vm.builtin.match_shape', 'vm.builtin.alloc_storage', 'vm.builtin.alloc_tensor', 'vm.builtin.null_value', 'fused_matmul_add_relu']
+Arguments of fused_matmul_add_relu match returned addresses: [[False], [False], [False], [True]]
+Results [[[0.5, 7.5], [1.5, 0.0]]]
+[3] Export, reload, change data and test input checks
+Calls ['vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.match_shape', 'vm.builtin.match_shape', 'vm.builtin.match_shape', 'vm.builtin.alloc_storage', 'vm.builtin.alloc_tensor', 'vm.builtin.null_value', 'fused_matmul_add_relu']
+Arguments of fused_matmul_add_relu match returned addresses: [[False], [False], [False], [True]]
+Results [[[0.5, 7.5], [1.5, 0.0]]]
+Calls ['vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.match_shape', 'vm.builtin.match_shape', 'vm.builtin.match_shape', 'vm.builtin.alloc_storage', 'vm.builtin.alloc_tensor', 'vm.builtin.null_value', 'fused_matmul_add_relu']
+Arguments of fused_matmul_add_relu match returned addresses: [[False], [False], [False], [True]]
+Results [[[0.5, 12.0], [1.5, 1.0]]]
+First result still [[0.5, 7.5], [1.5, 0.0]]
+Rejected (1, 3) float32 RuntimeError: Check failed: input_shape[i] == reg (1 vs. 2) : ErrorContext(fn=main, loc=param[0], param=x, annotation=R.Tensor((2, 3), dtype="float32"))  match_cast error,  shape[0] mismatch to specified constant.
+Calls ['vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.match_shape']
+Rejected (2, 3) float64 ValueError: Check failed: (DataType(ptr->dl_tensor.dtype) == dtype) is false: ErrorContext(fn=main, loc=param[0], param=x, annotation=R.Tensor((2, 3), dtype="float32"))  expect Tensor with dtype float32 but get float64
+Calls ['vm.builtin.check_tensor_info']
+
+[2] Build input inline
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @T.prim_func(private=True)
+    def fused_matmul_add_relu(x: T.Buffer((T.int64(2), T.int64(3)), "float32"), weight: T.Buffer((T.int64(3), T.int64(2)), "float32"), bias: T.Buffer((T.int64(2),), "float32"), compute_intermediate: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        matmul_intermediate = T.alloc_buffer((T.int64(2), T.int64(2)))
+        for i0, i1, k in T.grid(T.int64(2), T.int64(2), T.int64(3)):
+            with T.block("matmul"):
+                v_i0, v_i1, v_k = T.axis.remap("SSR", [i0, i1, k])
+                T.reads(x[v_i0, v_k], weight[v_k, v_i1])
+                T.writes(matmul_intermediate[v_i0, v_i1])
+                with T.init():
+                    matmul_intermediate[v_i0, v_i1] = T.float32(0.0)
+                matmul_intermediate[v_i0, v_i1] = matmul_intermediate[v_i0, v_i1] + x[v_i0, v_k] * weight[v_k, v_i1]
+        for i0, i1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("compute"):
+                v_i0, v_i1 = T.axis.remap("SS", [i0, i1])
+                T.reads(matmul_intermediate[v_i0, v_i1], bias[v_i1])
+                T.writes(compute_intermediate[v_i0, v_i1])
+                compute_intermediate[v_i0, v_i1] = T.max(matmul_intermediate[v_i0, v_i1] + bias[v_i1], T.float32(0.0))
+
+    @R.function
+    def main(x: R.Tensor((2, 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+        cls = Module
+        with R.dataflow():
+            gv = R.call_tir(cls.fused_matmul_add_relu, (x, weight, bias), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            R.output(gv)
+        return gv
+LLVM wrapper: output argument and call
+  %16 = getelementptr inbounds i8, i8* %args, i64 24, !dbg !18
+  %17 = bitcast i8* %16 to i8**, !dbg !18
+  %p_output0 = load i8*, i8** %17, align 8, !dbg !18
+  %63 = bitcast i8* %p_output0 to float**, !dbg !18
+  %compute_void_ptr103 = load float*, float** %63, align 8, !dbg !18
+  tail call fastcc void @fused_matmul_add_relu_compute_(float* nonnull %x_void_ptr97, float* nonnull %weight_void_ptr99, float* nonnull %compute_void_ptr103, float* nonnull %bias_void_ptr101), !dbg !18
+LLVM compute body
+define internal fastcc void @fused_matmul_add_relu_compute_(float* noalias nocapture readonly align 64 %x, float* noalias nocapture readonly align 64 %weight, float* noalias nocapture writeonly align 64 %compute, float* noalias nocapture readonly align 64 %bias) unnamed_addr #3 !dbg !159 {
+entry:
+  call void @llvm.dbg.value(metadata float* %x, metadata !163, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.value(metadata float* %weight, metadata !164, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.value(metadata float* %compute, metadata !165, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.value(metadata float* %bias, metadata !166, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i32 0, metadata !168, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !168, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i32 0, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i32 0, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !171, metadata !DIExpression()), !dbg !167
+  %0 = load float, float* %x, align 64, !dbg !167, !tbaa !172
+  call void @llvm.dbg.declare(metadata i64 1, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !171, metadata !DIExpression()), !dbg !167
+  %1 = getelementptr inbounds float, float* %x, i64 1, !dbg !167
+  %2 = load float, float* %1, align 4, !dbg !167, !tbaa !172
+  %3 = getelementptr inbounds float, float* %weight, i64 2, !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !171, metadata !DIExpression()), !dbg !167
+  %4 = getelementptr inbounds float, float* %x, i64 2, !dbg !167
+  %5 = load float, float* %4, align 8, !dbg !167, !tbaa !172
+  %6 = getelementptr inbounds float, float* %weight, i64 4, !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.value(metadata float undef, metadata !174, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i32 0, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !171, metadata !DIExpression()), !dbg !167
+  %7 = bitcast float* %weight to <2 x float>*, !dbg !167
+  %8 = load <2 x float>, <2 x float>* %7, align 64, !dbg !167, !tbaa !175
+  %shuffle20 = shufflevector <2 x float> %8, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !171, metadata !DIExpression()), !dbg !167
+  %9 = bitcast float* %3 to <2 x float>*, !dbg !167
+  %10 = load <2 x float>, <2 x float>* %9, align 8, !dbg !167, !tbaa !175
+  %shuffle18 = shufflevector <2 x float> %10, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !171, metadata !DIExpression()), !dbg !167
+  %11 = bitcast float* %6 to <2 x float>*, !dbg !167
+  %12 = load <2 x float>, <2 x float>* %11, align 16, !dbg !167, !tbaa !175
+  %shuffle16 = shufflevector <2 x float> %12, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !168, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !168, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i32 0, metadata !169, metadata !DIExpression()), !dbg !167
+  %13 = getelementptr inbounds float, float* %x, i64 3, !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i32 0, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !171, metadata !DIExpression()), !dbg !167
+  %14 = load float, float* %13, align 4, !dbg !167, !tbaa !172
+  call void @llvm.dbg.declare(metadata i64 1, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !171, metadata !DIExpression()), !dbg !167
+  %15 = getelementptr inbounds float, float* %x, i64 4, !dbg !167
+  %16 = load float, float* %15, align 16, !dbg !167, !tbaa !172
+  call void @llvm.dbg.declare(metadata i64 2, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !171, metadata !DIExpression()), !dbg !167
+  %17 = getelementptr inbounds float, float* %x, i64 5, !dbg !167
+  %18 = load float, float* %17, align 4, !dbg !167, !tbaa !172
+  call void @llvm.dbg.declare(metadata i64 3, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i32 0, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !171, metadata !DIExpression()), !dbg !167
+  %19 = insertelement <4 x float> poison, float %0, i64 0, !dbg !167
+  %20 = insertelement <4 x float> %19, float %14, i64 1, !dbg !167
+  %shuffle19 = shufflevector <4 x float> %20, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 1, i32 1>, !dbg !167
+  %21 = call <4 x float> @llvm.fmuladd.v4f32(<4 x float> %shuffle19, <4 x float> %shuffle20, <4 x float> zeroinitializer), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !171, metadata !DIExpression()), !dbg !167
+  %22 = insertelement <4 x float> poison, float %2, i64 0, !dbg !167
+  %23 = insertelement <4 x float> %22, float %16, i64 1, !dbg !167
+  %shuffle17 = shufflevector <4 x float> %23, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 1, i32 1>, !dbg !167
+  %24 = call <4 x float> @llvm.fmuladd.v4f32(<4 x float> %shuffle17, <4 x float> %shuffle18, <4 x float> %21), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !171, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !171, metadata !DIExpression()), !dbg !167
+  %25 = insertelement <4 x float> poison, float %5, i64 0, !dbg !167
+  %26 = insertelement <4 x float> %25, float %18, i64 1, !dbg !167
+  %shuffle15 = shufflevector <4 x float> %26, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 1, i32 1>, !dbg !167
+  %27 = call <4 x float> @llvm.fmuladd.v4f32(<4 x float> %shuffle15, <4 x float> %shuffle16, <4 x float> %24), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !170, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !168, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !168, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i32 0, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !177, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !177, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !177, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !177, metadata !DIExpression()), !dbg !167
+  %28 = bitcast float* %bias to <2 x float>*, !dbg !167
+  %29 = load <2 x float>, <2 x float>* %28, align 64, !dbg !167, !tbaa !178
+  %shuffle = shufflevector <2 x float> %29, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !168, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !168, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i32 0, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 0, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !177, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !177, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 1, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !177, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 3, metadata !177, metadata !DIExpression()), !dbg !167
+  %30 = fadd <4 x float> %shuffle, %27, !dbg !167
+  %31 = fcmp ogt <4 x float> %30, zeroinitializer, !dbg !167
+  %32 = select <4 x i1> %31, <4 x float> %30, <4 x float> zeroinitializer, !dbg !167
+  %33 = bitcast float* %compute to <4 x float>*, !dbg !167
+  store <4 x float> %32, <4 x float>* %33, align 64, !dbg !167, !tbaa !180
+  call void @llvm.dbg.declare(metadata i64 2, metadata !169, metadata !DIExpression()), !dbg !167
+  call void @llvm.dbg.declare(metadata i64 2, metadata !168, metadata !DIExpression()), !dbg !167
+  ret void, !dbg !167
+}
+LLVM compute stores ['store <4 x float> %32']
+VM inline
+@main:
+  call  vm.builtin.check_tensor_info in: %0, i2, c[0], c[1] dst: %void
+  call  vm.builtin.check_tensor_info in: %1, i2, c[2], c[3] dst: %void
+  call  vm.builtin.check_tensor_info in: %2, i1, c[4], c[5] dst: %void
+  call  vm.builtin.match_shape in: %0, %void, i2, i0, i2, i0, i3, c[1] dst: %void
+  call  vm.builtin.match_shape in: %1, %void, i2, i0, i3, i0, i2, c[3] dst: %void
+  call  vm.builtin.match_shape in: %2, %void, i1, i0, i2, c[5] dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[7], c[8] dst: %3
+  call  vm.builtin.alloc_tensor in: %3, i0, c[9], c[10] dst: %4
+  call  vm.builtin.null_value in:              dst: %3
+  call  fused_matmul_add_relu in: %0, %1, %2, %4 dst: %void
+  ret   %4
+
+@vm.builtin.check_tensor_info packed_func;
+
+@vm.builtin.match_shape packed_func;
+
+@vm.builtin.alloc_storage packed_func;
+
+@vm.builtin.alloc_tensor packed_func;
+
+@vm.builtin.null_value packed_func;
+
+@fused_matmul_add_relu packed_func;
+
+
+Calls ['vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.match_shape', 'vm.builtin.match_shape', 'vm.builtin.match_shape', 'vm.builtin.alloc_storage', 'vm.builtin.alloc_tensor', 'vm.builtin.null_value', 'fused_matmul_add_relu']
+Arguments of fused_matmul_add_relu match returned addresses: [[False], [False], [False], [True]]
+Results [[[0.5, 7.5], [1.5, 0.0]]]
+
+[4] Also return the pre-activation
+@main:
+  call  vm.builtin.check_tensor_info in: %0, i2, c[0], c[1] dst: %void
+  call  vm.builtin.check_tensor_info in: %1, i2, c[2], c[3] dst: %void
+  call  vm.builtin.check_tensor_info in: %2, i1, c[4], c[5] dst: %void
+  call  vm.builtin.match_shape in: %0, %void, i2, i0, i2, i0, i3, c[1] dst: %void
+  call  vm.builtin.match_shape in: %1, %void, i2, i0, i3, i0, i2, c[3] dst: %void
+  call  vm.builtin.match_shape in: %2, %void, i1, i0, i2, c[5] dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[7], c[8] dst: %3
+  call  vm.builtin.alloc_tensor in: %3, i0, c[9], c[10] dst: %4
+  call  vm.builtin.null_value in:              dst: %3
+  call  fused_matmul_add in: %0, %1, %2, %4 dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[11], c[8] dst: %5
+  call  vm.builtin.alloc_tensor in: %5, i0, c[9], c[12] dst: %6
+  call  vm.builtin.null_value in:              dst: %5
+  call  relu             in: %4, %6       dst: %void
+  call  vm.builtin.make_tuple in: %4, %6       dst: %7
+  ret   %7
+
+@vm.builtin.check_tensor_info packed_func;
+
+@vm.builtin.match_shape packed_func;
+
+@vm.builtin.alloc_storage packed_func;
+
+@vm.builtin.alloc_tensor packed_func;
+
+@vm.builtin.null_value packed_func;
+
+@fused_matmul_add packed_func;
+
+@relu packed_func;
+
+@vm.builtin.make_tuple packed_func;
+
+
+Calls ['vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.match_shape', 'vm.builtin.match_shape', 'vm.builtin.match_shape', 'vm.builtin.alloc_storage', 'vm.builtin.alloc_tensor', 'vm.builtin.null_value', 'fused_matmul_add', 'vm.builtin.alloc_storage', 'vm.builtin.alloc_tensor', 'vm.builtin.null_value', 'relu', 'vm.builtin.make_tuple']
+Arguments of fused_matmul_add match returned addresses: [[False, False], [False, False], [False, False], [True, False]]
+Arguments of relu match returned addresses: [[True, False], [False, True]]
+Results [[[0.5, 7.5], [1.5, -3.5]], [[0.5, 7.5], [1.5, 0.0]]]
+[5] Same two outputs, one handwritten PrimFunc
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @T.prim_func(private=True)
+    def both(x: T.Buffer((2, 3), "float32"), w: T.Buffer((3, 2), "float32"), b: T.Buffer((2,), "float32"), a: T.Buffer((2, 2), "float32"), y: T.Buffer((2, 2), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        acc = T.alloc_buffer((1,))
+        for i, j in T.grid(2, 2):
+            acc[0] = T.float32(0.0)
+            for k in range(3):
+                acc[0] = acc[0] + x[i, k] * w[k, j]
+            value: T.float32 = acc[0] + b[j]
+            a[i, j] = value
+            y[i, j] = T.max(value, T.float32(0.0))
+
+    @R.function
+    def main(x: R.Tensor((2, 3), dtype="float32"), w: R.Tensor((3, 2), dtype="float32"), b: R.Tensor((2,), dtype="float32")) -> R.Tuple(R.Tensor((2, 2), dtype="float32"), R.Tensor((2, 2), dtype="float32")):
+        cls = Module
+        result = R.call_tir(cls.both, (x, w, b), out_sinfo=[R.Tensor((2, 2), dtype="float32"), R.Tensor((2, 2), dtype="float32")])
+        return result
+@main:
+  call  vm.builtin.check_tensor_info in: %0, i2, c[0], c[1] dst: %void
+  call  vm.builtin.check_tensor_info in: %1, i2, c[2], c[3] dst: %void
+  call  vm.builtin.check_tensor_info in: %2, i1, c[4], c[5] dst: %void
+  call  vm.builtin.match_shape in: %0, %void, i2, i0, i2, i0, i3, c[1] dst: %void
+  call  vm.builtin.match_shape in: %1, %void, i2, i0, i3, i0, i2, c[3] dst: %void
+  call  vm.builtin.match_shape in: %2, %void, i1, i0, i2, c[5] dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[7], c[8] dst: %3
+  call  vm.builtin.alloc_tensor in: %3, i0, c[9], c[10] dst: %4
+  call  vm.builtin.null_value in:              dst: %3
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[11], c[8] dst: %5
+  call  vm.builtin.alloc_tensor in: %5, i0, c[9], c[12] dst: %6
+  call  vm.builtin.null_value in:              dst: %5
+  call  both             in: %0, %1, %2, %4, %6 dst: %void
+  call  vm.builtin.make_tuple in: %4, %6       dst: %7
+  call  vm.builtin.null_value in:              dst: %4
+  call  vm.builtin.null_value in:              dst: %6
+  ret   %7
+
+@vm.builtin.check_tensor_info packed_func;
+
+@vm.builtin.match_shape packed_func;
+
+@vm.builtin.alloc_storage packed_func;
+
+@vm.builtin.alloc_tensor packed_func;
+
+@vm.builtin.null_value packed_func;
+
+@both packed_func;
+
+@vm.builtin.make_tuple packed_func;
+
+
+Calls ['vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.match_shape', 'vm.builtin.match_shape', 'vm.builtin.match_shape', 'vm.builtin.alloc_storage', 'vm.builtin.alloc_tensor', 'vm.builtin.null_value', 'vm.builtin.alloc_storage', 'vm.builtin.alloc_tensor', 'vm.builtin.null_value', 'both', 'vm.builtin.make_tuple', 'vm.builtin.null_value', 'vm.builtin.null_value']
+Arguments of both match returned addresses: [[False, False], [False, False], [False, False], [True, False], [False, True]]
+Results [[[0.5, 7.5], [1.5, -3.5]], [[0.5, 7.5], [1.5, 0.0]]]

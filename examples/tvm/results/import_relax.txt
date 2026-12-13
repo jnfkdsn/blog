@@ -1,0 +1,164 @@
+TVM 0.20.0 torch 2.7.1+cpu llvm -num-cores=1
+
+[1] FX
+graph():
+    %x : [num_users=1] = placeholder[target=x]
+    %weight : [num_users=1] = placeholder[target=weight]
+    %bias : [num_users=1] = placeholder[target=bias]
+    %matmul : [num_users=1] = call_function[target=operator.matmul](args = (%x, %weight), kwargs = {})
+    %add : [num_users=1] = call_function[target=operator.add](args = (%matmul, %bias), kwargs = {})
+    %relu : [num_users=1] = call_function[target=torch.relu](args = (%add,), kwargs = {})
+    return relu
+
+[2] Static Relax
+# from tvm.script import ir as I
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @R.function
+    def main(inp_0: R.Tensor((2, 3), dtype="float32"), inp_1: R.Tensor((3, 2), dtype="float32"), inp_2: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+        with R.dataflow():
+            lv: R.Tensor((2, 2), dtype="float32") = R.matmul(inp_0, inp_1, out_dtype="float32")
+            lv1: R.Tensor((2, 2), dtype="float32") = R.add(lv, inp_2)
+            lv2: R.Tensor((2, 2), dtype="float32") = R.nn.relu(lv1)
+            gv: R.Tensor((2, 2), dtype="float32") = lv2
+            R.output(gv)
+        return gv
+lv DataflowVar TensorStructInfo 2 float32
+lv1 DataflowVar TensorStructInfo 2 float32
+lv2 DataflowVar TensorStructInfo 2 float32
+gv Var TensorStructInfo 2 float32
+
+[3] Same FX graph, different input_info
+# from tvm.script import ir as I
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @R.function
+    def main(inp_0: R.Tensor((5, 3), dtype="float32"), inp_1: R.Tensor((3, 2), dtype="float32"), inp_2: R.Tensor((2,), dtype="float32")) -> R.Tensor((5, 2), dtype="float32"):
+        with R.dataflow():
+            lv: R.Tensor((5, 2), dtype="float32") = R.matmul(inp_0, inp_1, out_dtype="float32")
+            lv1: R.Tensor((5, 2), dtype="float32") = R.add(lv, inp_2)
+            lv2: R.Tensor((5, 2), dtype="float32") = R.nn.relu(lv1)
+            gv: R.Tensor((5, 2), dtype="float32") = lv2
+            R.output(gv)
+        return gv
+rows 2 output (2, 2) bytes 16 first row [0.5, 7.5]
+rows 5 output (5, 2) bytes 40 first row [4.5, 2.5]
+calling the two-row VM with five rows: RuntimeError: Check failed: input_shape[i] == reg (5 vs. 2) : ErrorContext(fn=main, loc=param[0], param=inp_0, annotation=R.Tensor((2, 3), dtype="float32"))  match_cast error,  shape[0] mismatch to specified constant.
+length-one bias after reimport: [[0.5, 8.5], [1.5, 0.0]]
+same bias in the original VM: RuntimeError: Check failed: input_shape[i] == reg (1 vs. 2) : ErrorContext(fn=main, loc=param[2], param=inp_2, annotation=R.Tensor((2,), dtype="float32"))  match_cast error,  shape[0] mismatch to specified constant.
+importing a length-three bias: TVMError: In Op(relax.add), the first input shape at dim 1 is T.int64(2) and the second input shape at dim 0 is T.int64(3), which are not broadcastable.
+
+[4] Parameters stored on the module
+graph():
+    %x : [num_users=1] = placeholder[target=x]
+    %weight : [num_users=1] = get_attr[target=weight]
+    %matmul : [num_users=1] = call_function[target=operator.matmul](args = (%x, %weight), kwargs = {})
+    %bias : [num_users=1] = get_attr[target=bias]
+    %add : [num_users=1] = call_function[target=operator.add](args = (%matmul, %bias), kwargs = {})
+    %relu : [num_users=1] = call_function[target=torch.relu](args = (%add,), kwargs = {})
+    return relu
+main arguments: ['inp_0']
+# from tvm.script import ir as I
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @R.function
+    def main(inp_0: R.Tensor((2, 3), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+        with R.dataflow():
+            lv: R.Tensor((2, 2), dtype="float32") = R.matmul(inp_0, metadata["relax.expr.Constant"][0], out_dtype="float32")
+            lv1: R.Tensor((2, 2), dtype="float32") = R.add(lv, metadata["relax.expr.Constant"][1])
+            lv2: R.Tensor((2, 2), dtype="float32") = R.nn.relu(lv1)
+            gv: R.Tensor((2, 2), dtype="float32") = lv2
+            R.output(gv)
+        return gv
+
+# Metadata omitted. Use show_meta=True in script() method to show it.
+main arguments: ['inp_0', 'bias', 'weight']
+# from tvm.script import ir as I
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @R.function
+    def main(inp_0: R.Tensor((2, 3), dtype="float32"), bias: R.Tensor((2,), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+        R.func_attr({"num_input": 1, "params": [metadata["runtime.NDArray"][0], metadata["runtime.NDArray"][1]]})
+        with R.dataflow():
+            lv: R.Tensor((2, 2), dtype="float32") = R.matmul(inp_0, weight, out_dtype="float32")
+            lv1: R.Tensor((2, 2), dtype="float32") = R.add(lv, bias)
+            lv2: R.Tensor((2, 2), dtype="float32") = R.nn.relu(lv1)
+            gv: R.Tensor((2, 2), dtype="float32") = lv2
+            R.output(gv)
+        return gv
+
+# Metadata omitted. Use show_meta=True in script() method to show it.
+rows 2 output (2, 2) bytes 16 first row [0.5, 7.5]
+rows 2 output (2, 2) bytes 16 first row [0.5, 7.5]
+
+[5] Handwritten symbolic Relax
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @R.function
+    def main(x: R.Tensor(("batch", 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor(("batch", 2), dtype="float32"):
+        batch = T.int64()
+        with R.dataflow():
+            mm: R.Tensor((batch, 2), dtype="float32") = R.matmul(x, weight, out_dtype="void")
+            added: R.Tensor((batch, 2), dtype="float32") = R.add(mm, bias)
+            y: R.Tensor((batch, 2), dtype="float32") = R.nn.relu(added)
+            R.output(y)
+        return y
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @T.prim_func(private=True)
+    def fused_matmul_add_relu(p_x: T.handle, weight: T.Buffer((T.int64(3), T.int64(2)), "float32"), bias: T.Buffer((T.int64(2),), "float32"), p_output0: T.handle):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        batch = T.int64()
+        x = T.match_buffer(p_x, (batch, T.int64(3)))
+        compute_intermediate = T.match_buffer(p_output0, (batch, T.int64(2)))
+        # with T.block("root"):
+        matmul_intermediate = T.alloc_buffer((batch, T.int64(2)))
+        T_add_intermediate = T.alloc_buffer((batch, T.int64(2)))
+        for i0, i1, k in T.grid(batch, T.int64(2), T.int64(3)):
+            with T.block("matmul"):
+                v_i0, v_i1, v_k = T.axis.remap("SSR", [i0, i1, k])
+                T.reads(x[v_i0, v_k], weight[v_k, v_i1])
+                T.writes(matmul_intermediate[v_i0, v_i1])
+                with T.init():
+                    matmul_intermediate[v_i0, v_i1] = T.float32(0.0)
+                matmul_intermediate[v_i0, v_i1] = matmul_intermediate[v_i0, v_i1] + x[v_i0, v_k] * weight[v_k, v_i1]
+        for ax0, ax1 in T.grid(batch, T.int64(2)):
+            with T.block("T_add"):
+                v_ax0, v_ax1 = T.axis.remap("SS", [ax0, ax1])
+                T.reads(matmul_intermediate[v_ax0, v_ax1], bias[v_ax1])
+                T.writes(T_add_intermediate[v_ax0, v_ax1])
+                T_add_intermediate[v_ax0, v_ax1] = matmul_intermediate[v_ax0, v_ax1] + bias[v_ax1]
+        for i0, i1 in T.grid(batch, T.int64(2)):
+            with T.block("compute"):
+                v_i0, v_i1 = T.axis.remap("SS", [i0, i1])
+                T.reads(T_add_intermediate[v_i0, v_i1])
+                T.writes(compute_intermediate[v_i0, v_i1])
+                compute_intermediate[v_i0, v_i1] = T.max(T_add_intermediate[v_i0, v_i1], T.float32(0.0))
+
+    @R.function
+    def main(x: R.Tensor(("batch", 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor(("batch", 2), dtype="float32"):
+        batch = T.int64()
+        cls = Module
+        with R.dataflow():
+            gv = R.call_tir(cls.fused_matmul_add_relu, (x, weight, bias), out_sinfo=R.Tensor((batch, 2), dtype="float32"))
+            R.output(gv)
+        return gv
+rows 1 output (1, 2) bytes 8 first row [0.5, 7.5]
+rows 2 output (2, 2) bytes 16 first row [0.5, 7.5]
+rows 5 output (5, 2) bytes 40 first row [4.5, 2.5]

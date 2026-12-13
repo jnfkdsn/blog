@@ -1,0 +1,754 @@
+torch 2.7.1+cpu cpu
+
+# single | TVM 0.20.0, llvm -num-cores=1, LLVM 14.0.0
+def forward(self, x, w, b):
+    matmul = x @ w;  x = w = None
+    add = matmul + b;  matmul = b = None
+    relu = torch.relu(add);  add = None
+    return relu
+# from tvm.script import ir as I
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @R.function
+    def main(inp_0: R.Tensor((2, 3), dtype="float32"), inp_1: R.Tensor((3, 2), dtype="float32"), inp_2: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+        with R.dataflow():
+            lv: R.Tensor((2, 2), dtype="float32") = R.matmul(inp_0, inp_1, out_dtype="float32")
+            lv1: R.Tensor((2, 2), dtype="float32") = R.add(lv, inp_2)
+            lv2: R.Tensor((2, 2), dtype="float32") = R.nn.relu(lv1)
+            gv: R.Tensor((2, 2), dtype="float32") = lv2
+            R.output(gv)
+        return gv
+
+# Control: direct tvm.compile, no extra Relax passes
+@main:
+  call  vm.builtin.check_tensor_info in: %0, i2, c[0], c[1] dst: %void
+  call  vm.builtin.check_tensor_info in: %1, i2, c[2], c[3] dst: %void
+  call  vm.builtin.check_tensor_info in: %2, i1, c[4], c[5] dst: %void
+  call  vm.builtin.match_shape in: %0, %void, i2, i0, i2, i0, i3, c[1] dst: %void
+  call  vm.builtin.match_shape in: %1, %void, i2, i0, i3, i0, i2, c[3] dst: %void
+  call  vm.builtin.match_shape in: %2, %void, i1, i0, i2, c[5] dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[7], c[8] dst: %3
+  call  vm.builtin.alloc_tensor in: %3, i0, c[9], c[10] dst: %4
+  call  vm.builtin.null_value in:              dst: %3
+  call  matmul           in: %0, %1, %4   dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[11], c[8] dst: %5
+  call  vm.builtin.alloc_tensor in: %5, i0, c[9], c[12] dst: %6
+  call  vm.builtin.null_value in:              dst: %5
+  call  add              in: %4, %2, %6   dst: %void
+  call  vm.builtin.null_value in:              dst: %4
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[13], c[8] dst: %7
+  call  vm.builtin.alloc_tensor in: %7, i0, c[9], c[14] dst: %8
+  call  vm.builtin.null_value in:              dst: %7
+  call  relu             in: %6, %8       dst: %void
+  call  vm.builtin.null_value in:              dst: %6
+  ret   %8
+
+@vm.builtin.check_tensor_info packed_func;
+
+@vm.builtin.match_shape packed_func;
+
+@vm.builtin.alloc_storage packed_func;
+
+@vm.builtin.alloc_tensor packed_func;
+
+@vm.builtin.null_value packed_func;
+
+@matmul packed_func;
+
+@add packed_func;
+
+@relu packed_func;
+
+# Compile after the five explicit Relax passes below
+
+# LegalizeOps
+# from tvm.script import relax as R
+
+@R.function
+def main(inp_0: R.Tensor((2, 3), dtype="float32"), inp_1: R.Tensor((3, 2), dtype="float32"), inp_2: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+    with R.dataflow():
+        lv = R.call_tir(matmul, (inp_0, inp_1), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+        lv1 = R.call_tir(add, (lv, inp_2), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+        lv2 = R.call_tir(relu, (lv1,), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+        gv: R.Tensor((2, 2), dtype="float32") = lv2
+        R.output(gv)
+    return gv
+
+# AnnotateTIROpPattern
+
+# FoldConstant
+
+# FuseOps
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @T.prim_func(private=True)
+    def add(lv: T.Buffer((T.int64(2), T.int64(2)), "float32"), inp_2: T.Buffer((T.int64(2),), "float32"), T_add: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"op_pattern": 0, "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for ax0, ax1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("T_add"):
+                v_ax0, v_ax1 = T.axis.remap("SS", [ax0, ax1])
+                T.reads(lv[v_ax0, v_ax1], inp_2[v_ax1])
+                T.writes(T_add[v_ax0, v_ax1])
+                T_add[v_ax0, v_ax1] = lv[v_ax0, v_ax1] + inp_2[v_ax1]
+
+    @T.prim_func(private=True)
+    def matmul(inp_0: T.Buffer((T.int64(2), T.int64(3)), "float32"), inp_1: T.Buffer((T.int64(3), T.int64(2)), "float32"), matmul: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"op_pattern": 4, "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i0, i1, k in T.grid(T.int64(2), T.int64(2), T.int64(3)):
+            with T.block("matmul"):
+                v_i0, v_i1, v_k = T.axis.remap("SSR", [i0, i1, k])
+                T.reads(inp_0[v_i0, v_k], inp_1[v_k, v_i1])
+                T.writes(matmul[v_i0, v_i1])
+                with T.init():
+                    matmul[v_i0, v_i1] = T.float32(0.0)
+                matmul[v_i0, v_i1] = matmul[v_i0, v_i1] + inp_0[v_i0, v_k] * inp_1[v_k, v_i1]
+
+    @T.prim_func(private=True)
+    def relu(lv1: T.Buffer((T.int64(2), T.int64(2)), "float32"), compute: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"op_pattern": 0, "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i0, i1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("compute"):
+                v_i0, v_i1 = T.axis.remap("SS", [i0, i1])
+                T.reads(lv1[v_i0, v_i1])
+                T.writes(compute[v_i0, v_i1])
+                compute[v_i0, v_i1] = T.max(lv1[v_i0, v_i1], T.float32(0.0))
+
+    @R.function(private=True)
+    def fused_matmul_add_relu(inp_0: R.Tensor((2, 3), dtype="float32"), inp_1: R.Tensor((3, 2), dtype="float32"), inp_2: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+        R.func_attr({"Primitive": 1})
+        cls = Module
+        with R.dataflow():
+            lv = R.call_tir(cls.matmul, (inp_0, inp_1), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            lv1 = R.call_tir(cls.add, (lv, inp_2), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            gv = R.call_tir(cls.relu, (lv1,), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            R.output(gv)
+        return gv
+
+    @R.function
+    def main(inp_0: R.Tensor((2, 3), dtype="float32"), inp_1: R.Tensor((3, 2), dtype="float32"), inp_2: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+        cls = Module
+        with R.dataflow():
+            lv: R.Tensor((2, 2), dtype="float32") = cls.fused_matmul_add_relu(inp_0, inp_1, inp_2)
+            gv: R.Tensor((2, 2), dtype="float32") = lv
+            R.output(gv)
+        return gv
+
+# FuseTIR
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @T.prim_func(private=True)
+    def fused_matmul_add_relu(inp_0: T.Buffer((T.int64(2), T.int64(3)), "float32"), inp_1: T.Buffer((T.int64(3), T.int64(2)), "float32"), inp_2: T.Buffer((T.int64(2),), "float32"), compute_intermediate: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        matmul_intermediate = T.alloc_buffer((T.int64(2), T.int64(2)))
+        T_add_intermediate = T.alloc_buffer((T.int64(2), T.int64(2)))
+        for i0, i1, k in T.grid(T.int64(2), T.int64(2), T.int64(3)):
+            with T.block("matmul"):
+                v_i0, v_i1, v_k = T.axis.remap("SSR", [i0, i1, k])
+                T.reads(inp_0[v_i0, v_k], inp_1[v_k, v_i1])
+                T.writes(matmul_intermediate[v_i0, v_i1])
+                with T.init():
+                    matmul_intermediate[v_i0, v_i1] = T.float32(0.0)
+                matmul_intermediate[v_i0, v_i1] = matmul_intermediate[v_i0, v_i1] + inp_0[v_i0, v_k] * inp_1[v_k, v_i1]
+        for ax0, ax1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("T_add"):
+                v_ax0, v_ax1 = T.axis.remap("SS", [ax0, ax1])
+                T.reads(matmul_intermediate[v_ax0, v_ax1], inp_2[v_ax1])
+                T.writes(T_add_intermediate[v_ax0, v_ax1])
+                T_add_intermediate[v_ax0, v_ax1] = matmul_intermediate[v_ax0, v_ax1] + inp_2[v_ax1]
+        for i0, i1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("compute"):
+                v_i0, v_i1 = T.axis.remap("SS", [i0, i1])
+                T.reads(T_add_intermediate[v_i0, v_i1])
+                T.writes(compute_intermediate[v_i0, v_i1])
+                compute_intermediate[v_i0, v_i1] = T.max(T_add_intermediate[v_i0, v_i1], T.float32(0.0))
+
+    @R.function
+    def main(inp_0: R.Tensor((2, 3), dtype="float32"), inp_1: R.Tensor((3, 2), dtype="float32"), inp_2: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+        cls = Module
+        with R.dataflow():
+            gv = R.call_tir(cls.fused_matmul_add_relu, (inp_0, inp_1, inp_2), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            R.output(gv)
+        return gv
+
+# VM
+@main:
+  call  vm.builtin.check_tensor_info in: %0, i2, c[0], c[1] dst: %void
+  call  vm.builtin.check_tensor_info in: %1, i2, c[2], c[3] dst: %void
+  call  vm.builtin.check_tensor_info in: %2, i1, c[4], c[5] dst: %void
+  call  vm.builtin.match_shape in: %0, %void, i2, i0, i2, i0, i3, c[1] dst: %void
+  call  vm.builtin.match_shape in: %1, %void, i2, i0, i3, i0, i2, c[3] dst: %void
+  call  vm.builtin.match_shape in: %2, %void, i1, i0, i2, c[5] dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[7], c[8] dst: %3
+  call  vm.builtin.alloc_tensor in: %3, i0, c[9], c[10] dst: %4
+  call  vm.builtin.null_value in:              dst: %3
+  call  fused_matmul_add_relu in: %0, %1, %2, %4 dst: %void
+  ret   %4
+
+@vm.builtin.check_tensor_info packed_func;
+
+@vm.builtin.match_shape packed_func;
+
+@vm.builtin.alloc_storage packed_func;
+
+@vm.builtin.alloc_tensor packed_func;
+
+@vm.builtin.null_value packed_func;
+
+@fused_matmul_add_relu packed_func;
+
+# LLVM (debug intrinsics omitted)
+define internal fastcc void @fused_matmul_add_relu_compute_(float* noalias nocapture readonly align 64 %inp_0, float* noalias nocapture readonly align 64 %inp_1, float* noalias nocapture readonly align 64 %inp_2, float* noalias nocapture writeonly align 64 %compute) unnamed_addr #3 !dbg !159 {
+entry:
+  %0 = load float, float* %inp_0, align 64, !dbg !167, !tbaa !172
+  %1 = getelementptr inbounds float, float* %inp_0, i64 1, !dbg !167
+  %2 = load float, float* %1, align 4, !dbg !167, !tbaa !172
+  %3 = getelementptr inbounds float, float* %inp_1, i64 2, !dbg !167
+  %4 = getelementptr inbounds float, float* %inp_0, i64 2, !dbg !167
+  %5 = load float, float* %4, align 8, !dbg !167, !tbaa !172
+  %6 = getelementptr inbounds float, float* %inp_1, i64 4, !dbg !167
+  %7 = bitcast float* %inp_1 to <2 x float>*, !dbg !167
+  %8 = load <2 x float>, <2 x float>* %7, align 64, !dbg !167, !tbaa !175
+  %shuffle29 = shufflevector <2 x float> %8, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !167
+  %9 = bitcast float* %3 to <2 x float>*, !dbg !167
+  %10 = load <2 x float>, <2 x float>* %9, align 8, !dbg !167, !tbaa !175
+  %shuffle27 = shufflevector <2 x float> %10, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !167
+  %11 = bitcast float* %6 to <2 x float>*, !dbg !167
+  %12 = load <2 x float>, <2 x float>* %11, align 16, !dbg !167, !tbaa !175
+  %shuffle25 = shufflevector <2 x float> %12, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !167
+  %13 = getelementptr inbounds float, float* %inp_0, i64 3, !dbg !167
+  %14 = load float, float* %13, align 4, !dbg !167, !tbaa !172
+  %15 = getelementptr inbounds float, float* %inp_0, i64 4, !dbg !167
+  %16 = load float, float* %15, align 16, !dbg !167, !tbaa !172
+  %17 = getelementptr inbounds float, float* %inp_0, i64 5, !dbg !167
+  %18 = load float, float* %17, align 4, !dbg !167, !tbaa !172
+  %19 = insertelement <4 x float> poison, float %0, i64 0, !dbg !167
+  %20 = insertelement <4 x float> %19, float %14, i64 1, !dbg !167
+  %shuffle28 = shufflevector <4 x float> %20, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 1, i32 1>, !dbg !167
+  %21 = call <4 x float> @llvm.fmuladd.v4f32(<4 x float> %shuffle28, <4 x float> %shuffle29, <4 x float> zeroinitializer), !dbg !167
+  %22 = insertelement <4 x float> poison, float %2, i64 0, !dbg !167
+  %23 = insertelement <4 x float> %22, float %16, i64 1, !dbg !167
+  %shuffle26 = shufflevector <4 x float> %23, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 1, i32 1>, !dbg !167
+  %24 = call <4 x float> @llvm.fmuladd.v4f32(<4 x float> %shuffle26, <4 x float> %shuffle27, <4 x float> %21), !dbg !167
+  %25 = insertelement <4 x float> poison, float %5, i64 0, !dbg !167
+  %26 = insertelement <4 x float> %25, float %18, i64 1, !dbg !167
+  %shuffle24 = shufflevector <4 x float> %26, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 1, i32 1>, !dbg !167
+  %27 = call <4 x float> @llvm.fmuladd.v4f32(<4 x float> %shuffle24, <4 x float> %shuffle25, <4 x float> %24), !dbg !167
+  %28 = bitcast float* %inp_2 to <2 x float>*, !dbg !167
+  %29 = load <2 x float>, <2 x float>* %28, align 64, !dbg !167, !tbaa !180
+  %shuffle = shufflevector <2 x float> %29, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !167
+  %30 = fadd <4 x float> %shuffle, %27, !dbg !167
+  %31 = fcmp ogt <4 x float> %30, zeroinitializer, !dbg !167
+  %32 = select <4 x i1> %31, <4 x float> %30, <4 x float> zeroinitializer, !dbg !167
+  %33 = bitcast float* %compute to <4 x float>*, !dbg !167
+  store <4 x float> %32, <4 x float>* %33, align 64, !dbg !167, !tbaa !183
+  ret void, !dbg !167
+}
+single [[0.5, 7.5], [1.5, 0.0]]
+
+# with_bias | TVM 0.20.0, llvm -num-cores=1, LLVM 14.0.0
+def forward(self, x, w, b):
+    matmul = x @ w;  x = w = None
+    add = matmul + b;  matmul = b = None
+    relu = torch.relu(add)
+    return (add, relu)
+# from tvm.script import ir as I
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @R.function
+    def main(inp_0: R.Tensor((2, 3), dtype="float32"), inp_1: R.Tensor((3, 2), dtype="float32"), inp_2: R.Tensor((2,), dtype="float32")) -> R.Tuple(R.Tensor((2, 2), dtype="float32"), R.Tensor((2, 2), dtype="float32")):
+        with R.dataflow():
+            lv: R.Tensor((2, 2), dtype="float32") = R.matmul(inp_0, inp_1, out_dtype="float32")
+            lv1: R.Tensor((2, 2), dtype="float32") = R.add(lv, inp_2)
+            lv2: R.Tensor((2, 2), dtype="float32") = R.nn.relu(lv1)
+            gv: R.Tuple(R.Tensor((2, 2), dtype="float32"), R.Tensor((2, 2), dtype="float32")) = lv1, lv2
+            R.output(gv)
+        return gv
+
+# Compile after the five explicit Relax passes below
+
+# LegalizeOps
+# from tvm.script import relax as R
+
+@R.function
+def main(inp_0: R.Tensor((2, 3), dtype="float32"), inp_1: R.Tensor((3, 2), dtype="float32"), inp_2: R.Tensor((2,), dtype="float32")) -> R.Tuple(R.Tensor((2, 2), dtype="float32"), R.Tensor((2, 2), dtype="float32")):
+    with R.dataflow():
+        lv = R.call_tir(matmul, (inp_0, inp_1), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+        lv1 = R.call_tir(add, (lv, inp_2), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+        lv2 = R.call_tir(relu, (lv1,), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+        gv: R.Tuple(R.Tensor((2, 2), dtype="float32"), R.Tensor((2, 2), dtype="float32")) = lv1, lv2
+        R.output(gv)
+    return gv
+
+# AnnotateTIROpPattern
+
+# FoldConstant
+
+# FuseOps
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @T.prim_func(private=True)
+    def add(lv: T.Buffer((T.int64(2), T.int64(2)), "float32"), inp_2: T.Buffer((T.int64(2),), "float32"), T_add: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"op_pattern": 0, "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for ax0, ax1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("T_add"):
+                v_ax0, v_ax1 = T.axis.remap("SS", [ax0, ax1])
+                T.reads(lv[v_ax0, v_ax1], inp_2[v_ax1])
+                T.writes(T_add[v_ax0, v_ax1])
+                T_add[v_ax0, v_ax1] = lv[v_ax0, v_ax1] + inp_2[v_ax1]
+
+    @T.prim_func(private=True)
+    def matmul(inp_0: T.Buffer((T.int64(2), T.int64(3)), "float32"), inp_1: T.Buffer((T.int64(3), T.int64(2)), "float32"), matmul: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"op_pattern": 4, "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i0, i1, k in T.grid(T.int64(2), T.int64(2), T.int64(3)):
+            with T.block("matmul"):
+                v_i0, v_i1, v_k = T.axis.remap("SSR", [i0, i1, k])
+                T.reads(inp_0[v_i0, v_k], inp_1[v_k, v_i1])
+                T.writes(matmul[v_i0, v_i1])
+                with T.init():
+                    matmul[v_i0, v_i1] = T.float32(0.0)
+                matmul[v_i0, v_i1] = matmul[v_i0, v_i1] + inp_0[v_i0, v_k] * inp_1[v_k, v_i1]
+
+    @T.prim_func(private=True)
+    def relu(lv1: T.Buffer((T.int64(2), T.int64(2)), "float32"), compute: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"op_pattern": 0, "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i0, i1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("compute"):
+                v_i0, v_i1 = T.axis.remap("SS", [i0, i1])
+                T.reads(lv1[v_i0, v_i1])
+                T.writes(compute[v_i0, v_i1])
+                compute[v_i0, v_i1] = T.max(lv1[v_i0, v_i1], T.float32(0.0))
+
+    @R.function(private=True)
+    def fused_matmul_add(inp_0: R.Tensor((2, 3), dtype="float32"), inp_1: R.Tensor((3, 2), dtype="float32"), inp_2: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+        R.func_attr({"Primitive": 1})
+        cls = Module
+        with R.dataflow():
+            lv = R.call_tir(cls.matmul, (inp_0, inp_1), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            gv = R.call_tir(cls.add, (lv, inp_2), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            R.output(gv)
+        return gv
+
+    @R.function
+    def main(inp_0: R.Tensor((2, 3), dtype="float32"), inp_1: R.Tensor((3, 2), dtype="float32"), inp_2: R.Tensor((2,), dtype="float32")) -> R.Tuple(R.Tensor((2, 2), dtype="float32"), R.Tensor((2, 2), dtype="float32")):
+        cls = Module
+        with R.dataflow():
+            lv: R.Tensor((2, 2), dtype="float32") = cls.fused_matmul_add(inp_0, inp_1, inp_2)
+            lv2 = R.call_tir(cls.relu, (lv,), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            gv: R.Tuple(R.Tensor((2, 2), dtype="float32"), R.Tensor((2, 2), dtype="float32")) = lv, lv2
+            R.output(gv)
+        return gv
+
+# FuseTIR
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @T.prim_func(private=True)
+    def fused_matmul_add(inp_0: T.Buffer((T.int64(2), T.int64(3)), "float32"), inp_1: T.Buffer((T.int64(3), T.int64(2)), "float32"), inp_2: T.Buffer((T.int64(2),), "float32"), T_add_intermediate: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        matmul_intermediate = T.alloc_buffer((T.int64(2), T.int64(2)))
+        for i0, i1, k in T.grid(T.int64(2), T.int64(2), T.int64(3)):
+            with T.block("matmul"):
+                v_i0, v_i1, v_k = T.axis.remap("SSR", [i0, i1, k])
+                T.reads(inp_0[v_i0, v_k], inp_1[v_k, v_i1])
+                T.writes(matmul_intermediate[v_i0, v_i1])
+                with T.init():
+                    matmul_intermediate[v_i0, v_i1] = T.float32(0.0)
+                matmul_intermediate[v_i0, v_i1] = matmul_intermediate[v_i0, v_i1] + inp_0[v_i0, v_k] * inp_1[v_k, v_i1]
+        for ax0, ax1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("T_add"):
+                v_ax0, v_ax1 = T.axis.remap("SS", [ax0, ax1])
+                T.reads(matmul_intermediate[v_ax0, v_ax1], inp_2[v_ax1])
+                T.writes(T_add_intermediate[v_ax0, v_ax1])
+                T_add_intermediate[v_ax0, v_ax1] = matmul_intermediate[v_ax0, v_ax1] + inp_2[v_ax1]
+
+    @T.prim_func(private=True)
+    def relu(lv1: T.Buffer((T.int64(2), T.int64(2)), "float32"), compute: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"op_pattern": 0, "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i0, i1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("compute"):
+                v_i0, v_i1 = T.axis.remap("SS", [i0, i1])
+                T.reads(lv1[v_i0, v_i1])
+                T.writes(compute[v_i0, v_i1])
+                compute[v_i0, v_i1] = T.max(lv1[v_i0, v_i1], T.float32(0.0))
+
+    @R.function
+    def main(inp_0: R.Tensor((2, 3), dtype="float32"), inp_1: R.Tensor((3, 2), dtype="float32"), inp_2: R.Tensor((2,), dtype="float32")) -> R.Tuple(R.Tensor((2, 2), dtype="float32"), R.Tensor((2, 2), dtype="float32")):
+        cls = Module
+        with R.dataflow():
+            lv = R.call_tir(cls.fused_matmul_add, (inp_0, inp_1, inp_2), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            lv2 = R.call_tir(cls.relu, (lv,), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            gv: R.Tuple(R.Tensor((2, 2), dtype="float32"), R.Tensor((2, 2), dtype="float32")) = lv, lv2
+            R.output(gv)
+        return gv
+
+# VM
+@main:
+  call  vm.builtin.check_tensor_info in: %0, i2, c[0], c[1] dst: %void
+  call  vm.builtin.check_tensor_info in: %1, i2, c[2], c[3] dst: %void
+  call  vm.builtin.check_tensor_info in: %2, i1, c[4], c[5] dst: %void
+  call  vm.builtin.match_shape in: %0, %void, i2, i0, i2, i0, i3, c[1] dst: %void
+  call  vm.builtin.match_shape in: %1, %void, i2, i0, i3, i0, i2, c[3] dst: %void
+  call  vm.builtin.match_shape in: %2, %void, i1, i0, i2, c[5] dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[7], c[8] dst: %3
+  call  vm.builtin.alloc_tensor in: %3, i0, c[9], c[10] dst: %4
+  call  vm.builtin.null_value in:              dst: %3
+  call  fused_matmul_add in: %0, %1, %2, %4 dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[11], c[8] dst: %5
+  call  vm.builtin.alloc_tensor in: %5, i0, c[9], c[12] dst: %6
+  call  vm.builtin.null_value in:              dst: %5
+  call  relu             in: %4, %6       dst: %void
+  call  vm.builtin.make_tuple in: %4, %6       dst: %7
+  call  vm.builtin.null_value in:              dst: %4
+  call  vm.builtin.null_value in:              dst: %6
+  ret   %7
+
+@vm.builtin.check_tensor_info packed_func;
+
+@vm.builtin.match_shape packed_func;
+
+@vm.builtin.alloc_storage packed_func;
+
+@vm.builtin.alloc_tensor packed_func;
+
+@vm.builtin.null_value packed_func;
+
+@fused_matmul_add packed_func;
+
+@relu packed_func;
+
+@vm.builtin.make_tuple packed_func;
+
+# LLVM (debug intrinsics omitted)
+define internal fastcc void @fused_matmul_add_compute_(float* noalias nocapture readonly align 64 %inp_0, float* noalias nocapture readonly align 64 %inp_1, float* noalias nocapture writeonly align 64 %T_add, float* noalias nocapture readonly align 64 %inp_2) unnamed_addr #3 !dbg !240 {
+entry:
+  %0 = load float, float* %inp_0, align 64, !dbg !248, !tbaa !253
+  %1 = getelementptr inbounds float, float* %inp_0, i64 1, !dbg !248
+  %2 = load float, float* %1, align 4, !dbg !248, !tbaa !253
+  %3 = getelementptr inbounds float, float* %inp_1, i64 2, !dbg !248
+  %4 = getelementptr inbounds float, float* %inp_0, i64 2, !dbg !248
+  %5 = load float, float* %4, align 8, !dbg !248, !tbaa !253
+  %6 = getelementptr inbounds float, float* %inp_1, i64 4, !dbg !248
+  %7 = bitcast float* %inp_1 to <2 x float>*, !dbg !248
+  %8 = load <2 x float>, <2 x float>* %7, align 64, !dbg !248, !tbaa !256
+  %shuffle20 = shufflevector <2 x float> %8, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !248
+  %9 = bitcast float* %3 to <2 x float>*, !dbg !248
+  %10 = load <2 x float>, <2 x float>* %9, align 8, !dbg !248, !tbaa !256
+  %shuffle18 = shufflevector <2 x float> %10, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !248
+  %11 = bitcast float* %6 to <2 x float>*, !dbg !248
+  %12 = load <2 x float>, <2 x float>* %11, align 16, !dbg !248, !tbaa !256
+  %shuffle16 = shufflevector <2 x float> %12, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !248
+  %13 = getelementptr inbounds float, float* %inp_0, i64 3, !dbg !248
+  %14 = load float, float* %13, align 4, !dbg !248, !tbaa !253
+  %15 = getelementptr inbounds float, float* %inp_0, i64 4, !dbg !248
+  %16 = load float, float* %15, align 16, !dbg !248, !tbaa !253
+  %17 = getelementptr inbounds float, float* %inp_0, i64 5, !dbg !248
+  %18 = load float, float* %17, align 4, !dbg !248, !tbaa !253
+  %19 = insertelement <4 x float> poison, float %0, i64 0, !dbg !248
+  %20 = insertelement <4 x float> %19, float %14, i64 1, !dbg !248
+  %shuffle19 = shufflevector <4 x float> %20, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 1, i32 1>, !dbg !248
+  %21 = call <4 x float> @llvm.fmuladd.v4f32(<4 x float> %shuffle19, <4 x float> %shuffle20, <4 x float> zeroinitializer), !dbg !248
+  %22 = insertelement <4 x float> poison, float %2, i64 0, !dbg !248
+  %23 = insertelement <4 x float> %22, float %16, i64 1, !dbg !248
+  %shuffle17 = shufflevector <4 x float> %23, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 1, i32 1>, !dbg !248
+  %24 = call <4 x float> @llvm.fmuladd.v4f32(<4 x float> %shuffle17, <4 x float> %shuffle18, <4 x float> %21), !dbg !248
+  %25 = insertelement <4 x float> poison, float %5, i64 0, !dbg !248
+  %26 = insertelement <4 x float> %25, float %18, i64 1, !dbg !248
+  %shuffle15 = shufflevector <4 x float> %26, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 1, i32 1>, !dbg !248
+  %27 = call <4 x float> @llvm.fmuladd.v4f32(<4 x float> %shuffle15, <4 x float> %shuffle16, <4 x float> %24), !dbg !248
+  %28 = bitcast float* %inp_2 to <2 x float>*, !dbg !248
+  %29 = load <2 x float>, <2 x float>* %28, align 64, !dbg !248, !tbaa !261
+  %shuffle = shufflevector <2 x float> %29, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !248
+  %30 = fadd <4 x float> %shuffle, %27, !dbg !248
+  %31 = bitcast float* %T_add to <4 x float>*, !dbg !248
+  store <4 x float> %30, <4 x float>* %31, align 64, !dbg !248, !tbaa !263
+  ret void, !dbg !248
+}
+
+# LLVM (debug intrinsics omitted)
+define internal fastcc void @relu_compute_(float* noalias nocapture writeonly align 64 %compute, float* noalias nocapture readonly align 64 %lv1) unnamed_addr #4 !dbg !265 {
+entry:
+  %0 = bitcast float* %lv1 to <4 x float>*, !dbg !271
+  %1 = load <4 x float>, <4 x float>* %0, align 64, !dbg !271, !tbaa !275
+  %2 = fcmp ogt <4 x float> %1, zeroinitializer, !dbg !271
+  %3 = select <4 x i1> %2, <4 x float> %1, <4 x float> zeroinitializer, !dbg !271
+  %4 = bitcast float* %compute to <4 x float>*, !dbg !271
+  store <4 x float> %3, <4 x float>* %4, align 64, !dbg !271, !tbaa !277
+  ret void, !dbg !271
+}
+equal outputs, after write: 99.0 0.0
+restored bias: -3.5 0.0
+with_bias [[0.5, 7.5], [1.5, -3.5]] [[0.5, 7.5], [1.5, 0.0]]
+
+# with_product | TVM 0.20.0, llvm -num-cores=1, LLVM 14.0.0
+def forward(self, x, w, b):
+    matmul = x @ w;  x = w = None
+    add = matmul + b;  b = None
+    relu = torch.relu(add);  add = None
+    return (matmul, relu)
+# from tvm.script import ir as I
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @R.function
+    def main(inp_0: R.Tensor((2, 3), dtype="float32"), inp_1: R.Tensor((3, 2), dtype="float32"), inp_2: R.Tensor((2,), dtype="float32")) -> R.Tuple(R.Tensor((2, 2), dtype="float32"), R.Tensor((2, 2), dtype="float32")):
+        with R.dataflow():
+            lv: R.Tensor((2, 2), dtype="float32") = R.matmul(inp_0, inp_1, out_dtype="float32")
+            lv1: R.Tensor((2, 2), dtype="float32") = R.add(lv, inp_2)
+            lv2: R.Tensor((2, 2), dtype="float32") = R.nn.relu(lv1)
+            gv: R.Tuple(R.Tensor((2, 2), dtype="float32"), R.Tensor((2, 2), dtype="float32")) = lv, lv2
+            R.output(gv)
+        return gv
+
+# Compile after the five explicit Relax passes below
+
+# LegalizeOps
+# from tvm.script import relax as R
+
+@R.function
+def main(inp_0: R.Tensor((2, 3), dtype="float32"), inp_1: R.Tensor((3, 2), dtype="float32"), inp_2: R.Tensor((2,), dtype="float32")) -> R.Tuple(R.Tensor((2, 2), dtype="float32"), R.Tensor((2, 2), dtype="float32")):
+    with R.dataflow():
+        lv = R.call_tir(matmul, (inp_0, inp_1), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+        lv1 = R.call_tir(add, (lv, inp_2), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+        lv2 = R.call_tir(relu, (lv1,), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+        gv: R.Tuple(R.Tensor((2, 2), dtype="float32"), R.Tensor((2, 2), dtype="float32")) = lv, lv2
+        R.output(gv)
+    return gv
+
+# AnnotateTIROpPattern
+
+# FoldConstant
+
+# FuseOps
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @T.prim_func(private=True)
+    def add(lv: T.Buffer((T.int64(2), T.int64(2)), "float32"), inp_2: T.Buffer((T.int64(2),), "float32"), T_add: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"op_pattern": 0, "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for ax0, ax1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("T_add"):
+                v_ax0, v_ax1 = T.axis.remap("SS", [ax0, ax1])
+                T.reads(lv[v_ax0, v_ax1], inp_2[v_ax1])
+                T.writes(T_add[v_ax0, v_ax1])
+                T_add[v_ax0, v_ax1] = lv[v_ax0, v_ax1] + inp_2[v_ax1]
+
+    @T.prim_func(private=True)
+    def matmul(inp_0: T.Buffer((T.int64(2), T.int64(3)), "float32"), inp_1: T.Buffer((T.int64(3), T.int64(2)), "float32"), matmul: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"op_pattern": 4, "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i0, i1, k in T.grid(T.int64(2), T.int64(2), T.int64(3)):
+            with T.block("matmul"):
+                v_i0, v_i1, v_k = T.axis.remap("SSR", [i0, i1, k])
+                T.reads(inp_0[v_i0, v_k], inp_1[v_k, v_i1])
+                T.writes(matmul[v_i0, v_i1])
+                with T.init():
+                    matmul[v_i0, v_i1] = T.float32(0.0)
+                matmul[v_i0, v_i1] = matmul[v_i0, v_i1] + inp_0[v_i0, v_k] * inp_1[v_k, v_i1]
+
+    @T.prim_func(private=True)
+    def relu(lv1: T.Buffer((T.int64(2), T.int64(2)), "float32"), compute: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"op_pattern": 0, "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i0, i1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("compute"):
+                v_i0, v_i1 = T.axis.remap("SS", [i0, i1])
+                T.reads(lv1[v_i0, v_i1])
+                T.writes(compute[v_i0, v_i1])
+                compute[v_i0, v_i1] = T.max(lv1[v_i0, v_i1], T.float32(0.0))
+
+    @R.function(private=True)
+    def fused_add_relu(lv: R.Tensor((2, 2), dtype="float32"), inp_2: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+        R.func_attr({"Primitive": 1})
+        cls = Module
+        with R.dataflow():
+            lv1 = R.call_tir(cls.add, (lv, inp_2), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            gv = R.call_tir(cls.relu, (lv1,), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            R.output(gv)
+        return gv
+
+    @R.function
+    def main(inp_0: R.Tensor((2, 3), dtype="float32"), inp_1: R.Tensor((3, 2), dtype="float32"), inp_2: R.Tensor((2,), dtype="float32")) -> R.Tuple(R.Tensor((2, 2), dtype="float32"), R.Tensor((2, 2), dtype="float32")):
+        cls = Module
+        with R.dataflow():
+            lv = R.call_tir(cls.matmul, (inp_0, inp_1), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            lv_1: R.Tensor((2, 2), dtype="float32") = cls.fused_add_relu(lv, inp_2)
+            gv: R.Tuple(R.Tensor((2, 2), dtype="float32"), R.Tensor((2, 2), dtype="float32")) = lv, lv_1
+            R.output(gv)
+        return gv
+
+# FuseTIR
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @T.prim_func(private=True)
+    def fused_add_relu(lv: T.Buffer((T.int64(2), T.int64(2)), "float32"), inp_2: T.Buffer((T.int64(2),), "float32"), compute_intermediate: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        T_add_intermediate = T.alloc_buffer((T.int64(2), T.int64(2)))
+        for ax0, ax1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("T_add"):
+                v_ax0, v_ax1 = T.axis.remap("SS", [ax0, ax1])
+                T.reads(lv[v_ax0, v_ax1], inp_2[v_ax1])
+                T.writes(T_add_intermediate[v_ax0, v_ax1])
+                T_add_intermediate[v_ax0, v_ax1] = lv[v_ax0, v_ax1] + inp_2[v_ax1]
+        for i0, i1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("compute"):
+                v_i0, v_i1 = T.axis.remap("SS", [i0, i1])
+                T.reads(T_add_intermediate[v_i0, v_i1])
+                T.writes(compute_intermediate[v_i0, v_i1])
+                compute_intermediate[v_i0, v_i1] = T.max(T_add_intermediate[v_i0, v_i1], T.float32(0.0))
+
+    @T.prim_func(private=True)
+    def matmul(inp_0: T.Buffer((T.int64(2), T.int64(3)), "float32"), inp_1: T.Buffer((T.int64(3), T.int64(2)), "float32"), matmul: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"op_pattern": 4, "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i0, i1, k in T.grid(T.int64(2), T.int64(2), T.int64(3)):
+            with T.block("matmul"):
+                v_i0, v_i1, v_k = T.axis.remap("SSR", [i0, i1, k])
+                T.reads(inp_0[v_i0, v_k], inp_1[v_k, v_i1])
+                T.writes(matmul[v_i0, v_i1])
+                with T.init():
+                    matmul[v_i0, v_i1] = T.float32(0.0)
+                matmul[v_i0, v_i1] = matmul[v_i0, v_i1] + inp_0[v_i0, v_k] * inp_1[v_k, v_i1]
+
+    @R.function
+    def main(inp_0: R.Tensor((2, 3), dtype="float32"), inp_1: R.Tensor((3, 2), dtype="float32"), inp_2: R.Tensor((2,), dtype="float32")) -> R.Tuple(R.Tensor((2, 2), dtype="float32"), R.Tensor((2, 2), dtype="float32")):
+        cls = Module
+        with R.dataflow():
+            lv = R.call_tir(cls.matmul, (inp_0, inp_1), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            lv_1 = R.call_tir(cls.fused_add_relu, (lv, inp_2), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            gv: R.Tuple(R.Tensor((2, 2), dtype="float32"), R.Tensor((2, 2), dtype="float32")) = lv, lv_1
+            R.output(gv)
+        return gv
+
+# VM
+@main:
+  call  vm.builtin.check_tensor_info in: %0, i2, c[0], c[1] dst: %void
+  call  vm.builtin.check_tensor_info in: %1, i2, c[2], c[3] dst: %void
+  call  vm.builtin.check_tensor_info in: %2, i1, c[4], c[5] dst: %void
+  call  vm.builtin.match_shape in: %0, %void, i2, i0, i2, i0, i3, c[1] dst: %void
+  call  vm.builtin.match_shape in: %1, %void, i2, i0, i3, i0, i2, c[3] dst: %void
+  call  vm.builtin.match_shape in: %2, %void, i1, i0, i2, c[5] dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[7], c[8] dst: %3
+  call  vm.builtin.alloc_tensor in: %3, i0, c[9], c[10] dst: %4
+  call  vm.builtin.null_value in:              dst: %3
+  call  matmul           in: %0, %1, %4   dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[11], c[8] dst: %5
+  call  vm.builtin.alloc_tensor in: %5, i0, c[9], c[12] dst: %6
+  call  vm.builtin.null_value in:              dst: %5
+  call  fused_add_relu   in: %4, %2, %6   dst: %void
+  call  vm.builtin.make_tuple in: %4, %6       dst: %7
+  call  vm.builtin.null_value in:              dst: %4
+  call  vm.builtin.null_value in:              dst: %6
+  ret   %7
+
+@vm.builtin.check_tensor_info packed_func;
+
+@vm.builtin.match_shape packed_func;
+
+@vm.builtin.alloc_storage packed_func;
+
+@vm.builtin.alloc_tensor packed_func;
+
+@vm.builtin.null_value packed_func;
+
+@matmul packed_func;
+
+@fused_add_relu packed_func;
+
+@vm.builtin.make_tuple packed_func;
+
+# LLVM (debug intrinsics omitted)
+define internal fastcc void @fused_add_relu_compute_(float* noalias nocapture readonly align 64 %lv, float* noalias nocapture readonly align 64 %inp_2, float* noalias nocapture writeonly align 64 %compute) unnamed_addr #3 !dbg !241 {
+entry:
+  %0 = bitcast float* %inp_2 to <2 x float>*, !dbg !248
+  %1 = load <2 x float>, <2 x float>* %0, align 64, !dbg !248, !tbaa !253
+  %shuffle = shufflevector <2 x float> %1, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !248
+  %2 = bitcast float* %lv to <4 x float>*, !dbg !248
+  %3 = load <4 x float>, <4 x float>* %2, align 64, !dbg !248, !tbaa !255
+  %4 = fadd <4 x float> %shuffle, %3, !dbg !248
+  %5 = fcmp ogt <4 x float> %4, zeroinitializer, !dbg !248
+  %6 = select <4 x i1> %5, <4 x float> %4, <4 x float> zeroinitializer, !dbg !248
+  %7 = bitcast float* %compute to <4 x float>*, !dbg !248
+  store <4 x float> %6, <4 x float>* %7, align 64, !dbg !248, !tbaa !260
+  ret void, !dbg !248
+}
+
+# LLVM (debug intrinsics omitted)
+define internal fastcc void @matmul_compute_(float* noalias nocapture align 64 %matmul, float* noalias nocapture readonly align 64 %inp_0, float* noalias nocapture readonly align 64 %inp_1) unnamed_addr #4 !dbg !262 {
+entry:
+  %0 = load float, float* %inp_0, align 64, !dbg !267, !tbaa !272
+  %1 = getelementptr inbounds float, float* %inp_0, i64 1, !dbg !267
+  %2 = load float, float* %1, align 4, !dbg !267, !tbaa !272
+  %3 = getelementptr inbounds float, float* %inp_1, i64 2, !dbg !267
+  %4 = getelementptr inbounds float, float* %inp_0, i64 2, !dbg !267
+  %5 = load float, float* %4, align 8, !dbg !267, !tbaa !272
+  %6 = getelementptr inbounds float, float* %inp_1, i64 4, !dbg !267
+  %7 = bitcast float* %inp_1 to <2 x float>*, !dbg !267
+  %8 = load <2 x float>, <2 x float>* %7, align 64, !dbg !267, !tbaa !274
+  %shuffle13 = shufflevector <2 x float> %8, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !267
+  %9 = bitcast float* %3 to <2 x float>*, !dbg !267
+  %10 = load <2 x float>, <2 x float>* %9, align 8, !dbg !267, !tbaa !274
+  %shuffle11 = shufflevector <2 x float> %10, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !267
+  %11 = bitcast float* %6 to <2 x float>*, !dbg !267
+  %12 = load <2 x float>, <2 x float>* %11, align 16, !dbg !267, !tbaa !274
+  %shuffle9 = shufflevector <2 x float> %12, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !267
+  %13 = getelementptr inbounds float, float* %inp_0, i64 3, !dbg !267
+  %14 = load float, float* %13, align 4, !dbg !267, !tbaa !272
+  %15 = getelementptr inbounds float, float* %inp_0, i64 4, !dbg !267
+  %16 = load float, float* %15, align 16, !dbg !267, !tbaa !272
+  %17 = getelementptr inbounds float, float* %inp_0, i64 5, !dbg !267
+  %18 = load float, float* %17, align 4, !dbg !267, !tbaa !272
+  %19 = insertelement <4 x float> poison, float %0, i64 0, !dbg !267
+  %20 = insertelement <4 x float> %19, float %14, i64 1, !dbg !267
+  %shuffle12 = shufflevector <4 x float> %20, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 1, i32 1>, !dbg !267
+  %21 = call <4 x float> @llvm.fmuladd.v4f32(<4 x float> %shuffle12, <4 x float> %shuffle13, <4 x float> zeroinitializer), !dbg !267
+  %22 = insertelement <4 x float> poison, float %2, i64 0, !dbg !267
+  %23 = insertelement <4 x float> %22, float %16, i64 1, !dbg !267
+  %shuffle10 = shufflevector <4 x float> %23, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 1, i32 1>, !dbg !267
+  %24 = call <4 x float> @llvm.fmuladd.v4f32(<4 x float> %shuffle10, <4 x float> %shuffle11, <4 x float> %21), !dbg !267
+  %25 = insertelement <4 x float> poison, float %5, i64 0, !dbg !267
+  %26 = insertelement <4 x float> %25, float %18, i64 1, !dbg !267
+  %shuffle = shufflevector <4 x float> %26, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 1, i32 1>, !dbg !267
+  %27 = call <4 x float> @llvm.fmuladd.v4f32(<4 x float> %shuffle, <4 x float> %shuffle9, <4 x float> %24), !dbg !267
+  %28 = bitcast float* %matmul to <4 x float>*, !dbg !267
+  store <4 x float> %27, <4 x float>* %28, align 64, !dbg !267, !tbaa !276
+  ret void, !dbg !267
+}
+with_product [[0.0, 8.0], [1.0, -3.0]] [[0.5, 7.5], [1.5, 0.0]]

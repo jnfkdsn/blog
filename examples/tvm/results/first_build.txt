@@ -1,0 +1,148 @@
+TVM 0.20.0 1c60502cfba5ca4ed948e07bf6c064426418187d
+LLVM 14.0.0 llvm -num-cores=1
+
+[1] AffineRelu
+# from tvm.script import ir as I
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @R.function
+    def main(x: R.Tensor((2, 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+        with R.dataflow():
+            mm: R.Tensor((2, 2), dtype="float32") = R.matmul(x, weight, out_dtype="void")
+            added: R.Tensor((2, 2), dtype="float32") = R.add(mm, bias)
+            result: R.Tensor((2, 2), dtype="float32") = R.nn.relu(added)
+            R.output(result)
+        return result
+
+[2] after zero
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @T.prim_func(private=True)
+    def fused_matmul_add_relu(x: T.Buffer((T.int64(2), T.int64(3)), "float32"), weight: T.Buffer((T.int64(3), T.int64(2)), "float32"), bias: T.Buffer((T.int64(2),), "float32"), compute_intermediate: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        matmul_intermediate = T.alloc_buffer((T.int64(2), T.int64(2)))
+        T_add_intermediate = T.alloc_buffer((T.int64(2), T.int64(2)))
+        for i0, i1, k in T.grid(T.int64(2), T.int64(2), T.int64(3)):
+            with T.block("matmul"):
+                v_i0, v_i1, v_k = T.axis.remap("SSR", [i0, i1, k])
+                T.reads(x[v_i0, v_k], weight[v_k, v_i1])
+                T.writes(matmul_intermediate[v_i0, v_i1])
+                with T.init():
+                    matmul_intermediate[v_i0, v_i1] = T.float32(0.0)
+                matmul_intermediate[v_i0, v_i1] = matmul_intermediate[v_i0, v_i1] + x[v_i0, v_k] * weight[v_k, v_i1]
+        for ax0, ax1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("T_add"):
+                v_ax0, v_ax1 = T.axis.remap("SS", [ax0, ax1])
+                T.reads(matmul_intermediate[v_ax0, v_ax1], bias[v_ax1])
+                T.writes(T_add_intermediate[v_ax0, v_ax1])
+                T_add_intermediate[v_ax0, v_ax1] = matmul_intermediate[v_ax0, v_ax1] + bias[v_ax1]
+        for i0, i1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("compute"):
+                v_i0, v_i1 = T.axis.remap("SS", [i0, i1])
+                T.reads(T_add_intermediate[v_i0, v_i1])
+                T.writes(compute_intermediate[v_i0, v_i1])
+                compute_intermediate[v_i0, v_i1] = T.max(T_add_intermediate[v_i0, v_i1], T.float32(0.0))
+
+    @R.function
+    def main(x: R.Tensor((2, 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+        cls = Module
+        with R.dataflow():
+            gv = R.call_tir(cls.fused_matmul_add_relu, (x, weight, bias), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            R.output(gv)
+        return gv
+
+[3] main after CallTIRRewrite
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((2, 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+    R.func_attr({"relax.force_pure": True})
+    alloc: R.Tensor((2, 2), dtype="float32") = R.builtin.alloc_tensor(R.shape([2, 2]), R.dtype("float32"), R.prim_value(0), R.str("global"))
+    fused_matmul_add_relu(x, weight, bias, alloc)
+    gv: R.Tensor((2, 2), dtype="float32") = alloc
+    return gv
+
+[4] VM after zero + build
+@main:
+  call  vm.builtin.check_tensor_info in: %0, i2, c[0], c[1] dst: %void
+  call  vm.builtin.check_tensor_info in: %1, i2, c[2], c[3] dst: %void
+  call  vm.builtin.check_tensor_info in: %2, i1, c[4], c[5] dst: %void
+  call  vm.builtin.match_shape in: %0, %void, i2, i0, i2, i0, i3, c[1] dst: %void
+  call  vm.builtin.match_shape in: %1, %void, i2, i0, i3, i0, i2, c[3] dst: %void
+  call  vm.builtin.match_shape in: %2, %void, i1, i0, i2, c[5] dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[7], c[8] dst: %3
+  call  vm.builtin.alloc_tensor in: %3, i0, c[9], c[10] dst: %4
+  call  vm.builtin.null_value in:              dst: %3
+  call  fused_matmul_add_relu in: %0, %1, %2, %4 dst: %void
+  ret   %4
+
+@vm.builtin.check_tensor_info packed_func;
+
+@vm.builtin.match_shape packed_func;
+
+@vm.builtin.alloc_storage packed_func;
+
+@vm.builtin.alloc_tensor packed_func;
+
+@vm.builtin.null_value packed_func;
+
+@fused_matmul_add_relu packed_func;
+bias [0.5, -0.5]
+[[0.5 7.5]
+ [1.5 0. ]]
+bias [0.5, 4.0]
+[[ 0.5 12. ]
+ [ 1.5  1. ]]
+
+[5] VM after direct build
+@main:
+  call  vm.builtin.check_tensor_info in: %0, i2, c[0], c[1] dst: %void
+  call  vm.builtin.check_tensor_info in: %1, i2, c[2], c[3] dst: %void
+  call  vm.builtin.check_tensor_info in: %2, i1, c[4], c[5] dst: %void
+  call  vm.builtin.match_shape in: %0, %void, i2, i0, i2, i0, i3, c[1] dst: %void
+  call  vm.builtin.match_shape in: %1, %void, i2, i0, i3, i0, i2, c[3] dst: %void
+  call  vm.builtin.match_shape in: %2, %void, i1, i0, i2, c[5] dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[7], c[8] dst: %3
+  call  vm.builtin.alloc_tensor in: %3, i0, c[9], c[10] dst: %4
+  call  vm.builtin.null_value in:              dst: %3
+  call  matmul           in: %0, %1, %4   dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[11], c[8] dst: %5
+  call  vm.builtin.alloc_tensor in: %5, i0, c[9], c[12] dst: %6
+  call  vm.builtin.null_value in:              dst: %5
+  call  add              in: %4, %2, %6   dst: %void
+  call  vm.builtin.null_value in:              dst: %4
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[13], c[8] dst: %7
+  call  vm.builtin.alloc_tensor in: %7, i0, c[9], c[14] dst: %8
+  call  vm.builtin.null_value in:              dst: %7
+  call  relu             in: %6, %8       dst: %void
+  call  vm.builtin.null_value in:              dst: %6
+  ret   %8
+
+@vm.builtin.check_tensor_info packed_func;
+
+@vm.builtin.match_shape packed_func;
+
+@vm.builtin.alloc_storage packed_func;
+
+@vm.builtin.alloc_tensor packed_func;
+
+@vm.builtin.null_value packed_func;
+
+@matmul packed_func;
+
+@add packed_func;
+
+@relu packed_func;
+bias [0.5, -0.5]
+[[0.5 7.5]
+ [1.5 0. ]]
+bias [0.5, 4.0]
+[[ 0.5 12. ]
+ [ 1.5  1. ]]

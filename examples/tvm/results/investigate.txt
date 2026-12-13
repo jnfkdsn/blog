@@ -1,0 +1,262 @@
+TVM 0.20.0 1c60502cfba5ca4ed948e07bf6c064426418187d
+[1] Before
+# from tvm.script import ir as I
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @R.function
+    def negative(x: R.Tensor((4,), dtype="float32")) -> R.Tensor((4,), dtype="float32"):
+        with R.dataflow():
+            a: R.Tensor((4,), dtype="float32") = R.negative(x)
+            b: R.Tensor((4,), dtype="float32") = R.nn.relu(a)
+            R.output(b)
+        return b
+
+    @R.function
+    def main(x: R.Tensor((4,), dtype="float32")) -> R.Tuple(R.Tensor((4,), dtype="float32"), R.Tensor((4,), dtype="float32")):
+        with R.dataflow():
+            a: R.Tensor((4,), dtype="float32") = R.nn.relu(x)
+            b: R.Tensor((4,), dtype="float32") = R.nn.relu(a)
+            R.output(a, b)
+        return (a, b)
+Inner matched: R.nn.relu(x)
+Early
+# from tvm.script import ir as I
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @R.function
+    def negative(x: R.Tensor((4,), dtype="float32")) -> R.Tensor((4,), dtype="float32"):
+        with R.dataflow():
+            a: R.Tensor((4,), dtype="float32") = R.negative(x)
+            b: R.Tensor((4,), dtype="float32") = R.nn.relu(a)
+            R.output(b)
+        return b
+
+    @R.function
+    def main(x: R.Tensor((4,), dtype="float32")) -> R.Tuple(R.Tensor((4,), dtype="float32"), R.Tensor((4,), dtype="float32")):
+        with R.dataflow():
+            a: R.Tensor((4,), dtype="float32") = R.nn.relu(x)
+            R.output(a)
+        return (a, a)
+Input to late pass
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((4,), dtype="float32")) -> R.Tuple(R.Tensor((4,), dtype="float32"), R.Tensor((4,), dtype="float32")):
+    with R.dataflow():
+        a = R.call_tir(relu, (x,), out_sinfo=R.Tensor((4,), dtype="float32"))
+        b = R.call_tir(relu, (a,), out_sinfo=R.Tensor((4,), dtype="float32"))
+        R.output(a, b)
+    return (a, b)
+Late pass unchanged: True
+Across the block boundary
+# from tvm.script import ir as I
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @R.function
+    def main(x: R.Tensor((4,), dtype="float32")) -> R.Tuple(R.Tensor((4,), dtype="float32"), R.Tensor((4,), dtype="float32")):
+        with R.dataflow():
+            a: R.Tensor((4,), dtype="float32") = R.nn.relu(x)
+            R.output(a)
+        b: R.Tensor((4,), dtype="float32") = R.nn.relu(a)
+        return (a, b)
+Input [-2, 0, 3, 8]
+before same output address: False a, b, negative: [[0.0, 0.0, 3.0, 8.0], [0.0, 0.0, 3.0, 8.0], [2.0, 0.0, 0.0, 0.0]]
+early same output address: True a, b, negative: [[0.0, 0.0, 3.0, 8.0], [0.0, 0.0, 3.0, 8.0], [2.0, 0.0, 0.0, 0.0]]
+late same output address: False a, b, negative: [[0.0, 0.0, 3.0, 8.0], [0.0, 0.0, 3.0, 8.0], [2.0, 0.0, 0.0, 0.0]]
+Input [-1, -4, -2, -3]
+before same output address: False a, b, negative: [[0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0], [1.0, 4.0, 2.0, 3.0]]
+early same output address: True a, b, negative: [[0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0], [1.0, 4.0, 2.0, 3.0]]
+late same output address: False a, b, negative: [[0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0], [1.0, 4.0, 2.0, 3.0]]
+Input [1, 4, 2, 3]
+before same output address: False a, b, negative: [[1.0, 4.0, 2.0, 3.0], [1.0, 4.0, 2.0, 3.0], [0.0, 0.0, 0.0, 0.0]]
+early same output address: True a, b, negative: [[1.0, 4.0, 2.0, 3.0], [1.0, 4.0, 2.0, 3.0], [0.0, 0.0, 0.0, 0.0]]
+late same output address: False a, b, negative: [[1.0, 4.0, 2.0, 3.0], [1.0, 4.0, 2.0, 3.0], [0.0, 0.0, 0.0, 0.0]]
+Input [nan, inf, -inf, -0.0]
+before same output address: False a, b, negative: [[0.0, inf, 0.0, 0.0], [0.0, inf, 0.0, 0.0], [0.0, 0.0, inf, 0.0]]
+early same output address: True a, b, negative: [[0.0, inf, 0.0, 0.0], [0.0, inf, 0.0, 0.0], [0.0, 0.0, inf, 0.0]]
+late same output address: False a, b, negative: [[0.0, inf, 0.0, 0.0], [0.0, inf, 0.0, 0.0], [0.0, 0.0, inf, 0.0]]
+Observable aliasing test on fresh outputs
+before calls ['relu', 'relu'] second after overwriting first [0.0, 0.0, 3.0, 8.0]
+early calls ['relu'] second after overwriting first [9.0, 9.0, 9.0, 9.0]
+late calls ['relu', 'relu'] second after overwriting first [0.0, 0.0, 3.0, 8.0]
+
+[2] One trace and two build inputs
+# from tvm import tir
+def apply_trace(sch: tir.Schedule) -> None:
+  b0 = sch.get_block(name="C", func_name="main")
+  l1, l2, l3 = sch.get_loops(block=b0)
+  l4, l5 = sch.split(loop=l2, factors=[None, 7], preserve_unit_iters=True, disable_predication=False)
+  sch.reorder(l1, l4, l3, l5)
+  sch.vectorize(loop=l5)
+  b6 = sch.decompose_reduction(block=b0, loop=l3)
+Build original
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i, j, k in T.grid(32, 32, 32):
+            with T.block("C"):
+                vi, vj, vk = T.axis.remap("SSR", [i, j, k])
+                T.reads(A[vi, vk], B[vk, vj])
+                T.writes(C[vi, vj])
+                with T.init():
+                    C[vi, vj] = T.float32(0.0)
+                C[vi, vj] = C[vi, vj] + A[vi, vk] * B[vk, vj]
+All 1024 elements agree.
+Build scheduled
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i, j_0 in T.grid(32, 5):
+            for j_1_init in T.vectorized(7):
+                with T.block("C_init"):
+                    vi = T.axis.spatial(32, i)
+                    vj = T.axis.spatial(32, j_0 * 7 + j_1_init)
+                    T.where(j_0 * 7 + j_1_init < 32)
+                    T.reads()
+                    T.writes(C[vi, vj])
+                    C[vi, vj] = T.float32(0.0)
+            for k in range(32):
+                for j_1 in T.vectorized(7):
+                    with T.block("C_update"):
+                        vi = T.axis.spatial(32, i)
+                        vj = T.axis.spatial(32, j_0 * 7 + j_1)
+                        vk = T.axis.reduce(32, k)
+                        T.where(j_0 * 7 + j_1 < 32)
+                        T.reads(C[vi, vj], A[vi, vk], B[vk, vj])
+                        T.writes(C[vi, vj])
+                        C[vi, vj] = C[vi, vj] + A[vi, vk] * B[vk, vj]
+All 1024 elements agree.
+
+[3] One symptom, two causes
+After replacing add, structurally equal: main True
+After replacing add, structurally equal: matmul True
+After replacing add, structurally equal: add False
+After replacing add, structurally equal: relu True
+reference source # from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((2, 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+    with R.dataflow():
+        mm: R.Tensor((2, 2), dtype="float32") = R.matmul(x, weight, out_dtype="void")
+        added: R.Tensor((2, 2), dtype="float32") = R.add(mm, bias)
+        result: R.Tensor((2, 2), dtype="float32") = R.nn.relu(added)
+        R.output(result)
+    return result
+After LegalizeOps and any injected change
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((2, 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+    with R.dataflow():
+        mm = R.call_tir(matmul, (x, weight), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+        added = R.call_tir(add, (mm, bias), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+        result = R.call_tir(relu, (added,), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+        R.output(result)
+    return result
+# from tvm.script import tir as T
+
+@T.prim_func(private=True)
+def main(mm: T.Buffer((T.int64(2), T.int64(2)), "float32"), bias: T.Buffer((T.int64(2),), "float32"), T_add: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+    T.func_attr({"tir.noalias": T.bool(True)})
+    # with T.block("root"):
+    for ax0, ax1 in T.grid(T.int64(2), T.int64(2)):
+        with T.block("T_add"):
+            v_ax0, v_ax1 = T.axis.remap("SS", [ax0, ax1])
+            T.reads(mm[v_ax0, v_ax1], bias[v_ax1])
+            T.writes(T_add[v_ax0, v_ax1])
+            T_add[v_ax0, v_ax1] = mm[v_ax0, v_ax1] + bias[v_ax1]
+bias [0.5, 0.5] M[0,1] 8.0 got [[0.5, 8.5], [1.5, 0.0]] expected [[0.5, 8.5], [1.5, 0.0]]
+bias [0.5, -0.5] M[0,1] 8.0 got [[0.5, 7.5], [1.5, 0.0]] expected [[0.5, 7.5], [1.5, 0.0]]
+bias [1, 4] M[0,1] 8.0 got [[1.0, 12.0], [2.0, 1.0]] expected [[1.0, 12.0], [2.0, 1.0]]
+changed source source # from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((2, 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+    with R.dataflow():
+        mm: R.Tensor((2, 2), dtype="float32") = R.matmul(x, weight, out_dtype="void")
+        column: R.Tensor((2, 1), dtype="float32") = R.reshape(bias, R.shape([2, 1]))
+        added: R.Tensor((2, 2), dtype="float32") = R.add(mm, column)
+        result: R.Tensor((2, 2), dtype="float32") = R.nn.relu(added)
+        R.output(result)
+    return result
+After LegalizeOps and any injected change
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((2, 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+    with R.dataflow():
+        mm = R.call_tir(matmul, (x, weight), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+        column = R.call_tir(reshape, (bias,), out_sinfo=R.Tensor((2, 1), dtype="float32"))
+        added = R.call_tir(add, (mm, column), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+        result = R.call_tir(relu, (added,), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+        R.output(result)
+    return result
+# from tvm.script import tir as T
+
+@T.prim_func(private=True)
+def main(mm: T.Buffer((T.int64(2), T.int64(2)), "float32"), column: T.Buffer((T.int64(2), T.int64(1)), "float32"), T_add: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+    T.func_attr({"tir.noalias": T.bool(True)})
+    # with T.block("root"):
+    for ax0, ax1 in T.grid(T.int64(2), T.int64(2)):
+        with T.block("T_add"):
+            v_ax0, v_ax1 = T.axis.remap("SS", [ax0, ax1])
+            T.reads(mm[v_ax0, v_ax1], column[v_ax0, T.int64(0)])
+            T.writes(T_add[v_ax0, v_ax1])
+            T_add[v_ax0, v_ax1] = mm[v_ax0, v_ax1] + column[v_ax0, T.int64(0)]
+bias [0.5, 0.5] M[0,1] 8.0 got [[0.5, 8.5], [1.5, 0.0]] expected [[0.5, 8.5], [1.5, 0.0]]
+bias [0.5, -0.5] M[0,1] 8.0 got [[0.5, 8.5], [0.5, 0.0]] expected [[0.5, 7.5], [1.5, 0.0]]
+bias [1, 4] M[0,1] 8.0 got [[1.0, 9.0], [5.0, 1.0]] expected [[1.0, 12.0], [2.0, 1.0]]
+changed implementation source # from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((2, 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+    with R.dataflow():
+        mm: R.Tensor((2, 2), dtype="float32") = R.matmul(x, weight, out_dtype="void")
+        added: R.Tensor((2, 2), dtype="float32") = R.add(mm, bias)
+        result: R.Tensor((2, 2), dtype="float32") = R.nn.relu(added)
+        R.output(result)
+    return result
+After LegalizeOps and any injected change
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((2, 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+    with R.dataflow():
+        mm = R.call_tir(matmul, (x, weight), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+        added = R.call_tir(add, (mm, bias), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+        result = R.call_tir(relu, (added,), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+        R.output(result)
+    return result
+# from tvm.script import tir as T
+
+@T.prim_func(private=True)
+def main(mm: T.Buffer((T.int64(2), T.int64(2)), "float32"), bias: T.Buffer((T.int64(2),), "float32"), out: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+    T.func_attr({"tir.noalias": T.bool(True)})
+    # with T.block("root"):
+    for i, j in T.grid(T.int64(2), T.int64(2)):
+        with T.block("T_add"):
+            vi, vj = T.axis.remap("SS", [i, j])
+            T.reads(mm[vi, vj], bias[vi])
+            T.writes(out[vi, vj])
+            out[vi, vj] = mm[vi, vj] + bias[vi]
+bias [0.5, 0.5] M[0,1] 8.0 got [[0.5, 8.5], [1.5, 0.0]] expected [[0.5, 8.5], [1.5, 0.0]]
+bias [0.5, -0.5] M[0,1] 8.0 got [[0.5, 8.5], [0.5, 0.0]] expected [[0.5, 7.5], [1.5, 0.0]]
+bias [1, 4] M[0,1] 8.0 got [[1.0, 9.0], [5.0, 1.0]] expected [[1.0, 12.0], [2.0, 1.0]]

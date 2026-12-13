@@ -1,0 +1,341 @@
+TVM 0.20.0 1c60502cfba5ca4ed948e07bf6c064426418187d
+
+== Inside ==
+# from tvm.script import ir as I
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @R.function
+    def main(x: R.Tensor((256,), dtype="float32")) -> R.Tensor((64, 4), dtype="float32"):
+        with R.dataflow():
+            y: R.Tensor((64, 4), dtype="float32") = R.reshape(x, R.shape([64, 4]))
+            z: R.Tensor((64, 4), dtype="float32") = R.add(y, y)
+            R.output(z)
+        return z
+After NormalizeGlobalVar functions: ['main']
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((256,), dtype="float32")) -> R.Tensor((64, 4), dtype="float32"):
+    with R.dataflow():
+        y: R.Tensor((64, 4), dtype="float32") = R.reshape(x, R.shape([64, 4]))
+        z: R.Tensor((64, 4), dtype="float32") = R.add(y, y)
+        R.output(z)
+    return z
+After LegalizeOps functions: ['add', 'main', 'reshape']
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((256,), dtype="float32")) -> R.Tensor((64, 4), dtype="float32"):
+    with R.dataflow():
+        y = R.call_tir(reshape, (x,), out_sinfo=R.Tensor((64, 4), dtype="float32"))
+        z = R.call_tir(add, (y, y), out_sinfo=R.Tensor((64, 4), dtype="float32"))
+        R.output(z)
+    return z
+RewriteDataflowReshape changed main text: True
+After RewriteDataflowReshape functions: ['add', 'main', 'reshape']
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((256,), dtype="float32")) -> R.Tensor((64, 4), dtype="float32"):
+    with R.dataflow():
+        y: R.Tensor((64, 4), dtype="float32") = R.reshape(x, R.shape([64, 4]))
+        z = R.call_tir(add, (y, y), out_sinfo=R.Tensor((64, 4), dtype="float32"))
+        R.output(z)
+    return z
+After ToNonDataflow functions: ['add', 'main', 'reshape']
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((256,), dtype="float32")) -> R.Tensor((64, 4), dtype="float32"):
+    y: R.Tensor((64, 4), dtype="float32") = R.reshape(x, R.shape([64, 4]))
+    z = R.call_tir(add, (y, y), out_sinfo=R.Tensor((64, 4), dtype="float32"))
+    return z
+After RemovePurityChecking functions: ['add', 'main', 'reshape']
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((256,), dtype="float32")) -> R.Tensor((64, 4), dtype="float32"):
+    R.func_attr({"relax.force_pure": True})
+    y: R.Tensor((64, 4), dtype="float32") = R.reshape(x, R.shape([64, 4]))
+    z = R.call_tir(add, (y, y), out_sinfo=R.Tensor((64, 4), dtype="float32"))
+    return z
+After CallTIRRewrite functions: ['add', 'main', 'reshape']
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((256,), dtype="float32")) -> R.Tensor((64, 4), dtype="float32"):
+    R.func_attr({"relax.force_pure": True})
+    y: R.Tensor((64, 4), dtype="float32") = R.reshape(x, R.shape([64, 4]))
+    alloc: R.Tensor((64, 4), dtype="float32") = R.builtin.alloc_tensor(R.shape([64, 4]), R.dtype("float32"), R.prim_value(0), R.str("global"))
+    add(y, y, alloc)
+    z: R.Tensor((64, 4), dtype="float32") = alloc
+    return z
+After LowerAllocTensor functions: ['add', 'main', 'reshape']
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((256,), dtype="float32")) -> R.Tensor((64, 4), dtype="float32"):
+    R.func_attr({"relax.force_pure": True})
+    y: R.Tensor((64, 4), dtype="float32") = R.reshape(x, R.shape([64, 4]))
+    storage: R.Object = R.memory.alloc_storage(R.shape([1024]), R.prim_value(0), R.str("global"), R.dtype("uint8"))
+    alloc: R.Tensor((64, 4), dtype="float32") = R.memory.alloc_tensor(storage, R.prim_value(0), R.shape([64, 4]), R.dtype("float32"))
+    add(y, y, alloc)
+    z: R.Tensor((64, 4), dtype="float32") = alloc
+    return z
+After KillAfterLastUse functions: ['add', 'main', 'reshape']
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((256,), dtype="float32")) -> R.Tensor((64, 4), dtype="float32"):
+    R.func_attr({"relax.force_pure": True})
+    y: R.Tensor((64, 4), dtype="float32") = R.reshape(x, R.shape([64, 4]))
+    storage: R.Object = R.memory.alloc_storage(R.shape([1024]), R.prim_value(0), R.str("global"), R.dtype("uint8"))
+    alloc: R.Tensor((64, 4), dtype="float32") = R.memory.alloc_tensor(storage, R.prim_value(0), R.shape([64, 4]), R.dtype("float32"))
+    R.memory.kill_storage(storage)
+    add(y, y, alloc)
+    R.memory.kill_tensor(y)
+    return alloc
+After LowerRuntimeBuiltin functions: ['add', 'main', 'reshape']
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((256,), dtype="float32")) -> R.Tensor((64, 4), dtype="float32"):
+    R.func_attr({"relax.force_pure": True})
+    y: R.Tensor((64, 4), dtype="float32") = R.call_packed("vm.builtin.reshape", x, R.shape([64, 4]), sinfo_args=(R.Tensor((64, 4), dtype="float32"),))
+    storage: R.Object = R.vm.alloc_storage(R.shape([1024]), R.prim_value(0), R.dtype("uint8"), R.str("global"))
+    alloc: R.Tensor((64, 4), dtype="float32") = R.vm.alloc_tensor(storage, R.prim_value(0), R.shape([64, 4]), R.dtype("float32"))
+    R.vm.kill_object(storage)
+    add(y, y, alloc)
+    R.vm.kill_object(y)
+    return alloc
+After VMShapeLower functions: ['add', 'main', 'reshape']
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((256,), dtype="float32")) -> R.Tensor((64, 4), dtype="float32"):
+    R.func_attr({"relax.force_pure": True})
+    shape_heap: R.Object = R.null_value()
+    R.call_packed("vm.builtin.check_tensor_info", x, R.prim_value(1), R.dtype("float32"), R.str("ErrorContext(fn=main, loc=param[0], param=x, annotation=R.Tensor((256,), dtype=\"float32\")) "), sinfo_args=(R.Tuple,))
+    R.call_packed("vm.builtin.match_shape", x, shape_heap, R.prim_value(1), R.prim_value(0), R.prim_value(256), R.str("ErrorContext(fn=main, loc=param[0], param=x, annotation=R.Tensor((256,), dtype=\"float32\")) "), sinfo_args=(R.Tuple,))
+    y: R.Tensor((64, 4), dtype="float32") = R.call_packed("vm.builtin.reshape", x, R.shape([64, 4]), sinfo_args=(R.Tensor((64, 4), dtype="float32"),))
+    storage: R.Object = R.vm.alloc_storage(R.shape([1024]), R.prim_value(0), R.dtype("uint8"), R.str("global"))
+    alloc: R.Tensor((64, 4), dtype="float32") = R.vm.alloc_tensor(storage, R.prim_value(0), R.shape([64, 4]), R.dtype("float32"))
+    R.vm.kill_object(storage)
+    add(y, y, alloc)
+    R.vm.kill_object(y)
+    return alloc
+@main:
+  call  vm.builtin.check_tensor_info in: %0, i1, c[0], c[1] dst: %void
+  call  vm.builtin.match_shape in: %0, %void, i1, i0, i256, c[1] dst: %void
+  call  vm.builtin.reshape in: %0, c[2]     dst: %1
+  call  vm.builtin.alloc_storage in: %vm, c[3], i0, c[4], c[5] dst: %2
+  call  vm.builtin.alloc_tensor in: %2, i0, c[2], c[6] dst: %3
+  call  vm.builtin.null_value in:              dst: %2
+  call  add              in: %1, %1, %3   dst: %void
+  call  vm.builtin.null_value in:              dst: %1
+  ret   %3
+
+@vm.builtin.check_tensor_info packed_func;
+
+@vm.builtin.match_shape packed_func;
+
+@vm.builtin.reshape packed_func;
+
+@vm.builtin.alloc_storage packed_func;
+
+@vm.builtin.alloc_tensor packed_func;
+
+@vm.builtin.null_value packed_func;
+
+@add packed_func;
+
+
+call vm.builtin.check_tensor_info
+call vm.builtin.match_shape
+call vm.builtin.reshape
+call vm.builtin.alloc_storage
+call vm.builtin.alloc_tensor
+call vm.builtin.null_value
+call add
+arguments at x's address: [True, True, False]
+first two add inputs start together: True
+call vm.builtin.null_value
+third add argument starts at returned tensor: True
+output starts at x: False last value: 510.0
+
+== Ordinary ==
+# from tvm.script import ir as I
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @R.function
+    def main(x: R.Tensor((256,), dtype="float32")) -> R.Tensor((64, 4), dtype="float32"):
+        y: R.Tensor((64, 4), dtype="float32") = R.reshape(x, R.shape([64, 4]))
+        z: R.Tensor((64, 4), dtype="float32") = R.add(y, y)
+        return z
+After NormalizeGlobalVar functions: ['main']
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((256,), dtype="float32")) -> R.Tensor((64, 4), dtype="float32"):
+    y: R.Tensor((64, 4), dtype="float32") = R.reshape(x, R.shape([64, 4]))
+    z: R.Tensor((64, 4), dtype="float32") = R.add(y, y)
+    return z
+After LegalizeOps functions: ['add', 'main', 'reshape']
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((256,), dtype="float32")) -> R.Tensor((64, 4), dtype="float32"):
+    y = R.call_tir(reshape, (x,), out_sinfo=R.Tensor((64, 4), dtype="float32"))
+    z = R.call_tir(add, (y, y), out_sinfo=R.Tensor((64, 4), dtype="float32"))
+    return z
+RewriteDataflowReshape changed main text: False
+After RemovePurityChecking functions: ['add', 'main', 'reshape']
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((256,), dtype="float32")) -> R.Tensor((64, 4), dtype="float32"):
+    R.func_attr({"relax.force_pure": True})
+    y = R.call_tir(reshape, (x,), out_sinfo=R.Tensor((64, 4), dtype="float32"))
+    z = R.call_tir(add, (y, y), out_sinfo=R.Tensor((64, 4), dtype="float32"))
+    return z
+After CallTIRRewrite functions: ['add', 'main', 'reshape']
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((256,), dtype="float32")) -> R.Tensor((64, 4), dtype="float32"):
+    R.func_attr({"relax.force_pure": True})
+    alloc: R.Tensor((64, 4), dtype="float32") = R.builtin.alloc_tensor(R.shape([64, 4]), R.dtype("float32"), R.prim_value(0), R.str("global"))
+    reshape(x, alloc)
+    y: R.Tensor((64, 4), dtype="float32") = alloc
+    alloc1: R.Tensor((64, 4), dtype="float32") = R.builtin.alloc_tensor(R.shape([64, 4]), R.dtype("float32"), R.prim_value(0), R.str("global"))
+    add(y, y, alloc1)
+    z: R.Tensor((64, 4), dtype="float32") = alloc1
+    return z
+After StaticPlanBlockMemory functions: ['add', 'main', 'reshape']
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((256,), dtype="float32")) -> R.Tensor((64, 4), dtype="float32"):
+    R.func_attr({"relax.force_pure": True})
+    storage: R.Object = R.memory.alloc_storage(R.shape([1024]), R.prim_value(0), R.str("global"), R.dtype("float32"))
+    alloc: R.Tensor((64, 4), dtype="float32") = R.memory.alloc_tensor(storage, R.prim_value(0), R.shape([64, 4]), R.dtype("float32"))
+    reshape(x, alloc)
+    y: R.Tensor((64, 4), dtype="float32") = alloc
+    alloc1: R.Tensor((64, 4), dtype="float32") = R.builtin.alloc_tensor(R.shape([64, 4]), R.dtype("float32"), R.prim_value(0), R.str("global"))
+    add(y, y, alloc1)
+    z: R.Tensor((64, 4), dtype="float32") = alloc1
+    return z
+After LowerAllocTensor functions: ['add', 'main', 'reshape']
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((256,), dtype="float32")) -> R.Tensor((64, 4), dtype="float32"):
+    R.func_attr({"relax.force_pure": True})
+    storage: R.Object = R.memory.alloc_storage(R.shape([1024]), R.prim_value(0), R.str("global"), R.dtype("float32"))
+    alloc: R.Tensor((64, 4), dtype="float32") = R.memory.alloc_tensor(storage, R.prim_value(0), R.shape([64, 4]), R.dtype("float32"))
+    reshape(x, alloc)
+    y: R.Tensor((64, 4), dtype="float32") = alloc
+    storage_1: R.Object = R.memory.alloc_storage(R.shape([1024]), R.prim_value(0), R.str("global"), R.dtype("uint8"))
+    alloc1: R.Tensor((64, 4), dtype="float32") = R.memory.alloc_tensor(storage_1, R.prim_value(0), R.shape([64, 4]), R.dtype("float32"))
+    add(y, y, alloc1)
+    z: R.Tensor((64, 4), dtype="float32") = alloc1
+    return z
+After KillAfterLastUse functions: ['add', 'main', 'reshape']
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((256,), dtype="float32")) -> R.Tensor((64, 4), dtype="float32"):
+    R.func_attr({"relax.force_pure": True})
+    storage: R.Object = R.memory.alloc_storage(R.shape([1024]), R.prim_value(0), R.str("global"), R.dtype("float32"))
+    alloc: R.Tensor((64, 4), dtype="float32") = R.memory.alloc_tensor(storage, R.prim_value(0), R.shape([64, 4]), R.dtype("float32"))
+    R.memory.kill_storage(storage)
+    reshape(x, alloc)
+    storage_1: R.Object = R.memory.alloc_storage(R.shape([1024]), R.prim_value(0), R.str("global"), R.dtype("uint8"))
+    alloc1: R.Tensor((64, 4), dtype="float32") = R.memory.alloc_tensor(storage_1, R.prim_value(0), R.shape([64, 4]), R.dtype("float32"))
+    R.memory.kill_storage(storage_1)
+    add(alloc, alloc, alloc1)
+    R.memory.kill_tensor(alloc)
+    return alloc1
+After LowerRuntimeBuiltin functions: ['add', 'main', 'reshape']
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((256,), dtype="float32")) -> R.Tensor((64, 4), dtype="float32"):
+    R.func_attr({"relax.force_pure": True})
+    storage: R.Object = R.vm.alloc_storage(R.shape([1024]), R.prim_value(0), R.dtype("uint8"), R.str("global"))
+    alloc: R.Tensor((64, 4), dtype="float32") = R.vm.alloc_tensor(storage, R.prim_value(0), R.shape([64, 4]), R.dtype("float32"))
+    R.vm.kill_object(storage)
+    reshape(x, alloc)
+    storage_1: R.Object = R.vm.alloc_storage(R.shape([1024]), R.prim_value(0), R.dtype("uint8"), R.str("global"))
+    alloc1: R.Tensor((64, 4), dtype="float32") = R.vm.alloc_tensor(storage_1, R.prim_value(0), R.shape([64, 4]), R.dtype("float32"))
+    R.vm.kill_object(storage_1)
+    add(alloc, alloc, alloc1)
+    R.vm.kill_object(alloc)
+    return alloc1
+After VMShapeLower functions: ['add', 'main', 'reshape']
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((256,), dtype="float32")) -> R.Tensor((64, 4), dtype="float32"):
+    R.func_attr({"relax.force_pure": True})
+    shape_heap: R.Object = R.null_value()
+    R.call_packed("vm.builtin.check_tensor_info", x, R.prim_value(1), R.dtype("float32"), R.str("ErrorContext(fn=main, loc=param[0], param=x, annotation=R.Tensor((256,), dtype=\"float32\")) "), sinfo_args=(R.Tuple,))
+    R.call_packed("vm.builtin.match_shape", x, shape_heap, R.prim_value(1), R.prim_value(0), R.prim_value(256), R.str("ErrorContext(fn=main, loc=param[0], param=x, annotation=R.Tensor((256,), dtype=\"float32\")) "), sinfo_args=(R.Tuple,))
+    storage: R.Object = R.vm.alloc_storage(R.shape([1024]), R.prim_value(0), R.dtype("uint8"), R.str("global"))
+    alloc: R.Tensor((64, 4), dtype="float32") = R.vm.alloc_tensor(storage, R.prim_value(0), R.shape([64, 4]), R.dtype("float32"))
+    R.vm.kill_object(storage)
+    reshape(x, alloc)
+    storage_1: R.Object = R.vm.alloc_storage(R.shape([1024]), R.prim_value(0), R.dtype("uint8"), R.str("global"))
+    alloc1: R.Tensor((64, 4), dtype="float32") = R.vm.alloc_tensor(storage_1, R.prim_value(0), R.shape([64, 4]), R.dtype("float32"))
+    R.vm.kill_object(storage_1)
+    add(alloc, alloc, alloc1)
+    R.vm.kill_object(alloc)
+    return alloc1
+@main:
+  call  vm.builtin.check_tensor_info in: %0, i1, c[0], c[1] dst: %void
+  call  vm.builtin.match_shape in: %0, %void, i1, i0, i256, c[1] dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[2], i0, c[3], c[4] dst: %1
+  call  vm.builtin.alloc_tensor in: %1, i0, c[5], c[6] dst: %2
+  call  vm.builtin.null_value in:              dst: %1
+  call  reshape          in: %0, %2       dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[2], i0, c[7], c[4] dst: %3
+  call  vm.builtin.alloc_tensor in: %3, i0, c[5], c[8] dst: %4
+  call  vm.builtin.null_value in:              dst: %3
+  call  add              in: %2, %2, %4   dst: %void
+  call  vm.builtin.null_value in:              dst: %2
+  ret   %4
+
+@vm.builtin.check_tensor_info packed_func;
+
+@vm.builtin.match_shape packed_func;
+
+@vm.builtin.alloc_storage packed_func;
+
+@vm.builtin.alloc_tensor packed_func;
+
+@vm.builtin.null_value packed_func;
+
+@reshape packed_func;
+
+@add packed_func;
+
+
+call vm.builtin.check_tensor_info
+call vm.builtin.match_shape
+call vm.builtin.alloc_storage
+call vm.builtin.alloc_tensor
+call vm.builtin.null_value
+call reshape
+call vm.builtin.alloc_storage
+call vm.builtin.alloc_tensor
+call vm.builtin.null_value
+call add
+arguments at x's address: [False, False, False]
+first two add inputs start together: True
+call vm.builtin.null_value
+third add argument starts at returned tensor: True
+output starts at x: False last value: 510.0

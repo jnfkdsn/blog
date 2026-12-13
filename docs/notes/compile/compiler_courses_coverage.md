@@ -2,7 +2,7 @@
 excludeFromSidebar: true
 order: 6
 title: TVM 与 PyTorch Compiler 课程覆盖表
-updated: 2026-10-17
+updated: 2026-12-13
 ---
 
 # TVM 与 PyTorch Compiler 课程覆盖表
@@ -11,16 +11,18 @@ updated: 2026-10-17
 
 ## TVM
 
-| 主题 | 主要正文 | 作者证据 | 深入边界 |
-|---|---|---|---|
-| 完整编译链 | [01](/notes/compile/tvm/01_execution) | Relax→CPU实际数值 | 非大型模型性能评估 |
-| 模型导入与表示 | [02](/notes/compile/tvm/02_relax) | 静态FX导入、手写符号Relax三种batch | 未验证所有导入器/数据相关shape |
-| 图优化与实现转换 | [03](/notes/compile/tvm/03_graph_optimization) | 五阶段IR、函数分组和组合、最终数值 | 复杂多分支融合按任务深入 |
-| TensorIR | [04](/notes/compile/tvm/04_tensor_ir) | 32×32函数编译与执行 | 复杂intrinsic另学 |
-| Schedule | [05](/notes/compile/tvm/05_schedule) | tile4/8/7、尾部、非法归约并行、有限CPU计时 | GPU/NPU映射是机制说明，未设备运行 |
-| 自动调度与外部实现 | [06](/notes/compile/tvm/06_implementation_selection) | 8次实测、数据库复用、PackedFunc填充输出 | BYOC机制查源码，未开发生产后端 |
-| Runtime与部署 | [07](/notes/compile/tvm/07_runtime) | VM/分配IR、.so导出加载、shape/dtype负例 | 未实现C++服务或异构部署 |
-| 综合修改与调查 | [08](/notes/compile/tvm/08_investigation) | 练习骨架、参考解和6组调度数值 | 学习者完成状态待本人反馈 |
+[课程入口](./tvm/index.md)和[实验索引](../../../examples/tvm/README.md.txt)提供各章程序及 CPU 输出。这里使用 TVM v0.20.0 和 LLVM 14。
+
+| 要查的问题 | 从哪里读 | 可以核对的结果 |
+|---|---|---|
+| 模型怎样变成一次调用 | [01 执行程序](./tvm/01_execution.md) | 同一份模型在两次构建中分别调用一次和三次数值函数 |
+| 行数在哪里固定 | [02 导入](./tvm/02_relax.md) | 同一张 FX 图分别导入两行、五行，手写符号行数的 Relax 在同一 VM 接受三种行数 |
+| 哪些操作能放在一起 | [03 图优化](./tvm/03_graph_optimization.md) | 在六个模型上对照分类与实际分组，含两支汇合和双输出 |
+| 怎样识别归约 | [04 TensorIR](./tvm/04_tensor_ir.md) | 观察轴声明怎样影响清零，切换循环范围看读写区域。分成四份部分和后，段号在两块中含义不同 |
+| 调度究竟改了什么 | [05 调度](./tvm/05_schedule.md) | 列宽与尾块、搬运与写回。把同一个内积放到行或列循环，比较重算和临时空间 |
+| 怎样选择实现 | [06 自动调度与外部实现](./tvm/06_implementation_selection.md) | 同一负载下比较手写和搜索结果，复验查库未命中与模型内重放。演示外部调用与区域提取，未接入生产后端 |
+| 输出怎样传回调用者 | [07 代码生成与 VM](./tvm/07_runtime.md) | 对照两种长度的 LLVM 内积循环，用一次和两次调用交付同一对结果。核对地址、存储持有与重载 |
+| 怎样找第一处偏差 | [08 改写与定位](./tvm/08_investigation.md) | 改写时机、返回值共享、偏置下标与 reshape。接入模拟库后核对双输出、实参和回调 |
 
 ## PyTorch Compiler
 

@@ -1,0 +1,607 @@
+0.20.0 1c60502cfba5ca4ed948e07bf6c064426418187d LLVM 14.0.0
+ReturnMM unchanged by guarded pattern
+ReturnAdded unchanged by guarded pattern
+
+== OneColumn K = 3 ==
+[1] zero
+numerical calls per run ['matmul', 'fused_add_relu'] correct cases 11
+[2] grouped
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @T.prim_func(private=True)
+    def fused_relax_matmul_relax_add_relax_nn_relu(x: T.Buffer((T.int64(2), T.int64(3)), "float32"), weight: T.Buffer((T.int64(3), T.int64(1)), "float32"), bias: T.Buffer((T.int64(2),), "float32"), compute_intermediate: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        matmul_intermediate = T.alloc_buffer((T.int64(2), T.int64(1)))
+        T_add_intermediate = T.alloc_buffer((T.int64(2), T.int64(2)))
+        for i0, i1, k in T.grid(T.int64(2), T.int64(1), T.int64(3)):
+            with T.block("matmul"):
+                v_i0, v_i1, v_k = T.axis.remap("SSR", [i0, i1, k])
+                T.reads(x[v_i0, v_k], weight[v_k, v_i1])
+                T.writes(matmul_intermediate[v_i0, v_i1])
+                with T.init():
+                    matmul_intermediate[v_i0, v_i1] = T.float32(0.0)
+                matmul_intermediate[v_i0, v_i1] = matmul_intermediate[v_i0, v_i1] + x[v_i0, v_k] * weight[v_k, v_i1]
+        for ax0, ax1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("T_add"):
+                v_ax0, v_ax1 = T.axis.remap("SS", [ax0, ax1])
+                T.reads(matmul_intermediate[v_ax0, T.int64(0)], bias[v_ax1])
+                T.writes(T_add_intermediate[v_ax0, v_ax1])
+                T_add_intermediate[v_ax0, v_ax1] = matmul_intermediate[v_ax0, T.int64(0)] + bias[v_ax1]
+        for i0, i1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("compute"):
+                v_i0, v_i1 = T.axis.remap("SS", [i0, i1])
+                T.reads(T_add_intermediate[v_i0, v_i1])
+                T.writes(compute_intermediate[v_i0, v_i1])
+                compute_intermediate[v_i0, v_i1] = T.max(T_add_intermediate[v_i0, v_i1], T.float32(0.0))
+
+    @R.function
+    def main(x: R.Tensor((2, 3), dtype="float32"), weight: R.Tensor((3, 1), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+        cls = Module
+        with R.dataflow():
+            gv = R.call_tir(cls.fused_relax_matmul_relax_add_relax_nn_relu, (x, weight, bias), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            R.output(gv)
+        return gv
+tir.PlanAndUpdateBufferAllocationLocation matmul_intermediate = T.alloc_buffer((T.int64(2), T.int64(1)))
+tir.CompactBufferAllocation matmul_intermediate = T.alloc_buffer((T.int64(2), T.int64(1)))
+numerical calls per run ['fused_relax_matmul_relax_add_relax_nn_relu'] correct cases 11
+LLVM compute body (debug intrinsics omitted)
+define internal fastcc void @fused_relax_matmul_relax_add_relax_nn_relu_compute_(float* noalias nocapture readonly align 64 %x, float* noalias nocapture readonly align 64 %weight, float* noalias nocapture readonly align 64 %bias, float* noalias nocapture writeonly align 64 %compute) unnamed_addr #3 !dbg !157 {
+entry:
+  %0 = load float, float* %x, align 64, !dbg !165, !tbaa !168
+  %1 = load float, float* %weight, align 64, !dbg !165, !tbaa !170
+  %2 = getelementptr inbounds float, float* %x, i64 1, !dbg !165
+  %3 = load float, float* %2, align 4, !dbg !165, !tbaa !168
+  %4 = getelementptr inbounds float, float* %weight, i64 1, !dbg !165
+  %5 = load float, float* %4, align 4, !dbg !165, !tbaa !170
+  %6 = getelementptr inbounds float, float* %x, i64 2, !dbg !165
+  %7 = load float, float* %6, align 8, !dbg !165, !tbaa !168
+  %8 = getelementptr inbounds float, float* %weight, i64 2, !dbg !165
+  %9 = load float, float* %8, align 8, !dbg !165, !tbaa !170
+  %10 = getelementptr inbounds float, float* %x, i64 3, !dbg !165
+  %11 = load float, float* %10, align 4, !dbg !165, !tbaa !168
+  %12 = insertelement <2 x float> poison, float %0, i64 0, !dbg !165
+  %13 = insertelement <2 x float> %12, float %11, i64 1, !dbg !165
+  %14 = insertelement <2 x float> poison, float %1, i64 0, !dbg !165
+  %15 = shufflevector <2 x float> %14, <2 x float> poison, <2 x i32> zeroinitializer, !dbg !165
+  %16 = call <2 x float> @llvm.fmuladd.v2f32(<2 x float> %13, <2 x float> %15, <2 x float> zeroinitializer), !dbg !165
+  %17 = getelementptr inbounds float, float* %x, i64 4, !dbg !165
+  %18 = load float, float* %17, align 16, !dbg !165, !tbaa !168
+  %19 = insertelement <2 x float> poison, float %3, i64 0, !dbg !165
+  %20 = insertelement <2 x float> %19, float %18, i64 1, !dbg !165
+  %21 = insertelement <2 x float> poison, float %5, i64 0, !dbg !165
+  %22 = shufflevector <2 x float> %21, <2 x float> poison, <2 x i32> zeroinitializer, !dbg !165
+  %23 = call <2 x float> @llvm.fmuladd.v2f32(<2 x float> %20, <2 x float> %22, <2 x float> %16), !dbg !165
+  %24 = getelementptr inbounds float, float* %x, i64 5, !dbg !165
+  %25 = load float, float* %24, align 4, !dbg !165, !tbaa !168
+  %26 = insertelement <2 x float> poison, float %7, i64 0, !dbg !165
+  %27 = insertelement <2 x float> %26, float %25, i64 1, !dbg !165
+  %28 = insertelement <2 x float> poison, float %9, i64 0, !dbg !165
+  %29 = shufflevector <2 x float> %28, <2 x float> poison, <2 x i32> zeroinitializer, !dbg !165
+  %30 = call <2 x float> @llvm.fmuladd.v2f32(<2 x float> %27, <2 x float> %29, <2 x float> %23), !dbg !165
+  %shuffle16 = shufflevector <2 x float> %30, <2 x float> poison, <4 x i32> <i32 0, i32 0, i32 1, i32 1>, !dbg !165
+  %31 = bitcast float* %bias to <2 x float>*, !dbg !165
+  %32 = load <2 x float>, <2 x float>* %31, align 64, !dbg !165, !tbaa !176
+  %shuffle = shufflevector <2 x float> %32, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !165
+  %33 = fadd <4 x float> %shuffle, %shuffle16, !dbg !165
+  %34 = fcmp ogt <4 x float> %33, zeroinitializer, !dbg !165
+  %35 = select <4 x i1> %34, <4 x float> %33, <4 x float> zeroinitializer, !dbg !165
+  %36 = bitcast float* %compute to <4 x float>*, !dbg !165
+  store <4 x float> %35, <4 x float>* %36, align 64, !dbg !165, !tbaa !180
+  ret void, !dbg !165
+}
+[3] row
+TIR matmul extents [2, 3] updates 6
+# from tvm.script import tir as T
+
+@T.prim_func(private=True)
+def main(x: T.Buffer((T.int64(2), T.int64(3)), "float32"), weight: T.Buffer((T.int64(3), T.int64(1)), "float32"), bias: T.Buffer((T.int64(2),), "float32"), compute_intermediate: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+    T.func_attr({"tir.noalias": T.bool(True)})
+    # with T.block("root"):
+    matmul_intermediate = T.alloc_buffer((T.int64(2), T.int64(1)))
+    for i0 in range(T.int64(2)):
+        for ax0 in range(T.int64(3)):
+            with T.block("matmul"):
+                v_i0 = T.axis.spatial(T.int64(2), i0)
+                v_i1 = T.axis.spatial(T.int64(1), T.int64(0))
+                v_k = T.axis.reduce(T.int64(3), ax0)
+                T.reads(x[v_i0, v_k], weight[v_k, v_i1])
+                T.writes(matmul_intermediate[v_i0, v_i1])
+                with T.init():
+                    matmul_intermediate[v_i0, v_i1] = T.float32(0.0)
+                matmul_intermediate[v_i0, v_i1] = matmul_intermediate[v_i0, v_i1] + x[v_i0, v_k] * weight[v_k, v_i1]
+        for i1 in range(T.int64(2)):
+            with T.block("compute"):
+                v_i0, v_i1 = T.axis.remap("SS", [i0, i1])
+                T.reads(matmul_intermediate[v_i0, T.int64(0)], bias[v_i1])
+                T.writes(compute_intermediate[v_i0, v_i1])
+                compute_intermediate[v_i0, v_i1] = T.max(matmul_intermediate[v_i0, T.int64(0)] + bias[v_i1], T.float32(0.0))
+tir.PlanAndUpdateBufferAllocationLocation matmul_intermediate = T.alloc_buffer((T.int64(2), T.int64(1)))
+tir.CompactBufferAllocation matmul_intermediate = T.alloc_buffer((T.int64(1), T.int64(1)))
+numerical calls per run ['fused_relax_matmul_relax_add_relax_nn_relu'] correct cases 11
+LLVM compute body (debug intrinsics omitted)
+define internal fastcc void @fused_relax_matmul_relax_add_relax_nn_relu_compute_(float* noalias nocapture readonly align 64 %x, float* noalias nocapture readonly align 64 %weight, float* noalias nocapture writeonly align 64 %compute, float* noalias nocapture readonly align 64 %bias) unnamed_addr #3 !dbg !157 {
+entry:
+  %0 = load float, float* %x, align 64, !dbg !165, !tbaa !169
+  %1 = load float, float* %weight, align 64, !dbg !165, !tbaa !171
+  %2 = getelementptr inbounds float, float* %x, i64 1, !dbg !165
+  %3 = load float, float* %2, align 4, !dbg !165, !tbaa !169
+  %4 = getelementptr inbounds float, float* %weight, i64 1, !dbg !165
+  %5 = load float, float* %4, align 4, !dbg !165, !tbaa !171
+  %6 = getelementptr inbounds float, float* %x, i64 2, !dbg !165
+  %7 = load float, float* %6, align 8, !dbg !165, !tbaa !169
+  %8 = getelementptr inbounds float, float* %weight, i64 2, !dbg !165
+  %9 = load float, float* %8, align 8, !dbg !165, !tbaa !171
+  %10 = bitcast float* %bias to <2 x float>*, !dbg !165
+  %11 = load <2 x float>, <2 x float>* %10, align 64, !dbg !165, !tbaa !174
+  %shuffle9 = shufflevector <2 x float> %11, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !165
+  %12 = getelementptr inbounds float, float* %x, i64 3, !dbg !165
+  %13 = load float, float* %12, align 4, !dbg !165, !tbaa !169
+  %14 = insertelement <2 x float> poison, float %0, i64 0, !dbg !165
+  %15 = insertelement <2 x float> %14, float %13, i64 1, !dbg !165
+  %16 = insertelement <2 x float> poison, float %1, i64 0, !dbg !165
+  %17 = shufflevector <2 x float> %16, <2 x float> poison, <2 x i32> zeroinitializer, !dbg !165
+  %18 = call <2 x float> @llvm.fmuladd.v2f32(<2 x float> %15, <2 x float> %17, <2 x float> zeroinitializer), !dbg !165
+  %19 = getelementptr inbounds float, float* %x, i64 4, !dbg !165
+  %20 = load float, float* %19, align 16, !dbg !165, !tbaa !169
+  %21 = insertelement <2 x float> poison, float %3, i64 0, !dbg !165
+  %22 = insertelement <2 x float> %21, float %20, i64 1, !dbg !165
+  %23 = insertelement <2 x float> poison, float %5, i64 0, !dbg !165
+  %24 = shufflevector <2 x float> %23, <2 x float> poison, <2 x i32> zeroinitializer, !dbg !165
+  %25 = call <2 x float> @llvm.fmuladd.v2f32(<2 x float> %22, <2 x float> %24, <2 x float> %18), !dbg !165
+  %26 = getelementptr inbounds float, float* %x, i64 5, !dbg !165
+  %27 = load float, float* %26, align 4, !dbg !165, !tbaa !169
+  %28 = insertelement <2 x float> poison, float %7, i64 0, !dbg !165
+  %29 = insertelement <2 x float> %28, float %27, i64 1, !dbg !165
+  %30 = insertelement <2 x float> poison, float %9, i64 0, !dbg !165
+  %31 = shufflevector <2 x float> %30, <2 x float> poison, <2 x i32> zeroinitializer, !dbg !165
+  %32 = call <2 x float> @llvm.fmuladd.v2f32(<2 x float> %29, <2 x float> %31, <2 x float> %25), !dbg !165
+  %shuffle = shufflevector <2 x float> %32, <2 x float> poison, <4 x i32> <i32 0, i32 0, i32 1, i32 1>, !dbg !165
+  %33 = fadd <4 x float> %shuffle, %shuffle9, !dbg !165
+  %34 = fcmp ogt <4 x float> %33, zeroinitializer, !dbg !165
+  %35 = select <4 x i1> %34, <4 x float> %33, <4 x float> zeroinitializer, !dbg !165
+  %36 = bitcast float* %compute to <4 x float>*, !dbg !165
+  store <4 x float> %35, <4 x float>* %36, align 64, !dbg !165, !tbaa !176
+  ret void, !dbg !165
+}
+[4] column
+TIR matmul extents [2, 2, 3] updates 12
+# from tvm.script import tir as T
+
+@T.prim_func(private=True)
+def main(x: T.Buffer((T.int64(2), T.int64(3)), "float32"), weight: T.Buffer((T.int64(3), T.int64(1)), "float32"), bias: T.Buffer((T.int64(2),), "float32"), compute_intermediate: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+    T.func_attr({"tir.noalias": T.bool(True)})
+    # with T.block("root"):
+    matmul_intermediate = T.alloc_buffer((T.int64(2), T.int64(1)))
+    for i0, i1 in T.grid(T.int64(2), T.int64(2)):
+        for ax0 in range(T.int64(3)):
+            with T.block("matmul"):
+                v_i0 = T.axis.spatial(T.int64(2), i0)
+                v_i1 = T.axis.spatial(T.int64(1), T.int64(0))
+                v_k = T.axis.reduce(T.int64(3), ax0)
+                T.reads(x[v_i0, v_k], weight[v_k, v_i1])
+                T.writes(matmul_intermediate[v_i0, v_i1])
+                with T.init():
+                    matmul_intermediate[v_i0, v_i1] = T.float32(0.0)
+                matmul_intermediate[v_i0, v_i1] = matmul_intermediate[v_i0, v_i1] + x[v_i0, v_k] * weight[v_k, v_i1]
+        with T.block("compute"):
+            v_i0, v_i1 = T.axis.remap("SS", [i0, i1])
+            T.reads(matmul_intermediate[v_i0, T.int64(0)], bias[v_i1])
+            T.writes(compute_intermediate[v_i0, v_i1])
+            compute_intermediate[v_i0, v_i1] = T.max(matmul_intermediate[v_i0, T.int64(0)] + bias[v_i1], T.float32(0.0))
+tir.PlanAndUpdateBufferAllocationLocation matmul_intermediate = T.alloc_buffer((T.int64(2), T.int64(1)))
+tir.CompactBufferAllocation matmul_intermediate = T.alloc_buffer((T.int64(1), T.int64(1)))
+numerical calls per run ['fused_relax_matmul_relax_add_relax_nn_relu'] correct cases 11
+LLVM compute body (debug intrinsics omitted)
+define internal fastcc void @fused_relax_matmul_relax_add_relax_nn_relu_compute_(float* noalias nocapture readonly align 64 %x, float* noalias nocapture readonly align 64 %weight, float* noalias nocapture writeonly align 64 %compute, float* noalias nocapture readonly align 64 %bias) unnamed_addr #3 !dbg !157 {
+entry:
+  %0 = load float, float* %x, align 64, !dbg !165, !tbaa !170
+  %1 = load float, float* %weight, align 64, !dbg !165, !tbaa !172
+  %2 = getelementptr inbounds float, float* %x, i64 1, !dbg !165
+  %3 = load float, float* %2, align 4, !dbg !165, !tbaa !170
+  %4 = getelementptr inbounds float, float* %weight, i64 1, !dbg !165
+  %5 = load float, float* %4, align 4, !dbg !165, !tbaa !172
+  %6 = getelementptr inbounds float, float* %x, i64 2, !dbg !165
+  %7 = load float, float* %6, align 8, !dbg !165, !tbaa !170
+  %8 = getelementptr inbounds float, float* %weight, i64 2, !dbg !165
+  %9 = load float, float* %8, align 8, !dbg !165, !tbaa !172
+  %10 = bitcast float* %bias to <2 x float>*, !dbg !165
+  %11 = load <2 x float>, <2 x float>* %10, align 64, !dbg !165, !tbaa !174
+  %shuffle11 = shufflevector <2 x float> %11, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !165
+  %12 = getelementptr inbounds float, float* %x, i64 3, !dbg !165
+  %13 = load float, float* %12, align 4, !dbg !165, !tbaa !170
+  %14 = insertelement <2 x float> poison, float %0, i64 0, !dbg !165
+  %15 = insertelement <2 x float> %14, float %13, i64 1, !dbg !165
+  %16 = insertelement <2 x float> poison, float %1, i64 0, !dbg !165
+  %17 = shufflevector <2 x float> %16, <2 x float> poison, <2 x i32> zeroinitializer, !dbg !165
+  %18 = call <2 x float> @llvm.fmuladd.v2f32(<2 x float> %15, <2 x float> %17, <2 x float> zeroinitializer), !dbg !165
+  %19 = getelementptr inbounds float, float* %x, i64 4, !dbg !165
+  %20 = load float, float* %19, align 16, !dbg !165, !tbaa !170
+  %21 = insertelement <2 x float> poison, float %3, i64 0, !dbg !165
+  %22 = insertelement <2 x float> %21, float %20, i64 1, !dbg !165
+  %23 = insertelement <2 x float> poison, float %5, i64 0, !dbg !165
+  %24 = shufflevector <2 x float> %23, <2 x float> poison, <2 x i32> zeroinitializer, !dbg !165
+  %25 = call <2 x float> @llvm.fmuladd.v2f32(<2 x float> %22, <2 x float> %24, <2 x float> %18), !dbg !165
+  %26 = getelementptr inbounds float, float* %x, i64 5, !dbg !165
+  %27 = load float, float* %26, align 4, !dbg !165, !tbaa !170
+  %28 = insertelement <2 x float> poison, float %7, i64 0, !dbg !165
+  %29 = insertelement <2 x float> %28, float %27, i64 1, !dbg !165
+  %30 = insertelement <2 x float> poison, float %9, i64 0, !dbg !165
+  %31 = shufflevector <2 x float> %30, <2 x float> poison, <2 x i32> zeroinitializer, !dbg !165
+  %32 = call <2 x float> @llvm.fmuladd.v2f32(<2 x float> %29, <2 x float> %31, <2 x float> %25), !dbg !165
+  %shuffle = shufflevector <2 x float> %32, <2 x float> poison, <4 x i32> <i32 0, i32 0, i32 1, i32 1>, !dbg !165
+  %33 = fadd <4 x float> %shuffle, %shuffle11, !dbg !165
+  %34 = fcmp ogt <4 x float> %33, zeroinitializer, !dbg !165
+  %35 = select <4 x i1> %34, <4 x float> %33, <4 x float> zeroinitializer, !dbg !165
+  %36 = bitcast float* %compute to <4 x float>*, !dbg !165
+  store <4 x float> %35, <4 x float>* %36, align 64, !dbg !165, !tbaa !176
+  ret void, !dbg !165
+}
+
+== LongDot K = 64 ==
+[1] zero
+numerical calls per run ['matmul', 'fused_add_relu'] correct cases 10
+[2] grouped
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @T.prim_func(private=True)
+    def fused_relax_matmul_relax_add_relax_nn_relu(x: T.Buffer((T.int64(2), T.int64(64)), "float32"), weight: T.Buffer((T.int64(64), T.int64(1)), "float32"), bias: T.Buffer((T.int64(2),), "float32"), compute_intermediate: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        matmul_intermediate = T.alloc_buffer((T.int64(2), T.int64(1)))
+        T_add_intermediate = T.alloc_buffer((T.int64(2), T.int64(2)))
+        for i0, i1, k in T.grid(T.int64(2), T.int64(1), T.int64(64)):
+            with T.block("matmul"):
+                v_i0, v_i1, v_k = T.axis.remap("SSR", [i0, i1, k])
+                T.reads(x[v_i0, v_k], weight[v_k, v_i1])
+                T.writes(matmul_intermediate[v_i0, v_i1])
+                with T.init():
+                    matmul_intermediate[v_i0, v_i1] = T.float32(0.0)
+                matmul_intermediate[v_i0, v_i1] = matmul_intermediate[v_i0, v_i1] + x[v_i0, v_k] * weight[v_k, v_i1]
+        for ax0, ax1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("T_add"):
+                v_ax0, v_ax1 = T.axis.remap("SS", [ax0, ax1])
+                T.reads(matmul_intermediate[v_ax0, T.int64(0)], bias[v_ax1])
+                T.writes(T_add_intermediate[v_ax0, v_ax1])
+                T_add_intermediate[v_ax0, v_ax1] = matmul_intermediate[v_ax0, T.int64(0)] + bias[v_ax1]
+        for i0, i1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("compute"):
+                v_i0, v_i1 = T.axis.remap("SS", [i0, i1])
+                T.reads(T_add_intermediate[v_i0, v_i1])
+                T.writes(compute_intermediate[v_i0, v_i1])
+                compute_intermediate[v_i0, v_i1] = T.max(T_add_intermediate[v_i0, v_i1], T.float32(0.0))
+
+    @R.function
+    def main(x: R.Tensor((2, 64), dtype="float32"), weight: R.Tensor((64, 1), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+        cls = Module
+        with R.dataflow():
+            gv = R.call_tir(cls.fused_relax_matmul_relax_add_relax_nn_relu, (x, weight, bias), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            R.output(gv)
+        return gv
+tir.PlanAndUpdateBufferAllocationLocation matmul_intermediate = T.alloc_buffer((T.int64(2), T.int64(1)))
+tir.CompactBufferAllocation matmul_intermediate = T.alloc_buffer((T.int64(2), T.int64(1)))
+numerical calls per run ['fused_relax_matmul_relax_add_relax_nn_relu'] correct cases 10
+LLVM compute body (debug intrinsics omitted)
+define internal fastcc void @fused_relax_matmul_relax_add_relax_nn_relu_compute_(float* noalias nocapture readonly align 64 %x, float* noalias nocapture readonly align 64 %weight, float* noalias nocapture readonly align 64 %bias, float* noalias nocapture writeonly align 64 %compute) unnamed_addr #3 !dbg !157 {
+entry:
+  br label %for_body_k, !dbg !165
+
+for_body_k:                                       ; preds = %for_body_k, %entry
+  %indvars.iv = phi i64 [ 0, %entry ], [ %indvars.iv.next.124, %for_body_k ]
+  %0 = phi float [ undef, %entry ], [ %11, %for_body_k ]
+  %1 = icmp eq i64 %indvars.iv, 0, !dbg !165
+  %spec.select = select i1 %1, float 0.000000e+00, float %0, !dbg !165, !prof !19
+  %2 = getelementptr inbounds float, float* %x, i64 %indvars.iv, !dbg !165
+  %3 = load float, float* %2, align 8, !dbg !165, !tbaa !168
+  %4 = getelementptr inbounds float, float* %weight, i64 %indvars.iv, !dbg !165
+  %5 = load float, float* %4, align 8, !dbg !165, !tbaa !170
+  %6 = tail call float @llvm.fmuladd.f32(float %3, float %5, float %spec.select), !dbg !165
+  %indvars.iv.next = or i64 %indvars.iv, 1, !dbg !165
+  %7 = getelementptr inbounds float, float* %x, i64 %indvars.iv.next, !dbg !165
+  %8 = load float, float* %7, align 4, !dbg !165, !tbaa !168
+  %9 = getelementptr inbounds float, float* %weight, i64 %indvars.iv.next, !dbg !165
+  %10 = load float, float* %9, align 4, !dbg !165, !tbaa !170
+  %11 = tail call float @llvm.fmuladd.f32(float %8, float %10, float %6), !dbg !165
+  %indvars.iv.next.124 = add nuw nsw i64 %indvars.iv, 2, !dbg !165
+  %exitcond.not.1 = icmp eq i64 %indvars.iv.next.124, 64, !dbg !165
+  br i1 %exitcond.not.1, label %for_body_k.1, label %for_body_k, !dbg !165, !prof !23
+
+for_body_k.1:                                     ; preds = %for_body_k, %for_body_k.1
+  %indvars.iv.1 = phi i64 [ %indvars.iv.next.1.1, %for_body_k.1 ], [ 0, %for_body_k ]
+  %12 = phi float [ %25, %for_body_k.1 ], [ undef, %for_body_k ]
+  %13 = icmp eq i64 %indvars.iv.1, 0, !dbg !165
+  %spec.select.1 = select i1 %13, float 0.000000e+00, float %12, !dbg !165, !prof !19
+  %14 = add nuw nsw i64 %indvars.iv.1, 64, !dbg !165
+  %15 = getelementptr inbounds float, float* %x, i64 %14, !dbg !165
+  %16 = load float, float* %15, align 8, !dbg !165, !tbaa !168
+  %17 = getelementptr inbounds float, float* %weight, i64 %indvars.iv.1, !dbg !165
+  %18 = load float, float* %17, align 8, !dbg !165, !tbaa !170
+  %19 = tail call float @llvm.fmuladd.f32(float %16, float %18, float %spec.select.1), !dbg !165
+  %indvars.iv.next.1 = or i64 %indvars.iv.1, 1, !dbg !165
+  %20 = add nuw nsw i64 %indvars.iv.1, 65, !dbg !165
+  %21 = getelementptr inbounds float, float* %x, i64 %20, !dbg !165
+  %22 = load float, float* %21, align 4, !dbg !165, !tbaa !168
+  %23 = getelementptr inbounds float, float* %weight, i64 %indvars.iv.next.1, !dbg !165
+  %24 = load float, float* %23, align 4, !dbg !165, !tbaa !170
+  %25 = tail call float @llvm.fmuladd.f32(float %22, float %24, float %19), !dbg !165
+  %indvars.iv.next.1.1 = add nuw nsw i64 %indvars.iv.1, 2, !dbg !165
+  %exitcond.1.not.1 = icmp eq i64 %indvars.iv.next.1.1, 64, !dbg !165
+  br i1 %exitcond.1.not.1, label %for_end_k.1, label %for_body_k.1, !dbg !165, !prof !23
+
+for_end_k.1:                                      ; preds = %for_body_k.1
+  %26 = bitcast float* %bias to <2 x float>*, !dbg !165
+  %27 = load <2 x float>, <2 x float>* %26, align 64, !dbg !165, !tbaa !175
+  %shuffle = shufflevector <2 x float> %27, <2 x float> poison, <4 x i32> <i32 0, i32 1, i32 0, i32 1>, !dbg !165
+  %28 = insertelement <4 x float> poison, float %11, i64 0, !dbg !165
+  %29 = insertelement <4 x float> %28, float %25, i64 1, !dbg !165
+  %shuffle20 = shufflevector <4 x float> %29, <4 x float> poison, <4 x i32> <i32 0, i32 0, i32 1, i32 1>, !dbg !165
+  %30 = fadd <4 x float> %shuffle, %shuffle20, !dbg !165
+  %31 = fcmp ogt <4 x float> %30, zeroinitializer, !dbg !165
+  %32 = select <4 x i1> %31, <4 x float> %30, <4 x float> zeroinitializer, !dbg !165
+  %33 = bitcast float* %compute to <4 x float>*, !dbg !165
+  store <4 x float> %32, <4 x float>* %33, align 64, !dbg !165, !tbaa !179
+  ret void, !dbg !165
+}
+[3] row
+TIR matmul extents [2, 64] updates 128
+# from tvm.script import tir as T
+
+@T.prim_func(private=True)
+def main(x: T.Buffer((T.int64(2), T.int64(64)), "float32"), weight: T.Buffer((T.int64(64), T.int64(1)), "float32"), bias: T.Buffer((T.int64(2),), "float32"), compute_intermediate: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+    T.func_attr({"tir.noalias": T.bool(True)})
+    # with T.block("root"):
+    matmul_intermediate = T.alloc_buffer((T.int64(2), T.int64(1)))
+    for i0 in range(T.int64(2)):
+        for ax0 in range(T.int64(64)):
+            with T.block("matmul"):
+                v_i0 = T.axis.spatial(T.int64(2), i0)
+                v_i1 = T.axis.spatial(T.int64(1), T.int64(0))
+                v_k = T.axis.reduce(T.int64(64), ax0)
+                T.reads(x[v_i0, v_k], weight[v_k, v_i1])
+                T.writes(matmul_intermediate[v_i0, v_i1])
+                with T.init():
+                    matmul_intermediate[v_i0, v_i1] = T.float32(0.0)
+                matmul_intermediate[v_i0, v_i1] = matmul_intermediate[v_i0, v_i1] + x[v_i0, v_k] * weight[v_k, v_i1]
+        for i1 in range(T.int64(2)):
+            with T.block("compute"):
+                v_i0, v_i1 = T.axis.remap("SS", [i0, i1])
+                T.reads(matmul_intermediate[v_i0, T.int64(0)], bias[v_i1])
+                T.writes(compute_intermediate[v_i0, v_i1])
+                compute_intermediate[v_i0, v_i1] = T.max(matmul_intermediate[v_i0, T.int64(0)] + bias[v_i1], T.float32(0.0))
+tir.PlanAndUpdateBufferAllocationLocation matmul_intermediate = T.alloc_buffer((T.int64(2), T.int64(1)))
+tir.CompactBufferAllocation matmul_intermediate = T.alloc_buffer((T.int64(1), T.int64(1)))
+numerical calls per run ['fused_relax_matmul_relax_add_relax_nn_relu'] correct cases 10
+LLVM compute body (debug intrinsics omitted)
+define internal fastcc void @fused_relax_matmul_relax_add_relax_nn_relu_compute_(float* noalias nocapture readonly align 64 %x, float* noalias nocapture readonly align 64 %weight, float* noalias nocapture writeonly align 64 %compute, float* noalias nocapture readonly align 64 %bias) unnamed_addr #3 !dbg !157 {
+entry:
+  br label %for_body_ax0, !dbg !165
+
+for_begin_i1.preheader:                           ; preds = %for_body_ax0
+  %0 = load float, float* %bias, align 64, !dbg !165, !tbaa !170
+  %1 = fadd float %20, %0, !dbg !165
+  %2 = fcmp ogt float %1, 0.000000e+00, !dbg !165
+  %3 = select i1 %2, float %1, float 0.000000e+00, !dbg !165
+  store float %3, float* %compute, align 64, !dbg !165, !tbaa !172
+  %4 = getelementptr inbounds float, float* %bias, i64 1, !dbg !165
+  %5 = load float, float* %4, align 4, !dbg !165, !tbaa !170
+  %6 = fadd float %20, %5, !dbg !165
+  %7 = fcmp ogt float %6, 0.000000e+00, !dbg !165
+  %8 = select i1 %7, float %6, float 0.000000e+00, !dbg !165
+  %9 = getelementptr inbounds float, float* %compute, i64 1, !dbg !165
+  store float %8, float* %9, align 4, !dbg !165, !tbaa !172
+  br label %for_body_ax0.1, !dbg !165
+
+for_body_ax0:                                     ; preds = %for_body_ax0, %entry
+  %indvars.iv = phi i64 [ 0, %entry ], [ %indvars.iv.next.119, %for_body_ax0 ]
+  %matmul.11 = phi float [ undef, %entry ], [ %20, %for_body_ax0 ]
+  %10 = icmp eq i64 %indvars.iv, 0, !dbg !165
+  %spec.select = select i1 %10, float 0.000000e+00, float %matmul.11, !dbg !165, !prof !19
+  %11 = getelementptr inbounds float, float* %x, i64 %indvars.iv, !dbg !165
+  %12 = load float, float* %11, align 8, !dbg !165, !tbaa !174
+  %13 = getelementptr inbounds float, float* %weight, i64 %indvars.iv, !dbg !165
+  %14 = load float, float* %13, align 8, !dbg !165, !tbaa !176
+  %15 = tail call float @llvm.fmuladd.f32(float %12, float %14, float %spec.select), !dbg !165
+  %indvars.iv.next = or i64 %indvars.iv, 1, !dbg !165
+  %16 = getelementptr inbounds float, float* %x, i64 %indvars.iv.next, !dbg !165
+  %17 = load float, float* %16, align 4, !dbg !165, !tbaa !174
+  %18 = getelementptr inbounds float, float* %weight, i64 %indvars.iv.next, !dbg !165
+  %19 = load float, float* %18, align 4, !dbg !165, !tbaa !176
+  %20 = tail call float @llvm.fmuladd.f32(float %17, float %19, float %15), !dbg !165
+  %indvars.iv.next.119 = add nuw nsw i64 %indvars.iv, 2, !dbg !165
+  %exitcond.not.1 = icmp eq i64 %indvars.iv.next.119, 64, !dbg !165
+  br i1 %exitcond.not.1, label %for_begin_i1.preheader, label %for_body_ax0, !dbg !165, !prof !23
+
+for_body_ax0.1:                                   ; preds = %for_body_ax0.1, %for_begin_i1.preheader
+  %indvars.iv.1 = phi i64 [ 0, %for_begin_i1.preheader ], [ %indvars.iv.next.1.1, %for_body_ax0.1 ]
+  %matmul.11.1 = phi float [ %20, %for_begin_i1.preheader ], [ %33, %for_body_ax0.1 ]
+  %21 = icmp eq i64 %indvars.iv.1, 0, !dbg !165
+  %spec.select.1 = select i1 %21, float 0.000000e+00, float %matmul.11.1, !dbg !165, !prof !19
+  %22 = add nuw nsw i64 %indvars.iv.1, 64, !dbg !165
+  %23 = getelementptr inbounds float, float* %x, i64 %22, !dbg !165
+  %24 = load float, float* %23, align 8, !dbg !165, !tbaa !174
+  %25 = getelementptr inbounds float, float* %weight, i64 %indvars.iv.1, !dbg !165
+  %26 = load float, float* %25, align 8, !dbg !165, !tbaa !176
+  %27 = tail call float @llvm.fmuladd.f32(float %24, float %26, float %spec.select.1), !dbg !165
+  %indvars.iv.next.1 = or i64 %indvars.iv.1, 1, !dbg !165
+  %28 = add nuw nsw i64 %indvars.iv.1, 65, !dbg !165
+  %29 = getelementptr inbounds float, float* %x, i64 %28, !dbg !165
+  %30 = load float, float* %29, align 4, !dbg !165, !tbaa !174
+  %31 = getelementptr inbounds float, float* %weight, i64 %indvars.iv.next.1, !dbg !165
+  %32 = load float, float* %31, align 4, !dbg !165, !tbaa !176
+  %33 = tail call float @llvm.fmuladd.f32(float %30, float %32, float %27), !dbg !165
+  %indvars.iv.next.1.1 = add nuw nsw i64 %indvars.iv.1, 2, !dbg !165
+  %exitcond.1.not.1 = icmp eq i64 %indvars.iv.next.1.1, 64, !dbg !165
+  br i1 %exitcond.1.not.1, label %for_begin_i1.preheader.1, label %for_body_ax0.1, !dbg !165, !prof !23
+
+for_begin_i1.preheader.1:                         ; preds = %for_body_ax0.1
+  %34 = fadd float %33, %0, !dbg !165
+  %35 = fcmp ogt float %34, 0.000000e+00, !dbg !165
+  %36 = select i1 %35, float %34, float 0.000000e+00, !dbg !165
+  %37 = getelementptr inbounds float, float* %compute, i64 2, !dbg !165
+  store float %36, float* %37, align 8, !dbg !165, !tbaa !172
+  %38 = fadd float %33, %5, !dbg !165
+  %39 = fcmp ogt float %38, 0.000000e+00, !dbg !165
+  %40 = select i1 %39, float %38, float 0.000000e+00, !dbg !165
+  %41 = getelementptr inbounds float, float* %compute, i64 3, !dbg !165
+  store float %40, float* %41, align 4, !dbg !165, !tbaa !172
+  ret void, !dbg !165
+}
+[4] column
+TIR matmul extents [2, 2, 64] updates 256
+# from tvm.script import tir as T
+
+@T.prim_func(private=True)
+def main(x: T.Buffer((T.int64(2), T.int64(64)), "float32"), weight: T.Buffer((T.int64(64), T.int64(1)), "float32"), bias: T.Buffer((T.int64(2),), "float32"), compute_intermediate: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+    T.func_attr({"tir.noalias": T.bool(True)})
+    # with T.block("root"):
+    matmul_intermediate = T.alloc_buffer((T.int64(2), T.int64(1)))
+    for i0, i1 in T.grid(T.int64(2), T.int64(2)):
+        for ax0 in range(T.int64(64)):
+            with T.block("matmul"):
+                v_i0 = T.axis.spatial(T.int64(2), i0)
+                v_i1 = T.axis.spatial(T.int64(1), T.int64(0))
+                v_k = T.axis.reduce(T.int64(64), ax0)
+                T.reads(x[v_i0, v_k], weight[v_k, v_i1])
+                T.writes(matmul_intermediate[v_i0, v_i1])
+                with T.init():
+                    matmul_intermediate[v_i0, v_i1] = T.float32(0.0)
+                matmul_intermediate[v_i0, v_i1] = matmul_intermediate[v_i0, v_i1] + x[v_i0, v_k] * weight[v_k, v_i1]
+        with T.block("compute"):
+            v_i0, v_i1 = T.axis.remap("SS", [i0, i1])
+            T.reads(matmul_intermediate[v_i0, T.int64(0)], bias[v_i1])
+            T.writes(compute_intermediate[v_i0, v_i1])
+            compute_intermediate[v_i0, v_i1] = T.max(matmul_intermediate[v_i0, T.int64(0)] + bias[v_i1], T.float32(0.0))
+tir.PlanAndUpdateBufferAllocationLocation matmul_intermediate = T.alloc_buffer((T.int64(2), T.int64(1)))
+tir.CompactBufferAllocation matmul_intermediate = T.alloc_buffer((T.int64(1), T.int64(1)))
+numerical calls per run ['fused_relax_matmul_relax_add_relax_nn_relu'] correct cases 10
+LLVM compute body (debug intrinsics omitted)
+define internal fastcc void @fused_relax_matmul_relax_add_relax_nn_relu_compute_(float* noalias nocapture readonly align 64 %x, float* noalias nocapture readonly align 64 %weight, float* noalias nocapture writeonly align 64 %compute, float* noalias nocapture readonly align 64 %bias) unnamed_addr #3 !dbg !157 {
+entry:
+  br label %for_body_ax0, !dbg !165
+
+for_body_ax0:                                     ; preds = %for_body_ax0, %entry
+  %indvars.iv = phi i64 [ 0, %entry ], [ %indvars.iv.next.139, %for_body_ax0 ]
+  %matmul.21 = phi float [ undef, %entry ], [ %10, %for_body_ax0 ]
+  %0 = icmp eq i64 %indvars.iv, 0, !dbg !165
+  %spec.select = select i1 %0, float 0.000000e+00, float %matmul.21, !dbg !165, !prof !19
+  %1 = getelementptr inbounds float, float* %x, i64 %indvars.iv, !dbg !165
+  %2 = load float, float* %1, align 8, !dbg !165, !tbaa !170
+  %3 = getelementptr inbounds float, float* %weight, i64 %indvars.iv, !dbg !165
+  %4 = load float, float* %3, align 8, !dbg !165, !tbaa !172
+  %5 = tail call float @llvm.fmuladd.f32(float %2, float %4, float %spec.select), !dbg !165
+  %indvars.iv.next = or i64 %indvars.iv, 1, !dbg !165
+  %6 = getelementptr inbounds float, float* %x, i64 %indvars.iv.next, !dbg !165
+  %7 = load float, float* %6, align 4, !dbg !165, !tbaa !170
+  %8 = getelementptr inbounds float, float* %weight, i64 %indvars.iv.next, !dbg !165
+  %9 = load float, float* %8, align 4, !dbg !165, !tbaa !172
+  %10 = tail call float @llvm.fmuladd.f32(float %7, float %9, float %5), !dbg !165
+  %indvars.iv.next.139 = add nuw nsw i64 %indvars.iv, 2, !dbg !165
+  %exitcond.not.1 = icmp eq i64 %indvars.iv.next.139, 64, !dbg !165
+  br i1 %exitcond.not.1, label %for_end_ax0, label %for_body_ax0, !dbg !165, !prof !23
+
+for_end_ax0:                                      ; preds = %for_body_ax0
+  %11 = load float, float* %bias, align 64, !dbg !165, !tbaa !174
+  %12 = fadd float %10, %11, !dbg !165
+  %13 = fcmp ogt float %12, 0.000000e+00, !dbg !165
+  %14 = select i1 %13, float %12, float 0.000000e+00, !dbg !165
+  store float %14, float* %compute, align 64, !dbg !165, !tbaa !176
+  br label %for_body_ax0.1, !dbg !165
+
+for_body_ax0.1:                                   ; preds = %for_body_ax0.1, %for_end_ax0
+  %indvars.iv.1 = phi i64 [ 0, %for_end_ax0 ], [ %indvars.iv.next.1.134, %for_body_ax0.1 ]
+  %matmul.21.1 = phi float [ %10, %for_end_ax0 ], [ %25, %for_body_ax0.1 ]
+  %15 = icmp eq i64 %indvars.iv.1, 0, !dbg !165
+  %spec.select.1 = select i1 %15, float 0.000000e+00, float %matmul.21.1, !dbg !165, !prof !19
+  %16 = getelementptr inbounds float, float* %x, i64 %indvars.iv.1, !dbg !165
+  %17 = load float, float* %16, align 8, !dbg !165, !tbaa !170
+  %18 = getelementptr inbounds float, float* %weight, i64 %indvars.iv.1, !dbg !165
+  %19 = load float, float* %18, align 8, !dbg !165, !tbaa !172
+  %20 = tail call float @llvm.fmuladd.f32(float %17, float %19, float %spec.select.1), !dbg !165
+  %indvars.iv.next.1 = or i64 %indvars.iv.1, 1, !dbg !165
+  %21 = getelementptr inbounds float, float* %x, i64 %indvars.iv.next.1, !dbg !165
+  %22 = load float, float* %21, align 4, !dbg !165, !tbaa !170
+  %23 = getelementptr inbounds float, float* %weight, i64 %indvars.iv.next.1, !dbg !165
+  %24 = load float, float* %23, align 4, !dbg !165, !tbaa !172
+  %25 = tail call float @llvm.fmuladd.f32(float %22, float %24, float %20), !dbg !165
+  %indvars.iv.next.1.134 = add nuw nsw i64 %indvars.iv.1, 2, !dbg !165
+  %exitcond.1.not.1 = icmp eq i64 %indvars.iv.next.1.134, 64, !dbg !165
+  br i1 %exitcond.1.not.1, label %for_end_ax0.1, label %for_body_ax0.1, !dbg !165, !prof !23
+
+for_end_ax0.1:                                    ; preds = %for_body_ax0.1
+  %26 = getelementptr inbounds float, float* %bias, i64 1, !dbg !165
+  %27 = load float, float* %26, align 4, !dbg !165, !tbaa !174
+  %28 = fadd float %25, %27, !dbg !165
+  %29 = fcmp ogt float %28, 0.000000e+00, !dbg !165
+  %30 = select i1 %29, float %28, float 0.000000e+00, !dbg !165
+  %31 = getelementptr inbounds float, float* %compute, i64 1, !dbg !165
+  store float %30, float* %31, align 4, !dbg !165, !tbaa !176
+  br label %for_body_ax0.119, !dbg !165
+
+for_body_ax0.119:                                 ; preds = %for_body_ax0.119, %for_end_ax0.1
+  %indvars.iv.114 = phi i64 [ 0, %for_end_ax0.1 ], [ %indvars.iv.next.117.1, %for_body_ax0.119 ]
+  %matmul.21.115 = phi float [ %25, %for_end_ax0.1 ], [ %44, %for_body_ax0.119 ]
+  %32 = icmp eq i64 %indvars.iv.114, 0, !dbg !165
+  %spec.select.116 = select i1 %32, float 0.000000e+00, float %matmul.21.115, !dbg !165, !prof !19
+  %33 = add nuw nsw i64 %indvars.iv.114, 64, !dbg !165
+  %34 = getelementptr inbounds float, float* %x, i64 %33, !dbg !165
+  %35 = load float, float* %34, align 8, !dbg !165, !tbaa !170
+  %36 = getelementptr inbounds float, float* %weight, i64 %indvars.iv.114, !dbg !165
+  %37 = load float, float* %36, align 8, !dbg !165, !tbaa !172
+  %38 = tail call float @llvm.fmuladd.f32(float %35, float %37, float %spec.select.116), !dbg !165
+  %indvars.iv.next.117 = or i64 %indvars.iv.114, 1, !dbg !165
+  %39 = add nuw nsw i64 %indvars.iv.114, 65, !dbg !165
+  %40 = getelementptr inbounds float, float* %x, i64 %39, !dbg !165
+  %41 = load float, float* %40, align 4, !dbg !165, !tbaa !170
+  %42 = getelementptr inbounds float, float* %weight, i64 %indvars.iv.next.117, !dbg !165
+  %43 = load float, float* %42, align 4, !dbg !165, !tbaa !172
+  %44 = tail call float @llvm.fmuladd.f32(float %41, float %43, float %38), !dbg !165
+  %indvars.iv.next.117.1 = add nuw nsw i64 %indvars.iv.114, 2, !dbg !165
+  %exitcond.118.not.1 = icmp eq i64 %indvars.iv.next.117.1, 64, !dbg !165
+  br i1 %exitcond.118.not.1, label %for_end_ax0.121, label %for_body_ax0.119, !dbg !165, !prof !23
+
+for_end_ax0.121:                                  ; preds = %for_body_ax0.119
+  %45 = fadd float %44, %11, !dbg !165
+  %46 = fcmp ogt float %45, 0.000000e+00, !dbg !165
+  %47 = select i1 %46, float %45, float 0.000000e+00, !dbg !165
+  %48 = getelementptr inbounds float, float* %compute, i64 2, !dbg !165
+  store float %47, float* %48, align 8, !dbg !165, !tbaa !176
+  br label %for_body_ax0.1.1, !dbg !165
+
+for_body_ax0.1.1:                                 ; preds = %for_body_ax0.1.1, %for_end_ax0.121
+  %indvars.iv.1.1 = phi i64 [ 0, %for_end_ax0.121 ], [ %indvars.iv.next.1.1.1, %for_body_ax0.1.1 ]
+  %matmul.21.1.1 = phi float [ %44, %for_end_ax0.121 ], [ %61, %for_body_ax0.1.1 ]
+  %49 = icmp eq i64 %indvars.iv.1.1, 0, !dbg !165
+  %spec.select.1.1 = select i1 %49, float 0.000000e+00, float %matmul.21.1.1, !dbg !165, !prof !19
+  %50 = add nuw nsw i64 %indvars.iv.1.1, 64, !dbg !165
+  %51 = getelementptr inbounds float, float* %x, i64 %50, !dbg !165
+  %52 = load float, float* %51, align 8, !dbg !165, !tbaa !170
+  %53 = getelementptr inbounds float, float* %weight, i64 %indvars.iv.1.1, !dbg !165
+  %54 = load float, float* %53, align 8, !dbg !165, !tbaa !172
+  %55 = tail call float @llvm.fmuladd.f32(float %52, float %54, float %spec.select.1.1), !dbg !165
+  %indvars.iv.next.1.1 = or i64 %indvars.iv.1.1, 1, !dbg !165
+  %56 = add nuw nsw i64 %indvars.iv.1.1, 65, !dbg !165
+  %57 = getelementptr inbounds float, float* %x, i64 %56, !dbg !165
+  %58 = load float, float* %57, align 4, !dbg !165, !tbaa !170
+  %59 = getelementptr inbounds float, float* %weight, i64 %indvars.iv.next.1.1, !dbg !165
+  %60 = load float, float* %59, align 4, !dbg !165, !tbaa !172
+  %61 = tail call float @llvm.fmuladd.f32(float %58, float %60, float %55), !dbg !165
+  %indvars.iv.next.1.1.1 = add nuw nsw i64 %indvars.iv.1.1, 2, !dbg !165
+  %exitcond.1.1.not.1 = icmp eq i64 %indvars.iv.next.1.1.1, 64, !dbg !165
+  br i1 %exitcond.1.1.not.1, label %for_end_ax0.1.1, label %for_body_ax0.1.1, !dbg !165, !prof !23
+
+for_end_ax0.1.1:                                  ; preds = %for_body_ax0.1.1
+  %62 = fadd float %61, %27, !dbg !165
+  %63 = fcmp ogt float %62, 0.000000e+00, !dbg !165
+  %64 = select i1 %63, float %62, float 0.000000e+00, !dbg !165
+  %65 = getelementptr inbounds float, float* %compute, i64 3, !dbg !165
+  store float %64, float* %65, align 4, !dbg !165, !tbaa !176
+  ret void, !dbg !165
+}

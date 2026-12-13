@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
+    "predev": "node scripts/publish-examples.mjs",
     "dev": "vitepress dev docs",
+    "prebuild": "node scripts/publish-examples.mjs",
     "build": "vitepress build docs",
     "preview": "vitepress preview docs"
   },

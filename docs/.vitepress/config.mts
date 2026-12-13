@@ -1,12 +1,49 @@
 import { readFileSync } from 'node:fs'
+import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 import { withSidebar } from 'vitepress-sidebar'
+
+// Keep course source downloads as static files in links and the client router.
+process.env.VITE_EXTRA_EXTENSIONS = [process.env.VITE_EXTRA_EXTENSIONS, 'py', 'c', 'll', 'mlir', 'cu', 'ttir', 'ttgir', 'llir', 'ptx', 'csv'].filter(Boolean).join(',')
+
+const examplesDir = fileURLToPath(new URL('../../examples/', import.meta.url))
+const pytorchSourcesDir = fileURLToPath(new URL('../../.sources/pytorch/', import.meta.url))
 
 const vitePressConfig = defineConfig({
   base: '/blog/',
   title: '学习记录',
   description: 'AI 编译器、算子优化与推理系统知识库',
   lang: 'zh-CN',
+  markdown: {
+    config(md) {
+      const renderLink = md.renderer.rules.link_open!
+      md.renderer.rules.link_open = (tokens, idx, options, env, renderer) => {
+        const token = tokens[idx]
+        const href = token.attrGet('href')
+        // Markdown links open the source in editors; VitePress serves the
+        // selected copies created by scripts/publish-examples.mjs.
+        if (env.path && href && /^\.\.?\//.test(href)) {
+          const [, path, suffix = ''] = href.match(/^([^?#]*)([?#].*)?$/)!
+          const target = resolve(dirname(env.path), decodeURIComponent(path))
+          // The source need only exist in the reader's checkout. CI uses the
+          // commit and repository path from the link, without accessing it.
+          const sourcePath = relative(pytorchSourcesDir, target).split(sep).join('/')
+          if (/^[0-9a-f]{40}\/torch\//.test(sourcePath)) {
+            token.attrSet('href', `https://github.com/pytorch/pytorch/blob/${sourcePath.split('/').map(encodeURIComponent).join('/')}${suffix}`)
+            return renderLink(tokens, idx, options, env, renderer)
+          }
+          const examplePath = relative(examplesDir, target)
+          if (examplePath && !isAbsolute(examplePath) && examplePath !== '..' && !examplePath.startsWith(`..${sep}`)) {
+            const downloadPath = examplePath.endsWith('.md') ? `${examplePath}.txt` : examplePath
+            token.attrSet('href', `/examples/${downloadPath.split(sep).map(encodeURIComponent).join('/')}${suffix}`)
+          }
+        }
+        // Keep VitePress's .md routing, static extensions and base handling.
+        return renderLink(tokens, idx, options, env, renderer)
+      }
+    },
+  },
   themeConfig: {
     nav: [
       { text: '首页', link: '/' },

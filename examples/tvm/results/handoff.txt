@@ -1,0 +1,161 @@
+0.20.0 1c60502cfba5ca4ed948e07bf6c064426418187d
+ReturnAdded input to tvm.compile
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @T.prim_func(private=True)
+    def fused_matmul_add(x: T.Buffer((T.int64(2), T.int64(3)), "float32"), weight: T.Buffer((T.int64(3), T.int64(2)), "float32"), bias: T.Buffer((T.int64(2),), "float32"), T_add_intermediate: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        matmul_intermediate = T.alloc_buffer((T.int64(2), T.int64(2)))
+        for i0, i1, k in T.grid(T.int64(2), T.int64(2), T.int64(3)):
+            with T.block("matmul"):
+                v_i0, v_i1, v_k = T.axis.remap("SSR", [i0, i1, k])
+                T.reads(x[v_i0, v_k], weight[v_k, v_i1])
+                T.writes(matmul_intermediate[v_i0, v_i1])
+                with T.init():
+                    matmul_intermediate[v_i0, v_i1] = T.float32(0.0)
+                matmul_intermediate[v_i0, v_i1] = matmul_intermediate[v_i0, v_i1] + x[v_i0, v_k] * weight[v_k, v_i1]
+        for ax0, ax1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("T_add"):
+                v_ax0, v_ax1 = T.axis.remap("SS", [ax0, ax1])
+                T.reads(matmul_intermediate[v_ax0, v_ax1], bias[v_ax1])
+                T.writes(T_add_intermediate[v_ax0, v_ax1])
+                T_add_intermediate[v_ax0, v_ax1] = matmul_intermediate[v_ax0, v_ax1] + bias[v_ax1]
+
+    @T.prim_func(private=True)
+    def relu(added: T.Buffer((T.int64(2), T.int64(2)), "float32"), compute: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"op_pattern": 0, "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i0, i1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("compute"):
+                v_i0, v_i1 = T.axis.remap("SS", [i0, i1])
+                T.reads(added[v_i0, v_i1])
+                T.writes(compute[v_i0, v_i1])
+                compute[v_i0, v_i1] = T.max(added[v_i0, v_i1], T.float32(0.0))
+
+    @R.function
+    def main(x: R.Tensor((2, 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tuple(R.Tensor((2, 2), dtype="float32"), R.Tensor((2, 2), dtype="float32")):
+        cls = Module
+        with R.dataflow():
+            gv = R.call_tir(cls.fused_matmul_add, (x, weight, bias), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            result = R.call_tir(cls.relu, (gv,), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            R.output(gv, result)
+        return (gv, result)
+@main:
+  call  vm.builtin.check_tensor_info in: %0, i2, c[0], c[1] dst: %void
+  call  vm.builtin.check_tensor_info in: %1, i2, c[2], c[3] dst: %void
+  call  vm.builtin.check_tensor_info in: %2, i1, c[4], c[5] dst: %void
+  call  vm.builtin.match_shape in: %0, %void, i2, i0, i2, i0, i3, c[1] dst: %void
+  call  vm.builtin.match_shape in: %1, %void, i2, i0, i3, i0, i2, c[3] dst: %void
+  call  vm.builtin.match_shape in: %2, %void, i1, i0, i2, c[5] dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[7], c[8] dst: %3
+  call  vm.builtin.alloc_tensor in: %3, i0, c[9], c[10] dst: %4
+  call  vm.builtin.null_value in:              dst: %3
+  call  fused_matmul_add in: %0, %1, %2, %4 dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[11], c[8] dst: %5
+  call  vm.builtin.alloc_tensor in: %5, i0, c[9], c[12] dst: %6
+  call  vm.builtin.null_value in:              dst: %5
+  call  relu             in: %4, %6       dst: %void
+  call  vm.builtin.make_tuple in: %4, %6       dst: %7
+  ret   %7
+
+@vm.builtin.check_tensor_info packed_func;
+
+@vm.builtin.match_shape packed_func;
+
+@vm.builtin.alloc_storage packed_func;
+
+@vm.builtin.alloc_tensor packed_func;
+
+@vm.builtin.null_value packed_func;
+
+@fused_matmul_add packed_func;
+
+@relu packed_func;
+
+@vm.builtin.make_tuple packed_func;
+
+
+Calls ['vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.match_shape', 'vm.builtin.match_shape', 'vm.builtin.match_shape', 'vm.builtin.alloc_storage', 'vm.builtin.alloc_tensor', 'vm.builtin.null_value', 'fused_matmul_add', 'vm.builtin.alloc_storage', 'vm.builtin.alloc_tensor', 'vm.builtin.null_value', 'relu', 'vm.builtin.make_tuple']
+Arguments of fused_matmul_add match returned addresses: [[False, False], [False, False], [False, False], [True, False]]
+Arguments of relu match returned addresses: [[True, False], [False, True]]
+Results [[[0.5, 7.5], [1.5, -3.5]], [[0.5, 7.5], [1.5, 0.0]]]
+Calls ['vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.match_shape', 'vm.builtin.match_shape', 'vm.builtin.match_shape', 'vm.builtin.alloc_storage', 'vm.builtin.alloc_tensor', 'vm.builtin.null_value', 'fused_matmul_add', 'vm.builtin.alloc_storage', 'vm.builtin.alloc_tensor', 'vm.builtin.null_value', 'relu', 'vm.builtin.make_tuple']
+Arguments of fused_matmul_add match returned addresses: [[False, False], [False, False], [False, False], [True, False]]
+Arguments of relu match returned addresses: [[True, False], [False, True]]
+Results [[[-4.0, 13.0], [-3.0, 2.0]], [[0.0, 13.0], [0.0, 2.0]]]
+External callbacks []
+Mixed input to tvm.compile
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @T.prim_func(private=True)
+    def relu(added: T.Buffer((T.int64(2), T.int64(2)), "float32"), compute: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"op_pattern": 0, "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i0, i1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("compute"):
+                v_i0, v_i1 = T.axis.remap("SS", [i0, i1])
+                T.reads(added[v_i0, v_i1])
+                T.writes(compute[v_i0, v_i1])
+                compute[v_i0, v_i1] = T.max(added[v_i0, v_i1], T.float32(0.0))
+
+    @R.function
+    def main(x: R.Tensor((2, 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tuple(R.Tensor((2, 2), dtype="float32"), R.Tensor((2, 2), dtype="float32")):
+        cls = Module
+        with R.dataflow():
+            added = R.call_dps_packed("course.affine", (x, weight, bias), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            result = R.call_tir(cls.relu, (added,), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            R.output(added, result)
+        return (added, result)
+@main:
+  call  vm.builtin.check_tensor_info in: %0, i2, c[0], c[1] dst: %void
+  call  vm.builtin.check_tensor_info in: %1, i2, c[2], c[3] dst: %void
+  call  vm.builtin.check_tensor_info in: %2, i1, c[4], c[5] dst: %void
+  call  vm.builtin.match_shape in: %0, %void, i2, i0, i2, i0, i3, c[1] dst: %void
+  call  vm.builtin.match_shape in: %1, %void, i2, i0, i3, i0, i2, c[3] dst: %void
+  call  vm.builtin.match_shape in: %2, %void, i1, i0, i2, c[5] dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[7], c[8] dst: %3
+  call  vm.builtin.alloc_tensor in: %3, i0, c[9], c[10] dst: %4
+  call  vm.builtin.null_value in:              dst: %3
+  call  course.affine    in: %0, %1, %2, %4 dst: %5
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[11], c[8] dst: %6
+  call  vm.builtin.alloc_tensor in: %6, i0, c[9], c[12] dst: %7
+  call  vm.builtin.null_value in:              dst: %6
+  call  relu             in: %4, %7       dst: %void
+  call  vm.builtin.make_tuple in: %4, %7       dst: %8
+  ret   %8
+
+@vm.builtin.check_tensor_info packed_func;
+
+@vm.builtin.match_shape packed_func;
+
+@vm.builtin.alloc_storage packed_func;
+
+@vm.builtin.alloc_tensor packed_func;
+
+@vm.builtin.null_value packed_func;
+
+@course.affine packed_func;
+
+@relu packed_func;
+
+@vm.builtin.make_tuple packed_func;
+
+
+Calls ['vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.match_shape', 'vm.builtin.match_shape', 'vm.builtin.match_shape', 'vm.builtin.alloc_storage', 'vm.builtin.alloc_tensor', 'vm.builtin.null_value', 'course.affine', 'vm.builtin.alloc_storage', 'vm.builtin.alloc_tensor', 'vm.builtin.null_value', 'relu', 'vm.builtin.make_tuple']
+Arguments of course.affine match returned addresses: [[False, False], [False, False], [False, False], [True, False]]
+Arguments of relu match returned addresses: [[True, False], [False, True]]
+Results [[[0.5, 7.5], [1.5, -3.5]], [[0.5, 7.5], [1.5, 0.0]]]
+Calls ['vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.check_tensor_info', 'vm.builtin.match_shape', 'vm.builtin.match_shape', 'vm.builtin.match_shape', 'vm.builtin.alloc_storage', 'vm.builtin.alloc_tensor', 'vm.builtin.null_value', 'course.affine', 'vm.builtin.alloc_storage', 'vm.builtin.alloc_tensor', 'vm.builtin.null_value', 'relu', 'vm.builtin.make_tuple']
+Arguments of course.affine match returned addresses: [[False, False], [False, False], [False, False], [True, False]]
+Arguments of relu match returned addresses: [[True, False], [False, True]]
+Results [[[-4.0, 13.0], [-3.0, 2.0]], [[0.0, 13.0], [0.0, 2.0]]]
+External callbacks ['affine', 'affine']

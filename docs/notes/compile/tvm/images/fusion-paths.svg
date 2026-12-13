@@ -1,18 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="620" height="175" viewBox="0 0 620 175" role="img" aria-labelledby="title desc">
-<title id="title">融合候选中的分叉与汇合</title><desc id="desc">matmul 的结果分别流向 relu 和 scale，两条路径都到达 add。</desc>
-<defs><marker id="tip" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M1 1 L8 4.5 L1 8" fill="none" stroke="#465d71" stroke-width="1.7"/></marker></defs>
-<rect x="1" y="1" width="618" height="173" rx="8" fill="#fafbfd" stroke="#ccd5df"/>
-<g font-family="system-ui, sans-serif" fill="#182c42">
-<rect x="17" y="68" width="130" height="42" rx="5" fill="#e3edf8" stroke="#8293a3"/>
-<text x="82.0" y="95.0" font-size="17" text-anchor="middle" font-weight="400">matmul</text>
-<rect x="232" y="24" width="118" height="42" rx="5" fill="#daf0e7" stroke="#8293a3"/>
-<text x="291.0" y="51.0" font-size="17" text-anchor="middle" font-weight="400">relu</text>
-<rect x="232" y="111" width="118" height="42" rx="5" fill="#fff0d8" stroke="#8293a3"/>
-<text x="291.0" y="138.0" font-size="17" text-anchor="middle" font-weight="400">scale</text>
-<rect x="457" y="68" width="130" height="42" rx="5" fill="#e3edf8" stroke="#8293a3"/>
-<text x="522.0" y="95.0" font-size="17" text-anchor="middle" font-weight="400">add</text>
-<path d="M147 89 H176 V45 H229" fill="none" stroke="#465d71" stroke-width="1.8" marker-end="url(#tip)"/>
-<path d="M176 89 V132 H229" fill="none" stroke="#465d71" stroke-width="1.8" marker-end="url(#tip)"/>
-<path d="M350 45 H418 V83 H454" fill="none" stroke="#465d71" stroke-width="1.8" marker-end="url(#tip)"/>
-<path d="M350 132 H418 V95 H454" fill="none" stroke="#465d71" stroke-width="1.8" marker-end="url(#tip)"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 322" role="img" aria-labelledby="title desc"><title id="title">两条路径第一次在哪里相遇？</title><desc id="desc">原创教学示意图。箭头和边界的具体含义见图内标注与正文。</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#536b87"/></marker></defs><rect width="100%" height="100%" rx="12" fill="#ffffff"/><g font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" fill="#24364b"><text x="28" y="36" font-size="23" fill="#24364b" xml:space="preserve">两条路径第一次在哪里相遇？</text><rect x="114" y="58" width="232" height="48" rx="8" fill="#d9e9ff" stroke="#8a9cb2" stroke-width="1.5"/><text x="128" y="87" font-size="18" fill="#24364b" xml:space="preserve">matmul    M[0,1] = 8</text><path d="M164 106 L114 144" fill="none" stroke="#536b87" stroke-width="2" marker-end="url(#arrow)"/><path d="M296 106 L346 144" fill="none" stroke="#536b87" stroke-width="2" marker-end="url(#arrow)"/><rect x="16" y="145" width="200" height="76" rx="8" fill="#d9f1e4" stroke="#8a9cb2" stroke-width="1.5"/><text x="30" y="174" font-size="18" fill="#24364b" xml:space="preserve">relu</text><text x="30" y="200" font-size="18" fill="#24364b" xml:space="preserve">max(8, 0) = 8</text><rect x="244" y="145" width="200" height="76" rx="8" fill="#ffe9c7" stroke="#8a9cb2" stroke-width="1.5"/><text x="258" y="174" font-size="18" fill="#24364b" xml:space="preserve">multiply</text><text x="258" y="200" font-size="18" fill="#24364b" xml:space="preserve">8 × (−0.5) = −4</text><path d="M114 221 L164 258" fill="none" stroke="#536b87" stroke-width="2" marker-end="url(#arrow)"/><path d="M346 221 L296 258" fill="none" stroke="#536b87" stroke-width="2" marker-end="url(#arrow)"/><rect x="114" y="258" width="232" height="48" rx="8" fill="#eee8fc" stroke="#8a9cb2" stroke-width="1.5"/><text x="128" y="287" font-size="18" fill="#24364b" xml:space="preserve">add       8 + (−4) = 4</text></g></svg>

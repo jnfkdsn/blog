@@ -102,6 +102,13 @@
   margin: 0 auto;
 }
 
+/* Opt in on lessons with several side-by-side comparisons. */
+@media (max-width: 480px) {
+  .compact-tables .vp-doc :is(th, td) {
+    padding: 7px 6px;
+  }
+}
+
 /* ===== 代码块圆角 ===== */
 div[class*='language-'] {
   border-radius: 8px;

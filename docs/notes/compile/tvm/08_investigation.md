@@ -1,221 +1,268 @@
 ---
 order: 8
 title: Relax 改写、调度修改与问题定位
-updated: 2026-11-24
+updated: 2026-12-13
 ---
 
 # Relax 改写、调度修改与问题定位
 
-前面几章介绍了 TVM 怎样编译和运行模型。这一章，我们给编译器增加一条自己的优化规则：如果图中连续做了两次 ReLU，就删掉第二次。
+下面有两次实验。我们想删掉一次多余的 ReLU，一次把规则放在图优化的前面，一次往后挪了一步。给它们同样的输入 `[−2, 0, 3, 8]`，得到
 
-ReLU 会把负数变成 0，保留非负数。例如，`[-2,0,3,8]` 经过一次 ReLU 后得到 `[0,0,3,8]`，再做一次，结果仍然相同。因此可以把 `relu(relu(x))` 改成 `relu(x)`。
+```text
+第一份    ([0, 0, 3, 8], [0, 0, 3, 8])
+第二份    ([0, 0, 3, 8], [0, 0, 3, 8])
+```
 
-我们要把这个想法写成一个 Pass，让它在编译时检查 Relax 函数，找到重复的 ReLU，修改相应的表达式。之后继续编译和运行模型，检查结果有没有变化。下面先看图应该怎样修改，再写匹配与替换代码，最后讨论规则没有生效或结果出错时该查哪里。
+只有一次真的删掉了运算。更意外的是，成功的那次还改变了两个返回值之间的关系。要判断这次修改能不能用，得先说清调用者希望保留什么。
 
-## 1. 重复 ReLU 的等价改写
+## 1. 删掉一次计算，保留两个返回位置
 
-先看一个 Relax 函数的主体。它做两次 ReLU，并把两次计算的结果都返回：
+这是待改写的函数体。
 
 ```python
 with R.dataflow():
-    inner = R.nn.relu(x)
-    result = R.nn.relu(inner)
-    R.output(inner, result)
-return inner, result
+    a = R.nn.relu(x)
+    b = R.nn.relu(a)
+    R.output(a, b)
+return a, b
 ```
 
-这里有两个需要保留的输出，但不需要做两次相同计算。第一次 ReLU 已经把负数变成 0，第二次 ReLU 得到的张量值与 `inner` 相同。因此，原来使用 `result` 的地方可以直接使用 `inner`：
+上一章也返回了激活前后的值。那里的输入可能是 −3.5，这里的第二次激活接收的却已经是一次激活的结果。对一个有限实数，ReLU 留下正数，把负数变成 0。`a` 已经非负，再对它做一次 ReLU，值不会改变。若只关心读出的数，第二个位置也可以直接返回 `a`。
+
+![输入 −2 时，改写前第一项读取 a、第二项读取 b，改写后两个位置都读取 a。](./images/relu-uses.svg)
+
+从两个返回位置分别往回读，有两种很容易写错的规则。
+
+**第一种，匹配对了，却替换得太远。** 把 `b` 替换成最初的 `x`。输入 −2 时，两个返回位置就变成 `(0, −2)`。如果测试只检查第一项，错误会漏过去。
+
+**第二种，替换位置对了，却匹配得太宽。** 如果只看最外面是 ReLU，就把它替换成自己的输入，那么下面这段也会被改掉。
 
 ```python
-with R.dataflow():
-    inner = R.nn.relu(x)
-    R.output(inner)
-return inner, inner
+a = R.negative(x)
+b = R.nn.relu(a)
 ```
 
-函数仍然返回两项结果。输入为 `[-2,0,3,8]` 时，两项都是 `[0,0,3,8]`。改写删除了第二次 ReLU，保留了第一次计算和两个返回位置。
+这次应当试一个正数。`x = 3` 时，`a = −3`，`b = 0`。去掉外面的 ReLU 会把 −3 暴露出来。恰好前一例里好用的 −2 在这里试不出错，取负后已经是正数。
 
-这个例子还说明了为什么不能把匹配到的两层操作都删除：第一次 ReLU 仍然负责处理输入中的负数。如果直接返回 `x`，第一个元素就会错误地保留为 -2。
+## 2. 怎样越过变量名找到两次调用
 
-另一种图也不能使用这条规则：
-
-```text
-inner = negative(x)
-result = relu(inner)
-```
-
-当 `x=-2` 时，取负再做 ReLU 得到 2。删掉取负会改变结果，因此规则需要匹配两层 ReLU 及其连接关系。
-
-本例讨论的是 Relax 中的张量值。若要将相同改写用于允许原地修改的接口，还需要检查调用者是否要求两个输出拥有独立存储：返回两个数值相同的张量，与返回同一个可修改对象两次，可能有不同的后续行为。
-
-## 2. 用 DPL 匹配两层 ReLU
-
-匹配器沿调用关系寻找目标：外层是 ReLU，它的输入来自另一个 ReLU。这样，即使变量改名，规则仍能识别相同的计算结构。
-
-TVM 的 Dataflow Pattern Language，简称 DPL，用来描述这样的匹配条件。这个例子需要三行描述：
-
-```python
-from tvm.relax.dpl import wildcard, is_op, rewrite_call
-
-x = wildcard()
-inner = is_op("relax.nn.relu")(x)
-outer = is_op("relax.nn.relu")(inner)
-```
-
-这里的 Python 变量 `x`、`inner`、`outer` 保存的是**匹配条件**，写下这些代码不会创建实际的 ReLU 计算。
-
-`wildcard()` 表示这里可以匹配任意输入表达式。我们不要求输入必须来自函数参数，也允许它来自前面的其他计算。`inner` 在这个条件之外加了一层要求：输入必须经过一次 ReLU。`outer` 再加一层，要求内层 ReLU 的结果又被一次 ReLU 使用。
-
-假设实际函数里写的是：
-
-```text
-a = relu(input)
-b = relu(a)
-```
-
-匹配外层 `relu(a)` 时，TVM 会沿着 `a` 的定义找到 `relu(input)`，从而识别出两层 ReLU。它不要求源码恰好写成一行 `relu(relu(input))`，也不要求实际变量叫 `inner`。
-
-对于上一节的 `negative → relu`，外层虽然是 ReLU，内层却不符合 `inner` 的条件，所以匹配失败，函数保持原样。
-
-DPL 到这里完成了“找到哪段计算”的工作。找到以后用什么替换，还需要我们编写下一节的回调。
-
-## 3. 替换回调与函数 Pass
-
-匹配成功后，我们希望外层 ReLU 直接使用内层的结果。替换函数只需要返回匹配到的内层表达式：
-
-```python
-def replace(call, matched):
-    return matched[inner]
-```
-
-`call` 是当前匹配到的调用；本例是外层 ReLU。`matched` 保存匹配条件与实际表达式之间的对应关系，因此 `matched[inner]` 能取到刚才找到的内层 ReLU 表达式。这个简单规则不需要另外读取 `call`。
-
-返回这个表达式，就是告诉 TVM：“用内层的计算结果替换当前外层调用。”如果返回 `matched[x]`，就会绕过两次 ReLU，变成直接使用原输入，第一节的负数例子便会出错。
-
-![内层 ReLU 在改写前后都供给第一个返回位置，第二个返回位置改成直接使用它](./images/relu-uses.svg)
-
-从右向左追第二个返回位置，替换前会经过两次 ReLU，替换后只经过一次。第一个返回位置的输入一直来自内层。
-
-接下来，把匹配条件和替换函数放进一个函数 Pass。下面是完整的 Pass 定义：
+下面用 TVM 的数据流模式语言（DPL）写一个函数 Pass。第六章用模式选出准备交给后端的区域，这里还要给出匹配后用什么替换。
 
 ```python
 from tvm import relax
-from tvm.relax.dpl import wildcard, is_op, rewrite_call
+from tvm.relax.dpl import (
+    is_op, wildcard, rewrite_call
+)
 
-@relax.transform.function_pass(opt_level=0)
+@relax.transform.function_pass(
+    opt_level=0
+)
 class RemoveRepeatedRelu:
-    def transform_function(self, func, mod, ctx):
+    def transform_function(
+        self, func, mod, ctx
+    ):
         x = wildcard()
-        inner = is_op("relax.nn.relu")(x)
-        outer = is_op("relax.nn.relu")(inner)
+        relu = is_op("relax.nn.relu")
+        inner = relu(x)
+        outer = relu(inner)
 
         def replace(call, matched):
             return matched[inner]
 
-        return rewrite_call(outer, replace, func)
+        return rewrite_call(
+            outer, replace, func
+        )
 ```
 
-先看最后一行：`rewrite_call(outer, replace, func)` 要求 TVM 在 `func` 中寻找符合 `outer` 条件的调用，找到后执行 `replace`，并返回改写后的函数。
+装饰器 `function_pass` 让 TVM 把这段代码当作逐函数执行的变换。稍后写 `RemoveRepeatedRelu()(RewriteInput)` 时，第一对括号创建 Pass，第二对把它应用到模块。TVM 会把 `main` 和取负的对照函数 `negative` 分别交给 `transform_function`，在每个函数里执行 `rewrite_call`。
 
-外面的 `function_pass` 将这个类包装成 TVM 可以执行的函数 Pass。运行 Pass 时，TVM 把要处理的 Relax 函数交给 `transform_function`；我们的实现再把该函数交给 `rewrite_call`。`mod` 和 `ctx` 分别提供所在模块和 Pass 上下文，这条规则没有用到它们。
+`x`、`inner`、`outer` 在这里是三个模式对象。`wildcard()` 允许第一次 ReLU 接收任意表达式。`outer` 则要求第二次 ReLU 的输入来自第一次 ReLU。
 
-整个过程可以按下面的顺序读：
+实际代码里 `b = relu(a)` 的参数明明只是一个变量。这两次调用写在同一个数据流块里，匹配器会[沿绑定查找它的定义](https://github.com/apache/tvm/blob/v0.20.0/src/relax/ir/dataflow_matcher.cc#L100-L116)，所以它能从 `a` 找到 `relu(x)`。用输入程序中的名字表示，匹配到的关系是
+
+| 模式 | 这一次找到的表达式 |
+| --- | --- |
+| `x` | 函数参数 `x` |
+| `inner` | `relu(x)` |
+| `outer` | `relu(a)` |
+
+`replace` 接到的 `call` 是最后一行的外层调用。`matched[inner]` 取回中间一行的表达式。若取 `matched[x]`，就犯了第一种错误。换成 `negative` 那个函数，查到 `a` 的定义就已经不匹配，根本不会进行这次替换。
+
+查找范围也有限。这个版本[按块或块内可一同处理的绑定建立查找表](https://github.com/apache/tvm/blob/v0.20.0/src/relax/ir/dataflow_expr_rewriter.cc#L914-L959)。在脚本的 `AcrossBoundary` 里，让 `R.output(a)` 先把 `a` 交出数据流块，在外面再写 `b = R.nn.relu(a)`。两次计算仍相连，这个 Pass 却没有跨过块边界，前后结构保持不变。
+
+还差一步。回调交回的是 `relu(x)`，为什么最后看见的是 `return (a, a)`？把替换刚发生时的效果先写在纸上。
 
 ```text
-执行 RemoveRepeatedRelu
-    → TVM 调用 transform_function，传入待处理函数
-    → rewrite_call 在函数中寻找两层 ReLU
-    → 匹配成功时调用 replace
-    → replace 返回内层表达式
-    → rewrite_call 整理替换后的函数并返回
+a = relu(x)
+b = relu(x)
+return (a, b)
 ```
 
-我们写的代码负责选择匹配条件和替换内容；遍历表达式、应用替换以及整理绑定由 TVM 的改写工具完成。因此，回调里没有手工删除所有相关节点的代码。第一次 ReLU 还被返回值或其他操作使用时，这项计算应当保留。
+两处表达式相同，已经可以共用第一次的结果。[改写器](https://github.com/apache/tvm/blob/v0.20.0/src/relax/ir/dataflow_expr_rewriter.cc#L819-L843)还会整理绑定、消除公共子表达式和移除不再使用的绑定。上面三行是帮助理解的中间推演。实际打印的 `Early` 只留下一个 `a`，区域出口是 `R.output(a)`，函数仍返回两项。
 
-这与 MLIR Pattern 一样，先匹配适用条件，再构造替换结果。这里的回调返回替换表达式，框架随后用它改写匹配位置。
+## 3. 让规则晚到一步
 
-## 4. 执行 Pass 并验证结果
-
-定义好 `RemoveRepeatedRelu` 后，模块还没有发生变化。下面第一行才真正执行这个 Pass。假设 `mod` 是包含第一节函数的 `IRModule`，后面几行继续编译模型并创建 VM：
+打开[实验脚本](../../../../examples/tvm/investigate.py)和[运行记录](../../../../examples/tvm/results/investigate.txt)。`RewriteInput` 里有主函数和取负的对照函数。把完全相同的规则放在两个位置。
 
 ```python
-import tvm
+remove = RemoveRepeatedRelu()
+early = remove(RewriteInput)
 
-rewritten = RemoveRepeatedRelu()(mod)
-optimized = relax.get_pipeline("zero")(rewritten)
-executable = tvm.compile(optimized, target="llvm")
-vm = relax.VirtualMachine(executable, tvm.cpu())
+p = relax.transform
+legal = p.LegalizeOps()(RewriteInput)
+late = remove(legal)
 ```
 
-`RemoveRepeatedRelu()` 创建 Pass 对象，紧接着的 `(mod)` 把它应用到模块。得到的 `rewritten` 是改写后的模块；后续 pipeline 和编译器处理的是这份结果。
+第一次传进去的是 `R.nn.relu`。第二次传进去的程序已经长成了这样，省去了输出类型。
 
-这个 Pass 要在 ReLU 仍表示为 `relax.nn.relu` 时运行。例如，经过 `LegalizeOps` 后，原来的 ReLU 已经可能变成调用 TensorIR 函数的 `call_tir`。计算仍然是 ReLU，但图中已经没有我们要匹配的操作形式，这条规则就找不到它了。
+```python
+a = R.call_tir(relu, (x,), ...)
+b = R.call_tir(relu, (a,), ...)
+```
 
-可以把它理解为对同一计算的两种表示：
+名字里还能看见 `relu`，可这两行的调用操作都是 `relax.call_tir`。`relu` 已经是指向实现函数的参数。匹配器寻找的 `relax.nn.relu` 消失了。`structural_equal(legal, late)` 得到 `True`，这一遍没有改变图。反过来看早到的规则，`main` 变了，取负的函数结构保持原样。
+
+现在再把原版和两份修改版分别交给 `tvm.compile`。脚本先核对返回项数，再逐项比较两份结果，还单独比较取负函数。混合正负数、全负数、全正数和含特殊浮点值的四组输入都通过。对 NaN、无穷和负零这一组，比的是三份程序在本次 CPU 构建上的结果，对应的 NaN 视为相等，没有检查 NaN 的位模式或零的符号位。
+
+接下来用[第七章比较调用实参的方法](./07_runtime.md#_4-vm-怎样执行一次模型调用)，在两项结果都还活着时比较数据起始地址。
+
+| 版本 | 返回的两个值 | 起始地址相同吗 |
+| --- | --- | --- |
+| 原版 | `a, b` | 否 |
+| 先改写 | `a, a` | 是 |
+| 实现转换后再改写 | `a, b` | 否 |
+
+为验证地址变化的实际影响，脚本还用开头的输入重新运行三份程序，记录 VM 真正发出的数值调用，再往第一项里填四个 9。原版和晚改写版都调用了两次 `relu`，第二项仍然是 `[0, 0, 3, 8]`。早改写版只调用了一次，第二项也变成了 `[9, 9, 9, 9]`。
+
+若接口只保证可读的张量值，允许共享，例子里的替换满足这项要求。若调用者还要能单独修改第一项而不影响第二项，`return (a, a)` 就改变了可观察的行为。这样的接口要保留独立存储，或在边界上明确复制。单靠 `relu(relu(x)) = relu(x)` 证明不了两份结果可以共用一块可写内存。
+
+## 4. 调度记录也会给人错觉
+
+图改写可能到得太晚。手工调度即使确实执行过，也可能没有交给正确的构建。
+
+记录 `[2]` 只打印了一条宽度 7 的调度 trace，然后用两个模块分别构建。下面两行都能运行，并且 1,024 个元素都与参考矩阵相同。
+
+```python
+lib1 = tir.build(
+    Matmul, target=TARGET
+)
+lib2 = tir.build(
+    sch.mod, target=TARGET
+)
+```
+
+哪份使用了手工调度？从两行调用各自的第一个参数往回找。第一份还是一个 `C` 块，第二份有 `C_init` 和 `C_update` 两个块，且两处各有一个保护尾列的 `T.where`。现在把宽度换成 6，最后一组从第 30 列起，只有前两项有效。去[第五章的记录](../../../../examples/tvm/results/loops.txt)找 `width 6`，就能验证两个块是否都排除了多余的位置。
+
+所以程序仍然算对时，要查的常常是**下一步拿到的究竟是哪份程序**。若编译器已经明确拒绝了 `parallel(k)`，排查位置又得前移，回到[块的归约轴](./04_tensor_ir.md)检查哪些迭代会写入同一元素。这时还没产生那份并行程序，讨论它的运行结果为时过早。
+
+## 5. 同样算出 8.5，错误可能在哪里
+
+现在回到第一章。给定输入和权重，矩阵乘积与偏置是
 
 ```text
-改写规则认识的形式：relax.nn.relu(inner)
-实现转换后的形式：  call_tir(relu_impl, ...)
+M = [[0,  8],       bias = [0.5, −0.5]
+     [1, −3]]
 ```
 
-因此，检查自定义优化时，要同时检查它做了什么，以及它被安排在什么时候执行。
-
-运行后先看 `rewritten` 的 IR。第一节的函数应只剩一次 ReLU，返回两次 `inner`；`negative → relu` 的函数应保持不变。然后再把改写前后的模块分别编译运行，比较所有返回结果。
-
-这两项检查不能相互替代。即使 Pass 一次也没匹配成功，模型通常仍能算出正确结果；只比较数值，就发现不了“自己的优化根本没有执行”。反过来，IR 中少了一次 ReLU，也需要检查是否删错了计算。
-
-本章参考实现已在 CPU 上比较过四组输入：混合正负数、全负数、全正数，以及包含 NaN、正负无穷和负零的一组数据。两个返回结果均参与比较；不匹配的函数也检查了结构保持不变。特殊值的比较把对应位置的 NaN 视为一致，未检查 NaN 的位模式或正负零的符号位。这里验证的是这些用例的结果，没有测量这条规则能带来多少加速。
-
-## 5. 用中间 IR 定位错误
-
-写优化时，常见的两种情况是：规则没有改变图，或者图变了但结果错了。它们应该从不同位置开始检查。
-
-如果重复 ReLU 仍然存在，先确认传给 Pass 的函数里是否还有 `relax.nn.relu`，然后检查两层操作是否真的相连。这样可以区分“运行太晚，操作已经展开”和“匹配条件写错”这两种原因。
-
-如果图已经改变，但负数输入的结果出错，就先检查回调返回了什么。例如，把 `matched[inner]` 写成 `matched[x]`，会让负数未经 ReLU 就进入返回值。此时已经有明确的错误来源，无需先阅读 LLVM 后端。
-
-更复杂的错误也可以用相同方法缩小范围。回到前几章的模型，假设某个输入位置的矩阵乘法结果与 bias 为：
+本来右上角应该是 `max(8 − 0.5, 0) = 7.5`，实收 8.5。两份有问题的程序都给出了相同的整张矩阵。
 
 ```text
-matmul[0,1] = 8
-bias = [0.5, -0.5]
+期望                  实际
+[[0.5, 7.5],          [[0.5, 8.5],
+ [1.5, 0  ]]           [0.5, 0  ]]
 ```
 
-第一行第二列应该使用 `bias[1]`，所以最终结果是 `relu(8 - 0.5) = 7.5`。如果生成代码错误地使用 `bias[0]`，就会得到 8.5。
+先挑一个有辨别力的位置。左上角行列号相同，按行和按列取偏置都会读第 0 项。右下角还会被 ReLU 截成 0。右上角既不在对角线上，激活又保留了加法的结果。用 8.5 减去 8，正好得到第 0 项偏置。很像是用了行号，怎样证实？
 
-可以按编译顺序检查：Relax 中的加法是否仍然按列广播，生成的 TensorIR 是否使用 `bias[j]`，调度之后的访问又有没有改变。若转换前正确、转换后首次出现 `bias[i]`，就优先检查产生这份 IR 的变换。
+先查 `exe.as_text()`。若只剩第七章的 `fused_matmul_add_relu`，监听一个叫 `add` 的函数，一次也看不到。记录 `[3]` 用了 `LegalizeOps`，跳过第三章的分组和组合，保留了独立的矩阵乘法、加法和激活调用。在 VM 即将调用 `add` 时读它的第一个参数，三份程序的整个乘积矩阵都和 `x @ weight` 一致。右上角确实交来了 8。接着对照加法的两个输入和实现。
 
-性能问题也需要看具体代码。假设函数名包含 `fused`，但函数内部仍有两块 `alloc_buffer`，这说明函数合并后还保留着中间张量。继续检查循环在哪里写入、在哪里读取这些张量，才能判断哪些访存被消除了。最终的分配和访问还可能在后端继续变化，判断实际成本要结合目标代码与测量。
+**第一份，源程序就要求按行加。** `changed source` 中多了一步 `R.reshape(bias, (2, 1))`。第二章的右对齐规则告诉我们，2 对齐行，1 扩展到两列。加法读 `column[i,0]` 正好是在实现这个要求。如果模型本来要按列加偏置，偏差最早已经出现在 Relax 里。
 
-每次保留一个足以触发问题的小输入，并对比某次变换前后的 IR。这样通常比同时翻查导入、调度、VM 和所有后端更容易找到原因。
-
-## 6. 图改写与调度练习
-
-理解上述过程后，可以在已有工程中修改一条小规则。练习的重点是独立决定哪些情况能改、应该改成什么，并为容易改错的情况准备输入。
-
-图改写可以尝试消除两次互为逆的维度置换。先限制张量秩和两次置换的轴顺序都已知。例如，三维张量形状为 `[2,3,4]`：
+**第二份，源程序正确，换进去的加法实现错了。** `changed implementation` 从正确的 `LegalizeOps` 结果复制模块，只在副本里人为替换 `add` 函数。逐个比较，`main`、`matmul`、`relu` 结构都相同。打开两个加法函数才能发现
 
 ```text
-第一次按 [1,2,0] 置换：形状变为 [3,4,2]
-第二次按 [2,0,1] 置换：形状回到 [2,3,4]，各元素回到原位置
+正确实现    out[i,j] = M[i,j] + bias[j]
+替换版本    out[i,j] = M[i,j] + bias[i]
 ```
 
-若第二次仍使用 `[1,2,0]`，结果形状变为 `[4,2,3]`，两次操作应当保留。消除规则需确认组合置换使每个轴回到原位，即使某些维度大小相等也一样。若接口返回可修改 view，还要检查共享存储行为。
+如果这里用的是自动生成的函数，就可以回到[第三章的广播下标生成规则](./03_graph_optimization.md#_1-谁来实现一次加法)，查看生成时收到的形状。长度为 2 的一维输入应当略去行号，`(2,1)` 的输入才要保留行号、在列上填 0。
 
-调度练习则可以继续使用第五章的 32×32 Matmul：将列分块大小改成参数，分别尝试 4、8、7，观察生成的循环，检查不能整除时怎样处理剩余列。若增加缓存，再检查缓存每次准备多少元素，以及相关搬运会执行多少次。
+特意选用 2×2 输出，两种下标都合法，形状检查帮不上忙。若再把偏置改成 `[0.5, 0.5]`，这两个错误连数值测试都能躲过。改成 `[1, 4]`，右上角立刻分成了 12 和 9。这里的错误来自实验特意改动的两份程序，TVM 原本生成的加法通过了全部三组检查。
 
-这两种练习改变的内容不同。图改写删除了一项由操作语义证明多余的计算；调度仍然计算同一个矩阵乘法，但改变循环顺序、分块和数据搬运的位置。任选一个小改动完成“预测变化—实现—检查 IR—比较结果”，就能继续练习本章的方法。
+若分开的版本算对了，只有融合版算错，调查就从两份程序开始不同的地方继续。先查 `FuseTIR` 后的 `T_add` 怎样读偏置，再看第五章内联后 `max` 里面的下标。一直对照到实际传给构建的模块。手动改过循环时，还要把 `T.reads` 声明的区域和赋值右侧真正使用的下标对一遍，防止只改了一处。这样即使运行时没有单独的加法调用，也能追到那次读取。
 
-## 7. 回顾与自查
+## 6. 给一份没见过的程序找证据
 
-这条优化最初只有一个等式：`relu(relu(x)) = relu(x)`。为了让 TVM 执行它，我们用 DPL 找到两次相连的 ReLU，用回调返回内层表达式，再把这个 Pass 放到 ReLU 尚未展开的位置。检查改写后的 IR，能确认规则是否执行；运行前后的程序，能检查输出是否保持一致。
+在[另一对短程序](../../../../examples/tvm/compare_bindings.py)中，连续存放的 256 个数先被看成 64 行 4 列，再计算 `add(y, y)`。两份都只返回和，区别是其中一份把 `y` 留在 `R.dataflow()` 内。经过 `LegalizeOps`，两份模块里都有名叫 `reshape` 的函数。
 
-可以用下面三个问题检查是否理解了这个过程：
+这能证明运行时都复制了 256 个数吗？查一次 `main` 里调用对象的变化，再查传给加法的两个输入实参和原输入是否共用数据。地址比较的第三项是加法的输出缓冲区。还要分清 `y` 和最后返回的和。可以先自己判断，再翻看[每次 `main` 打印内容改变时的记录](../../../../examples/tvm/results/compare_bindings.txt)。脚本在 `main` 的文本变化时才打印全文。`RewriteDataflowReshape` 还会单独报告这一步有没有改变文本。
 
-1. 输入为 `[-2,0,3,8]`。如果回调返回 `matched[x]`，两个返回值会发生什么变化？为什么原来的内层 ReLU 仍需要保留？
-2. 执行 Pass 后结果正确，但 IR 里仍有两次 ReLU。接下来应检查什么？如果 Pass 收到的图里只剩 `call_tir`，原来的匹配条件还能找到目标吗？
-3. 第一节的函数还增加了一项 `extra = add(inner, 1)`。删除外层 ReLU 时，`extra` 应继续读取哪个值？如果同时删除内层 ReLU，会破坏哪项计算？
+::: details 核对一次真实构建中的两条路径
 
-后续学习 PyTorch Compiler 时，可以用同样的重复 ReLU 例子比较 FX 图的修改方式，并进一步检查输出对象能否独立修改。TVM 调度中已经遇到的索引、存储和循环问题，也会帮助理解 Triton 如何把内核变成设备代码。
+在 `Inside` 中，`RewriteDataflowReshape` 把 `y` 的调用从 `R.call_tir` 改回 `R.reshape`，模块里的 `reshape` 函数这时还在。该[改写](https://github.com/apache/tvm/blob/v0.20.0/src/relax/transform/rewrite_dataflow_reshape.cc#L58-L149)只处理块内没有作为出口的局部绑定，还要检查实现实际读取的输入、索引模式、元素类型和元素总数。最终 VM 调用了 `vm.builtin.reshape`，加法两个输入的起始地址都与 `x` 相同。
 
-参考实现和前后 IR 见 [design_probe](https://github.com/jnfkdsn/aicompiler/blob/main/tvm-e2e/design_probe.py)，独立调度练习见 [TVM labs](https://github.com/jnfkdsn/aicompiler/tree/main/tvm-e2e/exercises)。本章接口使用 TVM v0.20.0；需要确认参数和实现时，可查 [DPL rewrite_call](https://github.com/apache/tvm/blob/v0.20.0/python/tvm/relax/dpl/rewrite.py) 与 [function_pass](https://github.com/apache/tvm/blob/v0.20.0/python/tvm/relax/transform/transform.py)。
+在 `Ordinary` 中，这个 Pass 也运行了，`main` 没有变化。VM 先让 `reshape` 写出 256 个 `float32`，需要 1,024 字节，随后加法读的是这份结果。两份程序中加法的第三个参数都和返回张量同址，都与 `x` 分开。仅查最后的输出地址，会漏掉中途的差别。
+:::
+
+沿用这套方法，还可以判断两次维度置换能否消掉。给三维张量连续做两次置换，若有两个维度大小相等，仅看最后的形状是否足够？尝试选一对置换和一组能区分各轴的数据，分别检查坐标、调用和返回值的共享关系。
+
+前五节的实验使用 TVM v0.20.0 和 LLVM。把 [first_build.py](../../../../examples/tvm/first_build.py)、[loops.py](../../../../examples/tvm/loops.py) 和 [investigate.py](../../../../examples/tvm/investigate.py) 放在同一个目录，运行 `python investigate.py`。本节的对照可单独运行 `python compare_bindings.py`。
+
+## 7. 把一部分计算交给库
+
+回到[课程开头](./index.md)那个小模型。现在要交付一个能同时返回 `x @ weight + bias` 和它的 ReLU 结果的版本。团队有两个现成的函数可用，一个算到加偏置为止，另一个连激活也一起做了。它们都只写出最后一张矩阵，任取一个接入。余下的工作由 TVM 完成。
+
+有位同伴已经写好了一段矩阵乘法调度，希望也用进来。如果要给他一份可以接着实现的方案，你会怎样画出这次调用，他的调度用得上吗？拿到一个能运行的版本后，什么现象会让你打回去重做？可以先不看下面的实现。
+
+::: details 一份接入方案，以及用来否决它的实验
+
+把三个输入记为 `x, w, b`。如果用了带激活的版本，遇到输出 0 就无法还原激活前的负数。可以再算一遍取得原值，但模型本来只需要做一次矩阵乘法。这里选只做乘法与加法的函数，让它直接写出第一项结果 `A`，再让 TVM 为第二项生成循环。
+
+```text
+库函数(x, w, b)
+    ↓
+    A ───→ ReLU ───→ Y
+    ↓                ↓
+    第一项            第二项
+```
+
+在 Relax 中，这一段很短。
+
+```python
+with R.dataflow():
+    a = R.call_dps_packed(
+        "course.affine", (x, w, b),
+        out_sinfo=R.Tensor(
+            (2, 2), "float32"
+        ),
+    )
+    y = R.nn.relu(a)
+    R.output(a, y)
+return a, y
+```
+
+现在整个模块只有激活需要从 TVM 取得循环。去给这份模块套第五章的矩阵乘法调度，连那个块都找不到。要改库里乘法的算法，需要库本身提供选择。
+
+[完整脚本](../../../../examples/tvm/handoff.py)用 Python 注册一个模拟库函数，和第三章全由 TVM 实现的 `ReturnAdded` 对照。两版都先经过 `zero` 再构建。打开[运行记录](../../../../examples/tvm/results/handoff.txt)里的 `Mixed`，可以看到
+
+```text
+course.affine(%0, %1, %2, %4)
+relu(%4, %7)
+make_tuple(%4, %7) → %8
+ret %8
+```
+
+先把两个版本的两项返回值都与独立计算的结果比较。第一组偏置下，右下角须同时保留 −3.5 和 0，能发现第一项被覆盖。换成 `[−4, 5]`，右下角应变成 2 和 2，左上角变成 −4 和 0。要是函数只写第一行、用错偏置或第二次拿到旧数据，就有机会在整张矩阵的比较中暴露出来。
+
+即使全部算对，仍可能从头到尾都用了 TVM 自己的乘法。两个版本的数值调用次数也恰好相同。实验还在模拟库入口计数，原版两次执行都没进库，改版两次都进了。再比较实参地址，库的最后一个参数、ReLU 的输入和第一项返回值指向同一处，第二项另有存储。至此才能把图中 `A` 的两条去路和真实调用对上。
+
+这份验证支持数值和接入方式。模拟库含 NumPy 复制，若按速度选实现，需要用实际目标库测量整个模型。复现时把 `handoff.py`、[runtime.py](../../../../examples/tvm/runtime.py)、[fusion.py](../../../../examples/tvm/fusion.py) 和 `first_build.py` 放在一起，新开进程运行 `python handoff.py`。
+:::
+
+过了几天，模型换成了 13 列输出。调用者想拿到完整的激活结果，但对激活之前的数，只关心**每行有几个严格小于零的值**。库仍然提供上面的两种函数，支持新尺寸。团队也可以自己写计算函数。
+
+这次有个值得把两种方案并排画出来的地方。给一行的计数加 1 时，那个负数刚刚在哪里算出来？试着让一行里的 13 个位置都走完，看看哪些数据得一直留着。若手边只有八列一组的旧调度和旧计时，凭什么决定下一次值得测哪一份程序？
+
+同一行 `a = x @ weight + bias`，在纸上只是给中间结果起了名字。它可以是紧接着就被用掉的一个数，可以是两个函数之间传递的矩阵，也可以是必须交到调用者手里的结果。读一份陌生的程序时，顺着这个值走下去，就能发现哪一步还有选择，哪一步已经作出了承诺。
+
+想看另一套编译系统怎样处理这段计算，可以接着读[从同一个函数比较两套编译系统](../compiler_comparison.md)。

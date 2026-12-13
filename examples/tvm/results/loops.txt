@@ -1,0 +1,915 @@
+TVM 0.20.0 1c60502cfba5ca4ed948e07bf6c064426418187d
+[1] Original
+Input to tir.build
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i, j, k in T.grid(32, 32, 32):
+            with T.block("C"):
+                vi, vj, vk = T.axis.remap("SSR", [i, j, k])
+                T.reads(A[vi, vk], B[vk, vj])
+                T.writes(C[vi, vj])
+                with T.init():
+                    C[vi, vj] = T.float32(0.0)
+                C[vi, vj] = C[vi, vj] + A[vi, vk] * B[vk, vj]
+All 1024 elements agree. C[0,1] = 8.0
+[2] Only initialization separated
+Input to tir.build
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i, j in T.grid(32, 32):
+            with T.block("C_init"):
+                vi, vj = T.axis.remap("SS", [i, j])
+                T.reads()
+                T.writes(C[vi, vj])
+                C[vi, vj] = T.float32(0.0)
+            for k in range(32):
+                with T.block("C_update"):
+                    vi, vj, vk = T.axis.remap("SSR", [i, j, k])
+                    T.reads(C[vi, vj], A[vi, vk], B[vk, vj])
+                    T.writes(C[vi, vj])
+                    C[vi, vj] = C[vi, vj] + A[vi, vk] * B[vk, vj]
+All 1024 elements agree. C[0,1] = 8.0
+
+[3] width 4
+# from tvm import tir
+def apply_trace(sch: tir.Schedule) -> None:
+  b0 = sch.get_block(name="C", func_name="main")
+  l1, l2, l3 = sch.get_loops(block=b0)
+  l4, l5 = sch.split(loop=l2, factors=[None, 4], preserve_unit_iters=True, disable_predication=False)
+  sch.reorder(l1, l4, l3, l5)
+  sch.vectorize(loop=l5)
+  b6 = sch.decompose_reduction(block=b0, loop=l3)
+Input to tir.build
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i, j_0 in T.grid(32, 8):
+            for j_1_init in T.vectorized(4):
+                with T.block("C_init"):
+                    vi = T.axis.spatial(32, i)
+                    vj = T.axis.spatial(32, j_0 * 4 + j_1_init)
+                    T.reads()
+                    T.writes(C[vi, vj])
+                    C[vi, vj] = T.float32(0.0)
+            for k in range(32):
+                for j_1 in T.vectorized(4):
+                    with T.block("C_update"):
+                        vi = T.axis.spatial(32, i)
+                        vj = T.axis.spatial(32, j_0 * 4 + j_1)
+                        vk = T.axis.reduce(32, k)
+                        T.reads(C[vi, vj], A[vi, vk], B[vk, vj])
+                        T.writes(C[vi, vj])
+                        C[vi, vj] = C[vi, vj] + A[vi, vk] * B[vk, vj]
+tir.FlattenBuffer
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"target": T.target({"host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}, "keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}), "tir.noalias": T.bool(True)})
+        for i, j_0 in T.grid(32, 8):
+            C_1 = T.Buffer((1024,), data=C.data)
+            for j_1_init in T.vectorized(4):
+                C_1[i * 32 + j_0 * 4 + j_1_init] = T.float32(0.0)
+            for k in range(32):
+                for j_1 in T.vectorized(4):
+                    A_1 = T.Buffer((1024,), data=A.data)
+                    B_1 = T.Buffer((1024,), data=B.data)
+                    C_1[i * 32 + j_0 * 4 + j_1] = C_1[i * 32 + j_0 * 4 + j_1] + A_1[i * 32 + k] * B_1[k * 32 + j_0 * 4 + j_1]
+tir.VectorizeLoop
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"target": T.target({"host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}, "keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}), "tir.noalias": T.bool(True)})
+        for i, j_0 in T.grid(32, 8):
+            C_1 = T.Buffer((1024,), data=C.data)
+            C_1[i * 32 + j_0 * 4:i * 32 + j_0 * 4 + 4] = T.Broadcast(T.float32(0.0), 4)
+            for k in range(32):
+                A_1 = T.Buffer((1024,), data=A.data)
+                B_1 = T.Buffer((1024,), data=B.data)
+                C_1[i * 32 + j_0 * 4:i * 32 + j_0 * 4 + 4] = C_1[i * 32 + j_0 * 4:i * 32 + j_0 * 4 + 4] + T.Broadcast(A_1[i * 32 + k], 4) * B_1[k * 32 + j_0 * 4:k * 32 + j_0 * 4 + 4]
+All 1024 elements agree. C[0,1] = 8.0
+LLVM example: %167 = tail call <4 x float> @llvm.fmuladd.v4f32(<4 x float> %4, <4 x float> %166, <4 x float> zeroinitializer), !dbg !139
+First LLVM vector store: store <4 x float> %322, <4 x float>* %163, align 16, !dbg !139, !tbaa !150
+
+[3] width 8
+# from tvm import tir
+def apply_trace(sch: tir.Schedule) -> None:
+  b0 = sch.get_block(name="C", func_name="main")
+  l1, l2, l3 = sch.get_loops(block=b0)
+  l4, l5 = sch.split(loop=l2, factors=[None, 8], preserve_unit_iters=True, disable_predication=False)
+  sch.reorder(l1, l4, l3, l5)
+  sch.vectorize(loop=l5)
+  b6 = sch.decompose_reduction(block=b0, loop=l3)
+Input to tir.build
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i, j_0 in T.grid(32, 4):
+            for j_1_init in T.vectorized(8):
+                with T.block("C_init"):
+                    vi = T.axis.spatial(32, i)
+                    vj = T.axis.spatial(32, j_0 * 8 + j_1_init)
+                    T.reads()
+                    T.writes(C[vi, vj])
+                    C[vi, vj] = T.float32(0.0)
+            for k in range(32):
+                for j_1 in T.vectorized(8):
+                    with T.block("C_update"):
+                        vi = T.axis.spatial(32, i)
+                        vj = T.axis.spatial(32, j_0 * 8 + j_1)
+                        vk = T.axis.reduce(32, k)
+                        T.reads(C[vi, vj], A[vi, vk], B[vk, vj])
+                        T.writes(C[vi, vj])
+                        C[vi, vj] = C[vi, vj] + A[vi, vk] * B[vk, vj]
+tir.FlattenBuffer
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"target": T.target({"host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}, "keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}), "tir.noalias": T.bool(True)})
+        for i, j_0 in T.grid(32, 4):
+            C_1 = T.Buffer((1024,), data=C.data)
+            for j_1_init in T.vectorized(8):
+                C_1[i * 32 + j_0 * 8 + j_1_init] = T.float32(0.0)
+            for k in range(32):
+                for j_1 in T.vectorized(8):
+                    A_1 = T.Buffer((1024,), data=A.data)
+                    B_1 = T.Buffer((1024,), data=B.data)
+                    C_1[i * 32 + j_0 * 8 + j_1] = C_1[i * 32 + j_0 * 8 + j_1] + A_1[i * 32 + k] * B_1[k * 32 + j_0 * 8 + j_1]
+tir.VectorizeLoop
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"target": T.target({"host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}, "keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}), "tir.noalias": T.bool(True)})
+        for i, j_0 in T.grid(32, 4):
+            C_1 = T.Buffer((1024,), data=C.data)
+            C_1[i * 32 + j_0 * 8:i * 32 + j_0 * 8 + 8] = T.Broadcast(T.float32(0.0), 8)
+            for k in range(32):
+                A_1 = T.Buffer((1024,), data=A.data)
+                B_1 = T.Buffer((1024,), data=B.data)
+                C_1[i * 32 + j_0 * 8:i * 32 + j_0 * 8 + 8] = C_1[i * 32 + j_0 * 8:i * 32 + j_0 * 8 + 8] + T.Broadcast(A_1[i * 32 + k], 8) * B_1[k * 32 + j_0 * 8:k * 32 + j_0 * 8 + 8]
+All 1024 elements agree. C[0,1] = 8.0
+LLVM example: %1 = load <8 x float>, <8 x float>* %0, align 64, !tbaa !141
+LLVM example: %545 = tail call <8 x float> @llvm.fmuladd.v8f32(<8 x float> %387, <8 x float> %1, <8 x float> zeroinitializer), !dbg !139
+First LLVM vector store: store <8 x float> %576, <8 x float>* %544, align 64, !dbg !139, !tbaa !150
+
+[3] width 7
+# from tvm import tir
+def apply_trace(sch: tir.Schedule) -> None:
+  b0 = sch.get_block(name="C", func_name="main")
+  l1, l2, l3 = sch.get_loops(block=b0)
+  l4, l5 = sch.split(loop=l2, factors=[None, 7], preserve_unit_iters=True, disable_predication=False)
+  sch.reorder(l1, l4, l3, l5)
+  sch.vectorize(loop=l5)
+  b6 = sch.decompose_reduction(block=b0, loop=l3)
+Input to tir.build
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i, j_0 in T.grid(32, 5):
+            for j_1_init in T.vectorized(7):
+                with T.block("C_init"):
+                    vi = T.axis.spatial(32, i)
+                    vj = T.axis.spatial(32, j_0 * 7 + j_1_init)
+                    T.where(j_0 * 7 + j_1_init < 32)
+                    T.reads()
+                    T.writes(C[vi, vj])
+                    C[vi, vj] = T.float32(0.0)
+            for k in range(32):
+                for j_1 in T.vectorized(7):
+                    with T.block("C_update"):
+                        vi = T.axis.spatial(32, i)
+                        vj = T.axis.spatial(32, j_0 * 7 + j_1)
+                        vk = T.axis.reduce(32, k)
+                        T.where(j_0 * 7 + j_1 < 32)
+                        T.reads(C[vi, vj], A[vi, vk], B[vk, vj])
+                        T.writes(C[vi, vj])
+                        C[vi, vj] = C[vi, vj] + A[vi, vk] * B[vk, vj]
+tir.FlattenBuffer
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"target": T.target({"host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}, "keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}), "tir.noalias": T.bool(True)})
+        for i, j_0 in T.grid(32, 5):
+            C_1 = T.Buffer((1024,), data=C.data)
+            for j_1_init in T.vectorized(7):
+                if j_0 * 7 + j_1_init < 32:
+                    C_1[i * 32 + (j_0 * 7 + j_1_init)] = T.float32(0.0)
+            for k in range(32):
+                for j_1 in T.vectorized(7):
+                    if j_0 * 7 + j_1 < 32:
+                        A_1 = T.Buffer((1024,), data=A.data)
+                        B_1 = T.Buffer((1024,), data=B.data)
+                        C_1[i * 32 + (j_0 * 7 + j_1)] = C_1[i * 32 + (j_0 * 7 + j_1)] + A_1[i * 32 + k] * B_1[k * 32 + (j_0 * 7 + j_1)]
+tir.VectorizeLoop
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"target": T.target({"host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}, "keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}), "tir.noalias": T.bool(True)})
+        for i, j_0 in T.grid(32, 5):
+            C_1 = T.Buffer((1024,), data=C.data)
+            for j_1_init_s in range(7):
+                if j_0 * 7 + j_1_init_s < 32:
+                    C_1[i * 32 + (j_0 * 7 + j_1_init_s)] = T.float32(0.0)
+            for k, j_1_s in T.grid(32, 7):
+                if j_0 * 7 + j_1_s < 32:
+                    A_1 = T.Buffer((1024,), data=A.data)
+                    B_1 = T.Buffer((1024,), data=B.data)
+                    C_1[i * 32 + (j_0 * 7 + j_1_s)] = C_1[i * 32 + (j_0 * 7 + j_1_s)] + A_1[i * 32 + k] * B_1[k * 32 + (j_0 * 7 + j_1_s)]
+All 1024 elements agree. C[0,1] = 8.0
+LLVM example: %43 = call <4 x float> @llvm.fmuladd.v4f32(<4 x float> %42, <4 x float> %39, <4 x float> %40), !dbg !139
+LLVM example: %49 = tail call float @llvm.fmuladd.f32(float %44, float %47, float %48), !dbg !139
+First LLVM vector store: store <4 x float> zeroinitializer, <4 x float>* %4, align 4, !dbg !139, !tbaa !143
+
+[3] width 6
+# from tvm import tir
+def apply_trace(sch: tir.Schedule) -> None:
+  b0 = sch.get_block(name="C", func_name="main")
+  l1, l2, l3 = sch.get_loops(block=b0)
+  l4, l5 = sch.split(loop=l2, factors=[None, 6], preserve_unit_iters=True, disable_predication=False)
+  sch.reorder(l1, l4, l3, l5)
+  sch.vectorize(loop=l5)
+  b6 = sch.decompose_reduction(block=b0, loop=l3)
+Input to tir.build
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i, j_0 in T.grid(32, 6):
+            for j_1_init in T.vectorized(6):
+                with T.block("C_init"):
+                    vi = T.axis.spatial(32, i)
+                    vj = T.axis.spatial(32, j_0 * 6 + j_1_init)
+                    T.where(j_0 * 6 + j_1_init < 32)
+                    T.reads()
+                    T.writes(C[vi, vj])
+                    C[vi, vj] = T.float32(0.0)
+            for k in range(32):
+                for j_1 in T.vectorized(6):
+                    with T.block("C_update"):
+                        vi = T.axis.spatial(32, i)
+                        vj = T.axis.spatial(32, j_0 * 6 + j_1)
+                        vk = T.axis.reduce(32, k)
+                        T.where(j_0 * 6 + j_1 < 32)
+                        T.reads(C[vi, vj], A[vi, vk], B[vk, vj])
+                        T.writes(C[vi, vj])
+                        C[vi, vj] = C[vi, vj] + A[vi, vk] * B[vk, vj]
+tir.FlattenBuffer
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"target": T.target({"host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}, "keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}), "tir.noalias": T.bool(True)})
+        for i, j_0 in T.grid(32, 6):
+            C_1 = T.Buffer((1024,), data=C.data)
+            for j_1_init in T.vectorized(6):
+                if j_0 * 6 + j_1_init < 32:
+                    C_1[i * 32 + (j_0 * 6 + j_1_init)] = T.float32(0.0)
+            for k in range(32):
+                for j_1 in T.vectorized(6):
+                    if j_0 * 6 + j_1 < 32:
+                        A_1 = T.Buffer((1024,), data=A.data)
+                        B_1 = T.Buffer((1024,), data=B.data)
+                        C_1[i * 32 + (j_0 * 6 + j_1)] = C_1[i * 32 + (j_0 * 6 + j_1)] + A_1[i * 32 + k] * B_1[k * 32 + (j_0 * 6 + j_1)]
+tir.VectorizeLoop
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"target": T.target({"host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}, "keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}), "tir.noalias": T.bool(True)})
+        for i, j_0 in T.grid(32, 6):
+            C_1 = T.Buffer((1024,), data=C.data)
+            for j_1_init_s in range(6):
+                if j_0 * 6 + j_1_init_s < 32:
+                    C_1[i * 32 + (j_0 * 6 + j_1_init_s)] = T.float32(0.0)
+            for k, j_1_s in T.grid(32, 6):
+                if j_0 * 6 + j_1_s < 32:
+                    A_1 = T.Buffer((1024,), data=A.data)
+                    B_1 = T.Buffer((1024,), data=B.data)
+                    C_1[i * 32 + (j_0 * 6 + j_1_s)] = C_1[i * 32 + (j_0 * 6 + j_1_s)] + A_1[i * 32 + k] * B_1[k * 32 + (j_0 * 6 + j_1_s)]
+All 1024 elements agree. C[0,1] = 8.0
+LLVM example: %50 = call <4 x float> @llvm.fmuladd.v4f32(<4 x float> %49, <4 x float> %46, <4 x float> %47), !dbg !139
+LLVM example: %37 = tail call float @llvm.fmuladd.f32(float %33, float %36, float %29), !dbg !139
+First LLVM vector store: store <4 x float> zeroinitializer, <4 x float>* %6, align 8, !dbg !139, !tbaa !143
+
+[4] Schedule diagnostics
+Rejected parallel(k)
+The "parallel" cannot be fulfilled with regard to block tir.Block#0 because some block iter whose block binding contains the loop var is not a data parallel block iter
+Rejected vectorize after decompose
+The queried subtree root tir.For#0 in SRef tree does not have compact dataflow, because its child block tir.Block#1 on SRef tree is neither a local complete block nor a local reduction block.
+It violates condition #1 as a local complete block.
+Definition of a local complete block:
+1) All block vars are data parallel
+2) Local Dominant: the block is the only writer of its output, dominating the reader of its output buffers under a given subtree
+3) No overlap between the buffers the block reads and writes
+It violates condition #1 as a local reduction block.
+Definition of a reduction block:
+1) The block has the `init` statement
+2) All the block bindings are quasi-affine expressions
+3) All block vars are either data parallel block vars or reduction block vars
+4) Local Dominant: the block is the only writer of its output, dominating the reader of its output buffers under a given subtree
+5) The reduction block vars are not used to index the output buffers
+
+[5] A cache at i
+Input to tir.build
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        A_global = T.alloc_buffer((32, 32))
+        for i in range(32):
+            for ax0 in range(32):
+                with T.block("A_global"):
+                    v0, v1 = T.axis.remap("SS", [i, ax0])
+                    T.reads(A[v0, v1])
+                    T.writes(A_global[v0, v1])
+                    A_global[v0, v1] = A[v0, v1]
+            for j_0, k, j_1 in T.grid(4, 32, 8):
+                with T.block("C"):
+                    vi = T.axis.spatial(32, i)
+                    vj = T.axis.spatial(32, j_0 * 8 + j_1)
+                    vk = T.axis.reduce(32, k)
+                    T.reads(A_global[vi, vk], B[vk, vj])
+                    T.writes(C[vi, vj])
+                    with T.init():
+                        C[vi, vj] = T.float32(0.0)
+                    C[vi, vj] = C[vi, vj] + A_global[vi, vk] * B[vk, vj]
+tir.PlanAndUpdateBufferAllocationLocation
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"target": T.target({"host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}, "keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}), "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i in range(32):
+            with T.block(""):
+                T.reads(A[i, 0:32], B[0:32, 0:32])
+                T.writes(C[i, 0:32])
+                A_global = T.alloc_buffer((32, 32))
+                for ax0 in range(32):
+                    with T.block("A_global"):
+                        v0, v1 = T.axis.remap("SS", [i, ax0])
+                        T.reads(A[v0, v1])
+                        T.writes(A_global[v0, v1])
+                        A_global[v0, v1] = A[v0, v1]
+                for j_0, k, j_1 in T.grid(4, 32, 8):
+                    with T.block("C"):
+                        vi = T.axis.spatial(32, i)
+                        vj = T.axis.spatial(32, j_0 * 8 + j_1)
+                        vk = T.axis.reduce(32, k)
+                        T.reads(A_global[vi, vk], B[vk, vj])
+                        T.writes(C[vi, vj])
+                        if vk == 0:
+                            C[vi, vj] = T.float32(0.0)
+                        C[vi, vj] = C[vi, vj] + A_global[vi, vk] * B[vk, vj]
+tir.CompactBufferAllocation
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"target": T.target({"host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}, "keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}), "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i in range(32):
+            with T.block(""):
+                T.reads(A[i, 0:32], B[0:32, 0:32])
+                T.writes(C[i, 0:32])
+                A_global = T.alloc_buffer((1, 32))
+                for ax0 in range(32):
+                    with T.block("A_global"):
+                        T.reads(A[i, ax0])
+                        T.writes(A_global[i - i, ax0])
+                        A_global[i - i, ax0] = A[i, ax0]
+                for j_0, k, j_1 in T.grid(4, 32, 8):
+                    with T.block("C"):
+                        T.reads(A_global[i - i, k], B[k, j_0 * 8 + j_1])
+                        T.writes(C[i, j_0 * 8 + j_1])
+                        if k == 0:
+                            C[i, j_0 * 8 + j_1] = T.float32(0.0)
+                        C[i, j_0 * 8 + j_1] = C[i, j_0 * 8 + j_1] + A_global[i - i, k] * B[k, j_0 * 8 + j_1]
+All 1024 elements agree. C[0,1] = 8.0
+
+[5] A cache at jo
+Input to tir.build
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        A_global = T.alloc_buffer((32, 32))
+        for i, j_0 in T.grid(32, 4):
+            for ax0 in range(32):
+                with T.block("A_global"):
+                    v0, v1 = T.axis.remap("SS", [i, ax0])
+                    T.reads(A[v0, v1])
+                    T.writes(A_global[v0, v1])
+                    A_global[v0, v1] = A[v0, v1]
+            for k, j_1 in T.grid(32, 8):
+                with T.block("C"):
+                    vi = T.axis.spatial(32, i)
+                    vj = T.axis.spatial(32, j_0 * 8 + j_1)
+                    vk = T.axis.reduce(32, k)
+                    T.reads(A_global[vi, vk], B[vk, vj])
+                    T.writes(C[vi, vj])
+                    with T.init():
+                        C[vi, vj] = T.float32(0.0)
+                    C[vi, vj] = C[vi, vj] + A_global[vi, vk] * B[vk, vj]
+tir.PlanAndUpdateBufferAllocationLocation
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"target": T.target({"host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}, "keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}), "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i, j_0 in T.grid(32, 4):
+            with T.block(""):
+                T.reads(A[i, 0:32], B[0:32, j_0 * 8:j_0 * 8 + 8])
+                T.writes(C[i, j_0 * 8:j_0 * 8 + 8])
+                A_global = T.alloc_buffer((32, 32))
+                for ax0 in range(32):
+                    with T.block("A_global"):
+                        v0, v1 = T.axis.remap("SS", [i, ax0])
+                        T.reads(A[v0, v1])
+                        T.writes(A_global[v0, v1])
+                        A_global[v0, v1] = A[v0, v1]
+                for k, j_1 in T.grid(32, 8):
+                    with T.block("C"):
+                        vi = T.axis.spatial(32, i)
+                        vj = T.axis.spatial(32, j_0 * 8 + j_1)
+                        vk = T.axis.reduce(32, k)
+                        T.reads(A_global[vi, vk], B[vk, vj])
+                        T.writes(C[vi, vj])
+                        if vk == 0:
+                            C[vi, vj] = T.float32(0.0)
+                        C[vi, vj] = C[vi, vj] + A_global[vi, vk] * B[vk, vj]
+tir.CompactBufferAllocation
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"target": T.target({"host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}, "keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}), "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i, j_0 in T.grid(32, 4):
+            with T.block(""):
+                T.reads(A[i, 0:32], B[0:32, j_0 * 8:j_0 * 8 + 8])
+                T.writes(C[i, j_0 * 8:j_0 * 8 + 8])
+                A_global = T.alloc_buffer((1, 32))
+                for ax0 in range(32):
+                    with T.block("A_global"):
+                        T.reads(A[i, ax0])
+                        T.writes(A_global[i - i, ax0])
+                        A_global[i - i, ax0] = A[i, ax0]
+                for k, j_1 in T.grid(32, 8):
+                    with T.block("C"):
+                        T.reads(A_global[i - i, k], B[k, j_0 * 8 + j_1])
+                        T.writes(C[i, j_0 * 8 + j_1])
+                        if k == 0:
+                            C[i, j_0 * 8 + j_1] = T.float32(0.0)
+                        C[i, j_0 * 8 + j_1] = C[i, j_0 * 8 + j_1] + A_global[i - i, k] * B[k, j_0 * 8 + j_1]
+All 1024 elements agree. C[0,1] = 8.0
+
+[5] A cache at k
+Input to tir.build
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        A_global = T.alloc_buffer((32, 32))
+        for i, j_0, k in T.grid(32, 4, 32):
+            with T.block("A_global"):
+                v0, v1 = T.axis.remap("SS", [i, k])
+                T.reads(A[v0, v1])
+                T.writes(A_global[v0, v1])
+                A_global[v0, v1] = A[v0, v1]
+            for j_1 in range(8):
+                with T.block("C"):
+                    vi = T.axis.spatial(32, i)
+                    vj = T.axis.spatial(32, j_0 * 8 + j_1)
+                    vk = T.axis.reduce(32, k)
+                    T.reads(A_global[vi, vk], B[vk, vj])
+                    T.writes(C[vi, vj])
+                    with T.init():
+                        C[vi, vj] = T.float32(0.0)
+                    C[vi, vj] = C[vi, vj] + A_global[vi, vk] * B[vk, vj]
+tir.PlanAndUpdateBufferAllocationLocation
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"target": T.target({"host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}, "keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}), "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i, j_0, k in T.grid(32, 4, 32):
+            with T.block(""):
+                T.reads(A[i, k], B[k, j_0 * 8:j_0 * 8 + 8])
+                T.writes(C[i, j_0 * 8:j_0 * 8 + 8])
+                A_global = T.alloc_buffer((32, 32))
+                with T.block("A_global"):
+                    v0, v1 = T.axis.remap("SS", [i, k])
+                    T.reads(A[v0, v1])
+                    T.writes(A_global[v0, v1])
+                    A_global[v0, v1] = A[v0, v1]
+                for j_1 in range(8):
+                    with T.block("C"):
+                        vi = T.axis.spatial(32, i)
+                        vj = T.axis.spatial(32, j_0 * 8 + j_1)
+                        vk = T.axis.reduce(32, k)
+                        T.reads(A_global[vi, vk], B[vk, vj])
+                        T.writes(C[vi, vj])
+                        if vk == 0:
+                            C[vi, vj] = T.float32(0.0)
+                        C[vi, vj] = C[vi, vj] + A_global[vi, vk] * B[vk, vj]
+tir.CompactBufferAllocation
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"target": T.target({"host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}, "keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}), "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i, j_0, k in T.grid(32, 4, 32):
+            with T.block(""):
+                T.reads(A[i, k], B[k, j_0 * 8:j_0 * 8 + 8])
+                T.writes(C[i, j_0 * 8:j_0 * 8 + 8])
+                A_global = T.alloc_buffer((1, 1))
+                with T.block("A_global"):
+                    T.reads(A[i, k])
+                    T.writes(A_global[i - i, k - k])
+                    A_global[i - i, k - k] = A[i, k]
+                for j_1 in range(8):
+                    with T.block("C"):
+                        T.reads(A_global[i - i, k - k], B[k, j_0 * 8 + j_1])
+                        T.writes(C[i, j_0 * 8 + j_1])
+                        if k == 0:
+                            C[i, j_0 * 8 + j_1] = T.float32(0.0)
+                        C[i, j_0 * 8 + j_1] = C[i, j_0 * 8 + j_1] + A_global[i - i, k - k] * B[k, j_0 * 8 + j_1]
+All 1024 elements agree. C[0,1] = 8.0
+
+[5b] B cache at k
+Input to tir.build
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        B_global = T.alloc_buffer((32, 32))
+        for i, j_0, k in T.grid(32, 4, 32):
+            for ax0 in range(8):
+                with T.block("B_global"):
+                    v0 = T.axis.spatial(32, k)
+                    v1 = T.axis.spatial(32, j_0 * 8 + ax0)
+                    T.reads(B[v0, v1])
+                    T.writes(B_global[v0, v1])
+                    B_global[v0, v1] = B[v0, v1]
+            for j_1 in range(8):
+                with T.block("C"):
+                    vi = T.axis.spatial(32, i)
+                    vj = T.axis.spatial(32, j_0 * 8 + j_1)
+                    vk = T.axis.reduce(32, k)
+                    T.reads(A[vi, vk], B_global[vk, vj])
+                    T.writes(C[vi, vj])
+                    with T.init():
+                        C[vi, vj] = T.float32(0.0)
+                    C[vi, vj] = C[vi, vj] + A[vi, vk] * B_global[vk, vj]
+tir.PlanAndUpdateBufferAllocationLocation
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"target": T.target({"host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}, "keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}), "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i, j_0, k in T.grid(32, 4, 32):
+            with T.block(""):
+                T.reads(B[k, j_0 * 8:j_0 * 8 + 8], A[i, k])
+                T.writes(C[i, j_0 * 8:j_0 * 8 + 8])
+                B_global = T.alloc_buffer((32, 32))
+                for ax0 in range(8):
+                    with T.block("B_global"):
+                        v0 = T.axis.spatial(32, k)
+                        v1 = T.axis.spatial(32, j_0 * 8 + ax0)
+                        T.reads(B[v0, v1])
+                        T.writes(B_global[v0, v1])
+                        B_global[v0, v1] = B[v0, v1]
+                for j_1 in range(8):
+                    with T.block("C"):
+                        vi = T.axis.spatial(32, i)
+                        vj = T.axis.spatial(32, j_0 * 8 + j_1)
+                        vk = T.axis.reduce(32, k)
+                        T.reads(A[vi, vk], B_global[vk, vj])
+                        T.writes(C[vi, vj])
+                        if vk == 0:
+                            C[vi, vj] = T.float32(0.0)
+                        C[vi, vj] = C[vi, vj] + A[vi, vk] * B_global[vk, vj]
+tir.CompactBufferAllocation
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"target": T.target({"host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}, "keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}), "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i, j_0, k in T.grid(32, 4, 32):
+            with T.block(""):
+                T.reads(B[k, j_0 * 8:j_0 * 8 + 8], A[i, k])
+                T.writes(C[i, j_0 * 8:j_0 * 8 + 8])
+                B_global = T.alloc_buffer((1, 8))
+                for ax0 in range(8):
+                    with T.block("B_global"):
+                        T.reads(B[k, j_0 * 8 + ax0])
+                        T.writes(B_global[k - k, j_0 * 8 + ax0 - j_0 * 8])
+                        B_global[k - k, j_0 * 8 + ax0 - j_0 * 8] = B[k, j_0 * 8 + ax0]
+                for j_1 in range(8):
+                    with T.block("C"):
+                        T.reads(A[i, k], B_global[k - k, j_0 * 8 + j_1 - j_0 * 8])
+                        T.writes(C[i, j_0 * 8 + j_1])
+                        if k == 0:
+                            C[i, j_0 * 8 + j_1] = T.float32(0.0)
+                        C[i, j_0 * 8 + j_1] = C[i, j_0 * 8 + j_1] + A[i, k] * B_global[k - k, j_0 * 8 + j_1 - j_0 * 8]
+All 1024 elements agree. C[0,1] = 8.0
+
+[6] C writeback at jo
+Input to tir.build
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        C_local = T.alloc_buffer((32, 32), scope="local")
+        for i, j_0 in T.grid(32, 4):
+            for k, j_1 in T.grid(32, 8):
+                with T.block("C"):
+                    vi = T.axis.spatial(32, i)
+                    vj = T.axis.spatial(32, j_0 * 8 + j_1)
+                    vk = T.axis.reduce(32, k)
+                    T.reads(A[vi, vk], B[vk, vj])
+                    T.writes(C_local[vi, vj])
+                    with T.init():
+                        C_local[vi, vj] = T.float32(0.0)
+                    C_local[vi, vj] = C_local[vi, vj] + A[vi, vk] * B[vk, vj]
+            for ax0 in range(8):
+                with T.block("C_local"):
+                    v0 = T.axis.spatial(32, i)
+                    v1 = T.axis.spatial(32, j_0 * 8 + ax0)
+                    T.reads(C_local[v0, v1])
+                    T.writes(C[v0, v1])
+                    C[v0, v1] = C_local[v0, v1]
+tir.PlanAndUpdateBufferAllocationLocation
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"target": T.target({"host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}, "keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}), "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i, j_0 in T.grid(32, 4):
+            with T.block(""):
+                T.reads(A[i, 0:32], B[0:32, j_0 * 8:j_0 * 8 + 8])
+                T.writes(C[i, j_0 * 8:j_0 * 8 + 8])
+                C_local = T.alloc_buffer((32, 32), scope="local")
+                for k, j_1 in T.grid(32, 8):
+                    with T.block("C"):
+                        vi = T.axis.spatial(32, i)
+                        vj = T.axis.spatial(32, j_0 * 8 + j_1)
+                        vk = T.axis.reduce(32, k)
+                        T.reads(A[vi, vk], B[vk, vj])
+                        T.writes(C_local[vi, vj])
+                        if vk == 0:
+                            C_local[vi, vj] = T.float32(0.0)
+                        C_local[vi, vj] = C_local[vi, vj] + A[vi, vk] * B[vk, vj]
+                for ax0 in range(8):
+                    with T.block("C_local"):
+                        v0 = T.axis.spatial(32, i)
+                        v1 = T.axis.spatial(32, j_0 * 8 + ax0)
+                        T.reads(C_local[v0, v1])
+                        T.writes(C[v0, v1])
+                        C[v0, v1] = C_local[v0, v1]
+tir.CompactBufferAllocation
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"target": T.target({"host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}, "keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}), "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i, j_0 in T.grid(32, 4):
+            with T.block(""):
+                T.reads(A[i, 0:32], B[0:32, j_0 * 8:j_0 * 8 + 8])
+                T.writes(C[i, j_0 * 8:j_0 * 8 + 8])
+                C_local = T.alloc_buffer((1, 8), scope="local")
+                for k, j_1 in T.grid(32, 8):
+                    with T.block("C"):
+                        T.reads(A[i, k], B[k, j_0 * 8 + j_1])
+                        T.writes(C_local[i - i, j_0 * 8 + j_1 - j_0 * 8])
+                        if k == 0:
+                            C_local[i - i, j_0 * 8 + j_1 - j_0 * 8] = T.float32(0.0)
+                        C_local[i - i, j_0 * 8 + j_1 - j_0 * 8] = C_local[i - i, j_0 * 8 + j_1 - j_0 * 8] + A[i, k] * B[k, j_0 * 8 + j_1]
+                for ax0 in range(8):
+                    with T.block("C_local"):
+                        T.reads(C_local[i - i, j_0 * 8 + ax0 - j_0 * 8])
+                        T.writes(C[i, j_0 * 8 + ax0])
+                        C[i, j_0 * 8 + ax0] = C_local[i - i, j_0 * 8 + ax0 - j_0 * 8]
+All 1024 elements agree. C[0,1] = 8.0
+
+[6] C writeback at k
+Input to tir.build
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        C_local = T.alloc_buffer((32, 32), scope="local")
+        for i, j_0, k in T.grid(32, 4, 32):
+            for j_1 in range(8):
+                with T.block("C"):
+                    vi = T.axis.spatial(32, i)
+                    vj = T.axis.spatial(32, j_0 * 8 + j_1)
+                    vk = T.axis.reduce(32, k)
+                    T.reads(A[vi, vk], B[vk, vj])
+                    T.writes(C_local[vi, vj])
+                    with T.init():
+                        C_local[vi, vj] = T.float32(0.0)
+                    C_local[vi, vj] = C_local[vi, vj] + A[vi, vk] * B[vk, vj]
+            for ax0 in range(8):
+                with T.block("C_local"):
+                    v0 = T.axis.spatial(32, i)
+                    v1 = T.axis.spatial(32, j_0 * 8 + ax0)
+                    T.reads(C_local[v0, v1])
+                    T.writes(C[v0, v1])
+                    C[v0, v1] = C_local[v0, v1]
+tir.PlanAndUpdateBufferAllocationLocation
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"target": T.target({"host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}, "keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}), "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i, j_0 in T.grid(32, 4):
+            with T.block(""):
+                T.reads(A[i, 0:32], B[0:32, j_0 * 8:j_0 * 8 + 8])
+                T.writes(C[i, j_0 * 8:j_0 * 8 + 8])
+                C_local = T.alloc_buffer((32, 32), scope="local")
+                for k in range(32):
+                    for j_1 in range(8):
+                        with T.block("C"):
+                            vi = T.axis.spatial(32, i)
+                            vj = T.axis.spatial(32, j_0 * 8 + j_1)
+                            vk = T.axis.reduce(32, k)
+                            T.reads(A[vi, vk], B[vk, vj])
+                            T.writes(C_local[vi, vj])
+                            if vk == 0:
+                                C_local[vi, vj] = T.float32(0.0)
+                            C_local[vi, vj] = C_local[vi, vj] + A[vi, vk] * B[vk, vj]
+                    for ax0 in range(8):
+                        with T.block("C_local"):
+                            v0 = T.axis.spatial(32, i)
+                            v1 = T.axis.spatial(32, j_0 * 8 + ax0)
+                            T.reads(C_local[v0, v1])
+                            T.writes(C[v0, v1])
+                            C[v0, v1] = C_local[v0, v1]
+tir.CompactBufferAllocation
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((32, 32), "float32"), B: T.Buffer((32, 32), "float32"), C: T.Buffer((32, 32), "float32")):
+        T.func_attr({"target": T.target({"host": {"keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}, "keys": ["cpu"], "kind": "llvm", "mtriple": "x86_64-pc-linux-gnu", "num-cores": 1, "tag": ""}), "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i, j_0 in T.grid(32, 4):
+            with T.block(""):
+                T.reads(A[i, 0:32], B[0:32, j_0 * 8:j_0 * 8 + 8])
+                T.writes(C[i, j_0 * 8:j_0 * 8 + 8])
+                C_local = T.alloc_buffer((1, 8), scope="local")
+                for k in range(32):
+                    for j_1 in range(8):
+                        with T.block("C"):
+                            T.reads(A[i, k], B[k, j_0 * 8 + j_1])
+                            T.writes(C_local[i - i, j_0 * 8 + j_1 - j_0 * 8])
+                            if k == 0:
+                                C_local[i - i, j_0 * 8 + j_1 - j_0 * 8] = T.float32(0.0)
+                            C_local[i - i, j_0 * 8 + j_1 - j_0 * 8] = C_local[i - i, j_0 * 8 + j_1 - j_0 * 8] + A[i, k] * B[k, j_0 * 8 + j_1]
+                    for ax0 in range(8):
+                        with T.block("C_local"):
+                            T.reads(C_local[i - i, j_0 * 8 + ax0 - j_0 * 8])
+                            T.writes(C[i, j_0 * 8 + ax0])
+                            C[i, j_0 * 8 + ax0] = C_local[i - i, j_0 * 8 + ax0 - j_0 * 8]
+All 1024 elements agree. C[0,1] = 8.0
