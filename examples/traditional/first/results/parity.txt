@@ -1,0 +1,4 @@
+score(3)  result=-3  calls=[3, 2, 1, 0]
+score [('if', ('invoke', 'even', ('read', 0)), [('return', ('read', 0))]), ('return', ('-', ('const', 0), ('read', 0)))]
+even [('discard', ('outside', ('read', 0))), ('if', ('<', ('read', 0), ('const', 1)), [('return', ('const', True))]), ('return', ('invoke', 'odd', ('-', ('read', 0), ('const', 1))))]
+odd [('discard', ('outside', ('read', 0))), ('if', ('<', ('read', 0), ('const', 1)), [('return', ('const', False))]), ('return', ('invoke', 'even', ('-', ('read', 0), ('const', 1))))]

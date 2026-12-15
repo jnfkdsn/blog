@@ -1,0 +1,49 @@
+
+runs/functions.o:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000000000 <shadow>:
+   0:	55                   	push   rbp
+   1:	48 89 e5             	mov    rbp,rsp
+   4:	48 83 ec 10          	sub    rsp,0x10
+   8:	40 88 f8             	mov    al,dil
+   b:	24 01                	and    al,0x1
+   d:	88 45 ff             	mov    BYTE PTR [rbp-0x1],al
+  10:	89 75 f8             	mov    DWORD PTR [rbp-0x8],esi
+  13:	f6 45 ff 01          	test   BYTE PTR [rbp-0x1],0x1
+  17:	0f 84 0f 00 00 00    	je     2c <shadow+0x2c>
+  1d:	c7 45 f4 07 00 00 00 	mov    DWORD PTR [rbp-0xc],0x7
+  24:	8b 7d f4             	mov    edi,DWORD PTR [rbp-0xc]
+  27:	e8 00 00 00 00       	call   2c <shadow+0x2c>
+			28: R_X86_64_PLT32	outside-0x4
+  2c:	8b 45 f8             	mov    eax,DWORD PTR [rbp-0x8]
+  2f:	48 83 c4 10          	add    rsp,0x10
+  33:	5d                   	pop    rbp
+  34:	c3                   	ret
+  35:	66 2e 0f 1f 84 00 00 	cs nop WORD PTR [rax+rax*1+0x0]
+  3c:	00 00 00
+  3f:	90                   	nop
+
+0000000000000040 <update>:
+  40:	55                   	push   rbp
+  41:	48 89 e5             	mov    rbp,rsp
+  44:	48 83 ec 10          	sub    rsp,0x10
+  48:	40 88 f8             	mov    al,dil
+  4b:	24 01                	and    al,0x1
+  4d:	88 45 ff             	mov    BYTE PTR [rbp-0x1],al
+  50:	89 75 f8             	mov    DWORD PTR [rbp-0x8],esi
+  53:	f6 45 ff 01          	test   BYTE PTR [rbp-0x1],0x1
+  57:	0f 84 0f 00 00 00    	je     6c <update+0x2c>
+  5d:	c7 45 f8 07 00 00 00 	mov    DWORD PTR [rbp-0x8],0x7
+  64:	8b 7d f8             	mov    edi,DWORD PTR [rbp-0x8]
+  67:	e8 00 00 00 00       	call   6c <update+0x2c>
+			68: R_X86_64_PLT32	outside-0x4
+  6c:	8b 45 f8             	mov    eax,DWORD PTR [rbp-0x8]
+  6f:	48 83 c4 10          	add    rsp,0x10
+  73:	5d                   	pop    rbp
+  74:	c3                   	ret
+  75:	66 2e 0f 1f 84 00 00 	cs nop WORD PTR [rax+rax*1+0x0]
+  7c:	00 00 00
+  7f:	90                   	nop

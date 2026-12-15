@@ -1,0 +1,10 @@
+overload.cpp:9:14: error: call to 'pick' is ambiguous
+int result = pick(s, s);
+             ^~~~
+overload.cpp:2:15: note: candidate function
+constexpr int pick(short, double) { return 1; }
+              ^
+overload.cpp:3:15: note: candidate function
+constexpr int pick(int, short) { return 2; }
+              ^
+1 error generated.

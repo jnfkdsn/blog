@@ -1,0 +1,7 @@
+fn update(c: bool, x: i32) -> i32 {
+    if c {
+        x = 7
+        outside(x)
+    }
+    return x
+}

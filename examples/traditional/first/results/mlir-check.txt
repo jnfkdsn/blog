@@ -1,0 +1,5 @@
+shadow: 50 inputs, expected = AST = CFG = CF/CPU = SCF/CPU (return and calls)
+update: 50 inputs, expected = AST = CFG = CF/CPU = SCF/CPU (return and calls)
+choose: 50 inputs, expected = AST = CFG = CF/CPU = SCF/CPU (return and calls)
+early: 50 inputs, expected = AST = CFG = CF/CPU = SCF/CPU (return and calls)
+count: 50 inputs, expected = AST = CFG = CF/CPU = SCF/CPU (return and calls)

@@ -1,0 +1,15 @@
+shadow(true,10): outside(7) return 10
+update(true,10): outside(7) return 7
+choose(true,10): return 11
+early(true,10): return 10
+both(true,10): return 10
+guarded(true,10): outside(10) return 1
+shadow(false,10): return 10
+update(false,10): return 10
+choose(false,10): return 10
+early(false,10): outside(10) return 10
+both(false,10): outside(10) return 10
+guarded(false,10): return 0
+repeat(0,10): return 10
+repeat(1,10): return 11
+repeat(2,10): return 12

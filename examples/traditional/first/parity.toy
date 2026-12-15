@@ -1,0 +1,16 @@
+fn score(n: i32) -> i32 {
+    if even(n) { return n }
+    return 0 - n
+}
+
+fn even(n: i32) -> bool {
+    outside(n)
+    if n < 1 { return true }
+    return odd(n - 1)
+}
+
+fn odd(n: i32) -> bool {
+    outside(n)
+    if n < 1 { return false }
+    return even(n - 1)
+}

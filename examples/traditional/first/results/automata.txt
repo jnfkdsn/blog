@@ -1,0 +1,10 @@
+NFA, DFA, minimized (without sink): 211 78 74
+Token(kind='if', text='if', start=0, end=2)
+Token(kind='id', text='ifx', start=3, end=6)
+Token(kind='->', text='->', start=7, end=9)
+Token(kind='-', text='-', start=10, end=11)
+Token(kind='bad', text='&', start=12, end=13)
+Token(kind='&&', text='&&', start=14, end=16)
+Token(kind='$', text='', start=16, end=16)
+abbc (4, 'LONG') [(1, 1, (1, 'A')), (2, 3, (1, 'A')), (3, 3, (1, 'A')), (4, 4, (4, 'LONG'))]
+abb (1, 'A') [(1, 1, (1, 'A')), (2, 3, (1, 'A')), (3, 3, (1, 'A'))]

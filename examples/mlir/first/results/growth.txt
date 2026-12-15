@@ -1,0 +1,8 @@
+guards  static calls to outside (cf, scf)
+     0     1    1
+     1     1    2
+     2     1    4
+     3     1    8
+     4     1   16
+     5     1   32
+     6     1   64

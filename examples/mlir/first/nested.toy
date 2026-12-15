@@ -1,0 +1,10 @@
+fn nested(c: bool, x: i32) -> i32 {
+    if c {
+        if x > 0 {
+            return outside(x)
+        }
+        x = x + 1
+    }
+    outside(x)
+    return outside(7)
+}

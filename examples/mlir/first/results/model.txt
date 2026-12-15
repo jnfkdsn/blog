@@ -1,0 +1,121 @@
+@choose_increment  operands results regions successors
+  func.func  0 0 1 0
+  cf.cond_br  1 0 0 2
+  arith.constant  0 1 0 0
+  arith.addi  2 1 0 0
+  cf.br  1 0 0 1
+  cf.br  1 0 0 1
+  func.return  1 0 0 0
+@choose_scf  operands results regions successors
+  func.func  0 0 1 0
+  scf.if  1 1 2 0
+  arith.constant  0 1 0 0
+  arith.addi  2 1 0 0
+  scf.yield  1 0 0 0
+  scf.yield  1 0 0 0
+  func.return  1 0 0 0
+  x used by scf.yield inside scf.if
+  x used by arith.addi inside scf.if
+
+@outside  operands results regions successors
+  func.func  0 0 1 0
+@adjust  operands results regions successors
+  func.func  0 0 1 0
+  arith.constant  0 1 0 0
+  scf.if  1 1 2 0
+  arith.addi  2 1 0 0
+  scf.yield  1 0 0 0
+  arith.subi  2 1 0 0
+  scf.yield  1 0 0 0
+  func.return  1 0 0 0
+@early_cf  operands results regions successors
+  func.func  0 0 1 0
+  cf.cond_br  1 0 0 2
+  func.return  1 0 0 0
+  func.call  1 1 0 0
+  func.return  1 0 0 0
+@early_scf  operands results regions successors
+  func.func  0 0 1 0
+  scf.if  1 1 2 0
+  scf.yield  1 0 0 0
+  func.call  1 1 0 0
+  scf.yield  1 0 0 0
+  func.return  1 0 0 0
+@too_early  operands results regions successors
+  func.func  0 0 1 0
+  func.call  1 1 0 0
+  arith.select  3 1 0 0
+  func.return  1 0 0 0
+@same_target  operands results regions successors
+  func.func  0 0 1 0
+  arith.cmpi  2 1 0 0
+  cf.cond_br  3 0 0 2
+  func.return  1 0 0 0
+  same target=1 block parameters=1
+  entry parameters by edge: 0 1
+@both  operands results regions successors
+  func.func  0 0 1 0
+  cf.cond_br  1 0 0 2
+  arith.constant  0 1 0 0
+  arith.addi  2 1 0 0
+  cf.br  1 0 0 1
+  cf.br  1 0 0 1
+  func.call  1 1 0 0
+  func.return  1 0 0 0
+
+@positive  operands results regions successors
+  func.func  0 0 1 0
+  arith.constant  0 1 0 0
+  arith.constant  0 1 0 0
+  memref.dim  2 1 0 0
+  arith.constant  0 1 0 0
+  scf.for  4 1 1 0
+  memref.load  2 1 0 0
+  arith.cmpi  2 1 0 0
+  scf.if  1 1 2 0
+  arith.addi  2 1 0 0
+  scf.yield  1 0 0 0
+  scf.yield  1 0 0 0
+  scf.yield  1 0 0 0
+  func.return  1 0 0 0
+@first_square  operands results regions successors
+  func.func  0 0 1 0
+  arith.constant  0 1 0 0
+  arith.constant  0 1 0 0
+  scf.while  1 2 2 0
+  arith.extsi  1 1 0 0
+  arith.muli  2 1 0 0
+  arith.cmpi  2 1 0 0
+  scf.condition  3 0 0 0
+  arith.addi  2 1 0 0
+  scf.yield  1 0 0 0
+  func.return  1 0 0 0
+
+@direct  operands results regions successors
+  func.func  0 0 1 0
+  func.call  1 1 0 0
+  func.return  1 0 0 0
+@indirect  operands results regions successors
+  func.func  0 0 1 0
+  func.constant  0 1 0 0
+  func.call_indirect  2 1 0 0
+  func.return  1 0 0 0
+@step  operands results regions successors
+  func.func  0 0 1 0
+  arith.constant  0 1 0 0
+  arith.addi  2 1 0 0
+  func.return  1 0 0 0
+@step  operands results regions successors
+  func.func  0 0 1 0
+  func.return  1 0 0 0
+@inner  operands results regions successors
+  func.func  0 0 1 0
+  func.call  1 1 0 0
+  func.return  1 0 0 0
+@mark  operands results regions successors
+  func.func  0 0 1 0
+  func.return  0 0 0 0
+@step reference: func.constant
+@step reference: func.call
+@direct calls outer @step
+@inner calls same as @lib::@step

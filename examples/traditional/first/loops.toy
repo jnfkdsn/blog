@@ -1,0 +1,12 @@
+fn scan(c: bool, x: i32) -> i32 {
+    var i: i32 = 0
+    while i < x {
+        i = i + 1
+        if i < 3 {
+            if i > 1 { continue }
+        }
+        if i > 3 { break }
+        outside(i)
+    }
+    return i
+}

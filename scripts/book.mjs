@@ -1,0 +1,141 @@
+// The blog builds from published Markdown alone, without the author's workspace.
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { dirname, join, posix } from 'node:path'
+
+const item = (file, text) => ({ text, link: '/' + file.replace(/\/index\.md$/, '/').replace(/\.md$/, '.html') })
+const title = (file, source) => {
+  const name = source.match(/^# (.+)$/m)?.[1]
+  if (!name) throw new Error('缺少标题 ' + file)
+  return name
+}
+
+// Only the marked list defines an order. Supplemental reading stays outside it.
+export function readBook(docs) {
+  const read = file => readFileSync(join(docs, file), 'utf8')
+  const dirs = root => readdirSync(join(docs, root), { withFileTypes: true })
+    .filter(dir => dir.isDirectory()).map(dir => dir.name).sort()
+  const courses = []
+  const pages = new Map()
+  const paths = new Map()
+  const sidebar = {}
+  const shelf = { text: '教材', items: [
+    item('book/index.md', '阅读首页'), item('book/courses/index.md', '课程索引'),
+  ] }
+  for (const slug of dirs('book/courses')) {
+    const folder = 'book/courses/' + slug + '/'
+    const index = folder + 'index.md'
+    const source = read(index)
+    const course = item(index, title(index, source))
+    const sequence = [index]
+    const groups = []
+    const sections = [...source.matchAll(/<!-- chapters -->([\s\S]*?)<!-- \/chapters -->/g)]
+    if (sections.length !== 1) throw new Error(index + ' 需要一份正文清单')
+    let group
+    for (const line of sections[0][1].split('\n')) {
+      if (!line.trim()) continue
+      if (/^###? /.test(line)) {
+        group = { text: line.replace(/^###? /, ''), items: [], collapsed: false }
+        groups.push(group)
+        continue
+      }
+      const match = line.match(/^- \[([^\]]+)\]\(\.\/([a-zA-Z0-9_/-]+\.md)\)/)
+      if (!match) throw new Error(index + ' 无法识别正文 ' + line)
+      const [, label, target] = match
+      const file = folder + target
+      if (pages.has(file) || file === index) throw new Error('重复正文 ' + file)
+      if (!label.endsWith('　' + title(file, read(file)))) throw new Error('核对文章标题 ' + file)
+      if (!group) {
+        group = { text: '当前可读', items: [] }
+        groups.push(group)
+      }
+      const entry = item(file, label)
+      group.items.push(entry)
+      pages.set(file, { entry, course, routes: [] })
+      sequence.push(file)
+    }
+    if (sequence.length < 2) throw new Error(index + ' 没有正文')
+    const files = readdirSync(join(docs, folder), { recursive: true })
+    for (const file of files) {
+      if (file.endsWith('.md') && !sequence.includes(folder + file.replaceAll('\\', '/'))) {
+        throw new Error('未登记正文 ' + folder + file)
+      }
+    }
+    pages.set(index, { entry: course })
+    for (const [i, file] of sequence.entries()) {
+      const page = pages.get(file)
+      page.prev = pages.get(sequence[i - 1])?.entry ?? false
+      page.next = pages.get(sequence[i + 1])?.entry ?? false
+    }
+    courses.push(course)
+    sidebar['/' + folder] = [{ text: '本课', items: [course] }, ...groups, shelf]
+  }
+
+  // A route selects lessons across courses and ends back in its own discussion.
+  const programs = []
+  for (const slug of dirs('book').filter(d => d !== 'courses')) {
+    const folder = 'book/' + slug + '/'
+    const name = title(folder, read(folder + 'index.md'))
+    const home = item(folder + 'index.md', name)
+    shelf.items.push(home)
+    read(folder + 'curriculum.md')
+    const program = { text: name, items: [item(folder + 'index.md', '方向首页'),
+      item(folder + 'curriculum.md', '课程与范围')] }
+    const dir = folder + 'paths'
+    if (existsSync(join(docs, dir))) {
+      for (const path of readdirSync(join(docs, dir)).filter(p => p.endsWith('.md')).sort()) {
+        const file = dir + '/' + path
+        const source = read(file)
+        const route = item(file, title(file, source))
+        const key = slug + '/' + path.slice(0, -3)
+        const [intro, continuation] = source.split(/^## .+ \{#continue\}$/m)
+        const lessons = [...intro.matchAll(/^\d+\. \[[^\]]+\]\(([^)]+)\)/gm)]
+          .map(m => posix.join(dir, m[1]))
+        if (!lessons.length || continuation === undefined || new Set(lessons).size !== lessons.length) {
+          throw new Error(file + ' 需要不重复的选读顺序和返回位置')
+        }
+        for (const target of lessons) {
+          if (!pages.get(target)?.course) throw new Error(file + ' 选读目标不在正文中 ' + target)
+        }
+        for (const [i, lesson] of lessons.entries()) {
+          const next = pages.get(lessons[i + 1])?.entry
+          pages.get(lesson).routes.push({
+            key, route, program: name, position: i + 1, total: lessons.length,
+            next: next ? { text: next.text, link: next.link + '?via=' + key }
+              : { text: '回到 ' + name + ' 继续读', link: route.link + '#continue' },
+          })
+        }
+        paths.set(file, { key, lessons })
+        program.items.push(route)
+      }
+    }
+    programs.push(program)
+  }
+  const list = { text: '按课程阅读', items: courses }
+  // Never repeat a direction's home in the same sidebar or imply that all
+  // courses in the library are prerequisites for every direction.
+  sidebar['/book/'] = [{ ...shelf, items: shelf.items.slice(0, 2) }, ...programs, list]
+  for (const program of programs) {
+    const home = program.items[0].link
+    sidebar[home] = [program, { ...shelf, items: shelf.items.filter(link => link.link !== home) }]
+  }
+  return { sidebar, pages, paths, shelf, list }
+}
+
+// Static hosts need old .html paths. These files stay out of Markdown, the
+// table of contents and the search index. Keep both query and fragment.
+export function writeAliases(dist, aliases) {
+  for (const [old, current] of Object.entries(aliases)) {
+    if (![old, current].every(s => /^(?:[a-z0-9_-]+\/)+[a-z0-9_-]+\.md$/.test(s))) {
+      throw new Error('非站内路径 ' + old)
+    }
+    const file = join(dist, old.replace(/\.md$/, '.html'))
+    const dest = join(dist, current.replace(/\.md$/, '.html'))
+    if (!existsSync(dest) || existsSync(file)) throw new Error('迁移目标缺失或原地址冲突 ' + old)
+    const href = posix.relative(posix.dirname(old), current).replace(/\.md$/, '.html')
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, '<!doctype html><html lang="zh-CN"><meta charset="utf-8">' +
+      '<meta name="robots" content="noindex"><title>打开教材</title>' +
+      '<script>location.replace(' + JSON.stringify(href) + '+location.search+location.hash)</script>' +
+      '<a href="' + href + '">打开教材</a></html>\n')
+  }
+}

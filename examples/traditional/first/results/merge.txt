@@ -1,0 +1,7 @@
+<stdin>:12:5: error: operand #0 does not dominate this use
+twice.mlir:13:3: error: operand #0 does not dominate this use
+8 choices and 16 loops agree with ordinary CFG and arithmetic
+choose(true,10): correct=11, original input=10
+n=0: correct=10, stale=10
+n=1: correct=11, stale=10
+n=2: correct=12, stale=10

@@ -1,0 +1,242 @@
+[
+  {
+    "x": 10,
+    "cond": true,
+    "choose_increment": 11,
+    "choose_scf": 11,
+    "adjust": 11,
+    "local": 11,
+    "early_cf": {
+      "returned": 10,
+      "calls": []
+    },
+    "early_scf": {
+      "returned": 10,
+      "calls": []
+    },
+    "too_early": {
+      "returned": 10,
+      "calls": [
+        10
+      ]
+    }
+  },
+  {
+    "x": 10,
+    "cond": false,
+    "choose_increment": 10,
+    "choose_scf": 10,
+    "adjust": 9,
+    "local": 9,
+    "early_cf": {
+      "returned": 10,
+      "calls": [
+        10
+      ]
+    },
+    "early_scf": {
+      "returned": 10,
+      "calls": [
+        10
+      ]
+    },
+    "too_early": {
+      "returned": 10,
+      "calls": [
+        10
+      ]
+    }
+  },
+  {
+    "x": 0,
+    "cond": true,
+    "choose_increment": 1,
+    "choose_scf": 1,
+    "adjust": 1,
+    "local": 1,
+    "early_cf": {
+      "returned": 0,
+      "calls": []
+    },
+    "early_scf": {
+      "returned": 0,
+      "calls": []
+    },
+    "too_early": {
+      "returned": 0,
+      "calls": [
+        0
+      ]
+    }
+  },
+  {
+    "x": 0,
+    "cond": false,
+    "choose_increment": 0,
+    "choose_scf": 0,
+    "adjust": -1,
+    "local": -1,
+    "early_cf": {
+      "returned": 0,
+      "calls": [
+        0
+      ]
+    },
+    "early_scf": {
+      "returned": 0,
+      "calls": [
+        0
+      ]
+    },
+    "too_early": {
+      "returned": 0,
+      "calls": [
+        0
+      ]
+    }
+  },
+  {
+    "x": -3,
+    "cond": true,
+    "choose_increment": -2,
+    "choose_scf": -2,
+    "adjust": -2,
+    "local": -2,
+    "early_cf": {
+      "returned": -3,
+      "calls": []
+    },
+    "early_scf": {
+      "returned": -3,
+      "calls": []
+    },
+    "too_early": {
+      "returned": -3,
+      "calls": [
+        -3
+      ]
+    }
+  },
+  {
+    "x": -3,
+    "cond": false,
+    "choose_increment": -3,
+    "choose_scf": -3,
+    "adjust": -4,
+    "local": -4,
+    "early_cf": {
+      "returned": -3,
+      "calls": [
+        -3
+      ]
+    },
+    "early_scf": {
+      "returned": -3,
+      "calls": [
+        -3
+      ]
+    },
+    "too_early": {
+      "returned": -3,
+      "calls": [
+        -3
+      ]
+    }
+  },
+  {
+    "x": 2147483646,
+    "cond": true,
+    "choose_increment": 2147483647,
+    "choose_scf": 2147483647,
+    "adjust": 2147483647,
+    "local": 2147483647,
+    "early_cf": {
+      "returned": 2147483646,
+      "calls": []
+    },
+    "early_scf": {
+      "returned": 2147483646,
+      "calls": []
+    },
+    "too_early": {
+      "returned": 2147483646,
+      "calls": [
+        2147483646
+      ]
+    }
+  },
+  {
+    "x": 2147483646,
+    "cond": false,
+    "choose_increment": 2147483646,
+    "choose_scf": 2147483646,
+    "adjust": 2147483645,
+    "local": 2147483645,
+    "early_cf": {
+      "returned": 2147483646,
+      "calls": [
+        2147483646
+      ]
+    },
+    "early_scf": {
+      "returned": 2147483646,
+      "calls": [
+        2147483646
+      ]
+    },
+    "too_early": {
+      "returned": 2147483646,
+      "calls": [
+        2147483646
+      ]
+    }
+  },
+  {
+    "x": -2147483647,
+    "cond": true,
+    "choose_increment": -2147483646,
+    "choose_scf": -2147483646,
+    "adjust": -2147483646,
+    "local": -2147483646,
+    "early_cf": {
+      "returned": -2147483647,
+      "calls": []
+    },
+    "early_scf": {
+      "returned": -2147483647,
+      "calls": []
+    },
+    "too_early": {
+      "returned": -2147483647,
+      "calls": [
+        -2147483647
+      ]
+    }
+  },
+  {
+    "x": -2147483647,
+    "cond": false,
+    "choose_increment": -2147483647,
+    "choose_scf": -2147483647,
+    "adjust": -2147483648,
+    "local": -2147483648,
+    "early_cf": {
+      "returned": -2147483647,
+      "calls": [
+        -2147483647
+      ]
+    },
+    "early_scf": {
+      "returned": -2147483647,
+      "calls": [
+        -2147483647
+      ]
+    },
+    "too_early": {
+      "returned": -2147483647,
+      "calls": [
+        -2147483647
+      ]
+    }
+  }
+]

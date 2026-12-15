@@ -1,0 +1,13 @@
+input  prefix-sum  yield-old
+[]  0  0
+[3, -2, 4]  7  0
+[-2, 0]  0  0
+[5]  5  0
+[0, 1, 0]  1  0
+[-2147483648, 2147483647]  2147483647  0
+first_square(0) = 0
+first_square(1) = 1
+first_square(2) = 4
+first_square(9) = 9
+first_square(10) = 16
+first_square(100000) = 100489

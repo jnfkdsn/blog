@@ -4,18 +4,38 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 import { withSidebar } from 'vitepress-sidebar'
 
+import { readBook } from '../../scripts/book.mjs'
+
 // Keep course source downloads as static files in links and the client router.
-process.env.VITE_EXTRA_EXTENSIONS = [process.env.VITE_EXTRA_EXTENSIONS, 'py', 'c', 'll', 'mlir', 'cu', 'ttir', 'ttgir', 'llir', 'ptx', 'csv'].filter(Boolean).join(',')
+process.env.VITE_EXTRA_EXTENSIONS = [process.env.VITE_EXTRA_EXTENSIONS, 'py', 'c', 'cpp', 'toy', 'll', 'mlir', 'cu', 'ttir', 'ttgir', 'llir', 'ptx', 'csv'].filter(Boolean).join(',')
 
 const examplesDir = fileURLToPath(new URL('../../examples/', import.meta.url))
 const pytorchSourcesDir = fileURLToPath(new URL('../../.sources/pytorch/', import.meta.url))
+
+const library = readBook(fileURLToPath(new URL('../', import.meta.url)))
 
 const vitePressConfig = defineConfig({
   base: '/blog/',
   title: '学习记录',
   description: 'AI 编译器、算子优化与推理系统知识库',
   lang: 'zh-CN',
+  transformPageData({ relativePath, frontmatter }) {
+    if (relativePath.startsWith('book/')) {
+      const lesson = library.pages.get(relativePath)
+      frontmatter.prev = lesson?.prev ?? false
+      frontmatter.next = lesson?.next ?? false
+      if (lesson && !lesson.course) {
+        frontmatter.pageClass = [frontmatter.pageClass, 'course-contents'].filter(Boolean).join(' ')
+      }
+      if (lesson?.course) {
+        frontmatter.course = lesson.course
+        frontmatter.routes = lesson.routes
+      }
+      return
+    }
+  },
   markdown: {
+    math: true,
     config(md) {
       const renderLink = md.renderer.rules.link_open!
       md.renderer.rules.link_open = (tokens, idx, options, env, renderer) => {
@@ -47,6 +67,7 @@ const vitePressConfig = defineConfig({
   themeConfig: {
     nav: [
       { text: '首页', link: '/' },
+      { text: '教材', link: '/book/' },
       { text: '知识库', link: '/notes/' },
       { text: '编程基础', link: '/notes/cpp/' },
       { text: '编译器', link: '/notes/compile/' },
@@ -57,7 +78,12 @@ const vitePressConfig = defineConfig({
         { text: '项目实战', link: '/projects/' },
       ] },
     ],
-    search: { provider: 'local' },
+    search: {
+      provider: 'local',
+      options: { translations: { button: { buttonText: '搜索', buttonAriaLabel: '搜索本站' } } },
+    },
+    sidebarMenuLabel: '课程与专题',
+    returnToTopLabel: '回到顶部',
     outline: { label: '目录', level: [2, 3] },
     docFooter: { prev: '上一篇', next: '下一篇' },
     socialLinks: [{ icon: 'github', link: 'https://github.com/jnfkdsn' }],
@@ -77,7 +103,7 @@ const scopes = [
   'posts', 'projects',
 ]
 
-export default withSidebar(vitePressConfig, scopes.map(scope => ({
+const config = withSidebar(vitePressConfig, scopes.map(scope => ({
   documentRootPath: '/docs',
   scanStartPath: scope,
   resolvePath: `/${scope}/`,
@@ -97,3 +123,6 @@ export default withSidebar(vitePressConfig, scopes.map(scope => ({
   sortMenusByFrontmatterOrder: true,
   frontmatterOrderDefaultValue: 999,
 })))
+
+Object.assign(config.themeConfig!.sidebar!, library.sidebar)
+export default config

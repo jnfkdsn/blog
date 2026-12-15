@@ -1,0 +1,8 @@
+@add_one  arith.addi
+  operand 0 <- block argument 0
+  operand 1 <- arith.constant result 0 [i32 one]
+  argument 0: uses=1 users=1 distinct=1
+@double  arith.addi
+  operand 0 <- block argument 0
+  operand 1 <- block argument 0
+  argument 0: uses=2 users=2 distinct=1

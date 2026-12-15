@@ -1,0 +1,18 @@
+fn left(c: bool, x: i32) -> i32 {
+    return x - 3 - 2
+}
+
+fn right(c: bool, x: i32) -> i32 {
+    return x - (3 - 2)
+}
+
+fn product(c: bool, x: i32) -> i32 {
+    return x - 3 * 2
+}
+
+fn effects(c: bool, x: i32) -> i32 {
+    if c && outside(x) > 0 {
+        return outside(2) - outside(3) * outside(4)
+    }
+    return 0
+}

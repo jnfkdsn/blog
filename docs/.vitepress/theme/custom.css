@@ -106,6 +106,10 @@
 @media (max-width: 480px) {
   .compact-tables .vp-doc :is(th, td) {
     padding: 7px 6px;
+    overflow-wrap: anywhere;
+  }
+  .compact-tables .vp-doc :is(th, td):first-child {
+    min-width: calc(4ch + 14px);
   }
 }
 
@@ -131,4 +135,50 @@ div[class*='language-'] {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--vp-c-text-3);
+}
+
+/* Leave room for operands and block labels on small screens. */
+@media (max-width: 480px) {
+  .mlir-intro .vp-doc div[class*='language-'] code {
+    padding-inline: 16px;
+    font-size: 13px;
+  }
+}
+
+.book-location, .book-continue, .book-choices, .book-stop {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 16px;
+}
+.book-continue, .book-stop { justify-content: space-between; }
+.book-location a, .book-continue .route-next, .book-choices a, .book-stop a {
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+}
+:is(.book-location, .book-continue, .book-choices, .book-stop) a:hover { text-decoration: underline; }
+.book-continue {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--vp-c-bg-soft);
+}
+
+/* A chapter with several articles can have a long label. Keep its description
+   on its own line on narrow screens. */
+@media (max-width: 600px) {
+  .course-contents .vp-doc li {
+    overflow-wrap: anywhere;
+    margin: 14px 0;
+  }
+  .course-contents .vp-doc li > a:first-child { display: block; }
+}
+
+.book-choices {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 24px;
 }

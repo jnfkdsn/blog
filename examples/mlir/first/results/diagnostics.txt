@@ -1,0 +1,4 @@
+loc("add.toy":2:18): error: block with no terminator, has %1 = "arith.addi"(%arg0, %0) <{overflowFlags = #arith.overflow<none>}> : (i32, i32) -> i32
+bad.mlir:11:5: error: operand #0 does not dominate this use
+<stdin>:17:7: error: 'func.return' op expects parent op 'func.func'
+regions.mlir:4:10: error: 'scf.execute_region' op op without unique scf.yield is not supported

@@ -6,6 +6,9 @@ hero:
   tagline: 编译器 · 算子优化 · 模型与推理系统
   actions:
     - theme: brand
+      text: 编译器教材
+      link: /book/
+    - theme: alt
       text: 知识库
       link: /notes/
     - theme: alt

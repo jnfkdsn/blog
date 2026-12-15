@@ -1,12 +1,12 @@
 // Publish the course's source and selected results, never local runs or caches.
-import { copyFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const excluded = new Set(['runs', '__pycache__', 'node_modules'])
 const extensions = new Set([
-  '.py', '.c', '.ll', '.txt', '.json', '.svg', '.png', '.mlir',
+  '.py', '.c', '.cpp', '.toy', '.ll', '.txt', '.json', '.svg', '.png', '.mlir',
   '.cu', '.csv', '.ttir', '.ttgir', '.llir', '.ptx', '.md',
 ])
 let count = 0
@@ -20,13 +20,20 @@ function copySelected(from, to) {
     if (entry.isDirectory()) copySelected(src, dst)
     else if (entry.isFile() && extensions.has(extname(entry.name))) {
       mkdirSync(dirname(dst), { recursive: true })
-      copyFileSync(src, dst)
+      if (extname(entry.name) === '.md') {
+        // A plain-text download may have no charset header. Only the display
+        // copy of Markdown needs a UTF-8 signature. Code and logs stay exact.
+        const text = readFileSync(src, 'utf8')
+        writeFileSync(dst, /^\uFEFF|^[\x00-\x7f]*$/.test(text) ? text : '\uFEFF' + text)
+      } else {
+        copyFileSync(src, dst)
+      }
       count++
     }
   }
 }
 
-for (const course of ['compiler_comparison', 'tvm', 'pytorch-compiler/inductor']) {
+for (const course of ['ai-basics', 'compiler_comparison', 'traditional/first', 'mlir/first', 'tvm', 'pytorch-compiler/inductor']) {
   const source = join(root, 'examples', course)
   const target = join(root, 'docs/public/examples', course)
   // Each target is generated exclusively by this script.

@@ -1,0 +1,7 @@
+fn broken(c: bool, x: i32) -> i32 {
+    if c {
+        var y: i32 = (x + )
+        outside(x * )
+    }
+    return x
+}

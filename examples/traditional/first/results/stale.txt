@@ -1,0 +1,27 @@
+repeat:                                 # @repeat
+	.cfi_startproc
+# %bb.0:
+	movl	%edi, -12(%rsp)                 # 4-byte Spill
+	xorl	%eax, %eax
+	movl	%eax, -8(%rsp)                  # 4-byte Spill
+	movl	%esi, -4(%rsp)                  # 4-byte Spill
+	jmp	.LBB1_1
+.LBB1_1:                                # =>This Inner Loop Header: Depth=1
+	movl	-12(%rsp), %ecx                 # 4-byte Reload
+	movl	-8(%rsp), %eax                  # 4-byte Reload
+	movl	-4(%rsp), %edx                  # 4-byte Reload
+	movl	%edx, -20(%rsp)                 # 4-byte Spill
+	movl	%eax, -16(%rsp)                 # 4-byte Spill
+	cmpl	%ecx, %eax
+	jge	.LBB1_3
+# %bb.2:                                #   in Loop: Header=BB1_1 Depth=1
+	movl	-20(%rsp), %eax                 # 4-byte Reload
+	movl	-16(%rsp), %ecx                 # 4-byte Reload
+	addl	$1, %ecx
+	movl	%ecx, -8(%rsp)                  # 4-byte Spill
+	movl	%eax, -4(%rsp)                  # 4-byte Spill
+	jmp	.LBB1_1
+.LBB1_3:
+	movl	-20(%rsp), %eax                 # 4-byte Reload
+	retq
+.Lfunc_end1:
