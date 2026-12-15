@@ -1,7 +1,7 @@
 ---
 order: 20
 title: 地址空间与设备存储
-updated: 2026-10-04
+updated: 2026-11-24
 ---
 
 # 地址空间与设备存储
@@ -28,7 +28,7 @@ memref<4xf32, #gpu.address_space<workgroup>>
 memref<1xf32, #gpu.address_space<private>>
 ```
 
-空间不是所有权证明。一个 global 参数仍需调用者保证实际分配、有效范围和生命周期；一个 private 临时也不意味着一定放进物理寄存器。寄存器分配与 spill 是目标实现的另一层选择。
+memory space 描述存储的访问范围。global 参数的分配和生命周期由调用约定保证；private 临时的具体位置则由目标实现决定，可能使用寄存器，也可能在 spill 后使用内存。
 
 ## 2. Workgroup 存储的产生
 
@@ -43,9 +43,9 @@ gpu.func @rotate(%x: memref<4xf32, #gpu.address_space<global>>,
 }
 ```
 
-`%tile` 不是 host 传进来的第三个参数，而是 workgroup memory attribution。每个 block 有自己的四项 tile；同一 block 的线程看到同一份存储，不同 block 不能通过这个名字共享数据。
+`%tile` 由 workgroup memory attribution 声明。每个 block 获得自己的四项 tile，组内线程共享这份存储。
 
-`%scratch` 则按线程私有。四个线程都访问 `scratch[0]`，访问的是各自的局部存储，不是四个线程争用同一个元素。本例不需要使用它，保留声明仅用于核对 private attribution 的降低；实际优化可以删除未使用存储。
+`%scratch` 按线程私有。四个线程访问 `scratch[0]` 时，各自访问自己的局部存储。本例保留这个声明以展示 private attribution 的降低；未使用的存储可在优化中删除。
 
 这种声明把存储归属与 kernel 结构绑定，不能把 tile 的内容作为跨 kernel 调用保存状态的手段。跨调用保留的数据应放到生命周期足够长的存储，通过参数传递。
 
@@ -105,7 +105,7 @@ private attribution  → kernel 内的 llvm.alloca
 ## 6. 阅读检查与衔接
 
 1. 两个 block 各有一个 `%tile`，是否能用它传递 block 0 的结果给 block 1？
-2. 四个 thread 都访问 private 的位置 0，为什么不等于访问同一地址？
+2. 四个 thread 都访问 private 的位置 0，它们各自访问哪一份存储？
 3. `addr_space=3` 的 LLVM global 为什么在本例中代表共享存储，而非 GPU global memory？
 
 接着读[同步与异步操作](./synchronization)。更复杂的连续访问、共享存储布局与填充，在[目标后端模块](../../compiler/targets/)结合二维小块分析。

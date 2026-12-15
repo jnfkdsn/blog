@@ -1,0 +1,20 @@
+[
+  {
+    "case": "contiguous",
+    "shared": 0,
+    "convert_layout": 1,
+    "shuffle": 0
+  },
+  {
+    "case": "strided",
+    "shared": 0,
+    "convert_layout": 1,
+    "shuffle": 0
+  },
+  {
+    "case": "convert",
+    "shared": 512,
+    "convert_layout": 1,
+    "shuffle": 0
+  }
+]

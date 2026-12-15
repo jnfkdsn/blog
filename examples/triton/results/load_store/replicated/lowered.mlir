@@ -1,0 +1,103 @@
+module attributes {"ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 1 : i32, ttg.shared = 0 : i32, ttg.target = "cuda:89", "ttg.threads-per-warp" = 32 : i32} {
+  llvm.mlir.global external @global_smem() {addr_space = 3 : i32, alignment = 16 : i64} : !llvm.array<0 x i8>
+  llvm.func @copy(%arg0: !llvm.ptr<1> {tt.divisibility = 16 : i32, tt.pointee_type = f32}, %arg1: !llvm.ptr<1> {tt.divisibility = 16 : i32, tt.pointee_type = f32}, %arg2: i32 {tt.divisibility = 4 : i32}, %arg3: !llvm.ptr<1>, %arg4: !llvm.ptr<1>) attributes {nvvm.kernel = 1 : ui1, nvvm.reqntid = array<i32: 32>} {
+    %0 = nvvm.read.ptx.sreg.ctaid.x : i32
+    %1 = llvm.mlir.constant(16 : i32) : i32
+    %2 = llvm.mul %0, %1 : i32
+    %3 = llvm.bitcast %2 : i32 to i32
+    %4 = llvm.mlir.undef : !llvm.struct<(i32)>
+    %5 = llvm.insertvalue %3, %4[0] : !llvm.struct<(i32)> 
+    %6 = llvm.mlir.constant(0 : index) : i32
+    %7 = nvvm.read.ptx.sreg.tid.x : i32
+    %8 = llvm.mlir.constant(31 : i32) : i32
+    %9 = llvm.and %7, %8 : i32
+    %10 = llvm.mlir.constant(32 : i32) : i32
+    %11 = llvm.mlir.constant(0 : i32) : i32
+    %12 = llvm.mlir.constant(0 : i32) : i32
+    %13 = llvm.mlir.constant(0 : i32) : i32
+    %14 = llvm.mlir.constant(0 : i32) : i32
+    %15 = llvm.mlir.constant(0 : i32) : i32
+    %16 = llvm.mlir.constant(0 : i32) : i32
+    %17 = llvm.mlir.constant(0 : i32) : i32
+    %18 = llvm.shl %9, %17 : i32
+    %19 = llvm.or %16, %18 : i32
+    %20 = llvm.mlir.constant(15 : i32) : i32
+    %21 = llvm.and %19, %20 : i32
+    %22 = llvm.mlir.constant(0 : i32) : i32
+    %23 = llvm.lshr %21, %22 : i32
+    %24 = llvm.mlir.constant(0 : i32) : i32
+    %25 = llvm.mlir.constant(0 : i32) : i32
+    %26 = llvm.or disjoint %23, %25 : i32
+    %27 = llvm.xor %15, %26 : i32
+    %28 = llvm.mlir.constant(0 : i32) : i32
+    %29 = llvm.xor %27, %28 : i32
+    %30 = llvm.add %29, %6 : i32
+    %31 = llvm.mlir.undef : !llvm.struct<(i32)>
+    %32 = llvm.insertvalue %30, %31[0] : !llvm.struct<(i32)> 
+    %33 = llvm.extractvalue %5[0] : !llvm.struct<(i32)> 
+    %34 = llvm.extractvalue %32[0] : !llvm.struct<(i32)> 
+    %35 = llvm.add %33, %34 : i32
+    %36 = llvm.mlir.undef : !llvm.struct<(i32)>
+    %37 = llvm.insertvalue %35, %36[0] : !llvm.struct<(i32)> 
+    %38 = llvm.bitcast %arg2 : i32 to i32
+    %39 = llvm.mlir.undef : !llvm.struct<(i32)>
+    %40 = llvm.insertvalue %38, %39[0] : !llvm.struct<(i32)> 
+    %41 = llvm.extractvalue %37[0] : !llvm.struct<(i32)> 
+    %42 = llvm.extractvalue %40[0] : !llvm.struct<(i32)> 
+    %43 = llvm.icmp "slt" %41, %42 : i32
+    %44 = llvm.mlir.undef : !llvm.struct<(i1)>
+    %45 = llvm.insertvalue %43, %44[0] : !llvm.struct<(i1)> 
+    %46 = llvm.bitcast %arg0 : !llvm.ptr<1> to !llvm.ptr<1>
+    %47 = llvm.mlir.undef : !llvm.struct<(ptr<1>)>
+    %48 = llvm.insertvalue %46, %47[0] : !llvm.struct<(ptr<1>)> 
+    %49 = llvm.extractvalue %48[0] : !llvm.struct<(ptr<1>)> 
+    %50 = llvm.extractvalue %37[0] : !llvm.struct<(i32)> 
+    %51 = llvm.getelementptr %49[%50] : (!llvm.ptr<1>, i32) -> !llvm.ptr<1>, f32
+    %52 = llvm.mlir.undef : !llvm.struct<(ptr<1>)>
+    %53 = llvm.insertvalue %51, %52[0] : !llvm.struct<(ptr<1>)> 
+    %54 = llvm.mlir.constant(-7.000000e+00 : f32) : f32
+    %55 = llvm.bitcast %54 : f32 to f32
+    %56 = llvm.mlir.undef : !llvm.struct<(f32)>
+    %57 = llvm.insertvalue %55, %56[0] : !llvm.struct<(f32)> 
+    %58 = llvm.extractvalue %53[0] : !llvm.struct<(ptr<1>)> 
+    %59 = llvm.extractvalue %45[0] : !llvm.struct<(i1)> 
+    %60 = llvm.extractvalue %57[0] : !llvm.struct<(f32)> 
+    %61 = llvm.mlir.undef : vector<1xf32>
+    %62 = llvm.mlir.constant(0 : index) : i32
+    %63 = llvm.insertelement %60, %61[%62 : i32] : vector<1xf32>
+    %64 = llvm.bitcast %63 : vector<1xf32> to i32
+    %65 = llvm.inline_asm has_side_effects asm_dialect = att operand_attrs = [] "mov.u32 $0, $1;\0A\09@$3 ld.global.b32 { $0 }, [ $2 + 0 ];", "=r,r,l,b" %64, %58, %59 : (i32, !llvm.ptr<1>, i1) -> i32
+    %66 = llvm.bitcast %65 : i32 to vector<1xf32>
+    %67 = llvm.mlir.constant(0 : index) : i32
+    %68 = llvm.extractelement %66[%67 : i32] : vector<1xf32>
+    %69 = llvm.mlir.undef : !llvm.struct<(f32)>
+    %70 = llvm.insertvalue %68, %69[0] : !llvm.struct<(f32)> 
+    %71 = llvm.bitcast %arg1 : !llvm.ptr<1> to !llvm.ptr<1>
+    %72 = llvm.mlir.undef : !llvm.struct<(ptr<1>)>
+    %73 = llvm.insertvalue %71, %72[0] : !llvm.struct<(ptr<1>)> 
+    %74 = llvm.extractvalue %73[0] : !llvm.struct<(ptr<1>)> 
+    %75 = llvm.extractvalue %37[0] : !llvm.struct<(i32)> 
+    %76 = llvm.getelementptr %74[%75] : (!llvm.ptr<1>, i32) -> !llvm.ptr<1>, f32
+    %77 = llvm.mlir.undef : !llvm.struct<(ptr<1>)>
+    %78 = llvm.insertvalue %76, %77[0] : !llvm.struct<(ptr<1>)> 
+    %79 = llvm.extractvalue %78[0] : !llvm.struct<(ptr<1>)> 
+    %80 = llvm.extractvalue %70[0] : !llvm.struct<(f32)> 
+    %81 = llvm.mlir.constant(0 : i32) : i32
+    %82 = nvvm.read.ptx.sreg.tid.x : i32
+    %83 = llvm.mlir.constant(31 : i32) : i32
+    %84 = llvm.and %82, %83 : i32
+    %85 = llvm.mlir.constant(32 : i32) : i32
+    %86 = llvm.mlir.constant(0 : i32) : i32
+    %87 = llvm.mlir.constant(16 : i32) : i32
+    %88 = llvm.and %84, %87 : i32
+    %89 = llvm.icmp "eq" %88, %81 : i32
+    %90 = llvm.mlir.undef : vector<1xf32>
+    %91 = llvm.bitcast %80 : f32 to f32
+    %92 = llvm.mlir.constant(0 : i32) : i32
+    %93 = llvm.insertelement %91, %90[%92 : i32] : vector<1xf32>
+    %94 = llvm.bitcast %93 : vector<1xf32> to i32
+    %95 = llvm.inline_asm has_side_effects asm_dialect = att operand_attrs = [] "@$2 st.global.b32 [ $1 + 0 ], { $0 };", "r,l,b" %94, %79, %89 : (i32, !llvm.ptr<1>, i1) -> !llvm.void
+    llvm.return
+  }
+}
+

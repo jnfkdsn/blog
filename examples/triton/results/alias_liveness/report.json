@@ -1,0 +1,70 @@
+{
+  "triton": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "execution": "native analysis only",
+  "cases": {
+    "origins": {
+      "input": "origins.mlir",
+      "flags": [
+        "--test-print-alias"
+      ],
+      "remarks": [
+        "%0 -> %0",
+        "%1 -> %1",
+        "%2 -> %0",
+        "%3 -> %0,%1"
+      ],
+      "barriers": 0
+    },
+    "lifetime": {
+      "input": "lifetime.mlir",
+      "flags": [
+        "--test-print-allocation"
+      ],
+      "remarks": [
+        "early",
+        "offset = 0, size = 2048",
+        "offset = 0, size = 2048",
+        "size = 2048",
+        "late",
+        "offset = 0, size = 2048",
+        "offset = 2048, size = 2048",
+        "size = 4096"
+      ],
+      "barriers": 0
+    },
+    "regions_alias": {
+      "input": "regions.mlir",
+      "flags": [
+        "--test-print-alias"
+      ],
+      "remarks": [
+        "%0 -> %0",
+        "%1 -> %0",
+        "%2 -> %0"
+      ],
+      "barriers": 0
+    },
+    "regions": {
+      "input": "regions.mlir",
+      "flags": [
+        "--allocate-shared-memory-nv=compute-capability=89 ptx-version=88",
+        "--test-print-buffer-region"
+      ],
+      "remarks": [
+        "Buffers: [0, 8192]",
+        "Buffers: [8192, 8192]",
+        "All Shared Regions: [0, 8192], [8192, 8192]"
+      ],
+      "barriers": 0
+    },
+    "regions_barriers": {
+      "input": "regions.mlir",
+      "flags": [
+        "--test-print-membar"
+      ],
+      "remarks": [],
+      "barriers": 0
+    }
+  }
+}

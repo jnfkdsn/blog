@@ -1,0 +1,895 @@
+{
+  "triton": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "target": "sm_89",
+  "gpu": true,
+  "cases": {
+    "tile32x64_s1": {
+      "config": [
+        32,
+        64,
+        1,
+        0,
+        false
+      ],
+      "compile_shape": [
+        64,
+        128,
+        128
+      ],
+      "shared": 6144,
+      "mma_static": 8,
+      "cp_async_static": 0,
+      "tests": [
+        {
+          "shape": [
+            64,
+            128,
+            0
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            64,
+            128,
+            0
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            16,
+            16,
+            1
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            16,
+            16,
+            1
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            32,
+            64,
+            32
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            32,
+            64,
+            32
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            33,
+            65,
+            33
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            33,
+            65,
+            33
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            64,
+            128,
+            128
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            64,
+            128,
+            128
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            129,
+            257,
+            65
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            129,
+            257,
+            65
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        }
+      ],
+      "registers_per_thread": 56,
+      "local_bytes_per_thread": 0,
+      "triton_n_spills": 0,
+      "shared_bytes_per_cta": 6144,
+      "max_active_ctas_per_sm": 9,
+      "max_active_warps_per_sm": 36,
+      "device_limits": {
+        "max_threads_per_sm": 1536,
+        "registers_per_sm": 65536,
+        "shared_bytes_per_sm": 102400,
+        "warp_size": 32
+      }
+    },
+    "tile32x64_s3": {
+      "config": [
+        32,
+        64,
+        3,
+        0,
+        false
+      ],
+      "compile_shape": [
+        64,
+        128,
+        128
+      ],
+      "shared": 12288,
+      "mma_static": 8,
+      "cp_async_static": 9,
+      "tests": [
+        {
+          "shape": [
+            64,
+            128,
+            0
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            64,
+            128,
+            0
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            16,
+            16,
+            1
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            16,
+            16,
+            1
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            32,
+            64,
+            32
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            32,
+            64,
+            32
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            33,
+            65,
+            33
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            33,
+            65,
+            33
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            64,
+            128,
+            128
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            64,
+            128,
+            128
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            129,
+            257,
+            65
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            129,
+            257,
+            65
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        }
+      ],
+      "registers_per_thread": 46,
+      "local_bytes_per_thread": 0,
+      "triton_n_spills": 0,
+      "shared_bytes_per_cta": 12288,
+      "max_active_ctas_per_sm": 7,
+      "max_active_warps_per_sm": 28,
+      "device_limits": {
+        "max_threads_per_sm": 1536,
+        "registers_per_sm": 65536,
+        "shared_bytes_per_sm": 102400,
+        "warp_size": 32
+      }
+    },
+    "tile64x128_s3": {
+      "config": [
+        64,
+        128,
+        3,
+        0,
+        false
+      ],
+      "compile_shape": [
+        64,
+        128,
+        128
+      ],
+      "shared": 24576,
+      "mma_static": 32,
+      "cp_async_static": 18,
+      "tests": [
+        {
+          "shape": [
+            64,
+            128,
+            0
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            64,
+            128,
+            0
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            16,
+            16,
+            1
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            16,
+            16,
+            1
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            32,
+            64,
+            32
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            32,
+            64,
+            32
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            33,
+            65,
+            33
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            33,
+            65,
+            33
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            64,
+            128,
+            128
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            64,
+            128,
+            128
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            129,
+            257,
+            65
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            129,
+            257,
+            65
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        }
+      ],
+      "registers_per_thread": 106,
+      "local_bytes_per_thread": 0,
+      "triton_n_spills": 0,
+      "shared_bytes_per_cta": 24576,
+      "max_active_ctas_per_sm": 4,
+      "max_active_warps_per_sm": 16,
+      "device_limits": {
+        "max_threads_per_sm": 1536,
+        "registers_per_sm": 65536,
+        "shared_bytes_per_sm": 102400,
+        "warp_size": 32
+      }
+    },
+    "tile64x128_cap64": {
+      "config": [
+        64,
+        128,
+        3,
+        64,
+        false
+      ],
+      "compile_shape": [
+        64,
+        128,
+        128
+      ],
+      "shared": 24576,
+      "mma_static": 32,
+      "cp_async_static": 18,
+      "tests": [
+        {
+          "shape": [
+            64,
+            128,
+            0
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            64,
+            128,
+            0
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            16,
+            16,
+            1
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            16,
+            16,
+            1
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            32,
+            64,
+            32
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            32,
+            64,
+            32
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            33,
+            65,
+            33
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            33,
+            65,
+            33
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            64,
+            128,
+            128
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            64,
+            128,
+            128
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            129,
+            257,
+            65
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            129,
+            257,
+            65
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        }
+      ],
+      "registers_per_thread": 64,
+      "local_bytes_per_thread": 816,
+      "triton_n_spills": 204,
+      "shared_bytes_per_cta": 24576,
+      "max_active_ctas_per_sm": 4,
+      "max_active_warps_per_sm": 16,
+      "device_limits": {
+        "max_threads_per_sm": 1536,
+        "registers_per_sm": 65536,
+        "shared_bytes_per_sm": 102400,
+        "warp_size": 32
+      }
+    },
+    "tile32x64_epilogue": {
+      "config": [
+        32,
+        64,
+        3,
+        0,
+        true
+      ],
+      "compile_shape": [
+        64,
+        128,
+        128
+      ],
+      "shared": 12288,
+      "mma_static": 8,
+      "cp_async_static": 9,
+      "tests": [
+        {
+          "shape": [
+            64,
+            128,
+            0
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            64,
+            128,
+            0
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            16,
+            16,
+            1
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            16,
+            16,
+            1
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            32,
+            64,
+            32
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            32,
+            64,
+            32
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            33,
+            65,
+            33
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            33,
+            65,
+            33
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            64,
+            128,
+            128
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            64,
+            128,
+            128
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            129,
+            257,
+            65
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "shape": [
+            129,
+            257,
+            65
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        }
+      ],
+      "registers_per_thread": 52,
+      "local_bytes_per_thread": 0,
+      "triton_n_spills": 0,
+      "shared_bytes_per_cta": 12288,
+      "max_active_ctas_per_sm": 7,
+      "max_active_warps_per_sm": 28,
+      "device_limits": {
+        "max_threads_per_sm": 1536,
+        "registers_per_sm": 65536,
+        "shared_bytes_per_sm": 102400,
+        "warp_size": 32
+      }
+    }
+  },
+  "bench": {
+    "shape": [
+      1024,
+      1024,
+      512
+    ],
+    "method": "do_bench_cudagraph, rep=40 ms, six alternating-order rounds",
+    "timed_region": "device kernel sequence with reused inputs, no compile/allocation",
+    "cases": {
+      "tile32x64_s1": {
+        "samples_ms": [
+          0.05995229103661686,
+          0.060014475870643604,
+          0.05871746098553693,
+          0.06052780327159688,
+          0.05872510743031304,
+          0.06053995463522165
+        ],
+        "grid": [
+          32,
+          16,
+          1
+        ],
+        "registers_per_thread": 56,
+        "local_bytes_per_thread": 0,
+        "triton_n_spills": 0,
+        "shared_bytes_per_cta": 6144,
+        "max_active_ctas_per_sm": 9,
+        "max_active_warps_per_sm": 36,
+        "device_limits": {
+          "max_threads_per_sm": 1536,
+          "registers_per_sm": 65536,
+          "shared_bytes_per_sm": 102400,
+          "warp_size": 32
+        },
+        "exact": true,
+        "median_ms": 0.05998338345363023,
+        "tflops": 17.90065451759735
+      },
+      "tile32x64_s3": {
+        "samples_ms": [
+          0.05625640027663287,
+          0.05616659607005484,
+          0.056946973800659176,
+          0.05602378619493112,
+          0.05698729433492925,
+          0.05633034971338757
+        ],
+        "grid": [
+          32,
+          16,
+          1
+        ],
+        "registers_per_thread": 48,
+        "local_bytes_per_thread": 0,
+        "triton_n_spills": 0,
+        "shared_bytes_per_cta": 12288,
+        "max_active_ctas_per_sm": 7,
+        "max_active_warps_per_sm": 28,
+        "device_limits": {
+          "max_threads_per_sm": 1536,
+          "registers_per_sm": 65536,
+          "shared_bytes_per_sm": 102400,
+          "warp_size": 32
+        },
+        "exact": true,
+        "median_ms": 0.05629337499501022,
+        "tflops": 19.07403533888624
+      },
+      "tile64x128_s3": {
+        "samples_ms": [
+          0.05342044022650206,
+          0.05175198585756363,
+          0.053639230712281286,
+          0.0519432005335073,
+          0.053869744376428615,
+          0.05215277184642875
+        ],
+        "grid": [
+          16,
+          8,
+          1
+        ],
+        "registers_per_thread": 158,
+        "local_bytes_per_thread": 0,
+        "triton_n_spills": 0,
+        "shared_bytes_per_cta": 24576,
+        "max_active_ctas_per_sm": 3,
+        "max_active_warps_per_sm": 12,
+        "device_limits": {
+          "max_threads_per_sm": 1536,
+          "registers_per_sm": 65536,
+          "shared_bytes_per_sm": 102400,
+          "warp_size": 32
+        },
+        "exact": true,
+        "median_ms": 0.0527866060364654,
+        "tflops": 20.341179413168764
+      },
+      "tile64x128_cap64": {
+        "samples_ms": [
+          0.4232917245510405,
+          0.4190332269155851,
+          0.42121042234707723,
+          0.42172311352145286,
+          0.4206575579347864,
+          0.4249573956365171
+        ],
+        "grid": [
+          16,
+          8,
+          1
+        ],
+        "registers_per_thread": 64,
+        "local_bytes_per_thread": 688,
+        "triton_n_spills": 172,
+        "shared_bytes_per_cta": 24576,
+        "max_active_ctas_per_sm": 4,
+        "max_active_warps_per_sm": 16,
+        "device_limits": {
+          "max_threads_per_sm": 1536,
+          "registers_per_sm": 65536,
+          "shared_bytes_per_sm": 102400,
+          "warp_size": 32
+        },
+        "exact": true,
+        "median_ms": 0.4214667679342651,
+        "tflops": 2.547631048736607
+      }
+    }
+  },
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

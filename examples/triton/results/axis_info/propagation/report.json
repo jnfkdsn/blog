@@ -1,0 +1,24 @@
+{
+  "reference_source_commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "command": [
+    "/workspace/artifacts/venvs/inductor-gpu/bin/python",
+    "blog/examples/triton/axis_info/observe.py",
+    "--input",
+    "blog/examples/triton/axis_info/propagation.mlir",
+    "--output",
+    "blog/examples/triton/results/axis_info/propagation"
+  ],
+  "commands": [
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir",
+      "--test-print-alignment",
+      "--verify-each"
+    ]
+  ],
+  "input_sha256": "9765ee6123738ec5a5e22b8dd6b91d7e0c6a5f6420a1c819e44476e35b114469",
+  "observer_sha256": "a78795fe6ce65aa10e1dd883ea718ed58916b7593c2c1c0d315b6074e44bd705",
+  "triton_opt_sha256": "c4a1543f10e36deefac03a519098b8b2c4ae18e7702ef877676e66be4ccedc9a",
+  "fact_count": 30,
+  "device_execution": false
+}

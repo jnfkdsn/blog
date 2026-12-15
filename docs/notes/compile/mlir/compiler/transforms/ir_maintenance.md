@@ -1,14 +1,14 @@
 ---
 order: 25
 title: CFG 克隆、移动与符号维护
-updated: 2026-10-04
+updated: 2026-11-24
 ---
 
 # CFG 克隆、移动与符号维护
 
 [C++ IR API](./ir_api)介绍了创建、替换和删除。面对一个有分支、嵌套Region和函数调用的函数，操作还要维护不同种类的关系：SSA引用、CFG边、Region所有权以及符号解析。
 
-本章围绕同一个helper函数完成两项工作：先重命名并复制它，再尝试移动其中的常量。这样可以直接看到哪些引用随克隆改变，哪些仍指向原符号，以及为什么“节点已经移过去”还不等于变换合法。
+本章围绕同一个 helper 函数完成重命名、克隆和常量移动。通过比较修改前后的引用，观察哪些对象需要重新映射，以及移动后如何检查支配与作用域。
 
 ## 1. 一个函数里的几种连接
 
@@ -39,7 +39,7 @@ if (failed(table.rename(helper, "renamed")))
 
 目标名称必须不存在；本例先选择确定无冲突的新名。实际输出中caller的调用变为call @renamed，符号表查询也以新名称找到同一函数。
 
-SSA的RAUW不能替代这件事：函数符号不是caller中的某个SSA operand。相反，改一个SymbolRef也不会自动替换函数体中的SSA值。[SymbolTable接口](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/IR/SymbolTable.h)提供专门的使用与重命名机制。
+函数调用通过符号引用定位 callee，这类引用由 [SymbolTable 接口](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/IR/SymbolTable.h) 查询和更新。函数体内的 SSA operands 则由 Value 的使用关系连接，使用 RAUW 等接口修改。
 
 ## 3. 克隆整个 CFG 的映射
 
@@ -52,11 +52,11 @@ copy.setName("helper_copy");
 table.insert(copy);
 ```
 
-clone递归复制函数体，并建立旧Block/Value到新对象的映射。新函数的入口参数不是旧参数，branch successor必须指向新函数中的Block，merge参数和内部操作结果也属于新对象。
+Clone 递归复制函数体，建立旧 Block/Value 到新对象的映射。新函数使用自己的入口参数和操作结果，分支的 successor 也映射到新 Block。
 
 固定探针检查了四个Block的归属、BlockArgument身份、条件分支的两个目标，以及嵌套if里的add左值确实是新函数的x参数。输出全部确认映射成立。
 
-这不表示所有引用都改成新实体。clone里的call @leaf仍然指向原模块中的leaf，因为SymbolRef属于符号解析关系，不在SSA/Block映射的同一层。若要克隆一个相互调用的函数集合，还需设计相应符号映射；递归调用也不能仅靠IRMapping自动改名。
+clone 中的 call @leaf 仍通过符号解析指向原模块的 leaf。克隆相互调用或递归的函数集合时，需要在 SSA/Block 映射之外，另行建立符号映射并更新调用。
 
 ## 4. 跨 Block 移动破坏了什么
 
@@ -72,7 +72,7 @@ entry: branch flag -> yes / no
 
 固定工程只在编译器对象上构造这个反例，验证失败后把one移回入口terminator前，重新验证成功。它没有把非法IR编译执行。
 
-moveBefore负责改变位置和拥有链，不负责替变换证明所有operand可用、所有uses受支配或区域捕获合法。若跨越IsolatedFromAbove边界，还需通过合法参数/操作结构传值，不能把原来的外部SSA引用直接带进去。
+`moveBefore` 更新操作的位置和所属容器。调用前需要检查移动后的 operands 是否可用、结果是否仍支配 uses，以及 Region 是否允许相应捕获。跨越 `IsolatedFromAbove` 时，应通过参数或合法操作结构传值。
 
 ## 5. Verifier 通过之后仍要证明语义
 
@@ -82,11 +82,11 @@ moveBefore负责改变位置和拥有链，不负责替变换证明所有operand
 
 ## 6. 未知符号作用域的保守策略
 
-还有一类输入：某个未注册操作带Region，它可能定义新的符号表。工具不知道是否应该向内部搜索，也不能把“没查到use”当成确定没有引用。
+未注册的带 Region 操作可能定义额外符号表。工具缺少相应信息时，需要保守处理其内部引用，待结构明确后再重命名。
 
 固定工程在模块body上调用getSymbolUses，遇到这种未知区域返回无法完整确定的结果。随后由本工具自己的保护条件拒绝重命名，保留原符号h。
 
-要注意查询范围：对SymbolTable操作本身查询，不等同于扫描其body；符号表边界会限制遍历。本例明确查询body Region。也不要把工具加的保护条件说成所有版本rename都会自动拒绝未知结构，应核对所用版本实现及调用前提。
+本例在符号表的 body Region 中查询使用者。符号表操作本身与 body 的查询范围不同，嵌套符号表也会限制遍历；工具据此加入保护检查，保证重命名覆盖已知的引用范围。
 
 在真实工程里，如果新操作本来就属于已知方言，应注册它并提供明确结构；保守拒绝适用于当前确实无法理解的输入边界。
 

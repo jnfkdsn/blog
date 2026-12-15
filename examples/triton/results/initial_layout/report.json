@@ -1,0 +1,18 @@
+{
+  "version": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "input_sha256": "6b324910e01ca5bb8b9f0a3961164090b3b6f85ac7c392ed16b6493942e0523c",
+  "cases": [
+    {
+      "warps": 4,
+      "pipeline": "any(convert-triton-to-tritongpu{enable-source-remat=false num-ctas=1 num-warps=4 target=cuda:89 threads-per-warp=32})",
+      "layout_conversions": 4
+    },
+    {
+      "warps": 1,
+      "pipeline": "any(convert-triton-to-tritongpu{enable-source-remat=false num-ctas=1 num-warps=1 target=cuda:89 threads-per-warp=32})",
+      "layout_conversions": 4
+    }
+  ],
+  "device_execution": false
+}

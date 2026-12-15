@@ -1,0 +1,514 @@
+{
+  "triton": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "target": "sm_89",
+  "gpu": true,
+  "num_warps": 4,
+  "cases": {
+    "main": {
+      "BN": 32,
+      "transposed_storage": false,
+      "epilogue": false,
+      "dtype": "fp16",
+      "shared_bytes": 4096,
+      "mma": [
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32"
+      ],
+      "ldmatrix": [
+        "ldmatrix.sync.aligned.m8n8.x4.shared.b16",
+        "ldmatrix.sync.aligned.m8n8.x4.shared.b16",
+        "ldmatrix.sync.aligned.m8n8.x4.trans.shared.b16",
+        "ldmatrix.sync.aligned.m8n8.x4.trans.shared.b16"
+      ],
+      "fma_count": 0,
+      "tests": [
+        {
+          "M": 32,
+          "N": 32,
+          "K": 32,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 32,
+          "N": 32,
+          "K": 32,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 17,
+          "N": 19,
+          "K": 23,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 17,
+          "N": 19,
+          "K": 23,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 1,
+          "N": 1,
+          "K": 1,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 1,
+          "N": 1,
+          "K": 1,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 32,
+          "N": 32,
+          "K": 0,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 32,
+          "N": 32,
+          "K": 0,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 0,
+          "N": 19,
+          "K": 32,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 0,
+          "N": 19,
+          "K": 32,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        }
+      ]
+    },
+    "wide": {
+      "BN": 64,
+      "transposed_storage": false,
+      "epilogue": false,
+      "dtype": "fp16",
+      "shared_bytes": 8192,
+      "mma": [
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32"
+      ],
+      "ldmatrix": [
+        "ldmatrix.sync.aligned.m8n8.x4.shared.b16",
+        "ldmatrix.sync.aligned.m8n8.x4.shared.b16",
+        "ldmatrix.sync.aligned.m8n8.x4.shared.b16",
+        "ldmatrix.sync.aligned.m8n8.x4.shared.b16",
+        "ldmatrix.sync.aligned.m8n8.x4.trans.shared.b16",
+        "ldmatrix.sync.aligned.m8n8.x4.trans.shared.b16"
+      ],
+      "fma_count": 0,
+      "tests": [
+        {
+          "M": 32,
+          "N": 64,
+          "K": 32,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 32,
+          "N": 64,
+          "K": 32,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 17,
+          "N": 19,
+          "K": 23,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 17,
+          "N": 19,
+          "K": 23,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 1,
+          "N": 1,
+          "K": 1,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 1,
+          "N": 1,
+          "K": 1,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 32,
+          "N": 64,
+          "K": 0,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 32,
+          "N": 64,
+          "K": 0,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 0,
+          "N": 19,
+          "K": 32,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 0,
+          "N": 19,
+          "K": 32,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        }
+      ]
+    },
+    "transposed": {
+      "BN": 32,
+      "transposed_storage": true,
+      "epilogue": false,
+      "dtype": "fp16",
+      "shared_bytes": 4096,
+      "mma": [
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32"
+      ],
+      "ldmatrix": [
+        "ldmatrix.sync.aligned.m8n8.x4.shared.b16",
+        "ldmatrix.sync.aligned.m8n8.x4.shared.b16"
+      ],
+      "fma_count": 0,
+      "tests": [
+        {
+          "M": 32,
+          "N": 32,
+          "K": 32,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 32,
+          "N": 32,
+          "K": 32,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 17,
+          "N": 19,
+          "K": 23,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 17,
+          "N": 19,
+          "K": 23,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 1,
+          "N": 1,
+          "K": 1,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 1,
+          "N": 1,
+          "K": 1,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 32,
+          "N": 32,
+          "K": 0,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 32,
+          "N": 32,
+          "K": 0,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 0,
+          "N": 19,
+          "K": 32,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 0,
+          "N": 19,
+          "K": 32,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        }
+      ]
+    },
+    "epilogue": {
+      "BN": 32,
+      "transposed_storage": false,
+      "epilogue": true,
+      "dtype": "fp16",
+      "shared_bytes": 4096,
+      "mma": [
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32"
+      ],
+      "ldmatrix": [
+        "ldmatrix.sync.aligned.m8n8.x4.shared.b16",
+        "ldmatrix.sync.aligned.m8n8.x4.shared.b16",
+        "ldmatrix.sync.aligned.m8n8.x4.trans.shared.b16",
+        "ldmatrix.sync.aligned.m8n8.x4.trans.shared.b16"
+      ],
+      "fma_count": 8,
+      "tests": [
+        {
+          "M": 32,
+          "N": 32,
+          "K": 32,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 32,
+          "N": 32,
+          "K": 32,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 17,
+          "N": 19,
+          "K": 23,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 17,
+          "N": 19,
+          "K": 23,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 1,
+          "N": 1,
+          "K": 1,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 1,
+          "N": 1,
+          "K": 1,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 32,
+          "N": 32,
+          "K": 0,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 32,
+          "N": 32,
+          "K": 0,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 0,
+          "N": 19,
+          "K": 32,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 0,
+          "N": 19,
+          "K": 32,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        }
+      ]
+    },
+    "ieee": {
+      "BN": 32,
+      "transposed_storage": false,
+      "epilogue": false,
+      "dtype": "fp32",
+      "shared_bytes": 8192,
+      "mma": [],
+      "ldmatrix": [],
+      "fma_count": 256,
+      "tests": [
+        {
+          "M": 32,
+          "N": 32,
+          "K": 32,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 32,
+          "N": 32,
+          "K": 32,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 17,
+          "N": 19,
+          "K": 23,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 17,
+          "N": 19,
+          "K": 23,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 1,
+          "N": 1,
+          "K": 1,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 1,
+          "N": 1,
+          "K": 1,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 32,
+          "N": 32,
+          "K": 0,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 32,
+          "N": 32,
+          "K": 0,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 0,
+          "N": 19,
+          "K": 32,
+          "seed": 7,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "M": 0,
+          "N": 19,
+          "K": 32,
+          "seed": 23,
+          "exact": true,
+          "guard_ok": true
+        }
+      ]
+    }
+  },
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

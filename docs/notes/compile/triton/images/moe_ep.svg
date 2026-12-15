@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="470" viewBox="0 0 1080 470" role="img" aria-labelledby="title desc">
+<title id="title">EP 的发送排列与返回关系</title>
+<desc id="desc">来源进程按目的 rank 排列 assignment，分发到各专家拥有者。专家输出恢复接收顺序后逆向交换，再按来源的排列恢复 token 并加权合并。</desc>
+<defs><marker id="blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9" fill="#326ca8"/></marker><marker id="orange" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9" fill="#b3661f"/></marker></defs>
+<rect width="1080" height="470" rx="14" fill="#f8fafc"/>
+<g font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" fill="#172c43">
+<text x="28" y="35" font-size="22" font-weight="bold">一份 assignment 的身份贯穿两次交换</text>
+<text x="28" y="62" font-size="15">(来源 rank, token 行, top-k 槽位) → 目的专家 → 原 token</text>
+<rect x="26" y="95" width="254" height="218" rx="10" fill="#e8f1fa" stroke="#7da0c4"/>
+<text x="46" y="124" font-size="19" font-weight="bold">来源 rank r</text>
+<text x="46" y="158" font-size="17">X、expert_id、weight</text>
+<text x="46" y="190" font-size="17">q = token × k + slot</text>
+<text x="46" y="225" font-size="17">按 owner(expert) 排序</text>
+<text x="46" y="253" font-size="17">得到发送排列 P_r</text>
+<text x="46" y="289" font-size="15">发送：X[P_r // k] 与身份</text>
+<rect x="355" y="133" width="260" height="142" rx="10" fill="#edf2f7" stroke="#94a8be"/>
+<text x="376" y="165" font-size="20" font-weight="bold">Dispatch / All-to-All</text>
+<text x="376" y="199" font-size="17">C[r,d]：r 发给 d 的行数</text>
+<text x="376" y="231" font-size="17">目的端按来源拼接输入</text>
+<text x="376" y="255" font-size="14">再按本地专家分组计算</text>
+<path d="M280 202 H350" stroke="#326ca8" stroke-width="3" fill="none" marker-end="url(#blue)"/>
+<path d="M615 202 H654 M654 120 V294" stroke="#326ca8" stroke-width="3" fill="none"/>
+<g font-size="17">
+<rect x="706" y="96" width="342" height="48" rx="7" fill="#e8f1fa" stroke="#7da0c4"/><text x="722" y="126">rank 0：专家 0、1　接收 4 行</text>
+<rect x="706" y="154" width="342" height="48" rx="7" fill="#e8f1fa" stroke="#7da0c4"/><text x="722" y="184">rank 1：专家 2、3　接收 5 行</text>
+<rect x="706" y="212" width="342" height="48" rx="7" fill="#fff1db" stroke="#bd873d"/><text x="722" y="242">rank 2：专家 4、5　接收 5 行</text>
+<rect x="706" y="270" width="342" height="48" rx="7" fill="#e8f1fa" stroke="#7da0c4"/><text x="722" y="300">rank 3：专家 6、7　接收 4 行</text>
+</g>
+<g stroke="#326ca8" stroke-width="2" fill="none" marker-end="url(#blue)"><path d="M654 120 H699"/><path d="M654 178 H699"/><path d="M654 236 H699"/><path d="M654 294 H699"/></g>
+<text x="711" y="341" font-size="15" fill="#855221">rank 2 本地 T=0，仍要执行收到的专家任务</text>
+<path d="M880 354 V395 H166 V321" stroke="#b3661f" stroke-width="3" fill="none" marker-end="url(#orange)"/>
+<rect x="296" y="366" width="519" height="58" rx="8" fill="#fff1db" stroke="#bd873d"/>
+<text x="314" y="389" font-size="17">结果恢复接收顺序 → 逆向交换 → 按 P_r 写回 q</text>
+<text x="314" y="413" font-size="15">来源端乘路由权重并合并；send / recv counts 互换</text>
+<text x="28" y="452" font-size="14" fill="#506274">图中接收行数来自四进程 mixed 用例；计数矩阵的行和为 [6,4,0,8]，列和为 [4,5,5,4]。</text>
+</g></svg>

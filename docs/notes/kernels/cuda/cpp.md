@@ -1,7 +1,7 @@
 ---
 order: 1
 title: CUDA 所需的 C++ 前置知识
-updated: 2026-09-09
+updated: 2026-11-24
 tags: [cpp, cuda, raii, template]
 ---
 
@@ -22,7 +22,7 @@ tags: [cpp, cuda, raii, template]
 
 CPU [多线程](/notes/cpp/concurrency) 和 [内存模型](/notes/cpp/memory_model) 在开发调度器与 runtime 时进一步学习，不必作为第一个 kernel 的全部前置。
 
-## 地址不等于可在任意处理器上解引用
+## 指针的地址空间与访问条件
 
 在典型独立 GPU 上，host 和 device 使用不同的物理存储；UVA、managed memory、映射内存等提供不同地址与访问机制，不能简单归纳为所有 CPU/GPU 指针完全隔离或完全通用。持有一个地址，仍需知道它属于何种分配、谁可以访问、何时可访问。
 
@@ -83,9 +83,9 @@ __global__ void relu_kernel(const T* input, T* output, int n) {
 }
 ```
 
-这是用于理解参数的示例，假定一维 launch 的 `blockDim.x == BLOCK_SIZE`、n 非负、索引不溢出且分配足够大。host 在 n 为 0 时跳过 launch；非空时例如选择 `relu_kernel<float, 256>`，并使用 256 个线程。模板参数不会自动设置实际 launch 配置，也不替代设备限制检查。
+示例假定一维 launch，blockDim.x 与 BLOCK_SIZE 一致，n 非负，索引和分配范围有效。n=0 时 host 跳过启动；非空时可选择 relu_kernel<float,256> 并启动 256 个线程，同时确认配置满足设备限制。
 
-`const T*` 限制通过 input 写入，不保证没有其他别名写同一地址。多个线程或多个 kernel 的冲突仍需通过布局和同步协议避免。`constexpr` 函数可以运行时执行；非类型模板参数则要求相应编译期实参，详见模板篇。
+`const T*` 提供只读输入路径，其他别名的并发写入仍需通过布局与同步避免。`constexpr` 函数可在运行时执行，非类型模板参数则使用编译期实参，详见模板篇。
 
 ## host 标准库与 device 代码的边界
 
@@ -98,8 +98,8 @@ host 可以用 vector 保存输入、用 unique_ptr 管理资源、用线程池�
 资源拥有者应覆盖资源最后一次使用。launch 返回通常只说明完成提交；任务的输入、输出和异步拷贝所用 host buffer 都有各自的使用期限。
 
 - 同一 stream 的操作有相应顺序；跨 stream 的依赖通常通过 event 等机制建立。
-- 用完成事件判断能否复用 buffer，不能只根据提交函数已经返回。
-- 传统 cudaFree 可能引入隐式同步；不要把析构释放当作可扩展的调度协议。
+- 等完成事件确认旧数据消费结束后，再复用 buffer。
+- 传统 cudaFree 可能隐式同步，异步调度应显式管理资源的完成与回收。
 - 使用 cudaMallocAsync/cudaFreeAsync 时，要明确分配、访问、释放在 stream 中的顺序，尤其是跨 stream 使用。
 - GPU 拿到裸指针不会增加 host 上 shared_ptr 的引用计数，调度器仍需保活 owner。
 

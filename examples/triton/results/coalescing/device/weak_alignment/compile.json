@@ -1,0 +1,47 @@
+{
+  "selected_ir": "cleaned.mlir",
+  "shared_bytes": 4096,
+  "input_sha256": "c5b8c9d3ab5178367efd1c24bb3b52f013f31df33cb09f05ecd9e731b31f87fc",
+  "cubin_sha256": "0ad470fea452d728bd391716b5fdbe8220b58215385b57dc900fd058bf7d6f14",
+  "commands": [
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/artifacts/triton-memory-attribution-20261203/device/weak_alignment/input.mlir",
+      "--verify-each"
+    ],
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/artifacts/triton-memory-attribution-20261203/device/weak_alignment/before.mlir",
+      "--tritongpu-coalesce",
+      "--verify-each"
+    ],
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/artifacts/triton-memory-attribution-20261203/device/weak_alignment/after.mlir",
+      "--tritongpu-remove-layout-conversions",
+      "--verify-each"
+    ]
+  ],
+  "ptxas_command": [
+    "/workspace/artifacts/venvs/inductor-gpu/lib/python3.12/site-packages/triton/backends/nvidia/bin/ptxas",
+    "-lineinfo",
+    "-v",
+    "--regAllocOptLevel=2",
+    "--gpu-name=sm_89",
+    "/workspace/artifacts/triton-memory-attribution-20261203/device/weak_alignment/kernel.ptx.txt",
+    "-o",
+    "/workspace/artifacts/triton-memory-attribution-20261203/device/.cache/weak_alignment/reassembled.cubin"
+  ],
+  "sass_global_instructions": [
+    "/*01f0*/              @!P0 LDG.E R4, [R2.64] ;                                  /* 0x0000000802048981 */",
+    "/*0220*/              @!P1 LDG.E R5, [R6.64] ;                                  /* 0x0000000806059981 */",
+    "/*0310*/              @!P4 LDG.E R6, [R2.64] ;                                  /* 0x000000080206c981 */",
+    "/*0330*/              @!P3 LDG.E R7, [R12.64] ;                                 /* 0x000000080c07b981 */",
+    "/*0350*/              @!P2 LDG.E R8, [R14.64] ;                                 /* 0x000000080e08a981 */",
+    "/*03b0*/              @!P0 LDG.E R10, [R18.64] ;                                /* 0x00000008120a8981 */",
+    "/*03c0*/              @!P1 LDG.E R9, [R16.64] ;                                 /* 0x0000000810099981 */",
+    "/*03d0*/              @!P6 LDG.E R11, [R20.64] ;                                /* 0x00000008140be981 */",
+    "/*0560*/                   STG.E.128 [R2.64], R16 ;                             /* 0x0000001002007986 */",
+    "/*0570*/                   STG.E.128 [R2.64+0x800], R20 ;                       /* 0x0008001402007986 */"
+  ]
+}

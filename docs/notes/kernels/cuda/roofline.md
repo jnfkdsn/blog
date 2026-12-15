@@ -1,7 +1,7 @@
 ---
 order: 4
 title: Roofline 分析
-updated: 2026-05-18
+updated: 2026-12-14
 tags: [cuda, performance, roofline]
 status: draft
 ---
@@ -10,133 +10,62 @@ status: draft
 相关路线：[算子编程与优化](/notes/kernels/)  
 相关实践：[Softmax 算子实现与优化](/posts/softmax) / [CUDA 矩阵乘法](/posts/GEMM)
 
-### Roofline Model
-Roofline Model 是判断一个 kernel **瓶颈在计算还是在访存**的核心工具。它用一张图回答一个问题：**我的 kernel 跑到了硬件极限的百分之多少？瓶颈是什么？**
+## Roofline Model
 
-```
-             性能 (FLOPS)
-                 │
-  Peak Compute ──┤─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ──────────────
-                 │                                          /
-                 │                                        /
-                 │                                      /  ← Roofline
-                 │                                    /
-                 │                   ┌───────┐      /
-                 │                   │ GEMM  │    /    compute-bound 区域
-                 │                   └───────┘  /
-                 │                            /
-                 │                          /
-                 │           ┌────────┐   /
-                 │           │  Conv  │ /
-                 │           └────────/
-                 │    ┌──────────┐  /
-                 │    │ Softmax  │/
-                 │    └────────/─┘  memory-bound 区域
-                 │           /
-                 │         / ← 斜率 = Peak Memory Bandwidth
-                 │       /
-                 │     /
-                 │   /
-                 │ /
-                 └──────────────────────────────────────── 算术强度
-                              ↑                           (FLOPs/Byte)
-                          Ridge Point
-```
+假设一台机器每秒最多做 35.6 万亿次 FP32 浮点运算，显存带宽为 936 GB/s。某个内核平均每传输 1 字节做 20 次浮点运算。即使把显存带宽全用上，能支持的计算速度也只有 $936\times20=18{,}720$ GFLOP/s，即 18.72 TFLOP/s。
 
-### 核心概念
+如果能让相同的工作只传一半数据，这个数能跟着翻倍吗？
 
-**1. 算术强度 (Arithmetic Intensity, AI)**
+![在每秒 936 GB 的带宽和每秒 35.6 万亿次的计算上限下，强度为 20 时带宽最多支持每秒 18.72 万亿次，约 38 处转入水平线。](./images/roofline.svg)
 
-$$\text{AI} = \frac{\text{FLOPs（总浮点运算次数）}}{\text{Bytes（总内存传输量）}}$$
+读图时，横轴向右走一倍，从 20 到 40。带宽对应的上限会升到 37.44 TFLOP/s。可计算峰值只有 35.6 TFLOP/s，图上的线已经拐平了。即使读写量减半，也不能把模型中的性能上限从 18.72 提高到 37.44。
 
-单位是 FLOPs/Byte。"每搬运一字节数据，做了多少次运算"。
+## 核心概念
 
-**2. 硬件上限 (Roofline 的两条线)**
+设某次执行有 $F$ 次浮点运算，在考察的那一层存储上传输 $B$ 字节。**算术强度**为 $I=F/B$，单位是 FLOP/字节。传输字节数包含读和写。换成缓存级别的带宽，就要用相应层次的传输量重算 $I$。
 
-GPU 有两个独立的硬件上限：
-- **计算天花板**（水平线）：Peak Compute，如 RTX 3090 FP32 = 35.6 TFLOPS
-- **带宽天花板**（斜线）：Peak BW × AI，如 RTX 3090 = 936 GB/s × AI
+设计算峰值为 $P$，带宽为 $W$。完成全部计算至少需要 $F/P$ 秒，传完数据至少需要 $B/W$ 秒。即使两项能完全重叠，总时间 $t$ 也要满足
 
-理论性能上限是两者的较小值：
+$$
+\begin{aligned}
+t &\ge \max(F/P,\ B/W),\\
+F/t &\le \min(P,\ WI).
+\end{aligned}
+$$
 
-$$\text{Attainable Performance} = \min\left(\text{Peak Compute}, \quad \text{Peak BW} \times \text{AI}\right)$$
+取下方的那条线，就得到图中的折线。两条上限相等时，$I=P/W$。这就是**拐点**（ridge point）。本例采用线性坐标，[Nsight Compute 的 Roofline 图](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#roofline-charts)常用双对数坐标。
 
-**3. Ridge Point（脊点/拐点）**
+当算术强度小于拐点时，模型中较低的是带宽上限。高于拐点时，计算峰值给出较低的上限。实际内核还可能受指令依赖、并发度、同步或其他存储层次限制。仅凭图上位置还不能判断一次具体执行为何慢。
 
-两条线的交点，分界 memory-bound 和 compute-bound：
+## 完整示例 Softmax
 
-$$\text{Ridge Point} = \frac{\text{Peak Compute}}{\text{Peak BW}}$$
+[寄存器缓存版 Softmax V3](/posts/softmax)读入一行，把每格的指数值保留到分母求和结束，再用它做除法。先估计一次 `1024 × 4096` 的 FP32 输入至少要把多少有效数据送进送出。假设输入从显存来、结果写回显存，暂且不计额外读写与缓存复用。
 
-- AI < Ridge Point → **memory-bound**（计算单元在等数据）→ 优化访存
-- AI > Ridge Point → **compute-bound**（带宽有余量）→ 优化计算
+| 一项工作 | 有效字节 |
+| --- | ---: |
+| 每格读一个 4 字节数 | 16,777,216 |
+| 每格写一个 4 字节数 | 16,777,216 |
+| 合计 | 33,554,432 |
 
-### 完整示例 Softmax
+这等于 **32 MiB**。标称带宽用十进制的 GB/s，代入时用完整的字节数。沿用这组实验的 RTX 3090 参数，带宽按 936 GB/s 计，FP32 峰值按 35.6 TFLOP/s 计。理想化搬运时间为
 
-**Step 1：查硬件参数**
+$$
+\frac{33{,}554{,}432}{936\times 10^9}
+\ \mathrm{s}\ \approx 0.03585\ \mathrm{ms}.
+$$
 
-```
-RTX 3090:
-  FP32 Peak Compute:       35.6 TFLOPS
-  GDDR6X Bandwidth:        936 GB/s
-  L2 Cache:                6 MB
+每格粗记一次比较、减法、指数、求和中的加法和归一化除法。忽略并行归约的额外工作，合计 20,971,520 次，除以字节数就是 $5/8=0.625$ 次每字节。带宽直线给出每秒约 5850 亿次的上限。若将它们都近似成一次普通浮点运算，这个点远在拐点 $35.6\times10^{12}/(936\times10^9)\approx38$ 左侧。指数、比较和除法的吞吐与普通乘加不同，粗略计数只适合初步定位。
 
-Ridge Point = 35.6 TFLOPS / 936 GB/s ≈ 38 FLOPs/Byte
-```
+原帖记录的 V3 一次耗时约 0.042 ms。用相同字节数除以它，得到**有效带宽约 799 GB/s**，相当于标称带宽的 85.4%。这个比值不能说明计算单元忙了多久，也没有测出 DRAM 实际传了多少字节。若要查剩余时间，先看缓存命中、寄存器溢出和实际读写量，再看规约等待及指令吞吐。
 
+## 用 ncu 自动画 Roofline
 
-**Step 2：算算术强度**
-
-以 Softmax V3（[寄存器缓存版本](/posts/softmax)），M=1024, N=4096 为例：
-
-```
-数据传输量 (Bytes):
-  读 input:   M × N × 4 = 1024 × 4096 × 4 = 16 MB
-  写 output:  M × N × 4 = 16 MB
-  总计:       32 MB = 3.2 × 10^7 Bytes
-
-计算量 (FLOPs):
-  对每个元素:
-    fmaxf 比较:   1 FLOP     (Step 1: 求 max)
-    减法:         1 FLOP     (x[j] - max)
-    exp:          ~1 FLOP    (特殊函数, SFU 执行, 按 1 FLOP 近似)
-    加法:         1 FLOP     (累加到 sum)
-    乘法:         1 FLOP     (× inv_sum)
-  总计:  5 × M × N = 5 × 1024 × 4096 ≈ 2.10 × 10^7 FLOPs
-
-算术强度:
-  AI = 2.10 × 10^7 / 3.2 × 10^7 ≈ 0.66 FLOPs/Byte
-```
-
-这里把 `exp` 近似成 1 FLOP 只是为了做粗略 Roofline 定位。`exp`、`sin`、`cos` 这类特殊函数通常由 SFU 执行，真实延迟和吞吐不一定能被 FLOPs 完整表达。遇到这类 kernel，Roofline 只能先判断大方向，最终还要结合 Nsight Compute 的指令统计和 stall 原因。
-
-**Step 3：画 Roofline 并定位**
-
-```
-  AI = 0.66,  Ridge Point = 38
-
-  0.66 << 38 → 极度 memory-bound
-
-  理论性能上限 = 936 GB/s × 0.66 = 617 GFLOPS
-  理论最短时间 = 32 MB / 936 GB/s = 0.034 ms
-  实测时间 = 0.04ms, 计算效率85%
-```
-
-> "给定一个 kernel，如何优化？"
-
-```
-1. 算 AI = FLOPs / Bytes
-2. 查 Ridge Point = Peak Compute / Peak BW
-3. 判断:
-   AI < Ridge → memory-bound → 减少访存、fusion、向量化、缓存
-   AI > Ridge → compute-bound → Tensor Core、tiling、减少冗余计算
-4. 实测有效带宽或算力利用率 → 看达到理论上限的百分之多少
-5. ncu profile → 找具体瓶颈 (bank conflict、occupancy、指令延迟)
-```
-
-### 用 ncu 自动画 Roofline
+先用 [Nsight Compute 的列表命令](https://docs.nvidia.com/nsight-compute/NsightComputeCli/index.html)确认安装版本提供哪些指标与图表。以下写法可用于列出了 `roofline` 集合的版本，例如 2024.1.1。最后一行需要可用的 GPU、已编译的程序和采集权限。
 
 ```bash
-# ncu 加 --set roofline 会自动测量 kernel 并画 Roofline 图
+ncu --list-sets
+ncu --list-sections
 ncu --set roofline -o softmax_roofline ./softmax_test
-# 用 Nsight Compute GUI 打开 .ncu-rep 文件
 ```
+
+在 Nsight Compute 中打开生成的报告，核对所选内核、精度、存储层次和图表采用的操作计数。计数方式不同时，手算点和报告里的点可能落在不同位置。

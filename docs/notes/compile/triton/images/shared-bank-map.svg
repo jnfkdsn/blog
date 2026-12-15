@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="310" viewBox="0 0 960 310" role="img" aria-label="Banks used when lane i reads logical element i comma 3">
+<rect width="960" height="310" fill="#ffffff"/>
+<text x="25" y="32" font-family="sans-serif" font-size="22" fill="#203044">lane i reads (i,3): one FP32 per lane</text>
+<text x="25" y="70" font-family="sans-serif" font-size="19" fill="#203044">Plain: 1 bank</text>
+<rect x="25" y="89" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="30" y="112" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="60" y="89" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="65" y="112" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="95" y="89" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="100" y="112" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="130" y="89" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="135" y="112" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="165" y="89" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="170" y="112" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="200" y="89" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="205" y="112" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="235" y="89" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="240" y="112" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="270" y="89" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="275" y="112" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="25" y="128" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="30" y="151" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="60" y="128" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="65" y="151" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="95" y="128" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="100" y="151" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="130" y="128" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="135" y="151" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="165" y="128" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="170" y="151" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="200" y="128" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="205" y="151" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="235" y="128" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="240" y="151" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="270" y="128" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="275" y="151" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="25" y="167" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="30" y="190" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="60" y="167" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="65" y="190" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="95" y="167" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="100" y="190" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="130" y="167" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="135" y="190" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="165" y="167" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="170" y="190" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="200" y="167" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="205" y="190" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="235" y="167" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="240" y="190" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="270" y="167" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="275" y="190" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="25" y="206" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="30" y="229" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="60" y="206" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="65" y="229" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="95" y="206" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="100" y="229" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="130" y="206" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="135" y="229" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="165" y="206" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="170" y="229" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="200" y="206" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="205" y="229" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="235" y="206" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="240" y="229" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="270" y="206" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="275" y="229" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<text x="25" y="266" font-family="sans-serif" font-size="13" fill="#203044">cells: lanes 0–31; numbers: bank</text>
+<text x="345" y="70" font-family="sans-serif" font-size="19" fill="#203044">XOR: 32 banks</text>
+<rect x="345" y="89" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="350" y="112" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="380" y="89" width="32" height="34" rx="3" fill="hsl(94,50%,88%)" stroke="#b6c0cd"/>
+<text x="385" y="112" font-family="sans-serif" font-size="15" fill="#203044">2</text>
+<rect x="415" y="89" width="32" height="34" rx="3" fill="hsl(47,50%,88%)" stroke="#b6c0cd"/>
+<text x="420" y="112" font-family="sans-serif" font-size="15" fill="#203044">1</text>
+<rect x="450" y="89" width="32" height="34" rx="3" fill="hsl(0,50%,88%)" stroke="#b6c0cd"/>
+<text x="455" y="112" font-family="sans-serif" font-size="15" fill="#203044">0</text>
+<rect x="485" y="89" width="32" height="34" rx="3" fill="hsl(329,50%,88%)" stroke="#b6c0cd"/>
+<text x="490" y="112" font-family="sans-serif" font-size="15" fill="#203044">7</text>
+<rect x="520" y="89" width="32" height="34" rx="3" fill="hsl(282,50%,88%)" stroke="#b6c0cd"/>
+<text x="525" y="112" font-family="sans-serif" font-size="15" fill="#203044">6</text>
+<rect x="555" y="89" width="32" height="34" rx="3" fill="hsl(235,50%,88%)" stroke="#b6c0cd"/>
+<text x="560" y="112" font-family="sans-serif" font-size="15" fill="#203044">5</text>
+<rect x="590" y="89" width="32" height="34" rx="3" fill="hsl(188,50%,88%)" stroke="#b6c0cd"/>
+<text x="595" y="112" font-family="sans-serif" font-size="15" fill="#203044">4</text>
+<rect x="345" y="128" width="32" height="34" rx="3" fill="hsl(157,50%,88%)" stroke="#b6c0cd"/>
+<text x="350" y="151" font-family="sans-serif" font-size="15" fill="#203044">11</text>
+<rect x="380" y="128" width="32" height="34" rx="3" fill="hsl(110,50%,88%)" stroke="#b6c0cd"/>
+<text x="385" y="151" font-family="sans-serif" font-size="15" fill="#203044">10</text>
+<rect x="415" y="128" width="32" height="34" rx="3" fill="hsl(63,50%,88%)" stroke="#b6c0cd"/>
+<text x="420" y="151" font-family="sans-serif" font-size="15" fill="#203044">9</text>
+<rect x="450" y="128" width="32" height="34" rx="3" fill="hsl(16,50%,88%)" stroke="#b6c0cd"/>
+<text x="455" y="151" font-family="sans-serif" font-size="15" fill="#203044">8</text>
+<rect x="485" y="128" width="32" height="34" rx="3" fill="hsl(345,50%,88%)" stroke="#b6c0cd"/>
+<text x="490" y="151" font-family="sans-serif" font-size="15" fill="#203044">15</text>
+<rect x="520" y="128" width="32" height="34" rx="3" fill="hsl(298,50%,88%)" stroke="#b6c0cd"/>
+<text x="525" y="151" font-family="sans-serif" font-size="15" fill="#203044">14</text>
+<rect x="555" y="128" width="32" height="34" rx="3" fill="hsl(251,50%,88%)" stroke="#b6c0cd"/>
+<text x="560" y="151" font-family="sans-serif" font-size="15" fill="#203044">13</text>
+<rect x="590" y="128" width="32" height="34" rx="3" fill="hsl(204,50%,88%)" stroke="#b6c0cd"/>
+<text x="595" y="151" font-family="sans-serif" font-size="15" fill="#203044">12</text>
+<rect x="345" y="167" width="32" height="34" rx="3" fill="hsl(173,50%,88%)" stroke="#b6c0cd"/>
+<text x="350" y="190" font-family="sans-serif" font-size="15" fill="#203044">19</text>
+<rect x="380" y="167" width="32" height="34" rx="3" fill="hsl(126,50%,88%)" stroke="#b6c0cd"/>
+<text x="385" y="190" font-family="sans-serif" font-size="15" fill="#203044">18</text>
+<rect x="415" y="167" width="32" height="34" rx="3" fill="hsl(79,50%,88%)" stroke="#b6c0cd"/>
+<text x="420" y="190" font-family="sans-serif" font-size="15" fill="#203044">17</text>
+<rect x="450" y="167" width="32" height="34" rx="3" fill="hsl(32,50%,88%)" stroke="#b6c0cd"/>
+<text x="455" y="190" font-family="sans-serif" font-size="15" fill="#203044">16</text>
+<rect x="485" y="167" width="32" height="34" rx="3" fill="hsl(1,50%,88%)" stroke="#b6c0cd"/>
+<text x="490" y="190" font-family="sans-serif" font-size="15" fill="#203044">23</text>
+<rect x="520" y="167" width="32" height="34" rx="3" fill="hsl(314,50%,88%)" stroke="#b6c0cd"/>
+<text x="525" y="190" font-family="sans-serif" font-size="15" fill="#203044">22</text>
+<rect x="555" y="167" width="32" height="34" rx="3" fill="hsl(267,50%,88%)" stroke="#b6c0cd"/>
+<text x="560" y="190" font-family="sans-serif" font-size="15" fill="#203044">21</text>
+<rect x="590" y="167" width="32" height="34" rx="3" fill="hsl(220,50%,88%)" stroke="#b6c0cd"/>
+<text x="595" y="190" font-family="sans-serif" font-size="15" fill="#203044">20</text>
+<rect x="345" y="206" width="32" height="34" rx="3" fill="hsl(189,50%,88%)" stroke="#b6c0cd"/>
+<text x="350" y="229" font-family="sans-serif" font-size="15" fill="#203044">27</text>
+<rect x="380" y="206" width="32" height="34" rx="3" fill="hsl(142,50%,88%)" stroke="#b6c0cd"/>
+<text x="385" y="229" font-family="sans-serif" font-size="15" fill="#203044">26</text>
+<rect x="415" y="206" width="32" height="34" rx="3" fill="hsl(95,50%,88%)" stroke="#b6c0cd"/>
+<text x="420" y="229" font-family="sans-serif" font-size="15" fill="#203044">25</text>
+<rect x="450" y="206" width="32" height="34" rx="3" fill="hsl(48,50%,88%)" stroke="#b6c0cd"/>
+<text x="455" y="229" font-family="sans-serif" font-size="15" fill="#203044">24</text>
+<rect x="485" y="206" width="32" height="34" rx="3" fill="hsl(17,50%,88%)" stroke="#b6c0cd"/>
+<text x="490" y="229" font-family="sans-serif" font-size="15" fill="#203044">31</text>
+<rect x="520" y="206" width="32" height="34" rx="3" fill="hsl(330,50%,88%)" stroke="#b6c0cd"/>
+<text x="525" y="229" font-family="sans-serif" font-size="15" fill="#203044">30</text>
+<rect x="555" y="206" width="32" height="34" rx="3" fill="hsl(283,50%,88%)" stroke="#b6c0cd"/>
+<text x="560" y="229" font-family="sans-serif" font-size="15" fill="#203044">29</text>
+<rect x="590" y="206" width="32" height="34" rx="3" fill="hsl(236,50%,88%)" stroke="#b6c0cd"/>
+<text x="595" y="229" font-family="sans-serif" font-size="15" fill="#203044">28</text>
+<text x="345" y="266" font-family="sans-serif" font-size="13" fill="#203044">cells: lanes 0–31; numbers: bank</text>
+<text x="665" y="70" font-family="sans-serif" font-size="19" fill="#203044">vec=4: 8 banks</text>
+<rect x="665" y="89" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="670" y="112" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="700" y="89" width="32" height="34" rx="3" fill="hsl(329,50%,88%)" stroke="#b6c0cd"/>
+<text x="705" y="112" font-family="sans-serif" font-size="15" fill="#203044">7</text>
+<rect x="735" y="89" width="32" height="34" rx="3" fill="hsl(157,50%,88%)" stroke="#b6c0cd"/>
+<text x="740" y="112" font-family="sans-serif" font-size="15" fill="#203044">11</text>
+<rect x="770" y="89" width="32" height="34" rx="3" fill="hsl(345,50%,88%)" stroke="#b6c0cd"/>
+<text x="775" y="112" font-family="sans-serif" font-size="15" fill="#203044">15</text>
+<rect x="805" y="89" width="32" height="34" rx="3" fill="hsl(173,50%,88%)" stroke="#b6c0cd"/>
+<text x="810" y="112" font-family="sans-serif" font-size="15" fill="#203044">19</text>
+<rect x="840" y="89" width="32" height="34" rx="3" fill="hsl(1,50%,88%)" stroke="#b6c0cd"/>
+<text x="845" y="112" font-family="sans-serif" font-size="15" fill="#203044">23</text>
+<rect x="875" y="89" width="32" height="34" rx="3" fill="hsl(189,50%,88%)" stroke="#b6c0cd"/>
+<text x="880" y="112" font-family="sans-serif" font-size="15" fill="#203044">27</text>
+<rect x="910" y="89" width="32" height="34" rx="3" fill="hsl(17,50%,88%)" stroke="#b6c0cd"/>
+<text x="915" y="112" font-family="sans-serif" font-size="15" fill="#203044">31</text>
+<rect x="665" y="128" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="670" y="151" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="700" y="128" width="32" height="34" rx="3" fill="hsl(329,50%,88%)" stroke="#b6c0cd"/>
+<text x="705" y="151" font-family="sans-serif" font-size="15" fill="#203044">7</text>
+<rect x="735" y="128" width="32" height="34" rx="3" fill="hsl(157,50%,88%)" stroke="#b6c0cd"/>
+<text x="740" y="151" font-family="sans-serif" font-size="15" fill="#203044">11</text>
+<rect x="770" y="128" width="32" height="34" rx="3" fill="hsl(345,50%,88%)" stroke="#b6c0cd"/>
+<text x="775" y="151" font-family="sans-serif" font-size="15" fill="#203044">15</text>
+<rect x="805" y="128" width="32" height="34" rx="3" fill="hsl(173,50%,88%)" stroke="#b6c0cd"/>
+<text x="810" y="151" font-family="sans-serif" font-size="15" fill="#203044">19</text>
+<rect x="840" y="128" width="32" height="34" rx="3" fill="hsl(1,50%,88%)" stroke="#b6c0cd"/>
+<text x="845" y="151" font-family="sans-serif" font-size="15" fill="#203044">23</text>
+<rect x="875" y="128" width="32" height="34" rx="3" fill="hsl(189,50%,88%)" stroke="#b6c0cd"/>
+<text x="880" y="151" font-family="sans-serif" font-size="15" fill="#203044">27</text>
+<rect x="910" y="128" width="32" height="34" rx="3" fill="hsl(17,50%,88%)" stroke="#b6c0cd"/>
+<text x="915" y="151" font-family="sans-serif" font-size="15" fill="#203044">31</text>
+<rect x="665" y="167" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="670" y="190" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="700" y="167" width="32" height="34" rx="3" fill="hsl(329,50%,88%)" stroke="#b6c0cd"/>
+<text x="705" y="190" font-family="sans-serif" font-size="15" fill="#203044">7</text>
+<rect x="735" y="167" width="32" height="34" rx="3" fill="hsl(157,50%,88%)" stroke="#b6c0cd"/>
+<text x="740" y="190" font-family="sans-serif" font-size="15" fill="#203044">11</text>
+<rect x="770" y="167" width="32" height="34" rx="3" fill="hsl(345,50%,88%)" stroke="#b6c0cd"/>
+<text x="775" y="190" font-family="sans-serif" font-size="15" fill="#203044">15</text>
+<rect x="805" y="167" width="32" height="34" rx="3" fill="hsl(173,50%,88%)" stroke="#b6c0cd"/>
+<text x="810" y="190" font-family="sans-serif" font-size="15" fill="#203044">19</text>
+<rect x="840" y="167" width="32" height="34" rx="3" fill="hsl(1,50%,88%)" stroke="#b6c0cd"/>
+<text x="845" y="190" font-family="sans-serif" font-size="15" fill="#203044">23</text>
+<rect x="875" y="167" width="32" height="34" rx="3" fill="hsl(189,50%,88%)" stroke="#b6c0cd"/>
+<text x="880" y="190" font-family="sans-serif" font-size="15" fill="#203044">27</text>
+<rect x="910" y="167" width="32" height="34" rx="3" fill="hsl(17,50%,88%)" stroke="#b6c0cd"/>
+<text x="915" y="190" font-family="sans-serif" font-size="15" fill="#203044">31</text>
+<rect x="665" y="206" width="32" height="34" rx="3" fill="hsl(141,50%,88%)" stroke="#b6c0cd"/>
+<text x="670" y="229" font-family="sans-serif" font-size="15" fill="#203044">3</text>
+<rect x="700" y="206" width="32" height="34" rx="3" fill="hsl(329,50%,88%)" stroke="#b6c0cd"/>
+<text x="705" y="229" font-family="sans-serif" font-size="15" fill="#203044">7</text>
+<rect x="735" y="206" width="32" height="34" rx="3" fill="hsl(157,50%,88%)" stroke="#b6c0cd"/>
+<text x="740" y="229" font-family="sans-serif" font-size="15" fill="#203044">11</text>
+<rect x="770" y="206" width="32" height="34" rx="3" fill="hsl(345,50%,88%)" stroke="#b6c0cd"/>
+<text x="775" y="229" font-family="sans-serif" font-size="15" fill="#203044">15</text>
+<rect x="805" y="206" width="32" height="34" rx="3" fill="hsl(173,50%,88%)" stroke="#b6c0cd"/>
+<text x="810" y="229" font-family="sans-serif" font-size="15" fill="#203044">19</text>
+<rect x="840" y="206" width="32" height="34" rx="3" fill="hsl(1,50%,88%)" stroke="#b6c0cd"/>
+<text x="845" y="229" font-family="sans-serif" font-size="15" fill="#203044">23</text>
+<rect x="875" y="206" width="32" height="34" rx="3" fill="hsl(189,50%,88%)" stroke="#b6c0cd"/>
+<text x="880" y="229" font-family="sans-serif" font-size="15" fill="#203044">27</text>
+<rect x="910" y="206" width="32" height="34" rx="3" fill="hsl(17,50%,88%)" stroke="#b6c0cd"/>
+<text x="915" y="229" font-family="sans-serif" font-size="15" fill="#203044">31</text>
+<text x="665" y="266" font-family="sans-serif" font-size="13" fill="#203044">cells: lanes 0–31; numbers: bank</text>
+</svg>

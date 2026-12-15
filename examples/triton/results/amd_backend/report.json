@@ -1,0 +1,72 @@
+{
+  "version": "3.8.0",
+  "source_commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "matrix_instr_nonkdim": 0,
+  "device_validation": false,
+  "cases": {
+    "gfx942_add": {
+      "shared": 0,
+      "warps": 4,
+      "warp_size": 64,
+      "hsaco_bytes": 5432,
+      "mfma_instructions": {},
+      "wavefront_size": [
+        "64"
+      ]
+    },
+    "gfx942_sum": {
+      "shared": 16,
+      "warps": 4,
+      "warp_size": 64,
+      "hsaco_bytes": 6104,
+      "mfma_instructions": {},
+      "wavefront_size": [
+        "64"
+      ]
+    },
+    "gfx942_matmul": {
+      "shared": 4096,
+      "warps": 4,
+      "warp_size": 64,
+      "hsaco_bytes": 6072,
+      "mfma_instructions": {
+        "v_mfma_f32_32x32x8_f16": 4
+      },
+      "wavefront_size": [
+        "64"
+      ]
+    },
+    "gfx950_add": {
+      "shared": 0,
+      "warps": 4,
+      "warp_size": 64,
+      "hsaco_bytes": 5432,
+      "mfma_instructions": {},
+      "wavefront_size": [
+        "64"
+      ]
+    },
+    "gfx950_sum": {
+      "shared": 16,
+      "warps": 4,
+      "warp_size": 64,
+      "hsaco_bytes": 6104,
+      "mfma_instructions": {},
+      "wavefront_size": [
+        "64"
+      ]
+    },
+    "gfx950_matmul": {
+      "shared": 4096,
+      "warps": 4,
+      "warp_size": 64,
+      "hsaco_bytes": 5896,
+      "mfma_instructions": {
+        "v_mfma_f32_32x32x16_f16": 2
+      },
+      "wavefront_size": [
+        "64"
+      ]
+    }
+  }
+}

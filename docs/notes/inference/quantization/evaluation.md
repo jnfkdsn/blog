@@ -1,7 +1,7 @@
 ---
 order: 40
 title: 量化部署与评测
-updated: 2026-10-17
+updated: 2026-11-24
 ---
 
 # 量化部署与评测
@@ -20,7 +20,7 @@ LLMC、LMQuant、MI-optimize 等工具比较适合做多算法复现和公平比
 * storage saving：存储节省；
 * calibration time：PTQ 生产量化模型的时间成本。
 
-理论上参数变小会加速，但实际是否加速取决于系统实现，所以 benchmark 必须测真实 throughput，而不能只看 bitwidth。
+参数压缩降低存储量，实际吞吐还取决于解包、转换与计算实现，因此 benchmark 需要测量完整执行路径。
 
 ### 生成质量
 

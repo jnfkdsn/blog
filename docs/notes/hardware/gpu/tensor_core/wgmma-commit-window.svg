@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 254" role="img" aria-labelledby="t d">
+<title id="t">相同的两个 K 切片与两个不同的提交边界</title>
+<desc id="d">上方单独提交允许在 wait 1 后复用 S0。下方合并提交时，wait 1 仍可能让整个组处于在途状态。</desc>
+<rect width="820" height="254" rx="12" fill="#f6f8fa"/>
+<g font-family="sans-serif" fill="#233944" font-size="16">
+<text x="24" y="30" font-weight="bold">同一 warpgroup 执行 K0、K1</text><text x="555" y="30" font-weight="bold">wait_group 1 返回时</text>
+<g fill="#d7eeeb" stroke="#4c8b85"><rect x="137" y="58" width="167" height="48" rx="6"/><rect x="137" y="144" width="354" height="48" rx="6"/></g>
+<rect x="324" y="58" width="167" height="48" rx="6" fill="#e8e5f4" stroke="#8b83a9"/>
+<text x="24" y="89">逐条提交</text><text x="24" y="175">合并提交</text>
+<g text-anchor="middle"><text x="220" y="88">G0 · K0 读 S0</text><text x="407" y="88">G1 · K1 读 S1</text><text x="314" y="174">G0 · K0 读 S0，K1 读 S1</text></g>
+<path d="M505 82h33m-7 -6 7 6 -7 6 M505 168h33m-7 -6 7 6 -7 6" stroke="#425d66" fill="none" stroke-width="2"/>
+<text x="555" y="76">G0 保证完成，可归还 S0</text><text x="555" y="100">G1 仍可能写 D</text>
+<text x="555" y="162">整个 G0 仍可能在途</text><text x="555" y="186">S0 与 D 都须继续等待</text>
+<text x="24" y="231">框表示一次 commit 划出的工作范围；两种方案计算相同的部分和。</text></g></svg>

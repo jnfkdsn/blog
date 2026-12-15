@@ -1,0 +1,5 @@
+{
+  "change": "consumer cluster 0 -> 3, stages unchanged",
+  "native_verifier": true,
+  "gpu": false
+}

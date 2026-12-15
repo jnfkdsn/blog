@@ -1,8 +1,10 @@
 ---
 order: 120
 title: Store 与 InsertSlice：冗余搬运的源头预防
-updated: 2026-10-16
+updated: 2026-12-15
 tags: [ai-compiler, npu, mlir, tensor, bufferization]
+prev: false
+next: false
 ---
 
 # Store 与 InsertSlice：冗余搬运的源头预防
@@ -54,7 +56,7 @@ updated[k,i,j] = output[k,i,j]    当 k ≠ offset
 
 这里能够直接回答一个常见疑问：**`insert_slice` 确实让局部结果重新组成了函数所需的完整形状，但它还决定更新哪些元素、保留哪些元素。** 只说“为了让类型相同”会漏掉这部分语义。把同一块数据插到第 4 张小图，返回类型完全一样，计算结果却变了。
 
-这也不是所有 Store 后面都必须出现的结构。如果函数只需要返回局部结果，就没有这个完整张量的组装需求；如果已经处于 MemRef IR，写入目标内存也不需要靠 Tensor SSA 的结果来表达更新。[Tensor 官方定义](https://mlir.llvm.org/docs/Dialects/TensorOps/#tensorinsert_slice-tensorinsertsliceop)描述的是子集更新，而不是一种通用的类型转换。
+是否需要 InsertSlice，取决于返回结果的表示：返回完整 Tensor 时要组装各子集，返回局部结果时可直接使用局部值；进入 MemRef 后，更新则由对目标存储的写入表达。[Tensor 官方定义](https://mlir.llvm.org/docs/Dialects/TensorOps/#tensorinsert_slice-tensorinsertsliceop)规定了这种子集更新语义。
 
 ## 2. 张量值更新与实际内存写入
 
@@ -74,19 +76,19 @@ updated[k,i,j] = output[k,i,j]    当 k ≠ offset
 UB_computed ── Store ──> GM_output[offset, :, :]
 ```
 
-GM 是片外全局存储，UB 是用于这类向量计算的片上 Unified Buffer。上图是该 NPU 场景下的存储实现示意；`tensor<4x8xf32>` 这种类型本身没有写出 GM 或 UB，不能只看类型就确定存储位置。
+GM 是片外全局存储，UB 是这类向量计算使用的片上缓冲。上图展示后端的存储安排；Tensor 类型先保留逻辑形状与元素类型，存放位置由后续决策确定。
 
 如果 Store 的目标已经是完整输出的这个切片，那么完成第一次写入之后，完整输出所需的内容就已经到位。`insert_slice` 仍然有表达 `%updated` 的作用，但后续 lowering 有机会消去它对应的额外复制。
 
-因此，团队所称的“恒等 InsertSlice”，是指**在这些条件下，它不再要求另一次物理数据搬运**。它并不表示 `%updated` 和旧 `%output` 的元素完全相等。上面的 2 已经变成了 99。
+团队所称的“恒等 InsertSlice”表示：满足这些条件后，组装结果可以沿用已完成的写回，省去额外搬运。新张量的对应位置仍已从 2 更新为 99。
 
 ## 3. Store 与切片操作的生成来源
 
 前面展示的是已经形成的 IR。现在回到它形成之前：程序原本可能只表达一个完整张量计算，编译器为什么会把它变成 Extract → 局部计算 → Store → Insert？
 
-需要区分两个顺序。最终 IR 的数据流顺序，是先得到局部结果，再写回并组装完整输出；编译器的改写顺序却可能是先为完整计算建立 Store，再把计算和 Store 一起分块。操作出现在计算之后，不意味着编译器必须在生成分块计算之后才创建它。
+运行数据流先产生局部结果，再写回并组装完整输出。编译器构造这段 IR 时，可以先为完整计算建立 Store，再将计算与 Store 一起分块。两条顺序分别描述程序执行和编译器改写。
 
-下面沿“完整输出写回 → 分块 → 方言转换 → 搬运插入”解释一条来源路径。前述回归测试直接给出了 Store/InsertSlice，不能据此还原某个真实算子的唯一生成历史；这里结合固定基线的生成入口和 LLVM 分块实现解释机制，示意 IR 不作为实际 pipeline dump。
+下面结合固定基线的生成入口与 LLVM 分块实现，追踪“完整输出写回 → 分块 → 方言转换 → 搬运插入”。示意 IR 用于展示这些规则的作用；回归测试则从已有的 Store/InsertSlice 结构开始检查优化。
 
 ### 3.1 输出写回与 CacheIO
 
@@ -106,7 +108,7 @@ SchedulerBase::cacheIO
             → createCacheWrite
 ```
 
-`cacheWriteFuncReturn` 遍历函数的返回操作数，跳过已标记为 cached 的结果，追踪相关 reshape 等关系，再尝试建立 cache write。`createCacheWrite` 只处理其支持的计算结果，并不是看到任意 `return` 都会成功创建 Store。
+`cacheWriteFuncReturn` 遍历返回操作数，跳过 cached 结果，追踪 reshape 等关系，再尝试为支持的计算结果创建 cache write。
 
 对于其中“将 Linalg 结果写回原输出目标”的分支，它把计算的目标改成新的临时张量，并把原目标交给 Store：
 
@@ -117,7 +119,7 @@ stored = hfusion.store(result, outs=output)
 return stored
 ```
 
-此时计算结果和输出写回已经成为两个操作，但它们仍可以具有完整的 16×4×8 形状。这里的 temporary 是 Tensor IR 中的目标值，尚不能仅凭 `tensor.empty` 就认定已经分配了一整块 UB。
+此时计算和写回分为两个操作，仍可以使用完整的 16×4×8 形状。temporary 是 Tensor 层的目标值，实际片上分配由后续存储阶段决定。
 
 在 [createCacheWrite 的实现](https://github.com/Ascend/AscendNPU-IR/blob/428ab8fdab46/bishengir/lib/Dialect/HFusion/Utils/Utils.cpp)中，真正创建 Store 的代码是：
 
@@ -145,9 +147,9 @@ for k in 0..15:
 return current
 ```
 
-这是描述张量值传递的伪代码。实际 `scf.for` 会用 `iter_args` 和 `scf.yield` 表达 current 到 next 的更新，不是给同一个 SSA 值重新赋值。示意还省略了输入的具体访问映射和可能的中间切片简化；是否保留长度为 1 的维度由具体变换决定。
+伪代码展示每轮 current 到 next 的值传递，实际 `scf.for` 通过 `iter_args` 和 `scf.yield` 表达它。具体访问映射及长度为 1 的维度，则由分块规则和切片简化决定。
 
-`input_tile` 和 `output_tile` 的作用不同。前者提供本轮计算需要的输入元素，后者指定本轮输出对应的目标子集。尤其是 **对输出做 ExtractSlice 不等于把旧输出从 GM 读进 UB**。是否需要读取旧内容，还取决于计算是否使用它以及后续存储实现。
+`input_tile` 提供本轮输入元素，`output_tile` 指定输出的目标子集。对 output 做 ExtractSlice 后，是否实际读取旧内容，要看计算是否使用初值以及后续存储实现。
 
 在固定基线的 [HFusion 分块接口](https://github.com/Ascend/AscendNPU-IR/blob/428ab8fdab46/bishengir/lib/Dialect/HFusion/Transforms/TilingInterfaceImpl.cpp)中，`getTiledImplementation` 调用 `makeTiledShapes` 准备分块操作数，再用局部类型和操作数克隆操作。调用它的分块框架还需要把这些局部结果接回完整输出。
 
@@ -162,7 +164,7 @@ yieldedValues.push_back(insertSlice);
 
 这里 `tiledValue` 是局部操作的结果，`destinationTensor` 是循环当前持有的完整目标。框架创建 InsertSlice 后，再创建 `scf.yield` 传递更新后的完整张量。这个 LLVM 版本用于展示已核对的通用机制，不声称它就是本案例基线所固定的 LLVM 子模块版本。
 
-因此，ExtractSlice/InsertSlice 来自需要分块和组装结果的变换逻辑；它们不是 parser 看到 Store 就自动添加的，也不是 verifier 为了补齐类型而生成的。
+因此，ExtractSlice 和 InsertSlice 由分块变换创建，分别表达局部计算范围和结果组装。
 
 ### 3.3 从 HFusion Store 到 HIVM Store
 
@@ -175,7 +177,7 @@ auto newStoreOp =
 
 转换保留输入、目标和结果类型的对应关系，并处理原子属性。到这一层，才出现前文实际测试里的 `hivm.hir.store` 名称。
 
-另一类 Store 也可能由 HIVM 层的搬运插入规则直接创建，因此不能仅凭操作名称确定其来源。具体算子的来源应对照相邻 Pass 的 IR：在哪一步首次出现 Store，在哪一步变成局部形状，在哪一步出现 InsertSlice。
+HIVM 搬运规则也可能直接创建 Store。定位具体来源时，可比较相邻 Pass 的 IR，找出 Store 首次出现、形状分块和 InsertSlice 生成的位置。
 
 ### 3.4 生成职责与优化位置
 
@@ -190,7 +192,7 @@ auto newStoreOp =
 
 这次团队优化作用于最后一行：结构已经存在时，判断 InsertSlice 的某次使用是否真的需要额外 Load。它不负责决定 tile 大小，也不负责最初创建 Store 或 InsertSlice。
 
-对于当前逐元素例子，可以按“每轮算好一块、写回一块”理解。对于沿归约维度分块的 Matmul 等计算，可能先累计多轮再写回；不能把这里的循环示意推广成每个局部计算之后都必须 Store。
+逐元素例子可以每轮计算一块、写回一块。沿归约维度分块的 Matmul 则可能先累计多轮，再写回最终结果。
 
 ## 4. 基线如何引入冗余 Load
 
@@ -237,7 +239,7 @@ GM_output 的同一目标切片 <──重复写回─────────�
 
 第一次 Store 是有用的。后面的读回与写回没有产生新的数值，只让同一块内容绕了一圈，还引入临时 UB 和相关调度开销。
 
-这条链来自该项目的搬运插入与后续 lowering 方式，不是 MLIR 规定每个 `return` 都要加 Store、每个 Store 前后都要加 Load。分析时应定位具体 Pass 的决定，而不是从操作名字推出普遍规则。
+这条数据流由项目的搬运插入及后续 lowering 规则建立。追踪其他算子时，也可以从生成 Store 的 Pass 开始，逐步查找 Load 和切片的来源。
 
 ## 5. 在搬运生成前证明它不必要
 
@@ -274,15 +276,15 @@ Bufferization 可能因此为 Store 的结果选择另一块存储。这样一�
 - `%slice` 只有 Store 这一个使用者。
 - 旧 `%output` 的使用者只允许是当前配对的 ExtractSlice 和 InsertSlice。
 
-这是针对简单数据流的保守判定，不是任意别名图上的通用分析。即使额外读取发生在不影响正确性的位置，这条规则也可能放弃优化。
+这条实现面向简单数据流采用保守条件，遇到额外读取时会保留原操作。更一般的别名分析可以进一步判断该读取是否真正阻碍优化。
 
 ### 5.3 普通写入与局部顺序
 
-实现还要求 Store 使用纯 Tensor 形式、不是 atomic Store，也没有末轴隐式转置。这里的“纯 Tensor”说明参与的是 Tensor 操作数和结果，不能理解成 Store 没有内存效果。
+Store 还需使用纯 Tensor 操作数和结果，且采用普通覆写、没有末轴隐式转置。存储效果仍按 Store 的语义处理。
 
-普通覆写、原子累加、隐式转置具有不同语义，不能共用“原样写回同一块数据”的推理。Extract、Store、Insert 还必须在同一 Block 中按这个顺序出现，Store 与 Insert 之间的操作必须通过 `isMemoryEffectFree` 检查。
+规则分别检查覆写方式、转置和操作顺序：Extract、Store、Insert 必须依次位于同一 Block，Store 与 Insert 之间的操作通过 `isMemoryEffectFree` 检查。这样才能按“原样写回同一切片”推理。
 
-最后一项也很保守：它要求中间操作没有内存效果，而不是进一步证明“虽然读写了内存，但恰好与本切片无关”。这些条件共同把优化限定在容易核验的局部范围。
+要求中间操作完全没有内存效果，可以把判定限制在容易分析的局部范围。
 
 ## 6. 专用 Pattern 只改变一条消费边
 
@@ -329,7 +331,7 @@ Store 的结果 %stored ────┤
                          └──> Load ──> VAdd
 ```
 
-这就是只修改一条“消费边”的意义。是否需要搬运取决于这次使用做什么，不能只根据生产者是某个 Store，就删除它的所有下游 Load。
+这里仅修改已经证明可省去搬运的消费边。其他使用者分别按读取需求保留自己的 Load。
 
 ## 7. 回归测试体现的边界
 
@@ -349,11 +351,11 @@ Store 的结果 %stored ────┤
 
 ## 8. 从这个案例理解优化时机
 
-在较低层 IR 中看到多余的 Load，再分析它能否删除，是一条可行路线。但到了那时，往往需要从地址、视图和别名关系重新还原“这是不是同一个切片”，还要维护已有的搬运与同步关系。
+也可以在低层 IR 中分析并删除多余 Load。此时需要从地址、视图和别名还原切片关系，并保持已有搬运与同步依赖。
 
 这项方案利用了较高层 IR 仍然保留的信息：同一个完整张量、明确的 Extract/Insert 子集参数、可直接检查的 SSA 使用关系。它在决定是否生成搬运时就排除了已证明不必要的一次使用。
 
-这也说明 Tensor 阶段并非只是在等待分配内存。它保留的值与子集关系，能够直接影响后端的数据搬运决策。不过该实现主动放弃复杂别名、跨 Block 和无法确认的动态等价情况；这些情况仍需要更深入的分析，不能通过放宽几条判断就默认安全。
+Tensor 的值与子集关系直接帮助编译器决定搬运。这个实现选择简单局部数据流；复杂别名、跨 Block 或动态等价情形，还需要额外分析后再扩展适用范围。
 
 读完可以用一个变化检查理解：如果 Extract 和 Insert 的类型都没变，只把 Insert 的 offset 换成另一个 SSA 值，为什么就不能按原样优化？答案应落在“第一次 Store 是否完成了最终要求的子集更新”上，而不只是类型是否匹配。
 
@@ -369,3 +371,6 @@ Store 的结果 %stored ────┤
 本文是报告、基线与团队源码的对照解读，未构建该团队编译器，未进行 NPU 执行或性能复现。正文中实际测试输入、源码摘录与用于解释的搬运示意已分别标明。
 
 基础语义可回看 [Tensor 切片与局部更新](/notes/compile/mlir/dialects/tensor/slices)。进一步理解旧值使用为什么阻止原地复用，可继续阅读 [Bufferization](/notes/compile/mlir/compiler/memory/bufferization)。
+
+
+[回到昇腾源码与案例](./index.md)

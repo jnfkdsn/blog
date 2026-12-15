@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 390" role="img" aria-labelledby="title desc">
+<title id="title">两次 K 更新共用一个目的格，两次不同的完成交接</title>
+<desc id="desc">从左向右读。指定 warp 中的一个线程提交两次矩阵工作；矩阵单元把 TMEM 中的部分和从 14 更新为 44。矩阵完成后，读者 warp 才能发起集体加载，等读完后普通加法得到 45。</desc>
+<style>text{font:16px sans-serif;fill:#182d42}.h{font-weight:bold;font-size:19px}.sub{font-size:14px;fill:#415972}.center{text-anchor:middle}.guide{stroke:#d2dce3;stroke-dasharray:4 5}.flow{fill:none;stroke:#315b75;stroke-width:2;marker-end:url(#arrow)}.cell{fill:#e4f3ed;stroke:#447968}.ctl{fill:#e6eef9;stroke:#597a9b}.rf{fill:#fff0d2;stroke:#977027}</style>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path fill="#315b75" d="M0 0 8 4 0 8z"/></marker></defs>
+<rect width="840" height="390" fill="#f9fbfc" rx="12"/>
+<text x="22" y="34" class="h">D[9,5] 在谁手中？</text><text x="808" y="33" text-anchor="end" class="sub">按依赖从左向右读，距离不表示周期数</text>
+<path d="M156 54v298 M20 140h797 M20 247h797" class="guide"/>
+<text x="22" y="89" class="h">发起线程</text><text x="22" y="113" class="sub">指定 warp 中一人</text>
+<text x="22" y="191" class="h">矩阵单元</text><text x="22" y="215" class="sub">同一个 TMEM 格</text>
+<text x="22" y="291" class="h">读者 warp</text><text x="22" y="315" class="sub">32 个线程集体读</text>
+<g class="center">
+<rect class="ctl" x="172" y="62" width="133" height="57" rx="6"/><text x="238" y="86">发 K₀</text><text class="sub" x="238" y="107">覆盖旧 D</text>
+<rect class="ctl" x="342" y="62" width="133" height="57" rx="6"/><text x="408" y="86">发 K₁</text><text class="sub" x="408" y="107">读旧 D 累加</text>
+<rect class="ctl" x="512" y="62" width="151" height="57" rx="6"/><text x="587" y="86">commit</text><text class="sub" x="587" y="107">指定完成通知</text>
+<path d="M305 89h34 M475 89h34 M238 119v43 M408 119v43" class="flow"/>
+<rect class="cell" x="172" y="164" width="133" height="62" rx="6"/><text x="238" y="191">D ← 14</text><text x="238" y="213" class="sub">矩阵写入</text>
+<rect class="cell" x="342" y="164" width="133" height="62" rx="6"/><text x="408" y="191">D ← 14 + 30</text><text x="408" y="213" class="sub">仍在原处</text>
+<path d="M305 193h34 M475 193h45 M587 119v43" class="flow"/>
+<rect class="cell" x="522" y="164" width="130" height="62" rx="6"/><text x="587" y="191">barrier 到达</text><text x="587" y="213" class="sub">矩阵工作完成</text>
+<path d="M587 226v47" class="flow"/>
+<rect class="rf" x="494" y="275" width="185" height="59" rx="6"/><text x="586" y="300">等通知，排序，发 ld</text><text x="586" y="322" class="sub">TMEM → 普通寄存器</text>
+<path d="M679 305h24" class="flow"/>
+<rect class="rf" x="705" y="275" width="112" height="59" rx="6"/><text x="761" y="300">wait::ld</text><text x="761" y="322" class="sub">再加 1 得 45</text>
+</g>
+<text x="22" y="369" class="sub">两份 shared 输入在相应矩阵读结束前保持有效，一个完成通知可以覆盖这里连续发出的两条 MMA。</text>
+</svg>

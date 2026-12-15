@@ -1,7 +1,7 @@
 ---
 order: 3
 title: Destination-Passing Style 与结果构造
-updated: 2026-10-04
+updated: 2026-11-24
 ---
 
 # Destination-Passing Style 与结果构造
@@ -52,7 +52,7 @@ fill 把每个位置定义为 0，得到 `%init`。归约以它为 destination�
 | 行和 | 是，`next=acc+x` | fill 0，得到确定的初始值 |
 | `C+A×B` | 是，累加到 C | 使用给定 C 的内容 |
 
-“destination”这个角色本身没有承诺所有旧元素都会被读取。实际怎样使用，要继续看操作语义与 body。相反，读取未指定内容的计算不能仅靠验证通过就被认为实现了正确算法。
+destination 提供结果的初始内容，是否读取由操作与 body 决定。需要累加初值时，程序要先把这些位置初始化。
 
 ## 3. Destination 与结果的对应关系
 
@@ -66,7 +66,7 @@ fill 把每个位置定义为 0，得到 `%init`。归约以它为 destination�
 
 MLIR 的 `DestinationStyleOpInterface` 将这类关系作为可查询协议提供给变换。消费者可以询问哪些 operands 是 inputs、哪些是 inits，以及某个 init 对应哪个结果；随后再结合具体操作的读写行为做决定。
 
-这正好连接前面 IR 定义模块学习的 Interface：接口并不是凭空规定每个算法都要填零，而是把跨操作共通的结构关系暴露出来。是否读取、是否完整覆盖以及能否复用，还需要其他语义信息和分析。
+这连接了 IR 定义模块中的 Interface：接口暴露跨操作共通的输入输出关系，其他语义信息和分析再确定是否读取初值、是否完整覆盖，以及能否复用存储。
 
 DPS 也不限于 Linalg。前面 `tensor.insert` 和 `tensor.insert_slice` 都围绕已有 destination 产生新结果：更新的部分来自新输入，未更新部分继承 destination。
 

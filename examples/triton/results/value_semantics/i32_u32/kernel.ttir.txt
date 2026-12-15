@@ -1,0 +1,17 @@
+module {
+  tt.func public @add_values(%arg0: !tt.ptr<i32>, %arg1: !tt.ptr<i32>, %arg2: !tt.ptr<i32>) attributes {noinline = false} {
+    %0 = tt.make_range {end = 8 : i32, start = 0 : i32} : tensor<8xi32>
+    %1 = tt.splat %arg0 : !tt.ptr<i32> -> tensor<8x!tt.ptr<i32>>
+    %2 = tt.addptr %1, %0 : tensor<8x!tt.ptr<i32>>, tensor<8xi32>
+    %3 = tt.load %2 : tensor<8x!tt.ptr<i32>>
+    %4 = tt.splat %arg1 : !tt.ptr<i32> -> tensor<8x!tt.ptr<i32>>
+    %5 = tt.addptr %4, %0 : tensor<8x!tt.ptr<i32>>, tensor<8xi32>
+    %6 = tt.load %5 : tensor<8x!tt.ptr<i32>>
+    %7 = arith.addi %3, %6 : tensor<8xi32>
+    %8 = tt.splat %arg2 : !tt.ptr<i32> -> tensor<8x!tt.ptr<i32>>
+    %9 = tt.addptr %8, %0 : tensor<8x!tt.ptr<i32>>, tensor<8xi32>
+    tt.store %9, %7 : tensor<8x!tt.ptr<i32>>
+    tt.return
+  }
+}
+

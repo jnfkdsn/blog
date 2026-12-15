@@ -1,0 +1,12 @@
+{
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "verification": "native static analysis only",
+  "cases": {
+    "branch": {
+      "static_barriers": 1
+    },
+    "loop_backedge": {
+      "static_barriers": 3
+    }
+  }
+}

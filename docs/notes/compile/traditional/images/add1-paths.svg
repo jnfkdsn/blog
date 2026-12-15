@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="688" height="384" viewBox="0 0 560 312" role="img" aria-labelledby="title desc">
+  <title id="title">标量循环从哪个下标开始</title>
+  <desc id="desc">下标从零起。长度 3 和长度 10 但输入输出重叠时，标量循环都从零开始。长度 10 且不重叠时，两个四元素向量分别处理零至三和四至七，标量循环从八开始。</desc>
+  <defs>
+    <g id="one">
+      <rect width="47" height="42" rx="6" fill="#ffedd4" stroke="#bd6517" stroke-width="1.5"/>
+    </g>
+    <g id="four">
+      <rect width="203" height="42" rx="6" fill="#d9effa" stroke="#236593" stroke-width="1.5"/>
+      <path d="M49.5 8v26M101.5 8v26M153.5 8v26" stroke="#8ebdd6" stroke-dasharray="3 3"/>
+    </g>
+    <g id="first3">
+      <use href="#one"/><use href="#one" x="52"/><use href="#one" x="104"/>
+    </g>
+    <g id="last2"><use href="#one" x="416"/><use href="#one" x="468"/></g>
+    <g id="first3indices" text-anchor="middle" font-size="23" font-family="DejaVu Sans Mono,monospace">
+      <text x="23.5" y="29">0</text><text x="75.5" y="29">1</text><text x="127.5" y="29">2</text>
+    </g>
+    <g id="indices" text-anchor="middle" font-size="23" font-family="DejaVu Sans Mono,monospace">
+      <use href="#first3indices"/>
+      <text x="179.5" y="29">3</text><text x="231.5" y="29">4</text><text x="283.5" y="29">5</text>
+      <text x="335.5" y="29">6</text><text x="387.5" y="29">7</text>
+      <text x="439.5" y="29">8</text><text x="491.5" y="29">9</text>
+    </g>
+  </defs>
+  <rect width="560" height="312" rx="12" fill="#f6f8fc"/>
+  <g fill="#152c43" font-size="21" font-family="Arial, 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif">
+    <g transform="translate(22 48)">
+      <text y="-14">n = 3　不够一组</text>
+      <text x="515" y="-14" text-anchor="end" fill="#92440a">标量从 0 开始</text>
+      <use href="#first3"/>
+      <use href="#first3indices"/>
+    </g>
+    <g transform="translate(22 148)">
+      <text y="-14">n = 10　读写范围重叠</text>
+      <text x="515" y="-14" text-anchor="end" fill="#92440a">标量从 0 开始</text>
+      <use href="#first3"/><use href="#first3" x="156"/>
+      <use href="#one" x="312"/><use href="#one" x="364"/><use href="#last2"/>
+      <use href="#indices"/>
+    </g>
+    <g transform="translate(22 248)">
+      <text y="-14">n = 10　读写范围分离</text>
+      <text x="515" y="-14" text-anchor="end" fill="#92440a">标量从 8 开始</text>
+      <use href="#four"/><use href="#four" x="208"/><use href="#last2"/>
+      <use href="#indices"/>
+    </g>
+  </g>
+</svg>

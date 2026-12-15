@@ -1,0 +1,15 @@
+/workspace/blog/examples/triton/results/matrix_lowering/wide/ttgir.mlir:35:11: remark: Warning: vectorization fails vec = 1 origin vec = 1 numElems = 8 mask is 1
+
+    %21 = tt.load %11, %20, %cst_1 : tensor<32x32x!tt.ptr<f16>, #blocked>
+          ^
+/workspace/blog/examples/triton/results/matrix_lowering/wide/ttgir.mlir:35:11: note: see current operation: %682 = "tt.load"(%478, %681, %47) <{cache = 1 : i32, evict = 1 : i32, isVolatile = false, operandSegmentSizes = array<i32: 1, 1, 1>}> : (tensor<32x32x!tt.ptr<f16>, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>>, tensor<32x32xi1, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>>, tensor<32x32xf16, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>>) -> tensor<32x32xf16, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>>
+/workspace/blog/examples/triton/results/matrix_lowering/wide/ttgir.mlir:52:11: remark: Warning: vectorization fails vec = 1 origin vec = 1 numElems = 16 mask is 1
+
+    %38 = tt.load %30, %37, %cst_2 : tensor<32x64x!tt.ptr<f16>, #blocked1>
+          ^
+/workspace/blog/examples/triton/results/matrix_lowering/wide/ttgir.mlir:52:11: note: see current operation: %1481 = "tt.load"(%1266, %1480, %68) <{cache = 1 : i32, evict = 1 : i32, isVolatile = false, operandSegmentSizes = array<i32: 1, 1, 1>}> : (tensor<32x64x!tt.ptr<f16>, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>>, tensor<32x64xi1, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>>, tensor<32x64xf16, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>>) -> tensor<32x64xf16, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>>
+/workspace/blog/examples/triton/results/matrix_lowering/wide/ttgir.mlir:64:5: remark: Warning: vectorization fails vec = 1 origin vec = 1 elemsPerThread = 16 mask is 1
+
+    tt.store %46, %49, %48 : tensor<32x64x!tt.ptr<f32>, #blocked1>
+    ^
+/workspace/blog/examples/triton/results/matrix_lowering/wide/ttgir.mlir:64:5: note: see current operation: "tt.store"(%2801, %3450, %2901) <{cache = 1 : i32, evict = 1 : i32}> : (tensor<32x64x!tt.ptr<f32>, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>>, tensor<32x64xf32, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>>, tensor<32x64xi1, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>>) -> ()

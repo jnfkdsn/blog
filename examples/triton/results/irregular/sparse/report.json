@@ -1,0 +1,195 @@
+{
+  "torch": "2.14.1+cu126",
+  "triton": "3.8.0",
+  "moe_identity": {
+    "assignments": [
+      0,
+      0,
+      1,
+      2,
+      2
+    ],
+    "wide_intermediate_shape": [
+      5,
+      18
+    ],
+    "structural_slots": 30,
+    "dense_slots": 90,
+    "max_error": 1.7763568394002505e-15
+  },
+  "cases": [
+    {
+      "rowptr": [
+        0,
+        2,
+        2,
+        4
+      ],
+      "columns": [
+        0,
+        3,
+        1,
+        2
+      ],
+      "m": 48,
+      "n": 37,
+      "max_error": 1.7881393432617188e-07,
+      "valid_block_rows": 3,
+      "nnz_blocks": 4
+    },
+    {
+      "rowptr": [
+        0,
+        2,
+        2,
+        4
+      ],
+      "columns": [
+        0,
+        3,
+        1,
+        2
+      ],
+      "m": 34,
+      "n": 64,
+      "max_error": 1.1920928955078125e-07,
+      "valid_block_rows": 3,
+      "nnz_blocks": 4
+    },
+    {
+      "rowptr": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "columns": [],
+      "m": 48,
+      "n": 37,
+      "max_error": 0.0,
+      "valid_block_rows": 3,
+      "nnz_blocks": 0
+    },
+    {
+      "rowptr": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "columns": [],
+      "m": 34,
+      "n": 64,
+      "max_error": 0.0,
+      "valid_block_rows": 3,
+      "nnz_blocks": 0
+    },
+    {
+      "rowptr": [
+        0,
+        4,
+        4,
+        5
+      ],
+      "columns": [
+        0,
+        1,
+        2,
+        3,
+        2
+      ],
+      "m": 48,
+      "n": 37,
+      "max_error": 1.7881393432617188e-07,
+      "valid_block_rows": 3,
+      "nnz_blocks": 5
+    },
+    {
+      "rowptr": [
+        0,
+        4,
+        4,
+        5
+      ],
+      "columns": [
+        0,
+        1,
+        2,
+        3,
+        2
+      ],
+      "m": 34,
+      "n": 64,
+      "max_error": 2.086162567138672e-07,
+      "valid_block_rows": 3,
+      "nnz_blocks": 5
+    }
+  ],
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "kernel": {
+    "n_regs": 37,
+    "shared": 2048,
+    "ptx_loads": [
+      "ld.global.b32 { %r14 }, [ %rd7 + 0 ];",
+      "ld.global.b32 { %r15 }, [ %rd8 + 0 ];",
+      "ld.global.b32 { %r60 }, [ %rd28 + 0 ];",
+      "@%p4 ld.global.b16 { %rs1 }, [ %rd14 + 0 ];",
+      "@%p4 ld.global.b16 { %rs3 }, [ %rd15 + 0 ];",
+      "@%p4 ld.global.b16 { %rs4 }, [ %rd16 + 0 ];",
+      "@%p4 ld.global.b16 { %rs5 }, [ %rd17 + 0 ];"
+    ],
+    "ptx_shared": [
+      "st.shared::cta.b16 [ %r61 + 0 ], %rs1;",
+      "st.shared::cta.b16 [ %r62 + 0 ], %rs4;",
+      "st.shared::cta.b16 [ %r63 + 0 ], %rs3;",
+      "st.shared::cta.b16 [ %r64 + 0 ], %rs5;",
+      "st.shared::cta.v2.b32 [ %r88 + 0 ], { %r128, %r130 };",
+      "st.shared::cta.v2.b32 [ %r89 + 0 ], { %r129, %r131 };",
+      "ld.shared.v2.b32 \t{%r90, %r92}, [%r121];",
+      "ld.shared.v2.b32 \t{%r91, %r93}, [%r121+128];"
+    ],
+    "sass_memory": [
+      "/*0080*/                   LDG.E R5, [R2.64] ;                                   /* 0x0000000c02057981 */",
+      "/*0090*/                   LDG.E R6, [R2.64+0x4] ;                               /* 0x0000040c02067981 */",
+      "/*0340*/                   LDGSTS.E [R19], [R4.64], P1 ;                         /* 0x0000000004137fae */",
+      "/*0360*/                   LDGDEPBAR ;                                           /* 0x00000000000079af */",
+      "/*0390*/              @!PT LDS RZ, [RZ] ;                                        /* 0x00000000fffff984 */",
+      "/*03a0*/              @!PT LDS RZ, [RZ] ;                                        /* 0x00000000fffff984 */",
+      "/*03b0*/              @!PT LDS RZ, [RZ] ;                                        /* 0x00000000fffff984 */",
+      "/*03c0*/                   LDGSTS.E [R19+0x200], [R4.64+0x200], P2 ;             /* 0x0020020004137fae */",
+      "/*03d0*/                   LDGDEPBAR ;                                           /* 0x00000000000079af */",
+      "/*0650*/                   LDG.E R8, [R8.64] ;                                   /* 0x0000000c08087981 */",
+      "/*07d0*/              @!P1 LDG.E.U16 R29, [R8.64] ;                              /* 0x0000000c081d9981 */",
+      "/*0820*/              @!P1 LDG.E.U16 R30, [R12.64] ;                             /* 0x0000000c0c1e9981 */",
+      "/*0830*/              @!P1 LDG.E.U16 R31, [R14.64] ;                             /* 0x0000000c0e1f9981 */",
+      "/*0840*/              @!P1 LDG.E.U16 R32, [R16.64] ;                             /* 0x0000000c10209981 */",
+      "/*0990*/                   LDSM.16.M88.4 R8, [R8] ;                              /* 0x000000000808783b */",
+      "/*0a00*/                   STS.U16 [R22+0x400], R29 ;                            /* 0x0004001d16007388 */",
+      "/*0a10*/                   STS.U16 [R22+0x600], R31 ;                            /* 0x0006001f16007388 */",
+      "/*0a20*/                   STS.U16 [R33+0x400], R30 ;                            /* 0x0004001e21007388 */",
+      "/*0a30*/                   STS.U16 [R33+0x600], R32 ;                            /* 0x0006002021007388 */",
+      "/*0a50*/                   LDSM.16.MT88.2 R12, [R24+0x400] ;                     /* 0x00040000180c783b */",
+      "/*0a60*/              @!PT LDS RZ, [RZ] ;                                        /* 0x00000000fffff984 */",
+      "/*0a70*/              @!PT LDS RZ, [RZ] ;                                        /* 0x00000000fffff984 */",
+      "/*0a80*/              @!PT LDS RZ, [RZ] ;                                        /* 0x00000000fffff984 */",
+      "/*0a90*/                   LDGSTS.E [R17], [R14.64], P3 ;                        /* 0x000000000e117fae */",
+      "/*0aa0*/                   LDGDEPBAR ;                                           /* 0x00000000000079af */",
+      "/*0d50*/                   STS.64 [R0], R18 ;                                    /* 0x0000001200007388 */",
+      "/*0d70*/                   STS.64 [R8], R22 ;                                    /* 0x0000001608007388 */",
+      "/*0e60*/                   LDS.64 R6, [R11] ;                                    /* 0x000000000b067984 */",
+      "/*0e90*/                   LDS.64 R4, [R11+0x80] ;                               /* 0x000080000b047984 */",
+      "/*0f20*/               @P0 STG.E [R2.64], R6 ;                                   /* 0x0000000602000986 */",
+      "/*0f30*/               @P0 STG.E [R8.64], R4 ;                                   /* 0x0000000408000986 */",
+      "/*0f40*/               @P0 STG.E [R10.64], R7 ;                                  /* 0x000000070a000986 */",
+      "/*0f60*/                   STG.E [R12.64], R5 ;                                  /* 0x000000050c007986 */"
+    ],
+    "ptx_sha256": "0cdd21f718ad0656877e67fbc06e45dd67158a6f77bb9982d2026366db089ea3",
+    "commands": []
+  },
+  "storage_example": {
+    "dense_fp16_bytes": 6144,
+    "bsr_fp16_bytes": 2080,
+    "sparse_matmul_flops": 75776,
+    "dense_matmul_flops": 227328
+  }
+}

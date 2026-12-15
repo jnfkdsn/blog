@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-01",
+  "triton": "3.8.0",
+  "source_commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "source": "examples/triton/coalescing/mixed_precision.mlir",
+  "source_sha256": "80986efdf193582306bc464780393e57864ceb11f78fa45a55b669aa027896ec",
+  "shape": [
+    1024
+  ],
+  "num_warps": 4,
+  "target_attribute": "cuda:89",
+  "commands": [
+    "triton-opt mixed_precision.mlir --verify-each -o before.mlir",
+    "triton-opt before.mlir --tritongpu-coalesce --verify-each -o after.mlir",
+    "triton-opt after.mlir --tritongpu-remove-layout-conversions --verify-each -o cleaned.mlir"
+  ],
+  "own_candidates": {
+    "f32_load": 4,
+    "f16_load": 8,
+    "f32_store": 4
+  },
+  "observed_size_per_thread": {
+    "f32_load": 8,
+    "f16_load": 8,
+    "f32_store": 4
+  },
+  "author_additional_check": {
+    "variant": "remove f32 load/add; store the extended f16 value",
+    "observed_size_per_thread": {
+      "f16_load": 8,
+      "f32_store": 4
+    }
+  },
+  "device_execution": false,
+  "target_code_generation": false,
+  "timing": false
+}

@@ -1,0 +1,231 @@
+{
+  "triton": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "target": "sm_89",
+  "gpu": true,
+  "cases": {
+    "raw_war": {
+      "ttgir_barriers": 3,
+      "ptx_barriers": 3,
+      "shared_bytes": 512,
+      "gpu_tests": [
+        {
+          "n": 1,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 17,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 128,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 129,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 257,
+          "old": true,
+          "new": true,
+          "guards": true
+        }
+      ]
+    },
+    "read_read": {
+      "ttgir_barriers": 1,
+      "ptx_barriers": 1,
+      "shared_bytes": 512,
+      "gpu_tests": [
+        {
+          "n": 1,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 17,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 128,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 129,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 257,
+          "old": true,
+          "new": true,
+          "guards": true
+        }
+      ]
+    },
+    "existing_barrier": {
+      "ttgir_barriers": 3,
+      "ptx_barriers": 3,
+      "shared_bytes": 512,
+      "gpu_tests": [
+        {
+          "n": 1,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 17,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 128,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 129,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 257,
+          "old": true,
+          "new": true,
+          "guards": true
+        }
+      ]
+    },
+    "async_wait": {
+      "ttgir_barriers": 3,
+      "ptx_barriers": 3,
+      "shared_bytes": 512,
+      "gpu_tests": [
+        {
+          "n": 1,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 17,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 128,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 129,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 257,
+          "old": true,
+          "new": true,
+          "guards": true
+        }
+      ]
+    },
+    "adjacent_waits": {
+      "ttgir_barriers": 3,
+      "ptx_barriers": 3,
+      "shared_bytes": 512,
+      "gpu_tests": [
+        {
+          "n": 1,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 17,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 128,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 129,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 257,
+          "old": true,
+          "new": true,
+          "guards": true
+        }
+      ]
+    },
+    "separated_waits": {
+      "ttgir_barriers": 4,
+      "ptx_barriers": 4,
+      "shared_bytes": 512,
+      "gpu_tests": [
+        {
+          "n": 1,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 17,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 128,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 129,
+          "old": true,
+          "new": true,
+          "guards": true
+        },
+        {
+          "n": 257,
+          "old": true,
+          "new": true,
+          "guards": true
+        }
+      ]
+    }
+  },
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

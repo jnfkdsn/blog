@@ -1,0 +1,149 @@
+TVM v0.20.0 (1c60502cfba5), llvm -num-cores=1
+Reproduce with tvm-e2e/observe.py --case <case>. Each case starts separately.
+
+# --case import_model : import/relax.py
+# from tvm.script import ir as I
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @R.function
+    def main(inp_0: R.Tensor((2, 3), dtype="float32"), inp_1: R.Tensor((3, 2), dtype="float32"), inp_2: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+        with R.dataflow():
+            lv: R.Tensor((2, 2), dtype="float32") = R.matmul(inp_0, inp_1, out_dtype="float32")
+            lv1: R.Tensor((2, 2), dtype="float32") = R.add(lv, inp_2)
+            lv2: R.Tensor((2, 2), dtype="float32") = R.nn.relu(lv1)
+            gv: R.Tensor((2, 2), dtype="float32") = lv2
+            R.output(gv)
+        return gv
+
+# --case graph : graph/fuse_ops.py
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @T.prim_func(private=True)
+    def add(mm: T.Buffer((T.int64(2), T.int64(2)), "float32"), bias: T.Buffer((T.int64(2),), "float32"), T_add: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"op_pattern": 0, "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for ax0, ax1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("T_add"):
+                v_ax0, v_ax1 = T.axis.remap("SS", [ax0, ax1])
+                T.reads(mm[v_ax0, v_ax1], bias[v_ax1])
+                T.writes(T_add[v_ax0, v_ax1])
+                T_add[v_ax0, v_ax1] = mm[v_ax0, v_ax1] + bias[v_ax1]
+
+    @T.prim_func(private=True)
+    def matmul(x: T.Buffer((T.int64(2), T.int64(3)), "float32"), weight: T.Buffer((T.int64(3), T.int64(2)), "float32"), matmul: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"op_pattern": 4, "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i0, i1, k in T.grid(T.int64(2), T.int64(2), T.int64(3)):
+            with T.block("matmul"):
+                v_i0, v_i1, v_k = T.axis.remap("SSR", [i0, i1, k])
+                T.reads(x[v_i0, v_k], weight[v_k, v_i1])
+                T.writes(matmul[v_i0, v_i1])
+                with T.init():
+                    matmul[v_i0, v_i1] = T.float32(0.0)
+                matmul[v_i0, v_i1] = matmul[v_i0, v_i1] + x[v_i0, v_k] * weight[v_k, v_i1]
+
+    @T.prim_func(private=True)
+    def relu(added: T.Buffer((T.int64(2), T.int64(2)), "float32"), compute: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"op_pattern": 0, "tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        for i0, i1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("compute"):
+                v_i0, v_i1 = T.axis.remap("SS", [i0, i1])
+                T.reads(added[v_i0, v_i1])
+                T.writes(compute[v_i0, v_i1])
+                compute[v_i0, v_i1] = T.max(added[v_i0, v_i1], T.float32(0.0))
+
+    @R.function(private=True)
+    def fused_matmul_add_relu(x: R.Tensor((2, 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+        R.func_attr({"Primitive": 1})
+        cls = Module
+        with R.dataflow():
+            mm = R.call_tir(cls.matmul, (x, weight), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            added = R.call_tir(cls.add, (mm, bias), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            gv = R.call_tir(cls.relu, (added,), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            R.output(gv)
+        return gv
+
+    @R.function
+    def main(x: R.Tensor((2, 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+        cls = Module
+        with R.dataflow():
+            gv: R.Tensor((2, 2), dtype="float32") = cls.fused_matmul_add_relu(x, weight, bias)
+            R.output(gv)
+        return gv
+
+# --case graph : graph/fuse_tir.py
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @T.prim_func(private=True)
+    def fused_matmul_add_relu(x: T.Buffer((T.int64(2), T.int64(3)), "float32"), weight: T.Buffer((T.int64(3), T.int64(2)), "float32"), bias: T.Buffer((T.int64(2),), "float32"), compute_intermediate: T.Buffer((T.int64(2), T.int64(2)), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        matmul_intermediate = T.alloc_buffer((T.int64(2), T.int64(2)))
+        T_add_intermediate = T.alloc_buffer((T.int64(2), T.int64(2)))
+        for i0, i1, k in T.grid(T.int64(2), T.int64(2), T.int64(3)):
+            with T.block("matmul"):
+                v_i0, v_i1, v_k = T.axis.remap("SSR", [i0, i1, k])
+                T.reads(x[v_i0, v_k], weight[v_k, v_i1])
+                T.writes(matmul_intermediate[v_i0, v_i1])
+                with T.init():
+                    matmul_intermediate[v_i0, v_i1] = T.float32(0.0)
+                matmul_intermediate[v_i0, v_i1] = matmul_intermediate[v_i0, v_i1] + x[v_i0, v_k] * weight[v_k, v_i1]
+        for ax0, ax1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("T_add"):
+                v_ax0, v_ax1 = T.axis.remap("SS", [ax0, ax1])
+                T.reads(matmul_intermediate[v_ax0, v_ax1], bias[v_ax1])
+                T.writes(T_add_intermediate[v_ax0, v_ax1])
+                T_add_intermediate[v_ax0, v_ax1] = matmul_intermediate[v_ax0, v_ax1] + bias[v_ax1]
+        for i0, i1 in T.grid(T.int64(2), T.int64(2)):
+            with T.block("compute"):
+                v_i0, v_i1 = T.axis.remap("SS", [i0, i1])
+                T.reads(T_add_intermediate[v_i0, v_i1])
+                T.writes(compute_intermediate[v_i0, v_i1])
+                compute_intermediate[v_i0, v_i1] = T.max(T_add_intermediate[v_i0, v_i1], T.float32(0.0))
+
+    @R.function
+    def main(x: R.Tensor((2, 3), dtype="float32"), weight: R.Tensor((3, 2), dtype="float32"), bias: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+        cls = Module
+        with R.dataflow():
+            gv = R.call_tir(cls.fused_matmul_add_relu, (x, weight, bias), out_sinfo=R.Tensor((2, 2), dtype="float32"))
+            R.output(gv)
+        return gv
+
+# --case overview : overview/vm.txt
+@main:
+  call  vm.builtin.check_tensor_info in: %0, i2, c[0], c[1] dst: %void
+  call  vm.builtin.check_tensor_info in: %1, i2, c[2], c[3] dst: %void
+  call  vm.builtin.check_tensor_info in: %2, i1, c[4], c[5] dst: %void
+  call  vm.builtin.match_shape in: %0, %void, i2, i0, i2, i0, i3, c[1] dst: %void
+  call  vm.builtin.match_shape in: %1, %void, i2, i0, i3, i0, i2, c[3] dst: %void
+  call  vm.builtin.match_shape in: %2, %void, i1, i0, i2, c[5] dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[7], c[8] dst: %3
+  call  vm.builtin.alloc_tensor in: %3, i0, c[9], c[10] dst: %4
+  call  vm.builtin.null_value in:              dst: %3
+  call  fused_matmul_add_relu in: %0, %1, %2, %4 dst: %void
+  ret   %4
+
+@vm.builtin.check_tensor_info packed_func;
+
+@vm.builtin.match_shape packed_func;
+
+@vm.builtin.alloc_storage packed_func;
+
+@vm.builtin.alloc_tensor packed_func;
+
+@vm.builtin.null_value packed_func;
+
+@fused_matmul_add_relu packed_func;
+
+

@@ -156,7 +156,7 @@ matmul  ───→  add  ───→  relu
 
 保留这个值是语义要求。怎样保留它，还有实现上的选择。[一个函数也可以同时写出两份结果](./07_runtime.md#_5-3-一次调用也可以交出两张矩阵)。这里的[建图和后支配分析](https://github.com/apache/tvm/blob/v0.20.0/src/relax/analysis/graph_partitioner.cc#L82-L103)把区域出口当作外部可见节点，向后寻找汇合点到这里为止。于是上游矩阵乘法还能合到加法里，加法却不再继续并入激活。把出口前移到 `M`，切开的位置也随之前移。
 
-若读的是[从 FX 导入的双返回版本](../../../../examples/compiler_comparison/results/from_fx.txt)，还要追进元组。加法的结果一路交给 ReLU，另一路直接进入元组，两条路在组装元组时才汇合。这个版本把[该元组绑定](https://github.com/apache/tvm/blob/v0.20.0/src/relax/transform/fuse_ops.cc#L240-L250)视为无法穿过的节点。实际同样得到 `fused_matmul_add` 和 `relu`，可这次带出区域的是整个元组。
+若读的是[从 FX 导入的双返回版本](../compiler_comparison.md#返回-t-和-y)，还要追进元组。加法的结果一路交给 ReLU，另一路直接进入元组，两条路在组装元组时才汇合。这个版本把[该元组绑定](https://github.com/apache/tvm/blob/v0.20.0/src/relax/transform/fuse_ops.cc#L240-L250)视为无法穿过的节点。实际同样得到 `fused_matmul_add` 和 `relu`，可这次带出区域的是整个元组。
 
 单列例和 `ReturnMM` 的调用列表完全相同。遇到这份列表，先看 `M` 有没有被带出区域，再去查加法的两个读下标。只从调用列表反推融合规则，恰好会把两种原因弄混。
 

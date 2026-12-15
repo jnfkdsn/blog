@@ -1,0 +1,208 @@
+{
+  "triton": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "target": "sm_89",
+  "gpu": true,
+  "cases": {
+    "instruction": {
+      "shape": [
+        16,
+        8,
+        16
+      ],
+      "warps_per_cta": [
+        1,
+        1
+      ],
+      "shared_bytes": 512,
+      "mma_instructions": [
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32"
+      ],
+      "matrix_loads": [],
+      "tests": [
+        {
+          "m": 16,
+          "n": 8,
+          "k": 16,
+          "input": "random",
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "m": 16,
+          "n": 8,
+          "k": 16,
+          "input": "coordinate",
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "m": 13,
+          "n": 5,
+          "k": 13,
+          "input": "random",
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "m": 13,
+          "n": 5,
+          "k": 13,
+          "input": "coordinate",
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "m": 1,
+          "n": 1,
+          "k": 1,
+          "input": "random",
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "m": 1,
+          "n": 1,
+          "k": 1,
+          "input": "coordinate",
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "m": 16,
+          "n": 8,
+          "k": 0,
+          "input": "random",
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "m": 16,
+          "n": 8,
+          "k": 0,
+          "input": "coordinate",
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "m": 0,
+          "n": 8,
+          "k": 16,
+          "input": "random",
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "m": 0,
+          "n": 8,
+          "k": 16,
+          "input": "coordinate",
+          "exact": true,
+          "guard_ok": true
+        }
+      ]
+    },
+    "program": {
+      "shape": [
+        32,
+        32,
+        32
+      ],
+      "warps_per_cta": [
+        2,
+        2
+      ],
+      "shared_bytes": 4096,
+      "mma_instructions": [
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32"
+      ],
+      "matrix_loads": [],
+      "tests": [
+        {
+          "m": 32,
+          "n": 32,
+          "k": 32,
+          "input": "random",
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "m": 32,
+          "n": 32,
+          "k": 32,
+          "input": "coordinate",
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "m": 29,
+          "n": 29,
+          "k": 29,
+          "input": "random",
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "m": 29,
+          "n": 29,
+          "k": 29,
+          "input": "coordinate",
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "m": 1,
+          "n": 1,
+          "k": 1,
+          "input": "random",
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "m": 1,
+          "n": 1,
+          "k": 1,
+          "input": "coordinate",
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "m": 32,
+          "n": 32,
+          "k": 0,
+          "input": "random",
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "m": 32,
+          "n": 32,
+          "k": 0,
+          "input": "coordinate",
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "m": 0,
+          "n": 32,
+          "k": 32,
+          "input": "random",
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "m": 0,
+          "n": 32,
+          "k": 32,
+          "input": "coordinate",
+          "exact": true,
+          "guard_ok": true
+        }
+      ]
+    }
+  },
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

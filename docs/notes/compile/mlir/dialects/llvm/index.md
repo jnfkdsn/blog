@@ -24,4 +24,4 @@ Tensor/Linalg、MemRef 与 Bufferization；需要时回查 CF 和 Dialect Conver
 
 三篇主线已有正文。随后接到[CPU Lowering](../../compiler/lowering/)的调用边界与执行；可先读第一篇，再按 lowering 案例需要回查描述符与 translation。
 
-示例以 LLVM 20.1.8 和当前 64 位 CPU 为验证目标，目标布局与 ABI 需要随实际项目核对；设备路径归入后续目标模块。整个课程见[章节目录](../../chapter_plan)和[覆盖表](../../coverage)。
+示例以 LLVM 20.1.8 和当前 64 位 CPU 为验证目标，目标布局与 ABI 需要随实际项目核对；设备路径归入后续目标模块。整个课程见[章节目录](../../chapter_plan)和[主题索引](../../coverage)。

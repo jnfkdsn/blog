@@ -1,0 +1,41 @@
+{
+  "selected_ir": "cleaned.mlir",
+  "shared_bytes": 4096,
+  "input_sha256": "694197e1f6c63e08f5b9a8a0e2ae204ed0030702e1113debdb2a9fbb2ab947dc",
+  "cubin_sha256": "310a406a2ee2afd3fbd348d3e1dd5078d0c901ba61b22d6970d0ab962f9d2778",
+  "commands": [
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/artifacts/triton-memory-attribution-20261203/device/coalesced/input.mlir",
+      "--verify-each"
+    ],
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/artifacts/triton-memory-attribution-20261203/device/coalesced/before.mlir",
+      "--tritongpu-coalesce",
+      "--verify-each"
+    ],
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/artifacts/triton-memory-attribution-20261203/device/coalesced/after.mlir",
+      "--tritongpu-remove-layout-conversions",
+      "--verify-each"
+    ]
+  ],
+  "ptxas_command": [
+    "/workspace/artifacts/venvs/inductor-gpu/lib/python3.12/site-packages/triton/backends/nvidia/bin/ptxas",
+    "-lineinfo",
+    "-v",
+    "--regAllocOptLevel=2",
+    "--gpu-name=sm_89",
+    "/workspace/artifacts/triton-memory-attribution-20261203/device/coalesced/kernel.ptx.txt",
+    "-o",
+    "/workspace/artifacts/triton-memory-attribution-20261203/device/.cache/coalesced/reassembled.cubin"
+  ],
+  "sass_global_instructions": [
+    "/*0160*/              @!P0 LDG.E.128 R4, [R18.64] ;                            /* 0x0000000412048981 */",
+    "/*0170*/              @!P1 LDG.E.128 R8, [R14.64] ;                            /* 0x000000040e089981 */",
+    "/*04a0*/                   STG.E.128 [R8.64], R12 ;                            /* 0x0000000c08007986 */",
+    "/*04b0*/                   STG.E.128 [R2.64], R4 ;                             /* 0x0000000402007986 */"
+  ]
+}

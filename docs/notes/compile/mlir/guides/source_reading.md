@@ -1,7 +1,7 @@
 ---
 order: 90
 title: 沿一个变化阅读 MLIR 源码
-updated: 2026-10-04
+updated: 2026-12-14
 ---
 
 # 沿一个变化阅读 MLIR 源码
@@ -28,7 +28,7 @@ canonicalize后只剩return %x。这个结果提出两个具体问题：哪段�
 
 固定源码ArithOps.td中，Arith_AddIOp继承整数二元操作基类，包含Commutative和hasFolder等声明。先核对本例依赖的契约：两个输入和结果类型一致，i32加法按位宽计算；未声明额外overflow承诺。
 
-hasFolder说明该操作提供fold入口，并不包含“右零变左值”的C++实现。ODS和生成代码负责让框架知道如何调用这个入口。
+hasFolder 声明 fold 入口，ODS 和生成代码将它接入框架。右零替换为左值的具体规则写在 C++ 实现中。
 
 此时不必展开同文件所有除法、比较和扩展运算。读者已经知道要寻找AddIOp::fold，继续沿这个名字向下即可。[固定ODS](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td)
 
@@ -38,7 +38,7 @@ hasFolder说明该操作提供fold入口，并不包含“右零变左值”的C
 
 这里值得确认的是：getLhs/getRhs对应哪两个operand，FoldAdaptor提供什么信息，以及fold签名返回什么。无需逐行背完全部模板展开，也不要修改.inc来实现新规则；生成文件会被下一次构建覆盖。
 
-“生成C++”这一阶段构造的是编译器实现，运行canonicalize时调用的才是这些编译器代码；两者都不是执行目标函数zero。
+TableGen 生成的 C++ 参与构建编译器；运行 canonicalize 时，编译器调用这些实现来改写 zero 的 IR。目标函数随后才进入代码生成和执行。
 
 ## 4. Fold 生产替换事实
 
@@ -76,13 +76,13 @@ Greedy driver：用%x替换add结果 → 删除add
 
 把主例改为`addi %x,%y`，加法必须保留。ArithToLLVM.cpp将AddIOpLowering关联到LLVM::AddOp，并使用overflow属性转换器。
 
-固定实验运行Arith/Func到LLVM转换后，未知加法变为llvm.add。这里解决的是目标表示，不是证明计算可以消失。若源操作带nuw/nsw等承诺，相应信息也需要正确转移，不能只检查操作名变了。
+运行 Arith/Func 到 LLVM 的转换后，未知加法变为 llvm.add。转换保留其计算，并将 nuw/nsw 等已有语义条件传给低层操作。
 
 这条分支连接之前的两类机制：fold利用已有事实简化，conversion保持计算含义并改变表示。它们可能在同一pipeline中先后出现，但角色不同。[ArithToLLVM](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Conversion/ArithToLLVM/ArithToLLVM.cpp)
 
 ## 7. 用测试界定阅读终点
 
-最后回到Arith的canonicalize测试，查看输入、运行选项与预期关系。测试帮助确认该行为属于维护范围，但单个文本匹配仍不是所有输入等价性的证明。
+最后查看 Arith 的 canonicalize 测试，将输入、运行选项和预期改写对应起来。
 
 这一轮读够的标准是：能够画出上述有限链，指出右零事实在哪里产生、在哪里消费，说明未知y的变体为何不同，并用固定工具观察两种结果。生成器内部的模板算法、worklist全部实现或所有Arith转换规则可以暂缓，直到具体修改任务需要它们。
 
@@ -91,3 +91,5 @@ Greedy driver：用%x替换add结果 → 删除add
 ## 实践
 
 [26 工程](https://github.com/jnfkdsn/aicompiler/tree/main/llvm-mlir/26-ir-maintenance)提供本章输入、固定源码/生成文件的七个有限入口与真实转换输出。源码观察器记录commit、文件哈希和小段上下文；它帮助定位，不代替正文的因果解释，也不将源码查阅记作项目构建或设备运行。
+
+把这次追踪带到[算子算法与编译](../../index.md#算子算法与编译)，可以研究一个更难辨认的变化。同一项加法在图里只写了一遍，到了循环里却可能算两次。先从[计算块和读写区域](../../tvm/04_tensor_ir.md)找出它在哪里被用到，再在[调度后的循环](../../tvm/05_schedule.md)里看它被放到了哪里。要看一块数据怎样分给线程，可以从 [Triton 的块级程序](../../triton/design/block_programming_model.md)开始。

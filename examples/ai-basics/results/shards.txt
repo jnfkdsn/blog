@@ -1,0 +1,322 @@
+Python 3.12.4 jax 0.7.2 jaxlib 0.7.2 NumPy 2.5.5
+[CpuDevice(id=0) CpuDevice(id=1)]
+X [[-6.0, 0.0, -6.0, 2.0], [2.0, 3.0, -1.0, -3.0]] b [1.0, -2.0, 2.0, -1.0] T [[-5.0, -2.0, -4.0, 1.0], [3.0, 1.0, 1.0, -4.0]]
+
+===== rows ===== PartitionSpec('d', None) PartitionSpec() -> PartitionSpec('d', None)
+device 0 slice (slice(0, 1, None), slice(None, None, None)) local [[-6.0, -3.0, -5.0, 0.0]]
+device 1 slice (slice(1, 2, None), slice(None, None, None)) local [[0.0, -2.0, -2.0, -7.0]]
+global [[-6.0, -3.0, -5.0, 0.0], [0.0, -2.0, -2.0, -7.0]] ok
+
+StableHLO
+module @jit_center attributes {mhlo.num_partitions = 2 : i32, mhlo.num_replicas = 1 : i32} {
+  sdy.mesh @mesh = <["d"=2]>
+  func.func public @main(%arg0: tensor<2x4xf32> {sdy.sharding = #sdy.sharding<@mesh, [{"d"}, {}]>}, %arg1: tensor<4xf32> {sdy.sharding = #sdy.sharding<@mesh, [{}]>}) -> (tensor<2x4xf32> {jax.result_info = "result", sdy.sharding = #sdy.sharding<@mesh, [{"d"}, {}]>}) {
+    %0 = stablehlo.broadcast_in_dim %arg1, dims = [1] : (tensor<4xf32>) -> tensor<1x4xf32>
+    %1 = stablehlo.broadcast_in_dim %0, dims = [0, 1] : (tensor<1x4xf32>) -> tensor<2x4xf32>
+    %2 = stablehlo.add %arg0, %1 : tensor<2x4xf32>
+    %cst = stablehlo.constant dense<0xFF800000> : tensor<f32>
+    %3 = stablehlo.reduce(%2 init: %cst) applies stablehlo.maximum across dimensions = [1] : (tensor<2x4xf32>, tensor<f32>) -> tensor<2xf32>
+    %4 = stablehlo.broadcast_in_dim %3, dims = [0] : (tensor<2xf32>) -> tensor<2x1xf32>
+    %5 = stablehlo.broadcast_in_dim %4, dims = [0, 1] : (tensor<2x1xf32>) -> tensor<2x4xf32>
+    %6 = stablehlo.subtract %2, %5 : tensor<2x4xf32>
+    return %6 : tensor<2x4xf32>
+  }
+}
+
+Optimized HLO (source metadata omitted)
+HloModule jit_center, is_scheduled=true, entry_computation_layout={(f32[1,4]{1,0}, f32[4]{0})->f32[1,4]{1,0}}, allow_spmd_sharding_propagation_to_parameters={false,false}, num_partitions=2
+
+%fused_computation (param_0.1: f32[1], param_1.3: f32[1,4], param_2.1: f32[4]) -> f32[1,4] {
+  %param_1.3 = f32[1,4]{1,0} parameter(1)
+  %param_2.1 = f32[4]{0} parameter(2)
+  %bitcast.3 = f32[1,4]{1,0} bitcast(%param_2.1)
+  %add.12 = f32[1,4]{1,0} add(%param_1.3, %bitcast.3)
+  %param_0.1 = f32[1]{0} parameter(0)
+  %bitcast.2 = f32[] bitcast(%param_0.1)
+  %sub.14 = f32[1,4]{1,0} broadcast(%bitcast.2), dimensions={}
+  ROOT %sub.13 = f32[1,4]{1,0} subtract(%add.12, %sub.14)
+}
+
+%region_0.0 (reduce_max.0: f32[], reduce_max.1: f32[]) -> f32[] {
+  %reduce_max.0 = f32[] parameter(0)
+  %reduce_max.1 = f32[] parameter(1)
+  ROOT %reduce_max.2 = f32[] maximum(%reduce_max.0, %reduce_max.1)
+}
+
+%fused_computation.1 (param_0.4: f32[1,4], param_1.7: f32[4]) -> f32[1] {
+  %param_0.4 = f32[1,4]{1,0} parameter(0)
+  %param_1.7 = f32[4]{0} parameter(1)
+  %bitcast.4 = f32[1,4]{1,0} bitcast(%param_1.7)
+  %add.13 = f32[1,4]{1,0} add(%param_0.4, %bitcast.4)
+  %constant.3 = f32[] constant(-inf)
+  ROOT %reduce.1 = f32[1]{0} reduce(%add.13, %constant.3), dimensions={1}, to_apply=%region_0.0
+}
+
+ENTRY %main.0_spmd (param: f32[1,4], param.1: f32[4]) -> f32[1,4] {
+  %param = f32[1,4]{1,0} parameter(0), sharding={devices=[2,1]<=[2]}
+  %param.1 = f32[4]{0} parameter(1), sharding={replicated}
+  %add_reduce_fusion = f32[1]{0} fusion(%param, %param.1), kind=kLoop, calls=%fused_computation.1
+  ROOT %broadcast_subtract_fusion = f32[1,4]{1,0} fusion(%add_reduce_fusion, %param, %param.1), kind=kLoop, calls=%fused_computation
+}
+
+collectives []
+
+===== columns ===== PartitionSpec(None, 'd') PartitionSpec('d',) -> PartitionSpec(None, 'd')
+device 0 slice (slice(None, None, None), slice(0, 2, None)) local [[-6.0, -3.0], [0.0, -2.0]]
+device 1 slice (slice(None, None, None), slice(2, 4, None)) local [[-5.0, 0.0], [-2.0, -7.0]]
+global [[-6.0, -3.0, -5.0, 0.0], [0.0, -2.0, -2.0, -7.0]] ok
+
+StableHLO
+module @jit_center attributes {mhlo.num_partitions = 2 : i32, mhlo.num_replicas = 1 : i32} {
+  sdy.mesh @mesh = <["d"=2]>
+  func.func public @main(%arg0: tensor<2x4xf32> {sdy.sharding = #sdy.sharding<@mesh, [{}, {"d"}]>}, %arg1: tensor<4xf32> {sdy.sharding = #sdy.sharding<@mesh, [{"d"}]>}) -> (tensor<2x4xf32> {jax.result_info = "result", sdy.sharding = #sdy.sharding<@mesh, [{}, {"d"}]>}) {
+    %0 = stablehlo.broadcast_in_dim %arg1, dims = [1] : (tensor<4xf32>) -> tensor<1x4xf32>
+    %1 = stablehlo.broadcast_in_dim %0, dims = [0, 1] : (tensor<1x4xf32>) -> tensor<2x4xf32>
+    %2 = stablehlo.add %arg0, %1 : tensor<2x4xf32>
+    %cst = stablehlo.constant dense<0xFF800000> : tensor<f32>
+    %3 = stablehlo.reduce(%2 init: %cst) applies stablehlo.maximum across dimensions = [1] : (tensor<2x4xf32>, tensor<f32>) -> tensor<2xf32>
+    %4 = stablehlo.broadcast_in_dim %3, dims = [0] : (tensor<2xf32>) -> tensor<2x1xf32>
+    %5 = stablehlo.broadcast_in_dim %4, dims = [0, 1] : (tensor<2x1xf32>) -> tensor<2x4xf32>
+    %6 = stablehlo.subtract %2, %5 : tensor<2x4xf32>
+    return %6 : tensor<2x4xf32>
+  }
+}
+
+Optimized HLO (source metadata omitted)
+HloModule jit_center, is_scheduled=true, entry_computation_layout={(f32[2,2]{1,0}, f32[2]{0})->f32[2,2]{1,0}}, allow_spmd_sharding_propagation_to_parameters={false,false}, num_partitions=2
+
+%region_0.0.clone (reduce_max.8: f32[], reduce_max.9: f32[]) -> f32[] {
+  %reduce_max.8 = f32[] parameter(0)
+  %reduce_max.9 = f32[] parameter(1)
+  ROOT %reduce_max.10 = f32[] maximum(%reduce_max.8, %reduce_max.9)
+}
+
+%fused_computation (param_0.1: f32[2], param_1.2: f32[2,2], param_2.1: f32[2]) -> f32[2,2] {
+  %param_1.2 = f32[2,2]{1,0} parameter(1)
+  %param_2.1 = f32[2]{0} parameter(2)
+  %add.13 = f32[2,2]{1,0} broadcast(%param_2.1), dimensions={1}
+  %add.12 = f32[2,2]{1,0} add(%param_1.2, %add.13)
+  %param_0.1 = f32[2]{0} parameter(0)
+  %sub.14 = f32[2,2]{1,0} broadcast(%param_0.1), dimensions={0}
+  ROOT %sub.13 = f32[2,2]{1,0} subtract(%add.12, %sub.14)
+}
+
+%region_0.0 (reduce_max.0: f32[], reduce_max.1: f32[]) -> f32[] {
+  %reduce_max.0 = f32[] parameter(0)
+  %reduce_max.1 = f32[] parameter(1)
+  ROOT %reduce_max.2 = f32[] maximum(%reduce_max.0, %reduce_max.1)
+}
+
+%fused_computation.1 (param_0.4: f32[2,2], param_1.6: f32[2]) -> f32[2] {
+  %param_0.4 = f32[2,2]{1,0} parameter(0)
+  %param_1.6 = f32[2]{0} parameter(1)
+  %add.15 = f32[2,2]{1,0} broadcast(%param_1.6), dimensions={1}
+  %add.14 = f32[2,2]{1,0} add(%param_0.4, %add.15)
+  %constant.3 = f32[] constant(-inf)
+  ROOT %reduce.1 = f32[2]{0} reduce(%add.14, %constant.3), dimensions={1}, to_apply=%region_0.0
+}
+
+ENTRY %main.0_spmd (param: f32[2,2], param.1: f32[2]) -> f32[2,2] {
+  %param = f32[2,2]{1,0} parameter(0), sharding={devices=[1,2]<=[2]}
+  %param.1 = f32[2]{0} parameter(1), sharding={devices=[2]<=[2]}
+  %add_reduce_fusion = f32[2]{0} fusion(%param, %param.1), kind=kLoop, calls=%fused_computation.1
+  %all-reduce = f32[2]{0} all-reduce(%add_reduce_fusion), channel_id=1, replica_groups=[1,2]<=[2], use_global_device_ids=true, to_apply=%region_0.0.clone
+  ROOT %broadcast_subtract_fusion = f32[2,2]{1,0} fusion(%all-reduce, %param, %param.1), kind=kLoop, calls=%fused_computation
+}
+
+collectives ['all-reduce']
+
+===== rows, replicated output ===== PartitionSpec('d', None) PartitionSpec() -> PartitionSpec()
+device 0 slice (slice(None, None, None), slice(None, None, None)) local [[-6.0, -3.0, -5.0, 0.0], [0.0, -2.0, -2.0, -7.0]]
+device 1 slice (slice(None, None, None), slice(None, None, None)) local [[-6.0, -3.0, -5.0, 0.0], [0.0, -2.0, -2.0, -7.0]]
+global [[-6.0, -3.0, -5.0, 0.0], [0.0, -2.0, -2.0, -7.0]] ok
+
+StableHLO
+module @jit_center attributes {mhlo.num_partitions = 2 : i32, mhlo.num_replicas = 1 : i32} {
+  sdy.mesh @mesh = <["d"=2]>
+  func.func public @main(%arg0: tensor<2x4xf32> {sdy.sharding = #sdy.sharding<@mesh, [{"d"}, {}]>}, %arg1: tensor<4xf32> {sdy.sharding = #sdy.sharding<@mesh, [{}]>}) -> (tensor<2x4xf32> {jax.result_info = "result", sdy.sharding = #sdy.sharding<@mesh, [{}, {}]>}) {
+    %0 = stablehlo.broadcast_in_dim %arg1, dims = [1] : (tensor<4xf32>) -> tensor<1x4xf32>
+    %1 = stablehlo.broadcast_in_dim %0, dims = [0, 1] : (tensor<1x4xf32>) -> tensor<2x4xf32>
+    %2 = stablehlo.add %arg0, %1 : tensor<2x4xf32>
+    %cst = stablehlo.constant dense<0xFF800000> : tensor<f32>
+    %3 = stablehlo.reduce(%2 init: %cst) applies stablehlo.maximum across dimensions = [1] : (tensor<2x4xf32>, tensor<f32>) -> tensor<2xf32>
+    %4 = stablehlo.broadcast_in_dim %3, dims = [0] : (tensor<2xf32>) -> tensor<2x1xf32>
+    %5 = stablehlo.broadcast_in_dim %4, dims = [0, 1] : (tensor<2x1xf32>) -> tensor<2x4xf32>
+    %6 = stablehlo.subtract %2, %5 : tensor<2x4xf32>
+    return %6 : tensor<2x4xf32>
+  }
+}
+
+Optimized HLO (source metadata omitted)
+HloModule jit_center, is_scheduled=true, entry_computation_layout={(f32[1,4]{1,0}, f32[4]{0})->f32[2,4]{1,0}}, allow_spmd_sharding_propagation_to_parameters={false,false}, num_partitions=2
+
+%fused_computation (param_0.1: f32[1], param_1.3: f32[1,4], param_2.1: f32[4]) -> f32[1,4] {
+  %param_1.3 = f32[1,4]{1,0} parameter(1)
+  %param_2.1 = f32[4]{0} parameter(2)
+  %bitcast.3 = f32[1,4]{1,0} bitcast(%param_2.1)
+  %add.12 = f32[1,4]{1,0} add(%param_1.3, %bitcast.3)
+  %param_0.1 = f32[1]{0} parameter(0)
+  %bitcast.2 = f32[] bitcast(%param_0.1)
+  %sub.14 = f32[1,4]{1,0} broadcast(%bitcast.2), dimensions={}
+  ROOT %sub.13 = f32[1,4]{1,0} subtract(%add.12, %sub.14)
+}
+
+%region_0.0 (reduce_max.0: f32[], reduce_max.1: f32[]) -> f32[] {
+  %reduce_max.0 = f32[] parameter(0)
+  %reduce_max.1 = f32[] parameter(1)
+  ROOT %reduce_max.2 = f32[] maximum(%reduce_max.0, %reduce_max.1)
+}
+
+%fused_computation.1 (param_0.4: f32[1,4], param_1.7: f32[4]) -> f32[1] {
+  %param_0.4 = f32[1,4]{1,0} parameter(0)
+  %param_1.7 = f32[4]{0} parameter(1)
+  %bitcast.4 = f32[1,4]{1,0} bitcast(%param_1.7)
+  %add.13 = f32[1,4]{1,0} add(%param_0.4, %bitcast.4)
+  %constant.3 = f32[] constant(-inf)
+  ROOT %reduce.1 = f32[1]{0} reduce(%add.13, %constant.3), dimensions={1}, to_apply=%region_0.0
+}
+
+ENTRY %main.0_spmd (param: f32[1,4], param.1: f32[4]) -> f32[2,4] {
+  %param = f32[1,4]{1,0} parameter(0), sharding={devices=[2,1]<=[2]}
+  %param.1 = f32[4]{0} parameter(1), sharding={replicated}
+  %add_reduce_fusion = f32[1]{0} fusion(%param, %param.1), kind=kLoop, calls=%fused_computation.1
+  %broadcast_subtract_fusion = f32[1,4]{1,0} fusion(%add_reduce_fusion, %param, %param.1), kind=kLoop, calls=%fused_computation
+  ROOT %all-gather = f32[2,4]{1,0} all-gather(%broadcast_subtract_fusion), channel_id=1, replica_groups=[1,2]<=[2], dimensions={0}, use_global_device_ids=true
+}
+
+collectives ['all-gather']
+
+===== columns, replicated output ===== PartitionSpec(None, 'd') PartitionSpec('d',) -> PartitionSpec()
+device 0 slice (slice(None, None, None), slice(None, None, None)) local [[-6.0, -3.0, -5.0, 0.0], [0.0, -2.0, -2.0, -7.0]]
+device 1 slice (slice(None, None, None), slice(None, None, None)) local [[-6.0, -3.0, -5.0, 0.0], [0.0, -2.0, -2.0, -7.0]]
+global [[-6.0, -3.0, -5.0, 0.0], [0.0, -2.0, -2.0, -7.0]] ok
+
+StableHLO
+module @jit_center attributes {mhlo.num_partitions = 2 : i32, mhlo.num_replicas = 1 : i32} {
+  sdy.mesh @mesh = <["d"=2]>
+  func.func public @main(%arg0: tensor<2x4xf32> {sdy.sharding = #sdy.sharding<@mesh, [{}, {"d"}]>}, %arg1: tensor<4xf32> {sdy.sharding = #sdy.sharding<@mesh, [{"d"}]>}) -> (tensor<2x4xf32> {jax.result_info = "result", sdy.sharding = #sdy.sharding<@mesh, [{}, {}]>}) {
+    %0 = stablehlo.broadcast_in_dim %arg1, dims = [1] : (tensor<4xf32>) -> tensor<1x4xf32>
+    %1 = stablehlo.broadcast_in_dim %0, dims = [0, 1] : (tensor<1x4xf32>) -> tensor<2x4xf32>
+    %2 = stablehlo.add %arg0, %1 : tensor<2x4xf32>
+    %cst = stablehlo.constant dense<0xFF800000> : tensor<f32>
+    %3 = stablehlo.reduce(%2 init: %cst) applies stablehlo.maximum across dimensions = [1] : (tensor<2x4xf32>, tensor<f32>) -> tensor<2xf32>
+    %4 = stablehlo.broadcast_in_dim %3, dims = [0] : (tensor<2xf32>) -> tensor<2x1xf32>
+    %5 = stablehlo.broadcast_in_dim %4, dims = [0, 1] : (tensor<2x1xf32>) -> tensor<2x4xf32>
+    %6 = stablehlo.subtract %2, %5 : tensor<2x4xf32>
+    return %6 : tensor<2x4xf32>
+  }
+}
+
+Optimized HLO (source metadata omitted)
+HloModule jit_center, is_scheduled=true, entry_computation_layout={(f32[2,2]{1,0}, f32[2]{0})->f32[2,4]{1,0}}, allow_spmd_sharding_propagation_to_parameters={false,false}, num_partitions=2
+
+%region_0.0.clone (reduce_max.8: f32[], reduce_max.9: f32[]) -> f32[] {
+  %reduce_max.8 = f32[] parameter(0)
+  %reduce_max.9 = f32[] parameter(1)
+  ROOT %reduce_max.10 = f32[] maximum(%reduce_max.8, %reduce_max.9)
+}
+
+%fused_computation (param_0.1: f32[2], param_1.3: f32[2], param_2.2: f32[2,2]) -> f32[2,2] {
+  %param_2.2 = f32[2,2]{1,0} parameter(2)
+  %copy.3 = f32[2,2]{0,1} copy(%param_2.2), sharding={devices=[1,2]<=[2]}
+  %param_1.3 = f32[2]{0} parameter(1)
+  %add.13 = f32[2,2]{0,1} broadcast(%param_1.3), dimensions={1}
+  %add.12 = f32[2,2]{0,1} add(%copy.3, %add.13)
+  %param_0.1 = f32[2]{0} parameter(0)
+  %sub.14 = f32[2,2]{0,1} broadcast(%param_0.1), dimensions={0}
+  ROOT %sub.13 = f32[2,2]{0,1} subtract(%add.12, %sub.14)
+}
+
+%region_0.0 (reduce_max.0: f32[], reduce_max.1: f32[]) -> f32[] {
+  %reduce_max.0 = f32[] parameter(0)
+  %reduce_max.1 = f32[] parameter(1)
+  ROOT %reduce_max.2 = f32[] maximum(%reduce_max.0, %reduce_max.1)
+}
+
+%fused_computation.1 (param_0.6: f32[2], param_1.8: f32[2,2]) -> f32[2] {
+  %param_1.8 = f32[2,2]{1,0} parameter(1)
+  %copy.5 = f32[2,2]{0,1} copy(%param_1.8), sharding={devices=[1,2]<=[2]}
+  %param_0.6 = f32[2]{0} parameter(0)
+  %add.15 = f32[2,2]{0,1} broadcast(%param_0.6), dimensions={1}
+  %add.14 = f32[2,2]{0,1} add(%copy.5, %add.15)
+  %copy.4 = f32[2,2]{1,0} copy(%add.14)
+  %constant.3 = f32[] constant(-inf)
+  ROOT %reduce.1 = f32[2]{0} reduce(%copy.4, %constant.3), dimensions={1}, to_apply=%region_0.0
+}
+
+ENTRY %main.0_spmd (param: f32[2,2], param.1: f32[2]) -> f32[2,4] {
+  %param = f32[2,2]{1,0} parameter(0), sharding={devices=[1,2]<=[2]}
+  %param.1 = f32[2]{0} parameter(1), sharding={devices=[2]<=[2]}
+  %copy_reduce_fusion = f32[2]{0} fusion(%param.1, %param), kind=kLoop, calls=%fused_computation.1
+  %all-reduce = f32[2]{0} all-reduce(%copy_reduce_fusion), channel_id=1, replica_groups=[1,2]<=[2], use_global_device_ids=true, to_apply=%region_0.0.clone
+  %broadcast_subtract_fusion = f32[2,2]{0,1} fusion(%all-reduce, %param.1, %param), kind=kLoop, calls=%fused_computation
+  %all-gather = f32[2,4]{0,1} all-gather(%broadcast_subtract_fusion), channel_id=2, replica_groups=[1,2]<=[2], dimensions={1}, use_global_device_ids=true
+  ROOT %copy.2 = f32[2,4]{1,0} copy(%all-gather)
+}
+
+collectives ['all-reduce', 'all-gather']
+
+===== columns, replicated T and output ===== PartitionSpec(None, 'd') PartitionSpec('d',) -> PartitionSpec()
+device 0 slice (slice(None, None, None), slice(None, None, None)) local [[-6.0, -3.0, -5.0, 0.0], [0.0, -2.0, -2.0, -7.0]]
+device 1 slice (slice(None, None, None), slice(None, None, None)) local [[-6.0, -3.0, -5.0, 0.0], [0.0, -2.0, -2.0, -7.0]]
+global [[-6.0, -3.0, -5.0, 0.0], [0.0, -2.0, -2.0, -7.0]] ok
+
+StableHLO
+module @jit_gather_t attributes {mhlo.num_partitions = 2 : i32, mhlo.num_replicas = 1 : i32} {
+  sdy.mesh @mesh = <["d"=2]>
+  func.func public @main(%arg0: tensor<2x4xf32> {sdy.sharding = #sdy.sharding<@mesh, [{}, {"d"}]>}, %arg1: tensor<4xf32> {sdy.sharding = #sdy.sharding<@mesh, [{"d"}]>}) -> (tensor<2x4xf32> {jax.result_info = "result", sdy.sharding = #sdy.sharding<@mesh, [{}, {}]>}) {
+    %0 = stablehlo.broadcast_in_dim %arg1, dims = [1] : (tensor<4xf32>) -> tensor<1x4xf32>
+    %1 = stablehlo.broadcast_in_dim %0, dims = [0, 1] : (tensor<1x4xf32>) -> tensor<2x4xf32>
+    %2 = stablehlo.add %arg0, %1 : tensor<2x4xf32>
+    %3 = sdy.sharding_constraint %2 <@mesh, [{}, {}]> : tensor<2x4xf32>
+    %cst = stablehlo.constant dense<0xFF800000> : tensor<f32>
+    %4 = stablehlo.reduce(%3 init: %cst) applies stablehlo.maximum across dimensions = [1] : (tensor<2x4xf32>, tensor<f32>) -> tensor<2xf32>
+    %5 = stablehlo.broadcast_in_dim %4, dims = [0] : (tensor<2xf32>) -> tensor<2x1xf32>
+    %6 = stablehlo.broadcast_in_dim %5, dims = [0, 1] : (tensor<2x1xf32>) -> tensor<2x4xf32>
+    %7 = stablehlo.subtract %3, %6 : tensor<2x4xf32>
+    return %7 : tensor<2x4xf32>
+  }
+}
+
+Optimized HLO (source metadata omitted)
+HloModule jit_gather_t, is_scheduled=true, entry_computation_layout={(f32[2,2]{1,0}, f32[2]{0})->f32[2,4]{1,0}}, allow_spmd_sharding_propagation_to_parameters={false,false}, num_partitions=2
+
+%fused_computation (param_0.1: f32[2], param_1.2: f32[2,4]) -> f32[2,4] {
+  %param_1.2 = f32[2,4]{0,1} parameter(1)
+  %copy.3 = f32[2,4]{1,0} copy(%param_1.2)
+  %param_0.1 = f32[2]{0} parameter(0)
+  %sub.14 = f32[2,4]{1,0} broadcast(%param_0.1), dimensions={0}
+  ROOT %sub.13 = f32[2,4]{1,0} subtract(%copy.3, %sub.14)
+}
+
+%region_0.0 (reduce_max.0: f32[], reduce_max.1: f32[]) -> f32[] {
+  %reduce_max.0 = f32[] parameter(0)
+  %reduce_max.1 = f32[] parameter(1)
+  ROOT %reduce_max.2 = f32[] maximum(%reduce_max.0, %reduce_max.1)
+}
+
+%fused_computation.1 (param_0.4: f32[2,4]) -> f32[2] {
+  %param_0.4 = f32[2,4]{0,1} parameter(0)
+  %copy.4 = f32[2,4]{1,0} copy(%param_0.4)
+  %constant.3 = f32[] constant(-inf)
+  ROOT %reduce.1 = f32[2]{0} reduce(%copy.4, %constant.3), dimensions={1}, to_apply=%region_0.0
+}
+
+%fused_computation.2 (param_0.6: f32[2], param_1.7: f32[2,2]) -> f32[2,2] {
+  %param_1.7 = f32[2,2]{1,0} parameter(1)
+  %copy.5 = f32[2,2]{0,1} copy(%param_1.7), sharding={devices=[1,2]<=[2]}
+  %param_0.6 = f32[2]{0} parameter(0)
+  %add.13 = f32[2,2]{0,1} broadcast(%param_0.6), dimensions={1}
+  ROOT %add.12 = f32[2,2]{0,1} add(%copy.5, %add.13)
+}
+
+ENTRY %main.0_spmd (param: f32[2,2], param.1: f32[2]) -> f32[2,4] {
+  %param = f32[2,2]{1,0} parameter(0), sharding={devices=[1,2]<=[2]}
+  %param.1 = f32[2]{0} parameter(1), sharding={devices=[2]<=[2]}
+  %broadcast_add_fusion = f32[2,2]{0,1} fusion(%param.1, %param), kind=kLoop, calls=%fused_computation.2
+  %all-gather = f32[2,4]{0,1} all-gather(%broadcast_add_fusion), channel_id=1, replica_groups=[1,2]<=[2], dimensions={1}, use_global_device_ids=true
+  %copy_reduce_fusion = f32[2]{0} fusion(%all-gather), kind=kLoop, calls=%fused_computation.1
+  ROOT %broadcast_subtract_fusion = f32[2,4]{1,0} fusion(%copy_reduce_fusion, %all-gather), kind=kLoop, calls=%fused_computation
+}
+
+collectives ['all-gather']

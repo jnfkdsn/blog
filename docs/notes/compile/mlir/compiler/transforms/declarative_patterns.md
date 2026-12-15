@@ -1,7 +1,7 @@
 ---
 order: 60
 title: 声明式改写：DRR、PDL 与 PDLL
-updated: 2026-10-04
+updated: 2026-11-24
 ---
 
 # 声明式改写：DRR、PDL 与 PDLL
@@ -23,11 +23,11 @@ return %b : i32
 
 应用规则后可以直接返回 x。相邻变体用于检验匹配条件：`my.add(0,x)` 和 `my.add(x,3)` 在本章都保留，因为只写了右侧为零的规则。
 
-这项限定很有价值。若同一份输出把所有加法都删掉，就应检查是否有其他 fold、CSE 或规则参与，而不能只凭最终 IR 猜本规则生效。
+若输出中的所有加法都消失，可以分别检查这条规则、fold、CSE 和其他 Pattern 的执行记录，定位每处改写的来源。
 
 ## 2. DRR 用树形描述生成 C++ Pattern
 
-DRR 基于 TableGen 的 Pattern 记录。源 DAG 描述匹配形状，目标 DAG 描述替代结果，额外 constraint 表达不能只靠结构确认的条件。
+DRR 基于 TableGen Pattern：源 DAG 描述匹配结构，目标 DAG 描述替换结果，额外 constraint 检查类型、属性等条件。
 
 本例规则为：
 
@@ -62,7 +62,7 @@ Pass 创建 RewritePatternSet，加入生成规则，再调用 greedy driver。�
 
 在链式例子里，一条加法被替换后，另一条的 operand 相应更新。driver 继续处理候选，最终两条都消失。规则没有自己遍历整个函数，也没有替我们定义一条完整优化 pipeline。
 
-增加 benefit 可以改变某些候选间的优先关系，但不是全程序最优代价模型。两条规则互相展开回去仍可能不收敛；源码换成 TableGen 不会消除这些设计问题。
+Benefit 为当前 root 的候选排序。规则作者还需要考虑组合后的行为：若两条规则相互撤销修改，仍会形成循环；需要比较整段程序的成本时，则应另外设计成本模型。
 
 ## 4. PDLL 把规则写成独立语言
 
@@ -80,7 +80,7 @@ Pattern RemoveRightZero {
 }
 ```
 
-x、z 是匹配到的 IR Value，root 是待改写的 Operation。`replace` 描述成功匹配后的变换，而不是在编写 PDLL 文件时执行目标程序的加法。
+x、z 在匹配时绑定到目标 IR 的 Value，root 绑定到待改写的 Operation。匹配成功后，`replace` 指定如何替换这个 root。
 
 本例声明的 IsZero 是原生约束：它的签名让 PDLL 知道怎样调用，但实现需要工具注册。这样的接口允许把适合用语言表达的匹配结构与特定 C++ 判断结合起来。
 
@@ -102,7 +102,7 @@ pdl.pattern @RemoveRightZero : benefit(0) {
 }
 ```
 
-这里有两层 IR：被优化的程序中存在 my.add；描述规则的 PDL 中存在“匹配名为 my.add 的操作”。PDL 的 `%x` 是匹配过程中绑定的实体，不是目标程序中某个 i32 数字。
+这里有两层 IR：目标程序包含 my.add，PDL 程序描述怎样匹配它。PDL 中的 `%x` 保存匹配到的目标 Value，供后续约束和改写使用。
 
 这使规则本身也能作为 IR 被处理。固定版本的 Pattern 基础设施可把 PDL 降到 PDLInterp，再编译成用于匹配/改写的 bytecode，由 driver 配合执行。这里的 bytecode 属于改写引擎，不能与“序列化 MLIR 模块的 bytecode 文件”混为一谈。
 
@@ -120,19 +120,19 @@ pdl.registerConstraintFunction("IsZero",
 patterns.add(std::move(pdl));
 ```
 
-随后仍使用 greedy driver。名字与签名必须匹配，单独解析成功的 PDL 文件并不保证运行工具具备所有原生实现。
+随后使用 greedy driver 应用规则。运行工具需要注册规则引用的原生实现，并使其名字和签名与 PDL 调用一致。
 
 DRR 中的 C++ constraint 编译进生成 Pattern；本路径中的原生约束按名字注册到 PDLPatternModule。两者在本例调用相同的零匹配逻辑，但构建和接入方式不同。
 
-当规则需要复杂支配判断、跨 Region 更新、目标资源分析或很难声明表达的构造时，保留 C++ Pattern 通常更直接。选择声明式表达应让规则更清楚，而不是把大量 C++ 字符串隐藏进另一种语法。
+复杂支配判断、跨 Region 更新和目标资源分析通常适合保留在 C++ Pattern 中；结构清楚的匹配与替换则适合声明式表达。按规则的实际复杂度选择表达方式，可以让关键条件更容易检查。
 
 ## 7. 用相同输入比较两条路径
 
-作者实际执行 DRR 和 PDLL 两个 Pass，得到完全相同的结果：right 函数直接返回 x；left 与 nonzero 函数各保留一条 my.add。
+DRR 和 PDLL 两个 Pass 得到相同改写：right 直接返回 x，left 与 nonzero 各保留一条 my.add。
 
 只运行 canonicalize 的对照中，四条 my.add 都保留。它们的结果仍被使用，而本操作没有自带 fold；这项对照帮助把变化归因于本章的规则。无法据此推断真实项目中的 canonicalize 总是没有类似能力。
 
-两个声明式机制都没有扩大规则的数学适用范围。将 i32 改成浮点数后，零、NaN、signed zero 和 fast-math 约定需要重新分析；不能照抄整数规则。把替代值类型改错，同样不会因为生成代码来自工具就自动合法。
+两种声明式机制都需要明确的语义前提。把 i32 规则推广到浮点数时，要重新分析零、NaN、signed zero 和 fast-math 约定；生成的替代值也需要满足原操作的类型要求。
 
 ## 8. 在已有编译器中的位置
 

@@ -1,7 +1,7 @@
 ---
 order: 70
 title: 区域、循环与调用的接口协议
-updated: 2026-10-04
+updated: 2026-11-24
 ---
 
 # 区域、循环与调用的接口协议
@@ -27,7 +27,7 @@ func.func @scope_constant() -> i32 {
 }
 ```
 
-读者根据定义可以推演：x=5，sum=7，r=7。通用分析器却不能对所有带 Region 的操作都照做：另一个操作可能不执行区域、执行多次，甚至只把区域当作待执行的程序保存。
+按 scope 的定义，x=5 时得到 sum=7、r=7。通用分析器需要通过接口获知区域是否执行、可能执行几次，以及入口和出口如何传值，才能作出同样的推导。
 
 因此“拥有一个 Region”没有提供足够的执行事实。我们需要显式说明入口、出口以及相应值的位置关系。
 
@@ -54,13 +54,13 @@ void ScopeOp::getSuccessorRegions(
 }
 ```
 
-空 body 的分支是为了让查询在错误 IR 上也不直接访问不存在的 Block；操作 verifier 仍拒绝空 body。接口实现不应通过崩溃来报告用户 IR 错误。
+空 body 分支让接口在错误 IR 上也能安全返回；操作 verifier 随后给出空 body 的诊断。
 
-这里的 parent 不是“重新执行 scope”。从区域出发返回 parent 的 successor，表示离开区域并形成父操作结果。同一个词在两个查询位置承担入口与出口角色，需要结合转移方向阅读。
+从区域出发查询到 parent successor，表示退出区域并形成父操作结果；从父操作查询区域 successor，则表示进入 body。按查询起点和方向读取这两类转移。
 
 ## 3. 控制边上的值对应
 
-仅知道会进入 body 还不能推出 x=5。分析器还要知道 scope 的哪个输入被传到哪些入口参数。
+为了继续推导 x=5，分析器还需要知道 scope 输入与入口参数之间的传值对应关系。
 
 本例 `getEntrySuccessorOperands` 返回 scope 的输入序列，对应 body successor 中列出的一个 Block 参数。于是这条边建立了：
 
@@ -98,7 +98,7 @@ func.func @scope_constant() -> i32 {
 }
 ```
 
-这是编译器侧优化输出，不是执行自定义 scope 的机器码。最终清理还依赖效果信息：本例 scope 的递归效果来自内部纯计算。若 body 含有可观察写入，即使返回值已知，也不能仅因结果被常量替换就删除那些写入。
+这里展示优化后的 IR。清理还会查询效果：本例 body 为纯计算，已知结果可被常量替换；若 body 含有可观察写入，则仍需保留相应效果。
 
 这里不需要为 SCCP 新增一个“认识 my.scope 名字”的分支。通用分析消费控制流接口，具体操作负责准确描述自己的语义。
 
@@ -106,7 +106,7 @@ func.func @scope_constant() -> i32 {
 
 同样的协议可以描述 SCF，但答案与 scope 不同。
 
-对于未知条件的 `scf.if`，入口可能去 then 或 else；每个区域结束后都返回父结果。若两边分别产生 7 和 9，分析不能把结果定为单个常量。若条件已经证明为 true，额外的入口可达性查询可以排除 else，精度便提高。
+未知条件的 `scf.if` 可进入 then 或 else。两边分别返回 7 和 9 时，结果保留为非常量；若入口可达性分析确认条件为 true，则只考虑 then，结果可确定为 7。
 
 对于携带一个状态的 `scf.for`，固定版本的基本 successor 查询给出：
 
@@ -115,19 +115,19 @@ parent → body 或 parent
 body   → body 或 parent
 ```
 
-第一行包含零次执行，第二行包含回边与退出。循环入口值与上次 yield 共同影响 iter_arg，分析可能需要迭代到稳定状态。不能把循环照搬成“入口只传一次、出口只返回一次”的 scope。
+第一行包括零次执行，第二行包括回边与退出。迭代参数既接收入口初值，也接收上一轮 yield；分析需要沿这些边传播信息，直到稳定。
 
-诱导变量也不是普通 init operand 的直接转发：它由循环边界与步长产生。接口中的 successor inputs 可以只列相应的 loop-carried 参数；其余参数如何处理，需要结合循环协议或专门分析，不能把“没有映射”当成值不存在。
+诱导变量由循环边界和步长产生，loop-carried 参数则从 init 和回边接收值。Successor inputs 可以只列后者，其余参数由循环协议或专门分析处理。
 
-本章探针真实打印 `scf.for from parent: region0[1] parent[1]`，方括号表示本例沿边关联的值数，不是循环迭代次数。
+探针输出 `scf.for from parent: region0[1] parent[1]`，其中方括号记录沿该边关联的值数。
 
 ## 6. LoopLike 与 RegionKind 的职责
 
-知道回边存在，不等于已经有一个方便的循环变换 API。`LoopLikeOpInterface` 另外提供循环区域、相关边界或状态访问等能力，供循环消费者查询。例如 LICM 需要知道循环区域，并结合效果、依赖和可推测执行条件判断移动是否合法。
+`LoopLikeOpInterface` 提供循环区域、边界和状态等查询。LICM 可借此定位循环，再结合效果、依赖和推测执行条件判断哪些操作适合移出。
 
 另一层区别是区域自身采用什么语义。`RegionKindInterface` 区分 SSACFG 与 Graph：前者具有基本块控制流和相应 SSA 支配要求；后者不采用相同的顺序控制流规则。探针观察到函数体与本例 scope 的 body 需要 SSA dominance，而 `builtin.module` 的区域是 Graph。
 
-Graph 不意味着内部任意子操作都取消支配规则：module 里包含的 func 仍有自己的 SSACFG 区域。也不能把 Graph 理解成“运行时自动并行执行所有节点”。执行含义由所属操作/方言规定。
+RegionKind 作用于当前区域：Graph 区域中的 func 仍可以包含自己的 SSACFG 区域。各区域的执行含义继续由父操作和方言定义。
 
 因此三个问题需要分开回答：
 
@@ -135,17 +135,17 @@ Graph 不意味着内部任意子操作都取消支配规则：module 里包含�
 - RegionBranch：控制怎样进入、离开或在所拥有的区域间流动？
 - LoopLike：这个操作怎样作为循环被查询和变换？
 
-不是所有区域操作都应实现全部三个接口。
+操作根据区域用途选择所需接口：
 
 ## 7. 从区域边界到函数调用
 
 函数调用还多了一步：找到被调用者。工程的另一个例子是 `entry` 调用 `choose(true,3)`，被调用函数在 true 分支返回 7，然后 entry 把该值作为循环初始状态。
 
-`FunctionOpInterface` 提供函数签名、参数/结果等结构能力；`CallableOpInterface` 描述可被调用的实体及其 body；`CallOpInterface` 描述调用目标和实参，并可通过符号表解析直接目标。三者不是同一个接口的不同名字，也不要求每个 callable 都恰好是 func.func。
+`FunctionOpInterface` 描述函数签名和参数结果结构，`CallableOpInterface` 描述可调用实体及其 body，`CallOpInterface` 描述调用目标和实参，并可借助符号表解析直接目标。自定义操作可按自己的调用模型实现相应接口。
 
 本例探针解析到实际 callee。加入 inliner、SCCP 和清理后，调用与分支消失，循环的初始值成为 7。n=0 时返回 7；n 次循环每次再加 3，则按 i32 算术得到相应结果。这段数值关系是语义推演，实验主要核对变换后的 IR。
 
-内联不只需要调用目标可解析，还要允许跨方言边界搬入 body、重连参数和 return。`DialectInlinerInterface` 提供这类约定。工具必须注册 Func 的 inliner extension；仅加载 Func dialect 不代表所有扩展已经就绪。对外部声明、不能解析的间接调用或不允许内联的边界，必须保留相应限制。
+内联需要解析目标、允许搬入 body，并重连参数和 return。`DialectInlinerInterface` 提供相关约定，工具还需注册 Func 的 inliner extension。外部声明、无法解析的间接调用或禁止内联的边界，会限制可内联的范围。
 
 ## 8. 克隆与移动的额外约束
 
@@ -161,4 +161,4 @@ Graph 不意味着内部任意子操作都取消支配规则：module 里包含�
 
 固定依据为 [ControlFlowInterfaces](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Interfaces/ControlFlowInterfaces.td)、[稀疏数据流消费者](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Analysis/DataFlow/SparseAnalysis.cpp)、[SCF 实现](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Dialect/SCF/IR/SCF.cpp)、[调用接口](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Interfaces/CallInterfaces.td)与 [RegionKind 定义](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/IR/RegionKindInterface.td)。
 
-[19 工程](https://github.com/jnfkdsn/aicompiler/tree/main/llvm-mlir/19-extension-interfaces)提供自定义 scope 的实际接口与常量传播、标准分支/循环查询、函数内联及错误边界检查。它是对前章执行协议的接续，不是要求学习者从头实现一个完整控制流框架。
+[19 工程](https://github.com/jnfkdsn/aicompiler/tree/main/llvm-mlir/19-extension-interfaces)提供 scope 接口、常量传播、分支与循环查询、函数内联及错误输入，可用来观察接口信息如何影响分析和变换。

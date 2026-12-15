@@ -289,4 +289,4 @@ python examples/pytorch-compiler/inductor/stages/gpu.py cudagraph
 
 下一次分析性能时，可以先指出时间或存储消耗来自哪项工作，再沿[流程图](./pipeline.md#map)找到对应阶段。图、循环 IR、生成代码和运行测量提供了逐步缩小范围的证据。
 
-后续综合实践可沿用[专题入口](./index.md#gemm-plan)中的 GEMM epilogue 或训练存储案例，把一个优化判断的修改、语义检查与性能测量连成完整过程。动态形状、量化、通信重叠等扩展仍按[覆盖表](./coverage.md)继续展开。
+后续综合实践可沿用[专题入口](./index.md#gemm-plan)中的 GEMM epilogue 或训练存储案例，把一个优化判断的修改、语义检查与性能测量连成完整过程。核对一个决定在编译过程中的位置，可以查[主题索引](./coverage.md)。

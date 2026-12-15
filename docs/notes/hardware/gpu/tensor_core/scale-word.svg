@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 253" role="img" aria-labelledby="t d">
+<title id="t">两条 K=64 的硬件指令如何消费同一行的尺度</title>
+<desc id="d">MX 每组 32 项，一条指令用两个字节，两条指令可以共用一份尺度字。NV 每组 16 项，一条指令用完整四个字节，第二条换到新的尺度分区。</desc>
+<style>text{font:15px sans-serif;fill:#1e3645}.h{font-size:17px;font-weight:bold}.s{font-size:13px}.c{text-anchor:middle}.mx{fill:#daeee8;stroke:#699886}.nv{fill:#e1eaf8;stroke:#748dae}</style>
+<rect width="820" height="253" rx="10" fill="#f8fafb"/><text x="18" y="31" class="h">D[9,5] 中，A 第 9 行的尺度在哪一条 MMA 被用到？</text>
+<g class="c"><text x="315" y="66">第一条 MMA：k = 0…63</text><text x="634" y="66">第二条 MMA：k = 64…127</text></g>
+<text x="18" y="101">MX · 32 项一组</text><text x="18" y="123" class="s">同一尺度分区</text>
+<text x="18" y="173">NV · 16 项一组</text><text x="18" y="195" class="s">第二条换分区</text>
+<g class="mx"><rect x="163" y="80" width="149" height="52"/><rect x="312" y="80" width="149" height="52"/><rect x="482" y="80" width="149" height="52"/><rect x="631" y="80" width="149" height="52"/></g>
+<g class="nv"><rect x="163" y="152" width="298" height="52"/><rect x="482" y="152" width="298" height="52"/></g>
+<g class="c"><text x="237" y="112">g₀ · 字节 0</text><text x="386" y="112">g₁ · 字节 1</text><text x="556" y="112">g₂ · 字节 2</text><text x="705" y="112">g₃ · 字节 3</text><text x="312" y="184">g₀、g₁、g₂、g₃ · 字节 0…3</text><text x="631" y="184">g₄、g₅、g₆、g₇ · 字节 0…3</text></g>
+<text x="18" y="233" class="s">每个 g 是该行一个 K 分组的 scale。B 第 5 列按相同 K 边界，从 SFB 的分区取自己的值。</text>
+</svg>

@@ -1,0 +1,33 @@
+Source
+
+ - register=1 -> (0, 1)
+ - lane=1 -> (1, 0)
+   lane=2 -> (2, 0)
+   lane=4 -> (4, 0)
+   lane=8 -> (8, 0)
+   lane=16 -> (16, 0)
+ - warp=1 -> (32, 0)
+ - block is a size 1 dimension
+where out dims are: [dim0 (size 64), dim1 (size 2)]
+Destination
+
+ - register=1 -> (32, 0)
+ - lane=1 -> (1, 0)
+   lane=2 -> (2, 0)
+   lane=4 -> (4, 0)
+   lane=8 -> (8, 0)
+   lane=16 -> (16, 0)
+ - warp=1 -> (0, 1)
+ - block is a size 1 dimension
+where out dims are: [dim0 (size 64), dim1 (size 2)]
+Destination -> source
+
+ - register=1 -> (0, 0, 1, 0)
+ - lane=1 -> (0, 1, 0, 0)
+   lane=2 -> (0, 2, 0, 0)
+   lane=4 -> (0, 4, 0, 0)
+   lane=8 -> (0, 8, 0, 0)
+   lane=16 -> (0, 16, 0, 0)
+ - warp=1 -> (1, 0, 0, 0)
+ - block is a size 1 dimension
+where out dims are: [register (size 2), lane (size 32), warp (size 2), block (size 1)]

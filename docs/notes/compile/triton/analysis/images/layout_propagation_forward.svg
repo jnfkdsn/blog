@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="460" viewBox="0 0 1040 460" role="img" aria-labelledby="title desc">
+  <title id="title">前向布局传播消除加法前后的转换</title>
+  <desc id="desc">优化前，load 结果采用蓝色源布局，加法在橙色目标布局下执行，再转回源布局写出。优化后加法和常量都采用源布局，直接连接 load 与 store。箭头表示数据流，颜色表示布局。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#45566d"/></marker>
+  </defs>
+  <rect width="1040" height="460" rx="16" fill="#fafcff"/>
+  <g font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" fill="#20354b">
+    <text x="32" y="38" font-size="22" font-weight="700">布局传播：让加法直接使用 load 交来的值</text>
+    <text x="32" y="66" font-size="15">箭头表示 SSA 数据流；颜色表示元素在线程中的分布。两行都计算 Y[i,j] = X[i,j] + 1。</text>
+    <text x="32" y="109" font-size="17" font-weight="700">优化前</text>
+    <g stroke-width="2">
+      <rect x="32" y="155" width="155" height="66" rx="10" fill="#e8f2fd" stroke="#3575aa"/>
+      <rect x="226" y="155" width="155" height="66" rx="10" fill="#fff3df" stroke="#ae741d"/>
+      <rect x="420" y="155" width="155" height="66" rx="10" fill="#fff3df" stroke="#ae741d"/>
+      <rect x="614" y="155" width="155" height="66" rx="10" fill="#e8f2fd" stroke="#3575aa"/>
+      <rect x="808" y="155" width="196" height="66" rx="10" fill="#e8f2fd" stroke="#3575aa"/>
+      <rect x="420" y="91" width="155" height="38" rx="8" fill="#fff3df" stroke="#ae741d"/>
+    </g>
+    <g font-size="17" text-anchor="middle">
+      <text x="109" y="181">load X</text><text x="109" y="205">#src</text>
+      <text x="303" y="181">convert_layout</text><text x="303" y="205">#src → #dst</text>
+      <text x="497" y="181">addf</text><text x="497" y="205">#dst</text>
+      <text x="691" y="181">convert_layout</text><text x="691" y="205">#dst → #src</text>
+      <text x="906" y="181">store Y</text><text x="906" y="205">#src</text>
+      <text x="497" y="116">常量 1 · #dst</text>
+    </g>
+    <g fill="none" stroke="#45566d" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M189 188 H221"/><path d="M383 188 H415"/><path d="M577 188 H609"/><path d="M771 188 H803"/>
+      <path d="M497 131 V150"/>
+    </g>
+    <text x="226" y="247" font-size="15" fill="#7a521e">两次布局交接 → 两次 shuffle</text>
+    <path d="M32 266 H1004" stroke="#d4dfec"/>
+    <text x="32" y="300" font-size="17" font-weight="700">优化后</text>
+    <g stroke="#3575aa" stroke-width="2" fill="#e8f2fd">
+      <rect x="32" y="343" width="155" height="66" rx="10"/>
+      <rect x="420" y="343" width="155" height="66" rx="10"/>
+      <rect x="808" y="343" width="196" height="66" rx="10"/>
+      <rect x="420" y="279" width="155" height="38" rx="8"/>
+    </g>
+    <g font-size="17" text-anchor="middle">
+      <text x="109" y="369">load X</text><text x="109" y="393">#src</text>
+      <text x="497" y="369">addf</text><text x="497" y="393">#src</text>
+      <text x="906" y="369">store Y</text><text x="906" y="393">#src</text>
+      <text x="497" y="304">常量 1 · #src</text>
+    </g>
+    <g fill="none" stroke="#45566d" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M189 376 H415"/><path d="M577 376 H803"/><path d="M497 319 V338"/>
+    </g>
+    <text x="232" y="439" font-size="15">load 的布局沿使用关系传播，加法与常量采用同一编码，两条恒等转换被清理。</text>
+  </g>
+</svg>

@@ -1,7 +1,7 @@
 ---
 order: 3
 title: LLVM Dialect 与 LLVM IR
-updated: 2026-10-04
+updated: 2026-11-24
 ---
 
 # LLVM Dialect 与 LLVM IR
@@ -93,17 +93,17 @@ define i32 @choose(i1 %0, i32 %1, i32 %2) {
 !0 = !{i32 2, !"Debug Info Version", i32 3}
 ```
 
-PHI 的每一项都把一个值与其来源前驱配对。它保留的是前面的控制流传值协议，不是无条件同时计算两个值后再做普通内存读写。列表打印顺序也不决定执行路径；真正决定选择的是本次从哪个前驱到达。
+PHI 将每个候选值与来源前驱配对。执行进入当前 Block 时，根据实际经过的前驱边选择对应值，从而保留原先的控制流传值关系。
 
 这个例子说明 translation 不只是机械删掉每行的 `llvm.` 前缀。它需要将对象关系转换成目标 IR 所需的形式。
 
 ## 3. 常量与模块结构
 
-MLIR 中常量通常由操作产生 SSA Value，例如 `llvm.mlir.constant`；LLVM IR 可以直接把常量写进指令 operand。类似的辅助操作用于适配两边结构，不表示目标机器必然单独执行一条“创建常量对象”的指令。
+MLIR 通常用 `llvm.mlir.constant` 等操作产生常量 Value，LLVM IR 则可将常量直接写进 operand。翻译据此衔接两种表示，机器指令由后端继续选择。
 
 模块还包含函数声明、全局对象、属性与调试信息。translation 会按支持的规则将它们映射到 LLVM 模块中。最终打印出来的 metadata 可能与目标计算无关，但它们仍属于模块信息的一部分。
 
-## 4. 可解析不等于可翻译
+## 4. Translation 所需的操作支持
 
 MLIR 允许多个方言共同组成一个模块。下面这种局部结构在 MLIR 中可以是合法的：
 
@@ -120,7 +120,7 @@ llvm.func @mixed() -> i32 {
 
 先将 arith 降为对应 LLVM 操作，再 translation，才跨过这一边界。相同问题也可能来自残留的 tensor、memref、自定义操作或未能消解的 conversion cast。
 
-因此，排查 translation 失败时应先找实际残留了什么：是不是缺少一个 lowering 阶段？是不是转换目标允许某种操作暂时保留？是不是所需翻译接口未注册？反复运行打印工具不会消除这些缺口。
+排查 translation 失败时，先定位残留操作，再检查它所需的 lowering 是否已执行、转换目标是否允许它暂时保留，以及翻译接口是否已注册。
 
 ## 5. 翻译完成后的工作
 

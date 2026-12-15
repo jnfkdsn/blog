@@ -1,0 +1,6 @@
+at 2:6:
+def runtime_range(out,n):
+    v=tl.arange(0,n)
+      ^
+arange's arguments must be of type tl.constexpr
+arange's arguments must be of type tl.constexpr

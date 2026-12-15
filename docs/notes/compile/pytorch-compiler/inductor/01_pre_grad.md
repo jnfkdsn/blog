@@ -455,4 +455,4 @@ Pre-grad 结束时，图中可能保留融合参数的卷积调用、更简单�
 2. Conv–BN 的公式成立后，为什么规则还检查卷积结果的使用者？参数固定和只调用 `.eval()`，分别允许把哪部分工作移到执行之前？
 3. 三个 linear 被改成一个 bmm 后，如何从生成代码判断它节省了哪些调用、增加了哪些搬运？输入都指向同一个 FX 节点时，还有哪种组织可选？
 
-章节的规则图、数值对照和 GPU 编译结果见[实验与参考结果](./reference_results.md#pre-grad-results)。后续范围见[第二章 AOT 与联合图优化规划](./coverage.md#aot)。
+章节的规则图、数值对照和 GPU 编译结果见[实验与参考结果](./reference_results.md#pre-grad-results)。后续可查[联合图与前反向边界](./coverage.md#aot)。

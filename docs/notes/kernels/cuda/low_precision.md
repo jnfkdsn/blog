@@ -1,7 +1,7 @@
 ---
 order: 5
 title: 低精度数值与混合精度计算
-updated: 2026-08-08
+updated: 2026-11-24
 tags: [cuda, fp16, bf16, tf32, mixed-precision, tensor-core]
 status: draft
 ---
@@ -32,7 +32,7 @@ accumulator type：部分和用什么格式累加
 FP16 A × FP16 B -> FP32 accumulator -> FP16 或 FP32 output
 ```
 
-输入是 FP16，不代表所有中间计算都只能保留 FP16 精度。
+FP16 输入可以配合更高精度的中间计算与累加。
 
 ## 浮点数表示
 
@@ -88,11 +88,11 @@ FP16：范围小一些，细节多一些
 BF16：范围大一些，细节少一些
 ```
 
-BF16 仍然常配合 FP32 accumulator，而不是用 BF16 保存很长的部分和。
+BF16 也常配合 FP32 accumulator，以保存多项乘积的部分和。
 
 ### TF32
 
-TF32 主要是 NVIDIA Ampere Tensor Core 的计算格式，不应把它理解成普通的 19-bit 内存类型。应用通常仍以 FP32 存储 A/B；Tensor Core 计算路径读取 FP32 输入的高有效位，以 TF32 精度执行乘法，再使用 FP32 累加。
+TF32 是 Ampere Tensor Core 的一种计算精度模式。应用通常以 FP32 存储输入，Tensor Core 按 TF32 精度处理乘法，并用 FP32 累加。
 
 因此对 cuBLAS 做对比实验时，必须明确：
 
@@ -119,7 +119,7 @@ per-group / per-block
 - INT8 本身只有整数值，真实值由 `q * scale` 或 `(q - zero_point) * scale` 恢复。
 - 低比特 GEMM 的收益取决于硬件是否原生支持，以及量化、反量化能否和 mainloop/epilogue 融合。
 
-RTX 3090 的当前主线应先学 FP16/BF16/TF32 Tensor Core。FP8 可以作为理解量化系统的后续内容，不要把 Hopper/Blackwell 的原生 FP8、block scaling 能力直接套到 Ampere 上。
+RTX 3090 可先学习 FP16/BF16/TF32 Tensor Core。FP8 和块缩放在支持它们的架构专题中继续展开。
 
 ## 混合精度为什么需要高精度累加
 
@@ -143,7 +143,7 @@ $$
 按需要输出：决定下一层的存储与带宽
 ```
 
-这也是为什么“输入是 FP16”不能直接推出“结果误差一定很大”。误差还取决于：
+评估 FP16 实现的误差，还需要检查：
 
 - accumulator 类型。
 - K 的长度和数据分布。
@@ -183,7 +183,7 @@ mean_abs_error
 2. **显存带宽**：一次 memory transaction 能搬更多元素。
 3. **计算吞吐**：Tensor Core 对特定低精度类型提供更高的 MMA 吞吐。
 
-但低精度不保证端到端加速：
+评估低精度的端到端收益时，还需考虑：
 
 - kernel 如果由 launch latency 主导，减少字节数帮助有限。
 - decode 小 batch GEMM 可能更接近 GEMV，主要受权重读取带宽限制。

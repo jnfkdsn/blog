@@ -1,0 +1,98 @@
+Triton 3.8.0, NVIDIA sm_89. Extracted from six offline compilations.
+Selected TTGIR lines (locations omitted) and representative PTX instructions.
+Shared memory is metadata.shared in bytes per CTA.
+
+col_read
+Shared memory (B): 4096
+TTGIR
+#blocked = #ttg.blocked<{sizePerThread = [4, 1], threadsPerWarp = [8, 4], warpsPerCTA = [1, 4], order = [0, 1]}>
+#blocked1 = #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+%value_12 = tt.load %value_11 : tensor<32x32x!tt.ptr<f32>, #blocked>
+%6 = ttg.convert_layout %value_12 : tensor<32x32xf32, #blocked> -> tensor<32x32xf32, #blocked1>
+tt.store %5, %6 : tensor<32x32x!tt.ptr<f32>, #blocked1>
+PTX
+ld.global.v4.b32 { %r2, %r4, %r6, %r8 }, [ %rd1 + 0 ];
+st.shared::cta.b32 [ %r1 + 0 ], %r2;
+bar.sync 	0;
+ld.shared.b32 	%r17, [%r56];
+st.global.v4.b32 [ %rd3 + 0 ], { %r17, %r18, %r19, %r20 };
+
+dot_one_stage
+Shared memory (B): 4096
+TTGIR
+#blocked = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+#blocked1 = #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+#mma = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+#shared = #ttg.swizzled_shared<{vec = 8, perPhase = 2, maxPhase = 4, order = [1, 0]}>
+%ar_15 = tt.load %ar_14 : tensor<32x32x!tt.ptr<f16>, #blocked>
+%ar_16 = ttg.local_alloc %ar_15 : (tensor<32x32xf16, #blocked>) -> !ttg.memdesc<32x32xf16, #shared, #smem>
+%acc_26 = tt.dot %ar_24, %br_25, %acc_10, inputPrecision = tf32 : tensor<32x32xf16, #ttg.dot_op<{opIdx = 0, parent = #mma, kWidth = 2}>> * tensor<32x32xf16, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 2}>> -> tensor<32x32xf32, #mma>
+%10 = ttg.convert_layout %acc : tensor<32x32xf32, #mma> -> tensor<32x32xf32, #blocked1>
+tt.store %9, %10 : tensor<32x32x!tt.ptr<f32>, #blocked1>
+PTX
+ld.global.v4.b32 { %r30, %r31, %r32, %r33 }, [ %rd8 + 0 ];
+bar.sync 	0;
+st.shared::cta.v4.b32 [ %r34 + 0 ], { %r30, %r31, %r32, %r33 };
+mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r98, %r99, %r100, %r101 }, { %r40, %r41, %r42, %r43 }, { %r44, %r45 }, { %r98, %r99, %r100, %r101 };
+st.shared::cta.v2.b32 [ %r56 + 0 ], { %r98, %r99 };
+ld.shared.v2.b32 	{%r64, %r65}, [%r93+512];
+st.global.v4.b32 [ %rd10 + 0 ], { %r60, %r61, %r62, %r63 };
+
+dot_three_stages
+Shared memory (B): 8192
+TTGIR
+#blocked = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+#blocked1 = #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+#mma = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+#shared = #ttg.swizzled_shared<{vec = 8, perPhase = 2, maxPhase = 4, order = [1, 0]}>
+%ar_10 = ttg.local_alloc : () -> !ttg.memdesc<2x32x32xf16, #shared, #smem, mutable>
+%ar_16 = ttg.async_copy_global_to_local %ar_13, %ar_14 mask %acc_15 {contiguity = 8 : i32} : tensor<32x32x!tt.ptr<f16>, #blocked> -> <32x32xf16, #shared, #smem, mutable>
+%ar_41 = ttg.async_wait %ar_17, %br_24 {num = 2 : i32}
+%acc_71 = tt.dot %ar_59, %br_60, %acc_49, inputPrecision = tf32 : tensor<32x16xf16, #ttg.dot_op<{opIdx = 0, parent = #mma, kWidth = 2}>> * tensor<16x32xf16, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 2}>> -> tensor<32x32xf32, #mma>
+%10 = ttg.convert_layout %acc_46#0 : tensor<32x32xf32, #mma> -> tensor<32x32xf32, #blocked1>
+tt.store %9, %10 : tensor<32x32x!tt.ptr<f32>, #blocked1>
+PTX
+cp.async.cg.shared.global [ %r22 + 0 ], [ %rd3 + 0 ], 0x10, %r23;
+cp.async.commit_group;
+bar.sync 	0;
+cp.async.wait_group 	2;
+mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r131, %r132, %r133, %r134 }, { %r49, %r50, %r51, %r52 }, { %r47, %r48 }, { %r131, %r132, %r133, %r134 };
+st.shared::cta.v2.b32 [ %r86 + 0 ], { %r131, %r132 };
+ld.shared.v2.b32 	{%r94, %r95}, [%r123+512];
+st.global.v4.b32 [ %rd13 + 0 ], { %r90, %r91, %r92, %r93 };
+
+row_read
+Shared memory (B): 0
+TTGIR
+#blocked = #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+%value_7 = tt.load %value_6 : tensor<32x32x!tt.ptr<f32>, #blocked>
+tt.store %3, %value_7 : tensor<32x32x!tt.ptr<f32>, #blocked>
+PTX
+ld.global.v4.b32 { %r1, %r2, %r3, %r4 }, [ %rd1 + 0 ];
+st.global.v4.b32 [ %rd3 + 0 ], { %r1, %r2, %r3, %r4 };
+
+sum_four_warps
+Shared memory (B): 16
+TTGIR
+#blocked = #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [32], warpsPerCTA = [4], order = [0]}>
+%values_5 = tt.load %values_2, %values_4, %cst : tensor<1024x!tt.ptr<f32>, #blocked>
+tt.store %0, %1 : !tt.ptr<f32>
+PTX
+@%p1 ld.global.b32 { %r1 }, [ %rd1 + 0 ];
+shfl.sync.bfly.b32 	%r32, %r31, 16, 31, -1;
+st.shared::cta.b32 [ %r10 + 0 ], %r11;
+bar.sync 	0;
+ld.shared.b32 	%r47, [%r46];
+@%p9 st.global.b32 [ %rd9 + 0 ], { %r12 };
+
+sum_one_warp
+Shared memory (B): 0
+TTGIR
+#blocked = #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [32], warpsPerCTA = [1], order = [0]}>
+%values_5 = tt.load %values_2, %values_4, %cst : tensor<1024x!tt.ptr<f32>, #blocked>
+tt.store %0, %1 : !tt.ptr<f32>
+PTX
+@%p1 ld.global.b32 { %r1 }, [ %rd1 + 0 ];
+shfl.sync.bfly.b32 	%r102, %r101, 16, 31, -1;
+@%p33 st.global.b32 [ %rd33 + 0 ], { %r34 };
+

@@ -1,7 +1,7 @@
 ---
 order: 40
 title: 向量化与目标降低
-updated: 2026-10-04
+updated: 2026-11-24
 ---
 
 # 向量化与目标降低
@@ -78,7 +78,7 @@ vector.mask %mask {
 
 每个组成部分都有来源：映射变成 transfer 的访问关系，scalar add/mul 变成对应 lane 的 vector add/mul，动态小块长度变成 mask，输出位置变成 transfer_write。`%old` 在算法中未使用，清理后不必读取旧输出。
 
-尾块的 `%size=2`，mask 为 `[true,true,false,false]`。`in_bounds=true` 与 mask 共同保证实际参与访问的 lane 有效；不能去掉 mask 再声称整个四元素访问都在长度 2 的视图内。
+尾块 size=2，mask 为 `[true,true,false,false]`，仅前两个 lane 访问视图。`in_bounds=true` 的承诺与这个 mask 共同满足有效访问要求。
 
 ## 4. 向量化的适用条件
 
@@ -92,9 +92,9 @@ vector.mask %mask {
 | 自定义操作未提供所需结构接口 | 向量化器能否取得迭代域、访问及计算语义 |
 | 形状是动态的 | 选择的向量尺寸是否覆盖被向量化的小块，如何屏蔽尾部 |
 
-固定版本 `transform.structured.vectorize` 的显式 `vector_sizes` 要求足以覆盖目标小块的迭代尺寸。宽度 4 用于已经分为最多四项的块；它不是自动把任意长度拆成四项的命令。动态情况下某些不正确承诺未必能由静态 verifier 证明，所以要先建立分块的尺寸保证。
+本版本的显式 `vector_sizes` 需覆盖目标小块的迭代尺寸，因此先把输入分成最多四项的块，再使用宽度 4。动态形状下，这个尺寸条件也需要由调用或前序变换保证。
 
-这也解释了“向量化器成功”与“所有操作都被向量化”的区别。有些对子操作应用 Patterns 的入口允许没有任何匹配。观察结果时应检查目标 generic 是否消失、出现了什么向量计算，不能只看 Pass 的退出码。
+运行后可检查目标 generic 是否消失、生成了哪些 vector 操作，以确认向量化实际处理的范围。部分 Pattern 入口在没有匹配时也会成功返回。
 
 ## 5. 把调度选择写成可复现的输入
 
@@ -133,7 +133,7 @@ convert-to-llvm / reconcile-unrealized-casts
     完成剩余函数、内存和算术转换
 ```
 
-这些步骤要按仍存在的操作组合，并不保证任何 Vector 程序都只需这一份固定列表。上一章的 contract、transpose 就先需要相应拆解 Patterns。
+后续 pipeline 根据剩余 Vector 操作组合规则。例如 contract 和 transpose 需要各自的拆解 Patterns，再进入目标 lowering。
 
 本例降低后可以翻译成 LLVM IR，生成目标文件，再由 C 调用。五种实现对长度 0、1、2、3、4、5、7、8、10、17、1025 的结果一致，检查还覆盖输出保护区与输入未被改写。这样的证据支持本例的正确性，不支持“任何自动向量化都会更快”。
 

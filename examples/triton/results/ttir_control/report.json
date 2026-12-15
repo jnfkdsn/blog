@@ -1,0 +1,151 @@
+{
+  "triton": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "target": "sm_89",
+  "compiled": [
+    {
+      "case": "rows",
+      "constants": {
+        "AXIS": 1
+      },
+      "shared_bytes": 0
+    },
+    {
+      "case": "columns",
+      "constants": {
+        "AXIS": 0
+      },
+      "shared_bytes": 0
+    },
+    {
+      "case": "argmax",
+      "constants": {},
+      "shared_bytes": 0
+    },
+    {
+      "case": "loop",
+      "constants": {},
+      "shared_bytes": 0
+    },
+    {
+      "case": "runtime_if",
+      "constants": {},
+      "shared_bytes": 0
+    },
+    {
+      "case": "static_true",
+      "constants": {
+        "USE_A": true
+      },
+      "shared_bytes": 0
+    },
+    {
+      "case": "static_false",
+      "constants": {
+        "USE_A": false
+      },
+      "shared_bytes": 0
+    }
+  ],
+  "device_checks": [
+    {
+      "case": "sum",
+      "axis": 0,
+      "output": [
+        6.0,
+        8.0,
+        10.0,
+        12.0
+      ]
+    },
+    {
+      "case": "sum",
+      "axis": 1,
+      "output": [
+        10.0,
+        26.0
+      ]
+    },
+    {
+      "case": "argmax",
+      "input": [
+        7,
+        9,
+        9,
+        4
+      ],
+      "output": [
+        9.0,
+        1
+      ]
+    },
+    {
+      "case": "argmax",
+      "input": [
+        -8,
+        -2,
+        -2,
+        -7
+      ],
+      "output": [
+        -2.0,
+        1
+      ]
+    },
+    {
+      "case": "argmax",
+      "input": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "output": [
+        4.0,
+        0
+      ]
+    },
+    {
+      "case": "loop",
+      "k": 0,
+      "output": 10
+    },
+    {
+      "case": "loop",
+      "k": 1,
+      "output": 10
+    },
+    {
+      "case": "loop",
+      "k": 3,
+      "output": 13
+    },
+    {
+      "case": "loop",
+      "k": 7,
+      "output": 31
+    },
+    {
+      "case": "runtime_if",
+      "flag": 0,
+      "output": 7.0
+    },
+    {
+      "case": "static_if",
+      "flag": 0,
+      "output": 7.0
+    },
+    {
+      "case": "runtime_if",
+      "flag": 1,
+      "output": 3.0
+    },
+    {
+      "case": "static_if",
+      "flag": 1,
+      "output": 3.0
+    }
+  ],
+  "performance_measured": false,
+  "observer_sha256": "533335032fb66e453a1ebfe3742774ba74e3d3e512b1d768e268ae4ee8b3be2d"
+}

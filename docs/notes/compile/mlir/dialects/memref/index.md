@@ -30,4 +30,4 @@ updated: 2026-10-04
 
 三篇主线正文已提供。读完应能计算 strided 布局的元素偏移，说明一次写入会被哪些视图观察到；随后进入[Bufferization 与内存生命周期](../../compiler/memory/)，解释张量旧值保护怎样影响复用、复制与释放。
 
-完整 descriptor ABI、一般 affine 布局及目标内存空间不在这里一次展开，分别接到 CPU lowering 与目标后端。课程顺序见[章节目录](../../chapter_plan)，长期范围见[覆盖表](../../coverage)。
+完整 descriptor ABI、一般 affine 布局及目标内存空间不在这里一次展开，分别接到 CPU lowering 与目标后端。课程顺序见[章节目录](../../chapter_plan)，相关机制见[主题索引](../../coverage)。

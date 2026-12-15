@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="320" viewBox="0 0 960 320" role="img" aria-label="The same element passes from producer registers through shared memory to consumer registers">
+<rect width="960" height="320" fill="#ffffff"/>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#52657b"/></marker></defs>
+<text x="28" y="35" font-family="sans-serif" font-size="23" fill="#203044">One logical value: v[1,3] = 35</text>
+<rect x="28" y="70" width="260" height="176" rx="9" fill="#eaf3fc" stroke="#9aabba"/>
+<text x="42" y="98" font-family="sans-serif" font-size="18" fill="#203044">Producer layout P</text>
+<text x="42" y="130" font-family="sans-serif" font-size="15" fill="#203044">warp 0, lane 8, slot 3</text>
+<text x="42" y="156" font-family="sans-serif" font-size="15" fill="#203044">local columns: 0,1,2,3</text>
+<rect x="350" y="70" width="260" height="176" rx="9" fill="#e9f7f0" stroke="#9aabba"/>
+<text x="364" y="98" font-family="sans-serif" font-size="18" fill="#203044">Shared layout S</text>
+<text x="364" y="130" font-family="sans-serif" font-size="15" fill="#203044">vec=4, perPhase=1</text>
+<text x="364" y="156" font-family="sans-serif" font-size="15" fill="#203044">physical column = 7</text>
+<text x="364" y="182" font-family="sans-serif" font-size="15" fill="#203044">offset = 32*1+7 = 39</text>
+<text x="364" y="208" font-family="sans-serif" font-size="15" fill="#203044">byte offset = 156; bank = 7</text>
+<rect x="672" y="70" width="260" height="176" rx="9" fill="#fff2df" stroke="#9aabba"/>
+<text x="686" y="98" font-family="sans-serif" font-size="18" fill="#203044">Consumer layout C</text>
+<text x="686" y="130" font-family="sans-serif" font-size="15" fill="#203044">warp 3, lane 1, slot 0</text>
+<text x="686" y="156" font-family="sans-serif" font-size="15" fill="#203044">logical column: 3</text>
+<path d="M298,156 H340" stroke="#52657b" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M620,156 H662" stroke="#52657b" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="28" y="285" font-family="sans-serif" font-size="16" fill="#203044">P maps thread slots to coordinates; S maps offsets to coordinates; C maps new slots to coordinates.</text>
+</svg>

@@ -1,7 +1,7 @@
 ---
 order: 3
 title: CUDA 基础语法
-updated: 2026-05-18
+updated: 2026-11-24
 tags: [cuda, gpu, syntax, memory, warp]
 status: draft
 ---
@@ -357,4 +357,4 @@ __global__ void histogram_or_sum(const float* input, float* output, int n) {
 2. **寄存器使用量**：每 SM 有 65536 个寄存器。如果 kernel 每线程用 128 个寄存器，每个 SM 最多 512 个线程 = 16 个 warp → Occupancy = 33%。
 3. **Shared Memory 使用量**：每 SM 有 ~100 KB shared memory。如果每 block 用 48 KB，每 SM 只能放 2 个 block → 可能限制 occupancy。
 
-Occupancy 高不等于性能一定高。它表示隐藏访存/指令延迟的能力，但不是最终性能指标。比如 GEMM 更关心数据复用、tiling 和 Tensor Core 利用率；Softmax 这类 memory-bound kernel 更关心全局内存访问次数、coalescing 和有效带宽。
+Occupancy 描述活跃 warp 的容量，更多可运行 warp 有助于隐藏延迟。实际性能还依赖数据复用与执行资源：GEMM 需要关注 tiling 和 Tensor Core 利用率，Softmax 等访存密集计算则重点检查流量、coalescing 与有效带宽。

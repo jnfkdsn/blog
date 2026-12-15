@@ -1,0 +1,589 @@
+{
+  "triton": "3.8.0",
+  "target": "sm_89",
+  "input": "native expanded.mlir snapshots compiled as TTGIR (no later TTGIR prefetch)",
+  "gpu": true,
+  "cases": {
+    "stages1": {
+      "shared_bytes": 4096,
+      "tests": [
+        {
+          "K": 0,
+          "tiles": 0,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 0,
+          "tiles": 0,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 1,
+          "tiles": 1,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 1,
+          "tiles": 1,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 31,
+          "tiles": 1,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 31,
+          "tiles": 1,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 32,
+          "tiles": 1,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 32,
+          "tiles": 1,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 33,
+          "tiles": 2,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 33,
+          "tiles": 2,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 64,
+          "tiles": 2,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 64,
+          "tiles": 2,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 65,
+          "tiles": 3,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 65,
+          "tiles": 3,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 128,
+          "tiles": 4,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 128,
+          "tiles": 4,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 255,
+          "tiles": 8,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 255,
+          "tiles": 8,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 256,
+          "tiles": 8,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 256,
+          "tiles": 8,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        }
+      ]
+    },
+    "stages2": {
+      "shared_bytes": 4096,
+      "tests": [
+        {
+          "K": 0,
+          "tiles": 0,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 0,
+          "tiles": 0,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 1,
+          "tiles": 1,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 1,
+          "tiles": 1,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 31,
+          "tiles": 1,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 31,
+          "tiles": 1,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 32,
+          "tiles": 1,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 32,
+          "tiles": 1,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 33,
+          "tiles": 2,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 33,
+          "tiles": 2,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 64,
+          "tiles": 2,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 64,
+          "tiles": 2,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 65,
+          "tiles": 3,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 65,
+          "tiles": 3,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 128,
+          "tiles": 4,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 128,
+          "tiles": 4,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 255,
+          "tiles": 8,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 255,
+          "tiles": 8,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 256,
+          "tiles": 8,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 256,
+          "tiles": 8,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        }
+      ]
+    },
+    "stages3": {
+      "shared_bytes": 8192,
+      "tests": [
+        {
+          "K": 0,
+          "tiles": 0,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 0,
+          "tiles": 0,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 1,
+          "tiles": 1,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 1,
+          "tiles": 1,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 31,
+          "tiles": 1,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 31,
+          "tiles": 1,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 32,
+          "tiles": 1,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 32,
+          "tiles": 1,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 33,
+          "tiles": 2,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 33,
+          "tiles": 2,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 64,
+          "tiles": 2,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 64,
+          "tiles": 2,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 65,
+          "tiles": 3,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 65,
+          "tiles": 3,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 128,
+          "tiles": 4,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 128,
+          "tiles": 4,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 255,
+          "tiles": 8,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 255,
+          "tiles": 8,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 256,
+          "tiles": 8,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 256,
+          "tiles": 8,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        }
+      ]
+    },
+    "stages4": {
+      "shared_bytes": 12288,
+      "tests": [
+        {
+          "K": 0,
+          "tiles": 0,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 0,
+          "tiles": 0,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 1,
+          "tiles": 1,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 1,
+          "tiles": 1,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 31,
+          "tiles": 1,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 31,
+          "tiles": 1,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 32,
+          "tiles": 1,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 32,
+          "tiles": 1,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 33,
+          "tiles": 2,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 33,
+          "tiles": 2,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 64,
+          "tiles": 2,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 64,
+          "tiles": 2,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 65,
+          "tiles": 3,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 65,
+          "tiles": 3,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 128,
+          "tiles": 4,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 128,
+          "tiles": 4,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 255,
+          "tiles": 8,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 255,
+          "tiles": 8,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 256,
+          "tiles": 8,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 256,
+          "tiles": 8,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        }
+      ]
+    }
+  },
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

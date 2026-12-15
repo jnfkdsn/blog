@@ -1,7 +1,7 @@
 ---
 order: 4
 title: Triton GEMM 优化
-updated: 2026-07-16
+updated: 2026-11-24
 tags: [triton, gemm, tensor-core, fp8]
 status: draft
 ---
@@ -9,7 +9,7 @@ status: draft
 # Triton GEMM 优化
 
 相关路线：[算子编程与优化](/notes/kernels/)\
-相关基础：[Triton 基础](/notes/compile/triton/triton_basic) / [CUDA 矩阵乘法](/posts/GEMM)
+相关基础：[Triton 块级编程模型](/notes/compile/triton/design/block_programming_model) / [CUDA 矩阵乘法](/posts/GEMM)
 
 ## Naive Triton GEMM
 
@@ -255,13 +255,13 @@ WMMA 常用逻辑 tile 是 **16×16×16**：
 Tensor Core 运算: D[16×16] = A[16×16] × B[16×16] + C[16×16]
 ```
 
-Ampere PTX 层的实际 MMA instruction shape 还包括 `m16n8k16`、`m16n8k8` 等。Triton 的 `BLOCK_SIZE_M/N/K` 是 program tile，不等于单条 MMA 指令，但通常要选择能被目标 MMA tile 合理分解的尺寸。常用配置：
+Ampere PTX 的 MMA 形状包括 `m16n8k16`、`m16n8k8` 等。Triton 的 `BLOCK_SIZE_M/N/K` 则规定 program tile，后续再分解成目标支持的 MMA 块。常用配置：
 ```python
 BLOCK_SIZE_M = 128  
 BLOCK_SIZE_N = 128  
 BLOCK_SIZE_K = 32  
 ```
-如果 shape、dtype 或 layout 不满足 Tensor Core lowering 条件，编译器可能选择其他 dot 实现，或者产生大量 padding/mask 浪费。是否走 Tensor Core 应通过生成的 PTX/SASS 和 profiler 验证，不能只根据 `tl.dot` 判断。
+shape、dtype 和 layout 决定 Tensor Core lowering 是否可用，也影响 padding 与 mask 开销。查看 PTX/SASS 中的矩阵指令，再结合 profiler，可以确认 `tl.dot` 的实际实现。
 
 ## FP8 GEMM
 

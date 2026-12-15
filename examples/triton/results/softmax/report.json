@@ -1,0 +1,1305 @@
+{
+  "triton": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "target": "sm_89",
+  "shape": [
+    512,
+    1000
+  ],
+  "gpu": true,
+  "kernels": {
+    "warps1_stage0": {
+      "shared_bytes": 0,
+      "shuffle_instructions": 10,
+      "barriers": 0,
+      "global_loads": [
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32"
+      ],
+      "global_stores": [
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32"
+      ],
+      "exp2_instructions": 32,
+      "registers": 72,
+      "spills": 0
+    },
+    "warps1_stage1": {
+      "shared_bytes": 0,
+      "shuffle_instructions": 5,
+      "barriers": 0,
+      "global_loads": [
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32"
+      ],
+      "global_stores": [
+        "st.global.b32"
+      ],
+      "exp2_instructions": 0,
+      "registers": 42,
+      "spills": 0
+    },
+    "warps1_stage2": {
+      "shared_bytes": 0,
+      "shuffle_instructions": 5,
+      "barriers": 0,
+      "global_loads": [
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32"
+      ],
+      "global_stores": [
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32"
+      ],
+      "exp2_instructions": 32,
+      "registers": 73,
+      "spills": 0
+    },
+    "warps1_stage3": {
+      "shared_bytes": 0,
+      "shuffle_instructions": 0,
+      "barriers": 0,
+      "global_loads": [
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32"
+      ],
+      "global_stores": [
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32"
+      ],
+      "exp2_instructions": 0,
+      "registers": 72,
+      "spills": 0
+    },
+    "warps4_stage0": {
+      "shared_bytes": 16,
+      "shuffle_instructions": 14,
+      "barriers": 3,
+      "global_loads": [
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32"
+      ],
+      "global_stores": [
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32"
+      ],
+      "exp2_instructions": 8,
+      "registers": 26,
+      "spills": 0
+    },
+    "warps4_stage1": {
+      "shared_bytes": 16,
+      "shuffle_instructions": 7,
+      "barriers": 1,
+      "global_loads": [
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32"
+      ],
+      "global_stores": [
+        "st.global.b32"
+      ],
+      "exp2_instructions": 0,
+      "registers": 19,
+      "spills": 0
+    },
+    "warps4_stage2": {
+      "shared_bytes": 16,
+      "shuffle_instructions": 7,
+      "barriers": 1,
+      "global_loads": [
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32"
+      ],
+      "global_stores": [
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32"
+      ],
+      "exp2_instructions": 8,
+      "registers": 30,
+      "spills": 0
+    },
+    "warps4_stage3": {
+      "shared_bytes": 0,
+      "shuffle_instructions": 0,
+      "barriers": 0,
+      "global_loads": [
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32",
+        "ld.global.b32"
+      ],
+      "global_stores": [
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32",
+        "st.global.b32"
+      ],
+      "exp2_instructions": 0,
+      "registers": 24,
+      "spills": 0
+    }
+  },
+  "tests": [
+    {
+      "cols": 1,
+      "input": "random",
+      "warps": 1,
+      "split": false,
+      "max_absolute_error": 0.0,
+      "row_sums": [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1,
+      "input": "random",
+      "warps": 1,
+      "split": true,
+      "max_absolute_error": 0.0,
+      "row_sums": [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1,
+      "input": "random",
+      "warps": 4,
+      "split": false,
+      "max_absolute_error": 0.0,
+      "row_sums": [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1,
+      "input": "random",
+      "warps": 4,
+      "split": true,
+      "max_absolute_error": 0.0,
+      "row_sums": [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1,
+      "input": "offset1000",
+      "warps": 1,
+      "split": false,
+      "max_absolute_error": 0.0,
+      "row_sums": [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1,
+      "input": "offset1000",
+      "warps": 1,
+      "split": true,
+      "max_absolute_error": 0.0,
+      "row_sums": [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1,
+      "input": "offset1000",
+      "warps": 4,
+      "split": false,
+      "max_absolute_error": 0.0,
+      "row_sums": [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1,
+      "input": "offset1000",
+      "warps": 4,
+      "split": true,
+      "max_absolute_error": 0.0,
+      "row_sums": [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1,
+      "input": "constant",
+      "warps": 1,
+      "split": false,
+      "max_absolute_error": 0.0,
+      "row_sums": [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1,
+      "input": "constant",
+      "warps": 1,
+      "split": true,
+      "max_absolute_error": 0.0,
+      "row_sums": [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1,
+      "input": "constant",
+      "warps": 4,
+      "split": false,
+      "max_absolute_error": 0.0,
+      "row_sums": [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1,
+      "input": "constant",
+      "warps": 4,
+      "split": true,
+      "max_absolute_error": 0.0,
+      "row_sums": [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 17,
+      "input": "random",
+      "warps": 1,
+      "split": false,
+      "max_absolute_error": 1.204545349575703e-08,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 17,
+      "input": "random",
+      "warps": 1,
+      "split": true,
+      "max_absolute_error": 1.204545349575703e-08,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 17,
+      "input": "random",
+      "warps": 4,
+      "split": false,
+      "max_absolute_error": 1.204545349575703e-08,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 17,
+      "input": "random",
+      "warps": 4,
+      "split": true,
+      "max_absolute_error": 1.204545349575703e-08,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 17,
+      "input": "offset1000",
+      "warps": 1,
+      "split": false,
+      "max_absolute_error": 1.9114744398418537e-08,
+      "row_sums": [
+        0.0,
+        0.9999998807907104,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 17,
+      "input": "offset1000",
+      "warps": 1,
+      "split": true,
+      "max_absolute_error": 1.9114744398418537e-08,
+      "row_sums": [
+        0.0,
+        0.9999998807907104,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 17,
+      "input": "offset1000",
+      "warps": 4,
+      "split": false,
+      "max_absolute_error": 1.9114744398418537e-08,
+      "row_sums": [
+        0.0,
+        0.9999998807907104,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 17,
+      "input": "offset1000",
+      "warps": 4,
+      "split": true,
+      "max_absolute_error": 1.9114744398418537e-08,
+      "row_sums": [
+        0.0,
+        0.9999998807907104,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 17,
+      "input": "constant",
+      "warps": 1,
+      "split": false,
+      "max_absolute_error": 2.1913472425527658e-10,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 17,
+      "input": "constant",
+      "warps": 1,
+      "split": true,
+      "max_absolute_error": 2.1913472425527658e-10,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 17,
+      "input": "constant",
+      "warps": 4,
+      "split": false,
+      "max_absolute_error": 2.1913472425527658e-10,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 17,
+      "input": "constant",
+      "warps": 4,
+      "split": true,
+      "max_absolute_error": 2.1913472425527658e-10,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 128,
+      "input": "random",
+      "warps": 1,
+      "split": false,
+      "max_absolute_error": 5.621426470148183e-09,
+      "row_sums": [
+        0.0,
+        1.0000001192092896,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 128,
+      "input": "random",
+      "warps": 1,
+      "split": true,
+      "max_absolute_error": 5.621426470148183e-09,
+      "row_sums": [
+        0.0,
+        1.0000001192092896,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 128,
+      "input": "random",
+      "warps": 4,
+      "split": false,
+      "max_absolute_error": 5.519840147460986e-09,
+      "row_sums": [
+        0.0,
+        1.0000001192092896,
+        0.9999999403953552,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 128,
+      "input": "random",
+      "warps": 4,
+      "split": true,
+      "max_absolute_error": 5.519840147460986e-09,
+      "row_sums": [
+        0.0,
+        1.0000001192092896,
+        0.9999999403953552,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 128,
+      "input": "offset1000",
+      "warps": 1,
+      "split": false,
+      "max_absolute_error": 5.687679147103886e-09,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        0.9999999403953552
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 128,
+      "input": "offset1000",
+      "warps": 1,
+      "split": true,
+      "max_absolute_error": 5.687679147103886e-09,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        0.9999999403953552
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 128,
+      "input": "offset1000",
+      "warps": 4,
+      "split": false,
+      "max_absolute_error": 5.687679147103886e-09,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        0.9999999403953552
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 128,
+      "input": "offset1000",
+      "warps": 4,
+      "split": true,
+      "max_absolute_error": 5.687679147103886e-09,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        0.9999999403953552
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 128,
+      "input": "constant",
+      "warps": 1,
+      "split": false,
+      "max_absolute_error": 2.9332994366804144e-11,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 128,
+      "input": "constant",
+      "warps": 1,
+      "split": true,
+      "max_absolute_error": 2.9332994366804144e-11,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 128,
+      "input": "constant",
+      "warps": 4,
+      "split": false,
+      "max_absolute_error": 2.9332994366804144e-11,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 128,
+      "input": "constant",
+      "warps": 4,
+      "split": true,
+      "max_absolute_error": 2.9332994366804144e-11,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 257,
+      "input": "random",
+      "warps": 1,
+      "split": false,
+      "max_absolute_error": 3.394336190593039e-09,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 257,
+      "input": "random",
+      "warps": 1,
+      "split": true,
+      "max_absolute_error": 3.394336190593039e-09,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 257,
+      "input": "random",
+      "warps": 4,
+      "split": false,
+      "max_absolute_error": 3.394336190593039e-09,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 257,
+      "input": "random",
+      "warps": 4,
+      "split": true,
+      "max_absolute_error": 3.394336190593039e-09,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 257,
+      "input": "offset1000",
+      "warps": 1,
+      "split": false,
+      "max_absolute_error": 3.349829857945963e-09,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0000001192092896
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 257,
+      "input": "offset1000",
+      "warps": 1,
+      "split": true,
+      "max_absolute_error": 3.349829857945963e-09,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0000001192092896
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 257,
+      "input": "offset1000",
+      "warps": 4,
+      "split": false,
+      "max_absolute_error": 3.349829857945963e-09,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0000001192092896
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 257,
+      "input": "offset1000",
+      "warps": 4,
+      "split": true,
+      "max_absolute_error": 3.349829857945963e-09,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0000001192092896
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 257,
+      "input": "constant",
+      "warps": 1,
+      "split": false,
+      "max_absolute_error": 9.059558658819356e-13,
+      "row_sums": [
+        0.0,
+        0.9999999403953552,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 257,
+      "input": "constant",
+      "warps": 1,
+      "split": true,
+      "max_absolute_error": 9.059558658819356e-13,
+      "row_sums": [
+        0.0,
+        0.9999999403953552,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 257,
+      "input": "constant",
+      "warps": 4,
+      "split": false,
+      "max_absolute_error": 9.059558658819356e-13,
+      "row_sums": [
+        0.0,
+        0.9999999403953552,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 257,
+      "input": "constant",
+      "warps": 4,
+      "split": true,
+      "max_absolute_error": 9.059558658819356e-13,
+      "row_sums": [
+        0.0,
+        0.9999999403953552,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1000,
+      "input": "random",
+      "warps": 1,
+      "split": false,
+      "max_absolute_error": 2.5596479068246136e-09,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1000,
+      "input": "random",
+      "warps": 1,
+      "split": true,
+      "max_absolute_error": 2.5596479068246136e-09,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1000,
+      "input": "random",
+      "warps": 4,
+      "split": false,
+      "max_absolute_error": 2.5596479068246136e-09,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1000,
+      "input": "random",
+      "warps": 4,
+      "split": true,
+      "max_absolute_error": 2.5596479068246136e-09,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1000,
+      "input": "offset1000",
+      "warps": 1,
+      "split": false,
+      "max_absolute_error": 2.4492725764213574e-09,
+      "row_sums": [
+        0.0,
+        1.0000001192092896,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1000,
+      "input": "offset1000",
+      "warps": 1,
+      "split": true,
+      "max_absolute_error": 2.4492725764213574e-09,
+      "row_sums": [
+        0.0,
+        1.0000001192092896,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1000,
+      "input": "offset1000",
+      "warps": 4,
+      "split": false,
+      "max_absolute_error": 2.79723469734372e-09,
+      "row_sums": [
+        0.0,
+        1.0000001192092896,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1000,
+      "input": "offset1000",
+      "warps": 4,
+      "split": true,
+      "max_absolute_error": 2.79723469734372e-09,
+      "row_sums": [
+        0.0,
+        1.0000001192092896,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1000,
+      "input": "constant",
+      "warps": 1,
+      "split": false,
+      "max_absolute_error": 9.499490256914545e-11,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1000,
+      "input": "constant",
+      "warps": 1,
+      "split": true,
+      "max_absolute_error": 9.499490256914545e-11,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1000,
+      "input": "constant",
+      "warps": 4,
+      "split": false,
+      "max_absolute_error": 9.499490256914545e-11,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    },
+    {
+      "cols": 1000,
+      "input": "constant",
+      "warps": 4,
+      "split": true,
+      "max_absolute_error": 9.499490256914545e-11,
+      "row_sums": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "guard_ok": true
+    }
+  ],
+  "benchmark": {
+    "shape": [
+      512,
+      1000
+    ],
+    "all_rows_full": true,
+    "method": "CUDA events through triton.testing.do_bench; cache flushed by helper; six reversed-order rounds",
+    "rounds_ms": [
+      {
+        "fused_w1": 0.025599999353289604,
+        "fused_w4": 0.02457600086927414,
+        "split_w1": 0.03891199827194214,
+        "split_w4": 0.03788800165057182
+      },
+      {
+        "split_w4": 0.03891199827194214,
+        "split_w1": 0.035840000957250595,
+        "fused_w4": 0.02457600086927414,
+        "fused_w1": 0.02252800017595291
+      },
+      {
+        "fused_w1": 0.023552000522613525,
+        "fused_w4": 0.023616000078618526,
+        "split_w1": 0.035840000957250595,
+        "split_w4": 0.03788800165057182
+      },
+      {
+        "split_w4": 0.03788800165057182,
+        "split_w1": 0.035840000957250595,
+        "fused_w4": 0.02457600086927414,
+        "fused_w1": 0.023552000522613525
+      },
+      {
+        "fused_w1": 0.02252800017595291,
+        "fused_w4": 0.02505600079894066,
+        "split_w1": 0.035840000957250595,
+        "split_w4": 0.03891199827194214
+      },
+      {
+        "split_w4": 0.03788800165057182,
+        "split_w1": 0.035840000957250595,
+        "fused_w4": 0.024480000138282776,
+        "fused_w1": 0.02252800017595291
+      }
+    ],
+    "median_ms": {
+      "fused_w1": 0.02304000034928322,
+      "fused_w4": 0.02457600086927414,
+      "split_w1": 0.035840000957250595,
+      "split_w4": 0.03788800165057182
+    },
+    "logical_fp32_bytes": {
+      "fused": 4096000,
+      "split": 10248192
+    },
+    "logical_lengths_bytes": {
+      "fused": 2048,
+      "split": 4096
+    }
+  },
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

@@ -1,0 +1,60 @@
+{
+  "reference_source_commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "command": [
+    "/workspace/artifacts/venvs/inductor-gpu/bin/python",
+    "blog/examples/triton/axis_info/observe.py",
+    "--lower",
+    "--output",
+    "blog/examples/triton/results/axis_info/aligned"
+  ],
+  "commands": [
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/blog/examples/triton/results/axis_info/aligned/input.mlir",
+      "--test-print-alignment",
+      "--verify-each"
+    ],
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/blog/examples/triton/results/axis_info/aligned/input.mlir",
+      "--tritongpu-coalesce",
+      "--verify-each"
+    ],
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/blog/examples/triton/results/axis_info/aligned/after_coalesce.mlir",
+      "--tritongpu-remove-layout-conversions",
+      "--verify-each"
+    ]
+  ],
+  "input_sha256": "3b1250ea6456848068c4ea81bf63be1b1257d7895ac664ee4c61e8bf17a4c3b1",
+  "observer_sha256": "a78795fe6ce65aa10e1dd883ea718ed58916b7593c2c1c0d315b6074e44bd705",
+  "triton_opt_sha256": "c4a1543f10e36deefac03a519098b8b2c4ae18e7702ef877676e66be4ccedc9a",
+  "fact_count": 16,
+  "device_execution": false,
+  "configuration": {
+    "shift": 0,
+    "limit_multiple": 16,
+    "shape": [
+      128
+    ],
+    "num_warps": 1,
+    "target": "sm_89"
+  },
+  "coalesced_layouts": [
+    "#blocked = #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [32], warpsPerCTA = [1], order = [0]}>",
+    "#blocked1 = #ttg.blocked<{sizePerThread = [4], threadsPerWarp = [32], warpsPerCTA = [1], order = [0]}>"
+  ],
+  "memory_operations": [
+    "%15 = tt.load %12, %13, %14 : tensor<128x!tt.ptr<f32>, #blocked1>",
+    "tt.store %17, %18, %19 : tensor<128x!tt.ptr<f32>, #blocked1>"
+  ],
+  "lowering": {
+    "triton": "3.8.0",
+    "target": "sm_89",
+    "memory_instructions": [
+      "@%p1 ld.global.v4.b32 { %r2, %r3, %r4, %r5 }, [ %rd1 + 0 ];",
+      "@%p1 st.global.v4.b32 [ %rd2 + 0 ], { %r2, %r3, %r4, %r5 };"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+/workspace/blog/examples/triton/results/gemm_pipeline/tail/allocated.mlir:58:13: remark: Warning: vectorization fails vec = 1 origin vec = 1 numElems = 8 mask is 1
+
+      %47 = tt.load %43, %46, %cst_2 : tensor<32x32x!tt.ptr<f16>, #blocked>
+            ^
+/workspace/blog/examples/triton/results/gemm_pipeline/tail/allocated.mlir:58:13: note: see current operation: %943 = "tt.load"(%891, %942, %65) <{cache = 1 : i32, evict = 1 : i32, isVolatile = false, operandSegmentSizes = array<i32: 1, 1, 1>}> : (tensor<32x32x!tt.ptr<f16>, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>>, tensor<32x32xi1, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>>, tensor<32x32xf16, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>>) -> tensor<32x32xf16, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>>
+/workspace/blog/examples/triton/results/gemm_pipeline/tail/allocated.mlir:68:13: remark: Warning: vectorization fails vec = 1 origin vec = 1 numElems = 16 mask is 1
+
+      %57 = tt.load %53, %56, %cst_1 : tensor<32x64x!tt.ptr<f16>, #blocked1>
+            ^
+/workspace/blog/examples/triton/results/gemm_pipeline/tail/allocated.mlir:68:13: note: see current operation: %1650 = "tt.load"(%1483, %1649, %53) <{cache = 1 : i32, evict = 1 : i32, isVolatile = false, operandSegmentSizes = array<i32: 1, 1, 1>}> : (tensor<32x64x!tt.ptr<f16>, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>>, tensor<32x64xi1, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>>, tensor<32x64xf16, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>>) -> tensor<32x64xf16, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>>
+/workspace/blog/examples/triton/results/gemm_pipeline/tail/allocated.mlir:85:5: remark: Warning: vectorization fails vec = 1 origin vec = 1 elemsPerThread = 16 mask is 1
+
+    tt.store %32, %36, %35 : tensor<32x64x!tt.ptr<f32>, #blocked1>
+    ^
+/workspace/blog/examples/triton/results/gemm_pipeline/tail/allocated.mlir:85:5: note: see current operation: "tt.store"(%1024, %1739, %1190) <{cache = 1 : i32, evict = 1 : i32}> : (tensor<32x64x!tt.ptr<f32>, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>>, tensor<32x64xf32, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>>, tensor<32x64xi1, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>>) -> ()

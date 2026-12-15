@@ -1,95 +1,24 @@
 ---
-order: 70
-title: NPU IR 融合知识库
-updated: 2026-10-30
-tags: [ai-compiler, npu, ir, fusion, graph]
-status: draft
+order: 45
+title: AscendNPU-IR 源码与优化案例
+updated: 2026-12-15
+prev: false
+next: false
 ---
 
-# NPU IR 融合知识库
+# AscendNPU-IR 源码与优化案例
 
-相关入口：[AI Compiler](/notes/compile/) / [AI Compiler 基础](/notes/compile/ai-basics/) / [传统编译器](/notes/compile/traditional/)
+同一块输出，程序里出现了两次。向量计算的结果先由 `hivm.hir.store` 写到目标位置，紧接着 `tensor.insert_slice` 又把切片放回大张量。两条操作究竟要求几次数据搬运？
 
-NPU IR 算子融合的核心任务：
+## 从一次多余的读回开始
 
-```text
-识别可融合子图
-  -> 判断语义是否合法
-  -> 估算融合收益和硬件代价
-  -> 改写 IR
-  -> 维护 metadata / use-def / pass invariants
-  -> 交给后续 lowering 和 runtime
-```
+[Store 与 InsertSlice](./insert_slice_transfer.md)沿着一块切片检查目标、坐标和后续使用。先看为什么一个本来已经写好的结果会被再次读回，再看编译器需要拿出什么证据才可以跳过一次 Load 的插入。文中对照了比赛方案和实现，给出了不能照搬这一判断的情形。
 
-融合不是简单地把几个 op 合成一个 op。它同时涉及 graph 语义、tensor metadata、memory traffic、layout、buffer lifetime、NPU 片上存储和后端 codegen 能力。
+对“更新一个张量”和“改写一块存储”还不熟悉时，可以先看 [Tensor 切片](../mlir/dialects/tensor/slices.md)和[缓冲化](../mlir/compiler/memory/bufferization.md)。
 
-## 通用基础在 NPU 优化中的应用
+## 从一条操作读进源码
 
-[AI Compiler 基础](/notes/compile/ai-basics/)解释跨系统的共同问题；本目录讨论这些问题在 NPU 融合中的具体约束。已有相关认识时可以直接阅读需要的专题，不必重新通读基础模块。
+- [沿 HIVM 向量加法追踪定义与消费](./source_path.md)　从向量加法 `vadd` 出发，找到定义、接口、转换、库调用和集成测试。适合手边有源码、希望弄清一条操作怎样得到实现的读者。
+- [HFusion IR](./hfusion.md)　对照几种结构化操作的输入、输出和结果。读到 `outs` 时，先分清它为运算提供了什么，再判断能否从中推出物理存储的位置。
 
-| 通用概念 | 在 NPU 融合中需要进一步确认的事情 |
-|---|---|
-| 操作、值与使用关系 | 候选子图有哪些外部使用者，融合后哪些输出仍需保留 |
-| 信息推导 | shape、dtype、layout 是否满足后端支持条件，改写后信息是否仍可信 |
-| 程序改写 | 如何构造融合结果、修复引用，并保留效果和数值契约 |
-| 实现选择与调度 | 融合后能否得到可用的计算与搬运计划，是否失去更好的库实现 |
-| 存储与运行时 | 片上临时空间是否足够，workspace 与启动开销是否抵消收益 |
-
-GM、UB、L1、L0 等名称用于后文涉及的 Ascend 存储示例，不能直接作为所有 NPU 的统一模型；具体容量、可访问关系和支持能力要以目标型号及工具链为准。
-
-## 主线结构
-
-| 笔记 | 内容 |
-|---|---|
-| [NPU IR 表示](/notes/compile/npu-ir/graph_ir) | op、tensor value、use-def、side effect、graph invariants |
-| [HFusion IR](/notes/compile/npu-ir/hfusion) | HFusion structured op、ins/outs、常见 op、转换关系 |
-| [Shape、Dtype、Layout Metadata](/notes/compile/npu-ir/metadata_shape_layout) | shape/dtype/layout/format/alias 信息如何支撑融合 |
-| [算子融合总览](/notes/compile/npu-ir/fusion_overview) | 融合类型、收益来源、失败原因 |
-| [Fusion Legality](/notes/compile/npu-ir/fusion_legality) | 能不能融合：语义、依赖、alias、layout、后端支持 |
-| [Fusion Profitability](/notes/compile/npu-ir/fusion_profitability) | 值不值得融合：memory traffic、launch、tiling、buffer 压力 |
-| [Fusion Pass 实现](/notes/compile/npu-ir/fusion_pass_impl) | pattern matching、rewrite、metadata 更新、测试 |
-| [Memory、Buffer 与 NPU 存储层次](/notes/compile/npu-ir/memory_buffer) | GM/UB/L1/L0、lifetime、workspace、memory planning |
-| [NPU Lowering 约束](/notes/compile/npu-ir/lowering_constraints) | 融合结果下沉到 NPU kernel 的约束 |
-
-## 固定项目源码入口
-
-[沿 HIVM 向量加法追踪定义与消费](/notes/compile/npu-ir/source_path)从固定提交的 VAdd 进入 ODS、生成配置、库接口、Conversion 和 Host 集成测试。与前面的概念综述互补；当前是源码核验，没有 NPU 实测。
-
-## 优化案例
-
-[Store 与 InsertSlice：冗余搬运的源头预防](/notes/compile/npu-ir/insert_slice_transfer)沿同一个输出切片，解释 Tensor SSA 更新为何被误判为搬运需求，以及如何只跳过已证明冗余的 Load 插入。这是对参赛团队公开方案的源码解读，连接 Tensor 切片、Bufferization 与 NPU 搬运决策；不要求先读完本目录所有融合章节。
-
-## 一条融合 pass 的基本链路
-
-```text
-Graph IR
-  -> collect candidate patterns
-  -> check legality
-  -> estimate profitability
-  -> create fused op / fused region
-  -> redirect uses
-  -> delete dead nodes
-  -> infer metadata
-  -> verify graph
-```
-
-每一步都要维护 IR 的不变量：
-
-- value 的 producer 唯一。
-- use-def 链正确。
-- graph 拓扑顺序正确。
-- side-effect op 的相对顺序不被破坏。
-- tensor metadata 与新 op 输出一致。
-- 后续 lowering 能识别 fused op 或 fused region。
-
-## 对传统编译器基础的依赖
-
-| 传统基础 | 在 NPU IR 融合里的作用 |
-|---|---|
-| IR / SSA value | 表示 tensor value 的定义和使用 |
-| use-def / def-use | 找 producer-consumer、替换 use、删除 dead node |
-| dataflow analysis | 判断值的传播、活跃范围、依赖关系 |
-| side effect / alias | 判断是否能重排、删除、融合 |
-| pass pipeline | 管理 fusion pass 前后的 analysis 和 IR 校验 |
-| loop tiling / vectorization | 融合后 lower 到 NPU kernel 时需要考虑 |
-| memory optimization | 融合的主要收益来自减少 GM 读写和中间 tensor materialization |
+三篇可以独立读。查硬件上的数据通路见[昇腾架构](../../hardware/npu/ascend.md)。理解图中哪些值必须保留，可读[计算图中的值与使用](../../../book/courses/compilation-principles/values.md)和[图融合](../tvm/03_graph_optimization.md)。

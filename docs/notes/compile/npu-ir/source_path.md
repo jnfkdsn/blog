@@ -1,14 +1,16 @@
 ---
 order: 110
 title: 沿 HIVM 向量加法追踪定义与消费
-updated: 2026-10-04
+updated: 2026-12-15
+prev: false
+next: false
 ---
 
 # 沿 HIVM 向量加法追踪定义与消费
 
 学习过 MLIR 的定义、Pass 和 Conversion 后，可以用一个真实操作检查这些机制怎样合作。这里选择 AscendNPU-IR 的 `hivm.hir.vadd`，沿声明、接口、改写、下游调用和集成测试追一条有限路径。
 
-[NPU 表示与执行约束](/notes/compile/mlir/compiler/targets/npu_constraints)已经解释 GM→UB→向量加法→GM 的整体计算。本篇接着回答：这项块级语义由什么定义，编译器怎样决定它可以进入哪种实现，而不是只罗列相关文件。
+[NPU 表示与执行约束](/notes/compile/mlir/compiler/targets/npu_constraints)介绍了 GM→UB→向量加法→GM。本篇沿源码继续追踪块级操作的定义、接口及实现选择。
 
 ## 1. 块级加法保留的契约
 
@@ -39,7 +41,7 @@ hivm.hir.vadd ins(%a_ub, %b_ub :
 
 例如，固定版本给 VAddOp 的库路径记录了最大 rank=3。当一个 buffer 操作高于这个 rank，转换不能原封不动把所有维度交给三维库例程；需要把外层维度展开为循环，再将局部子视图交给可接受的实现。
 
-这解释了接口的实际价值。通用消费者不必为每种向量操作复制一份 rank 判断和参数组织，但各操作仍必须提供准确答案。接口名本身不是正确性保证：错误的额外 buffer 大小、rank 或参数约定会在更低层变成错误调用。
+接口将 rank 判断和参数组织提供给通用消费者。各操作负责返回准确的 rank、额外 buffer 大小和调用参数，使后续构造的低层调用满足契约。
 
 ## 4. 向量操作到库调用的规则
 
@@ -56,9 +58,9 @@ rank 过高：构造外层循环与低秩子视图，再生成调用
 替换/删除原来的 HIVM 操作
 ```
 
-其前置 `hasPureBufferSemantics()` 说明此路径假定 Tensor 已经完成相应存储转换。它不是碰到 Tensor 就自动替用户做 Bufferization。
+`hasPureBufferSemantics()` 检查这条路径的前提：输入已经完成相应 Tensor 到存储表示的转换。
 
-Pass 将 VAdd 等操作声明为非法，注册相关模式，再用 Conversion 组织合法化。源码文件名含 Standard，也不表示项目必须存在一个叫 Standard 的最终方言；该路径生成的可以是 func、MemRef、Arith、SCF 等共同组成的表示。
+Pass 将 VAdd 等操作设为非法，注册规则后执行 Conversion。这里的 Standard 路径将其改写为 func、MemRef、Arith、SCF 等共同组成的低层表示。
 
 ## 5. 用上游测试检查具体边界
 
@@ -70,13 +72,13 @@ Ascend910B1 一维 f16 的 hivm.hir.vadd
 func.call @vadd_1d_half(...)
 ```
 
-这是固定上游测试的期望形态，不是本机实测输出，也不是说前面的 i16 集成例子调用同一个 half 例程。类型、rank、广播形式与目标配置都可能改变所选名称和参数。
+下面展示固定上游测试要求的调用形态。实际名称和参数由类型、rank、广播及目标配置决定，可结合各项输入逐一追踪。
 
-阅读测试时应同时看输入、RUN 配置和 CHECK。只从测试文件搜到一个函数名，不能证明任意 VAdd 都走这条分支。仓库还包含 RegBase/SIMT 相关实现，Pass 入口会按架构选择不同路径。
+查看测试时，先对照输入、RUN 和 CHECK，确认触发的实现分支。Pass 入口还会按架构选择 memory-based 或 RegBase/SIMT 等路径。
 
 ## 6. 从库调用继续到设备产物
 
-HIVM pipeline 在内存规划、必要展开和同步处理之后接入相应低层转换。产生库调用以后还需解决实现链接、MemRef/指针 ABI、其他剩余操作和目标代码生成；“已经没有 vadd”不等于设备程序已经可以启动。
+HIVM 在内存规划、必要展开和同步处理后进入低层转换。生成库调用后，还要链接实现、处理 ABI 和剩余操作，再生成目标代码。
 
 这里应给阅读链设置一个可解释的边界：本篇追清 VAdd 的结构、实现接口和一种明确消费者，再用集成测试连接运行时。若任务变成优化特定 dtype 的例程或生成新目标指令，再沿所选库函数实现继续深入，不必从一开始遍历全部库和后端。
 
@@ -95,7 +97,7 @@ HIVM pipeline 在内存规划、必要展开和同步处理之后接入相应低
 
 输入为 0—15 与十六个 1，期望输出 1—16。调用者按此样例的 ABI 准备三个设备指针；不要拿标准 MLIR CPU 实验的完整 MemRef descriptor 直接替换它。类型降低与 Host 参数打包必须属于同一约定。
 
-这条运行链把前面的 ODS 和 Pass 放回了实际用途：定义并保留块级语义，使分析和目标转换能组织正确实现；最终由运行时把输入交给设备。它并不要求把所有框架 API 都记住。
+这条路径把 ODS、分析与转换连接起来：定义块级语义，查询操作信息，选择目标实现，再由运行时将输入交给设备。
 
 ## 8. 固定版本与阅读产物
 
@@ -109,3 +111,6 @@ HIVM pipeline 在内存规划、必要展开和同步处理之后接入相应低
 - [转换测试](https://github.com/Ascend/AscendNPU-IR/blob/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/test/Conversion/HIVMToStandard/HIVMToStandard/libcall-noinline-membase.mlir)与[VecAdd 集成工程](https://github.com/Ascend/AscendNPU-IR/tree/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/test/Integration/HIVM/VecAdd)：分别观察局部输出契约与完整调用链。
 
 可以把阅读结果写成三条可核对的结论：当前输入走哪条 rank/dtype 分支；哪个接口答案决定调用；哪项前置未满足会使这条路径不成立。后续为 NPU 增加操作或改写时，就能据此列出需要同时维护的定义、消费者和测试。
+
+
+[回到昇腾源码与案例](./index.md)

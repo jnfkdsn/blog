@@ -1,0 +1,74 @@
+{
+  "version": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "threads_per_warp": [
+    4,
+    8
+  ],
+  "cases": [
+    {
+      "case": "exact",
+      "shape": [
+        8,
+        16
+      ],
+      "type": "tensor<8x16xf32, #ttg.blocked<{sizePerThread = [1, 2], threadsPerWarp = [4, 8], warpsPerCTA = [2, 1], order = [1, 0]}>>",
+      "positions": 128,
+      "local_slots": 2,
+      "copies_per_element": [
+        1
+      ]
+    },
+    {
+      "case": "wide",
+      "shape": [
+        8,
+        32
+      ],
+      "type": "tensor<8x32xf32, #ttg.blocked<{sizePerThread = [1, 2], threadsPerWarp = [4, 8], warpsPerCTA = [2, 1], order = [1, 0]}>>",
+      "positions": 256,
+      "local_slots": 4,
+      "copies_per_element": [
+        1
+      ]
+    },
+    {
+      "case": "short",
+      "shape": [
+        4,
+        16
+      ],
+      "type": "tensor<4x16xf32, #ttg.blocked<{sizePerThread = [1, 2], threadsPerWarp = [4, 8], warpsPerCTA = [2, 1], order = [1, 0]}>>",
+      "positions": 128,
+      "local_slots": 2,
+      "copies_per_element": [
+        2
+      ]
+    },
+    {
+      "case": "rows",
+      "shape": [
+        8
+      ],
+      "type": "tensor<8xf32, #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 2], threadsPerWarp = [4, 8], warpsPerCTA = [2, 1], order = [1, 0]}>}>>",
+      "positions": 64,
+      "local_slots": 1,
+      "copies_per_element": [
+        8
+      ]
+    },
+    {
+      "case": "columns",
+      "shape": [
+        16
+      ],
+      "type": "tensor<16xf32, #ttg.slice<{dim = 0, parent = #ttg.blocked<{sizePerThread = [1, 2], threadsPerWarp = [4, 8], warpsPerCTA = [2, 1], order = [1, 0]}>}>>",
+      "positions": 128,
+      "local_slots": 2,
+      "copies_per_element": [
+        8
+      ]
+    }
+  ],
+  "device_execution": false
+}

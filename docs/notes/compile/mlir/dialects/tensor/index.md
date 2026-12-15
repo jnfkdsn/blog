@@ -1,7 +1,7 @@
 ---
 order: 60
 title: Tensor：值、形状与切片
-updated: 2026-10-03
+updated: 2026-11-24
 ---
 
 # Tensor：值、形状与切片
@@ -26,6 +26,6 @@ updated: 2026-10-03
 
 能追踪张量计算中的值、形状和索引关系；复制与存储复用留到 Bufferization。
 
-整个课程的先后关系见[后续章节目录](../../chapter_plan)，当前应该从哪里继续见[学习路径](../../learning_path)，长期深度由[覆盖表](../../coverage)约束。文章已提供不表示学习者已完成阅读或实践；后续按具体案例继续补深度。
+阅读顺序见[后续章节目录](../../chapter_plan)和[学习路径](../../learning_path)，相关机制见[主题索引](../../coverage)。
 
 建议先用[编译流程导读](../../tutorials/pipelines/overview)定位本模块，再依次阅读上述三篇，随后进入 [Linalg](../linalg/)。

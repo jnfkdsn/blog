@@ -1,7 +1,7 @@
 ---
 order: 80
 title: 可变参数分组与操作属性存储
-updated: 2026-10-04
+updated: 2026-11-24
 ---
 
 # 可变参数分组与操作属性存储
@@ -55,7 +55,7 @@ def WeightedSumOp : Op<My_Dialect, "weighted_sum",
 
 本例的 `operandSegmentSizes=[2,2,1]` 与声明顺序对应。inputs 从位置 0 开始取 2 项；weights 从前面组长度之和 2 开始取 2 项；seed 从 4 开始取 1 项。
 
-生成的 `getInputs()`、`getWeights()` 与 `getSeed()` 依据这份元数据取得视图。Optional 的长度只能为 0 或 1；它是有特定数量约束的一组，不是用空 Value 填充一个永远存在的位置。
+`getInputs()`、`getWeights()` 和 `getSeed()` 根据分段元数据取得对应视图。Optional 段长度为 0 时字段缺省，为 1 时包含一个 Value。
 
 参数全空时仍有三项长度 `[0,0,0]`。组的数量由操作定义决定，组内元素数量才随实例变化。
 
@@ -115,13 +115,13 @@ op.getInputsMutable().append(input);
 op.getWeightsMutable().append(weight);
 ```
 
-工程先保存 Value，避免修改一个组后继续使用可能过期的 range。两次修改完成后，检查器看到 [3,3,1]，展开结果确为 40。中间暂时不等长的状态只存在于本次成对修改内部，不能在它尚未修复时当作合法操作交给消费者。
+工程先保存所需 Value，再修改各组，避免继续使用旧 range。成对修改完成后，分段长度恢复为 [3,3,1]，展开结果为 40，此时操作可继续交给消费者。
 
 这段代码处于普通 Pass 的直接改写中。若置于 Pattern/driver 管理的改写过程，还应使用相应 rewriter 的通知协议，把原地修改包在允许的修改入口内；不能因访问器会更新长度就忽略 driver 的约定。
 
 ## 6. 多层分组与空子组
 
-批量处理时，可能希望一次返回若干组各自的和：`[[2,3],[4],[]] → [5,4,0]`。这是“一组里面还有多组”，不是前面的多个命名字段。
+批量处理可以把若干输入组分别求和，例如 `[[2,3],[4],[]] → [5,4,0]`。这要求在一个字段内部继续记录每个子组的长度。
 
 ODS 可以使用：
 
@@ -148,7 +148,7 @@ let results = (outs Variadic<I32>:$results);
 
 ## 7. Properties 与可丢弃属性
 
-上例 `<{...}>` 并不是普通的 `{...}` 属性字典拼写差异。本工程为 My dialect 启用 `usePropertiesForAttributes`，将操作固有字段保存在操作的 Properties 中。
+本工程为 My dialect 启用 `usePropertiesForAttributes`，将固有字段保存在 Properties 中，通用语法写为 `<{...}>`；普通属性字典写为 `{...}`。
 
 对 WeightedSum，生成存储中有一个长度为 3 的 C++ 整数数组；为了打印/序列化，可以把它转换成 `operandSegmentSizes = array<i32: ...>` 的属性表示。探针实际观察到：
 
@@ -163,7 +163,7 @@ discardable={my.note = "example"}
 
 ## 检查与依据
 
-练习可从删除 seed 开始：先预测分段长度与结果，再执行观察。然后把一组长度改错，区分“分段总数不成立”和“输入权重不等长”两类诊断。不要通过修改生成的 .inc 修复实例错误。
+练习可先删除 seed，预测分段长度与结果，再执行观察。随后故意改错一组长度，对照分段总数错误和输入权重不等长的诊断，并在输入 IR 或定义中修复。
 
 本章固定 LLVM 20.1.8。依据为 [ODS 规范](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/docs/DefiningDialects/Operations.md)、[OperandRange 实现](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/IR/OperationSupport.cpp)及 [Operation 的属性/Properties 接口](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/IR/Operation.h)。[在线 ODS 文档](https://mlir.llvm.org/docs/DefiningDialects/Operations/)适合查分类，代码以固定版本核对。
 

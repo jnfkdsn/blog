@@ -1,0 +1,188 @@
+{
+  "shape": [
+    1024,
+    1024,
+    512
+  ],
+  "device": {
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "sm_count": 24,
+    "capability": [
+      8,
+      9
+    ],
+    "torch": "2.14.1+cu126",
+    "triton": "3.8.0",
+    "nvidia_smi": "NVIDIA GeForce RTX 4060 Laptop GPU, 566.26, P3, 1890 MHz, 7000 MHz, 55, 22 %"
+  },
+  "checks": [
+    {
+      "variant": "tile32x64_s1",
+      "seed": 11,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "tile32x64_s3",
+      "seed": 11,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "tile64x128_s3",
+      "seed": 11,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "tile64x128_cap64",
+      "seed": 11,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "tile32x64_s1",
+      "seed": 37,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "tile32x64_s3",
+      "seed": 37,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "tile64x128_s3",
+      "seed": 37,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "tile64x128_cap64",
+      "seed": 37,
+      "exact": true,
+      "guards": true
+    }
+  ],
+  "timing": {
+    "order": [
+      [
+        "tile32x64_s1",
+        "tile32x64_s3",
+        "tile64x128_s3",
+        "tile64x128_cap64"
+      ],
+      [
+        "tile32x64_s1",
+        "tile64x128_cap64",
+        "tile64x128_s3",
+        "tile32x64_s3"
+      ],
+      [
+        "tile64x128_s3",
+        "tile64x128_cap64",
+        "tile32x64_s1",
+        "tile32x64_s3"
+      ],
+      [
+        "tile64x128_s3",
+        "tile32x64_s3",
+        "tile32x64_s1",
+        "tile64x128_cap64"
+      ],
+      [
+        "tile32x64_s1",
+        "tile32x64_s3",
+        "tile64x128_s3",
+        "tile64x128_cap64"
+      ],
+      [
+        "tile32x64_s1",
+        "tile64x128_cap64",
+        "tile64x128_s3",
+        "tile32x64_s3"
+      ],
+      [
+        "tile64x128_s3",
+        "tile64x128_cap64",
+        "tile32x64_s1",
+        "tile32x64_s3"
+      ]
+    ],
+    "rounds": 7,
+    "launches_per_graph": 256,
+    "priming_seconds": 0.5,
+    "cache": "same inputs and per-variant output reused",
+    "timer": "CUDA events / graph launches, profiler absent",
+    "rows": [
+      {
+        "variant": "tile32x64_s1",
+        "samples_us": [
+          68.16799938678741,
+          58.46000090241432,
+          58.29999968409538,
+          65.28399884700775,
+          58.32799896597862,
+          66.79599732160568,
+          78.72000336647034
+        ],
+        "median_us": 65.28399884700775,
+        "tflops": 16.447243474106124
+      },
+      {
+        "variant": "tile32x64_s3",
+        "samples_us": [
+          64.2319992184639,
+          74.40800219774246,
+          56.37599900364876,
+          59.579998254776,
+          61.900001019239426,
+          61.20799854397774,
+          79.18799668550491
+        ],
+        "median_us": 61.900001019239426,
+        "tflops": 17.34639428626609
+      },
+      {
+        "variant": "tile64x128_s3",
+        "samples_us": [
+          62.93199956417084,
+          68.25999915599823,
+          78.2800018787384,
+          54.84649911522865,
+          63.096001744270325,
+          55.18399924039841,
+          63.65600228309631
+        ],
+        "median_us": 63.096001744270325,
+        "tflops": 17.01758898054908
+      },
+      {
+        "variant": "tile64x128_cap64",
+        "samples_us": [
+          443.36000084877014,
+          544.4039702415466,
+          439.5120143890381,
+          434.87200140953064,
+          424.8040020465851,
+          444.3039894104004,
+          553.8240075111389
+        ],
+        "median_us": 443.36000084877014,
+        "tflops": 2.4218283605747573
+      }
+    ]
+  },
+  "device_after": {
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "sm_count": 24,
+    "capability": [
+      8,
+      9
+    ],
+    "torch": "2.14.1+cu126",
+    "triton": "3.8.0",
+    "nvidia_smi": "NVIDIA GeForce RTX 4060 Laptop GPU, 566.26, P3, 2430 MHz, 7000 MHz, 59, 96 %"
+  }
+}

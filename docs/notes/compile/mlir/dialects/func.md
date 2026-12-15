@@ -1,12 +1,12 @@
 ---
 order: 2
 title: Func：定义、调用与返回
-updated: 2026-09-06
+updated: 2026-11-24
 ---
 
 # Func：定义、调用与返回
 
-前置：[符号与作用域](../core/symbols_scopes)、[builtin](./builtin)。本章完整解释直接函数调用链；间接调用与接口先定位，ABI、内联算法和目标调用约定在后续实现/lowering 阶段展开。
+前置：[符号与作用域](../../../../book/courses/mlir/representation/symbols.md)、[builtin](./builtin)。本章完整解释直接函数调用链；间接调用与接口先定位，ABI、内联算法和目标调用约定在后续实现/lowering 阶段展开。
 
 ## 1. 三个操作构成调用协议
 
@@ -33,7 +33,7 @@ module {
 }
 ```
 
-调用发生时，`%x/%y` 对应 callee 入口参数 `%a/%b`；callee 的 return operands 按位置对应 call 的结果。`%pair#0` 和 `%pair#1` 是 call 的两个 OpResult，`%pair` 不代表把它们打包成 tuple 的另一个 Value。
+调用时，`%x/%y` 按位置传给 callee 的入口参数 `%a/%b`；callee 的 return operands 再按位置传给 call 的两个结果，分别用 `%pair#0` 和 `%pair#1` 引用。
 
 ## 2. 函数类型与 Operation 类型签名
 
@@ -58,9 +58,9 @@ module {
 }
 ```
 
-`@external` 有符号与签名，但 body Region 中没有 Block。空 Region 不等于一个空 Block；后者在函数定义中仍需要合法终结方式。
+`@external` 提供符号和签名，其 body Region 中没有 Block。函数定义则需要一个包含合法 terminator 的 body。
 
-这个模块可通过静态解析/验证，但不代表已有外部实现可以链接执行。直接调用 verifier 可以核对可见声明和类型，无法提供实际库函数。外部实现的效果、ABI 和链接由后续链路处理。
+验证器根据可见声明检查调用目标和类型。实际执行时，还需要链接外部实现，并遵守它的效果约定和 ABI。
 
 ## 4. 调用类型不匹配的反例
 
@@ -77,9 +77,9 @@ module {
 }
 ```
 
-局部 call 的 operand 与它自己写出的类型相符，仍会在解析目标符号后发现与 callee 不一致。这说明某些合法性检查需要跨操作/符号信息，不能只看单行语法。
+验证器先检查 call 的 operand 与所写类型，再解析目标符号、核对 callee 签名。这里的错误出现在第二步。
 
-若需要转换，应选择语义正确的 cast 并相应修改调用；不能只把文字中的 i64 改成 i32，因为 `%x` 的真实定义类型没有改变。
+若调用需要 i32，应先选择语义合适的 cast，将 i64 的 `%x` 转为 i32，再把转换结果传给 call。
 
 ## 5. 调用与包含、间接调用与接口
 
@@ -93,6 +93,6 @@ module {
 
 独立指出例子中函数定义、call 和 return 各自的 operands/results；说明声明为何可验证却未必可运行；解释修改调用一行的类型文本为何不足以完成类型转换。
 
-依据：[FuncOps.td](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Dialect/Func/IR/FuncOps.td)、[FuncOps.cpp](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Dialect/Func/IR/FuncOps.cpp)、[Func 测试目录](https://github.com/llvm/llvm-project/tree/llvmorg-20.1.8/mlir/test/Dialect/Func)。阅读路线为 FuncOp/CallOp/ReturnOp 定义 → CallOp 的符号使用验证 → 对应错误测试。完整模块参与 P/G 或预期失败检查，未链接执行 external。
+依据：[FuncOps.td](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Dialect/Func/IR/FuncOps.td)、[FuncOps.cpp](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Dialect/Func/IR/FuncOps.cpp)、[Func 测试目录](https://github.com/llvm/llvm-project/tree/llvmorg-20.1.8/mlir/test/Dialect/Func)。阅读路线为 FuncOp/CallOp/ReturnOp 定义 → CallOp 的符号使用验证 → 对应错误测试。
 
-下一章：[Arith：标量计算的语义](./arith)。
+[继续读符号与作用域](../../../../book/courses/mlir/representation/symbols.md)　[查阅标量计算的语义](./arith.md)

@@ -1,0 +1,8 @@
+module {
+  tt.func public @choose_static(%arg0: !tt.ptr<f32>, %arg1: !tt.ptr<f32>, %arg2: !tt.ptr<f32>) attributes {noinline = false} {
+    %0 = tt.load %arg0 : !tt.ptr<f32>
+    tt.store %arg2, %0 : !tt.ptr<f32>
+    tt.return
+  }
+}
+

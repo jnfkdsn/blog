@@ -1,0 +1,281 @@
+{
+  "triton": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "block": [
+    32,
+    32
+  ],
+  "targets": {
+    "sm89_load": {
+      "shared": 0,
+      "global_scratch_size": 0,
+      "global_scratch_align": 1,
+      "tensor_copy_instructions": [],
+      "wait_instructions": [],
+      "target_directive": ".target sm_89"
+    },
+    "sm89_store": {
+      "shared": 0,
+      "global_scratch_size": 0,
+      "global_scratch_align": 1,
+      "tensor_copy_instructions": [],
+      "wait_instructions": [],
+      "target_directive": ".target sm_89"
+    },
+    "sm90_load": {
+      "shared": 2056,
+      "global_scratch_size": 128,
+      "global_scratch_align": 128,
+      "tensor_copy_instructions": [
+        "@%p4 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r7], [%rd5, {%r8, %r2}], [%r6];"
+      ],
+      "wait_instructions": [
+        "@%p1 cp.async.bulk.wait_group.read 0 ;",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r6], %r9;"
+      ],
+      "target_directive": ".target sm_90a"
+    },
+    "sm90_store": {
+      "shared": 2176,
+      "global_scratch_size": 128,
+      "global_scratch_align": 128,
+      "tensor_copy_instructions": [
+        "@%p3 cp.async.bulk.tensor.2d.global.shared::cta.bulk_group [%rd6, {%r12, %r8}], [%r13];"
+      ],
+      "wait_instructions": [
+        "@%p1 cp.async.bulk.wait_group.read 0 ;",
+        "cp.async.bulk.wait_group \t0;"
+      ],
+      "target_directive": ".target sm_90a"
+    },
+    "sm100_load": {
+      "shared": 2056,
+      "global_scratch_size": 128,
+      "global_scratch_align": 128,
+      "tensor_copy_instructions": [
+        "@%p4 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r7], [%rd5, {%r8, %r2}], [%r6];"
+      ],
+      "wait_instructions": [
+        "@%p1 cp.async.bulk.wait_group.read 0 ;",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r6], %r9;"
+      ],
+      "target_directive": ".target sm_100a"
+    },
+    "sm100_store": {
+      "shared": 2176,
+      "global_scratch_size": 128,
+      "global_scratch_align": 128,
+      "tensor_copy_instructions": [
+        "@%p3 cp.async.bulk.tensor.2d.global.shared::cta.bulk_group [%rd6, {%r12, %r8}], [%r13];"
+      ],
+      "wait_instructions": [
+        "@%p1 cp.async.bulk.wait_group.read 0 ;",
+        "cp.async.bulk.wait_group \t0;"
+      ],
+      "target_directive": ".target sm_100a"
+    }
+  },
+  "gpu": [
+    {
+      "shape": [
+        35,
+        65,
+        80
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "operation": "load",
+      "padding": "zero",
+      "valid_elements": 1024,
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "shape": [
+        35,
+        65,
+        80
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "operation": "load",
+      "padding": "nan",
+      "valid_elements": 1024,
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "shape": [
+        35,
+        65,
+        80
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "operation": "store",
+      "valid_elements": 1024,
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "shape": [
+        35,
+        65,
+        80
+      ],
+      "offset": [
+        32,
+        64
+      ],
+      "operation": "load",
+      "padding": "zero",
+      "valid_elements": 3,
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "shape": [
+        35,
+        65,
+        80
+      ],
+      "offset": [
+        32,
+        64
+      ],
+      "operation": "load",
+      "padding": "nan",
+      "valid_elements": 3,
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "shape": [
+        35,
+        65,
+        80
+      ],
+      "offset": [
+        32,
+        64
+      ],
+      "operation": "store",
+      "valid_elements": 3,
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "shape": [
+        1,
+        8,
+        16
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "operation": "load",
+      "padding": "zero",
+      "valid_elements": 8,
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "shape": [
+        1,
+        8,
+        16
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "operation": "load",
+      "padding": "nan",
+      "valid_elements": 8,
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "shape": [
+        1,
+        8,
+        16
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "operation": "store",
+      "valid_elements": 8,
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "shape": [
+        35,
+        65,
+        80
+      ],
+      "offset": [
+        64,
+        96
+      ],
+      "operation": "load",
+      "padding": "zero",
+      "valid_elements": 0,
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "shape": [
+        35,
+        65,
+        80
+      ],
+      "offset": [
+        64,
+        96
+      ],
+      "operation": "load",
+      "padding": "nan",
+      "valid_elements": 0,
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "shape": [
+        35,
+        65,
+        80
+      ],
+      "offset": [
+        64,
+        96
+      ],
+      "operation": "store",
+      "valid_elements": 0,
+      "exact": true,
+      "guard_ok": true
+    }
+  ],
+  "rejections": [
+    {
+      "BN": 4,
+      "last_stride": 1,
+      "diagnostic": "Descriptor block shape must have at least 16 bytes in the last dimension, but got 4 * 2 = 8 bytes"
+    },
+    {
+      "BN": 32,
+      "last_stride": 2,
+      "diagnostic": "Tensor descriptor last dim must be 1 but got 2"
+    }
+  ],
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

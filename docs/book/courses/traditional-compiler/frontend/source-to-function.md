@@ -171,6 +171,6 @@ clang-14 functions.o caller.o -o demo
 
 接下来用一门小语言把前端的规则写出来。这里的 C 程序一直保留着。等到读懂 SSA，再回来看编译器如何给这两个出口选值。
 
-如果已经看过 [TVM 的一次执行](../../../../notes/compile/tvm/01_execution.md)，可以把这里的调用者换成一段模型程序。它也得找到已经编译好的计算函数，准备参数，再把结果交回去。区别在于，模型中的一个函数可能直接把结果写到调用者提供的数组里。此时只盯着 `return` 后面写的数，就会错过真正交付的结果。
+如果已经看过 [TVM 的一次执行](../../../../notes/compile/tvm/01_execution.md)，可以把这里的调用者换成一段模型程序。它也得找到已经编译好的计算函数，准备参数，再把结果交回去。区别在于，模型中的一个函数可能直接把结果写到调用者提供的数组里。此时只盯着 `return` 后面写的数，就会错过[真正交付的结果](../../compilation-principles/contract.md#一个函数也能写出两份结果)。
 
 想查工具的分工，可以对照 [Clang 的工具链说明](https://clang.llvm.org/docs/Toolchain.html)。源码、命令和不同表示的输出见[随文实验](../../../../../examples/traditional/first/README.md)。

@@ -1,0 +1,5 @@
+at 2:6:
+def invalid_broadcast(out):
+    v=tl.arange(0,4)+tl.arange(0,8)
+      ^
+ValueError('Cannot make_shape_compatible: incompatible dimensions at index 0: 4 and 8')

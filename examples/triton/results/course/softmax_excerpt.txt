@@ -1,0 +1,31 @@
+Selected actual TTGIR lines (not a standalone module):
+#blocked = #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [32], warpsPerCTA = [4], order = [0]}>
+    %x_5 = tt.load %x_2, %x_4, %cst : tensor<128x!tt.ptr<f32>, #blocked>
+    %e = "tt.reduce"(%x_5) <{axis = 0 : i32}> ({
+      tt.reduce.return %e_13 : f32
+    %y = "tt.reduce"(%e_8) <{axis = 0 : i32}> ({
+      tt.reduce.return %y_13 : f32
+    tt.store %2, %y_10, %x_4 : tensor<128x!tt.ptr<f32>, #blocked>
+
+Selected actual PTX lines:
+shfl.sync.bfly.b32 	%r12, %r1, 16, 31, -1;
+shfl.sync.bfly.b32 	%r14, %r13, 8, 31, -1;
+shfl.sync.bfly.b32 	%r16, %r15, 4, 31, -1;
+shfl.sync.bfly.b32 	%r18, %r17, 2, 31, -1;
+shfl.sync.bfly.b32 	%r20, %r19, 1, 31, -1;
+st.shared::cta.b32 [ %r3 + 0 ], %r4;
+bar.sync 	0;
+ld.shared.b32 	%r27, [%r26];
+shfl.sync.bfly.b32 	%r28, %r27, 2, 31, -1;
+shfl.sync.bfly.b32 	%r30, %r29, 1, 31, -1;
+bar.sync 	0;
+shfl.sync.bfly.b32 	%r35, %r34, 16, 31, -1;
+shfl.sync.bfly.b32 	%r37, %r36, 8, 31, -1;
+shfl.sync.bfly.b32 	%r39, %r38, 4, 31, -1;
+shfl.sync.bfly.b32 	%r41, %r40, 2, 31, -1;
+shfl.sync.bfly.b32 	%r43, %r42, 1, 31, -1;
+st.shared::cta.b32 [ %r3 + 0 ], %r5;
+bar.sync 	0;
+ld.shared.b32 	%r44, [%r26];
+shfl.sync.bfly.b32 	%r45, %r44, 2, 31, -1;
+shfl.sync.bfly.b32 	%r47, %r46, 1, 31, -1;

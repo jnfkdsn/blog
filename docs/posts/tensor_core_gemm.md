@@ -1,7 +1,7 @@
 ---
 order: 6
 title: Tensor Core GEMM 实践
-updated: 2026-07-16
+updated: 2026-11-24
 tags: [cuda, tensor-core, wmma, mma, cp-async, gemm]
 status: draft
 ---
@@ -113,7 +113,7 @@ double abs_err = std::abs(reference[i] - output[i]);
 double rel_err = abs_err / std::max(std::abs(reference[i]), 1e-12);
 ```
 
-不能只看 relative error：参考值接近 0 时，相对误差会被放大。不能只看 absolute error：大幅值输出会掩盖相对偏差。
+误差同时检查绝对值和相对值：参考结果接近零时，相对误差容易放大；大幅值结果则需要借助相对误差比较偏差比例。
 
 ### 输入分布
 
@@ -126,7 +126,7 @@ double rel_err = abs_err / std::max(std::abs(reference[i]), 1e-12);
 
 ### cuBLAS 模式必须显式记录
 
-对 FP32、TF32、FP16/BF16 路径分别设置明确的 data type 和 compute type。不要把 library 默认行为笼统写成“cuBLAS FP32”，因为 Ampere 上 FP32 输入可能允许 Tensor Core TF32 加速。
+比较 FP32、TF32、FP16/BF16 路径时，显式指定 data type 和 compute type。Ampere 的 FP32 输入可以使用允许 TF32 的 Tensor Core 路径，需要在配置和结果记录中注明。
 
 建议参考组：
 
@@ -228,7 +228,7 @@ wmma_gemm_v1<WARPS><<<grid, block>>>(A, B, C, M, N, K);
 - K loop 中 load 和 MMA 基本串行。
 - tile 太小，指令调度和地址计算开销占比高。
 
-V1 的完成标准不是高性能，而是：
+V1 先完成以下功能：
 
 - correctness 通过。
 - SASS/Profiler 能确认生成 Tensor Core 指令。
@@ -264,7 +264,7 @@ MMA tile: 16 x 8 x 16（PTX 层示意）
 | MMA shape | 指令 tile | 架构和输入类型 |
 | warps/block | CTA 内 warp 布局 | occupancy、复用、同步开销 |
 
-### 共享内存不是简单二维数组
+### 共享内存布局与访问映射
 
 V2 需要同时满足：
 
@@ -354,7 +354,7 @@ V4 不一定比 WMMA 更快，它的目标是看清编译器隐藏的 lane/regis
 - accumulator 中每个 lane 持有哪些输出元素。
 - row/col layout 对寄存器解释的影响。
 
-这一阶段适合和 [Lowering、Codegen、Runtime](/notes/compile/traditional/lowering_codegen_runtime) 对照：WMMA C++ 经过编译器后如何变成 PTX，再变成 SASS。
+可以对照 [Triton 的 GPU 工具链](../notes/compile/triton/codegen/toolchain.md)。两条路径都可以从 PTX 继续追到机器指令，进入 PTX 之前经历的表示和编译步骤有所不同。
 
 ## V5：CUTLASS、Triton、cuBLAS 对照
 
@@ -401,7 +401,7 @@ cuBLAS 是性能上界的重要参考，但比较必须保证：
 - 计时范围一致。
 - warmup 和 workspace 策略一致。
 
-目标不是只报告“比 cuBLAS 慢多少”，而是定位差距来自：
+与 cuBLAS 比较时，可以沿下面几项定位差距：
 
 ```text
 tile 选择
@@ -515,7 +515,7 @@ M 很大、N 较小
 - [ ] V2 能解释 CTA、warp、MMA 三层 tile。
 - [ ] V2 的 shared-memory 复用相较 V1 减少 global traffic 或提高性能。
 - [ ] V3 在至少两种 stage 配置下完成正确性和性能对比。
-- [ ] 能解释为什么更多 stage 不保证更快。
+- [ ] 能解释 stage 数量如何影响执行重叠和资源占用。
 - [ ] 能画出 `global -> shared -> fragment -> MMA -> epilogue` 数据流。
 - [ ] 能把 CUTLASS 配置映射回自己的 tile/pipeline 参数。
 - [ ] 能解释 Triton `tl.dot` 与 CUDA WMMA/PTX 的抽象差异。

@@ -1,0 +1,97 @@
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:3:12: remark: %c8_i32 = arith.constant 8 : i32 => contiguity = [1], divisibility = [8], constancy = [1], constant_value = 8
+  %eight = arith.constant 8 : i32
+           ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:4:11: remark: %0 = arith.muli %arg0, %c8_i32 : i32 => contiguity = [1], divisibility = [8], constancy = [1], constant_value = <none>
+  %base = arith.muli %pid, %eight : i32
+          ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:5:12: remark: %1 = tt.splat %0 : i32 -> tensor<8xi32> => contiguity = [1], divisibility = [8], constancy = [8], constant_value = <none>
+  %bases = tt.splat %base : i32 -> tensor<8xi32>
+           ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:6:12: remark: %2 = tt.make_range {end = 8 : i32, start = 0 : i32} : tensor<8xi32> => contiguity = [8], divisibility = [1073741824], constancy = [1], constant_value = <none>
+  %range = tt.make_range {start = 0 : i32, end = 8 : i32} : tensor<8xi32>
+           ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:7:10: remark: %3 = arith.addi %1, %2 : tensor<8xi32> => contiguity = [8], divisibility = [8], constancy = [1], constant_value = <none>
+  %sum = arith.addi %bases, %range : tensor<8xi32>
+         ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:8:11: remark: %cst = arith.constant dense<1> : tensor<8xi32> => contiguity = [1], divisibility = [1], constancy = [8], constant_value = 1
+  %ones = arith.constant dense<1> : tensor<8xi32>
+          ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:9:14: remark: %4 = arith.addi %3, %cst : tensor<8xi32> => contiguity = [8], divisibility = [1], constancy = [1], constant_value = <none>
+  %shifted = arith.addi %sum, %ones : tensor<8xi32>
+             ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:10:12: remark: %5 = arith.addi %2, %2 : tensor<8xi32> => contiguity = [1], divisibility = [2], constancy = [1], constant_value = <none>
+  %twice = arith.addi %range, %range : tensor<8xi32>
+           ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:11:11: remark: %cst_0 = arith.constant dense<2> : tensor<8xi32> => contiguity = [1], divisibility = [2], constancy = [8], constant_value = 2
+  %twos = arith.constant dense<2> : tensor<8xi32>
+          ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:12:14: remark: %6 = arith.muli %2, %cst_0 : tensor<8xi32> => contiguity = [1], divisibility = [2], constancy = [1], constant_value = <none>
+  %strided = arith.muli %range, %twos : tensor<8xi32>
+             ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:13:10: remark: %7 = tt.make_range {end = 9 : i32, start = 1 : i32} : tensor<8xi32> => contiguity = [8], divisibility = [1], constancy = [1], constant_value = <none>
+  %odd = tt.make_range {start = 1 : i32, end = 9 : i32} : tensor<8xi32>
+         ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:14:16: remark: %8 = arith.addi %7, %7 : tensor<8xi32> => contiguity = [1], divisibility = [1], constancy = [1], constant_value = <none>
+  %odd_twice = arith.addi %odd, %odd : tensor<8xi32>
+               ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:21:8: remark: %0 = tt.make_range {end = 20 : i32, start = 16 : i32} : tensor<4xi32> => contiguity = [4], divisibility = [16], constancy = [1], constant_value = <none>
+  %b = tt.make_range {start = 16 : i32, end = 20 : i32} : tensor<4xi32>
+       ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:22:15: remark: %1 = arith.select %arg1, %arg0, %0 : tensor<4xi32> => contiguity = [2], divisibility = [2], constancy = [1], constant_value = <none>
+  %selected = arith.select %choose, %a, %b : tensor<4xi32>
+              ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:23:13: remark: %2 = scf.if %arg1 -> (tensor<4xi32>) {
+  scf.yield %arg0 : tensor<4xi32>
+} else {
+  scf.yield %0 : tensor<4xi32>
+} => contiguity = [2], divisibility = [2], constancy = [1], constant_value = <none>
+  %joined = scf.if %choose -> tensor<4xi32> {
+            ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:32:11: remark: %c0 = arith.constant 0 : index => contiguity = [1], divisibility = [4611686018427387904], constancy = [1], constant_value = 0
+  %zero = arith.constant 0 : index
+          ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:33:10: remark: %c1 = arith.constant 1 : index => contiguity = [1], divisibility = [1], constancy = [1], constant_value = 1
+  %one = arith.constant 1 : index
+         ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:34:11: remark: %0 = tt.make_range {end = 24 : i32, start = 16 : i32} : tensor<8xi32> => contiguity = [8], divisibility = [16], constancy = [1], constant_value = <none>
+  %init = tt.make_range {start = 16 : i32, end = 24 : i32} : tensor<8xi32>
+          ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:35:11: remark: %cst = arith.constant dense<8> : tensor<8xi32> => contiguity = [1], divisibility = [8], constancy = [8], constant_value = 8
+  %step = arith.constant dense<8> : tensor<8xi32>
+          ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:37:13: remark: %2 = arith.addi %arg2, %cst : tensor<8xi32> => contiguity = [8], divisibility = [8], constancy = [1], constant_value = <none>
+    %next = arith.addi %v, %step : tensor<8xi32>
+            ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:36:12: remark: %1 = scf.for %arg1 = %c0 to %arg0 step %c1 iter_args(%arg2 = %0) -> (tensor<8xi32>) {
+  %2 = arith.addi %arg2, %cst : tensor<8xi32>
+  scf.yield %2 : tensor<8xi32>
+} => contiguity = [8], divisibility = [8], constancy = [1], constant_value = <none>
+  %final = scf.for %iv = %zero to %count step %one iter_args(%v = %init) -> tensor<8xi32> {
+           ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:44:8: remark: %0 = tt.make_range {end = 8 : i32, start = 0 : i32} : tensor<8xi32> => contiguity = [8], divisibility = [1073741824], constancy = [1], constant_value = <none>
+  %i = tt.make_range {start = 0 : i32, end = 8 : i32} : tensor<8xi32>
+       ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:45:8: remark: %1 = tt.make_range {end = 16 : i32, start = 0 : i32} : tensor<16xi32> => contiguity = [16], divisibility = [1073741824], constancy = [1], constant_value = <none>
+  %j = tt.make_range {start = 0 : i32, end = 16 : i32} : tensor<16xi32>
+       ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:46:9: remark: %2 = tt.expand_dims %0 {axis = 1 : i32} : tensor<8xi32> -> tensor<8x1xi32> => contiguity = [8, 1], divisibility = [1073741824, 1], constancy = [1, 1], constant_value = <none>
+  %i1 = tt.expand_dims %i {axis = 1 : i32} : tensor<8xi32> -> tensor<8x1xi32>
+        ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:47:9: remark: %3 = tt.expand_dims %1 {axis = 0 : i32} : tensor<16xi32> -> tensor<1x16xi32> => contiguity = [1, 16], divisibility = [1, 1073741824], constancy = [1, 1], constant_value = <none>
+  %j1 = tt.expand_dims %j {axis = 0 : i32} : tensor<16xi32> -> tensor<1x16xi32>
+        ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:48:11: remark: %4 = tt.broadcast %2 : tensor<8x1xi32> -> tensor<8x16xi32> => contiguity = [8, 1], divisibility = [1073741824, 1], constancy = [1, 16], constant_value = <none>
+  %rows = tt.broadcast %i1 : tensor<8x1xi32> -> tensor<8x16xi32>
+          ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:49:11: remark: %5 = tt.broadcast %3 : tensor<1x16xi32> -> tensor<8x16xi32> => contiguity = [1, 16], divisibility = [1, 1073741824], constancy = [8, 1], constant_value = <none>
+  %cols = tt.broadcast %j1 : tensor<1x16xi32> -> tensor<8x16xi32>
+          ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:50:13: remark: %cst = arith.constant dense<16> : tensor<8x16xi32> => contiguity = [1, 1], divisibility = [16, 16], constancy = [8, 16], constant_value = 16
+  %stride = arith.constant dense<16> : tensor<8x16xi32>
+            ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:51:18: remark: %6 = arith.muli %4, %cst : tensor<8x16xi32> => contiguity = [1, 1], divisibility = [16, 16], constancy = [1, 16], constant_value = <none>
+  %row_offsets = arith.muli %rows, %stride : tensor<8x16xi32>
+                 ^
+/workspace/blog/examples/triton/results/axis_info/propagation/input.mlir:52:14: remark: %7 = arith.addi %6, %5 : tensor<8x16xi32> => contiguity = [1, 16], divisibility = [1, 16], constancy = [1, 1], constant_value = <none>
+  %offsets = arith.addi %row_offsets, %cols : tensor<8x16xi32>
+             ^

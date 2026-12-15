@@ -1,0 +1,5 @@
+at 2:8:
+def invalid_pointer(x, out):
+    p = x + 0.5
+        ^
+IncompatibleTypeErrorImpl('invalid operands of type pointer<fp32> and triton.language.float32')

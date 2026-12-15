@@ -1,0 +1,31 @@
+; *** IR Dump After GVNPass on affine ***
+define ptx_kernel void @affine(ptr addrspace(1) %0, ptr addrspace(1) %1, float %2, float %3, i32 %4, ptr addrspace(1) readnone captures(none) %5, ptr addrspace(1) readnone captures(none) %6) local_unnamed_addr #0 !dbg !4 {
+  %8 = tail call i32 @llvm.nvvm.read.ptx.sreg.ctaid.x(), !dbg !12
+  %9 = shl i32 %8, 8, !dbg !12
+  %10 = tail call i32 @llvm.nvvm.read.ptx.sreg.tid.x(), !dbg !13
+  %11 = shl nuw nsw i32 %10, 1, !dbg !13
+  %12 = and i32 %11, 254, !dbg !13
+  %13 = or disjoint i32 %12, %9, !dbg !12
+  %14 = or disjoint i32 %13, 1, !dbg !12
+  %15 = sext i32 %13 to i64, !dbg !14
+  %16 = getelementptr [4 x i8], ptr addrspace(1) %0, i64 %15, !dbg !14
+  %17 = sext i32 %14 to i64, !dbg !14
+  %18 = getelementptr [4 x i8], ptr addrspace(1) %0, i64 %17, !dbg !14
+  %19 = icmp slt i32 %13, %4, !dbg !15
+  %20 = icmp slt i32 %14, %4, !dbg !15
+  %21 = tail call i32 asm sideeffect "mov.u32 $0, $1;\0A\09@$3 ld.global.b32 { $0 }, [ $2 + 0 ];", "=r,r,l,b"(i32 0, ptr addrspace(1) %16, i1 %19) #2, !dbg !16
+  %22 = bitcast i32 %21 to float, !dbg !16
+  %23 = tail call i32 asm sideeffect "mov.u32 $0, $1;\0A\09@$3 ld.global.b32 { $0 }, [ $2 + 0 ];", "=r,r,l,b"(i32 0, ptr addrspace(1) %18, i1 %20) #2, !dbg !16
+  %24 = bitcast i32 %23 to float, !dbg !16
+  %25 = fmul float %2, %22, !dbg !17
+  %26 = fmul float %2, %24, !dbg !17
+  %27 = fadd float %3, %25, !dbg !17
+  %28 = fadd float %3, %26, !dbg !17
+  %29 = getelementptr [4 x i8], ptr addrspace(1) %1, i64 %15, !dbg !18
+  %30 = getelementptr [4 x i8], ptr addrspace(1) %1, i64 %17, !dbg !18
+  %31 = bitcast float %27 to i32, !dbg !19
+  tail call void asm sideeffect "@$2 st.global.b32 [ $1 + 0 ], { $0 };", "r,l,b"(i32 %31, ptr addrspace(1) %29, i1 %19) #2, !dbg !19
+  %32 = bitcast float %28 to i32, !dbg !19
+  tail call void asm sideeffect "@$2 st.global.b32 [ $1 + 0 ], { $0 };", "r,l,b"(i32 %32, ptr addrspace(1) %30, i1 %20) #2, !dbg !19
+  ret void, !dbg !20
+}

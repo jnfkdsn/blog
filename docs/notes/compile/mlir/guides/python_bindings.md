@@ -1,7 +1,7 @@
 ---
 order: 60
 title: Python 绑定中的构造、变换与生命周期
-updated: 2026-10-04
+updated: 2026-11-24
 ---
 
 # Python 绑定中的构造、变换与生命周期
@@ -35,7 +35,7 @@ with Context() as ctx, Location.unknown():
 
 输出仍然是一个返回常量 42 的函数。PassManager 调用的是 C++ 编译基础设施；Python 在这里组织流程，没有执行 answer 的目标机器码。
 
-`with Context()` 把 ctx 设为当前线程的默认 Context，后续没有显式指定 context 的构造和解析可以使用它。Location.unknown 同样提供默认位置。它们解决“从哪里取得默认参数”的问题，不等于离开缩进后立即销毁一切相关对象。
+`with Context()` 设置当前线程的默认 Context，Location.unknown 设置默认位置，后续构造与解析据此取得参数。退出作用域时撤销这些默认值，对象的存活则继续遵循绑定中的生命周期关系。
 
 ## 2. 访问对象与定位修改位置
 
@@ -49,9 +49,9 @@ ret = block.operations[len(block.operations) - 1]
 
 module.body 是模块的 Block，function 是其中的操作包装；其第一个 Region 的第一个 Block 是函数体。本例结构固定，实际工具面对任意模块时仍需检查名称和形状。
 
-Python 可能提供通用 Operation，也可能根据已注册的包装返回具体 OpView。两者访问同一个底层操作，`.operation` 可取得通用入口。不要把包装层的类对象与 IR 的第二份拷贝混淆。
+Python 可以返回通用 Operation 或具体 OpView，它们访问同一底层对象。通过 `.operation` 可以取得通用操作入口。
 
-这里显式用 `len-1`，因为固定版本该列表接口没有承诺与普通 Python list 相同的所有索引行为。使用绑定时应确认具体协议，而不是仅按 Python 习惯猜测。
+这里使用 `len-1` 取得最后一项，符合当前版本列表接口支持的索引方式。
 
 ## 3. 插入点与 SSA 修改
 
@@ -95,18 +95,18 @@ with Context():
 print(module.operation.verify())  # True
 ```
 
-原因是 module 仍保留底层 Context 所需的生命周期依赖。with 结束撤销默认 Context 作用域，不是命令所有已创建对象立刻失效。
+module 保留了对底层 Context 的生命周期依赖。退出 with 只撤销默认 Context，仍存活的 module 可以继续使用它。
 
-但这不表示操作永远存活。若显式 erase 一个操作，Python 变量仍可以存在，底层操作却已经删除。固定版本实验执行：
+显式 erase 后，Python 变量仍存在，但其底层操作已删除。这个版本的行为如下：
 
 ```python
 victim.operation.erase()
 victim.operation.verify()
 ```
 
-第二行得到 RuntimeError：`the operation has been invalidated`。这项检查说明该显式删除路径会使包装失效；不能据此假设任何外部 C++ Pass 的所有删除路径都自动满足同样的检测保证。
+第二行产生 RuntimeError：`the operation has been invalidated`，因为显式删除使这个包装失效。经过外部 C++ Pass 改写后，安全的做法是从存活模块重新取得操作。
 
-因此运行会修改 IR 的 pipeline 后，应从存活模块重新取得需要的操作，尤其不要长期保存可能被 rewrite/erase 的叶操作包装。变量引用、包装生命周期和 IR 对象生命周期不是同一件事。
+因此，运行修改 IR 的 pipeline 后，应重新取得需要的操作，避免继续持有已被 rewrite/erase 的叶操作包装。
 
 ## 5. 错误报告与验证层次
 
@@ -120,7 +120,7 @@ victim.operation.verify()
 
 Python 很适合生成边界输入、组合已有 Pass 和检查输出。例如把 answer 中两个常量参数化，得到一组可预测的常量折叠测试。但核心 rewrite 若需要与 driver、分析缓存及性能要求紧密合作，通常仍会放进 C++ Pass，再由 Python 调度。
 
-安装环境也需要与代码一致：本系列使用 LLVM 20.1.8 源码的 MLIRPythonModules，以及同一次构建中的本地扩展库。不能从包名相同就推定任意 `pip install mlir` 得到的是相同实现。依赖、Python 版本和 package 路径在实验环境说明中固定。
+本系列使用 LLVM 20.1.8 的 MLIRPythonModules 及同一次构建的本地扩展库。安装时按实验环境说明匹配依赖、Python 版本和 package 路径。
 
 可以做一个有限练习：把构造的 7 改为输入参数指定的整数，预测两次打印差异，再加入错误 pipeline 名称，说明错误发生在执行前还是执行中。无需先记住整套绑定 API。
 

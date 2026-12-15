@@ -1,7 +1,7 @@
 ---
 order: 1
 title: Softmax 算子实现与优化
-updated: 2026-05-18
+updated: 2026-11-24
 tags: [cuda, softmax, kernel, memory-bound]
 status: draft
 ---
@@ -118,7 +118,7 @@ Speedup: 524.2x
 |------|-----|
 | Compute (SM) Throughput | 27.25% |
 | Memory Throughput | 71.69% |
-Memory 远高于 Compute → **memory-bound** kernel。优化方向应该是**减少全局内存访问次数**，而非优化计算。
+Memory 远高于 Compute，说明这个 kernel 主要受访存限制。优先减少全局内存流量，可以直接改善主要开销。
 
 #### 2. Kernel Details
 | 指标 | 值 | 分析 |
@@ -138,7 +138,9 @@ RTX 3090（SM86）的硬件限制：
 - 每 SM Shared Memory 最大 **100 KB**
 对于kernel（block_size=256, 20 registers/thread, 1KB shared memory）：
 **1. Block 数量限制**
-$$\lfloor 48 \div 8 \rfloor = 6 \text{ blocks}$$（每 block 8 个 warp，48 warp 上限）
+$$\lfloor 48 \div 8 \rfloor = 6 \text{ blocks}$$
+
+（每 block 8 个 warp，48 warp 上限）
 每 SM 最多 16 个 block，不构成瓶颈。
 **2. 寄存器限制**
 $$\lfloor \frac{65536}{20 \times 256} \rfloor = \lfloor 12.8 \rfloor = 12 \text{ blocks}$$
@@ -290,7 +292,7 @@ v2 vs v1: 1.03x
 ```
 
 分析ncu指标：
-Duration [us]	78.78 -> 74.21 提升并不大，global memory 三次访存并未解决
+Duration 从 78.78 μs 降到 74.21 μs，仍有三轮 global memory 访问可继续优化。
 stall barrier   1.98 -> 1.23 同步次数减少，stall barrier有明显下降
 stall Not Selected 1.22 -> 1.37 GPU有更多的就绪 warp 可供选择
 

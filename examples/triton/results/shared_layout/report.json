@@ -1,0 +1,225 @@
+{
+  "version": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "target": "sm_89",
+  "device_execution": true,
+  "cases": [
+    {
+      "case": "plain",
+      "vec": 1,
+      "per_phase": 1,
+      "max_phase": 1,
+      "native_positions": 1024,
+      "shared_bytes": 4096,
+      "one_f32_per_lane_row3": {
+        "banks_used": 32,
+        "max_distinct_words_per_bank": 1
+      },
+      "one_f32_per_lane_col3": {
+        "banks_used": 1,
+        "max_distinct_words_per_bank": 32
+      },
+      "shared_instruction_forms": [
+        "ld.shared.b32",
+        "st.shared::cta.v4.b32"
+      ],
+      "gpu_tests": [
+        {
+          "shape": [
+            1,
+            1
+          ],
+          "equal": true,
+          "guard": true
+        },
+        {
+          "shape": [
+            17,
+            29
+          ],
+          "equal": true,
+          "guard": true
+        },
+        {
+          "shape": [
+            32,
+            32
+          ],
+          "equal": true,
+          "guard": true
+        },
+        {
+          "shape": [
+            65,
+            37
+          ],
+          "equal": true,
+          "guard": true
+        }
+      ]
+    },
+    {
+      "case": "xor",
+      "vec": 1,
+      "per_phase": 1,
+      "max_phase": 32,
+      "native_positions": 1024,
+      "shared_bytes": 4096,
+      "one_f32_per_lane_row3": {
+        "banks_used": 32,
+        "max_distinct_words_per_bank": 1
+      },
+      "one_f32_per_lane_col3": {
+        "banks_used": 32,
+        "max_distinct_words_per_bank": 1
+      },
+      "shared_instruction_forms": [
+        "ld.shared.b32",
+        "st.shared::cta.b32"
+      ],
+      "gpu_tests": [
+        {
+          "shape": [
+            1,
+            1
+          ],
+          "equal": true,
+          "guard": true
+        },
+        {
+          "shape": [
+            17,
+            29
+          ],
+          "equal": true,
+          "guard": true
+        },
+        {
+          "shape": [
+            32,
+            32
+          ],
+          "equal": true,
+          "guard": true
+        },
+        {
+          "shape": [
+            65,
+            37
+          ],
+          "equal": true,
+          "guard": true
+        }
+      ]
+    },
+    {
+      "case": "vec4",
+      "vec": 4,
+      "per_phase": 1,
+      "max_phase": 8,
+      "native_positions": 1024,
+      "shared_bytes": 4096,
+      "one_f32_per_lane_row3": {
+        "banks_used": 32,
+        "max_distinct_words_per_bank": 1
+      },
+      "one_f32_per_lane_col3": {
+        "banks_used": 8,
+        "max_distinct_words_per_bank": 4
+      },
+      "shared_instruction_forms": [
+        "ld.shared.b32",
+        "st.shared::cta.v4.b32"
+      ],
+      "gpu_tests": [
+        {
+          "shape": [
+            1,
+            1
+          ],
+          "equal": true,
+          "guard": true
+        },
+        {
+          "shape": [
+            17,
+            29
+          ],
+          "equal": true,
+          "guard": true
+        },
+        {
+          "shape": [
+            32,
+            32
+          ],
+          "equal": true,
+          "guard": true
+        },
+        {
+          "shape": [
+            65,
+            37
+          ],
+          "equal": true,
+          "guard": true
+        }
+      ]
+    },
+    {
+      "case": "vec8_phase2",
+      "vec": 8,
+      "per_phase": 2,
+      "max_phase": 4,
+      "native_positions": 1024,
+      "shared_bytes": 4096,
+      "one_f32_per_lane_row3": {
+        "banks_used": 32,
+        "max_distinct_words_per_bank": 1
+      },
+      "one_f32_per_lane_col3": {
+        "banks_used": 4,
+        "max_distinct_words_per_bank": 8
+      },
+      "shared_instruction_forms": [
+        "ld.shared.b32",
+        "st.shared::cta.v4.b32"
+      ],
+      "gpu_tests": [
+        {
+          "shape": [
+            1,
+            1
+          ],
+          "equal": true,
+          "guard": true
+        },
+        {
+          "shape": [
+            17,
+            29
+          ],
+          "equal": true,
+          "guard": true
+        },
+        {
+          "shape": [
+            32,
+            32
+          ],
+          "equal": true,
+          "guard": true
+        },
+        {
+          "shape": [
+            65,
+            37
+          ],
+          "equal": true,
+          "guard": true
+        }
+      ]
+    }
+  ],
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

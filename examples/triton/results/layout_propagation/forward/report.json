@@ -1,0 +1,103 @@
+{
+  "reference_source_commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "command": [
+    "/workspace/artifacts/venvs/inductor-gpu/bin/python",
+    "/workspace/blog/examples/triton/layout_propagation/observe.py",
+    "--input",
+    "/workspace/blog/examples/triton/layout_propagation/forward.mlir",
+    "--output",
+    "/workspace/blog/examples/triton/results/layout_propagation/forward",
+    "--lower"
+  ],
+  "native_commands": [
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/blog/examples/triton/results/layout_propagation/forward/input.mlir",
+      "--verify-each"
+    ],
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/blog/examples/triton/results/layout_propagation/forward/before.mlir",
+      "--tritongpu-remove-layout-conversions",
+      "--verify-each"
+    ],
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/blog/examples/triton/results/layout_propagation/forward/before.mlir",
+      "--allocate-shared-memory-nv=compute-capability=89 ptx-version=88",
+      "--verify-each"
+    ],
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/blog/examples/triton/results/layout_propagation/forward/after.mlir",
+      "--allocate-shared-memory-nv=compute-capability=89 ptx-version=88",
+      "--verify-each"
+    ]
+  ],
+  "input_sha256": "365c9f613422c4fc833e2577f993c56685de9591d414429e6553575a61b4a665",
+  "observer_sha256": "afc11a3779e82de16a0c042897356904b0c257bb33526ddf1234a585d1ac752f",
+  "triton_opt_sha256": "c4a1543f10e36deefac03a519098b8b2c4ae18e7702ef877676e66be4ccedc9a",
+  "counts": {
+    "before": {
+      "arith.addf": 1,
+      "arith.addi": 1,
+      "tt.load": 1,
+      "tt.make_range": 2,
+      "tt.splat": 2,
+      "tt.store": 1,
+      "ttg.convert_layout": 2
+    },
+    "after": {
+      "arith.addf": 1,
+      "arith.addi": 1,
+      "tt.load": 1,
+      "tt.make_range": 2,
+      "tt.splat": 2,
+      "tt.store": 1
+    }
+  },
+  "allocated_shared_bytes": {
+    "before": 0,
+    "after": 0
+  },
+  "device_execution": false,
+  "triton": "3.8.0",
+  "libtriton_sha256": "9c02b511fbc789bf76c763544ec707209f569a9f00da28ea5033f88fe2c646a8",
+  "lowering": {
+    "before": {
+      "shared_bytes": 0,
+      "instruction_counts": {
+        "ld.global": 1,
+        "st.global": 1,
+        "shfl.": 2,
+        "ld.shared": 0,
+        "st.shared": 0,
+        "bar.sync": 0,
+        "bar.warp": 0
+      },
+      "selected_ptx": [
+        "ld.global.v2.b32 { %r1, %r2 }, [ %rd1 + 0 ];",
+        "shfl.sync.bfly.b32 \t%r10, %r9, 1, 31, -1;",
+        "shfl.sync.bfly.b32 \t%r16, %r15, 1, 31, -1;",
+        "st.global.v2.b32 [ %rd2 + 0 ], { %r3, %r4 };"
+      ]
+    },
+    "after": {
+      "shared_bytes": 0,
+      "instruction_counts": {
+        "ld.global": 1,
+        "st.global": 1,
+        "shfl.": 0,
+        "ld.shared": 0,
+        "st.shared": 0,
+        "bar.sync": 0,
+        "bar.warp": 0
+      },
+      "selected_ptx": [
+        "ld.global.v2.b32 { %r1, %r2 }, [ %rd1 + 0 ];",
+        "st.global.v2.b32 [ %rd2 + 0 ], { %r3, %r4 };"
+      ]
+    }
+  },
+  "lowering_scope": "Fixed before/after TTGIR -> LLVM/toolchain, sm_89; no TTGIR optimization rerun"
+}

@@ -1,0 +1,29 @@
+// Assembly probe, not a standalone executable kernel. Only the elected issuer
+// may reach the pair of instructions. Caller must arrange the CTA-pair inputs,
+// allocated destination and two initialized barriers before this point.
+.version 8.7
+.target sm_100a
+.address_size 64
+.visible .entry two_cta_issue(.param .b32 taddr, .param .b64 da, .param .b64 db,
+                             .param .b32 full, .param .b32 issuer) {
+    .reg .b32 dst, baraddr, enabled, spec;
+    .reg .b64 a,b;
+    .reg .pred p,acc;
+    .reg .b16 mask;
+    ld.param.u32 enabled,[issuer];
+    mov.u32 dst,%tid.x;
+    setp.eq.u32 p,dst,enabled;
+    mov.u32 dst,%cluster_ctarank;
+    setp.eq.and.u32 p,dst,0,p;
+    @!p bra END;
+    ld.param.u32 dst,[taddr];
+    ld.param.u64 a,[da];
+    ld.param.u64 b,[db];
+    ld.param.u32 baraddr,[full];
+    mov.u32 spec,0x10400010;
+    mov.u16 mask,3;
+    setp.ne.u32 acc,0,0;
+    tcgen05.mma.cta_group::2.kind::f16 [dst],a,b,spec,acc;
+    tcgen05.commit.cta_group::2.mbarrier::arrive::one.shared::cluster.multicast::cluster.b64 [baraddr],mask;
+END: ret;
+}

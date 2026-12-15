@@ -1,7 +1,7 @@
 ---
 order: 50
 title: 低精度训练与参数高效微调
-updated: 2026-10-17
+updated: 2026-11-24
 ---
 
 # 低精度训练与参数高效微调
@@ -29,7 +29,7 @@ dX：输入梯度
 dW：权重梯度
 在 FP8 训练里，这些张量往往都可能各自有自己的 scale。
 ```
-常用 delayed scaling：根据之前若干 iteration 的 amax 历史来选 scale，而不是每步在线计算。
+delayed scaling 根据前若干 iteration 的 amax 历史选择本轮 scale，以安排缩放统计和计算。
 
 
 ### INT8 training

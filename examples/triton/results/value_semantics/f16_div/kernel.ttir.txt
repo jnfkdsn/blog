@@ -1,0 +1,19 @@
+module {
+  tt.func public @half_div(%arg0: !tt.ptr<f16>, %arg1: !tt.ptr<f16>, %arg2: !tt.ptr<f32>) attributes {noinline = false} {
+    %0 = tt.make_range {end = 8 : i32, start = 0 : i32} : tensor<8xi32>
+    %1 = tt.splat %arg0 : !tt.ptr<f16> -> tensor<8x!tt.ptr<f16>>
+    %2 = tt.addptr %1, %0 : tensor<8x!tt.ptr<f16>>, tensor<8xi32>
+    %3 = tt.load %2 : tensor<8x!tt.ptr<f16>>
+    %4 = tt.splat %arg1 : !tt.ptr<f16> -> tensor<8x!tt.ptr<f16>>
+    %5 = tt.addptr %4, %0 : tensor<8x!tt.ptr<f16>>, tensor<8xi32>
+    %6 = tt.load %5 : tensor<8x!tt.ptr<f16>>
+    %7 = arith.extf %3 : tensor<8xf16> to tensor<8xf32>
+    %8 = arith.extf %6 : tensor<8xf16> to tensor<8xf32>
+    %9 = arith.divf %7, %8 : tensor<8xf32>
+    %10 = tt.splat %arg2 : !tt.ptr<f32> -> tensor<8x!tt.ptr<f32>>
+    %11 = tt.addptr %10, %0 : tensor<8x!tt.ptr<f32>>, tensor<8xi32>
+    tt.store %11, %9 : tensor<8x!tt.ptr<f32>>
+    tt.return
+  }
+}
+

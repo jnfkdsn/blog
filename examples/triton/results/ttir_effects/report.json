@@ -1,0 +1,99 @@
+{
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "binary_sha256": "c4a1543f10e36deefac03a519098b8b2c4ae18e7702ef877676e66be4ccedc9a",
+  "cases": [
+    {
+      "case": "load_cse",
+      "pass": "cse",
+      "input_sha256": "aedb2a9b4b56a1f6ae54fed8c372cfb9e37955a9a080a3c1b4884fbb6be3e9fe",
+      "functions": {
+        "before": {
+          "repeated": {
+            "loads": 2,
+            "stores": 0,
+            "selects": 0
+          },
+          "intervening_store": {
+            "loads": 2,
+            "stores": 1,
+            "selects": 0
+          },
+          "possible_alias": {
+            "loads": 2,
+            "stores": 1,
+            "selects": 0
+          },
+          "volatile_reads": {
+            "loads": 2,
+            "stores": 0,
+            "selects": 0
+          },
+          "dead_values": {
+            "loads": 1,
+            "stores": 1,
+            "selects": 0
+          }
+        },
+        "after": {
+          "repeated": {
+            "loads": 1,
+            "stores": 0,
+            "selects": 0
+          },
+          "intervening_store": {
+            "loads": 2,
+            "stores": 1,
+            "selects": 0
+          },
+          "possible_alias": {
+            "loads": 2,
+            "stores": 1,
+            "selects": 0
+          },
+          "volatile_reads": {
+            "loads": 2,
+            "stores": 0,
+            "selects": 0
+          },
+          "dead_values": {
+            "loads": 0,
+            "stores": 1,
+            "selects": 0
+          }
+        }
+      }
+    },
+    {
+      "case": "masked_select",
+      "pass": "triton-combine",
+      "input_sha256": "e4228dd127ef4b54ba74aaee09b349fa2ffa8fb1e478504424fe0e7c11476ab4",
+      "functions": {
+        "before": {
+          "same_mask": {
+            "loads": 1,
+            "stores": 0,
+            "selects": 1
+          },
+          "different_mask": {
+            "loads": 1,
+            "stores": 0,
+            "selects": 1
+          }
+        },
+        "after": {
+          "same_mask": {
+            "loads": 1,
+            "stores": 0,
+            "selects": 0
+          },
+          "different_mask": {
+            "loads": 1,
+            "stores": 0,
+            "selects": 1
+          }
+        }
+      }
+    }
+  ],
+  "device_execution": false
+}

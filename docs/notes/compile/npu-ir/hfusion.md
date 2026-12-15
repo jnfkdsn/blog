@@ -1,16 +1,17 @@
 ---
 order: 9
 title: HFusion IR
-updated: 2026-07-13
+updated: 2026-12-15
 tags: [ai-compiler, npu, mlir, hfusion, fusion]
-status: draft
+prev: false
+next: false
 ---
 
 # HFusion IR
 
-相关入口：[NPU IR 融合知识库](/notes/compile/npu-ir/)
+[AscendNPU-IR 源码与优化案例](./index.md)
 
-HFusion IR 把 arith / math / linalg 等来源的表达整理成更适合融合、tiling、bufferization 和 NPU lowering 的结构化 op。它的重点不是写得短，而是让后端能直接看到：
+HFusion IR 将 arith、math、linalg 等来源的表达整理为便于融合、tiling、bufferization 和 NPU lowering 的结构化操作，向后端暴露：
 
 ```text
 op 类别
@@ -23,31 +24,18 @@ reduce axis 或特殊属性
 
 ## 基本形状
 
-一个常见的 HFusion op：
+以两个张量逐元素取最大值为例。
 
 ```text
-%empty = tensor.empty() : tensor<1024xf32>
+%empty = tensor.empty() : tensor<512xf16>
 
 %0 = hfusion.elemwise_binary {fun = #hfusion.binary_fn<maxf>}
-       ins(%arg0, %arg1 : tensor<1024xf32>, tensor<1024xf32>)
-       outs(%empty : tensor<1024xf32>)
-       -> tensor<1024xf32>
+       ins(%arg0, %arg1 : tensor<512xf16>, tensor<512xf16>)
+       outs(%empty : tensor<512xf16>)
+       -> tensor<512xf16>
 ```
 
-这段 IR 表示：
-
-```text
-逐元素二元计算：maxf
-输入：%arg0, %arg1
-输出目标：%empty
-结果类型：tensor<1024xf32>
-```
-
-`ins / outs / ->` 是读 HFusion op 时最重要的三个位置：
-
-- `ins`：读哪些输入。
-- `outs`：写到哪个 destination / init tensor。
-- `->`：返回的 tensor 类型。
+对每个下标 `i`，`maxf` 只比较 `ins` 中的 `%arg0[i]` 和 `%arg1[i]`。`outs` 将结果与目的张量 `%empty` 配对。这里每个位置都会得到新值，无需读取 `%empty` 的旧内容。后续使用者读取的是 `%0`，箭头后给出它的类型 `tensor<512xf16>`。
 
 ## Structured Op
 
@@ -244,46 +232,22 @@ test/Conversion/LinalgToHFusion/linalg-to-hfusion.mlir
 
 ## 为什么更啰嗦
 
-普通表达：
+开头的最大值操作，在转换前只需写一行。
 
 ```text
-%0 = arith.addf %a, %b : tensor<1024xf32>
+%ret = arith.maximumf %arg0, %arg1 : tensor<512xf16>
 ```
 
-写起来短，但后端还要继续推断：
+类型已经给出了长度 512 和元素类型 `f16`，`arith.maximumf` 也已经规定了逐元素计算。多出来的 `outs` 有什么用？
 
-```text
-结果 shape 是多少
-输出 buffer 是谁
-能不能 tiled
-能不能 fusion
-是不是 elementwise
-是不是 scalar + tensor
-```
+[二元操作的转换规则](https://github.com/Ascend/AscendNPU-IR/blob/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/lib/Conversion/ArithToHFusion/ArithToHFusion.cpp#L114-L133)先调用 `tensor::getOrCreateDestinations`，再把两个输入和目的张量交给新操作。这样，后续 pass 通过 [`DestinationStyleOpInterface`](https://github.com/Ascend/AscendNPU-IR/blob/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/include/bishengir/Dialect/HFusion/IR/HFusionStructuredOps.td#L38-L63) 就能找到与结果对应的目的操作数。比如改为对一段切片计算时，可以把目标切片作为 `outs`。能否复用它的存储，还要在 [bufferization](../mlir/compiler/memory/bufferization.md) 时检查读写冲突。`tensor.empty` 本身没有指定物理地址。
 
-HFusion 写法：
+同一个 pass 也能生成 Linalg 操作。AscendNPU-IR 的 `37c6ebc3` 版本在 [`-convert-arith-to-hfusion`](https://github.com/Ascend/AscendNPU-IR/blob/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/lib/Conversion/ArithToHFusion/ArithToHFusion.cpp#L554-L579) 中同时注册了[两组改写规则](https://github.com/Ascend/AscendNPU-IR/blob/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/lib/Conversion/ArithToHFusion/ArithToHFusion.cpp#L482-L516)。该版本的两个转换测试分别给出了下面的 FileCheck 预期。
 
-```text
-%empty = tensor.empty() : tensor<1024xf32>
+- [`arith.addf`，`tensor<6x6xf32>`](https://github.com/Ascend/AscendNPU-IR/blob/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/test/Conversion/ArithToHFusion/arith-to-hfusion.mlir#L3-L9) 的预期是 `linalg.elemwise_binary`，取 `#linalg.binary_fn<add>`。
+- [`arith.maximumf`，`tensor<512xf16>`](https://github.com/Ascend/AscendNPU-IR/blob/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/test/Conversion/ArithToHFusion/arith-to-hfusion.mlir#L399-L405) 的预期是 `hfusion.elemwise_binary`，取 `#hfusion.binary_fn<maxf>`。
 
-%0 = hfusion.elemwise_binary {fun = #hfusion.binary_fn<addf>}
-       ins(%a, %b : tensor<1024xf32>, tensor<1024xf32>)
-       outs(%empty : tensor<1024xf32>)
-       -> tensor<1024xf32>
-```
-
-信息更适合后端 pass：
-
-```text
-这是 elementwise binary
-函数是 addf
-输入 shape 明确
-输出目标明确
-结果类型明确
-可以走 linalg-style tiling / fusion / bufferization 分析
-```
-
-这里的“规整”不是短，而是语义分类、输入输出、shape 和后端可分析信息都明确。
+两种写法都引入了 `tensor.empty`，具体的 `fun` 则由各自方言定义。这个版本的 [HFusion `BinaryFn` 枚举](https://github.com/Ascend/AscendNPU-IR/blob/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/include/bishengir/Dialect/HFusion/IR/HFusionEnums.td#L62-L87)有 `maxf`，没有 `addf`。这一步把单个操作变成结构化形式，单看这一步还无法断定融合会省掉读写。若中间结果仍有外部使用者，合并以后也可能需要把它写回。可以对照[同一张矩阵的两种去向](../ai-basics/graph_ir_basics.md)，再结合目标上的片上空间和搬运成本判断收益。
 
 ## 规范化和 Pipeline
 
@@ -316,7 +280,7 @@ lib/Dialect/HFusion/Pipelines/HFusionPipelines.cpp
 op 名字：elemwise_binary / cast / reduce_with_index
 attrs：fun / round_mode / compare_fn / dimensions
 ins：读哪些 value
-outs：写到哪个 destination 或 init tensor
+outs：哪个目的操作数与结果配对，计算是否需要它的旧值
 ->：结果类型
 ```
 
@@ -329,3 +293,6 @@ outs：写到哪个 destination 或 init tensor
 - destination-style outs 是否能 bufferize。
 - op attrs 是否足以还原原始语义。
 - 后端是否支持对应 lowering。
+
+
+[回到昇腾源码与案例](./index.md)

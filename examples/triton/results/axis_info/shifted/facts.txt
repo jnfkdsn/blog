@@ -1,0 +1,17 @@
+function/value | contiguity | divisibility | constancy | constant_value
+copy/%pid | [1] | [1] | [1] | None
+copy/%block | [1] | [128] | [1] | 128
+copy/%start | [1] | [128] | [1] | None
+copy/%starts | [1] | [128] | [128] | None
+copy/%j | [128] | [1073741824] | [1] | None
+copy/%u | [128] | [128] | [1] | None
+copy/%shift | [1] | [1] | [128] | 1
+copy/%offset | [128] | [1] | [1] | None
+copy/%xs | [1] | [16] | [128] | None
+copy/%ys | [1] | [16] | [128] | None
+copy/%xp | [128] | [4] | [1] | None
+copy/%yp | [128] | [4] | [1] | None
+copy/%ns | [1] | [16] | [128] | None
+copy/%mask | [1] | [1] | [16] | None
+copy/%zero | [1] | [1] | [1] | None
+copy/%value | [1] | [1] | [1] | None

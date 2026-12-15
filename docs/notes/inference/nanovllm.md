@@ -1,7 +1,7 @@
 ---
 order: 20
 title: nano-vLLM 源码阅读
-updated: 2026-05-18
+updated: 2026-11-24
 tags: [llm, inference-engine, vllm]
 status: draft
 ---
@@ -72,7 +72,7 @@ llm.py：继承自 LLMEngine
 
 ### 3.2 Generate 主循环
 
-一个 `step()` 只表示“一次模型 batch 调用”，不表示处理完所有请求。每一轮都会重新调度，所以这是 iteration-level scheduling。**并且batch是做成一维的表示，再用 cu_seqlens_q / cu_seqlens_k 记录每条 seq 在这个扁平数组里的边界**。varlen版本的flash attention支持同一个batch里不同seq长度不同，且不需要padding
+一次 `step()` 执行一个模型 batch，下一轮重新选择请求，形成 iteration-level scheduling。batch 展平为一维，cu_seqlens_q 和 cu_seqlens_k 标出各序列边界；varlen FlashAttention 据此处理不同长度，省去统一 padding。
 
 ### 3.3 Scheduler 调度规则
 `schedule()` 先尝试构造 prefill batch。如果本轮有任何 `waiting` 请求能被调度，就直接返回 `(scheduled_seqs, True)`，不会再混入 decode。
@@ -97,7 +97,7 @@ seq.num_scheduled_tokens = 1
 如果 KV cache 空间不足，scheduler 会调用 `preempt()` 抢占某条 running seq：释放它的 KV blocks，把它放回 `waiting` 队首，之后通过重新 prefill 恢复 KV cache，被抢占的seq，scheduler虽然会优先调度waiting队列，但是必须要等`can_allocate == False`时才会被调度到。
 
 ### 3.4 ModelRunner 执行规则
-prefill 和 decode 的并行都不是 Python 线程并行，而是 GPU batch 并行。
+prefill 和 decode 将请求组成 GPU batch，在设备上并行计算；Python 负责组织与提交工作。
 
 prefill 时，`prepare_prefill(seqs)` 会把多个 seq 本轮要处理的 token 展平成一个 `input_ids`，并通过 `cu_seqlens_q/cu_seqlens_k` 告诉 FlashAttention 每条序列的边界。`slot_mapping` 告诉 attention：本轮新算出的 K/V 应该写入 KV cache 的哪个物理 slot。prefill阶段也是多个seq按batch并行，但是只有waiting队首的seq可以分chunk，其他的seq必须完整进入batch或等下一轮，这样主要是实现比较容易，它主要是为“队首这条 seq 太长，一轮根本放不下”这种情况兜底，但是token budget可能没有被充分利用。
 

@@ -1,0 +1,91 @@
+PyTorch 2.7.1+cpu cpu
+FX pair inner users: ['call_function', 'output']
+FX single inner users: ['call_function']
+pair before [0.0, 0.0, 3.0, 8.0] [0.0, 0.0, 3.0, 8.0]
+pair after  [99.0, 0.0, 3.0, 8.0] [0.0, 0.0, 3.0, 8.0]
+candidate before [0.0, 0.0, 3.0, 8.0] [0.0, 0.0, 3.0, 8.0]
+candidate after  [99.0, 0.0, 3.0, 8.0] [99.0, 0.0, 3.0, 8.0]
+guarded before [0.0, 0.0, 3.0, 8.0] [0.0, 0.0, 3.0, 8.0]
+guarded after  [99.0, 0.0, 3.0, 8.0] [0.0, 0.0, 3.0, 8.0]
+copied before [0.0, 0.0, 3.0, 8.0] [0.0, 0.0, 3.0, 8.0]
+copied after  [99.0, 0.0, 3.0, 8.0] [0.0, 0.0, 3.0, 8.0]
+Inductor copied after [99.0, 0.0, 3.0, 8.0] [0.0, 0.0, 3.0, 8.0]
+TVM 0.20.0 LLVM CPU
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((4,), dtype="float32")) -> R.Tuple(R.Tensor((4,), dtype="float32"), R.Tensor((4,), dtype="float32")):
+    with R.dataflow():
+        a: R.Tensor((4,), dtype="float32") = R.nn.relu(x)
+        b: R.Tensor((4,), dtype="float32") = R.nn.relu(a)
+        R.output(a, b)
+    return (a, b)
+original before [0.0, 0.0, 3.0, 8.0] [0.0, 0.0, 3.0, 8.0]
+original after  [99.0, 0.0, 3.0, 8.0] [0.0, 0.0, 3.0, 8.0]
+# from tvm.script import relax as R
+
+@R.function
+def main(x: R.Tensor((4,), dtype="float32")) -> R.Tuple(R.Tensor((4,), dtype="float32"), R.Tensor((4,), dtype="float32")):
+    with R.dataflow():
+        a: R.Tensor((4,), dtype="float32") = R.nn.relu(x)
+        R.output(a)
+    return (a, a)
+rewritten before [0.0, 0.0, 3.0, 8.0] [0.0, 0.0, 3.0, 8.0]
+rewritten after  [99.0, 0.0, 3.0, 8.0] [99.0, 0.0, 3.0, 8.0]
+
+# clone in FX
+def forward(self, x):
+    relu = torch.relu(x);  x = None
+    clone = relu.clone()
+    return (relu, clone)
+# from tvm.script import ir as I
+# from tvm.script import relax as R
+
+@I.ir_module
+class Module:
+    @R.function
+    def main(inp_0: R.Tensor((4,), dtype="float32")) -> R.Tuple(R.Tensor((4,), dtype="float32"), R.Tensor((4,), dtype="float32")):
+        with R.dataflow():
+            lv: R.Tensor((4,), dtype="float32") = R.nn.relu(inp_0)
+            gv: R.Tuple(R.Tensor((4,), dtype="float32"), R.Tensor((4,), dtype="float32")) = lv, lv
+            R.output(gv)
+        return gv
+@main:
+  call  vm.builtin.check_tensor_info in: %0, i1, c[0], c[1] dst: %void
+  call  vm.builtin.match_shape in: %0, %void, i1, i0, i4, c[1] dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[2], i0, c[3], c[4] dst: %1
+  call  vm.builtin.alloc_tensor in: %1, i0, c[5], c[6] dst: %2
+  call  vm.builtin.null_value in:              dst: %1
+  call  relu             in: %0, %2       dst: %void
+  call  vm.builtin.make_tuple in: %2, %2       dst: %3
+  call  vm.builtin.null_value in:              dst: %2
+  ret   %3
+
+@vm.builtin.check_tensor_info packed_func;
+
+@vm.builtin.match_shape packed_func;
+
+@vm.builtin.alloc_storage packed_func;
+
+@vm.builtin.alloc_tensor packed_func;
+
+@vm.builtin.null_value packed_func;
+
+@relu packed_func;
+
+@vm.builtin.make_tuple packed_func;
+copy_at_exit False after [99.0, 0.0, 3.0, 8.0] [99.0, 0.0, 3.0, 8.0]
+copy_at_exit True after [99.0, 0.0, 3.0, 8.0] [0.0, 0.0, 3.0, 8.0]
+
+# Inductor excerpts, copied() only (log prefixes omitted)
+# TORCHINDUCTOR_FORCE_DISABLE_CACHES=1 TORCH_LOGS=post_grad_graphs,output_code python observe.py --relax --inductor
+        relu: "f32[4][1]cpu" = torch.ops.aten.relu.default(arg0_1);  arg0_1 = None
+        clone: "f32[4][1]cpu" = torch.ops.aten.clone.default(relu)
+                    auto tmp0 = at::vec::Vectorized<float>::loadu(in_ptr0 + static_cast<int64_t>(x0), static_cast<int64_t>(4L));
+                    auto tmp1 = at::vec::clamp_min(tmp0, decltype(tmp0)(0));
+                    tmp1.store(out_ptr0 + static_cast<int64_t>(x0), static_cast<int64_t>(4L));
+                    tmp1.store(out_ptr1 + static_cast<int64_t>(x0), static_cast<int64_t>(4L));
+    buf0 = empty_strided_cpu((4, ), (1, ), torch.float32)
+    buf1 = empty_strided_cpu((4, ), (1, ), torch.float32)
+    cpp_fused_clone_relu_0(arg0_1, buf0, buf1)
+    return (buf0, buf1, )

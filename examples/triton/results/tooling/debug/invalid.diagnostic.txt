@@ -1,0 +1,6 @@
+blog/examples/triton/results/tooling/debug/invalid.mlir:10:26: error: use of value '%id' expects different type than prior uses: 'i64' vs 'i32'
+    %offset = arith.addi %id, %zero : i64
+                         ^
+blog/examples/triton/results/tooling/debug/invalid.mlir:8:5: note: prior use here
+    %id = tt.get_program_id x : i32
+    ^

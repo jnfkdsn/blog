@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="510" viewBox="0 0 1040 510" role="img" aria-labelledby="title desc">
+  <title id="title">AxisInfo：连续分组与恒定分组</title>
+  <desc id="desc">上排数列8、9、10、11、16、17、18、19每四个连续，两个组起点都能被8整除。下排数列8、8、8、8、12、12、12、12每四个相同，连续组长为1，所以整除性检查每个元素。</desc>
+  <style>
+    text { font-family: "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #213547; }
+    .head { font-size: 24px; font-weight: 700; }
+    .sub { font-size: 18px; }
+    .num { font-size: 25px; text-anchor: middle; font-family: monospace; }
+    .idx { font-size: 15px; text-anchor: middle; fill: #607080; }
+    .note { font-size: 17px; }
+    .group { fill: none; stroke-width: 2; }
+  </style>
+  <rect width="1040" height="510" rx="16" fill="#f8fafc"/>
+  <text x="30" y="40" class="head">同一条轴上的值：分别检查连续、整除与相等关系</text>
+  <text x="30" y="81" class="sub">连续分组　C = 4，D = 8，K = 1</text>
+  <text x="30" y="131" class="note">值</text>
+  <g fill="#e6f0fc" stroke="#b4cee9">
+    <rect x="110" y="101" width="90" height="48"/><rect x="200" y="101" width="90" height="48"/>
+    <rect x="290" y="101" width="90" height="48"/><rect x="380" y="101" width="90" height="48"/>
+    <rect x="490" y="101" width="90" height="48"/><rect x="580" y="101" width="90" height="48"/>
+    <rect x="670" y="101" width="90" height="48"/><rect x="760" y="101" width="90" height="48"/>
+  </g>
+  <g fill="#b8d7fa" stroke="#3478be" stroke-width="2">
+    <rect x="110" y="101" width="90" height="48"/><rect x="490" y="101" width="90" height="48"/>
+  </g>
+  <g class="num">
+    <text x="155" y="134">8</text><text x="245" y="134">9</text><text x="335" y="134">10</text><text x="425" y="134">11</text>
+    <text x="535" y="134">16</text><text x="625" y="134">17</text><text x="715" y="134">18</text><text x="805" y="134">19</text>
+  </g>
+  <g class="idx">
+    <text x="155" y="172">0</text><text x="245" y="172">1</text><text x="335" y="172">2</text><text x="425" y="172">3</text>
+    <text x="535" y="172">4</text><text x="625" y="172">5</text><text x="715" y="172">6</text><text x="805" y="172">7</text>
+  </g>
+  <text x="30" y="172" class="note">索引</text>
+  <path d="M110 181 v10 h360 v-10 M490 181 v10 h360 v-10" class="group" stroke="#3478be"/>
+  <text x="290" y="216" text-anchor="middle" class="note">组内逐个 +1</text>
+  <text x="670" y="216" text-anchor="middle" class="note">组内逐个 +1</text>
+  <text x="110" y="247" class="note">D 检查蓝色组起点：8、16 都是 8 的倍数</text>
+  <line x1="30" y1="270" x2="1010" y2="270" stroke="#d5dde6"/>
+  <text x="30" y="305" class="sub">恒定分组　C = 1，D = 4，K = 4</text>
+  <text x="30" y="355" class="note">值</text>
+  <g fill="#e0f3e9" stroke="#86bda2">
+    <rect x="110" y="325" width="90" height="48"/><rect x="200" y="325" width="90" height="48"/>
+    <rect x="290" y="325" width="90" height="48"/><rect x="380" y="325" width="90" height="48"/>
+    <rect x="490" y="325" width="90" height="48"/><rect x="580" y="325" width="90" height="48"/>
+    <rect x="670" y="325" width="90" height="48"/><rect x="760" y="325" width="90" height="48"/>
+  </g>
+  <g class="num">
+    <text x="155" y="358">8</text><text x="245" y="358">8</text><text x="335" y="358">8</text><text x="425" y="358">8</text>
+    <text x="535" y="358">12</text><text x="625" y="358">12</text><text x="715" y="358">12</text><text x="805" y="358">12</text>
+  </g>
+  <path d="M110 387 v10 h360 v-10 M490 387 v10 h360 v-10" class="group" stroke="#328261"/>
+  <text x="290" y="423" text-anchor="middle" class="note">四个值相同</text>
+  <text x="670" y="423" text-anchor="middle" class="note">四个值相同</text>
+  <text x="110" y="459" class="note">C = 1：每个元素都是连续组的起点；D = 4 对所有元素成立</text>
+  <text x="110" y="488" class="note">K = 4：每四个位置共享一个值，该值可以在运行时确定</text>
+</svg>

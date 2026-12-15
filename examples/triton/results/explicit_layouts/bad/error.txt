@@ -1,0 +1,9 @@
+at 5:4:
+def wrong_address_layout(x, y, n, IN: gl.constexpr, OUT: gl.constexpr):
+    i = gl.arange(0, 128, layout=IN)
+    v = gl.load(x + i, i < n, other=0)
+    v = gl.convert_layout(v, OUT)
+    gl.store(y + i, v, i < n)
+    ^
+Layout mismatch in broadcast: BlockedLayout(size_per_thread=[4], threads_per_warp=[32], warps_per_cta=[1], order=[0], cga_layout=[]) vs BlockedLayout(size_per_thread=[1], threads_per_warp=[32], warps_per_cta=[1], order=[0], cga_layout=[])
+Layout mismatch in broadcast: BlockedLayout(size_per_thread=[4], threads_per_warp=[32], warps_per_cta=[1], order=[0], cga_layout=[]) vs BlockedLayout(size_per_thread=[1], threads_per_warp=[32], warps_per_cta=[1], order=[0], cga_layout=[])

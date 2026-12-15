@@ -1,0 +1,830 @@
+{
+  "triton": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "target": "sm_89",
+  "gpu": true,
+  "cases": {
+    "rows_warp": {
+      "axis": 1,
+      "dtype": "fp32",
+      "shared_bytes": 0,
+      "shuffle_distances": [
+        16,
+        8,
+        4,
+        2,
+        1
+      ],
+      "barriers": 0,
+      "redux": [],
+      "tests": [
+        {
+          "rows": 4,
+          "cols": 32,
+          "input": "ramp",
+          "result": [
+            496.0,
+            1520.0,
+            2544.0,
+            3568.0
+          ]
+        },
+        {
+          "rows": 4,
+          "cols": 32,
+          "input": "random",
+          "result": [
+            -25.0,
+            -23.0,
+            -7.0,
+            13.0
+          ]
+        },
+        {
+          "rows": 3,
+          "cols": 17,
+          "input": "ramp",
+          "result": [
+            136.0,
+            680.0,
+            1224.0
+          ]
+        },
+        {
+          "rows": 3,
+          "cols": 17,
+          "input": "random",
+          "result": [
+            -63.0,
+            -33.0,
+            -18.0
+          ]
+        },
+        {
+          "rows": 1,
+          "cols": 1,
+          "input": "ramp",
+          "result": [
+            0.0
+          ]
+        },
+        {
+          "rows": 1,
+          "cols": 1,
+          "input": "random",
+          "result": [
+            -1.0
+          ]
+        },
+        {
+          "rows": 0,
+          "cols": 0,
+          "input": "ramp",
+          "result": []
+        },
+        {
+          "rows": 0,
+          "cols": 0,
+          "input": "random",
+          "result": []
+        },
+        {
+          "rows": 4,
+          "cols": 0,
+          "input": "ramp",
+          "result": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "rows": 4,
+          "cols": 0,
+          "input": "random",
+          "result": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "rows_split": {
+      "axis": 1,
+      "dtype": "fp32",
+      "shared_bytes": 64,
+      "shuffle_distances": [
+        4,
+        2,
+        1,
+        2,
+        1
+      ],
+      "barriers": 1,
+      "redux": [],
+      "tests": [
+        {
+          "rows": 4,
+          "cols": 32,
+          "input": "ramp",
+          "result": [
+            496.0,
+            1520.0,
+            2544.0,
+            3568.0
+          ]
+        },
+        {
+          "rows": 4,
+          "cols": 32,
+          "input": "random",
+          "result": [
+            -25.0,
+            -23.0,
+            -7.0,
+            13.0
+          ]
+        },
+        {
+          "rows": 3,
+          "cols": 17,
+          "input": "ramp",
+          "result": [
+            136.0,
+            680.0,
+            1224.0
+          ]
+        },
+        {
+          "rows": 3,
+          "cols": 17,
+          "input": "random",
+          "result": [
+            -63.0,
+            -33.0,
+            -18.0
+          ]
+        },
+        {
+          "rows": 1,
+          "cols": 1,
+          "input": "ramp",
+          "result": [
+            0.0
+          ]
+        },
+        {
+          "rows": 1,
+          "cols": 1,
+          "input": "random",
+          "result": [
+            -1.0
+          ]
+        },
+        {
+          "rows": 0,
+          "cols": 0,
+          "input": "ramp",
+          "result": []
+        },
+        {
+          "rows": 0,
+          "cols": 0,
+          "input": "random",
+          "result": []
+        },
+        {
+          "rows": 4,
+          "cols": 0,
+          "input": "ramp",
+          "result": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "rows": 4,
+          "cols": 0,
+          "input": "random",
+          "result": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "columns": {
+      "axis": 0,
+      "dtype": "fp32",
+      "shared_bytes": 0,
+      "shuffle_distances": [
+        16,
+        8
+      ],
+      "barriers": 0,
+      "redux": [],
+      "tests": [
+        {
+          "rows": 4,
+          "cols": 32,
+          "input": "ramp",
+          "result": [
+            192.0,
+            196.0,
+            200.0,
+            204.0,
+            208.0,
+            212.0,
+            216.0,
+            220.0,
+            224.0,
+            228.0,
+            232.0,
+            236.0,
+            240.0,
+            244.0,
+            248.0,
+            252.0,
+            256.0,
+            260.0,
+            264.0,
+            268.0,
+            272.0,
+            276.0,
+            280.0,
+            284.0,
+            288.0,
+            292.0,
+            296.0,
+            300.0,
+            304.0,
+            308.0,
+            312.0,
+            316.0
+          ]
+        },
+        {
+          "rows": 4,
+          "cols": 32,
+          "input": "random",
+          "result": [
+            -21.0,
+            4.0,
+            -24.0,
+            3.0,
+            3.0,
+            21.0,
+            7.0,
+            -10.0,
+            -9.0,
+            -22.0,
+            44.0,
+            10.0,
+            -4.0,
+            -21.0,
+            -30.0,
+            -7.0,
+            -27.0,
+            17.0,
+            -20.0,
+            -3.0,
+            9.0,
+            11.0,
+            3.0,
+            17.0,
+            12.0,
+            -32.0,
+            27.0,
+            -6.0,
+            13.0,
+            3.0,
+            -4.0,
+            -6.0
+          ]
+        },
+        {
+          "rows": 3,
+          "cols": 17,
+          "input": "ramp",
+          "result": [
+            96.0,
+            99.0,
+            102.0,
+            105.0,
+            108.0,
+            111.0,
+            114.0,
+            117.0,
+            120.0,
+            123.0,
+            126.0,
+            129.0,
+            132.0,
+            135.0,
+            138.0,
+            141.0,
+            144.0
+          ]
+        },
+        {
+          "rows": 3,
+          "cols": 17,
+          "input": "random",
+          "result": [
+            -7.0,
+            -11.0,
+            -14.0,
+            -11.0,
+            -9.0,
+            6.0,
+            15.0,
+            -6.0,
+            -6.0,
+            -24.0,
+            33.0,
+            2.0,
+            -4.0,
+            -33.0,
+            -22.0,
+            0.0,
+            -23.0
+          ]
+        },
+        {
+          "rows": 1,
+          "cols": 1,
+          "input": "ramp",
+          "result": [
+            0.0
+          ]
+        },
+        {
+          "rows": 1,
+          "cols": 1,
+          "input": "random",
+          "result": [
+            -1.0
+          ]
+        },
+        {
+          "rows": 0,
+          "cols": 0,
+          "input": "ramp",
+          "result": []
+        },
+        {
+          "rows": 0,
+          "cols": 0,
+          "input": "random",
+          "result": []
+        },
+        {
+          "rows": 4,
+          "cols": 0,
+          "input": "ramp",
+          "result": []
+        },
+        {
+          "rows": 4,
+          "cols": 0,
+          "input": "random",
+          "result": []
+        }
+      ]
+    },
+    "rows_local4": {
+      "axis": 1,
+      "dtype": "fp32",
+      "shared_bytes": 0,
+      "shuffle_distances": [
+        4,
+        2,
+        1
+      ],
+      "barriers": 0,
+      "redux": [],
+      "tests": [
+        {
+          "rows": 4,
+          "cols": 32,
+          "input": "ramp",
+          "result": [
+            496.0,
+            1520.0,
+            2544.0,
+            3568.0
+          ]
+        },
+        {
+          "rows": 4,
+          "cols": 32,
+          "input": "random",
+          "result": [
+            -25.0,
+            -23.0,
+            -7.0,
+            13.0
+          ]
+        },
+        {
+          "rows": 3,
+          "cols": 17,
+          "input": "ramp",
+          "result": [
+            136.0,
+            680.0,
+            1224.0
+          ]
+        },
+        {
+          "rows": 3,
+          "cols": 17,
+          "input": "random",
+          "result": [
+            -63.0,
+            -33.0,
+            -18.0
+          ]
+        },
+        {
+          "rows": 1,
+          "cols": 1,
+          "input": "ramp",
+          "result": [
+            0.0
+          ]
+        },
+        {
+          "rows": 1,
+          "cols": 1,
+          "input": "random",
+          "result": [
+            -1.0
+          ]
+        },
+        {
+          "rows": 0,
+          "cols": 0,
+          "input": "ramp",
+          "result": []
+        },
+        {
+          "rows": 0,
+          "cols": 0,
+          "input": "random",
+          "result": []
+        },
+        {
+          "rows": 4,
+          "cols": 0,
+          "input": "ramp",
+          "result": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "rows": 4,
+          "cols": 0,
+          "input": "random",
+          "result": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "rows_integer": {
+      "axis": 1,
+      "dtype": "i32",
+      "shared_bytes": 0,
+      "shuffle_distances": [],
+      "barriers": 0,
+      "redux": [
+        "redux.sync.add.s32"
+      ],
+      "tests": [
+        {
+          "rows": 4,
+          "cols": 32,
+          "input": "ramp",
+          "result": [
+            496,
+            1520,
+            2544,
+            3568
+          ]
+        },
+        {
+          "rows": 4,
+          "cols": 32,
+          "input": "random",
+          "result": [
+            -25,
+            -23,
+            -7,
+            13
+          ]
+        },
+        {
+          "rows": 3,
+          "cols": 17,
+          "input": "ramp",
+          "result": [
+            136,
+            680,
+            1224
+          ]
+        },
+        {
+          "rows": 3,
+          "cols": 17,
+          "input": "random",
+          "result": [
+            -63,
+            -33,
+            -18
+          ]
+        },
+        {
+          "rows": 1,
+          "cols": 1,
+          "input": "ramp",
+          "result": [
+            0
+          ]
+        },
+        {
+          "rows": 1,
+          "cols": 1,
+          "input": "random",
+          "result": [
+            -1
+          ]
+        },
+        {
+          "rows": 0,
+          "cols": 0,
+          "input": "ramp",
+          "result": []
+        },
+        {
+          "rows": 0,
+          "cols": 0,
+          "input": "random",
+          "result": []
+        },
+        {
+          "rows": 4,
+          "cols": 0,
+          "input": "ramp",
+          "result": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "rows": 4,
+          "cols": 0,
+          "input": "random",
+          "result": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "rows_partition_integer": {
+      "axis": 1,
+      "dtype": "i32",
+      "shared_bytes": 64,
+      "shuffle_distances": [
+        4,
+        2,
+        1,
+        2,
+        1
+      ],
+      "barriers": 1,
+      "redux": [],
+      "tests": [
+        {
+          "rows": 4,
+          "cols": 32,
+          "input": "ramp",
+          "result": [
+            496,
+            1520,
+            2544,
+            3568
+          ]
+        },
+        {
+          "rows": 4,
+          "cols": 32,
+          "input": "random",
+          "result": [
+            -25,
+            -23,
+            -7,
+            13
+          ]
+        },
+        {
+          "rows": 3,
+          "cols": 17,
+          "input": "ramp",
+          "result": [
+            136,
+            680,
+            1224
+          ]
+        },
+        {
+          "rows": 3,
+          "cols": 17,
+          "input": "random",
+          "result": [
+            -63,
+            -33,
+            -18
+          ]
+        },
+        {
+          "rows": 1,
+          "cols": 1,
+          "input": "ramp",
+          "result": [
+            0
+          ]
+        },
+        {
+          "rows": 1,
+          "cols": 1,
+          "input": "random",
+          "result": [
+            -1
+          ]
+        },
+        {
+          "rows": 0,
+          "cols": 0,
+          "input": "ramp",
+          "result": []
+        },
+        {
+          "rows": 0,
+          "cols": 0,
+          "input": "random",
+          "result": []
+        },
+        {
+          "rows": 4,
+          "cols": 0,
+          "input": "ramp",
+          "result": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "rows": 4,
+          "cols": 0,
+          "input": "random",
+          "result": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "rows_interleaved": {
+      "axis": 1,
+      "dtype": "fp32",
+      "shared_bytes": 64,
+      "shuffle_distances": [
+        16,
+        4,
+        1,
+        4,
+        1
+      ],
+      "barriers": 1,
+      "redux": [],
+      "tests": [
+        {
+          "rows": 4,
+          "cols": 32,
+          "input": "ramp",
+          "result": [
+            496.0,
+            1520.0,
+            2544.0,
+            3568.0
+          ]
+        },
+        {
+          "rows": 4,
+          "cols": 32,
+          "input": "random",
+          "result": [
+            -25.0,
+            -23.0,
+            -7.0,
+            13.0
+          ]
+        },
+        {
+          "rows": 3,
+          "cols": 17,
+          "input": "ramp",
+          "result": [
+            136.0,
+            680.0,
+            1224.0
+          ]
+        },
+        {
+          "rows": 3,
+          "cols": 17,
+          "input": "random",
+          "result": [
+            -63.0,
+            -33.0,
+            -18.0
+          ]
+        },
+        {
+          "rows": 1,
+          "cols": 1,
+          "input": "ramp",
+          "result": [
+            0.0
+          ]
+        },
+        {
+          "rows": 1,
+          "cols": 1,
+          "input": "random",
+          "result": [
+            -1.0
+          ]
+        },
+        {
+          "rows": 0,
+          "cols": 0,
+          "input": "ramp",
+          "result": []
+        },
+        {
+          "rows": 0,
+          "cols": 0,
+          "input": "random",
+          "result": []
+        },
+        {
+          "rows": 4,
+          "cols": 0,
+          "input": "ramp",
+          "result": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "rows": 4,
+          "cols": 0,
+          "input": "random",
+          "result": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    }
+  },
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

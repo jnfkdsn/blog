@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 322" width="460" height="322" role="img" aria-labelledby="title desc">
+  <title id="title">带宽直线与计算上限交于算术强度约 38 的位置</title>
+  <desc id="desc">线性坐标。横轴为每个字节对应的浮点运算次数，纵轴为每秒万亿次浮点运算。带宽为 936 GB 每秒时，算术强度 20 对应上限每秒 18.72 万亿次。到约 38 时达到每秒 35.6 万亿次，此后受计算峰值限制。</desc>
+  <style>
+    text{font:18px system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#253655}
+    .value{font-size:17px;font-variant-numeric:tabular-nums}
+    .bound{font-weight:600;fill:#3e43a0}
+    .call{font-weight:600;fill:#106956}
+    .grid{fill:none;stroke:#97a6bf;stroke-width:1.5;stroke-dasharray:5 4}
+  </style>
+  <rect width="460" height="322" rx="11" fill="#f7f9fc"/>
+  <!-- Linear axes. x=77+4.5 I. y=242-5 P (TFLOP/s), max P=35.6. -->
+  <path fill="#e8eafd" d="M77 242L248.154 64H429V242Z"/>
+  <path class="grid" d="M77 64H248.154V242M77 148.4H167V242"/>
+  <path fill="none" stroke="#465777" stroke-width="2" d="M77 44V242H434"/>
+  <path fill="none" stroke="#4d57b8" stroke-width="4.5" stroke-linejoin="round" d="M77 242L248.154 64H429"/>
+  <circle cx="248.154" cy="64" r="6" fill="#4d57b8"/>
+  <circle cx="167" cy="148.4" r="6" fill="#0a715e"/>
+  <text x="20" y="28">性能上限（TFLOP/s）</text>
+  <g text-anchor="end" class="value">
+    <text class="value" x="67" y="70">35.6</text>
+    <text class="value" x="67" y="154">18.72</text>
+    <text class="value" x="67" y="248">0</text>
+  </g>
+  <g text-anchor="middle">
+    <text class="value" x="77" y="266">0</text>
+    <text class="value" x="167" y="266">20</text>
+    <text class="value" x="248.154" y="266">≈38</text>
+    <text class="value" x="347" y="266">60</text>
+    <text x="259" y="304">算术强度（FLOP/字节）</text>
+  </g>
+  <path stroke="#465777" stroke-width="1.5" d="M347 242v-6"/>
+  <text class="bound" x="287" y="53">计算峰值</text>
+  <text class="bound" x="279" y="111">拐点</text>
+  <path d="M275 99L255 73" fill="none" stroke="#4d57b8" stroke-width="1.8"/>
+  <text class="call" x="206" y="193">带宽给出的上限</text>
+  <path d="M200 183L174 155" fill="none" stroke="#0a715e" stroke-width="1.8"/>
+</svg>

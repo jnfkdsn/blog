@@ -1,0 +1,13 @@
+{
+  "scope": "isolated InstCombine on saved compiler output; no GPU or full O3 rerun",
+  "opt_version": "LLVM (http://llvm.org/):\n  LLVM version 23.0.0git\n  Optimized build with assertions.\n  Default target: x86_64-unknown-linux-gnu\n  Host CPU: znver4",
+  "input_sha256": "a32dc31921b9158d8c71b94c75adf4354decbcf53fb905dac9c494fc2cc5f0f7",
+  "arguments": [
+    "-S",
+    "-passes=instcombine",
+    "-verify-each",
+    "before_o3.llir"
+  ],
+  "stderr": "",
+  "output": "after_instcombine.llir"
+}

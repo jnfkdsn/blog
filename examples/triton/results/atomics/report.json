@@ -1,0 +1,525 @@
+{
+  "triton": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "target": "sm_89",
+  "gpu": true,
+  "cases": {
+    "tickets": {
+      "sem": "relaxed",
+      "scope": "gpu",
+      "return_used": true,
+      "shared_bytes": 4,
+      "barriers": 1,
+      "ptx_atomics": [
+        "atom.global.gpu.relaxed.add.u32"
+      ],
+      "tests": [
+        {
+          "n": 0,
+          "repeats": 10,
+          "final_counter": 0,
+          "tickets_form_permutation": true
+        },
+        {
+          "n": 1,
+          "repeats": 10,
+          "final_counter": 1,
+          "tickets_form_permutation": true
+        },
+        {
+          "n": 17,
+          "repeats": 10,
+          "final_counter": 17,
+          "tickets_form_permutation": true
+        },
+        {
+          "n": 128,
+          "repeats": 10,
+          "final_counter": 128,
+          "tickets_form_permutation": true
+        }
+      ]
+    },
+    "count_only": {
+      "sem": "relaxed",
+      "scope": "gpu",
+      "return_used": false,
+      "shared_bytes": 0,
+      "barriers": 0,
+      "ptx_atomics": [
+        "atom.global.gpu.relaxed.add.u32"
+      ],
+      "tests": [
+        {
+          "n": 0,
+          "repeats": 10,
+          "final_counter": 0,
+          "tickets_form_permutation": false
+        },
+        {
+          "n": 1,
+          "repeats": 10,
+          "final_counter": 1,
+          "tickets_form_permutation": false
+        },
+        {
+          "n": 17,
+          "repeats": 10,
+          "final_counter": 17,
+          "tickets_form_permutation": false
+        },
+        {
+          "n": 128,
+          "repeats": 10,
+          "final_counter": 128,
+          "tickets_form_permutation": false
+        }
+      ]
+    },
+    "cta_scope": {
+      "sem": "relaxed",
+      "scope": "cta",
+      "return_used": true,
+      "shared_bytes": 4,
+      "barriers": 1,
+      "ptx_atomics": [
+        "atom.global.cta.relaxed.add.u32"
+      ],
+      "tests": [
+        {
+          "n": 1,
+          "repeats": 10,
+          "final_counter": 1,
+          "tickets_form_permutation": true
+        }
+      ]
+    },
+    "acq_rel": {
+      "sem": "acq_rel",
+      "scope": "gpu",
+      "return_used": true,
+      "shared_bytes": 4,
+      "barriers": 1,
+      "ptx_atomics": [
+        "atom.global.gpu.acq_rel.add.u32"
+      ],
+      "tests": [
+        {
+          "n": 0,
+          "repeats": 10,
+          "final_counter": 0,
+          "tickets_form_permutation": true
+        },
+        {
+          "n": 1,
+          "repeats": 10,
+          "final_counter": 1,
+          "tickets_form_permutation": true
+        },
+        {
+          "n": 17,
+          "repeats": 10,
+          "final_counter": 17,
+          "tickets_form_permutation": true
+        },
+        {
+          "n": 128,
+          "repeats": 10,
+          "final_counter": 128,
+          "tickets_form_permutation": true
+        }
+      ]
+    },
+    "publication_0": {
+      "producer": 0,
+      "mode": "same_kernel_one_attempt",
+      "ptx_atomics": [
+        "atom.global.acquire.gpu.cas.b32",
+        "atom.global.gpu.release.exch.b32"
+      ],
+      "tests": [
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        }
+      ]
+    },
+    "publication_63": {
+      "producer": 63,
+      "mode": "same_kernel_one_attempt",
+      "ptx_atomics": [
+        "atom.global.gpu.release.exch.b32",
+        "atom.global.acquire.gpu.cas.b32"
+      ],
+      "tests": [
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        },
+        {
+          "received": 0,
+          "not_ready": 63
+        }
+      ]
+    },
+    "publication_before_read": {
+      "producer": -1,
+      "mode": "producer_kernel_then_consumers_same_stream",
+      "ptx_atomics": [
+        "atom.global.acquire.gpu.cas.b32"
+      ],
+      "tests": [
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        },
+        {
+          "received": 64,
+          "not_ready": 0
+        }
+      ]
+    }
+  },
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "initial": 0
+}

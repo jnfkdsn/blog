@@ -1,0 +1,17 @@
+module {
+  tt.func public @select_after_load(%arg0: !tt.ptr<f32>, %arg1: !tt.ptr<f32>, %arg2: i32) attributes {noinline = false} {
+    %cst = arith.constant dense<0.000000e+00> : tensor<8xf32>
+    %0 = tt.make_range {end = 8 : i32, start = 0 : i32} : tensor<8xi32>
+    %1 = tt.splat %arg2 : i32 -> tensor<8xi32>
+    %2 = arith.cmpi slt, %0, %1 : tensor<8xi32>
+    %3 = tt.splat %arg0 : !tt.ptr<f32> -> tensor<8x!tt.ptr<f32>>
+    %4 = tt.addptr %3, %0 : tensor<8x!tt.ptr<f32>>, tensor<8xi32>
+    %5 = tt.load %4 : tensor<8x!tt.ptr<f32>>
+    %6 = arith.select %2, %5, %cst : tensor<8xi1>, tensor<8xf32>
+    %7 = tt.splat %arg1 : !tt.ptr<f32> -> tensor<8x!tt.ptr<f32>>
+    %8 = tt.addptr %7, %0 : tensor<8x!tt.ptr<f32>>, tensor<8xi32>
+    tt.store %8, %6 : tensor<8x!tt.ptr<f32>>
+    tt.return
+  }
+}
+

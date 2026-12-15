@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 266" role="img" aria-labelledby="title desc">
+  <title id="title">一次启动中，三个 program 实例如何从编号得到不同的数据块</title>
+  <desc id="desc">宿主给出一维 grid (3,)。三个实例执行同一份 kernel，各自将编号代入代码中的地址规则，选出自己处理的 tile。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#475569" stroke-width="1.6"/></marker>
+  </defs>
+  <rect width="760" height="266" rx="12" fill="#f8fafc"/>
+  <g font-family="system-ui, sans-serif" text-anchor="middle" fill="#172b42">
+    <rect x="217" y="12" width="326" height="37" rx="7" fill="#dbeafe" stroke="#4f78a4"/>
+    <text x="380" y="37" font-size="17">宿主启动同一个 kernel，grid = (3,)</text>
+    <g fill="none" stroke="#475569" stroke-width="1.8">
+      <path d="M380 49 V63 H140 V80" marker-end="url(#arrow)"/>
+      <path d="M380 49 V80" marker-end="url(#arrow)"/>
+      <path d="M380 63 H620 V80" marker-end="url(#arrow)"/>
+    </g>
+    <g fill="#fff" stroke="#71859a">
+      <rect x="40" y="84" width="200" height="39" rx="7"/><rect x="280" y="84" width="200" height="39" rx="7"/><rect x="520" y="84" width="200" height="39" rx="7"/>
+    </g>
+    <g font-size="17"><text x="140" y="109">program 0</text><text x="380" y="109">program 1</text><text x="620" y="109">program 2</text></g>
+    <g stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#arrow)"><path d="M140 123 V151"/><path d="M380 123 V151"/><path d="M620 123 V151"/></g>
+    <g fill="#ddf2ea" stroke="#508470">
+      <rect x="40" y="157" width="200" height="43" rx="7"/><rect x="280" y="157" width="200" height="43" rx="7"/><rect x="520" y="157" width="200" height="43" rx="7"/>
+    </g>
+    <g font-size="16"><text x="140" y="184">编号 0 对应的数据块</text><text x="380" y="184">编号 1 对应的数据块</text><text x="620" y="184">编号 2 对应的数据块</text></g>
+    <text x="380" y="239" font-size="16">从编号到数据块的箭头，代表 kernel 中计算地址的表达式。</text>
+  </g>
+</svg>

@@ -1,7 +1,7 @@
 ---
 order: 50
 title: C API 与工具中的 IR 所有权
-updated: 2026-10-04
+updated: 2026-11-24
 ---
 
 # C API 与工具中的 IR 所有权
@@ -129,7 +129,7 @@ return %c7 : i32
 
 ## 5. 输出回调与清理顺序
 
-C API 的打印回调可能被多次调用，每次收到一个字符串片段。片段不保证以零字符结束，因此示例使用长度：
+C API 可能分多次调用打印回调，每次给出一段数据及长度。示例按长度处理片段：
 
 ```c
 static void printChunk(MlirStringRef text, void *data) {
@@ -137,7 +137,7 @@ static void printChunk(MlirStringRef text, void *data) {
 }
 ```
 
-若要长期保存输出，应在回调中复制片段，而不是保存一个马上可能失效的指针。普通 `printf("%s", text.data)` 也不能替代带长度处理。
+若需要长期保存输出，应在回调中复制片段。片段可能没有末尾零字符，所以复制和输出都要使用提供的长度。
 
 工作完成后，先销毁 PassManager 和模块，再销毁 Context。真实工具需要把错误分支也汇入清理路径，避免解析成功、pipeline 失败时漏掉释放。
 
@@ -145,7 +145,7 @@ static void printChunk(MlirStringRef text, void *data) {
 
 ## 6. 接口边界与适用范围
 
-C API 适合作为语言绑定或嵌入工具的接入层，但它并不把每个 dialect 的语义都变成高级接口。通用操作 API 主要暴露 operands、results、attributes 等结构；某个字段是否匹配要求，仍由方言定义和 verifier 决定。
+C API 为语言绑定和嵌入工具提供接入层，通用 API 暴露 operands、results、attributes 等结构。方言定义与 verifier 再规定各字段的合法组合。
 
 固定版本文档也明确说明 C API 尚无稳定性保证。它减少跨语言处理 C++ 的困难，不应据此假定任意 MLIR 版本的二进制都兼容。实际接入应固定头文件、库和工具版本，并保存构建配置。
 

@@ -1,7 +1,7 @@
 ---
 order: 20
 title: Tensor、存储与流水资源
-updated: 2026-10-17
+updated: 2026-11-24
 ---
 
 # Tensor、存储与流水资源
@@ -52,7 +52,7 @@ xGm.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(x) + offset, validLen);
 
 - 普通 `CopyIn -> Compute -> CopyOut` 流水里，输入和输出用 `TQue`。
 - 计算中的临时 workspace 用 `TBuf`。
-- 队列 `depth` 不等于 double buffer 个数。多数非原地操作场景 `depth=1` 更常见。
+- 队列 `depth` 描述队列容量，double buffer 数量描述存储缓冲配置，应分别按接口设置。多数非原地操作场景可从 `depth=1` 开始。
 - `pipe.InitBuffer(queue, BUFFER_NUM, bytes)` 里的 `BUFFER_NUM=2` 常用于 double buffer，但也会消耗更多事件和 local memory。
 
 ### TPosition

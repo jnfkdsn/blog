@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="580" height="235" viewBox="0 0 580 235" role="img" aria-labelledby="title desc">
+  <title id="title">两个共享存储槽位的时间线</title>
+  <desc id="desc">搬 tile 1 与计算 tile 0 重叠。搬 tile 2 复用已完成读取的槽 0。每块的计算都晚于对应拷贝就绪。</desc>
+  <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 Z" fill="#45576c"/></marker></defs>
+  <g font-family="system-ui, sans-serif" fill="#1c293b">
+    <rect x="1" y="1" width="578" height="233" rx="7" fill="#fafbfc" stroke="#cdd5df"/>
+    <text x="17" y="32" font-size="20" text-anchor="start" font-weight="600">沿 K 方向依次处理三个 tile</text>
+    <text x="83" y="69" font-size="16" text-anchor="start" font-weight="400">时间</text>
+    <path d="M128 64 H552" fill="none" stroke="#45576c" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="17" y="115" font-size="18" text-anchor="start" font-weight="400">搬运</text>
+    <text x="17" y="164" font-size="18" text-anchor="start" font-weight="400">计算</text>
+    <rect x="81" y="88" width="116" height="39" rx="7" fill="#e8f1ff" stroke="#72869c"/>
+    <text x="139.0" y="113.5" font-size="18" text-anchor="middle" font-weight="400">t0 → 槽0</text>
+    <rect x="203" y="138" width="116" height="39" rx="7" fill="#e1f4ed" stroke="#72869c"/>
+    <text x="261.0" y="163.5" font-size="16" text-anchor="middle" font-weight="400">读槽0 算 t0</text>
+    <rect x="203" y="88" width="116" height="39" rx="7" fill="#e8f1ff" stroke="#72869c"/>
+    <text x="261.0" y="113.5" font-size="18" text-anchor="middle" font-weight="400">t1 → 槽1</text>
+    <rect x="325" y="138" width="116" height="39" rx="7" fill="#e1f4ed" stroke="#72869c"/>
+    <text x="383.0" y="163.5" font-size="16" text-anchor="middle" font-weight="400">读槽1 算 t1</text>
+    <rect x="325" y="88" width="116" height="39" rx="7" fill="#e8f1ff" stroke="#72869c"/>
+    <text x="383.0" y="113.5" font-size="18" text-anchor="middle" font-weight="400">t2 → 槽0</text>
+    <rect x="447" y="138" width="116" height="39" rx="7" fill="#e1f4ed" stroke="#72869c"/>
+    <text x="505.0" y="163.5" font-size="16" text-anchor="middle" font-weight="400">读槽0 算 t2</text>
+    <text x="81" y="207" font-size="16" text-anchor="start" font-weight="400">同一列可重叠；每一列的宽度仅表示先后。</text>
+  </g>
+</svg>

@@ -1,7 +1,7 @@
 ---
 order: 10
 title: 并行工作到执行层次
-updated: 2026-10-04
+updated: 2026-11-24
 ---
 
 # 并行工作到执行层次
@@ -14,7 +14,7 @@ updated: 2026-10-04
 
 在输入输出不重叠且长度相同的前提下，迭代点 i 只读 `x[i]`、写 `y[i]`。不同 i 不会修改彼此需要的数据。因此这些点可以重新分配，而不必按 0、1、2 的次序逐个执行。
 
-若算法改成 `y[i]=y[i-1]+x[i]`，这个论证就不成立。把循环名字从 for 改成 parallel，并不能消除真实的数据依赖。分配之前仍然需要前面[依赖与合法性](../analysis/)的知识。
+改为 `y[i]=y[i-1]+x[i]` 后，每项依赖前一项，分工前需要重新进行[依赖分析](../analysis/)，选择能够保持递推关系的执行方式。
 
 ## 2. 用嵌套并行域表达分块
 
@@ -38,7 +38,7 @@ scf.parallel (%block) = (%c0) to (%c3) step (%c1) {
 }
 ```
 
-这时 `%block`、`%thread` 只是为了说明意图取的名字；SCF 本身还没有把它们变成 GPU block/thread ID。`scf.reduce` 在这里终止没有返回归约结果的并行 Region，并不表示程序执行了求和。
+block 和 thread 在这里是 SCF 索引的名称，后续映射再将它们对应到 GPU ID。无结果的 `scf.reduce` 作为当前并行 Region 的终结符。
 
 这种表示已经决定工作分区。外层三次、内层四次，共十二个候选点；只有 i<10 的十点访问数组。下一步才把两层分给具体硬件层次。
 
@@ -57,7 +57,7 @@ scf.parallel (%block) = (%c0) to (%c3) step (%c1) {
 
 本例最后得到 grid=(3,1,1)、block=(4,1,1)，kernel 内仍计算 `4b+t` 并保留尾部条件。变换没有重新发明加法算法，只是把抽象迭代编号换成设备编号。
 
-自动附加映射是可用的起点，不是完整的性能搜索器。它不知道仅凭这个小例子就能决定所有矩阵的最佳二维 block、共享存储方案或占用率。
+自动映射提供初始分工。进一步优化还需要选择二维 block、共享存储和资源使用方案，并根据矩阵规模比较它们的性能。
 
 ## 4. `scf.forall` 的另一条入口
 
@@ -83,9 +83,9 @@ scf.forall (%block) in (3) {
 
 固定 LLVM 20.1.8 的这两个入口有具体限制：只接受相应 bufferized 形式，支持的维数、静态 trip count 等也受约束。因此不能把“forall 能表达动态 Tensor 并行”直接等同于“这个 GPU 映射入口能接受所有 forall”。不满足条件需要先变换，或选择别的实现。
 
-上面关闭了映射后的 barrier，是因为本例只有互不依赖的逐元素写入，之后没有同 block 的共享数据消费；不是默认建议删同步。若后面读取别的线程产生的 tile，就必须重新检查跨阶段依赖。
+本例各线程独立写入，后续没有同 block 的共享数据消费，因此关闭映射后的 barrier。若增加对其他线程所产 tile 的读取，就需要重新建立相应同步。
 
-## 5. 分工不是归约算法
+## 5. 归约的分工与结果合并
 
 如果程序要把十个输入相加，不能让十个线程都普通 load/store 同一个累加位置。这样会产生读改写竞争。
 
@@ -109,10 +109,10 @@ scf.forall (%block) in (3) {
 
 ## 7. 阅读检查与衔接
 
-1. `scf.parallel` 的变量叫 `%thread`，为什么仍不代表它已经是 GPU thread ID？
+1. 把 `scf.parallel` 的变量命名为 `%thread` 后，还需要什么映射才能取得实际 GPU thread ID？
 2. 外层步长从 1 改为 2 时，能否直接用 `block_id` 替代原 IV？
 3. forall 映射成功以后删去 barrier，需要检查哪一类消费者？
 
-下一篇讨论[设备布局与数据搬运](./layout_transfer)。当前作者已核验 parallel/forall 两条路径的实际 launch 与 NVVM 结果；并行数据映射可以逐点检查，但设备执行仍需可访问硬件。
+下一篇讨论[设备布局与数据搬运](./layout_transfer)，继续分析映射后的线程怎样取得数据。
 
 实现依据：[SCFToGPU](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Conversion/SCFToGPU/SCFToGPU.cpp)、[GPU Transform 契约](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Dialect/GPU/TransformOps/GPUTransformOps.td)、[SCF 定义](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Dialect/SCF/IR/SCFOps.td)。

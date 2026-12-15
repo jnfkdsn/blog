@@ -1,0 +1,592 @@
+{
+  "triton": "3.8.0",
+  "target": "sm_89",
+  "compiled": {
+    "initial": {
+      "selected_ir": "before.mlir",
+      "shared_bytes": 0,
+      "input_sha256": "0006f856667f43a79b792d839ddd9304dda3d0a44f3862abc64c362df02d184d",
+      "cubin_sha256": "e275c8cd9da0f6a906217c8e128a9eb63ad998aed490639c158e2e5333f8133c",
+      "commands": [
+        [
+          "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+          "/workspace/artifacts/triton-memory-attribution-20261203/device/initial/input.mlir",
+          "--verify-each"
+        ]
+      ],
+      "ptxas_command": [
+        "/workspace/artifacts/venvs/inductor-gpu/lib/python3.12/site-packages/triton/backends/nvidia/bin/ptxas",
+        "-lineinfo",
+        "-v",
+        "--regAllocOptLevel=2",
+        "--gpu-name=sm_89",
+        "/workspace/artifacts/triton-memory-attribution-20261203/device/initial/kernel.ptx.txt",
+        "-o",
+        "/workspace/artifacts/triton-memory-attribution-20261203/device/.cache/initial/reassembled.cubin"
+      ],
+      "sass_global_instructions": [
+        "/*0170*/              @!P0 LDG.E R21, [R6.64] ;                                 /* 0x0000000806158981 */",
+        "/*0190*/              @!P0 LDG.E R23, [R6.64+0x10] ;                            /* 0x0000100806178981 */",
+        "/*01d0*/              @!P0 LDG.E R25, [R6.64+0x20] ;                            /* 0x0000200806198981 */",
+        "/*01e0*/              @!P0 LDG.E R0, [R6.64+0x30] ;                             /* 0x0000300806008981 */",
+        "/*01f0*/              @!P0 LDG.E R4, [R6.64+0x40] ;                             /* 0x0000400806048981 */",
+        "/*0200*/              @!P0 LDG.E R3, [R6.64+0x50] ;                             /* 0x0000500806038981 */",
+        "/*0210*/              @!P0 LDG.E R2, [R6.64+0x60] ;                             /* 0x0000600806028981 */",
+        "/*0220*/              @!P0 LDG.E R5, [R8.64] ;                                  /* 0x0000000808058981 */",
+        "/*03a0*/                   STG.E [R10.64], R21 ;                                /* 0x000000150a007986 */",
+        "/*03b0*/                   STG.E [R12.64], R23 ;                                /* 0x000000170c007986 */",
+        "/*03c0*/                   STG.E [R6.64], R25 ;                                 /* 0x0000001906007986 */",
+        "/*03e0*/                   STG.E [R8.64], R0 ;                                  /* 0x0000000008007986 */",
+        "/*0400*/                   STG.E [R14.64], R4 ;                                 /* 0x000000040e007986 */",
+        "/*0430*/                   STG.E [R10.64], R3 ;                                 /* 0x000000030a007986 */",
+        "/*0440*/                   STG.E [R12.64], R2 ;                                 /* 0x000000020c007986 */",
+        "/*0450*/                   STG.E [R16.64], R5 ;                                 /* 0x0000000510007986 */"
+      ],
+      "registers": 28,
+      "spill_words": 0
+    },
+    "coalesced": {
+      "selected_ir": "cleaned.mlir",
+      "shared_bytes": 4096,
+      "input_sha256": "694197e1f6c63e08f5b9a8a0e2ae204ed0030702e1113debdb2a9fbb2ab947dc",
+      "cubin_sha256": "310a406a2ee2afd3fbd348d3e1dd5078d0c901ba61b22d6970d0ab962f9d2778",
+      "commands": [
+        [
+          "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+          "/workspace/artifacts/triton-memory-attribution-20261203/device/coalesced/input.mlir",
+          "--verify-each"
+        ],
+        [
+          "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+          "/workspace/artifacts/triton-memory-attribution-20261203/device/coalesced/before.mlir",
+          "--tritongpu-coalesce",
+          "--verify-each"
+        ],
+        [
+          "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+          "/workspace/artifacts/triton-memory-attribution-20261203/device/coalesced/after.mlir",
+          "--tritongpu-remove-layout-conversions",
+          "--verify-each"
+        ]
+      ],
+      "ptxas_command": [
+        "/workspace/artifacts/venvs/inductor-gpu/lib/python3.12/site-packages/triton/backends/nvidia/bin/ptxas",
+        "-lineinfo",
+        "-v",
+        "--regAllocOptLevel=2",
+        "--gpu-name=sm_89",
+        "/workspace/artifacts/triton-memory-attribution-20261203/device/coalesced/kernel.ptx.txt",
+        "-o",
+        "/workspace/artifacts/triton-memory-attribution-20261203/device/.cache/coalesced/reassembled.cubin"
+      ],
+      "sass_global_instructions": [
+        "/*0160*/              @!P0 LDG.E.128 R4, [R18.64] ;                            /* 0x0000000412048981 */",
+        "/*0170*/              @!P1 LDG.E.128 R8, [R14.64] ;                            /* 0x000000040e089981 */",
+        "/*04a0*/                   STG.E.128 [R8.64], R12 ;                            /* 0x0000000c08007986 */",
+        "/*04b0*/                   STG.E.128 [R2.64], R4 ;                             /* 0x0000000402007986 */"
+      ],
+      "registers": 27,
+      "spill_words": 0
+    },
+    "weak_alignment": {
+      "selected_ir": "cleaned.mlir",
+      "shared_bytes": 4096,
+      "input_sha256": "c5b8c9d3ab5178367efd1c24bb3b52f013f31df33cb09f05ecd9e731b31f87fc",
+      "cubin_sha256": "0ad470fea452d728bd391716b5fdbe8220b58215385b57dc900fd058bf7d6f14",
+      "commands": [
+        [
+          "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+          "/workspace/artifacts/triton-memory-attribution-20261203/device/weak_alignment/input.mlir",
+          "--verify-each"
+        ],
+        [
+          "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+          "/workspace/artifacts/triton-memory-attribution-20261203/device/weak_alignment/before.mlir",
+          "--tritongpu-coalesce",
+          "--verify-each"
+        ],
+        [
+          "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+          "/workspace/artifacts/triton-memory-attribution-20261203/device/weak_alignment/after.mlir",
+          "--tritongpu-remove-layout-conversions",
+          "--verify-each"
+        ]
+      ],
+      "ptxas_command": [
+        "/workspace/artifacts/venvs/inductor-gpu/lib/python3.12/site-packages/triton/backends/nvidia/bin/ptxas",
+        "-lineinfo",
+        "-v",
+        "--regAllocOptLevel=2",
+        "--gpu-name=sm_89",
+        "/workspace/artifacts/triton-memory-attribution-20261203/device/weak_alignment/kernel.ptx.txt",
+        "-o",
+        "/workspace/artifacts/triton-memory-attribution-20261203/device/.cache/weak_alignment/reassembled.cubin"
+      ],
+      "sass_global_instructions": [
+        "/*01f0*/              @!P0 LDG.E R4, [R2.64] ;                                  /* 0x0000000802048981 */",
+        "/*0220*/              @!P1 LDG.E R5, [R6.64] ;                                  /* 0x0000000806059981 */",
+        "/*0310*/              @!P4 LDG.E R6, [R2.64] ;                                  /* 0x000000080206c981 */",
+        "/*0330*/              @!P3 LDG.E R7, [R12.64] ;                                 /* 0x000000080c07b981 */",
+        "/*0350*/              @!P2 LDG.E R8, [R14.64] ;                                 /* 0x000000080e08a981 */",
+        "/*03b0*/              @!P0 LDG.E R10, [R18.64] ;                                /* 0x00000008120a8981 */",
+        "/*03c0*/              @!P1 LDG.E R9, [R16.64] ;                                 /* 0x0000000810099981 */",
+        "/*03d0*/              @!P6 LDG.E R11, [R20.64] ;                                /* 0x00000008140be981 */",
+        "/*0560*/                   STG.E.128 [R2.64], R16 ;                             /* 0x0000001002007986 */",
+        "/*0570*/                   STG.E.128 [R2.64+0x800], R20 ;                       /* 0x0008001402007986 */"
+      ],
+      "registers": 26,
+      "spill_words": 0
+    }
+  },
+  "device": {
+    "torch": "2.14.1+cu126",
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "capability": [
+      8,
+      9
+    ],
+    "l2_bytes": 33554432,
+    "nvidia_smi": "name, driver_version, pstate, temperature.gpu, clocks.current.sm [MHz], clocks.current.memory [MHz], power.draw [W], utilization.gpu [%], memory.used [MiB]\nNVIDIA GeForce RTX 4060 Laptop GPU, 566.26, P8, 51, 210 MHz, 405 MHz, 6.66 W, 4 %, 1785 MiB\n"
+  },
+  "checks": [
+    {
+      "variant": "initial",
+      "tiles": 1,
+      "valid_cols": 0,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "initial",
+      "tiles": 1,
+      "valid_cols": 1,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "initial",
+      "tiles": 1,
+      "valid_cols": 17,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "initial",
+      "tiles": 1,
+      "valid_cols": 31,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "initial",
+      "tiles": 1,
+      "valid_cols": 32,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "initial",
+      "tiles": 3,
+      "valid_cols": 0,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "initial",
+      "tiles": 3,
+      "valid_cols": 1,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "initial",
+      "tiles": 3,
+      "valid_cols": 17,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "initial",
+      "tiles": 3,
+      "valid_cols": 31,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "initial",
+      "tiles": 3,
+      "valid_cols": 32,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "initial",
+      "tiles": 97,
+      "valid_cols": 0,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "initial",
+      "tiles": 97,
+      "valid_cols": 1,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "initial",
+      "tiles": 97,
+      "valid_cols": 17,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "initial",
+      "tiles": 97,
+      "valid_cols": 31,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "initial",
+      "tiles": 97,
+      "valid_cols": 32,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "coalesced",
+      "tiles": 1,
+      "valid_cols": 0,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "coalesced",
+      "tiles": 1,
+      "valid_cols": 1,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "coalesced",
+      "tiles": 1,
+      "valid_cols": 17,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "coalesced",
+      "tiles": 1,
+      "valid_cols": 31,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "coalesced",
+      "tiles": 1,
+      "valid_cols": 32,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "coalesced",
+      "tiles": 3,
+      "valid_cols": 0,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "coalesced",
+      "tiles": 3,
+      "valid_cols": 1,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "coalesced",
+      "tiles": 3,
+      "valid_cols": 17,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "coalesced",
+      "tiles": 3,
+      "valid_cols": 31,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "coalesced",
+      "tiles": 3,
+      "valid_cols": 32,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "coalesced",
+      "tiles": 97,
+      "valid_cols": 0,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "coalesced",
+      "tiles": 97,
+      "valid_cols": 1,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "coalesced",
+      "tiles": 97,
+      "valid_cols": 17,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "coalesced",
+      "tiles": 97,
+      "valid_cols": 31,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "coalesced",
+      "tiles": 97,
+      "valid_cols": 32,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "weak_alignment",
+      "tiles": 1,
+      "valid_cols": 0,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "weak_alignment",
+      "tiles": 1,
+      "valid_cols": 1,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "weak_alignment",
+      "tiles": 1,
+      "valid_cols": 17,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "weak_alignment",
+      "tiles": 1,
+      "valid_cols": 31,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "weak_alignment",
+      "tiles": 1,
+      "valid_cols": 32,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "weak_alignment",
+      "tiles": 3,
+      "valid_cols": 0,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "weak_alignment",
+      "tiles": 3,
+      "valid_cols": 1,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "weak_alignment",
+      "tiles": 3,
+      "valid_cols": 17,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "weak_alignment",
+      "tiles": 3,
+      "valid_cols": 31,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "weak_alignment",
+      "tiles": 3,
+      "valid_cols": 32,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "weak_alignment",
+      "tiles": 97,
+      "valid_cols": 0,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "weak_alignment",
+      "tiles": 97,
+      "valid_cols": 1,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "weak_alignment",
+      "tiles": 97,
+      "valid_cols": 17,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "weak_alignment",
+      "tiles": 97,
+      "valid_cols": 31,
+      "exact": true,
+      "guards": true
+    },
+    {
+      "variant": "weak_alignment",
+      "tiles": 97,
+      "valid_cols": 32,
+      "exact": true,
+      "guards": true
+    }
+  ],
+  "measurement": {
+    "rounds": 7,
+    "launches_per_graph": 32,
+    "order": "rotate variants each round",
+    "warmup_graph_replays": 3,
+    "initial_graph_warmup_seconds_per_size": 0.5,
+    "cache": "same input/output reused, no explicit flush; 10 kernel warmups at capture",
+    "timer": "CUDA events around one graph replay, divided by launch count",
+    "profiling": "separate process; no profiler in this timing run"
+  },
+  "timing": [
+    {
+      "variant": "initial",
+      "input_mib": 2,
+      "tiles": 512,
+      "read_plus_write_bytes": 4194304,
+      "ms": [
+        0.013376000337302685,
+        0.013376000337302685,
+        0.013376000337302685,
+        0.013376000337302685,
+        0.013376000337302685,
+        0.013407999649643898,
+        0.013376000337302685
+      ],
+      "median_ms": 0.013376000337302685,
+      "useful_GB_per_s": 313.56937008314964
+    },
+    {
+      "variant": "coalesced",
+      "input_mib": 2,
+      "tiles": 512,
+      "read_plus_write_bytes": 4194304,
+      "ms": [
+        0.0038399999029934406,
+        0.003903999924659729,
+        0.003871999913826585,
+        0.003871999913826585,
+        0.003871999913826585,
+        0.003871999913826585,
+        0.003871999913826585
+      ],
+      "median_ms": 0.003871999913826585,
+      "useful_GB_per_s": 1083.239693529562
+    },
+    {
+      "variant": "weak_alignment",
+      "input_mib": 2,
+      "tiles": 512,
+      "read_plus_write_bytes": 4194304,
+      "ms": [
+        0.003903999924659729,
+        0.003936000168323517,
+        0.003903999924659729,
+        0.003936000168323517,
+        0.003903999924659729,
+        0.003936000168323517,
+        0.003903999924659729
+      ],
+      "median_ms": 0.003903999924659729,
+      "useful_GB_per_s": 1074.360676470959
+    },
+    {
+      "variant": "initial",
+      "input_mib": 128,
+      "tiles": 32768,
+      "read_plus_write_bytes": 268435456,
+      "ms": [
+        1.2952959537506104,
+        1.3273600339889526,
+        1.275488018989563,
+        1.1693439483642578,
+        1.2392319440841675,
+        1.212448000907898,
+        1.3280320167541504
+      ],
+      "median_ms": 1.275488018989563,
+      "useful_GB_per_s": 210.45705800721956
+    },
+    {
+      "variant": "coalesced",
+      "input_mib": 128,
+      "tiles": 32768,
+      "read_plus_write_bytes": 268435456,
+      "ms": [
+        1.2487679719924927,
+        1.26419198513031,
+        1.2647360563278198,
+        1.2655359506607056,
+        1.2657920122146606,
+        1.2789119482040405,
+        1.264672040939331
+      ],
+      "median_ms": 1.2647360563278198,
+      "useful_GB_per_s": 212.24622691584074
+    },
+    {
+      "variant": "weak_alignment",
+      "input_mib": 128,
+      "tiles": 32768,
+      "read_plus_write_bytes": 268435456,
+      "ms": [
+        1.2530879974365234,
+        1.2729920148849487,
+        1.2569600343704224,
+        1.2546019554138184,
+        1.2747199535369873,
+        1.2717759609222412,
+        1.2733440399169922
+      ],
+      "median_ms": 1.2717759609222412,
+      "useful_GB_per_s": 211.07133980213098
+    }
+  ],
+  "device_after": {
+    "torch": "2.14.1+cu126",
+    "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "capability": [
+      8,
+      9
+    ],
+    "l2_bytes": 33554432,
+    "nvidia_smi": "name, driver_version, pstate, temperature.gpu, clocks.current.sm [MHz], clocks.current.memory [MHz], power.draw [W], utilization.gpu [%], memory.used [MiB]\nNVIDIA GeForce RTX 4060 Laptop GPU, 566.26, P0, 55, 2070 MHz, 8000 MHz, 39.97 W, 100 %, 2284 MiB\n"
+  }
+}

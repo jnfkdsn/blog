@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="218" viewBox="0 0 820 218" role="img" aria-labelledby="title desc">
+  <title id="title">同一行 130 个 FP16 的三条边界</title>
+  <desc id="desc">示意图将前 128 项压缩。GM 中第二行从 260 字节开始，UB 从 288 字节开始。最后一条向量指令只处理两个元素。</desc>
+  <rect width="820" height="218" rx="10" fill="#f8fafc"/>
+  <g font-family="sans-serif" font-size="15" fill="#172d41">
+    <text x="18" y="28" font-weight="bold">130 个 FP16 · 字节偏移从第 0 行开始，主体压缩显示</text>
+    <text x="18" y="74">GM</text><text x="18" y="123">UB</text><text x="18" y="174">Vector</text>
+    <rect x="100" y="51" width="260" height="34" fill="#dbeafe"/><rect x="360" y="51" width="120" height="34" fill="#b3dfca"/><rect x="480" y="51" width="312" height="34" fill="#e5e7eb"/>
+    <text x="112" y="74">第 0 行 [0,256)</text><text x="369" y="74">[256,260)</text><text x="500" y="74">260 起 · 第 1 行</text>
+    <rect x="100" y="100" width="260" height="34" fill="#dbeafe"/><rect x="360" y="100" width="120" height="34" fill="#b3dfca"/><rect x="480" y="100" width="144" height="34" fill="#fae7cc"/><rect x="624" y="100" width="168" height="34" fill="#e5e7eb"/>
+    <text x="112" y="123">第 0 行 [0,256)</text><text x="369" y="123">[256,260)</text><text x="490" y="123">补齐 28 B</text><text x="634" y="123">288 起 · 第 1 行</text>
+    <rect x="100" y="151" width="260" height="34" fill="#dbeafe"/><rect x="360" y="151" width="120" height="34" fill="#b3dfca"/>
+    <text x="112" y="174">repeat 0 · 128 个有效项</text><text x="370" y="174">尾部 mask=2</text>
+    <text x="100" y="204">跨行搬运用 GM 行距，片上分配用 UB 行距，归约只计有效项。</text>
+  </g>
+</svg>

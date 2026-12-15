@@ -1,0 +1,55 @@
+{
+  "reference_source_commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "command": [
+    "/workspace/artifacts/venvs/inductor-gpu/bin/python",
+    "/workspace/blog/examples/triton/layout_propagation/observe.py",
+    "--input",
+    "/workspace/blog/examples/triton/layout_propagation/loop.mlir",
+    "--output",
+    "/workspace/blog/examples/triton/results/layout_propagation/loop"
+  ],
+  "native_commands": [
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/blog/examples/triton/results/layout_propagation/loop/input.mlir",
+      "--verify-each"
+    ],
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/blog/examples/triton/results/layout_propagation/loop/before.mlir",
+      "--tritongpu-remove-layout-conversions",
+      "--verify-each"
+    ],
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/blog/examples/triton/results/layout_propagation/loop/before.mlir",
+      "--allocate-shared-memory-nv=compute-capability=89 ptx-version=88",
+      "--verify-each"
+    ],
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/blog/examples/triton/results/layout_propagation/loop/after.mlir",
+      "--allocate-shared-memory-nv=compute-capability=89 ptx-version=88",
+      "--verify-each"
+    ]
+  ],
+  "input_sha256": "449e72919f7333395d12e355e211330b547f3773eb0ea6dab692b603dd399f72",
+  "observer_sha256": "afc11a3779e82de16a0c042897356904b0c257bb33526ddf1234a585d1ac752f",
+  "triton_opt_sha256": "c4a1543f10e36deefac03a519098b8b2c4ae18e7702ef877676e66be4ccedc9a",
+  "counts": {
+    "before": {
+      "arith.addi": 1,
+      "scf.for": 1,
+      "ttg.convert_layout": 2
+    },
+    "after": {
+      "arith.addi": 1,
+      "scf.for": 1
+    }
+  },
+  "allocated_shared_bytes": {
+    "before": 512,
+    "after": 0
+  },
+  "device_execution": false
+}

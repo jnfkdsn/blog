@@ -1,7 +1,7 @@
 ---
 order: 40
 title: 自定义操作接入 Bufferization
-updated: 2026-10-04
+updated: 2026-11-24
 ---
 
 # 自定义操作接入 Bufferization
@@ -18,7 +18,7 @@ updated: 2026-10-04
 %r = my.add_one %input outs(%init) : tensor<4xf32>
 ```
 
-本章定义的语义是 `r[i] = input[i] + 1`。input 和 init 必须具有相同的一维形状，结果形状与它们相同。init 的元素不参与计算，但它提供结果存储的候选。对于动态类型，两个 `tensor<?xf32>` 类型相同并不证明运行时长度相等；相等长度是本操作的调用前提。
+本章操作计算 `r[i] = input[i] + 1`。input、init 与结果具有相同的一维形状；init 提供结果存储候选，其旧元素不参与计算。对于 `tensor<?xf32>`，动态长度相等由调用方保证。
 
 这里的 `outs` 是教学操作的文本语法。工程手写 Bufferizable 接口的对应关系，没有仅凭这个词就自动获得 `DestinationStyleOpInterface`。若还希望参加依赖 DPS 接口的其他变换，需要另外实现那个协议。
 
@@ -26,7 +26,7 @@ updated: 2026-10-04
 
 ## 2. 同一操作的两种上下文
 
-下面是工程中保留旧值的完整函数。`restrict` 提供相应别名承诺，`writable` 表示可写；它们不能被当成绕过真实别名关系的优化开关。
+下面的完整函数保留旧值读取。`restrict` 声明入口满足相应别名约束，`writable` 声明底层存储允许写入，分析器据此继续检查复用是否安全。
 
 ```mlir
 func.func @preserve(%buffer: memref<4xf32>) -> (f32, f32) {
@@ -76,7 +76,7 @@ AliasingValueList getAliasingValues(Operation *op, OpOperand &operand,
 }
 ```
 
-Equivalent 表示完整对应的 buffer 关系，比“可能共享某部分存储”更强。它不是授权分析器覆盖仍被需要的旧数据：若目标必须 out-of-place，框架先为目标选择新存储，再让结果对应这份新存储。
+Equivalent 描述结果与目标 buffer 的完整对应。需要 out-of-place 时，框架先为目标选择独立存储，再让结果对应这份存储，以保护旧值。
 
 ## 4. 同一位置先读后写
 
@@ -90,7 +90,7 @@ Equivalent 表示完整对应的 buffer 关系，比“可能共享某部分存�
 
 当 x 和 y 对应等价 buffer 时，这个顺序不破坏后续需要的输入。因此工程实现 `bufferizesToElementwiseAccess`，允许分析利用这一事实。
 
-对照一个邻域计算 `y[i]=x[i-1]+x[i]`：写完 y[0] 后，下一次可能还需要原来的 x[0]。它不能沿用本章的声明。这个接口要求相关 operands 同形状，具体实现满足逐元素读写顺序、没有相应循环携带依赖；仅仅数学上“输出也是一个 Tensor”远远不够。
+邻域计算 `y[i]=x[i-1]+x[i]` 可能在下一步继续读取刚被覆盖的 x 元素，因此需要另外分析依赖。本章逐元素声明要求相关 operands 同形状，并满足对应位置的读写顺序及无相关循环携带依赖等条件。
 
 固定版本实现还区分 equivalent 与仅 aliasing 的输入。两个错位窗口可能共享分配，却不具有相同的元素对应关系。保守返回 false 会错过复用机会，错误返回 true 则可能破坏正确性。
 
@@ -132,7 +132,7 @@ registry.addExtension(+[](MLIRContext *ctx, my::MyDialect *) {
 });
 ```
 
-这里也加载改写会创建的目标方言。能够解析 my.add_one 与能够运行它的 Bufferization 是不同的能力；注册了操作，不代表所有变换接口都自动存在。
+工具同时注册 my 操作、外部 Bufferization 接口模型，以及改写将创建的目标方言。它们分别提供解析、分析改写和目标操作构造所需能力。
 
 没有注册模型的对照工具仍然能读取这份 IR。正常 One-Shot 会报告操作未被 bufferize；允许未知操作后，转换可以保留 Tensor 边界，my.add_one 本身仍在。这个选项为分阶段接入提供边界，不会凭空生成加一的内存实现。
 
@@ -147,12 +147,12 @@ One-Shot 输出新分配后，还需要所有权/释放阶段。工程在 `buffe
 输入首项 10：preserve 返回 old=10、new=11，原 buffer 保持不变
 ```
 
-C 检查还覆盖负值、零与分数，并检查四个输入元素的最终内容。这里的数值证据针对固定形状主例；动态类型的形状接口在[类型与形状推导](../ir_definition/type_shape_inference)继续验证，不能据此声称所有动态别名和控制流均已覆盖。
+C 检查覆盖固定形状下的负值、零和分数，并比较四个输入元素的最终内容。动态形状的推导与接口见[类型与形状推导](../ir_definition/type_shape_inference)。
 
-现在可以自己尝试一种有限修改：把“加一”改为“乘二”，先预测接口事实是否需要变化，再修改计算和数值预期。若改为前缀和，则应重新分析逐元素声明，不能只替换循环中的算术。
+练习可以把“加一”改为“乘二”，先判断读写与别名关系是否变化，再修改计算和预期。改为前缀和时则要重新分析迭代间依赖，调整逐元素声明。
 
 ## 依据与实践
 
 接口契约见 LLVM 20.1.8 的 [BufferizableOpInterface 定义](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Dialect/Bufferization/IR/BufferizableOpInterface.td)及 [One-Shot 分析](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Dialect/Bufferization/Transforms/OneShotAnalysis.cpp)。[官方 Bufferization 文档](https://mlir.llvm.org/docs/Bufferization/)提供总体分类，当前网页可能使用更新 API。
 
-[19-extension-interfaces 工程](https://github.com/jnfkdsn/aicompiler/tree/main/llvm-mlir/19-extension-interfaces)保留模型、正反工具、IR 和 C 驱动。正文所需的复用判断、代码与结果均已给出；实践用于核对自己的预测，不要求先阅读整套框架模板。
+[19-extension-interfaces 工程](https://github.com/jnfkdsn/aicompiler/tree/main/llvm-mlir/19-extension-interfaces)提供模型、正反工具、IR 和 C 驱动，可用于比较接口声明对存储选择及计算结果的影响。

@@ -1,31 +1,31 @@
 ---
 order: 4
-title: CF：显式控制流与沿边传值
-updated: 2026-09-06
+title: CF 与沿边传值
+updated: 2026-12-15
+pageClass: compact-tables mlir-intro
+prev: false
+next: false
 ---
 
-# CF：显式控制流与沿边传值
+# CF 与沿边传值
 
-前置：[SSA 与支配](../core/values_ssa)、[func](./func)、[arith](./arith)。CF 的 branch 操作在同一个 SSACFG Region 内建立 Block 之间的跳转。本章展开 br/cond_br、合流和回边；switch/assert 留在后续操作参考。
+把[条件赋值](../../../../book/courses/mlir/representation/values-ssa.md)的真侧换成直接返回，会少掉一条到达汇合处的边。再把一条边接回前面已经走过的块，就可以得到循环。控制流方言（Control Flow，CF）里，判断这些程序怎样执行，主要靠读块末尾的几行。
 
-## 1. Terminator 显式指定后继
+| 终结操作 | 下一步 | 传出的值交给谁 |
+|---|---|---|
+| `cf.br` | 无条件去一个块 | 目标块的参数 |
+| `cf.cond_br` | 按 `i1` 条件选一个后继 | 所选边的目标块参数 |
+| `func.return` | 当前函数结束 | 调用者 |
 
-| 操作 | 输入 | 后继 | SSA 结果 |
-|---|---|---|---|
-| `cf.br` | 传给目标参数的值 | 一个目标 Block | 无 |
-| `cf.cond_br` | i1 条件、两条边各自的实参 | true/false 目标 | 无 |
-| `func.return` | 函数结果值 | 无同层 Block 后继；交回调用方 | 无 |
+前两条来自 CF，最后一条来自 Func。它们在这里都不产生供同一个块后续操作使用的 SSA 结果。分支引用后继块，后继仍归函数体的区域所有。
 
-branch 使用 Value、引用目标 Block，但没有 Region。它不会把目标 Block 包含进自己；目标 Block 与来源 Block 在同一 Region 内。
-
-## 2. 条件与合流
-
-完整模块：
+## 两侧都继续
 
 <!-- mlir-example: cf-merge -->
 ```text
 module {
-  func.func @choose(%cond: i1, %a: i32, %b: i32) -> i32 {
+  func.func @choose(
+      %cond: i1, %a: i32, %b: i32) -> i32 {
     cf.cond_br %cond, ^left, ^right
   ^left:
     cf.br ^join(%a : i32)
@@ -37,55 +37,91 @@ module {
 }
 ```
 
-执行路径是 entry → left/right → join。join 参数 `%r` 的值由实际进入的边决定。`cf.cond_br` 自己没有选中值的 SSA result；合流结果由目标 BlockArgument 表示。
+这里的两个中间块只做了一件事，各把一个已经可用的值交到 `^join`。可以把两条边直接接到入口上。保留 `^join`，把它之前的三块缩成一个入口块即可。
 
-在本例中可以进一步简化 CFG，但原表示已经合法。canonicalization 是否选择某个具体输出形式，与该 IR 是否具有明确语义是两个问题。
+```text
+cf.cond_br %cond,
+  ^join(%a : i32), ^join(%b : i32)
+```
 
-## 3. 循环是 header、条件和回边的组合
+这一步成立的理由值得留意。`%a` 和 `%b` 都来自入口。如果其中一项来自左侧的一次调用，就得先解决怎样保留那次调用的执行条件。
 
-完整模块将一个 i32 初值递增四次：
+<span id="early-return"></span>
+
+## 只有一侧继续
+
+```text
+if c { return x }
+return outside(x)
+```
+
+把 `return x` 写进真侧以后，这个块已经没有后继了。接下来需要翻译的 `outside(x)` 只能放在假侧可以到达的地方。
+
+<!-- mlir-example: early-cf -->
+```text
+module {
+  func.func private @outside(i32) -> i32
+  func.func @early_cf(
+      %cond: i1, %x: i32) -> i32 {
+    cf.cond_br %cond, ^stop, ^work
+  ^stop:
+    return %x : i32
+  ^work:
+    %y = func.call @outside(%x)
+      : (i32) -> i32
+    return %y : i32
+  }
+}
+```
+
+这里省掉了汇合块。两条返回分别满足函数签名。若条件为真，`^work` 连一次也进不去，这正是[比较区域和 select](../../../../book/courses/mlir/representation/region-results.md)时需要保留的行为。
+
+## 一条边回到循环头
+
+现在改为把输入加四次 1。把下一轮的计数和累加值当成目标块需要的两个参数，就可以用两条不同的边说明第一轮和以后的各轮从哪里取得它们。
 
 <!-- mlir-example: cf-loop -->
 ```text
 module {
-  func.func @increment_four(%initial: i32) -> i32 {
+  func.func @increment_four(
+      %initial: i32) -> i32 {
     %lb = arith.constant 0 : index
     %ub = arith.constant 4 : index
     %step = arith.constant 1 : index
     %one = arith.constant 1 : i32
-    cf.br ^header(%lb, %initial : index, i32)
+    cf.br ^header(
+      %lb, %initial : index, i32)
   ^header(%i: index, %acc: i32):
     %more = arith.cmpi slt, %i, %ub : index
     cf.cond_br %more, ^body, ^exit
   ^body:
     %next = arith.addi %acc, %one : i32
     %next_i = arith.addi %i, %step : index
-    cf.br ^header(%next_i, %next : index, i32)
+    cf.br ^header(
+      %next_i, %next : index, i32)
   ^exit:
     return %acc : i32
   }
 }
 ```
 
-| 进入 header 的次数 | 参数 `%i` | 参数 `%acc`（initial=10） | 下一步 |
+这里用 `index` 表示循环计数。`%i` 从 0 开始，每次前进 1，只要小于 4 就进入循环体。给 `%initial` 传 10，进入循环头的次数会比进入循环体的次数多一次。
+
+| 进入 `^header` | `%i` | `%acc` | 接下来 |
 |---|---:|---:|---|
-| 1 | 0 | 10 | body 计算 11，再回边 |
-| 2 | 1 | 11 | body 计算 12，再回边 |
-| 3 | 2 | 12 | body 计算 13，再回边 |
-| 4 | 3 | 13 | body 计算 14，再回边 |
-| 5 | 4 | 14 | 条件假，exit 返回 14 |
+| 第一次 | 0 | 10 | 计算 11，沿回边走 |
+| 第二次 | 1 | 11 | 计算 12，沿回边走 |
+| 第三次 | 2 | 12 | 计算 13，沿回边走 |
+| 第四次 | 3 | 13 | 计算 14，沿回边走 |
+| 第五次 | 4 | 14 | 条件为假，退出 |
 
-exit 中能使用 `%acc`，因为 header 支配 exit，且 `%acc` 是 header 的参数。body 中 `%next` 的定义并不支配所有退出路径：如果第一次条件就为假，body 根本不执行。这正是退出使用“当前状态”而非“body 新结果”的原因。
+出口使用 `%acc`，因为每条到达出口的路径都经过循环头。如果把上界改成 0，第一次检查就会退出。此时 `%acc` 已经从入口接收了 10，`%next` 却从未算出来。这也是[结构化循环](../../../../book/courses/mlir/representation/loop-carried-values.md)需要初值的一个原因。
 
-若把 ub 改为 0，第一次 header 就转 exit，结果是 `%initial`。结构化 for 的零次迭代规则与此相呼应。
+## 哪些边能接上
 
-## 4. 结构和类型约束
+函数体入口块从调用处接收参数，不能同时做本区域内分支的目标。上例专门建了 `^header` 来接回边。分支两端还得在同一个区域，不能从函数入口直接跳进 `scf.if` 的内部。
 
-分支目标必须与当前分支位于同一 Region；不能用 cf.br 直接跳进 scf.if 的内部区域或另一个函数。入口 Block 也不能成为本 Region 内分支的目标；需要回边时使用独立 header。
-
-每个合法路径必须有明确 terminator。Block 的文字排列并不产生隐式 fallthrough；把两个标签写在相邻位置不会自动建立边。
-
-下面是参数类型不匹配的失败模块：
+即使连对了块，还要检查实参。下面的程序让 `i32` 实参去填 `i64` 的位置。验证器拒绝这条边。若确实要扩大位宽，需要前端明确采用哪一种[整数转换](./arith.md)。
 
 <!-- mlir-invalid: cf-argument-type | type mismatch -->
 ```text
@@ -98,18 +134,6 @@ module {
 }
 ```
 
-branch operand 自身是合法 i32，target 参数自身是合法 i64，组合却违反沿边传值约束。这不是“所有 Value 都有类型”就足以保证的局部性质。
+前面三份程序只用边就能分别表达汇合、提前结束与重复执行。代价也看得见。在最后一份程序里，想知道步长是多少，需要先认出回边，再追溯 `%next_i` 的定义。保留 `scf.for` 时，步长则是循环操作直接给出的信息。
 
-## 5. CF 与 SCF 的表达取舍
-
-CF 把控制流写成显式边，适合表达一般 CFG 和继续降低到低层表示。循环边界、步长和归约结构不再都集中在一个 Op 的字段中，优化往往需要分析 CFG 才能恢复。
-
-SCF 把这些协议封装为带 Region 的 Operation，保留“它是一个循环/条件结构”的信息。因此高层变换常愿意在 SCF 或更高层表示上完成，再 lower 到 CF。并非所有编译器必须严格依次经过这些方言；实际 pipeline 由目标任务选择。
-
-## 理解检查与源码
-
-独立画出循环的四个 Block 和五次 header 绑定，解释零轮为何有结果；说明为什么不能直接返回 `%next`，为什么入口 Block 不能被当作普通回边目标。
-
-依据：[ControlFlowOps.td](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Dialect/ControlFlow/IR/ControlFlowOps.td)、[ControlFlowOps.cpp](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Dialect/ControlFlow/IR/ControlFlowOps.cpp)、[LangRef](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/docs/LangRef.md)。源码先查 BranchOp/CondBranchOp 的 successor/operand 约束，再看 BranchOpInterface；不要求本阶段实现 CFG 分析。完整模块参与 P/G 或失败诊断检查，执行表是语义推演。
-
-下一章：[结构化控制流 SCF](./scf/)。
+[分支定义与约束](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Dialect/ControlFlow/IR/ControlFlowOps.td)　[回到 SSA 与块参数](../../../../book/courses/mlir/representation/values-ssa.md)　[区域怎样产生结果](../../../../book/courses/mlir/representation/region-results.md)

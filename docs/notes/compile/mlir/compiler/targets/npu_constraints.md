@@ -1,7 +1,7 @@
 ---
 order: 50
 title: NPU 表示与执行约束
-updated: 2026-10-04
+updated: 2026-11-24
 ---
 
 # NPU 表示与执行约束
@@ -37,7 +37,7 @@ func.func @add(%a: memref<16xi16, #hivm.address_space<gm>>,
 
 先只追踪内容：`a→ua`、`b→ub`，然后逐位置形成 `uc=ua+ub`，最后 `uc→c`。`gm` 表示这条路径的片外存储，`ub` 表示用于向量计算的片上 Unified Buffer。
 
-这里的一条 `vadd` 表示一块数据的加法，不是“启动 16 个 GPU 线程”。操作数仍是 MemRef；参与计算的范围和存储空间显式保留，后续编译才继续处理布局、尺寸与指令限制。
+一条 `vadd` 描述一块数据的加法。MemRef 操作数保留范围和存储空间，后续编译再处理布局、尺寸及目标指令约束。
 
 ## 2. 搬运、计算与输出的执行管线
 
@@ -49,9 +49,9 @@ UB 中的 vadd          向量管线 V
 UB → GM 的 store      搬出管线 MTE3
 ```
 
-这不是从名字猜出的关系。固定源码中 `LoadOp` 带 `OpPipeTrait<PIPE_MTE2>`，向量操作基类带 `OpPipeTrait<PIPE_V>`，store 对应搬出管线。这些操作属性和接口给后续分析提供目标执行信息。
+源码中的 `LoadOp` 带 `OpPipeTrait<PIPE_MTE2>`，向量操作基类带 `OpPipeTrait<PIPE_V>`，store 对应搬出管线。这些 trait 和接口向分析提供执行管线信息。
 
-编译器需要知道“两条操作访问同一缓冲区”，也需要知道“它们在哪条 pipe 上执行”。源文件中 load 写在 vadd 前面，不等于跨管线的数据依赖已经由硬件自动建立。把执行关系降到目标时还要插入恰当同步。
+编译器结合缓冲区访问关系与执行 pipe，识别跨管线的数据依赖，再插入同步，使 vadd 等待 load 完成。
 
 ## 3. 数据依赖怎样成为同步
 
@@ -75,7 +75,7 @@ hivm.hir.wait_flag [#hivm.pipe<PIPE_MTE2>, #hivm.pipe<PIPE_V>, #hivm.event<EVENT
 
 ## 4. 片上分配与 Bufferization 的区别
 
-上例已经用 MemRef 表达可变存储，因此不是还在做 Tensor 值到 Buffer 的转换。但 `%ua/%ub/%uc` 仍需要得到符合目标约束的片上地址。
+上例已通过 MemRef 表达可变存储，下一步要为 `%ua/%ub/%uc` 安排满足目标约束的片上地址。
 
 PlanMemory 处理容量、对齐、生命周期与地址复用等问题。不能把这里的 `memref.alloc` 简单想成目标程序运行时调用通用 malloc；高层分配点可以在后续变成已规划的片上地址表达。
 
@@ -97,13 +97,13 @@ PlanMemory 规划多份地址
 EnableMultiBuffer 按迭代选择当前 slot
 ```
 
-这条链解释了为什么多缓冲不只是修改循环下标：地址分配要留足空间，同步要区分轮转的 slot，最终访问才能选对地址。更多缓冲也可能带来容量溢出、迫使 tile 变小或触发回退，收益不能只由“管线可并行”推出。
+多缓冲需要同时安排地址、同步和轮转访问：分配足够空间，区分各 slot 的完成状态，再选择本轮地址。增加缓冲会占用容量，可能迫使 tile 缩小，因此要结合执行重叠和资源开销比较收益。
 
-具体 Pass 顺序属于版本与目标配置。本章没有把上述摘录写成所有 Ascend 芯片统一、固定不变的流水线。
+具体 Pass 顺序由版本、目标配置和所选工具决定，可从 pipeline 构造入口逐项追踪。
 
 ## 6. Cube 与 Vector 的不同消费需求
 
-VecAdd 主要涉及向量计算；Matmul 还会进入矩阵计算单元及相应局部存储和格式。某一块数学上是 M×K，不意味着其普通行优先布局就已经适合目标矩阵指令。
+VecAdd 使用向量单元，Matmul 还需要矩阵单元及其局部存储。一个 M×K 块进入矩阵指令前，需要转换成该指令支持的元素排列和格式。
 
 在含矩阵和向量阶段的融合算子里，编译器还要安排计算核之间的数据交接、workspace 与同步。此前的分块、访问映射、布局、别名、生命周期和 Pass 顺序都成为具体约束，而不只是框架 API。
 
@@ -111,9 +111,9 @@ AscendNPU-IR 的 HFusion 保留较高层算子语义，HIVM 更直接表达计�
 
 ## 7. 硬件代际与版本边界
 
-本章围绕 GM/UB/pipe 的 memory-based 路径建立模型，与当前学习计划中的 A2 方向相接。所读仓库也包含更新的 RegBase/SIMT 路径；不能因此声称所有 NPU 都没有线程/warp 概念，或把一代硬件的存储结构推广到全部产品。
+本章选择面向 A2 的 GM/UB/pipe 路径。仓库中的 RegBase/SIMT 路径面向其他执行机制，阅读时应按目标架构分别追踪。
 
-这里固定 AscendNPU-IR 提交 `37c6ebc33d1789500014e6a7b2b62164b3cb566b`。该提交记录的 LLVM 子模块是 Ascend 维护的版本，gitlink 为 `06913395ef8aca66a9814723f4ccc616570b0fed`，不是本教程标准 MLIR 实验所用的 20.1.8。因此标准 `mlir-opt` 不能直接替代 `bishengir-opt/compile` 来验证上述自定义语法和完整 pipeline。
+本章源码固定为 AscendNPU-IR 提交 `37c6ebc33d1789500014e6a7b2b62164b3cb566b`，其 Ascend LLVM 子模块 gitlink 为 `06913395ef8aca66a9814723f4ccc616570b0fed`。这些自定义操作和 pipeline 使用相应版本的 `bishengir-opt/compile`；标准 MLIR 章节则采用 LLVM 20.1.8。
 
 当前完成的是源码与定义/消费路径核验，未构建该项目的工具链、未运行 CANN/NPU。上游 VecAdd 集成测试期待输出 1—16，那是上游测试的期望值，不作为本机实测结果。
 

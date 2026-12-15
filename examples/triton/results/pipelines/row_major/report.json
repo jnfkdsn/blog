@@ -1,0 +1,56 @@
+{
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "triton": "3.8.0",
+  "target": "sm_89",
+  "options": {
+    "num_warps": 4,
+    "num_stages": 1
+  },
+  "stage_keys": [
+    "ttir",
+    "ttgir",
+    "llir",
+    "ptx",
+    "cubin"
+  ],
+  "prefix": [
+    {
+      "file": "p0_initial.mlir",
+      "passes": "any(convert-triton-to-tritongpu{enable-source-remat=false num-ctas=1 num-warps=4 target=cuda:89 threads-per-warp=32})",
+      "convert_layouts": 5
+    },
+    {
+      "file": "p1_coalesce.mlir",
+      "passes": "any(tritongpu-coalesce)",
+      "convert_layouts": 11
+    },
+    {
+      "file": "p2_pre_cleanup.mlir",
+      "passes": "any(tritongpu-F32DotTC{emu-tf32=true},triton-nvidia-gpu-plan-cta)",
+      "convert_layouts": 11
+    },
+    {
+      "file": "p3_cleanup.mlir",
+      "passes": "any(tritongpu-remove-layout-conversions)",
+      "convert_layouts": 0
+    }
+  ],
+  "pass_managers": {
+    "ttir": [
+      "any(inline{default-pipeline=canonicalize inlining-threshold=4294967295 max-iterations=4 },triton-rewrite-tensor-descriptor-to-pointer,canonicalize{cse-between-iterations=false    max-iterations=10 max-num-rewrites=-1 region-simplify=normal test-convergence=false top-down=true},triton-combine,triton-reorder-broadcast,cse,symbol-dce,triton-loop-unroll)"
+    ],
+    "ttgir": [
+      "any(convert-triton-to-tritongpu{enable-source-remat=false num-ctas=1 num-warps=4 target=cuda:89 threads-per-warp=32},tritongpu-coalesce,tritongpu-F32DotTC{emu-tf32=true},triton-nvidia-gpu-plan-cta,tritongpu-remove-layout-conversions,tritongpu-optimize-thread-locality,tritongpu-accelerate-matmul,tritongpu-remove-layout-conversions,tritongpu-optimize-dot-operands{hoist-layout-conversion=true},triton-nvidia-optimize-descriptor-encoding,triton-loop-aware-cse,tritongpu-fuse-nested-loops,canonicalize{cse-between-iterations=false    max-iterations=10 max-num-rewrites=-1 region-simplify=normal test-convergence=false top-down=true},triton-licm,canonicalize{cse-between-iterations=false    max-iterations=10 max-num-rewrites=-1 region-simplify=normal test-convergence=false top-down=true},tritongpu-combine-tensor-select-and-if,nvgpu-warp-specialization{dump-intermediate-steps=false num-stages=1},tritongpu-assign-latencies{num-stages=1},tritongpu-schedule-loops,tritongpu-pipeline{dump-intermediate-steps=false num-stages=1},canonicalize{cse-between-iterations=false    max-iterations=10 max-num-rewrites=-1 region-simplify=normal test-convergence=false top-down=true},triton-loop-aware-cse,tritongpu-prefetch,tritongpu-optimize-dot-operands{hoist-layout-conversion=true},tritongpu-coalesce-async-copy,triton-nvidia-optimize-tmem-layouts,triton-nvidia-tmem-load-reduce,tritongpu-remove-layout-conversions,triton-nvidia-interleave-tmem,tritongpu-reduce-data-duplication,tritongpu-reorder-instructions,triton-loop-aware-cse,symbol-dce,triton-nvidia-gpu-fence-insertion{compute-capability=89},triton-nvidia-mma-lowering,sccp,cse,canonicalize{cse-between-iterations=false    max-iterations=10 max-num-rewrites=-1 region-simplify=normal test-convergence=false top-down=true})"
+    ],
+    "llir": [
+      "any(tritongpu-combine-tensor-select-and-if,tritongpu-allocate-warp-groups{instrumented=false},convert-scf-to-cf{allow-pattern-rollback=true},gluon-inline,allocate-shared-memory-nv{compute-capability=89 ptx-version=88},triton-tensor-memory-allocation,triton-nvidia-check-matmul-two-cta,triton-nvidia-gpu-proxy-fence-insertion{compute-capability=89},triton-nvidia-gpu-tmem-barrier-insertion,convert-triton-gpu-to-llvm{compute-capability=89 enable-concurrency-sanitizer=false ptx-version=88},initialize-ws-cluster-barriers{compute-capability=89 ptx-version=88},llvm.func(canonicalize-llvm-ir),cse,convert-warp-specialize-to-llvm,convert-nv-gpu-to-llvm,canonicalize{cse-between-iterations=false    max-iterations=10 max-num-rewrites=-1 region-simplify=normal test-convergence=false top-down=true},cse,symbol-dce,convert-nvvm-to-llvm,enable-line-info)"
+    ]
+  },
+  "final_conversions": 0,
+  "shared_bytes": 0,
+  "cubin_sha256": "ef32629622bb1e032fee97fe6f4c3bf7bc1ba0d4c564956fbc9346b6c7e15df5",
+  "input_sha256": "24e9226d483f3a911d6274efdc15ea34164c6a055ad3a265811601311609ea6c",
+  "observer_sha256": "1c031b883f4d2ad60b4d7a164c74ce3c6576590799a6ebf460a4ead75fe9a3d9",
+  "device_execution": false,
+  "scope": "Actual backend functions and native PassManagers; prefix checkpoints separately replayed"
+}

@@ -1,0 +1,263 @@
+{
+  "triton": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "after_compile": {
+    "module_initialized": false,
+    "function_initialized": false
+  },
+  "events": [
+    {
+      "kind": "load_binary",
+      "function_id": 1,
+      "registers": 12,
+      "spill_words": 0
+    },
+    {
+      "kind": "launch_request",
+      "label": "n1000",
+      "grid": [
+        4,
+        1,
+        1
+      ],
+      "stream_id": 2,
+      "function_id": 1,
+      "kernel_signature_bytes": [
+        1,
+        1,
+        12,
+        12,
+        4
+      ],
+      "python_argument_count": 6,
+      "scalar_args": [
+        2.0,
+        3.0,
+        1000,
+        256
+      ],
+      "pointer_ids": [
+        1,
+        2
+      ],
+      "scratch_is_none": [
+        true,
+        true
+      ]
+    },
+    {
+      "kind": "launch_request",
+      "label": "n513",
+      "grid": [
+        3,
+        1,
+        1
+      ],
+      "stream_id": 2,
+      "function_id": 1,
+      "kernel_signature_bytes": [
+        1,
+        1,
+        12,
+        12,
+        4
+      ],
+      "python_argument_count": 6,
+      "scalar_args": [
+        -1.0,
+        4.0,
+        513,
+        256
+      ],
+      "pointer_ids": [
+        3,
+        4
+      ],
+      "scratch_is_none": [
+        true,
+        true
+      ]
+    },
+    {
+      "kind": "launch_request",
+      "label": "explicit_stream",
+      "grid": [
+        4,
+        1,
+        1
+      ],
+      "stream_id": 3,
+      "function_id": 1,
+      "kernel_signature_bytes": [
+        1,
+        1,
+        12,
+        12,
+        4
+      ],
+      "python_argument_count": 6,
+      "scalar_args": [
+        3.0,
+        -2.0,
+        1000,
+        256
+      ],
+      "pointer_ids": [
+        5,
+        6
+      ],
+      "scratch_is_none": [
+        true,
+        true
+      ]
+    },
+    {
+      "kind": "launch_request",
+      "label": "insufficient_grid",
+      "grid": [
+        1,
+        1,
+        1
+      ],
+      "stream_id": 2,
+      "function_id": 1,
+      "kernel_signature_bytes": [
+        1,
+        1,
+        12,
+        12,
+        4
+      ],
+      "python_argument_count": 6,
+      "scalar_args": [
+        2.0,
+        3.0,
+        1000,
+        256
+      ],
+      "pointer_ids": [
+        5,
+        6
+      ],
+      "scratch_is_none": [
+        true,
+        true
+      ]
+    },
+    {
+      "kind": "launch_request",
+      "label": "cpu_pointer",
+      "grid": [
+        1,
+        1,
+        1
+      ],
+      "stream_id": 2,
+      "function_id": 1,
+      "kernel_signature_bytes": [
+        1,
+        1,
+        12,
+        12,
+        4
+      ],
+      "python_argument_count": 6,
+      "scalar_args": [
+        2.0,
+        3.0,
+        1,
+        256
+      ],
+      "pointer_ids": [
+        7,
+        6
+      ],
+      "scratch_is_none": [
+        true,
+        true
+      ],
+      "error": "Pointer argument cannot be accessed from Triton (cpu tensor?)"
+    },
+    {
+      "kind": "launch_request",
+      "label": "capture",
+      "grid": [
+        4,
+        1,
+        1
+      ],
+      "stream_id": 4,
+      "function_id": 1,
+      "kernel_signature_bytes": [
+        1,
+        1,
+        12,
+        12,
+        4
+      ],
+      "python_argument_count": 6,
+      "scalar_args": [
+        2.0,
+        3.0,
+        1000,
+        256
+      ],
+      "pointer_ids": [
+        8,
+        9
+      ],
+      "scratch_is_none": [
+        true,
+        true
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "label": "n1000",
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "label": "n513",
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "label": "explicit_stream",
+      "exact": true,
+      "guard_ok": true,
+      "event_dependency": true
+    },
+    {
+      "label": "insufficient_grid",
+      "written_elements": 256,
+      "unwritten_valid_elements": 744
+    },
+    {
+      "label": "replay0",
+      "exact": true
+    },
+    {
+      "label": "replay5",
+      "exact": true
+    },
+    {
+      "label": "replay9",
+      "exact": true
+    }
+  ],
+  "cpu_pointer_error": "Pointer argument cannot be accessed from Triton (cpu tensor?)",
+  "graph_replay": {
+    "count": 3,
+    "additional_python_launcher_events": 0,
+    "fixed_pointers": true
+  },
+  "metadata": {
+    "num_warps": 4,
+    "shared": 0,
+    "global_scratch": 0,
+    "profile_scratch": 0
+  }
+}

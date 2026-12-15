@@ -1,7 +1,7 @@
 ---
 order: 20
 title: Ascend C 算子编程
-updated: 2026-10-17
+updated: 2026-11-24
 ---
 
 # Ascend C 算子编程
@@ -18,8 +18,8 @@ Ascend C 把 AI Core 的计算、片上存储、数据搬运与流水协作暴�
 | [算子分类与实现模式](./operator_patterns) | Elementwise、Reduce、Matmul 与融合计算 |
 | [性能分析、正确性与实践](./performance) | 资源与流水检查、数值验证、profiling 和练习顺序 |
 
-这些章节按主题整理自原 Ascend C 笔记，保留其代码和解释。原示例版本为 CANN 社区版 8.3.RC1.alpha001；实际工程以本机 CANN、芯片和 API 约束为准，目录整理不代表示例已在新的设备或版本上验证。
+本组按主题整理 Ascend C 笔记，示例版本为 CANN 社区版 8.3.RC1.alpha001。复现时核对所用 CANN、芯片与 API 要求。
 
 ## 相关入口
 
-[CUDA](../cuda/)提供另一种硬件编程视角；[Triton-Ascend 编译路径](/notes/compile/triton/ascend_compiler_path)解释块级程序如何进入目标编译链；[NPU IR](/notes/compile/npu-ir/)关注表示、融合与 lowering。它们分别解释程序表达、编译处理和目标执行的不同部分。
+[CUDA](../cuda/)提供另一种硬件编程视角；[算子编译器后端](/notes/compile/triton/coverage#k-现代架构与跨后端)对比不同目标的实现；[昇腾案例](/notes/compile/npu-ir/)追踪具体的操作和搬运。它们分别解释程序表达、编译处理和目标执行的不同部分。

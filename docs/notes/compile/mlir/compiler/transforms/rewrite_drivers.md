@@ -1,7 +1,7 @@
 ---
 order: 4
 title: 改写驱动：规则如何协作与收敛
-updated: 2026-09-13
+updated: 2026-11-24
 ---
 
 # 改写驱动：规则如何协作与收敛
@@ -35,7 +35,7 @@ module {
 | B：DoubleToMul | `addi(x, x) → muli(x, 2)` | 新建一个可以继续处理的乘法 |
 | C：MulTwoToShift | `muli(x, 2) → shli(x, 1)` | 本组规则不再处理这个移位 |
 
-三条规则都限定标量 signless i32、无 overflow flags，常量通过实际常量操作识别。按固定宽度回绕语义，加倍与左移一位在这里一致；这是一组用于解释驱动的规则，不据此断言某种表示在所有硬件上更快。
+三条规则都处理标量 signless i32，要求无 overflow flags，并通过常量操作识别零、二和一。在固定宽度回绕语义下，这些改写保持计算结果，适合用来观察多条规则如何接力。目标机器上选择乘法还是移位，还要结合指令成本。
 
 如果先访问 `%r`，它的输入还是两个不同 Value，B 不匹配。处理 A 之后，`%r` 的输入改变，原先的结论就过时了。即使原始 IR 按定义顺序访问，能及时处理 `%r`，B 新建的乘法也不一定属于原先收集的操作列表，C 仍可能错过它。
 
@@ -69,7 +69,7 @@ struct DoubleToMul : OpRewritePattern<arith::AddIOp> {
 };
 ```
 
-`op.getLhs() == op.getRhs()` 比较的是两个 operand 是否引用同一个 Value，而不是编译器已经证明两个不同 Value 在数学上相等。如果输入仍然分别是 `%a` 和 `%b`，这条规则就不会自行执行 CSE 或 GVN。
+`op.getLhs() == op.getRhs()` 检查两个 operand 是否引用同一个 Value。输入分别为 `%a` 和 `%b` 时检查失败；加零消除让它们都指向 `%x` 后，检查才会成功。因此 A 对 use 的修改直接创造了 B 的匹配条件。
 
 常用 driver 在尝试规则时把 rewriter 的插入点设到 root 之前，本例据此插入常量和乘法。若规则改变插入点，仍需自己保证所需输入在那里可用。新乘法使用 `%x` 和新常量，没有使用旧加法的结果，因此可以在转接旧结果的使用后删除旧加法。
 
@@ -95,7 +95,7 @@ struct MulTwoToShift : OpRewritePattern<arith::MulIOp> {
 };
 ```
 
-`replaceOpWithNewOp` 是“创建一个替代操作，然后替换旧操作”的便利接口。它和前一段显式 `create` 再 `replaceOp` 的关系很直接，不需要把它当作另一类优化机制。
+`replaceOpWithNewOp` 将前一段的两步合成一次调用：创建新的移位操作，用其结果替换旧乘法的结果，再删除旧乘法。
 
 A、B、C 的代码都没有自己维护循环，也没有递归调用其他 Pattern。每条规则完成局部修改并返回，是否继续应用另一条规则由 driver 决定。
 
@@ -108,7 +108,7 @@ A、B、C 的代码都没有自己维护循环，也没有递归调用其他 Pat
 patterns.add<RemoveAddZero, DoubleToMul, MulTwoToShift>(&context);
 ```
 
-这里的 `patterns` 是 `RewritePatternSet`，构造时已关联当前 Context。随后通过 `FrozenRewritePatternSet frozen(std::move(patterns))` 得到用于应用的规则集合。“Frozen”指规则集合固定，不是冻结待修改的 IR；这个步骤也不会自动搜集所有方言的 canonicalization 规则。
+这里的 `patterns` 是 `RewritePatternSet`，构造时已关联当前 Context。随后通过 `FrozenRewritePatternSet frozen(std::move(patterns))` 固定这组规则，供 driver 查询和应用。本例的集合中包含显式加入的 A、B、C，待处理 IR 会在应用规则时继续变化。
 
 为了明确观察 A、B、C 的作用，本篇主例采用以下配置：
 
@@ -131,7 +131,7 @@ llvm::errs() << "converged=" << succeeded(result)
              << " changed=" << changed << "\n";
 ```
 
-这个 Operation 入口处理 `fn` 各 Region 内的操作，不把 `func.func` 本身当作待匹配 root；容器需要满足相应的隔离要求。当前函数的 body 是工作范围。不要把“传入函数句柄”理解成只对函数操作运行一次 A/B/C。
+这个入口把 `fn` 的各 Region 作为处理范围，要求容器满足相应隔离约束。本例因此对函数 body 内的操作尝试 A、B、C，`func.func` 作为容器保留。
 
 本地版本还保留了旧接口 `applyPatternsAndFoldGreedily`，其包装会开启 folding。本文使用 `applyPatternsGreedily` 并显式配置行为，具体接口以固定版本头文件为准。
 
@@ -156,11 +156,11 @@ converged=1 changed=1
 | B 替换 `%r` | 创建 `muli(x, 2)` | 新操作需要进入后续处理范围 |
 | C 替换乘法 | 创建 `shli(x, 1)` | 旧乘法被删除，新操作与其依赖可能需要处理 |
 
-这张表表达的是依赖变化，不是保证所有输入、所有配置下都采用同一个全局遍历顺序。Greedy 的初始遍历顺序只决定最初怎样准备 worklist；随后的通知还会把符合范围和 strictness 条件的操作加入工作表。
+表中每一步都使后续操作获得新的匹配机会。Greedy 先按初始遍历顺序准备 worklist；改写开始后，再通过通知把符合处理范围和 strictness 条件的操作加入工作表。实际处理顺序由初始顺序、修改通知和配置共同决定。
 
 例如 `GreedyPatternRewriteDriver.cpp` 的 `notifyOperationInserted` 和 `notifyOperationModified` 都会走到 `addToWorklist(op)`。删除操作时，driver 还会维护工作表和相关记录，并考虑受影响的生产者；转接 use 时，对相应用户的修改通知也会影响后续处理。
 
-因此，worklist 既不是永远不变的原始节点列表，也不是每一步都无条件扫描整个函数。它利用修改信息，让相关操作获得重新尝试的机会。具体入队细节仍受 driver 的实现和配置约束。
+因此，worklist 会随 IR 修改而更新：已有操作可以重新入队，新操作也可以进入处理范围。Driver 利用这些通知集中处理受影响的部分。
 
 最终输出是：
 
@@ -197,9 +197,9 @@ module {
 }
 ```
 
-这里仍有乘法和无用的零常量。它们不是 verifier 错误，而是这次驱动策略没有继续做相应工作。Walk 也有自己的修改范围限制，例如删除应局限于当前匹配 root 及其子结构；不能把 Greedy 上可运行的复杂规则集合不加检查地换到 Walk。
+输出仍是有效 IR，计算停在乘法，无用零常量也被保留。这对应 Walk 的处理方式：一次后序遍历，保留 folding 和 DCE 之外的原有内容。使用 Walk 时，规则的删除范围应局限于当前匹配 root 及其子结构，以保持遍历有效。
 
-驱动的选择取决于规则的需求：只需一次局部遍历时，Walk 较直接；需要重新处理被修改或新建的操作时，Greedy 提供相应机制。Dialect Conversion 则在另一章引入目标合法性与类型转换，不等于给 Greedy 换一个名字。
+驱动的选择取决于规则的需求：一次局部遍历可用 Walk；需要继续处理修改后或新建的操作时，可用 Greedy。后续的 Dialect Conversion 会进一步按目标合法性组织转换，并处理类型变化。
 
 ## 6. 原地更新同样需要通知
 
@@ -227,7 +227,7 @@ struct MoveZeroToRhs : OpRewritePattern<arith::AddIOp> {
 
 `modifyOpInPlace` 把修改包在 start/finalize 通知之间。底层的 `setOperands` 仍然负责重接 use-list；外层通知使 driver 知道这个 root 已改变。直接调用 `setOperands` 而不通知，就可能漏掉重新处理它的机会。
 
-这里还需要一个终止条件：如果两边都是零，就不交换；原地交换后，左边不再是零，当前规则不应再次匹配同一状态。不能每次调换左右输入都返回 success，否则可能永远宣称发生了新变化。
+这条规则通过匹配条件保证进展：只有左侧为零、右侧非零时才交换。交换后条件失效，因此同一个状态只处理一次。如果允许无条件交换，左右输入就可能反复调换，使 driver 持续收到修改通知。
 
 配套例子的输入是：
 
@@ -244,9 +244,9 @@ module {
 
 实际成功轨迹为 `MoveZeroToRhs → RemoveAddZero`，最终函数直接返回 `%x`。第一次修改保留了原 Operation 身份，第二次才将它替换并删除。
 
-这组接口有 transaction-like 的命名，但不应把它理解为任意 IR 修改的自动回滚。`modifyOpInPlace` 的基础实现是 start、调用修改函数、finalize；基础 `cancelOpModification` 也没有替调用者保存并恢复旧状态。普通 Greedy Pattern 仍应先完成检查，修改后返回 success；不要先创建一批操作，发现不匹配后直接返回 failure。
+`modifyOpInPlace` 依次发送 start 通知、执行修改函数、发送 finalize 通知。这套基础接口由调用者负责保存和恢复需要撤销的状态，`cancelOpModification` 本身仅提供取消通知。因此普通 Greedy Pattern 应先完成匹配检查，确认可改写后再修改 IR，并返回 success。
 
-## 7. Benefit 排的是候选优先级，不是 pipeline 顺序
+## 7. Benefit 与候选规则的选择
 
 给同一个 root 再增加一种方案：直接把 `addi(x, x)` 改成 `shli(x, 1)`，命名为 `DoubleToShift`。它与 B 都能匹配这个加法。
 
@@ -267,11 +267,11 @@ module {
 | DoubleToMul benefit=2，DoubleToShift benefit=1 | DoubleToMul | `muli(x, 2)` |
 | DoubleToMul benefit=1，DoubleToShift benefit=2 | DoubleToShift | `shli(x, 1)` |
 
-在常用默认策略下，driver 对当前 root 优先尝试 benefit 更高的候选；高 benefit 候选不匹配时仍可以尝试较低的候选。Benefit 属于构造好的 Pattern 实例，可以在创建实例时根据目标等信息设置，但不是每个匹配位置上自动测量的性能收益。
+在常用默认策略下，driver 对当前 root 优先尝试 benefit 更高的候选；高 benefit 候选不匹配时，再尝试较低的候选。Benefit 由规则作者在构造 Pattern 实例时设置，可以反映目标相关的偏好。
 
-它没有表达“先在整个函数运行规则 B，再在整个函数运行 C”，也没有比较所有可能改写序列的最终代价。Greedy 在当前选择中取局部优先方案，通常不会回溯重试所有历史分支。因此 benefit 更高不等于已经证明全局最优或硬件执行更快。
+这种优先级作用于当前 root。Greedy 选择当前可用的高优先级方案后，继续处理修改带来的新机会，通常沿选定路径推进。若需要先对整个函数执行 B、再执行 C，应把两组规则分阶段调用。若要按性能选择方案，则需要另外的成本估计或测量。
 
-相同 benefit 的规则也不应依赖某个未明确约定的应用顺序来维持正确性。正确性来自各规则的语义前提；若顺序本身是算法要求，应显式设计阶段或选择能够表达所需约束的驱动方式。
+每条规则都应在自己的匹配条件下保持语义。这样，即使同一 benefit 的候选选择顺序发生变化，改写结果仍然正确。
 
 ## 8. Fold、canonicalize 与自定义 Pattern 的交界
 
@@ -296,7 +296,7 @@ module {
 }
 ```
 
-加零可以由操作自己的 fold hook 处理，无用常量再被清理。如果开启默认 folding，却声称“看到加零消失就证明 A 匹配成功”，就混淆了输出与执行路径。
+这里的加零由操作自己的 fold hook 处理，无用常量随后被清理。要区分这条路径与规则 A，可同时观察输出 IR 和 Pattern 的 `APPLY` 日志。
 
 三者的关系可以这样区分：
 
@@ -306,9 +306,9 @@ module {
 | RewritePattern | 可以创建新操作、匹配较大结构的改写规则 | 选定的 Pattern driver |
 | canonicalize Pass | 汇集注册方言/操作的 canonicalization patterns，并配置通用规范化过程 | PassManager 调度，内部使用 Greedy driver |
 
-fold hook 本身不能任意创建新操作；返回常量 Attribute 时，调用者负责按方言设施物化所需常量。自定义 Pattern 仅仅被加入本章的局部集合，不会因此自动成为 `mlir-opt --canonicalize` 的规则；如何把规则附到 Op 的 canonicalization 入口，后续随操作定义展开。
+fold hook 使用已有 Value、常量 Attribute 或 root 的原地修改来表达折叠。返回常量 Attribute 时，调用者负责按方言设施创建常量操作。需要创建其他新操作时，可以使用 RewritePattern。要让自定义 Pattern 由 `canonicalize` 使用，还需通过 Op 或方言的 canonicalization 入口注册，具体接入随操作定义展开。
 
-关闭 folding 也不是关闭所有清理：即使空规则集合，只要输入包含可删除的死操作，Greedy 仍可能清理它。因此 `changed=true` 只能说明这次驱动改变了 IR，不能单独证明某个 Pattern 命中。
+Greedy 的死代码清理独立于 folding 开关：即使规则集合为空，可删除的死操作仍可能被清理。`changed=true` 汇总整次驱动对 IR 的修改；某条 Pattern 是否成功应用，则看它自己的执行记录。
 
 ## 9. 停下来、没有变化与收敛失败
 
@@ -320,7 +320,7 @@ fold hook 本身不能任意创建新操作；返回常量 Attribute 时，调�
 addi(x, x) → muli(x, 2) → addi(x, x) → muli(x, 2) → ...
 ```
 
-每一步都可以保持本例的算术语义，但整组规则不能收敛。单条规则合法，不等于组合后的编译过程一定终止。
+两条规则各自保持算术语义，却反复撤销对方的结果。检查一组规则时，既要确认每次改写的正确性，也要确认连续应用能够停止。
 
 配套程序的 `cycle` 模式只运行这两条规则，并同时设置 `maxIterations=2` 和 `maxNumRewrites=4`。本地执行记录了八次交替改写，然后返回：
 
@@ -328,11 +328,11 @@ addi(x, x) → muli(x, 2) → addi(x, x) → muli(x, 2) → ...
 converged=0 changed=1
 ```
 
-外层 iteration 是“处理工作表、Region 简化等阶段再继续”的循环，不能当作“最多应用一次 Pattern”。如果两个规则一直在同一工作表处理过程中制造新候选，只设外层 iteration 上限未必能及时停止，所以该反例同时限制每轮改写次数。
+一次外层 iteration 包含工作表处理、Region 简化等阶段，其中可以应用多次 Pattern。这个反例会在处理工作表时不断制造新候选，因此同时限制外层迭代次数和每轮改写次数，才能及时停止循环。
 
-未收敛时 IR 已经被修改；本例打印的结果仍通过 verifier，甚至保留了来不及清理的死常量。停止上限不是事务回滚，也不能作为规则终止性的证明。
+达到上限后，driver 返回失败，并保留此前已经完成的修改。本例此时的 IR 仍通过 verifier，还带有尚未清理的死常量。上限帮助工具退出异常循环；要解决这个循环，需要调整相互撤销的规则。
 
-`setHasBoundedRewriteRecursion()` 用于声明某条规则能安全地重复应用，例如每次剥离一轮且剩余可剥离次数下降。它不设置迭代上限，不会自动证明递减量，更不能修复两条规则之间的互相撤销。实际实现仍需要检查规则及其组合的终止条件。
+`setHasBoundedRewriteRecursion()` 用于声明某条规则能安全地重复应用。例如，每次剥离一轮循环，剩余可剥离次数持续下降，就给出了终止依据。这个依据由规则作者保证；多条规则组合时，还需要检查它们是否会重新创造对方刚消除的状态。
 
 最后区分三个层次的返回语义：
 
@@ -342,7 +342,7 @@ converged=0 changed=1
 | Greedy driver | 在配置范围内完成收敛 / 未能在限制内完成收敛 |
 | Pass | 由 Pass 的整体契约决定是否失败；可按需求将 driver failure 转为 `signalPassFailure()` |
 
-某个操作没有任何规则匹配，可以是成功的不动点。它不等于“所有不希望存在的操作都被消除”；需要强制目标合法性时，后续使用 Dialect Conversion 的 legality 契约。
+当所有候选都已处理，且没有规则可继续应用时，Greedy 到达不动点。若任务还要求消除某类操作，则需检查这一目标；后续的 Dialect Conversion 用 legality 契约表达并检查这类要求。
 
 ## 10. 用有限的源码路径解释一次改写
 
@@ -355,9 +355,9 @@ converged=0 changed=1
 
 需要解释“为什么没有改”时，先定位是哪一种情况：root 类型未进入候选、匹配条件不满足、操作不在 driver 范围内、被其他机制提前处理，或者达到停止上限。然后再查看 debug name、成功轨迹和 `notifyMatchFailure` 提供的原因。
 
-`-debug-only=greedy-rewriter` 是 LLVM 调试日志入口，是否可用取决于工具构建及命令行支持；它不是每个自定义二进制天然识别的参数。本章工具使用明确的 `APPLY ...` 日志展示成功规则，输出 IR 用于核对实际变化。
+支持 LLVM 调试日志的工具可以使用 `-debug-only=greedy-rewriter` 查看驱动过程，具体取决于构建配置和命令行支持。本章工具使用 `APPLY ...` 日志记录成功规则，再用输出 IR 核对变化。
 
-规则还可以用 DRR、PDL/PDLL 等声明方式表达。它们改变规则的编写或表示方式，仍需要 driver 应用，也仍受相应改写协议与合法性条件约束；本章不把这些语法作为开始写 C++ Pattern 的前置条件。
+DRR、PDL/PDLL 提供了声明式的规则表达方式。这些规则同样交给 driver 应用，并遵循相应的修改协议和合法性条件。
 
 ## 把这些机制带回一个 Pass
 
@@ -367,17 +367,7 @@ converged=0 changed=1
 
 ## 依据与复现
 
-配套源码位于 `aicompiler-labs/llvm-mlir/docs/rewriting/rewriting_demo.cpp`，正文标记的 C++ 片段与实际编译源码核对。输入输出来自固定版本运行，日志表示示例显式记录的成功轨迹，不是对任意程序遍历顺序的保证。
-
-维护者从 workspace 根目录运行：
-
-```bash
-python3 aicompiler-labs/llvm-mlir/docs/validate_rewriting.py
-```
-
-生成物放在 `artifacts/builds/mlir-rewriting-docs/` 和 `artifacts/logs/mlir-docs/<日期>-rewriting/`。正文已展示关键过程；需要自行观察时，可按配套 README 直接运行 `rewriting-demo`，终端会分别给出实际 IR 与成功规则日志。通过计数属于回归证据，不替代学习过程。
-
-这里编译并运行的是操作 IR 的 C++ 工具，没有执行改写后函数的机器码，也没有性能测试。匹配边界通过未匹配输入检查，结构通过 verifier 与打印结果核对，算术正确性的说明限定于正文写明的类型与 flags。
+本章使用 LLVM 20.1.8。配套 [rewriting-demo](https://github.com/jnfkdsn/aicompiler/tree/main/llvm-mlir/docs/rewriting) 提供文中的规则、输入和驱动配置。切换 Greedy、Walk 与 folding 模式，可以对照成功规则日志和输出 IR，观察新操作是否继续被处理、无用常量何时被清理。
 
 固定版本源码入口：
 
@@ -387,4 +377,4 @@ python3 aicompiler-labs/llvm-mlir/docs/validate_rewriting.py
 - [WalkPatternRewriteDriver.h](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Transforms/WalkPatternRewriteDriver.h)：单轮遍历与不重新访问的契约。
 - [Canonicalizer.cpp](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Transforms/Canonicalizer.cpp)：汇集方言/操作规则并调用 driver。
 
-官方概念说明可对照 [Pattern Rewriting](https://mlir.llvm.org/docs/PatternRewriter/) 与 [Operation Canonicalization](https://mlir.llvm.org/docs/Canonicalization/)。在线资料中的名称和配置可能演进，实际行为优先以本地固定版本的头文件和运行证据核对。
+概念说明见 [Pattern Rewriting](https://mlir.llvm.org/docs/PatternRewriter/) 与 [Operation Canonicalization](https://mlir.llvm.org/docs/Canonicalization/)；本章的接口与默认配置对应上面的 LLVM 20.1.8 源码。

@@ -1,0 +1,2306 @@
+[
+  {
+    "destination": {
+      "register": 0,
+      "lane": 0,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 0,
+      "dim1": 0
+    },
+    "source": {
+      "register": 0,
+      "lane": 0,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 0,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 4,
+      "dim1": 0
+    },
+    "source": {
+      "register": 0,
+      "lane": 0,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 1,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 0,
+      "dim1": 1
+    },
+    "source": {
+      "register": 1,
+      "lane": 0,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 1,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 4,
+      "dim1": 1
+    },
+    "source": {
+      "register": 1,
+      "lane": 0,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 2,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 0,
+      "dim1": 2
+    },
+    "source": {
+      "register": 0,
+      "lane": 1,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 2,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 4,
+      "dim1": 2
+    },
+    "source": {
+      "register": 0,
+      "lane": 1,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 3,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 0,
+      "dim1": 3
+    },
+    "source": {
+      "register": 1,
+      "lane": 1,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 3,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 4,
+      "dim1": 3
+    },
+    "source": {
+      "register": 1,
+      "lane": 1,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 4,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 0,
+      "dim1": 4
+    },
+    "source": {
+      "register": 0,
+      "lane": 2,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 4,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 4,
+      "dim1": 4
+    },
+    "source": {
+      "register": 0,
+      "lane": 2,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 5,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 0,
+      "dim1": 5
+    },
+    "source": {
+      "register": 1,
+      "lane": 2,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 5,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 4,
+      "dim1": 5
+    },
+    "source": {
+      "register": 1,
+      "lane": 2,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 6,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 0,
+      "dim1": 6
+    },
+    "source": {
+      "register": 0,
+      "lane": 3,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 6,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 4,
+      "dim1": 6
+    },
+    "source": {
+      "register": 0,
+      "lane": 3,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 7,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 0,
+      "dim1": 7
+    },
+    "source": {
+      "register": 1,
+      "lane": 3,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 7,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 4,
+      "dim1": 7
+    },
+    "source": {
+      "register": 1,
+      "lane": 3,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 8,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 1,
+      "dim1": 0
+    },
+    "source": {
+      "register": 0,
+      "lane": 8,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 8,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 5,
+      "dim1": 0
+    },
+    "source": {
+      "register": 0,
+      "lane": 8,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 9,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 1,
+      "dim1": 1
+    },
+    "source": {
+      "register": 1,
+      "lane": 8,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 9,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 5,
+      "dim1": 1
+    },
+    "source": {
+      "register": 1,
+      "lane": 8,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 10,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 1,
+      "dim1": 2
+    },
+    "source": {
+      "register": 0,
+      "lane": 9,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 10,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 5,
+      "dim1": 2
+    },
+    "source": {
+      "register": 0,
+      "lane": 9,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 11,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 1,
+      "dim1": 3
+    },
+    "source": {
+      "register": 1,
+      "lane": 9,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 11,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 5,
+      "dim1": 3
+    },
+    "source": {
+      "register": 1,
+      "lane": 9,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 12,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 1,
+      "dim1": 4
+    },
+    "source": {
+      "register": 0,
+      "lane": 10,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 12,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 5,
+      "dim1": 4
+    },
+    "source": {
+      "register": 0,
+      "lane": 10,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 13,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 1,
+      "dim1": 5
+    },
+    "source": {
+      "register": 1,
+      "lane": 10,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 13,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 5,
+      "dim1": 5
+    },
+    "source": {
+      "register": 1,
+      "lane": 10,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 14,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 1,
+      "dim1": 6
+    },
+    "source": {
+      "register": 0,
+      "lane": 11,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 14,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 5,
+      "dim1": 6
+    },
+    "source": {
+      "register": 0,
+      "lane": 11,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 15,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 1,
+      "dim1": 7
+    },
+    "source": {
+      "register": 1,
+      "lane": 11,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 15,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 5,
+      "dim1": 7
+    },
+    "source": {
+      "register": 1,
+      "lane": 11,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 16,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 2,
+      "dim1": 0
+    },
+    "source": {
+      "register": 0,
+      "lane": 16,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 16,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 6,
+      "dim1": 0
+    },
+    "source": {
+      "register": 0,
+      "lane": 16,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 17,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 2,
+      "dim1": 1
+    },
+    "source": {
+      "register": 1,
+      "lane": 16,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 17,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 6,
+      "dim1": 1
+    },
+    "source": {
+      "register": 1,
+      "lane": 16,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 18,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 2,
+      "dim1": 2
+    },
+    "source": {
+      "register": 0,
+      "lane": 17,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 18,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 6,
+      "dim1": 2
+    },
+    "source": {
+      "register": 0,
+      "lane": 17,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 19,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 2,
+      "dim1": 3
+    },
+    "source": {
+      "register": 1,
+      "lane": 17,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 19,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 6,
+      "dim1": 3
+    },
+    "source": {
+      "register": 1,
+      "lane": 17,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 20,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 2,
+      "dim1": 4
+    },
+    "source": {
+      "register": 0,
+      "lane": 18,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 20,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 6,
+      "dim1": 4
+    },
+    "source": {
+      "register": 0,
+      "lane": 18,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 21,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 2,
+      "dim1": 5
+    },
+    "source": {
+      "register": 1,
+      "lane": 18,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 21,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 6,
+      "dim1": 5
+    },
+    "source": {
+      "register": 1,
+      "lane": 18,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 22,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 2,
+      "dim1": 6
+    },
+    "source": {
+      "register": 0,
+      "lane": 19,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 22,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 6,
+      "dim1": 6
+    },
+    "source": {
+      "register": 0,
+      "lane": 19,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 23,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 2,
+      "dim1": 7
+    },
+    "source": {
+      "register": 1,
+      "lane": 19,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 23,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 6,
+      "dim1": 7
+    },
+    "source": {
+      "register": 1,
+      "lane": 19,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 24,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 3,
+      "dim1": 0
+    },
+    "source": {
+      "register": 0,
+      "lane": 24,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 24,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 7,
+      "dim1": 0
+    },
+    "source": {
+      "register": 0,
+      "lane": 24,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 25,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 3,
+      "dim1": 1
+    },
+    "source": {
+      "register": 1,
+      "lane": 24,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 25,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 7,
+      "dim1": 1
+    },
+    "source": {
+      "register": 1,
+      "lane": 24,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 26,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 3,
+      "dim1": 2
+    },
+    "source": {
+      "register": 0,
+      "lane": 25,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 26,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 7,
+      "dim1": 2
+    },
+    "source": {
+      "register": 0,
+      "lane": 25,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 27,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 3,
+      "dim1": 3
+    },
+    "source": {
+      "register": 1,
+      "lane": 25,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 27,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 7,
+      "dim1": 3
+    },
+    "source": {
+      "register": 1,
+      "lane": 25,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 28,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 3,
+      "dim1": 4
+    },
+    "source": {
+      "register": 0,
+      "lane": 26,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 28,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 7,
+      "dim1": 4
+    },
+    "source": {
+      "register": 0,
+      "lane": 26,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 29,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 3,
+      "dim1": 5
+    },
+    "source": {
+      "register": 1,
+      "lane": 26,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 29,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 7,
+      "dim1": 5
+    },
+    "source": {
+      "register": 1,
+      "lane": 26,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 30,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 3,
+      "dim1": 6
+    },
+    "source": {
+      "register": 0,
+      "lane": 27,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 30,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 7,
+      "dim1": 6
+    },
+    "source": {
+      "register": 0,
+      "lane": 27,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 31,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 3,
+      "dim1": 7
+    },
+    "source": {
+      "register": 1,
+      "lane": 27,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 0,
+      "lane": 31,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 7,
+      "dim1": 7
+    },
+    "source": {
+      "register": 1,
+      "lane": 27,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 0,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 0,
+      "dim1": 8
+    },
+    "source": {
+      "register": 0,
+      "lane": 4,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 0,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 4,
+      "dim1": 8
+    },
+    "source": {
+      "register": 0,
+      "lane": 4,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 1,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 0,
+      "dim1": 9
+    },
+    "source": {
+      "register": 1,
+      "lane": 4,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 1,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 4,
+      "dim1": 9
+    },
+    "source": {
+      "register": 1,
+      "lane": 4,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 2,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 0,
+      "dim1": 10
+    },
+    "source": {
+      "register": 0,
+      "lane": 5,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 2,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 4,
+      "dim1": 10
+    },
+    "source": {
+      "register": 0,
+      "lane": 5,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 3,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 0,
+      "dim1": 11
+    },
+    "source": {
+      "register": 1,
+      "lane": 5,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 3,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 4,
+      "dim1": 11
+    },
+    "source": {
+      "register": 1,
+      "lane": 5,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 4,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 0,
+      "dim1": 12
+    },
+    "source": {
+      "register": 0,
+      "lane": 6,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 4,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 4,
+      "dim1": 12
+    },
+    "source": {
+      "register": 0,
+      "lane": 6,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 5,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 0,
+      "dim1": 13
+    },
+    "source": {
+      "register": 1,
+      "lane": 6,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 5,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 4,
+      "dim1": 13
+    },
+    "source": {
+      "register": 1,
+      "lane": 6,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 6,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 0,
+      "dim1": 14
+    },
+    "source": {
+      "register": 0,
+      "lane": 7,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 6,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 4,
+      "dim1": 14
+    },
+    "source": {
+      "register": 0,
+      "lane": 7,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 7,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 0,
+      "dim1": 15
+    },
+    "source": {
+      "register": 1,
+      "lane": 7,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 7,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 4,
+      "dim1": 15
+    },
+    "source": {
+      "register": 1,
+      "lane": 7,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 8,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 1,
+      "dim1": 8
+    },
+    "source": {
+      "register": 0,
+      "lane": 12,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 8,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 5,
+      "dim1": 8
+    },
+    "source": {
+      "register": 0,
+      "lane": 12,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 9,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 1,
+      "dim1": 9
+    },
+    "source": {
+      "register": 1,
+      "lane": 12,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 9,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 5,
+      "dim1": 9
+    },
+    "source": {
+      "register": 1,
+      "lane": 12,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 10,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 1,
+      "dim1": 10
+    },
+    "source": {
+      "register": 0,
+      "lane": 13,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 10,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 5,
+      "dim1": 10
+    },
+    "source": {
+      "register": 0,
+      "lane": 13,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 11,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 1,
+      "dim1": 11
+    },
+    "source": {
+      "register": 1,
+      "lane": 13,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 11,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 5,
+      "dim1": 11
+    },
+    "source": {
+      "register": 1,
+      "lane": 13,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 12,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 1,
+      "dim1": 12
+    },
+    "source": {
+      "register": 0,
+      "lane": 14,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 12,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 5,
+      "dim1": 12
+    },
+    "source": {
+      "register": 0,
+      "lane": 14,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 13,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 1,
+      "dim1": 13
+    },
+    "source": {
+      "register": 1,
+      "lane": 14,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 13,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 5,
+      "dim1": 13
+    },
+    "source": {
+      "register": 1,
+      "lane": 14,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 14,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 1,
+      "dim1": 14
+    },
+    "source": {
+      "register": 0,
+      "lane": 15,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 14,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 5,
+      "dim1": 14
+    },
+    "source": {
+      "register": 0,
+      "lane": 15,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 15,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 1,
+      "dim1": 15
+    },
+    "source": {
+      "register": 1,
+      "lane": 15,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 15,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 5,
+      "dim1": 15
+    },
+    "source": {
+      "register": 1,
+      "lane": 15,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 16,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 2,
+      "dim1": 8
+    },
+    "source": {
+      "register": 0,
+      "lane": 20,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 16,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 6,
+      "dim1": 8
+    },
+    "source": {
+      "register": 0,
+      "lane": 20,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 17,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 2,
+      "dim1": 9
+    },
+    "source": {
+      "register": 1,
+      "lane": 20,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 17,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 6,
+      "dim1": 9
+    },
+    "source": {
+      "register": 1,
+      "lane": 20,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 18,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 2,
+      "dim1": 10
+    },
+    "source": {
+      "register": 0,
+      "lane": 21,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 18,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 6,
+      "dim1": 10
+    },
+    "source": {
+      "register": 0,
+      "lane": 21,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 19,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 2,
+      "dim1": 11
+    },
+    "source": {
+      "register": 1,
+      "lane": 21,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 19,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 6,
+      "dim1": 11
+    },
+    "source": {
+      "register": 1,
+      "lane": 21,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 20,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 2,
+      "dim1": 12
+    },
+    "source": {
+      "register": 0,
+      "lane": 22,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 20,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 6,
+      "dim1": 12
+    },
+    "source": {
+      "register": 0,
+      "lane": 22,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 21,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 2,
+      "dim1": 13
+    },
+    "source": {
+      "register": 1,
+      "lane": 22,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 21,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 6,
+      "dim1": 13
+    },
+    "source": {
+      "register": 1,
+      "lane": 22,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 22,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 2,
+      "dim1": 14
+    },
+    "source": {
+      "register": 0,
+      "lane": 23,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 22,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 6,
+      "dim1": 14
+    },
+    "source": {
+      "register": 0,
+      "lane": 23,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 23,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 2,
+      "dim1": 15
+    },
+    "source": {
+      "register": 1,
+      "lane": 23,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 23,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 6,
+      "dim1": 15
+    },
+    "source": {
+      "register": 1,
+      "lane": 23,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 24,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 3,
+      "dim1": 8
+    },
+    "source": {
+      "register": 0,
+      "lane": 28,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 24,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 7,
+      "dim1": 8
+    },
+    "source": {
+      "register": 0,
+      "lane": 28,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 25,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 3,
+      "dim1": 9
+    },
+    "source": {
+      "register": 1,
+      "lane": 28,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 25,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 7,
+      "dim1": 9
+    },
+    "source": {
+      "register": 1,
+      "lane": 28,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 26,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 3,
+      "dim1": 10
+    },
+    "source": {
+      "register": 0,
+      "lane": 29,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 26,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 7,
+      "dim1": 10
+    },
+    "source": {
+      "register": 0,
+      "lane": 29,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 27,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 3,
+      "dim1": 11
+    },
+    "source": {
+      "register": 1,
+      "lane": 29,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 27,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 7,
+      "dim1": 11
+    },
+    "source": {
+      "register": 1,
+      "lane": 29,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 28,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 3,
+      "dim1": 12
+    },
+    "source": {
+      "register": 0,
+      "lane": 30,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 28,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 7,
+      "dim1": 12
+    },
+    "source": {
+      "register": 0,
+      "lane": 30,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 29,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 3,
+      "dim1": 13
+    },
+    "source": {
+      "register": 1,
+      "lane": 30,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 29,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 7,
+      "dim1": 13
+    },
+    "source": {
+      "register": 1,
+      "lane": 30,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 30,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 3,
+      "dim1": 14
+    },
+    "source": {
+      "register": 0,
+      "lane": 31,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 30,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 7,
+      "dim1": 14
+    },
+    "source": {
+      "register": 0,
+      "lane": 31,
+      "warp": 1,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 31,
+      "warp": 0,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 3,
+      "dim1": 15
+    },
+    "source": {
+      "register": 1,
+      "lane": 31,
+      "warp": 0,
+      "block": 0
+    }
+  },
+  {
+    "destination": {
+      "register": 1,
+      "lane": 31,
+      "warp": 1,
+      "block": 0
+    },
+    "logical": {
+      "dim0": 7,
+      "dim1": 15
+    },
+    "source": {
+      "register": 1,
+      "lane": 31,
+      "warp": 1,
+      "block": 0
+    }
+  }
+]

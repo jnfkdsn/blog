@@ -1,0 +1,12 @@
+[
+  {
+    "block": 128,
+    "shared": 0,
+    "target": "sm_89"
+  },
+  {
+    "block": 256,
+    "shared": 0,
+    "target": "sm_89"
+  }
+]

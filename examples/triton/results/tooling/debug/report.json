@@ -1,0 +1,21 @@
+{
+  "type_error_exit": 1,
+  "successful_command": [
+    "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+    "blog/examples/triton/results/tooling/debug/input.mlir",
+    "--triton-combine",
+    "--canonicalize",
+    "--verify-each",
+    "--mlir-disable-threading",
+    "--mlir-print-ir-before-all",
+    "--mlir-print-ir-after-all"
+  ],
+  "pass_trace": "passes.txt",
+  "operation_counts": {
+    "positive": 1,
+    "negative": 1,
+    "overflow": 2,
+    "different_types": 2
+  },
+  "device_execution": false
+}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="215" viewBox="0 0 820 215" role="img" aria-labelledby="title desc">
+  <title id="title">哪条 load 可以先走</title>
+  <desc id="desc">单链的下一条 LDG 必须等 R4 返回，双链的第二个地址已在 R4 寄存器对，第一条写 R9。图中的编号是各版本独立的寄存器分配。</desc>
+  <rect width="820" height="215" rx="10" fill="#f8fafc"/>
+  <g font-family="sans-serif" font-size="15" fill="#172d41">
+    <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#476077"/></marker></defs>
+    <text x="18" y="33" font-weight="bold">单链 · 下一地址取决于本次返回</text>
+    <rect x="18" y="48" width="168" height="36" rx="5" fill="#dbeafe"/><text x="29" y="72">0100 · LDG 写 R4</text>
+    <path d="M186 66h52 M418 66h51 M614 66h39" stroke="#476077" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="244" y="48" width="174" height="36" rx="5" fill="#fae7cc"/><text x="253" y="72">0120 · IADD3 读 R4</text>
+    <rect x="475" y="48" width="139" height="36" rx="5" fill="#e4ecef"/><text x="486" y="72">0140 · LEA</text>
+    <rect x="660" y="48" width="141" height="36" rx="5" fill="#dbeafe"/><text x="672" y="72">0170 · LDG</text>
+    <text x="18" y="121" font-weight="bold">双链 · 两个地址可分别生成</text>
+    <text x="20" y="152">a 的已有地址 [R6.64]</text><text x="20" y="191">b 的已有地址 [R4.64]</text>
+    <path d="M201 147h57 M201 186h57" stroke="#476077" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="268" y="130" width="190" height="34" rx="5" fill="#d3eee4"/><text x="280" y="152">0160 · LDG 写 R9</text>
+    <rect x="268" y="169" width="190" height="34" rx="5" fill="#d3eee4"/><text x="280" y="191">0180 · LDG 写 R8</text>
+    <text x="490" y="152">a 的返回只挡住下一次追 a</text><text x="490" y="191">b 的发起不用等 R9</text>
+  </g>
+</svg>

@@ -1,0 +1,140 @@
+{
+  "reference_source_commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "triton": "3.8.0",
+  "command": [
+    "/workspace/artifacts/venvs/inductor-gpu/bin/python",
+    "blog/examples/triton/layout_conversion/observe.py",
+    "--input",
+    "artifacts/triton-conversions-rewrite-20261201/shared_repeated.mlir",
+    "--output",
+    "blog/examples/triton/results/layout_conversion/shared_repeated"
+  ],
+  "native_commands": [
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/blog/examples/triton/results/layout_conversion/shared_repeated/input.mlir",
+      "--allocate-shared-memory-nv=compute-capability=89 ptx-version=88",
+      "--verify-each"
+    ],
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/blog/examples/triton/results/layout_conversion/shared_repeated/allocated.mlir",
+      "--convert-triton-gpu-to-llvm=compute-capability=89 ptx-version=88",
+      "--reconcile-unrealized-casts",
+      "--verify-each"
+    ],
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/blog/examples/triton/results/layout_conversion/shared_repeated/conversion_only.mlir",
+      "--allocate-shared-memory-nv=compute-capability=89 ptx-version=88",
+      "--convert-triton-gpu-to-llvm=compute-capability=89 ptx-version=88",
+      "--reconcile-unrealized-casts",
+      "--verify-each"
+    ]
+  ],
+  "input_sha256": "e2b41af1e3b769cb11f96d8b04f92230a03f6d73cdf458df32409fd518fd33e0",
+  "observer_sha256": "2399062cdfd2c29ae4a3a6e229ce0b923ae842d2d23916eab297616213a9bdd4",
+  "triton_opt_sha256": "c4a1543f10e36deefac03a519098b8b2c4ae18e7702ef877676e66be4ccedc9a",
+  "libtriton_sha256": "9c02b511fbc789bf76c763544ec707209f569a9f00da28ea5033f88fe2c646a8",
+  "shape": [
+    512,
+    2
+  ],
+  "layouts": {
+    "src": [
+      [
+        1,
+        2
+      ],
+      [
+        32,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "dst": [
+      [
+        1,
+        1
+      ],
+      [
+        32,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        0
+      ]
+    ]
+  },
+  "num_warps": 2,
+  "target": "sm_89",
+  "verified_mapping_positions": 1024,
+  "changed_coordinates": {
+    "register": 512,
+    "lane": 0,
+    "warp": 512,
+    "block": 0
+  },
+  "shared_bytes": 2048,
+  "instruction_counts": {
+    "ld.global": 8,
+    "st.global": 16,
+    "shfl.": 0,
+    "st.shared": 4,
+    "ld.shared": 4,
+    "bar.sync": 3,
+    "bar.warp": 0,
+    "selp.": 0
+  },
+  "selected_ptx": [
+    "ld.global.v2.b32 { %r2, %r7 }, [ %rd1 + 0 ];",
+    "ld.global.v2.b32 { %r3, %r8 }, [ %rd2 + 0 ];",
+    "ld.global.v2.b32 { %r4, %r9 }, [ %rd3 + 0 ];",
+    "ld.global.v2.b32 { %r5, %r10 }, [ %rd4 + 0 ];",
+    "ld.global.v2.b32 { %r11, %r15 }, [ %rd5 + 0 ];",
+    "ld.global.v2.b32 { %r12, %r16 }, [ %rd6 + 0 ];",
+    "ld.global.v2.b32 { %r13, %r17 }, [ %rd7 + 0 ];",
+    "ld.global.v2.b32 { %r14, %r18 }, [ %rd8 + 0 ];",
+    "st.shared::cta.v4.b32 [ %r1 + 0 ], { %r2, %r3, %r4, %r5 };",
+    "st.shared::cta.v4.b32 [ %r6 + 0 ], { %r7, %r8, %r9, %r10 };",
+    "bar.sync \t0;",
+    "ld.shared.v4.b32 \t{%r19, %r21, %r23, %r25}, [%r45];",
+    "ld.shared.v4.b32 \t{%r20, %r22, %r24, %r26}, [%r45+512];",
+    "bar.sync \t0;",
+    "st.shared::cta.v4.b32 [ %r1 + 0 ], { %r11, %r12, %r13, %r14 };",
+    "st.shared::cta.v4.b32 [ %r6 + 0 ], { %r15, %r16, %r17, %r18 };",
+    "bar.sync \t0;",
+    "ld.shared.v4.b32 \t{%r27, %r29, %r31, %r33}, [%r45];",
+    "ld.shared.v4.b32 \t{%r28, %r30, %r32, %r34}, [%r45+512];",
+    "st.global.b32 [ %rd9 + 0 ], { %r19 };",
+    "st.global.b32 [ %rd10 + 0 ], { %r20 };",
+    "st.global.b32 [ %rd11 + 0 ], { %r21 };",
+    "st.global.b32 [ %rd12 + 0 ], { %r22 };",
+    "st.global.b32 [ %rd13 + 0 ], { %r23 };",
+    "st.global.b32 [ %rd14 + 0 ], { %r24 };",
+    "st.global.b32 [ %rd15 + 0 ], { %r25 };",
+    "st.global.b32 [ %rd16 + 0 ], { %r26 };",
+    "st.global.b32 [ %rd17 + 0 ], { %r27 };",
+    "st.global.b32 [ %rd18 + 0 ], { %r28 };",
+    "st.global.b32 [ %rd19 + 0 ], { %r29 };",
+    "st.global.b32 [ %rd20 + 0 ], { %r30 };",
+    "st.global.b32 [ %rd21 + 0 ], { %r31 };",
+    "st.global.b32 [ %rd22 + 0 ], { %r32 };",
+    "st.global.b32 [ %rd23 + 0 ], { %r33 };",
+    "st.global.b32 [ %rd24 + 0 ], { %r34 };"
+  ],
+  "device_execution": false,
+  "compilation_scope": "Enter LLVM/toolchain stages directly from fixed TTGIR; no TTGIR optimization pipeline rerun."
+}

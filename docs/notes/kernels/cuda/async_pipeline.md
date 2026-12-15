@@ -1,7 +1,7 @@
 ---
 order: 7
 title: Ampere 异步拷贝与软件流水线
-updated: 2026-07-16
+updated: 2026-11-24
 tags: [cuda, ampere, cp-async, pipeline, double-buffering]
 status: draft
 ---
@@ -27,7 +27,7 @@ status: draft
 __shared__ half smem_a[2][TILE_SIZE];
 ```
 
-只有两份存储空间，还不能证明存在并发。它只是让“当前 tile”和“下一 tile”可以同时存在。
+两份存储允许当前 tile 与下一 tile 同时存在；再配合异步搬运和完成同步，才能让搬运与计算重叠。
 
 ### Double buffering
 
@@ -166,7 +166,7 @@ cp.async.wait_group N
 - `wait_group N`：只允许最多 N 个更近的 group 继续未完成，确保要消费的旧 group 已经可见。
 - `__syncthreads()`：在 block 内让其他线程安全看到 shared-memory 数据；它和 copy completion 解决的是不同层面的同步问题。
 
-不要把 `cp.async.wait_group` 简化成“等价于 `__syncthreads()`”。前者关注异步 copy group 的完成，后者是 block 线程之间的 barrier 和 memory ordering。
+`cp.async.wait_group` 等待异步 copy group 完成；`__syncthreads()` 协调 block 线程，并提供相应内存顺序。跨线程消费异步搬入数据时，需要按这两类职责安排同步。
 
 ## 两级和多级流水
 
@@ -194,7 +194,7 @@ stage 2：正在加载
 - 可能的寄存器压力。
 - 每个 SM 可驻留 block 数下降的风险。
 
-因此 `num_stages` 不是越大越好。应通过实际 shape 和 profiler 决定。
+选择 `num_stages` 时，需要结合实际 shape、资源占用和 profiler 观察比较收益。
 
 ## GEMM 中的两层流水
 
@@ -228,7 +228,7 @@ shared memory -> fragment registers -> MMA
 - A/B tile 是否需要 padding 或 swizzle。
 - stage 之间的地址间隔是否保持对齐。
 
-一个 layout 可能对 global store 很友好，却让后续 `ldmatrix` 产生冲突。因此应从完整数据流分析，而不是单独优化某一步。
+layout 要服务整个数据流：对 global store 友好的排列，也可能在后续 `ldmatrix` 中产生冲突，应一起权衡。
 
 ## 当前 GEMM V5 应如何理解
 
@@ -247,7 +247,7 @@ V5 仍然有学习价值，因为异步化之前必须先保证：
 - 边界处理正确。
 - 同步点不会产生 data race。
 
-但不能仅凭两份 buffer 就声称隐藏了固定比例的 HBM latency。
+是否隐藏搬运延迟，可以结合流水时序、生成指令和 profiler 检查。
 
 ## 如何验证流水线有效
 
@@ -282,7 +282,7 @@ cp.async 4 stages
 - duration 下降且 memory-wait stall 下降，说明延迟覆盖可能有效。
 - stage 增加后 occupancy 明显下降、duration 反升，说明资源成本超过收益。
 - Tensor Core active 仍低而 memory throughput 已高，可能仍由数据供应限制。
-- 两份 buffer 与单 buffer 性能接近，不代表结构无用，可能只是尚未真正异步化。
+- 若双缓冲与单缓冲耗时接近，检查搬运与计算是否真正重叠，以及资源开销是否抵消收益。
 
 ## Ampere 与 Hopper 的边界
 
@@ -300,7 +300,7 @@ Ampere cp.async / pipeline
 
 ## 学完后的检查问题
 
-- 两份 shared-memory buffer 为什么不等于真正异步？
+- 在两份 shared-memory buffer 之外，还需要哪些机制才能重叠搬运与计算？
 - `cp.async.wait_group` 与 `__syncthreads()` 分别保证什么？
 - 为什么增加 stage 可能降低性能？
 - CTA 级和 warp 级流水分别搬运哪一段数据？

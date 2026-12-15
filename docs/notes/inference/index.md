@@ -1,27 +1,30 @@
 ---
 order: 40
 title: 模型与推理系统
-updated: 2026-10-17
+updated: 2026-11-24
 ---
 
 # 模型与推理系统
 
 这一部分从模型实际执行的计算出发，逐渐连接缓存、请求调度、算子调用与性能。阅读时始终保留一个具体对象：当前处理哪些 token，张量是什么形状，哪些状态需要保存，结果交给谁。
 
+[AI Infra 方向](../../book/infra/index.md) · [沿一次请求阅读](../../book/infra/paths/requests.md)
+
 ## 已有内容与阅读顺序
 
 | 入口 | 当前内容 | 阅读作用 |
 |---|---|---|
-| [LLM 架构基础](./model_architecture) | RMSNorm、RoPE、KV cache 等计算片段 | 认识模型中的计算与状态；尚未完整串起 Decoder 的前向过程 |
+| [两层解码器](../../book/courses/workloads/index.md) | 从分词后的编号到采样和下一次调用 | 用同一前缀核对整段与缓存计算 |
+| [LLM 架构基础](./model_architecture) | RMSNorm、RoPE、KV cache 等计算片段 | 按机制查阅，和小模型中的绝对位置嵌入对照 |
 | [FlashAttention](/notes/kernels/algorithms/flash_attention) | Attention 的分块、在线计算与访存 | 连接模型计算和算子实现 |
-| [nano-vLLM 源码笔记](./nanovllm) | 目录、入口和 Engine 片段 | 提供系统阅读入口；尚不是完整的请求生命周期教程 |
+| [nano-vLLM 源码笔记](./nanovllm) | 目录、入口和 Engine 片段 | 从入口代码开始追踪请求处理 |
 | [低比特量化](./quantization/) | 格式、粒度、执行、训练、算法与评测 | 在模型执行基础上理解低精度带来的变化 |
 
 先认识模型计算与 KV cache，再读算子和引擎。量化可以作为一条独立深化支线，不要求完成全部量化算法后才接触推理系统。
 
 ## 后续扩展范围
 
-后续需要补齐完整的 Decoder 执行、prefill/decode 对照、批处理与请求调度、分页 KV cache，以及 vLLM 与编译器的衔接。分布式推理、MoE 和通信优化在单设备执行链清楚后展开。本页记录范围，尚未展开的主题不创建空章节。
+后续需要补齐批处理与请求调度、分页 KV cache，以及 vLLM 与编译器的衔接。分布式推理、MoE 和通信优化在单设备执行链清楚后展开。本页记录范围，尚未展开的主题不创建空章节。
 
 ## 与编译器和算子的连接
 

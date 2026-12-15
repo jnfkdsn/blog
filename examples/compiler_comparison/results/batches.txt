@@ -1,0 +1,76 @@
+torch 2.7.1+cpu CPU, B = 2, 5, 2
+Dynamo K=3 N=2 dynamic=False graphs: [1, 2, 2]
+Dynamo K=3 N=2 dynamic=True graphs: [1, 2, 2]
+Dynamo K=3 N=4 dynamic=False graphs: [1, 2, 2]
+Dynamo K=3 N=4 dynamic=True graphs: [1, 1, 1]
+Dynamo K=7 N=3 dynamic=False graphs: [1, 2, 2]
+Dynamo K=7 N=3 dynamic=True graphs: [1, 1, 1]
+TVM 0.20.0 symbolic = False
+# from tvm.script import relax as R
+
+@R.function
+def main(inp_0: R.Tensor((2, 3), dtype="float32"), inp_1: R.Tensor((3, 2), dtype="float32"), inp_2: R.Tensor((2,), dtype="float32")) -> R.Tensor((2, 2), dtype="float32"):
+    with R.dataflow():
+        lv: R.Tensor((2, 2), dtype="float32") = R.matmul(inp_0, inp_1, out_dtype="float32")
+        lv1: R.Tensor((2, 2), dtype="float32") = R.add(lv, inp_2)
+        lv2: R.Tensor((2, 2), dtype="float32") = R.nn.relu(lv1)
+        gv: R.Tensor((2, 2), dtype="float32") = lv2
+        R.output(gv)
+    return gv
+  call  fused_matmul_add_relu in: %0, %1, %2, %4 dst: %void
+B = 2 OK
+B = 5 RuntimeError: Check failed: input_shape[i] == reg (5 vs. 2) : ErrorContext(fn=main, loc=param[0], param=inp_0, annotation=R.Tensor((2, 3), dtype="float32"))  match_cast error,  shape[0] mismatch to specified constant.
+B = 2 OK
+TVM 0.20.0 symbolic = True
+# from tvm.script import tir as T
+# from tvm.script import relax as R
+
+@R.function
+def main(inp_0: R.Tensor(("B", 3), dtype="float32"), inp_1: R.Tensor((3, 2), dtype="float32"), inp_2: R.Tensor((2,), dtype="float32")) -> R.Tensor(("B", 2), dtype="float32"):
+    B = T.int64()
+    with R.dataflow():
+        lv: R.Tensor((B, 2), dtype="float32") = R.matmul(inp_0, inp_1, out_dtype="float32")
+        lv1: R.Tensor((B, 2), dtype="float32") = R.add(lv, inp_2)
+        lv2: R.Tensor((B, 2), dtype="float32") = R.nn.relu(lv1)
+        gv: R.Tensor((B, 2), dtype="float32") = lv2
+        R.output(gv)
+    return gv
+  call  shape_func       in: %3           dst: %void
+  call  fused_matmul_add_relu in: %0, %1, %2, %7 dst: %void
+B = 2 OK
+B = 5 OK
+B = 2 OK
+
+# TORCH_LOGS=recompiles python batches.py --tvm
+# Guard failures in run order (timestamps and log prefixes omitted):
+- 0/0: tensor 'x' size mismatch at index 0. expected 2, actual 5
+- 0/0: w.size()[1] == x.size()[0]  # duck sizing added this equality because these variables had the same size 2 (to avoid this specialization, set torch.fx.experimental._config.use_duck_shape = False)
+- 0/0: tensor 'x' size mismatch at index 0. expected 2, actual 5
+- 0/0: tensor 'x' size mismatch at index 0. expected 2, actual 5
+
+# python batches.py --llvm
+# Selected LLVM IR for symbolic B. Scalar loop excerpts, not a trace.
+...
+  %229 = shl i64 %B, 3, !dbg !80
+  %230 = load i8* (i32, i32, i64, i32, i32)*, i8* (i32, i32, i64, i32, i32)** @__TVMBackendAllocWorkspace, align 8, !dbg !80, !tbaa !20
+  %matmul_void_ptr.i = tail call i8* %230(i32 1, i32 %dev_id, i64 %229, i32 2, i32 32), !dbg !80
+  %matmul.i = bitcast i8* %matmul_void_ptr.i to float*, !dbg !80
+...
+  %262 = getelementptr inbounds float, float* %matmul.i, i64 %260
+...
+  %274 = tail call float @llvm.fmuladd.f32(float %273, float %.pre28.i, float %270), !dbg !80
+  store float %274, float* %262, align 8, !dbg !80, !tbaa !53
+...
+  %282 = shl nuw nsw i64 %ax017.i, 1
+  %283 = load float, float* %inp_2_void_ptr99, align 64, !dbg !80, !tbaa !53
+  %284 = getelementptr inbounds float, float* %matmul.i, i64 %282, !dbg !80
+  %285 = load float, float* %284, align 8, !dbg !80, !tbaa !53
+  %286 = fadd float %283, %285, !dbg !80
+  store float %286, float* %284, align 8, !dbg !80, !tbaa !53
+...
+  %341 = getelementptr inbounds float, float* %matmul.i, i64 %340, !dbg !80
+  %342 = load float, float* %341, align 32, !dbg !80, !tbaa !53
+  %343 = fcmp ogt float %342, 0.000000e+00, !dbg !80
+  %344 = select i1 %343, float %342, float 0.000000e+00, !dbg !80
+  %345 = getelementptr inbounds float, float* %compute_void_ptr101, i64 %340, !dbg !80
+  store float %344, float* %345, align 32, !dbg !80, !tbaa !53

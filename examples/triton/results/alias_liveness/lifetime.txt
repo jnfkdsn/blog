@@ -1,0 +1,8 @@
+early
+offset = 0, size = 2048
+offset = 0, size = 2048
+size = 2048
+late
+offset = 0, size = 2048
+offset = 2048, size = 2048
+size = 4096

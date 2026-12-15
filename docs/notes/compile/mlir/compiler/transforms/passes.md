@@ -1,7 +1,7 @@
 ---
 order: 1
 title: Pass 与 pipeline：组织一次 IR 变换
-updated: 2026-09-08
+updated: 2026-11-24
 ---
 
 # Pass 与 pipeline：组织一次 IR 变换
@@ -76,7 +76,7 @@ module {
 
 这里有一个具体的安全理由：a 与 b 在同一 Block 中使用相同 SSA 输入和相同运算语义，a 的定义又位于 b 以及替换后的使用点之前。保留 a 可以满足这些使用的支配要求。
 
-CSE 并不只是比较打印出来的两行字符串。若某个输入引用的是另一个 Value，或会影响语义的属性不同，两条操作就不能仅凭名字相同而合并。若是两个 load，中间的 store 还可能让它们读到不同内容。前面学过的支配和效果信息，正是在这里成为变换的依据。
+CSE 比较操作、输入引用及影响语义的属性，并检查结果能否在当前位置复用。对于 load，还要确认中间写入是否影响所读内容。支配和效果信息因此成为合并的依据。
 
 注意工具仍保留了 x+0。这次 CSE 找到了重复计算，并没有因此承担所有整数代数简化。现在正好可以让另一项处理接着工作。
 
@@ -101,9 +101,9 @@ module {
 }
 ```
 
-沿着上一步的 IR 看，canonicalize 将加零结果的使用替换为 x，最后一个加法变为 x+x。常量 zero 失去用途，也随简化过程被清理。这里描述的是输入/输出之间可解释的变化，不是在假定内部 worklist 必须按某个固定顺序访问这些节点。
+从输出可以看到，canonicalize 把加零结果的使用替换为 x，最后一条加法变成 x+x；失去用途的零常量也被清理。
 
-canonicalize 是组织规范化简化的 Pass。具体操作和方言提供自己的折叠或改写规则，通用驱动负责反复尝试，直到当前配置下不再变化或达到处理上限。因此，它可以处理多种方言，也可能一次触发多种清理行为；它不保证找到所有数学等价式中的最优程序。
+canonicalize 汇集操作和方言提供的折叠、改写规则，再由通用驱动反复应用，直到停止变化或达到配置上限。它能跨多种方言进行规范化，具体结果取决于可用规则及其应用过程。
 
 在本例中，单独运行 canonicalize 也能得到 x+x：
 
@@ -112,7 +112,7 @@ canonicalize 是组织规范化简化的 Pass。具体操作和方言提供自�
   --pass-pipeline='builtin.module(func.func(canonicalize))'
 ```
 
-这并不使 CSE 的职责消失。它说明不同 Pass 的效果可能重叠，而且特定输入可能不需要全部 Pass。不能用一个小例子推出“所有程序只用 canonicalize 即可”，也不能为了说明 pipeline 顺序而声称交换这两个 Pass 必然得到不同终态。
+在这个输入上，两种 pipeline 到达相同终态，说明 CSE 与 canonicalize 的效果有所重叠。对更复杂的程序，应逐阶段观察哪些规则创造了新的机会，再决定需要哪些 Pass 及其顺序。
 
 本例经过了三种可观察状态：
 
@@ -128,7 +128,7 @@ canonicalize 是组织规范化简化的 Pass。具体操作和方言提供自�
 
 刚才我们调用了两个名字：`cse` 和 `canonicalize`。在实现中，它们对应能够被框架调度的 Pass 对象。一次 Pass 运行以某个 Operation 为当前对象，在允许的范围内分析或处理它所包含的 IR。
 
-在前面的 pipeline 中，当前对象是 `func.func @twice`，不是其中某一个 addi，也不是文本文件路径。CSE 自己遍历函数内部，决定哪些计算可以复用。PassManager 不负责替它判断 x+0 的含义。
+这里 PassManager 把 `func.func @twice` 交给 CSE。CSE 再遍历函数内的操作，查询依赖与效果，决定哪些计算可以复用。
 
 可以把一次运行画成：
 
@@ -150,7 +150,7 @@ canonicalize 是组织规范化简化的 Pass。具体操作和方言提供自�
 
 运行对象与内部遍历范围是两回事。函数级 Pass 可以处理函数内的循环和分支；模块级 Pass 也可能自己递归处理多个函数。具体处理哪些内部操作，由 Pass 算法决定。Pipeline 指定调度位置，不自动规定算法的每一步遍历。
 
-Pass 也不一定改变 IR：它可以检查、打印，或者在当前输入上找不到可做的变换。成功且输出不变是正常情况。MLIR 中供 Pass 查询的 Analysis 则通常是单独管理的分析对象，并不是要求你在 pipeline 里先运行一个同名“分析 Pass”。第 9 节会用 CSE 说明这个区别。
+Pass 可以变换、检查或打印 IR；当输入已满足目标时，也可以成功返回并保留原样。它所查询的 Analysis 通常由框架单独管理，第 9 节会以 CSE 为例说明分析的获取与缓存。
 
 ## 5. 为什么需要 PassManager
 
@@ -174,7 +174,7 @@ Pass 也不一定改变 IR：它可以检查、打印，或者在当前输入上
 完成这个函数的处理序列
 ```
 
-这里的“输入输出”通常是同一份内存 IR 被逐步修改，而不是每个 Pass 必须读一个新文件、再写一个新文件。IR dump 是观察窗口，文件不是 Pass 之间交接数据的必经介质。
+这些 Pass 通常依次修改同一份内存 IR。IR dump 将某个时刻的结构打印出来，便于查看阶段间的变化。
 
 **Pass 负责一项处理，PassManager 负责组织它的运行，pipeline 则描述采用哪些处理及其结构和顺序。** 有了这三个角色，再看括号语法就有了对应对象。
 
@@ -246,7 +246,7 @@ builtin.module(
 )
 ```
 
-括号表达的是 IR 的包含层次，与函数运行时的调用图无关。它也不是在整个模块中递归搜索所有同名操作的通配语法。
+括号对应 IR 的包含层次，决定嵌套 PassManager 处理哪一层操作。函数之间的运行时调用关系则由 IR 中的 call 等操作表达。
 
 如果改成 `builtin.module(cse,canonicalize)`，两个 Pass 的当前对象变成根 module。由于这两个具体 Pass 能遍历内部区域，它们也可以简化内部函数；但其调度单位、分析范围与函数级嵌套不同。不能因为这次终态碰巧相同，就认为两种 pipeline 在工程上完全等价。
 
@@ -260,17 +260,17 @@ f：CSE → canonicalize
 g：CSE → canonicalize
 ```
 
-在关闭多线程的本次运行中，日志显示先完成 f 的两个 Pass，再完成 g 的两个 Pass。它不是先对全部函数执行 CSE，然后统一对全部函数执行 canonicalize。
+关闭多线程后，本例日志依次记录 f 的两个 Pass，再记录 g 的两个 Pass：每个函数各自执行完整的嵌套序列。
 
-这使编译器可以在一个函数的 IR 仍被频繁访问时完成一组处理，也便于按函数安排并行任务。开启多线程后，不应依赖不同函数之间固定的先后；每个函数内部声明的处理顺序仍须遵守。
+按函数组织处理，可以在频繁访问同一份 IR 时完成多项变换，也便于并行调度多个函数。开启多线程后，各函数之间可以交错执行，每个函数内部仍遵循声明的 Pass 顺序。
 
 这解释了函数级 Pass 的一项重要限制：处理 f 时不能随意查看或修改兄弟函数 g 的状态。g 可能正被另一条任务修改。如果变换确实需要比较多个函数、改写它们之间的关系，就需要选择合适的更高层运行范围，并遵守那一层的访问约束。
 
 运行单位也不能任意选成 addi 或普通 scf.for。固定版本的 Pass 基础设施要求调度锚点已注册并具有 `IsolatedFromAbove`，同时必须满足该 Pass 的类型限制。函数级运行常见，是因为 func.func 具备这类边界；它的 body 又足以容纳局部优化的工作范围。
 
-`IsolatedFromAbove` 禁止捕获外层 SSA Value，从而减少局部处理时对外部 use-list 的牵连。但它不是任意修改父对象、兄弟对象的许可证。完整的线程与对象修改规则在实现自己的 Pass 时继续展开。
+`IsolatedFromAbove` 限制外层 SSA 捕获，减少局部处理对外部 use-list 的影响。Pass 同时需要遵守对父对象和兄弟对象的访问规则；这些规则将在实现章节展开。
 
-## 8. 用日志观察运行，而不是猜测
+## 8. 用日志观察 Pass 执行
 
 将第 6 节模块保存为 `nested.mlir`。下面命令只增加观察选项，没有增加新的优化：
 
@@ -282,7 +282,7 @@ g：CSE → canonicalize
   --mlir-print-ir-after-all
 ```
 
-`--mlir-disable-threading` 在这里让教学日志的次序容易核对，不是让 Pass 才能正确运行的必需配置。实际日志可以整理为下列事件序列；这是摘要，不是逐字复制完整 stderr：
+这里使用 `--mlir-disable-threading` 固定串行日志顺序，方便对照每个函数的处理过程。下表按实际日志整理关键事件：
 
 ```text
 Before CSE             @f：三个 addi
@@ -303,7 +303,7 @@ After Canonicalizer    @g：一个 addi
 builtin.module(func.func(canonicalize{max-iterations=4},cse))
 ```
 
-这里的 4 限制 canonicalizer 内部的相应迭代过程，不是让整个 pipeline 对函数执行四遍。`canonicalize` 的命令行名字和这些选项由 Pass 注册及定义连接到实现；在本地源码中它们集中定义在 `mlir/include/mlir/Transforms/Passes.td`。当前先能读懂配置含义，注册 API 在小 Pass 工程中再实际使用。
+这里的 4 是 canonicalizer 内部的迭代上限。Pass 名称及选项通过注册连接到实现，定义见 `mlir/include/mlir/Transforms/Passes.td`；注册 API 会在小 Pass 工程中使用。
 
 ## 9. CSE 为什么还需要分析信息
 
@@ -313,13 +313,13 @@ CSE 可以向框架请求 `DominanceInfo`。这类 Analysis 描述当前 IR 的�
 
 问题在于 IR 会变化。假设某个 Pass 删除一条 CFG 边，旧支配关系可能不再成立；如果后续 CSE 继续使用旧结果，就可能作出错误判断。因此，运行 Pass 后还要处理 analysis preservation/invalidation：哪些分析仍然有效，哪些需要失效并在下次重新计算。
 
-这不是要求每个 Pass 都手动维护所有分析算法。默认按框架约定使未保留的缓存失效，Pass 只有在能够保证时才声明保留相关分析。本地 CSE 实现中，没有改动时保留全部分析；发生它所支持的局部修改时，按其实现保证保留支配相关分析。
+框架默认使未声明保留的分析缓存失效，Pass 根据自身修改决定可以保留哪些分析。本地 CSE 实现在未修改 IR 时保留全部分析；完成其支持的局部改写后，保留仍然有效的支配分析。
 
 这一点足以解释 PassManager 为什么不只是一个字符串列表。更细的 AnalysisManager API、跨分析依赖和 CFG 分析算法，在后续相应章节展开。
 
 ## 10. 成功、没有变化和失败是三种不同的观察
 
-一个 Pass 成功，并不要求删除一个操作。把已经简化成 x+x 的函数再次交给 CSE，输出不变也可以成功。反过来，“工具认识这个 Pass 名字”也不保证配置或运行必然成功。
+输入已经简化为 x+x 时，再运行 CSE 可以成功返回且输出不变。配置和运行错误则通过诊断报告，下面分别观察这两类情况。
 
 先看调度范围错误：
 
@@ -335,7 +335,7 @@ Can't add pass 'ConvertFuncToLLVMPass' restricted to 'builtin.module'
 on a PassManager intended to run on 'func.func'
 ```
 
-这是根据日志抽取的诊断片段。这个 Pass 虽然名字里有 func，其运行锚点却是 module；算法要转换哪种操作，与 Pass 要在哪个容器上运行，不是同一件事。此时还没有进入它的变换主体。
+诊断发生在 pipeline 配置阶段：这个 Pass 转换函数操作，却要求锚定在 module 上运行。应先把它放入正确的容器层级，随后才能进入变换主体。
 
 再看运行过程中主动失败。为了观察，可以专门使用 canonicalizer 的测试配置：
 
@@ -349,9 +349,9 @@ on a PassManager intended to run on 'func.func'
 
 在本章输入与固定版本上，canonicalizer 已将程序简化到 x+x，但在这个过小的迭代预算下未通过收敛检查，于是报告 Pass 失败。日志出现 `IR Dump After Canonicalizer Failed`，退出码为 1，后面的 CSE 没有开始。
 
-这个测试说明两件事。第一，失败条件由 Pass 的契约和配置决定，不只来自非法 IR；默认 canonicalize 是尽力简化，不能把这个特意打开的测试选项当成其正常默认行为。第二，失败前 IR 可能已经修改，框架不会普遍替任意 Pass 自动回滚到运行前状态。
+本例显式启用“测试收敛失败”的选项，因此达到限制时报告失败；默认 canonicalize 按尽力简化的方式处理。失败前完成的 IR 修改仍会保留，调用方需要根据失败原因决定后续处理。
 
-对当前这一个函数的序列，失败后不会继续运行其后面的 Pass，失败也会向上返回。多个子任务尤其是并行任务中，不能据此推断其他已经启动的函数处理一定都尚未发生。
+当前函数的 Pass 序列在失败处停止，并向上报告失败。若其他函数任务已启动，它们可能已经完成部分处理，尤其在并行运行时。
 
 除了主动失败，框架也能通过变换后的 verifier 发现不变量被破坏。`mlir-opt` 默认开启变换间验证，实际实现可以根据保留信息避免冗余验证。但合法性检查仍不证明算法等价：把 x+x 错改为 x，类型和结构可能仍然合法。
 
@@ -397,7 +397,7 @@ canonicalize 的对应入口是 [Canonicalizer.cpp](https://github.com/llvm/llvm
 
 你已经用 `--convert-scf-to-cf` 处理过 sum_positive。现在可以把这次经历拆开：选定的 conversion Pass 读取结构化循环与分支，在内存中建立相应 CFG 并替换使用，工具最后打印处理后的 IR。
 
-CSE/canonicalize 则尝试简化已有计算，并不承诺把它变成 CF 或 LLVM IR。对没有明显冗余的 sum_positive，输出变化可能很少；这并不说明 Pass 没有运行。反过来，一个名为 conversion 的 Pass 成功也不普遍保证整份程序已变成单一方言，具体允许保留什么取决于转换契约。
+CSE/canonicalize 负责简化已有计算；对于冗余较少的 sum_positive，可能只产生少量修改。转成 CF 或 LLVM IR 则需要相应 conversion pipeline，其转换目标规定最终允许保留哪些操作。
 
 因此，阅读真实编译链时要给每一阶段写出两个判断：它被安排在哪个 IR 层级，以及它对该阶段输入希望完成什么处理。这样能同时读懂 pipeline 的结构和每个算法的作用。
 
@@ -410,12 +410,12 @@ CSE/canonicalize 则尝试简化已有计算，并不承诺把它变成 CF 或 L
 3. 为什么运行日志按一个函数的完整序列展开，Pass 也不能任意访问兄弟函数？
 4. 为什么成功可以没有变化，失败却可能已经改变了 IR？
 
-需要查命令或源码时再回看相应段落。完整 C++ Pass 编写、分析 API 和测试框架不是本章额外的阅读关卡。
+下一章继续用 C++ API 操作 IR；随后在小 Pass 工程中连接注册、pipeline 和测试。
 
 ## 依据与复现
 
 规范以 [LLVM 20.1.8 PassManagement](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/docs/PassManagement.md) 和 [Canonicalization](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/docs/Canonicalization.md) 为准；Pass 的名称、构造器与选项见 [Transforms/Passes.td](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Transforms/Passes.td)。正文中的 C++ 是定位实现用的摘录，没有将其作为独立 C++ 工程编译。
 
-维护脚本 `aicompiler-labs/llvm-mlir/docs/validate_passes.py` 从本页提取模块，核对 CSE/canonicalize 输出、嵌套选择、串行日志次序、配置及失败行为。默认结果保存到 `artifacts/logs/mlir-docs/<日期>-passes/manifest.json`。这些是本章讲解的验证证据，不是要求读者完成的另一组作业。
+配套 [Pass 观察实验](https://github.com/jnfkdsn/aicompiler/tree/main/llvm-mlir/02-pass) 可用于比较 CSE/canonicalize 的输出、嵌套运行顺序及失败诊断。
 
 下一章：[C++ IR API](./ir_api)，从一次 Value 替换和 Operation 删除开始，把本章的“修改 IR”展开成具体对象操作。

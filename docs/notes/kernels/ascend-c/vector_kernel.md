@@ -1,7 +1,7 @@
 ---
 order: 30
 title: Vector 算子与 Host Tiling
-updated: 2026-10-17
+updated: 2026-12-14
 ---
 
 # Vector 算子与 Host Tiling
@@ -10,7 +10,15 @@ updated: 2026-10-17
 
 ## Vector 算子模板
 
-Elementwise 算子的基本结构：每个核处理一段连续数据，每次处理一个 tile，通过 queue 串联搬入、计算、搬出。
+以两个连续的 `half` 数组相加为例。每个核处理一段数据，每次处理一个 tile，通过队列串联搬入、计算和搬出。
+
+下面只写 **32 B 对齐的连续搬运路径**。按 CANN 社区版 8.3.RC1.alpha001 [普通数据搬运表 6](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/83RC1alpha001/API/ascendcopapi/atlasascendc_api_07_0102.html)，`DataCopy(dst, src, count)` 的 `count` 是元素个数。搬运量按 32 B 向下取整，所以每次搬入、搬出的 `half` 数都应是 16 的倍数。本例的 UB 起址需按 32 B 对齐，GM 起址按 `half` 的 2 B 对齐。
+
+Host 只在以下条件成立时启动这个 kernel。
+
+- `x`、`y` 各有 `totalLen` 个可读元素，`z` 有同样多的可写元素，输出区与输入区不重叠。长度能用 `uint32_t` 表示。
+- `totalLen` 为正且能被 16 整除。空输入直接结束，其余非对齐输入走下文的尾块处理路径。
+- 按目标设备允许的核数选取 `1 ≤ blockDim ≤ totalLen / 16`。每个核至少分到一组 16 个元素。
 
 ```cpp
 #include "kernel_operator.h"
@@ -19,6 +27,8 @@ Elementwise 算子的基本结构：每个核处理一段连续数据，每次�
 
 constexpr uint32_t BUFFER_NUM = 2;
 constexpr uint32_t TILE_LENGTH = 1024;
+constexpr uint32_t GROUP_SIZE = 32 / sizeof(half);
+static_assert(TILE_LENGTH % GROUP_SIZE == 0, "tile must contain whole groups");
 
 class KernelAdd {
 public:
@@ -28,10 +38,13 @@ public:
     {
         uint32_t blockNum = AscendC::GetBlockNum();
         uint32_t blockIdx = AscendC::GetBlockIdx();
-        uint32_t blockLen = (totalLen + blockNum - 1) / blockNum;
-        uint32_t offset = blockIdx * blockLen;
-        uint32_t remain = offset < totalLen ? totalLen - offset : 0;
-        this->blockLen = remain > blockLen ? blockLen : remain;
+        uint32_t groups = totalLen / GROUP_SIZE;
+        uint32_t base = groups / blockNum;
+        uint32_t extra = groups % blockNum;
+        // 前 extra 个核各多领一组，offset 和 blockLen 仍以元素计。
+        uint32_t before = blockIdx * base + (blockIdx < extra ? blockIdx : extra);
+        uint32_t offset = before * GROUP_SIZE;
+        this->blockLen = (base + (blockIdx < extra ? 1 : 0)) * GROUP_SIZE;
 
         xGm.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(x) + offset, this->blockLen);
         yGm.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(y) + offset, this->blockLen);
@@ -44,7 +57,7 @@ public:
 
     __aicore__ inline void Process()
     {
-        uint32_t loop = (blockLen + TILE_LENGTH - 1) / TILE_LENGTH;
+        uint32_t loop = blockLen / TILE_LENGTH + (blockLen % TILE_LENGTH != 0);
         for (uint32_t i = 0; i < loop; ++i) {
             uint32_t len = GetTileLen(i);
             CopyIn(i, len);
@@ -109,11 +122,29 @@ void add_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z, uint32_t totalLen)
 }
 ```
 
-这份模板检查点：
+### 分核后仍然对齐吗
+
+以 1040 个 `half` 为例。单核处理时，第一块搬 1024 个，尾块搬 16 个，正好 32 B。换成两核，若直接平分成 520 个，虽然总长度对齐，每核却都要搬 1040 B，除以 32 余 16 B。
+
+代码先把 1040 个元素看成 65 组。两核各分 32 组，余下的一组给核 0。核 0 处理 `[0, 528)`，核 1 处理 `[528, 1040)`。任意核的起点都是前面各核组数之和乘以 16，所以分段相接且互不重叠。每段长度和完整 tile 长度都是 16 的倍数，相减后尾块仍满足搬运要求。
+
+`InitBuffer` 的容量按字节给出，每块为 `1024 × 2 = 2048 B`。三个队列各申请两块，共需 12 KiB 数据空间。每次从满足 32 B 对齐的本地块首地址开始读写。若改用 `local[k]`，还要检查偏移 `k × 2 B` 是否保持对齐。
+
+### 如果只剩一个元素
+
+单核处理 1025 个 `half` 时，前 1024 个仍可照常搬运。最后一个元素只有 2 B，按普通连续搬运规则向下取整后为 0 B。若把尾块 `count` 改成 16，访问区间就变成 `[1024, 1040)`，多读或多写了 15 个元素。给向量加法加 mask 也无法缩小这两次输入搬运和一次输出搬运的访问范围。
+
+支持 [`DataCopyPad`](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/83RC1alpha001/API/ascendcopapi/atlasascendc_api_07_0265.html) 的目标可以另写尾块分支，让一个核负责最后一个元素。这里有两种不同的计量单位。
+
+- 搬运长度按**字节**计。两路搬入和一路搬出的 `DataCopyExtParams` 都设 `blockCount = 1`、`blockLen = 2`，对应 GM 中一个有效的 `half`。
+- 补齐长度按**元素**计。每路在 UB 预留对齐的 32 B。搬入时使用 `DataCopyPadExtParams<half>{true, 0, 15, 0}`，在右侧补 15 个零，共补 30 B。逐元素加法可处理这 16 个位置，搬出时只向 GM 写有效的 2 B。
+
+上面的 kernel 只实现了整组路径。目标不支持非对齐接口时，可以由 Host 为输入和输出分别分配独占的 1040 个元素，初始化输入的填充区，按 1040 个元素启动，最后只取前 1025 个结果。这种补齐依赖额外的实际存储和逐元素计算的独立性。
+
+### 模板检查点
 
 - `offset` 和 `blockLen` 是否覆盖所有元素且无重叠？
-- 尾块 `len` 是否小于等于 `TILE_LENGTH`？
-- `InitBuffer` 的单位是字节，`DataCopy` 里的连续搬运长度按 API 语义填写，避免把元素数和字节数混用。
+- 尾块 `len` 是否小于等于 `TILE_LENGTH`，且搬入、搬出的长度与起址均符合所用接口约束？
 - `AllocTensor/FreeTensor` 是否成对？
 - `EnQue/DeQue` 顺序是否和流水依赖一致？
 
@@ -135,7 +166,7 @@ Tiling 参数检查：
 2. 单核一次 tile 需要多少输入、输出、临时 local memory？
 3. double buffer 后 local memory 是否仍能放下？
 4. 每个 tile 的搬运字节数是否满足对齐要求？
-5. 尾块是用单独分支、mask，还是 DataCopy 参数处理？
+5. 尾块搬入和搬出是否都在分配范围内？计算中如何处理补齐的元素？
 6. `blockDim` 是按 AIV 核数、AIC 核数，还是 AIV/AIC 组合数设置？
 
 ## 工程化开发流程

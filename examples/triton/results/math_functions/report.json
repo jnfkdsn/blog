@@ -1,0 +1,438 @@
+{
+  "triton": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "target": "sm_89",
+  "gpu": true,
+  "tiny": 1e-08,
+  "cases": {
+    "exp_fast": {
+      "options": {
+        "num_warps": 4,
+        "enable_reflect_ftz": true,
+        "enable_fp_fusion": false
+      },
+      "math_ptx": [
+        "mul.wide.u32 \t%rd5, %r5, 4;",
+        "add.s64 \t%rd1, %rd3, %rd5;",
+        "mul.rn.f32 \t%r7, %r1, 0f3FB8AA3B;",
+        "ex2.approx.f32 \t%r3, %r7;",
+        "add.s64 \t%rd2, %rd4, %rd5;"
+      ],
+      "tests": [
+        {
+          "input": -100.0,
+          "result": 3.783505853677006e-44,
+          "fp64_reference": 3.720075976020836e-44,
+          "absolute_error": 6.342987765616997e-46
+        },
+        {
+          "input": -90.0,
+          "result": 8.194064744170081e-40,
+          "fp64_reference": 8.194012623990515e-40,
+          "absolute_error": 5.2120179566636597e-45
+        },
+        {
+          "input": -1.0,
+          "result": 0.3678794503211975,
+          "fp64_reference": 0.36787944117144233,
+          "absolute_error": 9.149755175741348e-09
+        },
+        {
+          "input": -9.99999993922529e-09,
+          "result": 1.0,
+          "fp64_reference": 0.9999999900000001,
+          "absolute_error": 9.99999993922529e-09
+        },
+        {
+          "input": 0.0,
+          "result": 1.0,
+          "fp64_reference": 1.0,
+          "absolute_error": 0.0
+        },
+        {
+          "input": 9.99999993922529e-09,
+          "result": 1.0,
+          "fp64_reference": 1.00000001,
+          "absolute_error": 9.99999993922529e-09
+        },
+        {
+          "input": 1.0,
+          "result": 2.7182817459106445,
+          "fp64_reference": 2.718281828459045,
+          "absolute_error": 8.25484005595456e-08
+        },
+        {
+          "input": 80.0,
+          "result": 5.5406239702048065e+34,
+          "fp64_reference": 5.54062238439351e+34,
+          "absolute_error": 1.5858112966684608e+28
+        },
+        {
+          "input": 90.0,
+          "result": "+inf",
+          "fp64_reference": 1.2204032943178408e+39,
+          "absolute_error": null
+        }
+      ]
+    },
+    "exp_library": {
+      "options": {
+        "num_warps": 4,
+        "enable_reflect_ftz": true,
+        "enable_fp_fusion": false
+      },
+      "math_ptx": [
+        "mul.wide.u32 \t%rd5, %r5, 4;",
+        "add.s64 \t%rd1, %rd3, %rd5;",
+        "fma.rn.ftz.f32 \t%r9, %r1, %r8, %r7;",
+        "fma.rm.ftz.f32 \t%r13, %r10, %r12, %r11;",
+        "add.rn.f32 \t%r14, %r13, 0fCB40007F;",
+        "fma.rn.ftz.f32 \t%r17, %r1, %r16, %r15;",
+        "fma.rn.ftz.f32 \t%r19, %r1, %r18, %r17;",
+        "ex2.approx.ftz.f32 \t%r21, %r19;",
+        "mul.rn.f32 \t%r3, %r21, %r20;",
+        "add.s64 \t%rd2, %rd4, %rd5;"
+      ],
+      "tests": [
+        {
+          "input": -100.0,
+          "result": 3.783505853677006e-44,
+          "fp64_reference": 3.720075976020836e-44,
+          "absolute_error": 6.342987765616997e-46
+        },
+        {
+          "input": -90.0,
+          "result": 8.194008692231508e-40,
+          "fp64_reference": 8.194012623990515e-40,
+          "absolute_error": 3.931759006356086e-46
+        },
+        {
+          "input": -1.0,
+          "result": 0.3678794801235199,
+          "fp64_reference": 0.36787944117144233,
+          "absolute_error": 3.895207756343666e-08
+        },
+        {
+          "input": -9.99999993922529e-09,
+          "result": 1.0,
+          "fp64_reference": 0.9999999900000001,
+          "absolute_error": 9.99999993922529e-09
+        },
+        {
+          "input": 0.0,
+          "result": 1.0,
+          "fp64_reference": 1.0,
+          "absolute_error": 0.0
+        },
+        {
+          "input": 9.99999993922529e-09,
+          "result": 1.0,
+          "fp64_reference": 1.00000001,
+          "absolute_error": 9.99999993922529e-09
+        },
+        {
+          "input": 1.0,
+          "result": 2.7182817459106445,
+          "fp64_reference": 2.718281828459045,
+          "absolute_error": 8.25484005595456e-08
+        },
+        {
+          "input": 80.0,
+          "result": 5.540622484676759e+34,
+          "fp64_reference": 5.54062238439351e+34,
+          "absolute_error": 1.0028324952600449e+27
+        },
+        {
+          "input": 90.0,
+          "result": "+inf",
+          "fp64_reference": 1.2204032943178408e+39,
+          "absolute_error": null
+        }
+      ]
+    },
+    "exp_sub_one": {
+      "options": {
+        "num_warps": 4,
+        "enable_reflect_ftz": true,
+        "enable_fp_fusion": false
+      },
+      "math_ptx": [
+        "mul.wide.u32 \t%rd5, %r5, 4;",
+        "add.s64 \t%rd1, %rd3, %rd5;",
+        "mul.rn.f32 \t%r7, %r1, 0f3FB8AA3B;",
+        "ex2.approx.f32 \t%r8, %r7;",
+        "add.rn.f32 \t%r3, %r8, 0fBF800000;",
+        "add.s64 \t%rd2, %rd4, %rd5;"
+      ],
+      "tests": [
+        {
+          "input": -1.0,
+          "result": -0.6321205496788025,
+          "fp64_reference": -0.6321205588285577,
+          "absolute_error": 9.149755175741348e-09
+        },
+        {
+          "input": -9.99999993922529e-09,
+          "result": 0.0,
+          "fp64_reference": -9.999999889225291e-09,
+          "absolute_error": 9.999999889225291e-09
+        },
+        {
+          "input": 0.0,
+          "result": 0.0,
+          "fp64_reference": 0.0,
+          "absolute_error": 0.0
+        },
+        {
+          "input": 9.99999993922529e-09,
+          "result": 0.0,
+          "fp64_reference": 9.99999998922529e-09,
+          "absolute_error": 9.99999998922529e-09
+        },
+        {
+          "input": 1.0,
+          "result": 1.7182817459106445,
+          "fp64_reference": 1.718281828459045,
+          "absolute_error": 8.25484005595456e-08
+        }
+      ]
+    },
+    "expm1_library": {
+      "options": {
+        "num_warps": 4,
+        "enable_reflect_ftz": true,
+        "enable_fp_fusion": false
+      },
+      "math_ptx": [
+        "mul.wide.u32 \t%rd5, %r5, 4;",
+        "add.s64 \t%rd1, %rd3, %rd5;",
+        "mul.rn.f32 \t%r7, %r1, 0f3FB8AA3B;",
+        "ex2.approx.ftz.f32 \t%r12, %r11;",
+        "fma.rn.ftz.f32 \t%r15, %r13, %r14, %r1;",
+        "fma.rn.ftz.f32 \t%r17, %r13, %r16, %r15;",
+        "fma.rn.ftz.f32 \t%r20, %r19, %r17, %r18;",
+        "fma.rn.ftz.f32 \t%r22, %r20, %r17, %r21;",
+        "fma.rn.ftz.f32 \t%r24, %r22, %r17, %r23;",
+        "fma.rn.ftz.f32 \t%r26, %r24, %r17, %r25;",
+        "mul.rn.f32 \t%r27, %r17, %r26;",
+        "fma.rn.ftz.f32 \t%r28, %r27, %r17, %r17;",
+        "add.rn.f32 \t%r29, %r12, 0fBF800000;",
+        "fma.rn.ftz.f32 \t%r30, %r28, %r12, %r29;",
+        "add.rn.f32 \t%r31, %r30, %r30;",
+        "add.rn.f32 \t%r35, %r1, %r1;",
+        "add.s64 \t%rd2, %rd4, %rd5;"
+      ],
+      "tests": [
+        {
+          "input": -1.0,
+          "result": -0.6321205496788025,
+          "fp64_reference": -0.6321205588285577,
+          "absolute_error": 9.149755175741348e-09
+        },
+        {
+          "input": -9.99999993922529e-09,
+          "result": -9.99999993922529e-09,
+          "fp64_reference": -9.999999889225291e-09,
+          "absolute_error": 4.999999918875795e-17
+        },
+        {
+          "input": 0.0,
+          "result": 0.0,
+          "fp64_reference": 0.0,
+          "absolute_error": 0.0
+        },
+        {
+          "input": 9.99999993922529e-09,
+          "result": 9.99999993922529e-09,
+          "fp64_reference": 9.99999998922529e-09,
+          "absolute_error": 4.999999918875795e-17
+        },
+        {
+          "input": 1.0,
+          "result": 1.718281865119934,
+          "fp64_reference": 1.718281828459045,
+          "absolute_error": 3.666088899123565e-08
+        }
+      ]
+    },
+    "sqrt_ftz": {
+      "options": {
+        "num_warps": 4,
+        "enable_reflect_ftz": true,
+        "enable_fp_fusion": false
+      },
+      "math_ptx": [
+        "mul.wide.u32 \t%rd5, %r5, 4;",
+        "add.s64 \t%rd1, %rd3, %rd5;",
+        "sqrt.rn.ftz.f32 \t%r3, %r1;",
+        "add.s64 \t%rd2, %rd4, %rd5;"
+      ],
+      "tests": [
+        {
+          "input": 1.401298464324817e-45,
+          "result": 0.0,
+          "fp64_reference": 3.743392130574644e-23,
+          "absolute_error": 3.743392130574644e-23
+        },
+        {
+          "input": 7.174648137343064e-43,
+          "result": 0.0,
+          "fp64_reference": 8.470329472543003e-22,
+          "absolute_error": 8.470329472543003e-22
+        },
+        {
+          "input": 1.1754943508222875e-38,
+          "result": 1.0842021724855044e-19,
+          "fp64_reference": 1.0842021724855044e-19,
+          "absolute_error": 0.0
+        },
+        {
+          "input": 1.0,
+          "result": 1.0,
+          "fp64_reference": 1.0,
+          "absolute_error": 0.0
+        },
+        {
+          "input": 4.0,
+          "result": 2.0,
+          "fp64_reference": 2.0,
+          "absolute_error": 0.0
+        }
+      ]
+    },
+    "sqrt_keep": {
+      "options": {
+        "num_warps": 4,
+        "enable_reflect_ftz": false,
+        "enable_fp_fusion": false
+      },
+      "math_ptx": [
+        "mul.wide.u32 \t%rd5, %r5, 4;",
+        "add.s64 \t%rd1, %rd3, %rd5;",
+        "sqrt.rn.f32 \t%r3, %r1;",
+        "add.s64 \t%rd2, %rd4, %rd5;"
+      ],
+      "tests": [
+        {
+          "input": 1.401298464324817e-45,
+          "result": 3.743392066509216e-23,
+          "fp64_reference": 3.743392130574644e-23,
+          "absolute_error": 6.406542777182783e-31
+        },
+        {
+          "input": 7.174648137343064e-43,
+          "result": 8.470329472543003e-22,
+          "fp64_reference": 8.470329472543003e-22,
+          "absolute_error": 0.0
+        },
+        {
+          "input": 1.1754943508222875e-38,
+          "result": 1.0842021724855044e-19,
+          "fp64_reference": 1.0842021724855044e-19,
+          "absolute_error": 0.0
+        },
+        {
+          "input": 1.0,
+          "result": 1.0,
+          "fp64_reference": 1.0,
+          "absolute_error": 0.0
+        },
+        {
+          "input": 4.0,
+          "result": 2.0,
+          "fp64_reference": 2.0,
+          "absolute_error": 0.0
+        }
+      ]
+    },
+    "contract_on": {
+      "options": {
+        "num_warps": 4,
+        "enable_reflect_ftz": true,
+        "enable_fp_fusion": true
+      },
+      "math_ptx": [
+        "mul.wide.u32 \t%rd9, %r7, 4;",
+        "add.s64 \t%rd1, %rd5, %rd9;",
+        "add.s64 \t%rd2, %rd6, %rd9;",
+        "add.s64 \t%rd3, %rd7, %rd9;",
+        "fma.rn.f32 \t%r5, %r1, %r3, %r4;",
+        "add.s64 \t%rd4, %rd8, %rd9;"
+      ],
+      "tests": [
+        {
+          "result": -1.4210854715202004e-14,
+          "expected": -1.4210854715202004e-14
+        },
+        {
+          "result": 10.0,
+          "expected": 10.0
+        },
+        {
+          "result": -10.0,
+          "expected": -10.0
+        }
+      ]
+    },
+    "contract_off": {
+      "options": {
+        "num_warps": 4,
+        "enable_reflect_ftz": true,
+        "enable_fp_fusion": false
+      },
+      "math_ptx": [
+        "mul.wide.u32 \t%rd9, %r7, 4;",
+        "add.s64 \t%rd1, %rd5, %rd9;",
+        "add.s64 \t%rd2, %rd6, %rd9;",
+        "add.s64 \t%rd3, %rd7, %rd9;",
+        "mul.rn.f32 \t%r9, %r1, %r3;",
+        "add.rn.f32 \t%r5, %r9, %r4;",
+        "add.s64 \t%rd4, %rd8, %rd9;"
+      ],
+      "tests": [
+        {
+          "result": 0.0,
+          "expected": 0.0
+        },
+        {
+          "result": 10.0,
+          "expected": 10.0
+        },
+        {
+          "result": -10.0,
+          "expected": -10.0
+        }
+      ]
+    },
+    "explicit_fma": {
+      "options": {
+        "num_warps": 4,
+        "enable_reflect_ftz": true,
+        "enable_fp_fusion": false
+      },
+      "math_ptx": [
+        "mul.wide.u32 \t%rd9, %r7, 4;",
+        "add.s64 \t%rd1, %rd5, %rd9;",
+        "add.s64 \t%rd2, %rd6, %rd9;",
+        "add.s64 \t%rd3, %rd7, %rd9;",
+        "fma.rn.f32 \t%r5, %r1, %r3, %r4;",
+        "add.s64 \t%rd4, %rd8, %rd9;"
+      ],
+      "tests": [
+        {
+          "result": -1.4210854715202004e-14,
+          "expected": -1.4210854715202004e-14
+        },
+        {
+          "result": 10.0,
+          "expected": 10.0
+        },
+        {
+          "result": -10.0,
+          "expected": -10.0
+        }
+      ]
+    }
+  },
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

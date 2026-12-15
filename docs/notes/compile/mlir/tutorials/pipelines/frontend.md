@@ -1,7 +1,7 @@
 ---
 order: 20
 title: 从 PyTorch 矩阵乘法到 Linalg
-updated: 2026-10-04
+updated: 2026-11-24
 ---
 
 # 从 PyTorch 矩阵乘法到 Linalg
@@ -24,7 +24,7 @@ class Matmul(torch.nn.Module):
 
 选定版本的 `export_and_import` 先获得 `torch.export.ExportedProgram`；若传入的已经是 ExportedProgram，就复用它。对于普通 Module 则调用 export，再按所选 decomposition table 处理图。
 
-导出承担把受支持程序转成显式图及其约束的工作；分解把某些高层操作改写成所选集合。两步都还不同于“已经生成设备代码”。动态 shape、状态和 mutation 也有对应契约，不能把一次静态 mm 示例推广成任意 Python 都可导入。
+导出将受支持程序变成图及约束，分解再将高层操作改写成所选集合。之后进入设备代码生成；动态 shape、状态和 mutation 需要由相应接口契约继续保持。
 
 ## 2. 从图节点到 Torch 方言
 
@@ -38,7 +38,7 @@ FxImporter 读取图节点的操作 schema、输入引用、输出信息，创�
     -> !torch.vtensor<[2,2],f32>
 ```
 
-这是按该操作约定整理的示意，不是本机运行 importer 后截取的输出。`vtensor` 仍是 Torch 方言的 value tensor 类型，记录 shape/dtype 信息；它不是已分配的 GPU 数组，也还没有选定局部 tile 或线程布局。
+下面按操作契约示意导入后的表示。`vtensor` 是 Torch 方言的 value tensor 类型，记录 shape/dtype，具体存储、tile 和线程布局由后续阶段决定。
 
 默认冻结导入路径与显式启用 mutation 的路径不同。此处无参数状态、无原地修改，只沿最简单的 `import_frozen_program` 继续。
 
@@ -57,7 +57,7 @@ condition = arith.cmpi eq, ka, kb
 cf.assert condition, "mismatching contracting dimension for torch.aten.mm"
 ```
 
-这是省略 SSA 类型标注的过程示意。条件既不是 tiling 的选择，也不是 Bufferization 的别名问题，而是源算子成立所需的形状约束。若前端契约已经允许假定该关系，则可能走不生成这一 guard 的分支；不能把“省了检查”直接当成更强的编译器证明。
+这个过程示意省略了 SSA 类型标注。形状条件保证源算子有效；编译器可以生成 guard 检查它，也可以使用前端契约已经提供的保证。
 
 ## 4. 结果形状与初始值
 
@@ -75,9 +75,9 @@ matmul_result
 
 这里 fill 的理由与[Matmul 章节](../kernels/matmul)相同：Linalg matmul 读取并累加 outs 的初值。只把 torch.mm 名字改成 linalg.matmul、却提供未初始化的结果张量，会改变计算。
 
-创建 empty 时使用动态尺寸，结果类型可能先是 `tensor<?x?xf32>`。源结果若已知某一维，末尾 cast 恢复对应的静态类型信息。cast 的作用是衔接类型契约，不是重新计算或转置矩阵。
+empty 使用动态尺寸时，结果可能先为 `tensor<?x?xf32>`。若源结果含已知维度，末尾 cast 将这些静态信息恢复到结果类型中。
 
-选定的 f32 情形继续使用相应累加类型；其他元素类型可能先采用更宽的默认累加类型，再转换回要求的结果类型。读代码时应沿自己选定的 dtype 分支推演，而不是略过精度变化。
+本例 f32 路径使用对应累加类型。其他 dtype 可能先加宽累加，再转换回结果类型，因此阅读时要沿所选 dtype 分支追踪精度变化。
 
 ## 5. 一个 Pass 后仍有混合表示
 
@@ -93,11 +93,11 @@ tensor → fill / matmul / cast
 
 也就是说，局部操作已经转换，函数签名却可以暂时保留 Torch 类型。这个结果与前面学习的 materialization 完全对应：先连接新旧表示，再由后续阶段统一边界。
 
-`ConvertTorchToLinalg` 注册目标方言、类型转换和各类规则，实际调用 `applyPartialConversion`。它负责这一段的转换，并不承诺单个 Pass 就把整个模型变成纯 Linalg、清掉全部 Torch 操作或生成 CPU 程序。
+`ConvertTorchToLinalg` 注册方言、类型转换与规则，再调用 `applyPartialConversion`。剩余 Torch 操作交给后续转换，逐步进入目标代码生成。
 
 ## 6. Pipeline 如何闭合边界
 
-固定版本的 Linalg-on-tensors 后端 pipeline 除 TorchToLinalg 外，还包含 TorchToTMTensor、TorchToSCF、TorchToArith、TorchToTensor 等转换和清理。原因是一个模型同时含计算、控制、标量、shape 和其他操作，不是每项工作都适合变成 Linalg。
+Linalg-on-tensors pipeline 同时使用 TorchToLinalg、TorchToTMTensor、TorchToSCF、TorchToArith 和 TorchToTensor 等转换，分别处理计算、控制、标量与 shape 操作，再通过清理步骤连接结果。
 
 尾部再进行函数后端类型转换、最终边界转换，并检查 Linalg-on-tensors 后端契约。阅读这段 pipeline 时，可以只跟踪三项变化：
 
@@ -113,7 +113,7 @@ tensor → fill / matmul / cast
 
 完成上述路径后，矩阵乘法进入了本课程已经能处理的表示。可以接[分块 Matmul](../kernels/matmul)和[CPU 执行链](./cpu)，继续观察存储、LLVM ABI 与数值。
 
-两段证据需分清：标准 Linalg 的本机编译与 C 数值已验证；本章前端部分核对的是固定源码、调用链和上游测试期望。当前 Python 环境没有 torch/torch_mlir 包，未运行此提交的 exporter 或项目 Pass，因此文中的 Torch 片段与检查项不冒充本机前端日志。
+本章前端部分依据固定源码和上游测试，Torch 片段用于解释对应转换。本地执行从标准 Linalg 开始，经 CPU 编译后核对数值；Torch-MLIR 前端的复现需另外配置该项目环境。
 
 固定 torch-mlir 提交为 `528d3dcb9a2288743b62df9f4937b1689787e38a`，LLVM 子模块 gitlink 为 `10dbfc4863c9aea2fb237022c3f47fc24c02265e`。复现时应使用这个项目自身的兼容工具链，不能直接用标准 MLIR 20.1.8 替代它。
 

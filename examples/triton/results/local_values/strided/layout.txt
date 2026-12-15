@@ -1,0 +1,11 @@
+
+ - register=1 -> (32)
+   register=2 -> (64)
+ - lane=1 -> (1)
+   lane=2 -> (2)
+   lane=4 -> (4)
+   lane=8 -> (8)
+   lane=16 -> (16)
+ - warp is a size 1 dimension
+ - block is a size 1 dimension
+where out dims are: [dim0 (size 128)]

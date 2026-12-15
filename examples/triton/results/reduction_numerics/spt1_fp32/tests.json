@@ -1,0 +1,58 @@
+[
+  {
+    "input": "cancellation",
+    "n": 128,
+    "result": 2.0,
+    "reference": 2.0,
+    "absolute_error": 0.0,
+    "distinct_bits_in_20_runs": 1
+  },
+  {
+    "input": "tail_negative",
+    "n": 117,
+    "result": -6903.0,
+    "reference": -6903.0,
+    "absolute_error": 0.0,
+    "distinct_bits_in_20_runs": 1
+  },
+  {
+    "input": "small_increments",
+    "n": 128,
+    "result": 100000120.0,
+    "reference": 100000127.0,
+    "absolute_error": 7.0,
+    "distinct_bits_in_20_runs": 1
+  },
+  {
+    "input": "empty",
+    "n": 0,
+    "result": 0.0,
+    "reference": 0.0,
+    "absolute_error": 0.0,
+    "distinct_bits_in_20_runs": 1
+  },
+  {
+    "input": "positive_inf",
+    "n": 3,
+    "result": "+inf",
+    "reference": null,
+    "absolute_error": null,
+    "distinct_bits_in_20_runs": 1
+  },
+  {
+    "input": "opposite_infinities",
+    "n": 2,
+    "result": "nan",
+    "reference": null,
+    "absolute_error": null,
+    "distinct_bits_in_20_runs": 1
+  },
+  {
+    "input": "nan",
+    "n": 3,
+    "result": "nan",
+    "reference": null,
+    "absolute_error": null,
+    "distinct_bits_in_20_runs": 1
+  }
+]

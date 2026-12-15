@@ -1,0 +1,39 @@
+{
+  "pass": "tritongpu-reorder-instructions",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "gpu": false,
+  "cases": {
+    "convert_cannot_hoist": {
+      "verified": true,
+      "changed": false
+    },
+    "convert_cannot_sink": {
+      "verified": true,
+      "changed": false
+    },
+    "no_move_alloc_for_scalar_src": {
+      "verified": true,
+      "changed": false
+    },
+    "shared_fragment": {
+      "verified": true,
+      "changed": false
+    },
+    "sink_convert_dealloc": {
+      "verified": true,
+      "changed": true
+    },
+    "sink_convert_idx_1": {
+      "verified": true,
+      "changed": true
+    },
+    "sink_convert_idx_1_negative": {
+      "verified": true,
+      "changed": false
+    },
+    "sink_fragment": {
+      "verified": true,
+      "changed": true
+    }
+  }
+}

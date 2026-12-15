@@ -1,0 +1,420 @@
+{
+  "triton": "3.8.0",
+  "target": "sm_89",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "gpu": true,
+  "cases": {
+    "stages2": {
+      "shared_bytes": 4096,
+      "tests": [
+        {
+          "tiles": 0,
+          "order": [],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 0,
+          "order": [],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 1,
+          "order": [
+            2
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 1,
+          "order": [
+            2
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 2,
+          "order": [
+            2,
+            0
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 2,
+          "order": [
+            2,
+            0
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 3,
+          "order": [
+            2,
+            0,
+            3
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 3,
+          "order": [
+            2,
+            0,
+            3
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 5,
+          "order": [
+            2,
+            0,
+            3,
+            1,
+            7
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 5,
+          "order": [
+            2,
+            0,
+            3,
+            1,
+            7
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 8,
+          "order": [
+            2,
+            0,
+            3,
+            1,
+            7,
+            5,
+            4,
+            6
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 8,
+          "order": [
+            2,
+            0,
+            3,
+            1,
+            7,
+            5,
+            4,
+            6
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        }
+      ]
+    },
+    "stages3": {
+      "shared_bytes": 4100,
+      "tests": [
+        {
+          "tiles": 0,
+          "order": [],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 0,
+          "order": [],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 1,
+          "order": [
+            2
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 1,
+          "order": [
+            2
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 2,
+          "order": [
+            2,
+            0
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 2,
+          "order": [
+            2,
+            0
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 3,
+          "order": [
+            2,
+            0,
+            3
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 3,
+          "order": [
+            2,
+            0,
+            3
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 5,
+          "order": [
+            2,
+            0,
+            3,
+            1,
+            7
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 5,
+          "order": [
+            2,
+            0,
+            3,
+            1,
+            7
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 8,
+          "order": [
+            2,
+            0,
+            3,
+            1,
+            7,
+            5,
+            4,
+            6
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 8,
+          "order": [
+            2,
+            0,
+            3,
+            1,
+            7,
+            5,
+            4,
+            6
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        }
+      ]
+    },
+    "stages4": {
+      "shared_bytes": 4100,
+      "tests": [
+        {
+          "tiles": 0,
+          "order": [],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 0,
+          "order": [],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 1,
+          "order": [
+            2
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 1,
+          "order": [
+            2
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 2,
+          "order": [
+            2,
+            0
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 2,
+          "order": [
+            2,
+            0
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 3,
+          "order": [
+            2,
+            0,
+            3
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 3,
+          "order": [
+            2,
+            0,
+            3
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 5,
+          "order": [
+            2,
+            0,
+            3,
+            1,
+            7
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 5,
+          "order": [
+            2,
+            0,
+            3,
+            1,
+            7
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 8,
+          "order": [
+            2,
+            0,
+            3,
+            1,
+            7,
+            5,
+            4,
+            6
+          ],
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "tiles": 8,
+          "order": [
+            2,
+            0,
+            3,
+            1,
+            7,
+            5,
+            4,
+            6
+          ],
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        }
+      ]
+    }
+  },
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

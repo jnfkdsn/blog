@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="450" viewBox="0 0 960 450" role="img" aria-labelledby="title desc">
+<title id="title">跨 warp 布局转换的 shared 地址对应</title>
+<desc id="desc">A37,0 从源 warp1 lane5 槽0写到 shared 字节偏移148，CTA屏障后由目标warp0 lane5槽1读取。A5,1 从源warp0 lane5槽1经偏移276到目标warp1 lane5槽0。</desc>
+<defs><marker id="blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L7,4 L0,8" fill="#2563a5"/></marker><marker id="orange" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L7,4 L0,8" fill="#c55a11"/></marker></defs>
+<rect width="960" height="450" rx="16" fill="#fff"/>
+<g font-family="Noto Sans CJK SC, sans-serif" fill="#183047" text-anchor="middle">
+<text x="480" y="36" font-size="24" font-weight="bold">64×2 张量：同一元素在两端访问同一地址</text>
+<text x="165" y="86" font-size="21" font-weight="bold">源布局：warp 分行</text><text x="480" y="86" font-size="21" font-weight="bold">shared：512 字节</text><text x="795" y="86" font-size="21" font-weight="bold">目标布局：warp 分列</text>
+<rect x="350" y="106" width="260" height="214" rx="12" fill="#f1f5f9" stroke="#b0becf"/>
+<rect x="45" y="128" width="240" height="73" rx="8" fill="#e3effc" stroke="#2563a5"/><text x="165" y="157" font-size="20">warp 1 · lane 5 · 槽 0</text><text x="165" y="185" font-size="20">A[37,0]</text>
+<text x="480" y="157" font-size="20" fill="#2563a5">偏移 148 B</text><text x="480" y="185" font-size="18">4 × (64×0 + 37)</text>
+<rect x="675" y="128" width="240" height="73" rx="8" fill="#e3effc" stroke="#2563a5"/><text x="795" y="157" font-size="20">warp 0 · lane 5 · 槽 1</text><text x="795" y="185" font-size="20">A[37,0]</text>
+<path d="M290 165 L344 165" stroke="#2563a5" stroke-width="3" marker-end="url(#blue)"/><path d="M615 165 L670 165" stroke="#2563a5" stroke-width="3" marker-end="url(#blue)"/>
+<rect x="45" y="227" width="240" height="73" rx="8" fill="#fff0d7" stroke="#c55a11"/><text x="165" y="256" font-size="20">warp 0 · lane 5 · 槽 1</text><text x="165" y="284" font-size="20">A[5,1]</text>
+<text x="480" y="256" font-size="20" fill="#c55a11">偏移 276 B</text><text x="480" y="284" font-size="18">4 × (64×1 + 5)</text>
+<rect x="675" y="227" width="240" height="73" rx="8" fill="#fff0d7" stroke="#c55a11"/><text x="795" y="256" font-size="20">warp 1 · lane 5 · 槽 0</text><text x="795" y="284" font-size="20">A[5,1]</text>
+<path d="M290 264 L344 264" stroke="#c55a11" stroke-width="3" marker-end="url(#orange)"/><path d="M615 264 L670 264" stroke="#c55a11" stroke-width="3" marker-end="url(#orange)"/>
+<rect x="100" y="348" width="760" height="54" rx="10" fill="#edf2f7"/>
+<text x="480" y="382" font-size="21">st.shared → bar.sync（两个 warp 完成写入）→ ld.shared</text>
+<text x="480" y="431" font-size="17">源执行位置 → 逻辑坐标 → shared 地址 ← 逻辑坐标 ← 目标执行位置</text>
+</g></svg>

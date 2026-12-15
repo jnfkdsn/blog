@@ -1,0 +1,113 @@
+{
+  "version": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "target": "sm_89",
+  "output_spt": 1,
+  "device_execution": true,
+  "cases": [
+    {
+      "case": "AA",
+      "rejected": false,
+      "shared_bytes": 0,
+      "ttgir_conversions": 1,
+      "gpu_tests": [
+        {
+          "n": 1,
+          "output_equal": true,
+          "tail_guard": true
+        },
+        {
+          "n": 37,
+          "output_equal": true,
+          "tail_guard": true
+        },
+        {
+          "n": 128,
+          "output_equal": true,
+          "tail_guard": true
+        },
+        {
+          "n": 129,
+          "output_equal": true,
+          "tail_guard": true
+        },
+        {
+          "n": 257,
+          "output_equal": true,
+          "tail_guard": true
+        }
+      ]
+    },
+    {
+      "case": "BB",
+      "rejected": false,
+      "shared_bytes": 0,
+      "ttgir_conversions": 1,
+      "gpu_tests": [
+        {
+          "n": 1,
+          "output_equal": true,
+          "tail_guard": true
+        },
+        {
+          "n": 37,
+          "output_equal": true,
+          "tail_guard": true
+        },
+        {
+          "n": 128,
+          "output_equal": true,
+          "tail_guard": true
+        },
+        {
+          "n": 129,
+          "output_equal": true,
+          "tail_guard": true
+        },
+        {
+          "n": 257,
+          "output_equal": true,
+          "tail_guard": true
+        }
+      ]
+    },
+    {
+      "case": "AB",
+      "rejected": false,
+      "shared_bytes": 512,
+      "ttgir_conversions": 1,
+      "gpu_tests": [
+        {
+          "n": 1,
+          "output_equal": true,
+          "tail_guard": true
+        },
+        {
+          "n": 37,
+          "output_equal": true,
+          "tail_guard": true
+        },
+        {
+          "n": 128,
+          "output_equal": true,
+          "tail_guard": true
+        },
+        {
+          "n": 129,
+          "output_equal": true,
+          "tail_guard": true
+        },
+        {
+          "n": 257,
+          "output_equal": true,
+          "tail_guard": true
+        }
+      ]
+    },
+    {
+      "case": "bad",
+      "rejected": true
+    }
+  ],
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

@@ -1,7 +1,7 @@
 ---
 order: 4
 title: 调用与区域边界转换
-updated: 2026-10-02
+updated: 2026-11-24
 ---
 
 # 调用与区域边界转换
@@ -36,7 +36,7 @@ limit 结果 → call 实参 → keep 参数 → keep 返回
 caller 返回 ← call 结果 ←───────────────┘
 ```
 
-符号名 `@keep` 负责找到函数，但调用时参数和结果怎样解释，由调用点与函数签名共同约束。仅仅保持符号名不变，并不能自动同步所有类型。
+符号名 `@keep` 用于定位函数，参数和结果类型则分别保存在调用点与函数签名中。转换时需要同步这两处类型信息。
 
 ## 2. 函数定义、调用点与返回值的协调
 
@@ -66,7 +66,7 @@ target.addDynamicallyLegalOp<func::CallOp>([&](func::CallOp op) {
 populateCallOpTypeConversionPattern(patterns, converter);
 ```
 
-这条规则根据 converter 计算新的结果类型，使用转换准备好的输入，并保留被调用符号。它与上一章的函数签名、return 规则一起工作，不能用其中一条替代其余部分。
+这条规则保留被调用符号，使用 adaptor 提供的输入，并根据 converter 设置新结果类型。函数签名、调用和 return 的配套规则共同保持调用双方一致。
 
 实际输出如下：
 
@@ -89,7 +89,7 @@ module {
 
 两个函数仍保留，调用也没有被内联。变化只发生在表示和接口上。对原来满足 range 输入契约的程序，keep 仍返回相同数值；转换后的公开 i32 签名本身不再表达范围前提，调用方仍需遵守原约定。
 
-若当前只转换一个函数，另一个函数来自无法修改的外部库，就不能擅自改变它的 ABI。此时要选择保持接口并提供真实桥接，或者通过明确的包装函数连接两个表示。这是实际工程需要决定的编译边界。
+外部库函数的 ABI 由外部实现决定。转换当前函数时，可以保留外部接口并加入真实的表示转换，或用包装函数连接新旧接口。
 
 ## 3. Region 的入口与出口
 
@@ -116,7 +116,7 @@ module {
 出口：yield 的 operand   → scope 的结果 %s
 ```
 
-入口绑定不是普通的 SSA use 替换：`%local` 有自己的定义位置。它虽然代表传入值，却不是 `%r` 的另一个名字。出口也不是让 yield 产生一个 OpResult，而是由区域执行协议把值交给 scope 的结果。
+入口的 `%local` 定义在 Block 参数位置，由 scope 的执行协议绑定输入值。出口的 yield 提交区域计算结果，再由 scope 对外产生结果 Value。转换时要分别维护这些定义和传值关系。
 
 转换因此要同时维护父操作、Block 参数和 terminator 之间的约定。
 
@@ -170,7 +170,7 @@ struct ConvertScope : OpConversionPattern<my::ScopeOp> {
 
 第二层是内部程序：`inlineRegionBefore` 把已有 Region 中的 Block 移入新操作，保留内部计算；`convertRegionTypes` 使用同一 converter 改写 Block 参数并维护映射。它不会替所有内部操作定义转换规则，yield 等使用者仍需要自己的模式。
 
-最后 `replaceOp` 建立旧 scope 结果与新结果的对应。整个过程通过 ConversionPatternRewriter 完成，使 driver 能管理重建、移动、引用关系及失败时的恢复。它不是对每个 Value 直接 `setType`，也不依赖在修改一半时整份 IR 已经满足最终 verifier。
+最后用 `replaceOp` 建立旧 scope 结果与新结果的对应。ConversionPatternRewriter 管理重建、区域移动、引用更新和失败恢复，待转换完成后形成一致的目标 IR。
 
 ## 6. Terminator 与动态合法性
 
@@ -202,7 +202,7 @@ target.addDynamicallyLegalOp<my::YieldOp>([&](my::YieldOp op) {
 });
 ```
 
-scope 的检查包括普通输入/结果，以及 body 的 Block 参数；yield 的检查包括其传出值的类型。`converter.isLegal(&region)` 检查 Block 参数类型，并不代替每个内部操作的合法化。父子之间的类型匹配、terminator 位置与隔离等约束仍由操作定义及最终 verifier 检查。
+scope 的目标检查包括普通输入、结果及 body 的 Block 参数；yield 检查传出值类型。`converter.isLegal(&region)` 查询 Block 参数，其余内部操作按各自规则合法化。操作 verifier 再检查父子类型对应、terminator 位置和隔离等结构要求。
 
 本例实际输出为：
 

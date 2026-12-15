@@ -1,0 +1,32 @@
+; *** IR Dump After ReassociatePass on affine ***
+define ptx_kernel void @affine(ptr addrspace(1) %0, ptr addrspace(1) %1, float %2, float %3, i32 %4, ptr addrspace(1) readnone captures(none) %5, ptr addrspace(1) readnone captures(none) %6) local_unnamed_addr #0 !dbg !4 {
+  %8 = tail call i32 @llvm.nvvm.read.ptx.sreg.ctaid.x(), !dbg !12
+  %9 = shl i32 %8, 8, !dbg !12
+  %10 = tail call i32 @llvm.nvvm.read.ptx.sreg.tid.x(), !dbg !13
+  %11 = shl nuw nsw i32 %10, 1, !dbg !13
+  %12 = and i32 %11, 254, !dbg !13
+  %13 = or disjoint i32 %12, %9, !dbg !12
+  %14 = or disjoint i32 %12, %9, !dbg !13
+  %15 = or disjoint i32 %14, 1, !dbg !12
+  %16 = sext i32 %13 to i64, !dbg !14
+  %17 = getelementptr [4 x i8], ptr addrspace(1) %0, i64 %16, !dbg !14
+  %18 = sext i32 %15 to i64, !dbg !14
+  %19 = getelementptr [4 x i8], ptr addrspace(1) %0, i64 %18, !dbg !14
+  %20 = icmp slt i32 %13, %4, !dbg !15
+  %21 = icmp slt i32 %15, %4, !dbg !15
+  %22 = tail call i32 asm sideeffect "mov.u32 $0, $1;\0A\09@$3 ld.global.b32 { $0 }, [ $2 + 0 ];", "=r,r,l,b"(i32 0, ptr addrspace(1) %17, i1 %20) #2, !dbg !16
+  %23 = bitcast i32 %22 to float, !dbg !16
+  %24 = tail call i32 asm sideeffect "mov.u32 $0, $1;\0A\09@$3 ld.global.b32 { $0 }, [ $2 + 0 ];", "=r,r,l,b"(i32 0, ptr addrspace(1) %19, i1 %21) #2, !dbg !16
+  %25 = bitcast i32 %24 to float, !dbg !16
+  %26 = fmul float %2, %23, !dbg !17
+  %27 = fmul float %2, %25, !dbg !17
+  %28 = fadd float %3, %26, !dbg !17
+  %29 = fadd float %3, %27, !dbg !17
+  %30 = getelementptr [4 x i8], ptr addrspace(1) %1, i64 %16, !dbg !18
+  %31 = getelementptr [4 x i8], ptr addrspace(1) %1, i64 %18, !dbg !18
+  %32 = bitcast float %28 to i32, !dbg !19
+  tail call void asm sideeffect "@$2 st.global.b32 [ $1 + 0 ], { $0 };", "r,l,b"(i32 %32, ptr addrspace(1) %30, i1 %20) #2, !dbg !19
+  %33 = bitcast float %29 to i32, !dbg !19
+  tail call void asm sideeffect "@$2 st.global.b32 [ $1 + 0 ], { $0 };", "r,l,b"(i32 %33, ptr addrspace(1) %31, i1 %21) #2, !dbg !19
+  ret void, !dbg !20
+}

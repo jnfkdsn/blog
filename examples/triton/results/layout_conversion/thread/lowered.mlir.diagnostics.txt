@@ -1,0 +1,5 @@
+/workspace/blog/examples/triton/results/layout_conversion/thread/allocated.mlir:29:5: remark: Warning: vectorization fails vec = 1 origin vec = 1 elemsPerThread = 4 mask is -1
+
+    tt.store %21, %11 : tensor<2x64x!tt.ptr<f32>, #blocked1>
+    ^
+/workspace/blog/examples/triton/results/layout_conversion/thread/allocated.mlir:29:5: note: see current operation: "tt.store"(%385, %213) <{cache = 1 : i32, evict = 1 : i32}> : (tensor<2x64x!tt.ptr<f32>, #ttg.blocked<{sizePerThread = [2, 2], threadsPerWarp = [1, 32], warpsPerCTA = [1, 1], order = [0, 1]}>>, tensor<2x64xf32, #ttg.blocked<{sizePerThread = [2, 2], threadsPerWarp = [1, 32], warpsPerCTA = [1, 1], order = [0, 1]}>>) -> ()

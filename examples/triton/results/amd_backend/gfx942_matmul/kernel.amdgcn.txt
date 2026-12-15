@@ -1,0 +1,351 @@
+	.amdgcn_target "amdgcn-amd-amdhsa--gfx942"
+	.amdhsa_code_object_version 5
+	.text
+	.globl	matmul                          ; -- Begin function matmul
+	.p2align	8
+	.type	matmul,@function
+matmul:                                 ; @matmul
+.Lfunc_begin0:
+	.cfi_sections .debug_frame
+	.cfi_startproc
+; %bb.1:
+	.file	1 "/workspace/blog/examples/triton/amd_backend" "observe.py"
+	.loc	1 27 0 prologue_end             ; observe.py:27:0
+	s_load_dwordx2 s[2:3], s[0:1], 0x0
+	s_load_dwordx8 s[4:11], s[0:1], 0x8
+	s_waitcnt lgkmcnt(0)
+	s_branch .LBB0_0
+	.loc	1 0 0 is_stmt 0                 ; :0:0
+.Ltmp0:
+	.p2align	8
+; %bb.2:
+.LBB0_0:
+	.cfi_escape 0x0f, 0x04, 0x30, 0x36, 0xe9, 0x02 ; CFA is 0 in private_wave aspace
+	.cfi_undefined 16
+.Ltmp1:
+	.loc	1 30 8 is_stmt 1                ; observe.py:30:8
+	v_readfirstlane_b32 s0, v0
+	.loc	1 32 5                          ; observe.py:32:5
+	s_and_b32 s1, s0, 0xc0
+	.loc	1 29 18                         ; observe.py:29:18
+	v_and_or_b32 v1, v0, 63, s1
+	.loc	1 29 16 is_stmt 0               ; observe.py:29:16
+	v_lshlrev_b32_e32 v1, 4, v1
+	v_and_b32_e32 v16, 0xfc0, v1
+	v_mov_b32_e32 v17, 0
+	v_lshlrev_b32_e32 v4, 4, v0
+	v_lshl_add_u64 v[2:3], s[2:3], 0, v[16:17]
+	v_and_b32_e32 v16, 48, v4
+	v_lshl_add_u64 v[2:3], v[2:3], 0, v[16:17]
+	.loc	1 30 16 is_stmt 1               ; observe.py:30:16
+	v_and_b32_e32 v16, 0xf80, v1
+	.loc	1 29 8                          ; observe.py:29:8
+	global_load_dwordx4 v[8:11], v[2:3], off
+	.loc	1 30 16                         ; observe.py:30:16
+	v_lshl_add_u64 v[2:3], s[4:5], 0, v[16:17]
+	v_and_b32_e32 v16, 0x70, v4
+	v_lshl_add_u64 v[2:3], v[2:3], 0, v[16:17]
+	.loc	1 30 8 is_stmt 0                ; observe.py:30:8
+	global_load_dwordx4 v[12:15], v[2:3], off
+	.loc	1 29 18 is_stmt 1               ; observe.py:29:18
+	v_and_b32_e32 v16, 31, v0
+	.loc	1 30 31                         ; observe.py:30:31
+	v_and_b32_e32 v20, 32, v0
+	.loc	1 29 8                          ; observe.py:29:8
+	v_and_b32_e32 v2, 56, v0
+	v_lshlrev_b32_e32 v0, 2, v0
+	.loc	1 29 18 is_stmt 0               ; observe.py:29:18
+	s_and_b32 s2, s0, 0x80
+	.loc	1 29 8                          ; observe.py:29:8
+	v_and_b32_e32 v0, 56, v0
+	v_lshrrev_b32_e32 v4, 2, v20
+	v_lshlrev_b32_e32 v3, 6, v16
+	s_lshl_b32 s3, s2, 4
+	v_xor_b32_e32 v0, v0, v4
+	.loc	1 30 31 is_stmt 1               ; observe.py:30:31
+	s_and_b32 s0, s0, 64
+	.loc	1 30 8 is_stmt 0                ; observe.py:30:8
+	v_lshlrev_b32_e32 v5, 1, v16
+	v_lshl_add_u32 v6, v20, 4, 0
+	.loc	1 29 8 is_stmt 1                ; observe.py:29:8
+	v_or3_b32 v0, s3, v3, v0
+	v_xor_b32_e32 v2, v1, v2
+	.loc	1 30 8                          ; observe.py:30:8
+	v_add3_u32 v21, v6, v5, s0
+	.loc	1 29 8                          ; observe.py:29:8
+	v_add_u32_e32 v3, 0, v0
+	v_xad_u32 v4, v0, 16, 0
+	v_xad_u32 v5, v0, 32, 0
+	v_xad_u32 v0, v0, 48, 0
+	.loc	1 30 8                          ; observe.py:30:8
+	v_add_u32_e32 v1, 0, v1
+	.loc	1 29 8                          ; observe.py:29:8
+	v_add_u32_e32 v6, 0, v2
+	v_xad_u32 v2, v2, 8, 0
+	.loc	1 31 11                         ; observe.py:31:11
+	s_mov_b32 s1, 0x5040100
+	.loc	1 30 31                         ; observe.py:30:31
+	v_lshrrev_b32_e32 v20, 3, v20
+	s_lshr_b32 s0, s0, 1
+	v_or_b32_e32 v20, s0, v20
+	.loc	1 29 8                          ; observe.py:29:8
+	s_waitcnt vmcnt(1)
+	ds_write_b64 v6, v[8:9]
+	ds_write_b64 v2, v[10:11]
+	s_waitcnt lgkmcnt(0)
+	s_barrier
+	ds_read_b64 v[26:27], v3
+	ds_read_b64 v[28:29], v4
+	ds_read_b64 v[30:31], v5
+	ds_read_b64 v[32:33], v0
+	.loc	1 30 8                          ; observe.py:30:8
+	s_waitcnt lgkmcnt(0)
+	s_barrier
+	s_waitcnt vmcnt(0)
+	ds_write_b128 v1, v[12:15]
+	s_waitcnt lgkmcnt(0)
+	s_barrier
+	ds_read_u16 v0, v21
+	ds_read_u16 v1, v21 offset:128
+	ds_read_u16 v2, v21 offset:256
+	ds_read_u16 v3, v21 offset:384
+	ds_read_u16 v22, v21 offset:1024
+	ds_read_u16 v23, v21 offset:1152
+	ds_read_u16 v24, v21 offset:1280
+	ds_read_u16 v25, v21 offset:1408
+	.loc	1 31 11                         ; observe.py:31:11
+	s_waitcnt lgkmcnt(4)
+	v_perm_b32 v19, v3, v2, s1
+	v_perm_b32 v18, v1, v0, s1
+	s_nop 1
+	v_mfma_f32_32x32x8_f16 v[0:15], v[18:19], v[26:27], 0
+	s_waitcnt lgkmcnt(0)
+	v_perm_b32 v19, v25, v24, s1
+	v_perm_b32 v18, v23, v22, s1
+	s_nop 1
+	v_mfma_f32_32x32x8_f16 v[0:15], v[18:19], v[28:29], v[0:15]
+	.loc	1 30 8                          ; observe.py:30:8
+	ds_read_u16 v18, v21 offset:2048
+	ds_read_u16 v22, v21 offset:2176
+	ds_read_u16 v19, v21 offset:2304
+	ds_read_u16 v23, v21 offset:2432
+	ds_read_u16 v24, v21 offset:3072
+	ds_read_u16 v25, v21 offset:3200
+	ds_read_u16 v26, v21 offset:3328
+	ds_read_u16 v21, v21 offset:3456
+	.loc	1 31 11                         ; observe.py:31:11
+	s_waitcnt lgkmcnt(4)
+	v_perm_b32 v19, v23, v19, s1
+	v_perm_b32 v18, v22, v18, s1
+	s_nop 1
+	v_mfma_f32_32x32x8_f16 v[0:15], v[18:19], v[30:31], v[0:15]
+	s_waitcnt lgkmcnt(0)
+	v_perm_b32 v19, v21, v26, s1
+	v_perm_b32 v18, v25, v24, s1
+	.loc	1 29 18                         ; observe.py:29:18
+	s_lshr_b32 s1, s2, 2
+	v_or_b32_e32 v16, s1, v16
+	.loc	1 32 14                         ; observe.py:32:14
+	v_lshlrev_b32_e32 v16, 8, v16
+	.loc	1 31 11                         ; observe.py:31:11
+	v_mfma_f32_32x32x8_f16 v[0:15], v[18:19], v[32:33], v[0:15]
+	.loc	1 32 14                         ; observe.py:32:14
+	v_lshl_add_u64 v[18:19], s[6:7], 0, v[16:17]
+	v_lshlrev_b32_e32 v16, 2, v20
+	v_lshl_add_u64 v[16:17], v[18:19], 0, v[16:17]
+	.loc	1 32 5 is_stmt 0                ; observe.py:32:5
+	s_nop 7
+	global_store_dwordx4 v[16:17], v[0:3], off
+	global_store_dwordx4 v[16:17], v[4:7], off offset:32
+	global_store_dwordx4 v[16:17], v[8:11], off offset:64
+	global_store_dwordx4 v[16:17], v[12:15], off offset:96
+	.loc	1 27 1 is_stmt 1                ; observe.py:27:1
+	s_endpgm
+.Ltmp2:
+.Lfunc_end0:
+	.size	matmul, .Lfunc_end0-matmul
+	.cfi_endproc
+	.section	.rodata,"a",@progbits
+	.p2align	6, 0x0
+	.amdhsa_kernel matmul
+		.amdhsa_group_segment_fixed_size 0
+		.amdhsa_private_segment_fixed_size 0
+		.amdhsa_kernarg_size 40
+		.amdhsa_user_sgpr_count 12
+		.amdhsa_user_sgpr_dispatch_ptr 0
+		.amdhsa_user_sgpr_queue_ptr 0
+		.amdhsa_user_sgpr_kernarg_segment_ptr 1
+		.amdhsa_user_sgpr_dispatch_id 0
+		.amdhsa_user_sgpr_kernarg_preload_length 10
+		.amdhsa_user_sgpr_kernarg_preload_offset 0
+		.amdhsa_user_sgpr_private_segment_size 0
+		.amdhsa_uses_dynamic_stack 0
+		.amdhsa_enable_private_segment 0
+		.amdhsa_system_sgpr_workgroup_id_x 1
+		.amdhsa_system_sgpr_workgroup_id_y 0
+		.amdhsa_system_sgpr_workgroup_id_z 0
+		.amdhsa_system_sgpr_workgroup_info 0
+		.amdhsa_system_vgpr_workitem_id 0
+		.amdhsa_next_free_vgpr 34
+		.amdhsa_next_free_sgpr 12
+		.amdhsa_accum_offset 36
+		.amdhsa_reserve_vcc 0
+		.amdhsa_reserve_xnack_mask 1
+		.amdhsa_float_round_mode_32 0
+		.amdhsa_float_round_mode_16_64 0
+		.amdhsa_float_denorm_mode_32 3
+		.amdhsa_float_denorm_mode_16_64 3
+		.amdhsa_dx10_clamp 1
+		.amdhsa_ieee_mode 1
+		.amdhsa_fp16_overflow 0
+		.amdhsa_tg_split 0
+		.amdhsa_exception_fp_ieee_invalid_op 0
+		.amdhsa_exception_fp_denorm_src 0
+		.amdhsa_exception_fp_ieee_div_zero 0
+		.amdhsa_exception_fp_ieee_overflow 0
+		.amdhsa_exception_fp_ieee_underflow 0
+		.amdhsa_exception_fp_ieee_inexact 0
+		.amdhsa_exception_int_div_zero 0
+	.end_amdhsa_kernel
+	.text
+                                        ; -- End function
+	.set .Lmatmul.num_vgpr, 34
+	.set .Lmatmul.num_agpr, 0
+	.set .Lmatmul.numbered_sgpr, 12
+	.set .Lmatmul.num_named_barrier, 0
+	.set .Lmatmul.private_seg_size, 0
+	.set .Lmatmul.uses_vcc, 0
+	.set .Lmatmul.uses_flat_scratch, 0
+	.set .Lmatmul.has_dyn_sized_stack, 0
+	.set .Lmatmul.has_recursion, 0
+	.set .Lmatmul.has_indirect_call, 0
+	.section	.AMDGPU.csdata,"",@progbits
+; Kernel info:
+; codeLenInByte = 920
+; TotalNumSgprs: 18
+; NumVgprs: 34
+; NumAgprs: 0
+; TotalNumVgprs: 34
+; ScratchSize: 0
+; MemoryBound: 0
+; FloatMode: 240
+; IeeeMode: 1
+; LDSByteSize: 0 bytes/workgroup (compile time only)
+; SGPRBlocks: 2
+; VGPRBlocks: 4
+; NumSGPRsForWavesPerEU: 18
+; NumVGPRsForWavesPerEU: 34
+; AccumOffset: 36
+; Occupancy: 8
+; WaveLimiterHint : 0
+; COMPUTE_PGM_RSRC2:SCRATCH_EN: 0
+; COMPUTE_PGM_RSRC2:USER_SGPR: 12
+; COMPUTE_PGM_RSRC2:TRAP_HANDLER: 0
+; COMPUTE_PGM_RSRC2:TGID_X_EN: 1
+; COMPUTE_PGM_RSRC2:TGID_Y_EN: 0
+; COMPUTE_PGM_RSRC2:TGID_Z_EN: 0
+; COMPUTE_PGM_RSRC2:TIDIG_COMP_CNT: 0
+; COMPUTE_PGM_RSRC3_GFX90A:ACCUM_OFFSET: 8
+; COMPUTE_PGM_RSRC3_GFX90A:TG_SPLIT: 0
+	.text
+	.p2alignl 6, 3212836864
+	.fill 256, 4, 3212836864
+	.section	.AMDGPU.gpr_maximums,"",@progbits
+	.set amdgpu.max_num_vgpr, 0
+	.set amdgpu.max_num_agpr, 0
+	.set amdgpu.max_num_sgpr, 0
+	.set amdgpu.max_num_named_barrier, 0
+	.text
+	.section	.debug_abbrev,"",@progbits
+	.byte	1                               ; Abbreviation Code
+	.byte	17                              ; DW_TAG_compile_unit
+	.byte	0                               ; DW_CHILDREN_no
+	.byte	37                              ; DW_AT_producer
+	.byte	14                              ; DW_FORM_strp
+	.byte	19                              ; DW_AT_language
+	.byte	5                               ; DW_FORM_data2
+	.byte	3                               ; DW_AT_name
+	.byte	14                              ; DW_FORM_strp
+	.byte	16                              ; DW_AT_stmt_list
+	.byte	23                              ; DW_FORM_sec_offset
+	.byte	27                              ; DW_AT_comp_dir
+	.byte	14                              ; DW_FORM_strp
+	.byte	17                              ; DW_AT_low_pc
+	.byte	1                               ; DW_FORM_addr
+	.byte	18                              ; DW_AT_high_pc
+	.byte	6                               ; DW_FORM_data4
+	.byte	0                               ; EOM(1)
+	.byte	0                               ; EOM(2)
+	.byte	0                               ; EOM(3)
+	.section	.debug_info,"",@progbits
+.Lcu_begin0:
+	.long	.Ldebug_info_end0-.Ldebug_info_start0 ; Length of Unit
+.Ldebug_info_start0:
+	.short	4                               ; DWARF version number
+	.long	.debug_abbrev                   ; Offset Into Abbrev. Section
+	.byte	8                               ; Address Size (in bytes)
+	.byte	1                               ; Abbrev [1] 0xb:0x1f DW_TAG_compile_unit
+	.long	.Linfo_string0                  ; DW_AT_producer
+	.short	2                               ; DW_AT_language
+	.long	.Linfo_string1                  ; DW_AT_name
+	.long	.Lline_table_start0             ; DW_AT_stmt_list
+	.long	.Linfo_string2                  ; DW_AT_comp_dir
+	.quad	.Lfunc_begin0                   ; DW_AT_low_pc
+	.long	.Lfunc_end0-.Lfunc_begin0       ; DW_AT_high_pc
+.Ldebug_info_end0:
+	.section	.debug_str,"MS",@progbits,1
+.Linfo_string0:
+	.asciz	"triton"                        ; string offset=0 ; triton
+.Linfo_string1:
+	.asciz	"observe.py"                    ; string offset=7 ; observe.py
+.Linfo_string2:
+	.asciz	"/workspace/blog/examples/triton/amd_backend" ; string offset=18 ; /workspace/blog/examples/triton/amd_backend
+	.section	".note.GNU-stack","",@progbits
+	.amdgpu_metadata
+---
+amdhsa.kernels:
+  - .agpr_count:     0
+    .args:
+      - .address_space:  global
+        .offset:         0
+        .size:           8
+        .value_kind:     global_buffer
+      - .address_space:  global
+        .offset:         8
+        .size:           8
+        .value_kind:     global_buffer
+      - .address_space:  global
+        .offset:         16
+        .size:           8
+        .value_kind:     global_buffer
+      - .address_space:  global
+        .offset:         24
+        .size:           8
+        .value_kind:     global_buffer
+      - .address_space:  global
+        .offset:         32
+        .size:           8
+        .value_kind:     global_buffer
+    .group_segment_fixed_size: 0
+    .kernarg_segment_align: 8
+    .kernarg_segment_size: 40
+    .max_flat_workgroup_size: 256
+    .name:           matmul
+    .private_segment_fixed_size: 0
+    .sgpr_count:     18
+    .sgpr_spill_count: 0
+    .symbol:         matmul.kd
+    .uniform_work_group_size: 1
+    .uses_dynamic_stack: false
+    .vgpr_count:     34
+    .vgpr_spill_count: 0
+    .wavefront_size: 64
+amdhsa.target:   amdgcn-amd-amdhsa--gfx942
+amdhsa.version:
+  - 1
+  - 2
+...
+
+	.end_amdgpu_metadata
+	.section	.debug_line,"",@progbits
+.Lline_table_start0:

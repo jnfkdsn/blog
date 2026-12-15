@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="580" height="256" viewBox="0 0 580 256" role="img" aria-labelledby="title desc">
+  <title id="title">Atlas A2 上矩阵与向量分工的一种实现</title>
+  <desc id="desc">矩阵部分在 AIC 上累加并写回 GM。AIV 等待结果可读后分块读入 UB，计算激活并写回。</desc>
+  <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 Z" fill="#45576c"/></marker></defs>
+  <g font-family="system-ui, sans-serif" fill="#1c293b">
+    <rect x="1" y="1" width="578" height="254" rx="7" fill="#fafbfc" stroke="#cdd5df"/>
+    <text x="18" y="33" font-size="20" text-anchor="start" font-weight="600">一个输出 tile 的去向</text>
+    <rect x="17" y="57" width="168" height="39" rx="7" fill="#e8f1ff" stroke="#72869c"/>
+    <text x="101.0" y="82.5" font-size="18" text-anchor="middle" font-weight="400">GM 中的 A、B</text>
+    <rect x="214" y="57" width="344" height="39" rx="7" fill="#fff1d6" stroke="#72869c"/>
+    <text x="386.0" y="82.5" font-size="18" text-anchor="middle" font-weight="400">AIC：准备矩阵块，Cube 累加</text>
+    <path d="M185 76 H212" fill="none" stroke="#45576c" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M390 96 V113" fill="none" stroke="#45576c" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="214" y="115" width="344" height="39" rx="7" fill="#e1f4ed" stroke="#72869c"/>
+    <text x="386.0" y="140.5" font-size="18" text-anchor="middle" font-weight="400">GM 中已写好的矩阵结果</text>
+    <path d="M390 154 V171" fill="none" stroke="#45576c" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="214" y="173" width="344" height="39" rx="7" fill="#fff1d6" stroke="#72869c"/>
+    <text x="386.0" y="198.5" font-size="18" text-anchor="middle" font-weight="400">AIV：读入 UB，Vector 做激活</text>
+    <rect x="17" y="173" width="168" height="39" rx="7" fill="#e1f4ed" stroke="#72869c"/>
+    <text x="101.0" y="198.5" font-size="18" text-anchor="middle" font-weight="400">GM 中的输出</text>
+    <path d="M214 193 H187" fill="none" stroke="#45576c" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="21" y="237" font-size="16" text-anchor="start" font-weight="400">图中选择经 GM 交接的实现，箭头表示张量块的数据流。</text>
+  </g>
+</svg>

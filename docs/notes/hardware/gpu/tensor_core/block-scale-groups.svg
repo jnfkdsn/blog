@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 285" role="img" aria-labelledby="t d">
+<title id="t">同一行 32 个数的三种尺度选择</title><desc id="d">前三十一项都是 1.5，最后一项是 18。用二的幂作尺度时，全行共享 4 得 78，分为两半后左半可用四分之一，得 70。右半再换为尺度 3，可得精确和 64.5。</desc>
+<style>text{font:15px sans-serif;fill:#1f3949}.h{font-size:18px;font-weight:bold}.s{font-size:13px}.c{text-anchor:middle}.b{fill:#e5eff6;stroke:#7091a6}.g{fill:#def0e7;stroke:#6b9782}.o{fill:#fff0cb;stroke:#b69349}</style>
+<rect width="840" height="285" rx="10" fill="#f8fafb"/><text class="h" x="18" y="31">缩小一组的覆盖范围，再细化可选尺度</text>
+<g class="c"><text x="306" y="66">元素 0…15：十六个 1.5</text><text x="543" y="66">元素 16…30：十五个 1.5</text><text x="679" y="66">18</text><text x="786" y="66">点积</text></g>
+<text x="18" y="111">每 32 项，幂次尺度</text><text x="18" y="171">每 16 项，幂次尺度</text><text x="18" y="231">每 16 项，E4M3 尺度</text>
+<rect class="b" x="186" y="84" width="530" height="45" rx="4"/><rect class="g" x="186" y="144" width="251" height="45" rx="4"/><rect class="b" x="441" y="144" width="275" height="45" rx="4"/>
+<rect class="g" x="186" y="204" width="251" height="45" rx="4"/><rect class="o" x="441" y="204" width="275" height="45" rx="4"/>
+<g class="c"><text x="451" y="112">s = 4：所有 1.5 → 2，18 → 16</text><text x="311" y="172">s = ¼：1.5 → 1.5</text><text x="578" y="172">s = 4：1.5 → 2，18 → 16</text><text x="311" y="232">s = ¼：1.5 → 1.5</text><text x="578" y="232">s = 3：1.5 → 1.5，18 → 18</text><text class="h" x="786" y="112">78</text><text class="h" x="786" y="172">70</text><text class="h" x="786" y="232">64.5</text></g>
+<text x="18" y="271" class="s">箭头右侧是乘回 scale 后的重建值。三行使用相同的 E2M1 数据码表，权重均精确为 1。</text>
+</svg>

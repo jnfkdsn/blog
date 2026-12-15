@@ -24,4 +24,4 @@ Tensor/Linalg、MemRef 与 Bufferization；需要时回查 CF 和 Dialect Conver
 
 三篇主线已有正文。[Linalg 到 CPU 的最小执行链](../../tutorials/pipelines/cpu)将它们接成一个完整案例；[LLVM 方言](../../dialects/llvm/)提供低层操作和类型参考。
 
-示例以 LLVM 20.1.8 和当前 64 位 CPU 为验证目标，目标布局与 ABI 需要随实际项目核对；设备路径归入后续目标模块。整个课程见[章节目录](../../chapter_plan)和[覆盖表](../../coverage)。
+示例以 LLVM 20.1.8 和当前 64 位 CPU 为验证目标，目标布局与 ABI 需要随实际项目核对；设备路径归入后续目标模块。整个课程见[章节目录](../../chapter_plan)和[主题索引](../../coverage)。

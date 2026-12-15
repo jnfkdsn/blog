@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="590" viewBox="0 0 920 590" role="img" aria-labelledby="title desc">
+  <title id="title">同一对齐要求下的两种 shared 放置方案</title>
+  <desc id="desc">左图 A 与 C 复用零起点，B 从 8192 开始，总量 10240 字节；右图 B 放在零起点，A 与 C 复用 2048 起点，总量 6144 字节。B 在两图中都满足 8192 字节对齐。</desc>
+  <rect width="920" height="590" fill="#ffffff"/>
+  <g font-family="Arial,'Noto Sans CJK SC',sans-serif" fill="#172b4d">
+    <text x="28" y="34" font-size="22">放置顺序影响对齐空洞</text>
+    <text x="125" y="70" font-size="19">当前 Pass：大对象优先</text>
+    <text x="580" y="70" font-size="19">比较方案：先安排 B</text>
+    <g font-size="15" text-anchor="end">
+      <text x="95" y="96">10240 B</text><text x="95" y="176">8192 B</text>
+      <text x="95" y="256">6144 B</text><text x="95" y="336">4096 B</text>
+      <text x="95" y="416">2048 B</text><text x="95" y="496">0 B</text>
+    </g>
+    <g stroke="#cbd5e1" stroke-dasharray="4 5">
+      <path d="M108 90H870 M108 170H870 M108 250H870 M108 330H870 M108 410H870"/>
+    </g>
+    <path d="M108 82V490H870" fill="none" stroke="#475569" stroke-width="2"/>
+    <rect x="125" y="90" width="290" height="80" fill="#fde68a" stroke="#b45309"/>
+    <rect x="125" y="170" width="290" height="160" fill="#f1f5f9" stroke="#64748b" stroke-dasharray="5 4"/>
+    <rect x="125" y="330" width="290" height="160" fill="#bfdbfe" stroke="#1d4ed8"/>
+    <rect x="565" y="250" width="290" height="160" fill="#bfdbfe" stroke="#1d4ed8"/>
+    <rect x="565" y="410" width="290" height="80" fill="#fde68a" stroke="#b45309"/>
+    <g font-size="18" text-anchor="middle">
+      <text x="270" y="137">B · 2048 B</text>
+      <text x="270" y="246">空洞 · 4096 B</text>
+      <text x="270" y="275" font-size="15">4096 向上对齐到 8192</text>
+      <text x="270" y="403">A / C · 4096 B</text>
+      <text x="270" y="431" font-size="15">在不同时段使用</text>
+      <text x="710" y="323">A / C · 4096 B</text>
+      <text x="710" y="351" font-size="15">在不同时段使用</text>
+      <text x="710" y="457">B · 2048 B</text>
+      <text x="270" y="524" font-size="19">总量 10240 B</text>
+      <text x="710" y="524" font-size="19">总量 6144 B</text>
+    </g>
+    <text x="128" y="563" font-size="17">B 的对齐要求均为 8192 B；0 和 8192 都是合法起点。</text>
+  </g>
+</svg>

@@ -1,14 +1,14 @@
 ---
 order: 60
 title: 效果的对象、资源与阶段
-updated: 2026-10-04
+updated: 2026-11-24
 ---
 
 # 效果的对象、资源与阶段
 
-[效果与别名](./alias_effects)已经解释：不能只根据结果没人使用，就删除一个写内存的操作。但“这条操作会写”仍可能过于粗糙。分析还需要知道它写哪个对象、作用于哪类资源、是否覆盖整个对象，以及多个效果之间提供了怎样的顺序信息。
+[效果与别名](./alias_effects)说明了结果使用与内存效果的关系。本章继续细化写入事实：写哪个对象、哪类资源、覆盖多大范围，以及效果之间的顺序。
 
-本章从memref.copy读取src、写入dst的查询结果出发，再区分Resource与stage的作用。它们描述编译器可使用的事实，不是额外生成的运行时锁或事件。
+从 memref.copy 的读取 src、写入 dst 出发，下面分别解释 Resource 和 stage 怎样向分析器提供信息。
 
 ## 1. Copy 的两个效果实例
 
@@ -23,9 +23,9 @@ read  resource=<Default> stage=0 full=1
 write resource=<Default> stage=0 full=1
 ```
 
-Read实例关联src operand，Write实例关联dst operand；默认Resource表示通用内存资源。full=1说明作用范围覆盖各自对象的完整区域，而不是只描述一个未确定的部分访问。
+Read 关联 src operand，Write 关联 dst operand，默认 Resource 表示通用内存。full=1 表示效果覆盖各自对象的完整范围。
 
-这里“完整区域”属于效果范围描述，不是说操作拥有一个MLIR Region。词相同但对象层次不同：memref.copy本身没有body Region。
+这里的范围指被访问的存储区域；memref.copy 自身是一个没有 body Region 的操作。
 
 若分析要判断copy与另一条store能否交换，还需要查询src/dst与store目标是否alias。效果接口提供访问对象，别名/访问分析继续判断它们是否可能相互影响。
 
@@ -41,21 +41,21 @@ Resource是编译器建模中的状态类别。项目也可以定义例如统计
 
 设某个领域操作的契约是先完整读取输入，再写输出，可以用stage0的Read与stage1的Write表达先后。探针单独构造这两个EffectInstance，并读回0和1，说明接口如何携带这项顺序。
 
-但这不是上面memref.copy声明的阶段：固定copy的两个效果都是stage0，没有借此提供跨stage先后信息。不能看到源代码习惯上“先读后写”就擅自把实际查询解释成0→1。
+固定版本 memref.copy 的两个效果均为 stage0，因此这项查询只提供同阶段的读写信息。
 
-stage也不是GPU pipeline编号、同步事件ID或Pass编号。它属于一个操作的效果描述；不同操作都写stage0，不意味着它们在目标程序中并行，也不意味着已经同步。
+Stage 用于描述同一操作内部效果的相对阶段。跨操作的执行顺序和设备同步则由控制流及相应同步语义规定。
 
 ## 4. Full Effect 与优化结论的距离
 
 假设一个操作完整覆盖dst，之前写入dst的内容可能不再需要。但要删除旧写入，还必须确认期间没有可观察读取、没有其他alias逃逸路径，并且新操作在相关执行路径上确实发生。
 
-同理，完整Read不意味着结果一定依赖每个字节；效果是访问契约，具体数值依赖可能需要更细分析。不要让一个字段承担它没有表达的证明。
+完整 Read 描述访问覆盖范围；某个结果具体依赖哪些字节，还需要分析计算和索引关系。
 
-One-Shot Bufferization还有自己的BufferizableOpInterface，描述tensor operands的读写与结果alias关系。MemoryEffectOpInterface的事实有相近含义，但不能简单替代那套协议；应使用当前消费者实际查询的接口。
+One-Shot 使用 `BufferizableOpInterface` 查询 tensor operands 的读写和结果别名。为自定义操作接入分析时，应实现消费者实际需要的这套协议。
 
 ## 5. 查询事实与实现优化分别验证
 
-本章作者工程实际查询了memref.copy/alloca的效果，并构造自定义资源和阶段实例；没有实现一个依据这些字段进行重排的Pass。这样可以确认协议和当前生产者的输出，而不把“能读字段”写成“已经证明一般调度安全”。
+下面查询 memref.copy/alloca 的效果，并用自定义资源与阶段实例展示接口返回的信息。调度分析需要继续结合访问范围和执行依赖，决定这些操作可以怎样重排。
 
 当项目确实需要这项优化时，应先选择一个受限场景，把效果、alias、支配与控制条件合在一起，给出允许和拒绝的输入；再通过语义检查与必要执行证据验证。沿这个任务深入，比先背完整接口参数更容易理解。
 

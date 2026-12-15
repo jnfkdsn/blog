@@ -1,0 +1,137 @@
+{
+  "verified_on": "2026-11-30",
+  "version": "3.8.0",
+  "source_repository": "https://github.com/triton-lang/triton.git",
+  "source_tag": "v3.8.0",
+  "source_commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "source_directory": "upstream/triton-3.8.0",
+  "environment_directory": "artifacts/venvs/inductor-gpu",
+  "llvm_dependency": "5f07f818b51b786b0a87b4e514882600ecba112f",
+  "llvm_dependency_source": "cmake/llvm-info.json",
+  "python_file_comparison": [
+    {
+      "installed_path": "runtime/jit.py",
+      "source_path": "python/triton/runtime/jit.py",
+      "sha256": "38b8151fcceec1a0210a696775b7c64d7fac5e9b69eee2dda7e93c1e2a377509",
+      "identical": true
+    },
+    {
+      "installed_path": "runtime/autotuner.py",
+      "source_path": "python/triton/runtime/autotuner.py",
+      "sha256": "119055c98dfef66a1ae8a72e4bdf44185993ee24902ced5086caa7f9de9cef16",
+      "identical": true
+    },
+    {
+      "installed_path": "compiler/compiler.py",
+      "source_path": "python/triton/compiler/compiler.py",
+      "sha256": "28ff26b7e752df455c410418d72fd0afc5b3bfa952ca4bca95b1cfd5a31a0e2f",
+      "identical": true
+    },
+    {
+      "installed_path": "compiler/code_generator.py",
+      "source_path": "python/triton/compiler/code_generator.py",
+      "sha256": "e7b75e513fb868674fd2adc660c6527e4ad9e74f01120d8e2b1ad243329a0c92",
+      "identical": true
+    },
+    {
+      "installed_path": "language/core.py",
+      "source_path": "python/triton/language/core.py",
+      "sha256": "b4966729f21f0db6f20fa4cb9b2b5402c5735e1424ffba05dbd8f480dedee790",
+      "identical": true
+    },
+    {
+      "installed_path": "language/semantic.py",
+      "source_path": "python/triton/language/semantic.py",
+      "sha256": "0d99c1f30bdb86bd718c98bf026ced2a84a878f79630fa9b3fe099ce46e86ebd",
+      "identical": true
+    },
+    {
+      "installed_path": "backends/nvidia/compiler.py",
+      "source_path": "third_party/nvidia/backend/compiler.py",
+      "sha256": "e898d9a654e9e51aecb43b263fe61102f7162375c4275307fd1830d18b814eb8",
+      "identical": true
+    },
+    {
+      "installed_path": "backends/nvidia/driver.py",
+      "source_path": "third_party/nvidia/backend/driver.py",
+      "sha256": "966a8105ff35077006b103266c3d8d292a56ad096a2d0dd6833027efb4bd1d50",
+      "identical": true
+    },
+    {
+      "installed_path": "backends/amd/compiler.py",
+      "source_path": "third_party/amd/backend/compiler.py",
+      "sha256": "a39587ad88b66ea78116454125470474c2a5cd783f9d0ab81d607820596004d2",
+      "identical": true
+    }
+  ],
+  "installed_libtriton_sha256": "9c02b511fbc789bf76c763544ec707209f569a9f00da28ea5033f88fe2c646a8",
+  "source_build_status": "triton_opt_built_and_filechecked",
+  "validation": {
+    "offline_target": "cuda:89",
+    "offline_compile_cases": [
+      "row_read",
+      "col_read",
+      "sum_one_warp",
+      "sum_four_warps",
+      "dot_one_stage",
+      "dot_three_stages"
+    ],
+    "offline_outputs": [
+      "ttir",
+      "ttgir",
+      "llir",
+      "ptx",
+      "cubin"
+    ],
+    "canonicalizer": "passed, arith.addi removed",
+    "layout_stages": "passed on col_read",
+    "gpu_execution_this_update": false,
+    "raw_output_directory": "artifacts/triton-baseline-3.8.0/compiled"
+  },
+  "native_build": {
+    "source_commit": "c01b6774b1865984607d89d89d3a10833de92037",
+    "source_clean": true,
+    "binary": "artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+    "binary_sha256": "c4a1543f10e36deefac03a519098b8b2c4ae18e7702ef877676e66be4ccedc9a",
+    "version_output": "LLVM (http://llvm.org/):\n  LLVM version 23.0.0git\n  Optimized build with assertions.",
+    "llvm_dependency": "5f07f818b51b786b0a87b4e514882600ecba112f",
+    "llvm_directory": "artifacts/cache/triton-build/llvm/llvm-5f07f818-ubuntu-x64-1",
+    "codegen_backends": [
+      "nvidia",
+      "amd"
+    ],
+    "python_module_built": false,
+    "gpu_execution": false,
+    "tests": [
+      {
+        "name": "canonicalize",
+        "input": "blog/examples/triton/fold_offset.mlir",
+        "passes": [
+          "--canonicalize"
+        ],
+        "filecheck_exit_code": 0
+      },
+      {
+        "name": "upstream-combine",
+        "input": "upstream/triton-3.8.0/test/Triton/combine.mlir",
+        "passes": [
+          "--canonicalize",
+          "--triton-combine"
+        ],
+        "filecheck_exit_code": 0
+      }
+    ],
+    "verified_on": "2026-11-30",
+    "configuration": {
+      "CMAKE_BUILD_TYPE": "Release",
+      "CMAKE_CXX_COMPILER": "/usr/bin/clang++",
+      "compiler_version": "Ubuntu clang version 14.0.0-1ubuntu1.1",
+      "TRITON_BUILD_PYTHON_MODULE": false,
+      "TRITON_BUILD_PROTON": false,
+      "TRITON_BUILD_UT": false,
+      "TRITON_CODEGEN_BACKENDS": "nvidia;amd"
+    },
+    "python_package_unchanged": true,
+    "raw_output_directory": "artifacts/triton-route-refinement-20261130"
+  }
+}

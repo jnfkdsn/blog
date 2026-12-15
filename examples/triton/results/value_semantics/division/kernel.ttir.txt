@@ -1,0 +1,14 @@
+module {
+  tt.func public @division(%arg0: !tt.ptr<i32>, %arg1: !tt.ptr<i32>) attributes {noinline = false} {
+    %c3_i32 = arith.constant 3 : i32
+    %c1_i32 = arith.constant 1 : i32
+    %c-3_i32 = arith.constant -3 : i32
+    %0 = tt.load %arg0 : !tt.ptr<i32>
+    tt.store %arg1, %c-3_i32 : !tt.ptr<i32>
+    %1 = tt.addptr %arg1, %c1_i32 : !tt.ptr<i32>, i32
+    %2 = arith.divsi %0, %c3_i32 : i32
+    tt.store %1, %2 : !tt.ptr<i32>
+    tt.return
+  }
+}
+

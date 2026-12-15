@@ -1,0 +1,248 @@
+{
+  "kind": "CPU event interleaving and traffic algebra; no GPU/network timing",
+  "protocol": {
+    "ordered": {
+      "safe_completed": 1,
+      "bad_read_prefixes": 0,
+      "blocked": 0,
+      "first_bad_trace": null
+    },
+    "early_signal": {
+      "safe_completed": 25,
+      "bad_read_prefixes": 18,
+      "blocked": 0,
+      "first_bad_trace": [
+        "P0:signal",
+        "P0:w0",
+        "P0:w1",
+        "C0:wait",
+        "C0:r0=1 (expected 1)",
+        "C0:r1=1 (expected 1)",
+        "C0:credit",
+        "P1:signal",
+        "P1:w0",
+        "C1:wait",
+        "C1:r0=2 (expected 2)",
+        "C1:r1=1 (expected 2)"
+      ]
+    },
+    "no_credit": {
+      "safe_completed": 7,
+      "bad_read_prefixes": 11,
+      "blocked": 0,
+      "first_bad_trace": [
+        "P0:w0",
+        "P0:w1",
+        "P0:signal",
+        "P1:w0",
+        "P1:w1",
+        "P1:signal",
+        "C0:wait",
+        "C0:r0=2 (expected 1)"
+      ]
+    },
+    "stale_flag": {
+      "safe_completed": 19,
+      "bad_read_prefixes": 3,
+      "blocked": 0,
+      "first_bad_trace": [
+        "P0:w0",
+        "P0:w1",
+        "P0:signal",
+        "C0:wait",
+        "C0:r0=1 (expected 1)",
+        "C0:r1=1 (expected 1)",
+        "C0:credit",
+        "P1:w0",
+        "C1:wait",
+        "C1:r0=2 (expected 2)",
+        "C1:r1=1 (expected 2)"
+      ]
+    }
+  },
+  "costs": {
+    "balanced_routes": [
+      {
+        "P": 2,
+        "T_local": 16,
+        "k": 1,
+        "D": 128,
+        "bytes_per_element": 2,
+        "a2a_dispatch_return_sent_each_rank": 4096,
+        "allgather_reducescatter_sent_each_rank": 8192,
+        "replicated_input_ring_allreduce_sent_each_rank": 8192,
+        "sharded_input_allgather_allreduce_sent_each_rank": 12288
+      },
+      {
+        "P": 2,
+        "T_local": 16,
+        "k": 2,
+        "D": 128,
+        "bytes_per_element": 2,
+        "a2a_dispatch_return_sent_each_rank": 8192,
+        "allgather_reducescatter_sent_each_rank": 8192,
+        "replicated_input_ring_allreduce_sent_each_rank": 8192,
+        "sharded_input_allgather_allreduce_sent_each_rank": 12288
+      },
+      {
+        "P": 4,
+        "T_local": 16,
+        "k": 1,
+        "D": 128,
+        "bytes_per_element": 2,
+        "a2a_dispatch_return_sent_each_rank": 6144,
+        "allgather_reducescatter_sent_each_rank": 24576,
+        "replicated_input_ring_allreduce_sent_each_rank": 24576,
+        "sharded_input_allgather_allreduce_sent_each_rank": 36864
+      },
+      {
+        "P": 4,
+        "T_local": 16,
+        "k": 2,
+        "D": 128,
+        "bytes_per_element": 2,
+        "a2a_dispatch_return_sent_each_rank": 12288,
+        "allgather_reducescatter_sent_each_rank": 24576,
+        "replicated_input_ring_allreduce_sent_each_rank": 24576,
+        "sharded_input_allgather_allreduce_sent_each_rank": 36864
+      },
+      {
+        "P": 4,
+        "T_local": 16,
+        "k": 4,
+        "D": 128,
+        "bytes_per_element": 2,
+        "a2a_dispatch_return_sent_each_rank": 24576,
+        "allgather_reducescatter_sent_each_rank": 24576,
+        "replicated_input_ring_allreduce_sent_each_rank": 24576,
+        "sharded_input_allgather_allreduce_sent_each_rank": 36864
+      },
+      {
+        "P": 8,
+        "T_local": 16,
+        "k": 1,
+        "D": 128,
+        "bytes_per_element": 2,
+        "a2a_dispatch_return_sent_each_rank": 7168,
+        "allgather_reducescatter_sent_each_rank": 57344,
+        "replicated_input_ring_allreduce_sent_each_rank": 57344,
+        "sharded_input_allgather_allreduce_sent_each_rank": 86016
+      },
+      {
+        "P": 8,
+        "T_local": 16,
+        "k": 2,
+        "D": 128,
+        "bytes_per_element": 2,
+        "a2a_dispatch_return_sent_each_rank": 14336,
+        "allgather_reducescatter_sent_each_rank": 57344,
+        "replicated_input_ring_allreduce_sent_each_rank": 57344,
+        "sharded_input_allgather_allreduce_sent_each_rank": 86016
+      },
+      {
+        "P": 8,
+        "T_local": 16,
+        "k": 4,
+        "D": 128,
+        "bytes_per_element": 2,
+        "a2a_dispatch_return_sent_each_rank": 28672,
+        "allgather_reducescatter_sent_each_rank": 57344,
+        "replicated_input_ring_allreduce_sent_each_rank": 57344,
+        "sharded_input_allgather_allreduce_sent_each_rank": 86016
+      }
+    ],
+    "skew_bf16_dispatch": {
+      "remote_assignments": 12,
+      "remote_unique_token_destinations": 6,
+      "before_bytes": 96,
+      "after_bytes": 48
+    },
+    "ideal_chunk_model": [
+      {
+        "chunks": 1,
+        "comm_each": 8.2,
+        "compute_each": 24.0,
+        "makespan": 32.2
+      },
+      {
+        "chunks": 2,
+        "comm_each": 4.2,
+        "compute_each": 12.0,
+        "makespan": 28.2
+      },
+      {
+        "chunks": 4,
+        "comm_each": 2.2,
+        "compute_each": 6.0,
+        "makespan": 26.2
+      },
+      {
+        "chunks": 8,
+        "comm_each": 1.2,
+        "compute_each": 3.0,
+        "makespan": 25.2
+      },
+      {
+        "chunks": 16,
+        "comm_each": 0.7,
+        "compute_each": 1.5,
+        "makespan": 24.7
+      },
+      {
+        "chunks": 32,
+        "comm_each": 0.45,
+        "compute_each": 0.75,
+        "makespan": 24.45
+      },
+      {
+        "chunks": 128,
+        "comm_each": 0.2625,
+        "compute_each": 0.1875,
+        "makespan": 33.78749999999996
+      }
+    ]
+  },
+  "capacity_and_tiles": {
+    "capacity_checks": 3616,
+    "tile_rank_ranges": [
+      {
+        "start": 0,
+        "ranks": [
+          0
+        ]
+      },
+      {
+        "start": 64,
+        "ranks": [
+          0,
+          1
+        ]
+      },
+      {
+        "start": 128,
+        "ranks": [
+          1
+        ]
+      },
+      {
+        "start": 192,
+        "ranks": [
+          2
+        ]
+      },
+      {
+        "start": 256,
+        "ranks": [
+          2,
+          3
+        ]
+      },
+      {
+        "start": 320,
+        "ranks": [
+          3
+        ]
+      }
+    ]
+  }
+}

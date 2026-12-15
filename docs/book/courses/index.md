@@ -1,11 +1,37 @@
 ---
-prev: false
-next: false
+layout: page
+sidebar: false
+aside: false
+title: 课程目录
+description: 按方向查看已有课程，查找章节和文章，继续上次阅读。
 ---
 
-# 课程索引
+<script setup>
+import CourseDirectory from '../../.vitepress/theme/CourseDirectory.vue'
+</script>
 
-- [传统编译原理](./traditional-compiler/index.md)　从源文件读到有类型的树、控制流图和 SSA。
-- [MLIR 与多层中间表示](./mlir/index.md)　从读懂一个操作到自己生成两套可以执行的 IR。
+<main class="library-page library-index">
+<div class="book-width">
 
-[怎样衔接两门课](../index.md)
+<span id="课程索引"></span>
+
+<CourseDirectory />
+
+<section class="reference-links">
+
+## 其他可读系列
+
+[TVM](../../notes/compile/tvm/index.md) · [PyTorch Compiler 与 Inductor](../../notes/compile/pytorch-compiler/index.md) · [Triton](../../notes/compile/triton/chapter_plan.md) · [GPU 体系结构](../../notes/hardware/gpu/index.md) · [NPU 体系结构](../../notes/hardware/npu/index.md)
+
+</section>
+
+<section class="reference-links">
+
+## 完整课程规划
+
+[AI Compiler 八部总目录](../compiler/curriculum.md)和 [AI Infra 课程设计](../infra/curriculum.md)也收录了还在建设的课程。想按问题串起不同课程，可以从[学习路线](../index.md)开始。
+
+</section>
+
+</div>
+</main>

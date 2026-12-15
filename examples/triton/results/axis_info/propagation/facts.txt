@@ -1,0 +1,31 @@
+function/value | contiguity | divisibility | constancy | constant_value
+arithmetic/%eight | [1] | [8] | [1] | 8
+arithmetic/%base | [1] | [8] | [1] | None
+arithmetic/%bases | [1] | [8] | [8] | None
+arithmetic/%range | [8] | [1073741824] | [1] | None
+arithmetic/%sum | [8] | [8] | [1] | None
+arithmetic/%ones | [1] | [1] | [8] | 1
+arithmetic/%shifted | [8] | [1] | [1] | None
+arithmetic/%twice | [1] | [2] | [1] | None
+arithmetic/%twos | [1] | [2] | [8] | 2
+arithmetic/%strided | [1] | [2] | [1] | None
+arithmetic/%odd | [8] | [1] | [1] | None
+arithmetic/%odd_twice | [1] | [1] | [1] | None
+merge/%b | [4] | [16] | [1] | None
+merge/%selected | [2] | [2] | [1] | None
+merge/%joined | [2] | [2] | [1] | None
+loop/%zero | [1] | [4611686018427387904] | [1] | 0
+loop/%one | [1] | [1] | [1] | 1
+loop/%init | [8] | [16] | [1] | None
+loop/%step | [1] | [8] | [8] | 8
+loop/%next | [8] | [8] | [1] | None
+loop/%final | [8] | [8] | [1] | None
+two_axes/%i | [8] | [1073741824] | [1] | None
+two_axes/%j | [16] | [1073741824] | [1] | None
+two_axes/%i1 | [8, 1] | [1073741824, 1] | [1, 1] | None
+two_axes/%j1 | [1, 16] | [1, 1073741824] | [1, 1] | None
+two_axes/%rows | [8, 1] | [1073741824, 1] | [1, 16] | None
+two_axes/%cols | [1, 16] | [1, 1073741824] | [8, 1] | None
+two_axes/%stride | [1, 1] | [16, 16] | [8, 16] | 16
+two_axes/%row_offsets | [1, 1] | [16, 16] | [1, 16] | None
+two_axes/%offsets | [1, 16] | [1, 16] | [1, 1] | None

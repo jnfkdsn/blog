@@ -1,14 +1,14 @@
 ---
 order: 30
 title: 低比特量化
-updated: 2026-10-17
+updated: 2026-11-24
 ---
 
 # 低比特量化
 
 量化用更少的比特表示权重、激活或缓存，以减少存储与数据搬运，并在硬件支持时使用相应的低精度计算。理解量化需要同时观察数值误差、实际执行的数据流，以及部署后的性能。
 
-这组内容整理自 [A Survey of Low-bit Large Language Models: Basics, Systems, and Algorithms](https://doi.org/10.48550/arXiv.2409.16694) 的阅读笔记，按主题拆分保留原有解释。文中工具和算法描述属于该综述笔记的范围，不能据此推断某个当前软件版本已支持相应实现。
+本组整理自 [A Survey of Low-bit Large Language Models: Basics, Systems, and Algorithms](https://doi.org/10.48550/arXiv.2409.16694)。算法与工具按该综述的讨论范围介绍；实际实现支持以所用项目版本为准。
 
 ## 阅读顺序
 
@@ -24,4 +24,4 @@ updated: 2026-10-17
 
 ## 与其他部分的连接
 
-[低精度计算基础](/notes/kernels/cuda/low_precision)解释硬件计算中的存储、乘法和累加精度；[CUDA GEMM](/posts/GEMM)与 [Triton GEMM](/posts/triton_gemm)提供具体算子实践。量化后的 bit 数减少，并不自动说明完整模型执行更快，需要结合真实实现测量。
+[低精度计算基础](/notes/kernels/cuda/low_precision)介绍存储、乘法和累加精度；[CUDA GEMM](/posts/GEMM)与 [Triton GEMM](/posts/triton_gemm)展示算子实现。结合生成代码和实际测量，可以继续分析量化如何影响端到端耗时。

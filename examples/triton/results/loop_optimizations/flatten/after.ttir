@@ -1,0 +1,52 @@
+module {
+  tt.func public @nested(%arg0: !tt.ptr<i32>, %arg1: i32, %arg2: i32) {
+    %c-1_i32 = arith.constant -1 : i32
+    %c1100_i32 = arith.constant 1100 : i32
+    %c0_i32 = arith.constant 0 : i32
+    %c1_i32 = arith.constant 1 : i32
+    %c10_i32 = arith.constant 10 : i32
+    %c100_i32 = arith.constant 100 : i32
+    %c1000_i32 = arith.constant 1000 : i32
+    %0 = arith.cmpi eq, %arg2, %c0_i32 : i32
+    %1 = scf.if %0 -> (i32) {
+      %2 = scf.for %arg3 = %c0_i32 to %arg1 step %c1_i32 iter_args(%arg4 = %c0_i32) -> (i32)  : i32 {
+        %3 = arith.addi %arg4, %c1100_i32 : i32
+        scf.yield %3 : i32
+      } {tt.flatten}
+      scf.yield %2 : i32
+    } else {
+      %2 = arith.maxsi %arg2, %c1_i32 : i32
+      %3 = arith.muli %arg1, %2 : i32
+      %4:7 = scf.for %arg3 = %c0_i32 to %3 step %c1_i32 iter_args(%arg4 = %c0_i32, %arg5 = %c-1_i32, %arg6 = %c0_i32, %arg7 = %c0_i32, %arg8 = %c0_i32, %arg9 = %c0_i32, %arg10 = %c0_i32) -> (i32, i32, i32, i32, i32, i32, i32)  : i32 {
+        %5 = arith.cmpi eq, %arg4, %c0_i32 : i32
+        %6 = arith.select %5, %c0_i32, %arg7 : i32
+        %7:4 = scf.if %5 -> (i32, i32, i32, i32) {
+          %16 = arith.addi %arg5, %c1_i32 : i32
+          %17 = arith.addi %arg6, %c100_i32 : i32
+          %18 = arith.muli %16, %c10_i32 : i32
+          scf.yield %17, %18, %17, %16 : i32, i32, i32, i32
+        } else {
+          scf.yield %arg9, %arg10, %arg8, %arg5 : i32, i32, i32, i32
+        }
+        %8 = arith.addi %7#1, %6 : i32
+        %9 = arith.addi %7#2, %8 : i32
+        %10 = arith.addi %6, %c1_i32 : i32
+        %11 = arith.subi %2, %c1_i32 : i32
+        %12 = arith.cmpi eq, %arg4, %11 : i32
+        %13 = scf.if %12 -> (i32) {
+          %16 = arith.addi %9, %c1000_i32 : i32
+          scf.yield %16 : i32
+        } else {
+          scf.yield %arg6 : i32
+        }
+        %14 = arith.addi %arg4, %c1_i32 : i32
+        %15 = arith.select %12, %c0_i32, %14 : i32
+        scf.yield %15, %7#3, %13, %10, %9, %7#0, %7#1 : i32, i32, i32, i32, i32, i32, i32
+      }
+      scf.yield %4#2 : i32
+    }
+    tt.store %arg0, %1 : !tt.ptr<i32>
+    tt.return
+  }
+}
+

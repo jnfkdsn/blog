@@ -1,0 +1,16 @@
+; Integer slice extracted from the real affine module.
+define void @addresses(i32 noundef range(i32 0, 2147483647) %pid, i32 noundef range(i32 0, 1024) %tid, ptr %out) {
+  %v9 = shl i32 %pid, 8
+  %v11 = shl nuw nsw i32 %tid, 1
+  %v12 = and i32 %v11, 254
+  %v13 = or disjoint i32 %v12, 1
+  %v14 = or disjoint i32 %v9, %v12
+  %v15 = or disjoint i32 %v9, %v13
+  %v16 = sext i32 %v14 to i64
+  %v18 = sext i32 %v15 to i64
+  %out0 = getelementptr i64, ptr %out, i64 0
+  store i64 %v16, ptr %out0, align 8
+  %out1 = getelementptr i64, ptr %out, i64 1
+  store i64 %v18, ptr %out1, align 8
+  ret void
+}

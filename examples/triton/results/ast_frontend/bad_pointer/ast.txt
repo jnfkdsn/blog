@@ -1,0 +1,40 @@
+Module(
+  body=[
+    FunctionDef(
+      name='invalid_pointer',
+      args=arguments(
+        posonlyargs=[],
+        args=[
+          arg(arg='x'),
+          arg(arg='out')],
+        kwonlyargs=[],
+        kw_defaults=[],
+        defaults=[]),
+      body=[
+        Assign(
+          targets=[
+            Name(id='p', ctx=Store())],
+          value=BinOp(
+            left=Name(id='x', ctx=Load()),
+            op=Add(),
+            right=Constant(value=0.5))),
+        Expr(
+          value=Call(
+            func=Attribute(
+              value=Name(id='tl', ctx=Load()),
+              attr='store',
+              ctx=Load()),
+            args=[
+              Name(id='out', ctx=Load()),
+              Call(
+                func=Attribute(
+                  value=Name(id='tl', ctx=Load()),
+                  attr='load',
+                  ctx=Load()),
+                args=[
+                  Name(id='p', ctx=Load())],
+                keywords=[])],
+            keywords=[]))],
+      decorator_list=[],
+      type_params=[])],
+  type_ignores=[])

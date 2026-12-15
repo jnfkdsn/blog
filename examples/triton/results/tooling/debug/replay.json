@@ -1,0 +1,14 @@
+{
+  "ttir": {
+    "exit": 0,
+    "output_bytes": 685
+  },
+  "ttgir": {
+    "exit": 0,
+    "output_bytes": 1021
+  },
+  "llir": {
+    "exit": 0,
+    "output_bytes": 2173
+  }
+}

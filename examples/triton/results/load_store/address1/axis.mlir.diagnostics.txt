@@ -1,0 +1,42 @@
+/workspace/blog/examples/triton/load_store/address1.mlir:6:12: remark: %0 = tt.get_program_id x : i32 => contiguity = [1], divisibility = [1], constancy = [1], constant_value = <none>
+    %pid = tt.get_program_id x : i32
+           ^
+/workspace/blog/examples/triton/load_store/address1.mlir:7:14: remark: %c128_i32 = arith.constant 128 : i32 => contiguity = [1], divisibility = [128], constancy = [1], constant_value = 128
+    %block = arith.constant 128 : i32
+             ^
+/workspace/blog/examples/triton/load_store/address1.mlir:8:14: remark: %1 = arith.muli %0, %c128_i32 : i32 => contiguity = [1], divisibility = [128], constancy = [1], constant_value = <none>
+    %start = arith.muli %pid, %block : i32
+             ^
+/workspace/blog/examples/triton/load_store/address1.mlir:9:15: remark: %2 = tt.splat %1 : i32 -> tensor<128xi32, #ttg.blocked<{sizePerThread = [4], threadsPerWarp = [32], warpsPerCTA = [1], order = [0]}>> => contiguity = [1], divisibility = [128], constancy = [128], constant_value = <none>
+    %startv = tt.splat %start : i32 -> tensor<128xi32, #layout>
+              ^
+/workspace/blog/examples/triton/load_store/address1.mlir:10:14: remark: %3 = tt.make_range {end = 128 : i32, start = 0 : i32} : tensor<128xi32, #ttg.blocked<{sizePerThread = [4], threadsPerWarp = [32], warpsPerCTA = [1], order = [0]}>> => contiguity = [128], divisibility = [1073741824], constancy = [1], constant_value = <none>
+    %range = tt.make_range {start = 0 : i32, end = 128 : i32} : tensor<128xi32, #layout>
+             ^
+/workspace/blog/examples/triton/load_store/address1.mlir:11:10: remark: %4 = arith.addi %2, %3 : tensor<128xi32, #ttg.blocked<{sizePerThread = [4], threadsPerWarp = [32], warpsPerCTA = [1], order = [0]}>> => contiguity = [128], divisibility = [128], constancy = [1], constant_value = <none>
+    %i = arith.addi %startv, %range : tensor<128xi32, #layout>
+         ^
+/workspace/blog/examples/triton/load_store/address1.mlir:12:11: remark: %5 = tt.splat %arg2 : i32 -> tensor<128xi32, #ttg.blocked<{sizePerThread = [4], threadsPerWarp = [32], warpsPerCTA = [1], order = [0]}>> => contiguity = [1], divisibility = [4], constancy = [128], constant_value = <none>
+    %nv = tt.splat %n : i32 -> tensor<128xi32, #layout>
+          ^
+/workspace/blog/examples/triton/load_store/address1.mlir:13:13: remark: %6 = arith.cmpi slt, %4, %5 : tensor<128xi32, #ttg.blocked<{sizePerThread = [4], threadsPerWarp = [32], warpsPerCTA = [1], order = [0]}>> => contiguity = [1], divisibility = [1], constancy = [4], constant_value = <none>
+    %mask = arith.cmpi slt, %i, %nv : tensor<128xi32, #layout>
+            ^
+/workspace/blog/examples/triton/load_store/address1.mlir:14:11: remark: %7 = tt.splat %arg0 : !tt.ptr<f32> -> tensor<128x!tt.ptr<f32>, #ttg.blocked<{sizePerThread = [4], threadsPerWarp = [32], warpsPerCTA = [1], order = [0]}>> => contiguity = [1], divisibility = [4], constancy = [128], constant_value = <none>
+    %xb = tt.splat %x : !tt.ptr<f32> -> tensor<128x!tt.ptr<f32>, #layout>
+          ^
+/workspace/blog/examples/triton/load_store/address1.mlir:15:11: remark: %8 = tt.addptr %7, %4 : tensor<128x!tt.ptr<f32>, #ttg.blocked<{sizePerThread = [4], threadsPerWarp = [32], warpsPerCTA = [1], order = [0]}>>, tensor<128xi32, #ttg.blocked<{sizePerThread = [4], threadsPerWarp = [32], warpsPerCTA = [1], order = [0]}>> => contiguity = [128], divisibility = [4], constancy = [1], constant_value = <none>
+    %xp = tt.addptr %xb, %i : tensor<128x!tt.ptr<f32>, #layout>, tensor<128xi32, #layout>
+          ^
+/workspace/blog/examples/triton/load_store/address1.mlir:16:14: remark: %cst = arith.constant dense<-7.000000e+00> : tensor<128xf32, #ttg.blocked<{sizePerThread = [4], threadsPerWarp = [32], warpsPerCTA = [1], order = [0]}>> => contiguity = [1], divisibility = [1], constancy = [1], constant_value = <none>
+    %other = arith.constant dense<-7.0> : tensor<128xf32, #layout>
+             ^
+/workspace/blog/examples/triton/load_store/address1.mlir:17:10: remark: %9 = tt.load %8, %6, %cst : tensor<128x!tt.ptr<f32>, #ttg.blocked<{sizePerThread = [4], threadsPerWarp = [32], warpsPerCTA = [1], order = [0]}>> => contiguity = [1], divisibility = [1], constancy = [1], constant_value = <none>
+    %v = tt.load %xp, %mask, %other : tensor<128x!tt.ptr<f32>, #layout>
+         ^
+/workspace/blog/examples/triton/load_store/address1.mlir:18:11: remark: %10 = tt.splat %arg1 : !tt.ptr<f32> -> tensor<128x!tt.ptr<f32>, #ttg.blocked<{sizePerThread = [4], threadsPerWarp = [32], warpsPerCTA = [1], order = [0]}>> => contiguity = [1], divisibility = [16], constancy = [128], constant_value = <none>
+    %yb = tt.splat %y : !tt.ptr<f32> -> tensor<128x!tt.ptr<f32>, #layout>
+          ^
+/workspace/blog/examples/triton/load_store/address1.mlir:19:11: remark: %11 = tt.addptr %10, %4 : tensor<128x!tt.ptr<f32>, #ttg.blocked<{sizePerThread = [4], threadsPerWarp = [32], warpsPerCTA = [1], order = [0]}>>, tensor<128xi32, #ttg.blocked<{sizePerThread = [4], threadsPerWarp = [32], warpsPerCTA = [1], order = [0]}>> => contiguity = [128], divisibility = [16], constancy = [1], constant_value = <none>
+    %yp = tt.addptr %yb, %i : tensor<128x!tt.ptr<f32>, #layout>, tensor<128xi32, #layout>
+          ^

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="365" viewBox="0 0 1040 365" role="img" aria-labelledby="title desc">
+ <title id="title">接收槽位的就绪与归还协议</title>
+ <desc id="desc">生产者取得槽位并写入，传输完成且目的端可见后发布第g代就绪信号。消费者等待并读取，最后一次读取结束后归还槽位，生产者才能覆盖为下一代。</desc>
+ <defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="none" stroke="#40546b" stroke-width="1.5"/></marker></defs>
+ <rect width="1040" height="365" rx="12" fill="#f8fafc"/>
+ <g font-family="sans-serif" fill="#172b45" text-anchor="middle">
+  <text x="520" y="35" font-size="22" font-weight="bold">同一接收槽位：先交付，再归还</text>
+  <g fill="#dbeafe" stroke="#3b70b4" stroke-width="1.5">
+   <rect x="55" y="80" width="250" height="70" rx="8"/>
+   <rect x="395" y="80" width="250" height="70" rx="8"/>
+   <rect x="735" y="80" width="250" height="70" rx="8"/>
+  </g>
+  <g fill="#e1f2e9" stroke="#388264" stroke-width="1.5">
+   <rect x="735" y="225" width="250" height="70" rx="8"/>
+   <rect x="395" y="225" width="250" height="70" rx="8"/>
+   <rect x="55" y="225" width="250" height="70" rx="8"/>
+  </g>
+  <g font-size="18">
+   <text x="180" y="109">取得空闲槽位</text><text x="180" y="135">写入第 g 代 payload</text>
+   <text x="520" y="109">传输满足交付条件</text><text x="520" y="135">目的端数据可见</text>
+   <text x="860" y="109">发布 ready(g)</text><text x="860" y="135">通知与 payload 有序</text>
+   <text x="860" y="254">等待本轮 ready(g)</text><text x="860" y="280">acquire 后开始读取</text>
+   <text x="520" y="254">消费输入</text><text x="520" y="280">等待最后一次读取结束</text>
+   <text x="180" y="254">归还 credit(g)</text><text x="180" y="280">允许第 g+1 代覆盖</text>
+  </g>
+  <g stroke="#40546b" stroke-width="2" fill="none" marker-end="url(#arrow)">
+   <path d="M305 115 H390"/><path d="M645 115 H730"/>
+   <path d="M860 150 V220"/>
+   <path d="M735 260 H650"/><path d="M395 260 H310"/>
+   <path d="M180 225 V155"/>
+  </g>
+  <text x="520" y="190" font-size="17">ready 管可读；credit 管可覆盖</text>
+  <text x="520" y="337" font-size="16">同一槽位复用时，信号需要区分世代；多个读者共同决定最后一次读取。</text>
+ </g>
+</svg>

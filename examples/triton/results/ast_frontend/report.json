@@ -1,0 +1,54 @@
+{
+  "version": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "target": "sm_89",
+  "cases": [
+    {
+      "case": "float",
+      "signature": {
+        "x": "*fp32",
+        "y": "*fp32",
+        "n": "i32",
+        "BLOCK": "constexpr"
+      },
+      "constants": {
+        "BLOCK": 8
+      },
+      "rejected": false
+    },
+    {
+      "case": "integer",
+      "signature": {
+        "x": "*i32",
+        "y": "*i32",
+        "n": "i32",
+        "BLOCK": "constexpr"
+      },
+      "constants": {
+        "BLOCK": 8
+      },
+      "rejected": false
+    },
+    {
+      "case": "constant_n",
+      "signature": {
+        "x": "*fp32",
+        "y": "*fp32",
+        "n": "constexpr",
+        "BLOCK": "constexpr"
+      },
+      "constants": {
+        "BLOCK": 8,
+        "n": 3
+      },
+      "rejected": false
+    },
+    {
+      "case": "bad_pointer",
+      "rejected": true,
+      "diagnostic": "at 2:8:\ndef invalid_pointer(x, out):\n    p = x + 0.5\n        ^\nIncompatibleTypeErrorImpl('invalid operands of type pointer<fp32> and triton.language.float32')"
+    }
+  ],
+  "device_execution": false,
+  "observer_sha256": "b4077e1b5e9a1f5cecb6b1719bdddc03ca806cf2b7aa559d197f1ef819e6f045"
+}

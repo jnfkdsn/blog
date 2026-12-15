@@ -1,0 +1,48 @@
+{
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "triton": "3.8.0",
+  "target": "sm_89",
+  "shape": [
+    128
+  ],
+  "dtype": "f32",
+  "size_per_thread": 1,
+  "num_warps": 2,
+  "slots": 2,
+  "mapped_positions": 128,
+  "lowered_counts": {
+    "llvm.fmul": 2,
+    "llvm.fadd": 2,
+    "llvm.extractvalue": 8,
+    "llvm.insertvalue": 4
+  },
+  "cleaned_counts": {
+    "llvm.fmul": 2,
+    "llvm.fadd": 2,
+    "llvm.extractvalue": 6,
+    "llvm.insertvalue": 2
+  },
+  "shared_bytes": 0,
+  "enable_fp_fusion": false,
+  "commands": [
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "blog/examples/triton/results/local_values/two_warps/input.mlir",
+      "--allocate-shared-memory-nv=compute-capability=89 ptx-version=88",
+      "--convert-triton-gpu-to-llvm=compute-capability=89 ptx-version=88",
+      "--reconcile-unrealized-casts",
+      "--verify-each"
+    ],
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "blog/examples/triton/results/local_values/two_warps/lowered.mlir",
+      "--canonicalize",
+      "--cse",
+      "--verify-each"
+    ]
+  ],
+  "device_execution": false,
+  "input_sha256": "0354eb72801bd7c23f416c6eba7927361e3f6f16b44ecddc4e9986a3592a6827",
+  "observer_sha256": "8ab430771f4c4bb2f9bf6b592956ab87bd6728889453e82fe6225cb1a7c2a561",
+  "tool_sha256": "c4a1543f10e36deefac03a519098b8b2c4ae18e7702ef877676e66be4ccedc9a"
+}

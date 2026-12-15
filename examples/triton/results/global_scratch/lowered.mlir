@@ -1,0 +1,146 @@
+module attributes {ttg.global_scratch_memory_alignment = 64 : i32, ttg.global_scratch_memory_size = 256 : i32, "ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 4 : i32, ttg.profile_scratch_memory_alignment = 1 : i32, ttg.profile_scratch_memory_size = 0 : i32, ttg.target = "cuda:89", "ttg.threads-per-warp" = 32 : i32} {
+  llvm.mlir.global external @global_smem() {addr_space = 3 : i32, alignment = 16 : i64} : !llvm.array<0 x i8>
+  llvm.func @scratch(%arg0: !llvm.ptr<1> {tt.pointee_type = i32}, %arg1: !llvm.ptr<1>, %arg2: !llvm.ptr<1>) attributes {nvvm.kernel = 1 : ui1, nvvm.reqntid = array<i32: 128>, ttg.global_scratch_memory_alignment = 64 : i32, ttg.global_scratch_memory_size = 256 : i32, ttg.profile_scratch_memory_alignment = 1 : i32, ttg.profile_scratch_memory_size = 0 : i32} {
+    %0 = llvm.mlir.constant(0 : i32) : i32
+    %1 = nvvm.read.ptx.sreg.ctaid.x : i32
+    %2 = nvvm.read.ptx.sreg.ctaid.y : i32
+    %3 = nvvm.read.ptx.sreg.ctaid.z : i32
+    %4 = nvvm.read.ptx.sreg.nctaid.x : i32
+    %5 = nvvm.read.ptx.sreg.nctaid.y : i32
+    %6 = llvm.zext %3 : i32 to i64
+    %7 = llvm.zext %2 : i32 to i64
+    %8 = llvm.zext %5 : i32 to i64
+    %9 = llvm.mul %6, %8 : i64
+    %10 = llvm.add %7, %9 : i64
+    %11 = llvm.zext %1 : i32 to i64
+    %12 = llvm.zext %4 : i32 to i64
+    %13 = llvm.mul %10, %12 : i64
+    %14 = llvm.add %11, %13 : i64
+    %15 = llvm.mlir.constant(256 : i64) : i64
+    %16 = llvm.mul %14, %15 : i64
+    %17 = llvm.zext %0 : i32 to i64
+    %18 = llvm.add %16, %17 : i64
+    %19 = llvm.getelementptr %arg1[%18] : (!llvm.ptr<1>, i64) -> !llvm.ptr<1>, i8
+    %20 = llvm.mlir.constant(128 : i32) : i32
+    %21 = nvvm.read.ptx.sreg.ctaid.x : i32
+    %22 = nvvm.read.ptx.sreg.ctaid.y : i32
+    %23 = nvvm.read.ptx.sreg.ctaid.z : i32
+    %24 = nvvm.read.ptx.sreg.nctaid.x : i32
+    %25 = nvvm.read.ptx.sreg.nctaid.y : i32
+    %26 = llvm.zext %23 : i32 to i64
+    %27 = llvm.zext %22 : i32 to i64
+    %28 = llvm.zext %25 : i32 to i64
+    %29 = llvm.mul %26, %28 : i64
+    %30 = llvm.add %27, %29 : i64
+    %31 = llvm.zext %21 : i32 to i64
+    %32 = llvm.zext %24 : i32 to i64
+    %33 = llvm.mul %30, %32 : i64
+    %34 = llvm.add %31, %33 : i64
+    %35 = llvm.mlir.constant(256 : i64) : i64
+    %36 = llvm.mul %34, %35 : i64
+    %37 = llvm.zext %20 : i32 to i64
+    %38 = llvm.add %36, %37 : i64
+    %39 = llvm.getelementptr %arg1[%38] : (!llvm.ptr<1>, i64) -> !llvm.ptr<1>, i8
+    %40 = nvvm.read.ptx.sreg.ctaid.x : i32
+    %41 = nvvm.read.ptx.sreg.ctaid.y : i32
+    %42 = nvvm.read.ptx.sreg.ctaid.z : i32
+    %43 = nvvm.read.ptx.sreg.nctaid.x : i32
+    %44 = nvvm.read.ptx.sreg.nctaid.y : i32
+    %45 = llvm.mul %42, %44 : i32
+    %46 = llvm.add %41, %45 : i32
+    %47 = llvm.mul %46, %43 : i32
+    %48 = llvm.add %40, %47 : i32
+    %49 = llvm.mlir.constant(10 : i32) : i32
+    %50 = llvm.mlir.constant(100 : i32) : i32
+    %51 = llvm.add %48, %49 : i32
+    %52 = llvm.add %48, %50 : i32
+    %53 = llvm.mlir.constant(0 : i32) : i32
+    %54 = nvvm.read.ptx.sreg.tid.x : i32
+    %55 = llvm.mlir.constant(127 : i32) : i32
+    %56 = llvm.and %54, %55 : i32
+    %57 = llvm.mlir.constant(32 : i32) : i32
+    %58 = llvm.urem %56, %57 : i32
+    %59 = ttg.warp_id {omitUniformHint}
+    %60 = llvm.mlir.constant(0 : i32) : i32
+    %61 = llvm.mlir.constant(-1 : i32) : i32
+    %62 = llvm.and %58, %61 : i32
+    %63 = llvm.icmp "eq" %62, %53 : i32
+    %64 = llvm.mlir.constant(-1 : i32) : i32
+    %65 = llvm.and %59, %64 : i32
+    %66 = llvm.icmp "eq" %65, %53 : i32
+    %67 = llvm.and %63, %66 : i1
+    %68 = llvm.mlir.constant(-1 : i32) : i32
+    %69 = llvm.and %60, %68 : i32
+    %70 = llvm.icmp "eq" %69, %53 : i32
+    %71 = llvm.and %67, %70 : i1
+    %72 = llvm.mlir.undef : vector<1xi32>
+    %73 = llvm.bitcast %51 : i32 to i32
+    %74 = llvm.mlir.constant(0 : i32) : i32
+    %75 = llvm.insertelement %73, %72[%74 : i32] : vector<1xi32>
+    %76 = llvm.bitcast %75 : vector<1xi32> to i32
+    %77 = llvm.inline_asm has_side_effects asm_dialect = att operand_attrs = [] "@$2 st.global.b32 [ $1 + 0 ], { $0 };", "r,l,b" %76, %19, %71 : (i32, !llvm.ptr<1>, i1) -> !llvm.void
+    %78 = llvm.mlir.constant(0 : i32) : i32
+    %79 = nvvm.read.ptx.sreg.tid.x : i32
+    %80 = llvm.mlir.constant(127 : i32) : i32
+    %81 = llvm.and %79, %80 : i32
+    %82 = llvm.mlir.constant(32 : i32) : i32
+    %83 = llvm.urem %81, %82 : i32
+    %84 = ttg.warp_id {omitUniformHint}
+    %85 = llvm.mlir.constant(0 : i32) : i32
+    %86 = llvm.mlir.constant(-1 : i32) : i32
+    %87 = llvm.and %83, %86 : i32
+    %88 = llvm.icmp "eq" %87, %78 : i32
+    %89 = llvm.mlir.constant(-1 : i32) : i32
+    %90 = llvm.and %84, %89 : i32
+    %91 = llvm.icmp "eq" %90, %78 : i32
+    %92 = llvm.and %88, %91 : i1
+    %93 = llvm.mlir.constant(-1 : i32) : i32
+    %94 = llvm.and %85, %93 : i32
+    %95 = llvm.icmp "eq" %94, %78 : i32
+    %96 = llvm.and %92, %95 : i1
+    %97 = llvm.mlir.undef : vector<1xi32>
+    %98 = llvm.bitcast %52 : i32 to i32
+    %99 = llvm.mlir.constant(0 : i32) : i32
+    %100 = llvm.insertelement %98, %97[%99 : i32] : vector<1xi32>
+    %101 = llvm.bitcast %100 : vector<1xi32> to i32
+    %102 = llvm.inline_asm has_side_effects asm_dialect = att operand_attrs = [] "@$2 st.global.b32 [ $1 + 0 ], { $0 };", "r,l,b" %101, %39, %96 : (i32, !llvm.ptr<1>, i1) -> !llvm.void
+    nvvm.barrier
+    %103 = llvm.inline_asm has_side_effects asm_dialect = att operand_attrs = [] "mov.u32 $0, 0x0;\0A\09ld.volatile.global.b32 { $0 }, [ $1 + 0 ];", "=r,l" %19 : (!llvm.ptr<1>) -> i32
+    %104 = llvm.bitcast %103 : i32 to vector<1xi32>
+    %105 = llvm.mlir.constant(0 : index) : i32
+    %106 = llvm.extractelement %104[%105 : i32] : vector<1xi32>
+    %107 = llvm.inline_asm has_side_effects asm_dialect = att operand_attrs = [] "mov.u32 $0, 0x0;\0A\09ld.volatile.global.b32 { $0 }, [ $1 + 0 ];", "=r,l" %39 : (!llvm.ptr<1>) -> i32
+    %108 = llvm.bitcast %107 : i32 to vector<1xi32>
+    %109 = llvm.mlir.constant(0 : index) : i32
+    %110 = llvm.extractelement %108[%109 : i32] : vector<1xi32>
+    %111 = llvm.add %106, %110 : i32
+    %112 = llvm.getelementptr %arg0[%48] : (!llvm.ptr<1>, i32) -> !llvm.ptr<1>, i32
+    %113 = llvm.mlir.constant(0 : i32) : i32
+    %114 = nvvm.read.ptx.sreg.tid.x : i32
+    %115 = llvm.mlir.constant(127 : i32) : i32
+    %116 = llvm.and %114, %115 : i32
+    %117 = llvm.mlir.constant(32 : i32) : i32
+    %118 = llvm.urem %116, %117 : i32
+    %119 = ttg.warp_id {omitUniformHint}
+    %120 = llvm.mlir.constant(0 : i32) : i32
+    %121 = llvm.mlir.constant(-1 : i32) : i32
+    %122 = llvm.and %118, %121 : i32
+    %123 = llvm.icmp "eq" %122, %113 : i32
+    %124 = llvm.mlir.constant(-1 : i32) : i32
+    %125 = llvm.and %119, %124 : i32
+    %126 = llvm.icmp "eq" %125, %113 : i32
+    %127 = llvm.and %123, %126 : i1
+    %128 = llvm.mlir.constant(-1 : i32) : i32
+    %129 = llvm.and %120, %128 : i32
+    %130 = llvm.icmp "eq" %129, %113 : i32
+    %131 = llvm.and %127, %130 : i1
+    %132 = llvm.mlir.undef : vector<1xi32>
+    %133 = llvm.bitcast %111 : i32 to i32
+    %134 = llvm.mlir.constant(0 : i32) : i32
+    %135 = llvm.insertelement %133, %132[%134 : i32] : vector<1xi32>
+    %136 = llvm.bitcast %135 : vector<1xi32> to i32
+    %137 = llvm.inline_asm has_side_effects asm_dialect = att operand_attrs = [] "@$2 st.global.b32 [ $1 + 0 ], { $0 };", "r,l,b" %136, %112, %131 : (i32, !llvm.ptr<1>, i1) -> !llvm.void
+    llvm.return
+  }
+}
+

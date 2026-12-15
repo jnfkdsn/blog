@@ -1,0 +1,438 @@
+{
+  "triton": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "target": "sm_89",
+  "BM": 64,
+  "BN": 128,
+  "BK": 32,
+  "num_warps": 4,
+  "num_stages": 3,
+  "ptxas_version": "ptxas: NVIDIA (R) Ptx optimizing assembler\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Tue_May_27_02:18:05_PDT_2025\nCuda compilation tools, release 12.9, V12.9.86\nBuild cuda_12.9.r12.9/compiler.36037853_0\n",
+  "gpu": true,
+  "cases": {
+    "default": {
+      "maxnreg": null,
+      "tests": [
+        {
+          "K": 0,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 0,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 1,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 1,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 31,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 31,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 32,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 32,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 33,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 33,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 64,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 64,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 65,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 65,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 128,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 128,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 255,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 255,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 256,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 256,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        }
+      ],
+      "sass_local_loads": 0,
+      "sass_local_stores": 0,
+      "ptx_local_loads": 0,
+      "ptx_local_stores": 0,
+      "registers_per_thread": 161,
+      "local_bytes_per_thread": 0,
+      "triton_n_spills": 0,
+      "shared_bytes_per_cta": 24576,
+      "max_active_ctas_per_sm": 3,
+      "max_active_warps_per_sm": 12,
+      "device_limits": {
+        "max_threads_per_sm": 1536,
+        "registers_per_sm": 65536,
+        "shared_bytes_per_sm": 102400,
+        "warp_size": 32
+      }
+    },
+    "maxnreg64": {
+      "maxnreg": 64,
+      "tests": [
+        {
+          "K": 0,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 0,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 1,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 1,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 31,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 31,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 32,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 32,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 33,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 33,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 64,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 64,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 65,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 65,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 128,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 128,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 255,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 255,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 256,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 256,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        }
+      ],
+      "sass_local_loads": 201,
+      "sass_local_stores": 219,
+      "ptx_local_loads": 0,
+      "ptx_local_stores": 0,
+      "registers_per_thread": 64,
+      "local_bytes_per_thread": 672,
+      "triton_n_spills": 168,
+      "shared_bytes_per_cta": 24576,
+      "max_active_ctas_per_sm": 4,
+      "max_active_warps_per_sm": 16,
+      "device_limits": {
+        "max_threads_per_sm": 1536,
+        "registers_per_sm": 65536,
+        "shared_bytes_per_sm": 102400,
+        "warp_size": 32
+      }
+    },
+    "maxnreg32": {
+      "maxnreg": 32,
+      "tests": [
+        {
+          "K": 0,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 0,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 1,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 1,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 31,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 31,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 32,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 32,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 33,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 33,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 64,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 64,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 65,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 65,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 128,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 128,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 255,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 255,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 256,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 256,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        }
+      ],
+      "sass_local_loads": 363,
+      "sass_local_stores": 402,
+      "ptx_local_loads": 0,
+      "ptx_local_stores": 0,
+      "registers_per_thread": 32,
+      "local_bytes_per_thread": 1064,
+      "triton_n_spills": 266,
+      "shared_bytes_per_cta": 24576,
+      "max_active_ctas_per_sm": 4,
+      "max_active_warps_per_sm": 16,
+      "device_limits": {
+        "max_threads_per_sm": 1536,
+        "registers_per_sm": 65536,
+        "shared_bytes_per_sm": 102400,
+        "warp_size": 32
+      }
+    }
+  },
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

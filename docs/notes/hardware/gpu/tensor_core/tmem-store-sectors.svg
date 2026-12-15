@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 804 354" role="img" aria-labelledby="title desc">
+<title id="title">warp 0 第一次向量写回的行与 sector 覆盖</title>
+<desc id="desc">左侧，行布局中相邻两条线程各写十六字节，共同填满三十二字节的一个 sector。右侧，保留 TMEM 读者时，两组十六条线程各写十六行，单个 sector 只有一半被这条指令覆盖。</desc>
+<defs><pattern id="sectors" patternUnits="userSpaceOnUse" width="32" height="24"><rect width="32" height="24" fill="#f1f5f9"/><path d="M.5 0v24" stroke="#788fa3"/><path d="M16.5 0v24" stroke="#bac8d4" stroke-dasharray="2 3"/></pattern><pattern id="full" patternUnits="userSpaceOnUse" width="32" height="24"><rect width="32" height="24" fill="#96d5c2"/><path d="M.5 0v24" stroke="#397668"/><path d="M16.5 0v24" stroke="#658c81" stroke-dasharray="2 3"/></pattern></defs>
+<style>text{font:15px sans-serif;fill:#243a4b}.title{font-weight:bold;font-size:18px}.small{font-size:13px;fill:#486175}.border{stroke:#a8b7c4;fill:none}</style>
+<rect width="804" height="354" fill="#f9fbfc" rx="12"/>
+<text class="title" x="20" y="31">一次 st.global.v4，每条线程写 16 B</text><text x="20" y="55" class="small">每个小格代表连续 32 B，虚线平分为两个 16 B。每行 64 个 FP32。</text>
+<path d="M401 75v251" stroke="#cfdae4"/>
+<text x="20" y="91" class="title">按输出行重排</text><text x="425" y="91" class="title">沿用 TMEM 读者</text>
+<g class="small"><text x="64" y="123">列 0</text><text x="194" y="123">32</text><text x="304" y="123">63</text><text x="480" y="123">列 0</text><text x="611" y="123">32</text><text x="720" y="123">63</text></g>
+<text x="20" y="153">行 0</text><text x="20" y="187">行 1</text>
+<g fill="url(#full)" stroke="#6e8c83"><rect x="64" y="135" width="256" height="24"/><rect x="64" y="169" width="256" height="24"/></g>
+<text x="20" y="244">2 行 × 每行 8 个 sector = 16</text>
+<text x="20" y="278" class="small">每行由 16 条线程写满。lane 0 写列 0…3，</text><text x="20" y="300" class="small">lane 1 写列 4…7，两者合占第一个 sector。</text>
+<g class="small"><text x="425" y="153">行 0</text><text x="425" y="187">行 1</text><text x="427" y="212">⋮</text><text x="425" y="238">行 15</text></g>
+<g fill="url(#sectors)" stroke="#899dac"><rect x="480" y="135" width="256" height="24"/><rect x="480" y="169" width="256" height="24"/><rect x="480" y="218" width="256" height="24"/></g>
+<g fill="#368975"><path d="M480 136h16v22h-16z M608 136h16v22h-16z M480 170h16v22h-16z M608 170h16v22h-16z M480 219h16v22h-16z M608 219h16v22h-16z"/></g>
+<text x="425" y="270">16 行 × 每行 2 个 sector = 32</text>
+<text x="425" y="300" class="small">每行两条线程，分别从列 0 和列 32 开始写。</text>
+<text x="20" y="334" class="small">两种写法都交付 512 B。右侧部分 sector 的另一半由后续指令补齐。</text>
+</svg>

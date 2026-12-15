@@ -2,6 +2,7 @@ import { h, ref } from 'vue'
 import DefaultTheme from 'vitepress/theme'
 import type { Theme } from 'vitepress'
 import ReadingPath from './ReadingPath.vue'
+import './library.css'
 import './custom.css'
 
 export default {

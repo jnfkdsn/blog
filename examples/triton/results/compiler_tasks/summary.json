@@ -1,0 +1,46 @@
+{
+  "triton": "3.8.0",
+  "source_commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "target": "cuda:89",
+  "block": 1024,
+  "n": "runtime i32 parameter; chapter illustrates n=1000",
+  "gpu_execution": false,
+  "measurement": "offline compilation only",
+  "command_from_blog": "TRITON_CACHE_DIR=$PWD/examples/triton/.cache/compiler_tasks ../artifacts/venvs/inductor-gpu/bin/python examples/triton/compile_kernels.py --output examples/triton/runs/compiler_tasks",
+  "cases": {
+    "sum_one_warp": {
+      "num_warps": 1,
+      "num_stages": 1,
+      "shared_bytes": 0,
+      "inferred_logical_positions_per_thread": 32,
+      "ptx_warp_shuffle": true,
+      "ptx_shared_store": false,
+      "ptx_block_barrier": false,
+      "ptx_shared_load": false,
+      "sha256": {
+        "ttir": "3704206e4fe98a0a2e1ba63d4ea6ee235f6e4058f9a8eb998f7a436b4e9d1d22",
+        "ttgir": "93b67a02f8e5270d6b022488823d05a4796231ab83861b5052c1b50c454191f4",
+        "llir": "eeb71935a546bdef021a6b9fd7f8380e77e5082b0f0f2556f2c039d923f46a44",
+        "ptx": "6fda8f479ee2cf798724b39ea4ae2c967c238e13f7c10ca78995a045ea2c8324",
+        "cubin": "4b1f1c35e357a3154468b2b81947d77ea4cd683794df5b42bb6661b363420ef5"
+      }
+    },
+    "sum_four_warps": {
+      "num_warps": 4,
+      "num_stages": 1,
+      "shared_bytes": 16,
+      "inferred_logical_positions_per_thread": 8,
+      "ptx_warp_shuffle": true,
+      "ptx_shared_store": true,
+      "ptx_block_barrier": true,
+      "ptx_shared_load": true,
+      "sha256": {
+        "ttir": "3704206e4fe98a0a2e1ba63d4ea6ee235f6e4058f9a8eb998f7a436b4e9d1d22",
+        "ttgir": "7ee7d629c40cfdd8fd07cc9e911bc1f8f1ae94641a2127893597982784940521",
+        "llir": "8e43876378a1f7aeb35a74e795f476db1e5aa67994b91e4ebfe8ddcdd3f3b8e1",
+        "ptx": "3604b0931813e16f546473099596594ee000947d6e88f20eccd5e4fb5a17c54e",
+        "cubin": "445f8ea3f51ca4423e0b4ee589d693007a3d0cf0a8de5f36c4ab7590a15c8e86"
+      }
+    }
+  }
+}

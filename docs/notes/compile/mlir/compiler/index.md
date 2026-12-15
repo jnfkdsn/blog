@@ -21,7 +21,7 @@ excludeFromSidebar: true
 | [分析事实与优化合法性](./analysis/) | 支配、内存依赖和数据流结论怎样支撑优化 | 五篇串联事实查询、缓存失效、传播与 CSE/DCE/LICM，提供本机对照 |
 | [CPU Lowering 与执行](./lowering/) | 从结构化计算到循环、低层函数与运行结果 | 循环展开、descriptor/ABI、C wrapper、translation、JIT/AOT；链接 CPU 贯通教程 |
 
-读过 Pass 系列后，可以先用[变换基础总览](./transforms/)把各章放回同一条调用链，再进入[操作定义](./ir_definition/op_definition)。建议阅读顺序与阶段标准见[学习路径](../learning_path)。
+读过 Pass 系列后，可以先用[变换基础总览](./transforms/)把各章放回同一条调用链，再进入[操作定义](./ir_definition/op_definition)。逐篇次序见[顺读目录](../chapter_plan.md)，中途加入可查[学习起点](../learning_path.md)。
 
 三个入口分别负责不同层次：学习路径安排当前从哪里开始；本页展示编译器机制的分类；模块总览说明各章怎样合作。个人进度在工作区学习记录维护，公开学习路径保存通用顺序与阶段标准。
 
@@ -56,4 +56,4 @@ excludeFromSidebar: true
 
 [小 Pass 教程](../tutorials/first_pass)继续保存在贯通教程目录，可由变换基础模块连续读到。知识归档依照职责，学习顺序通过链接表达，无需复制同一篇正文。
 
-精确范围与目标深度见[覆盖表 M01—M10、A01—A08](../coverage)。
+按机制查阅见[主题索引 M01—M10、A01—A08](../coverage)。

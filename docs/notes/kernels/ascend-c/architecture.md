@@ -1,7 +1,7 @@
 ---
 order: 10
 title: AI Core 架构与执行模型
-updated: 2026-10-17
+updated: 2026-11-24
 ---
 
 # AI Core 架构与执行模型
@@ -62,7 +62,7 @@ Ascend C 算子开发可以分成四层：
 |---|---|---|
 | kernel launch | `<<<blockDim, l2ctrl, stream>>>` | `blockDim` 表示启动多少个逻辑核实例；与 CUDA grid/block 二级线程层次不同 |
 | `blockIdx.x` | `AscendC::GetBlockIdx()` | 每个 AI Core 执行同一份代码，通过 block index 切分数据 |
-| thread/warp | 无完全等价的显式抽象 | Ascend C 常写 tensor 级 Vector/Cube 指令，而非逐 lane/逐 warp 写线程逻辑 |
+| thread/warp | 本章使用核与块级分工 | Ascend C 通过 Tensor 级 Vector/Cube 指令组织计算 |
 | global memory | Global Memory / `GlobalTensor` | kernel 侧通常先把 GM 数据搬到 Local Memory 再计算 |
 | shared memory / registers | Local Memory / `LocalTensor` | Ascend C 用 `TPosition` 抽象 UB/L1/L0 等片上存储 |
 | memcpy async + sync | `DataCopy` + Queue/Pipe/Barrier | 搬运、计算、写回在不同执行单元上流水并行 |

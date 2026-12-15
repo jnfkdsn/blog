@@ -1,7 +1,7 @@
 ---
 order: 60
 title: 分析事实与优化合法性
-updated: 2026-10-04
+updated: 2026-11-24
 ---
 
 # 分析事实与优化合法性
@@ -20,7 +20,7 @@ updated: 2026-10-04
 
 ## 阅读主线
 
-已有 Pass、SSA、效果和 MemRef 基础后，可按下列顺序阅读。传统编译器算法概览继续由[Dataflow 与 Pass Pipeline](../../../traditional/dataflow_pass)承担，本模块解释这些判断怎样作用于 MLIR 的嵌套 IR 和可扩展操作。
+读到跨块的事实时，可以先用[支配关系](../../../../../book/courses/traditional-compiler/control-flow/ssa.md#dominator)核对定义是否在每条路径上都可用。本专题进一步讨论分析如何处理嵌套的区域和不同方言的操作。
 
 | 顺序 | 章节 | 连续推进的判断 |
 |---|---|---|
@@ -30,13 +30,13 @@ updated: 2026-10-04
 | 4 | [数据流事实的传播与收敛](./dataflow) | 从 3+4 沿两个分支推出 7，再进入 join、可达性、工作列表和整数范围 |
 | 5 | [CSE、DCE 与 LICM 的合法性](./legality) | 合并、删除和外提分别改变什么；以零次循环与别名反例核对条件 |
 
-五篇主线与配套查询、编译和数值观察已提供。分析实现能力仍需通过自己改动条件、解释结果来建立；作者示例通过不等于读者已完成独立实践。
+五篇主线配套提供分析查询、编译和数值实验。可以改变一个依赖或使用位置，预测查询结果，再对照实际输出。
 
 ## 与后续优化的连接
 
 先读主例推演，再按需要查看 API 与实现依据。无需先自己实现通用别名分析或求解器，才允许进入算法优化。后续 tiling、fusion 和并行化会把这里的依赖与执行条件推广到迭代域、tile 和线程之间；更强的分析按所需证明逐步引入。
 
-范围见[覆盖表 A01—A04](../../coverage)，全局顺序见[章节目录](../../chapter_plan)。可选的[分析实验](https://github.com/jnfkdsn/aicompiler/tree/main/llvm-mlir/12-analysis)提供实际查询、前后 IR 和两个有限练习。
+范围见[主题索引 A01—A04](../../coverage)，全局顺序见[章节目录](../../chapter_plan)。可选的[分析实验](https://github.com/jnfkdsn/aicompiler/tree/main/llvm-mlir/12-analysis)提供实际查询、前后 IR 和两个有限练习。
 
 ## 效果协议扩展
 

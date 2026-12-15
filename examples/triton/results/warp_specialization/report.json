@@ -1,0 +1,32 @@
+{
+  "triton": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "K": 256,
+  "stages": 3,
+  "cases": {
+    "sm100_ordinary": {
+      "shared": 24624,
+      "tmem": 64,
+      "num_warps_metadata": 4,
+      "global_scratch_size": 256,
+      "partition_warps": [],
+      "warp_specialize_ops": 0,
+      "barrier_expect_count": 4,
+      "ptx_reqntid": ".reqntid 128"
+    },
+    "sm100_ws": {
+      "shared": 24780,
+      "tmem": 64,
+      "num_warps_metadata": 8,
+      "global_scratch_size": 256,
+      "partition_warps": [
+        1,
+        2
+      ],
+      "warp_specialize_ops": 1,
+      "barrier_expect_count": 1,
+      "ptx_reqntid": ".reqntid 256"
+    }
+  },
+  "device_validation": false
+}

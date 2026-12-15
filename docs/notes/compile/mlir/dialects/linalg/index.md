@@ -1,12 +1,12 @@
 ---
 order: 70
 title: Linalg：结构化计算
-updated: 2026-10-04
+updated: 2026-11-24
 ---
 
 # Linalg：结构化计算
 
-从逐元素计算、矩阵乘法和归约的公式还原迭代空间，而不是先记 named op 的列表。
+从逐元素计算、矩阵乘法和归约的公式出发，理解 Linalg 如何表示它们的迭代空间。
 
 本模块三篇主线已经提供。必要的 IR、坐标推演和结果直接写在正文；可选实验用于实际观察与修改。
 
@@ -26,6 +26,6 @@ Tensor 值与形状；标量 Arith 和 Region 传值。
 
 能从公式构造并解释一个小 Linalg 计算；tiling、fusion 归入结构化优化模块。
 
-整个课程的先后关系见[后续章节目录](../../chapter_plan)，当前应该从哪里继续见[学习路径](../../learning_path)，长期深度由[覆盖表](../../coverage)约束。文章已提供不表示学习者已完成阅读或实践；后续按具体案例继续补深度。
+阅读顺序见[后续章节目录](../../chapter_plan)和[学习路径](../../learning_path)，相关机制见[主题索引](../../coverage)。
 
 接下来进入 [MemRef](../memref/) 与 [Bufferization](../../compiler/memory/)（各三篇主线已提供）；不要求在此阶段先实现完整 tiling 或目标后端。

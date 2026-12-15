@@ -1,0 +1,562 @@
+{
+  "version": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "target": "sm_89",
+  "fresh_private_disk_cache": true,
+  "offline": [
+    {
+      "block": 128,
+      "hash": "8cc8f002b0b9230c3ca0e1a47c7e351983be9a864bf902472d43c0845cf79c35"
+    },
+    {
+      "block": 256,
+      "hash": "265b753586e1ff6f6e98c793fa9d6250bd41dd85a400cfe58981bd969ed2f08b"
+    }
+  ],
+  "calls": [
+    {
+      "case": "first100",
+      "n": 100,
+      "block": 128,
+      "num_warps": 4,
+      "input_offset": 0,
+      "specialization": [
+        [
+          "*fp32",
+          "D"
+        ],
+        [
+          "*fp32",
+          "D"
+        ],
+        [
+          "i32",
+          ""
+        ],
+        [
+          "constexpr",
+          128
+        ]
+      ],
+      "signature": {
+        "x": "*fp32",
+        "y": "*fp32",
+        "n": "i32",
+        "BLOCK": "constexpr"
+      },
+      "constexprs": {
+        "(3,)": 128
+      },
+      "attrs": {
+        "(0,)": [
+          [
+            "tt.divisibility",
+            16
+          ]
+        ],
+        "(1,)": [
+          [
+            "tt.divisibility",
+            16
+          ]
+        ],
+        "(2,)": [],
+        "(3,)": []
+      },
+      "kernel_hash": "9ac4f61e4a60e0281ff94ee3305e16fb1e79a0e733af168700f43ae65b6d2ff1",
+      "cache_entries_before": 0,
+      "cache_entries_after": 1,
+      "compile_events": [
+        {
+          "disk_cache_hit": false
+        }
+      ],
+      "launched": true,
+      "first_output": 0.0,
+      "guard_preserved": true
+    },
+    {
+      "case": "new_values120",
+      "n": 120,
+      "block": 128,
+      "num_warps": 4,
+      "input_offset": 0,
+      "specialization": [
+        [
+          "*fp32",
+          "D"
+        ],
+        [
+          "*fp32",
+          "D"
+        ],
+        [
+          "i32",
+          ""
+        ],
+        [
+          "constexpr",
+          128
+        ]
+      ],
+      "signature": {
+        "x": "*fp32",
+        "y": "*fp32",
+        "n": "i32",
+        "BLOCK": "constexpr"
+      },
+      "constexprs": {
+        "(3,)": 128
+      },
+      "attrs": {
+        "(0,)": [
+          [
+            "tt.divisibility",
+            16
+          ]
+        ],
+        "(1,)": [
+          [
+            "tt.divisibility",
+            16
+          ]
+        ],
+        "(2,)": [],
+        "(3,)": []
+      },
+      "kernel_hash": "9ac4f61e4a60e0281ff94ee3305e16fb1e79a0e733af168700f43ae65b6d2ff1",
+      "cache_entries_before": 1,
+      "cache_entries_after": 1,
+      "compile_events": [],
+      "launched": true,
+      "first_output": 1000.0,
+      "guard_preserved": true
+    },
+    {
+      "case": "aligned128",
+      "n": 128,
+      "block": 128,
+      "num_warps": 4,
+      "input_offset": 0,
+      "specialization": [
+        [
+          "*fp32",
+          "D"
+        ],
+        [
+          "*fp32",
+          "D"
+        ],
+        [
+          "i32",
+          "D"
+        ],
+        [
+          "constexpr",
+          128
+        ]
+      ],
+      "signature": {
+        "x": "*fp32",
+        "y": "*fp32",
+        "n": "i32",
+        "BLOCK": "constexpr"
+      },
+      "constexprs": {
+        "(3,)": 128
+      },
+      "attrs": {
+        "(0,)": [
+          [
+            "tt.divisibility",
+            16
+          ]
+        ],
+        "(1,)": [
+          [
+            "tt.divisibility",
+            16
+          ]
+        ],
+        "(2,)": [
+          [
+            "tt.divisibility",
+            16
+          ]
+        ],
+        "(3,)": []
+      },
+      "kernel_hash": "b2309f189868b0a96896a5c09e6f68513cd9b7bec6c4028c2db5954701aafdb1",
+      "cache_entries_before": 1,
+      "cache_entries_after": 2,
+      "compile_events": [
+        {
+          "disk_cache_hit": false
+        }
+      ],
+      "launched": true,
+      "first_output": 1000.0,
+      "guard_preserved": true
+    },
+    {
+      "case": "one",
+      "n": 1,
+      "block": 128,
+      "num_warps": 4,
+      "input_offset": 0,
+      "specialization": [
+        [
+          "*fp32",
+          "D"
+        ],
+        [
+          "*fp32",
+          "D"
+        ],
+        [
+          "constexpr",
+          1
+        ],
+        [
+          "constexpr",
+          128
+        ]
+      ],
+      "signature": {
+        "x": "*fp32",
+        "y": "*fp32",
+        "n": "constexpr",
+        "BLOCK": "constexpr"
+      },
+      "constexprs": {
+        "(2,)": 1,
+        "(3,)": 128
+      },
+      "attrs": {
+        "(0,)": [
+          [
+            "tt.divisibility",
+            16
+          ]
+        ],
+        "(1,)": [
+          [
+            "tt.divisibility",
+            16
+          ]
+        ],
+        "(2,)": [],
+        "(3,)": []
+      },
+      "kernel_hash": "444b39e945605d32ceabb8893084660824dc1a9bdc80e4833a6ec577d1f57cfe",
+      "cache_entries_before": 2,
+      "cache_entries_after": 3,
+      "compile_events": [
+        {
+          "disk_cache_hit": false
+        }
+      ],
+      "launched": true,
+      "first_output": 1000.0,
+      "guard_preserved": true
+    },
+    {
+      "case": "shifted_pointer",
+      "n": 100,
+      "block": 128,
+      "num_warps": 4,
+      "input_offset": 1,
+      "specialization": [
+        [
+          "*fp32",
+          ""
+        ],
+        [
+          "*fp32",
+          "D"
+        ],
+        [
+          "i32",
+          ""
+        ],
+        [
+          "constexpr",
+          128
+        ]
+      ],
+      "signature": {
+        "x": "*fp32",
+        "y": "*fp32",
+        "n": "i32",
+        "BLOCK": "constexpr"
+      },
+      "constexprs": {
+        "(3,)": 128
+      },
+      "attrs": {
+        "(0,)": [],
+        "(1,)": [
+          [
+            "tt.divisibility",
+            16
+          ]
+        ],
+        "(2,)": [],
+        "(3,)": []
+      },
+      "kernel_hash": "b8faa465dc765fd87d5f46d3464338a59829f43ebae13a0821cc46ea5eaacb11",
+      "cache_entries_before": 3,
+      "cache_entries_after": 4,
+      "compile_events": [
+        {
+          "disk_cache_hit": false
+        }
+      ],
+      "launched": true,
+      "first_output": 1001.0,
+      "guard_preserved": true
+    },
+    {
+      "case": "block256",
+      "n": 100,
+      "block": 256,
+      "num_warps": 4,
+      "input_offset": 0,
+      "specialization": [
+        [
+          "*fp32",
+          "D"
+        ],
+        [
+          "*fp32",
+          "D"
+        ],
+        [
+          "i32",
+          ""
+        ],
+        [
+          "constexpr",
+          256
+        ]
+      ],
+      "signature": {
+        "x": "*fp32",
+        "y": "*fp32",
+        "n": "i32",
+        "BLOCK": "constexpr"
+      },
+      "constexprs": {
+        "(3,)": 256
+      },
+      "attrs": {
+        "(0,)": [
+          [
+            "tt.divisibility",
+            16
+          ]
+        ],
+        "(1,)": [
+          [
+            "tt.divisibility",
+            16
+          ]
+        ],
+        "(2,)": [],
+        "(3,)": []
+      },
+      "kernel_hash": "6653e2807893667c1e7b93e76929b203822dd57ca4f23eda60f0074428bd91a4",
+      "cache_entries_before": 4,
+      "cache_entries_after": 5,
+      "compile_events": [
+        {
+          "disk_cache_hit": false
+        }
+      ],
+      "launched": true,
+      "first_output": 1000.0,
+      "guard_preserved": true
+    },
+    {
+      "case": "warps8",
+      "n": 100,
+      "block": 128,
+      "num_warps": 8,
+      "input_offset": 0,
+      "specialization": [
+        [
+          "*fp32",
+          "D"
+        ],
+        [
+          "*fp32",
+          "D"
+        ],
+        [
+          "i32",
+          ""
+        ],
+        [
+          "constexpr",
+          128
+        ]
+      ],
+      "signature": {
+        "x": "*fp32",
+        "y": "*fp32",
+        "n": "i32",
+        "BLOCK": "constexpr"
+      },
+      "constexprs": {
+        "(3,)": 128
+      },
+      "attrs": {
+        "(0,)": [
+          [
+            "tt.divisibility",
+            16
+          ]
+        ],
+        "(1,)": [
+          [
+            "tt.divisibility",
+            16
+          ]
+        ],
+        "(2,)": [],
+        "(3,)": []
+      },
+      "kernel_hash": "f3bd95b88c05f4efbe5e5c2946fed384096b3c275e2520302207ccd5cd911264",
+      "cache_entries_before": 5,
+      "cache_entries_after": 6,
+      "compile_events": [
+        {
+          "disk_cache_hit": false
+        }
+      ],
+      "launched": true,
+      "first_output": 1000.0,
+      "guard_preserved": true
+    },
+    {
+      "case": "disk_reload",
+      "n": 100,
+      "block": 128,
+      "num_warps": 4,
+      "input_offset": 0,
+      "specialization": [
+        [
+          "*fp32",
+          "D"
+        ],
+        [
+          "*fp32",
+          "D"
+        ],
+        [
+          "i32",
+          ""
+        ],
+        [
+          "constexpr",
+          128
+        ]
+      ],
+      "signature": {
+        "x": "*fp32",
+        "y": "*fp32",
+        "n": "i32",
+        "BLOCK": "constexpr"
+      },
+      "constexprs": {
+        "(3,)": 128
+      },
+      "attrs": {
+        "(0,)": [
+          [
+            "tt.divisibility",
+            16
+          ]
+        ],
+        "(1,)": [
+          [
+            "tt.divisibility",
+            16
+          ]
+        ],
+        "(2,)": [],
+        "(3,)": []
+      },
+      "kernel_hash": "9ac4f61e4a60e0281ff94ee3305e16fb1e79a0e733af168700f43ae65b6d2ff1",
+      "cache_entries_before": 0,
+      "cache_entries_after": 1,
+      "compile_events": [
+        {
+          "disk_cache_hit": true
+        }
+      ],
+      "launched": true,
+      "first_output": 1000.0,
+      "guard_preserved": true
+    },
+    {
+      "case": "warmup",
+      "n": 100,
+      "block": 128,
+      "num_warps": 4,
+      "input_offset": 0,
+      "specialization": [
+        [
+          "*fp32",
+          "D"
+        ],
+        [
+          "*fp32",
+          "D"
+        ],
+        [
+          "i32",
+          ""
+        ],
+        [
+          "constexpr",
+          128
+        ]
+      ],
+      "signature": {
+        "x": "*fp32",
+        "y": "*fp32",
+        "n": "i32",
+        "BLOCK": "constexpr"
+      },
+      "constexprs": {
+        "(3,)": 128
+      },
+      "attrs": {
+        "(0,)": [
+          [
+            "tt.divisibility",
+            16
+          ]
+        ],
+        "(1,)": [
+          [
+            "tt.divisibility",
+            16
+          ]
+        ],
+        "(2,)": [],
+        "(3,)": []
+      },
+      "kernel_hash": "9ac4f61e4a60e0281ff94ee3305e16fb1e79a0e733af168700f43ae65b6d2ff1",
+      "cache_entries_before": 1,
+      "cache_entries_after": 1,
+      "compile_events": [],
+      "launched": false,
+      "first_output": -91.0,
+      "guard_preserved": true
+    }
+  ],
+  "observer_sha256": "d3a6b5fab24ea577d6e8dda0ebf702a5086882a838a0d20e1546d11fa814dfb7",
+  "performance_measured": false
+}

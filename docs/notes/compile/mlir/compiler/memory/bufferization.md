@@ -1,7 +1,7 @@
 ---
 order: 1
 title: Tensor 到 Buffer 的表示变化
-updated: 2026-10-04
+updated: 2026-11-24
 ---
 
 # Tensor 到 Buffer 的表示变化
@@ -10,7 +10,7 @@ updated: 2026-10-04
 
 真正执行时却必须作一个选择：能否直接覆盖原数组，还是需要另一片存储？如果程序随后还要读取旧张量第一项，直接覆盖就会把本应得到的 10 变成 99。
 
-Bufferization 要完成的工作，就是**把张量值的计算落实成对 buffer 的访问，同时保留程序对旧值和新值的所有有效观察**。它包含存储选择，也包含操作改写；不是把类型名字从 `tensor` 替换为 `memref` 就结束。
+Bufferization 把张量值计算变成 buffer 访问，同时保留程序对旧值和新值的观察。为此，它先选择存储，再把 `tensor` 操作改写为相应的读写和计算。
 
 ## 1. 同一次更新的两个实现
 
@@ -29,7 +29,7 @@ Bufferization 要完成的工作，就是**把张量值的计算落实成对 buf
 
 第一种只用一片存储。第二种保留 A，把新结果放到 B；旧值从 A 读，新值从 B 读。
 
-这两种实现都可以符合 Tensor 的值语义，取决于程序会观察哪些内容。Tensor 的“不可变”约束的是值的含义，不要求每次产生新 SSA Value 都在运行时复制整个数组。只要旧内容不再被需要，编译器就有机会复用它的存储。
+两种实现都可以保持 Tensor 值语义。旧内容仍被需要时，保留相应存储；旧内容可安全覆盖时，复用它的 buffer。
 
 ## 2. 连接已有 Buffer 与 Tensor 计算
 
@@ -56,7 +56,7 @@ module {
 - `writable` 允许 bufferization 生成对这片存储的写入。
 - `restrict` 承诺该结果是 Tensor IR 访问这片 memref 存储及其别名的唯一入口，使分析能沿这一条 tensor use-def 关系追踪访问。
 
-这些是调用与构造 IR 时需要保证的契约，不是运行时检查，也不是“加上就自动消除别名”的优化开关。特别是，不应为同一片存储构造两个彼此别名的 `to_tensor restrict` 入口。`restrict` 也不表达释放责任。
+这些属性是构造 IR 时给出的承诺，需要与实际别名关系一致。例如，同一片存储应避免通过两个相互别名的 `to_tensor restrict` 入口暴露。释放责任另由所有权流程管理。
 
 示例没有夹杂其他通过 memref 对输入的访问；外部调用者还需要接受 `writable` 所允许的输入修改。接入更复杂的混合程序时，必须一致地维护 Tensor 边界及 MemRef 侧访问的语义。
 
@@ -152,7 +152,7 @@ linalg.fill ins(%v : i32) outs(%buffer : memref<4xi32>)
 
 第二种形式不再返回张量值，因为结果通过内存写入表达。至于 fill 如何展开为循环、循环如何降低为控制流，再由后续 passes 处理。
 
-这也连接前面学习的 Dialect Conversion：转换框架讨论“目标接受哪些形式、怎样替换操作与类型”；Bufferization 则有额外的领域问题——怎样基于张量数据流作安全的复用决定。不能仅给 TypeConverter 添加一条 tensor-to-memref 映射，就替代这部分分析。
+Dialect Conversion 组织目标合法性与操作、类型替换。Bufferization 在此基础上处理存储选择：沿张量数据流检查读写冲突，再决定如何复用或分配 buffer。
 
 ## 5. 从正确实现到存储决策
 
@@ -168,7 +168,7 @@ linalg.fill ins(%v : i32) outs(%buffer : memref<4xi32>)
 按照决定改写成 buffer 操作
 ```
 
-[One-Shot Bufferization 的决策](./one_shot)将沿同一例子展开。新分配不一定需要复制；没有旧值读取，也不保证输入一定允许写入。这两种条件都可以通过改变当前例子逐一看清。
+[One-Shot Bufferization 的决策](./one_shot)将继续区分写入许可、旧值冲突和内容初始化，解释何时需要独立存储、何时还需要复制。
 
 ## 阅读自查
 

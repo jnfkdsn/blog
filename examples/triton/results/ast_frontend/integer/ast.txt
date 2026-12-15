@@ -1,0 +1,88 @@
+Module(
+  body=[
+    FunctionDef(
+      name='increment',
+      args=arguments(
+        posonlyargs=[],
+        args=[
+          arg(arg='x'),
+          arg(arg='y'),
+          arg(arg='n'),
+          arg(
+            arg='BLOCK',
+            annotation=Attribute(
+              value=Name(id='tl', ctx=Load()),
+              attr='constexpr',
+              ctx=Load()))],
+        kwonlyargs=[],
+        kw_defaults=[],
+        defaults=[]),
+      body=[
+        Assign(
+          targets=[
+            Name(id='offsets', ctx=Store())],
+          value=Call(
+            func=Attribute(
+              value=Name(id='tl', ctx=Load()),
+              attr='arange',
+              ctx=Load()),
+            args=[
+              Constant(value=0),
+              Name(id='BLOCK', ctx=Load())],
+            keywords=[])),
+        Assign(
+          targets=[
+            Name(id='p', ctx=Store())],
+          value=BinOp(
+            left=Name(id='x', ctx=Load()),
+            op=Add(),
+            right=Name(id='offsets', ctx=Load()))),
+        Assign(
+          targets=[
+            Name(id='v', ctx=Store())],
+          value=Call(
+            func=Attribute(
+              value=Name(id='tl', ctx=Load()),
+              attr='load',
+              ctx=Load()),
+            args=[
+              Name(id='p', ctx=Load()),
+              Compare(
+                left=Name(id='offsets', ctx=Load()),
+                ops=[
+                  Lt()],
+                comparators=[
+                  Name(id='n', ctx=Load())])],
+            keywords=[
+              keyword(
+                arg='other',
+                value=Constant(value=0))])),
+        Assign(
+          targets=[
+            Name(id='result', ctx=Store())],
+          value=BinOp(
+            left=Name(id='v', ctx=Load()),
+            op=Add(),
+            right=Constant(value=1))),
+        Expr(
+          value=Call(
+            func=Attribute(
+              value=Name(id='tl', ctx=Load()),
+              attr='store',
+              ctx=Load()),
+            args=[
+              BinOp(
+                left=Name(id='y', ctx=Load()),
+                op=Add(),
+                right=Name(id='offsets', ctx=Load())),
+              Name(id='result', ctx=Load()),
+              Compare(
+                left=Name(id='offsets', ctx=Load()),
+                ops=[
+                  Lt()],
+                comparators=[
+                  Name(id='n', ctx=Load())])],
+            keywords=[]))],
+      decorator_list=[],
+      type_params=[])],
+  type_ignores=[])

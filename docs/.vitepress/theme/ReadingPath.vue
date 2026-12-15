@@ -1,21 +1,39 @@
 <script setup lang="ts">
 import { computed, inject, onMounted, ref } from 'vue'
 import { useData, withBase } from 'vitepress'
+import BookIcon from './BookIcon.vue'
+import ResumeLink from './ResumeLink.vue'
+import { useReadingPlace } from './readingPlace'
 
-defineProps<{ footer?: boolean }>()
+const props = defineProps<{ footer?: boolean }>()
 const { frontmatter } = useData()
 const via = inject('book-route', ref(''))
 const ready = ref(false)
 onMounted(() => { ready.value = true })
 const active = computed(() => ready.value && frontmatter.value.routes?.find(
   (route: { key: string }) => route.key === via.value))
+const position = computed(() => {
+  const { part, chapter } = frontmatter.value
+  if (!chapter) return part
+  const [number, article] = part.split(' · ')
+  return number + '　' + chapter + ' · 第 ' + article + ' 篇'
+})
+if (!props.footer) useReadingPlace(active)
 </script>
 
 <template>
+  <template v-if="!footer && frontmatter.summary">
+    <nav class="book-location course-entry" aria-label="课程入口">
+      <a :href="withBase('/book/courses/')"><BookIcon name="book"/>课程目录</a>
+      <span>{{ frontmatter.summary.scope }} · {{ frontmatter.summary.articles }} 篇</span>
+      <a class="more-link" :href="withBase(frontmatter.summary.first.link)">开始阅读<BookIcon name="arrow" /></a>
+    </nav>
+    <ResumeLink :key="frontmatter.summary.link" :course="frontmatter.summary.link" />
+  </template>
   <nav v-if="frontmatter.course && !footer" class="book-location" aria-label="所在课程">
-    <a :href="withBase(frontmatter.course.link)">{{ frontmatter.course.text }}</a>
+    <a :href="withBase(frontmatter.course.link)"><BookIcon name="book"/>{{ frontmatter.course.text }}</a>
+    <span>{{ position }}</span>
     <template v-if="active">
-      <span>·</span>
       <a :href="withBase(active.route.link)">{{ active.program }} 选读 {{ active.position }} / {{ active.total }}</a>
     </template>
   </nav>

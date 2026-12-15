@@ -1,0 +1,215 @@
+{
+  "torch": "2.14.1+cu126",
+  "triton": "3.8.0",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "kernels": {
+    "direct": {
+      "n_regs": 14,
+      "shared": 0,
+      "ptx_loads": [
+        "@%p1 ld.global.v4.b32 { %r2, %r3, %r4, %r5 }, [ %rd1 + 0 ];"
+      ],
+      "ptx_shared": [],
+      "sass_memory": [
+        "/*00c0*/              @!P0 LDG.E.128 R8, [R2.64] ;                      /* 0x0000000402088981 */",
+        "/*00f0*/                   STG.E.128 [R4.64], R8 ;                      /* 0x0000000804007986 */"
+      ],
+      "ptx_sha256": "e8ffc116069351da0fb534645f02c53103a32c68448e44c960e6ba11a045dd11",
+      "commands": [
+        [
+          "artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+          "blog/examples/triton/results/irregular/indirect/direct/kernel.ttir",
+          "--convert-triton-to-tritongpu=target=cuda:89 num-warps=4 threads-per-warp=32 num-ctas=1",
+          "--verify-each"
+        ],
+        [
+          "artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+          "blog/examples/triton/results/irregular/indirect/direct/before_coalesce.mlir",
+          "--tritongpu-coalesce",
+          "--verify-each"
+        ]
+      ]
+    },
+    "indirect": {
+      "n_regs": 24,
+      "shared": 0,
+      "ptx_loads": [
+        "@%p1 ld.global.v4.b32 { %r1, %r2, %r3, %r4 }, [ %rd1 + 0 ];",
+        "@%p1 ld.global.b32 { %r6 }, [ %rd2 + 0 ];",
+        "@%p1 ld.global.b32 { %r7 }, [ %rd3 + 0 ];",
+        "@%p1 ld.global.b32 { %r8 }, [ %rd4 + 0 ];",
+        "@%p1 ld.global.b32 { %r9 }, [ %rd5 + 0 ];"
+      ],
+      "ptx_shared": [],
+      "sass_memory": [
+        "/*00c0*/              @!P0 LDG.E.128 R16, [R2.64] ;                          /* 0x0000000402108981 */",
+        "/*0160*/              @!P0 LDG.E R4, [R8.64] ;                               /* 0x0000000408048981 */",
+        "/*0180*/              @!P0 LDG.E R5, [R10.64] ;                              /* 0x000000040a058981 */",
+        "/*0190*/              @!P0 LDG.E R6, [R12.64] ;                              /* 0x000000040c068981 */",
+        "/*01a0*/              @!P0 LDG.E R7, [R14.64] ;                              /* 0x000000040e078981 */",
+        "/*01d0*/                   STG.E.128 [R2.64], R4 ;                           /* 0x0000000402007986 */"
+      ],
+      "ptx_sha256": "c019c7756838b784ad5b512cd199e69eccf89a669e9f08ff3387be4044778b9e",
+      "commands": [
+        [
+          "artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+          "blog/examples/triton/results/irregular/indirect/indirect/kernel.ttir",
+          "--convert-triton-to-tritongpu=target=cuda:89 num-warps=4 threads-per-warp=32 num-ctas=1",
+          "--verify-each"
+        ],
+        [
+          "artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+          "blog/examples/triton/results/irregular/indirect/indirect/before_coalesce.mlir",
+          "--tritongpu-coalesce",
+          "--verify-each"
+        ]
+      ]
+    },
+    "rows_512": {
+      "n_regs": 14,
+      "shared": 0,
+      "ptx_loads": [
+        "ld.global.b32 { %r1 }, [ %rd1 + 0 ];",
+        "@%p1 ld.global.v4.b32 { %r3, %r4, %r5, %r6 }, [ %rd2 + 0 ];"
+      ],
+      "ptx_shared": [],
+      "sass_memory": [
+        "/*00a0*/                   LDG.E R4, [R4.64] ;                             /* 0x0000000804047981 */",
+        "/*0100*/                   LDG.E.128 R8, [R2.64] ;                         /* 0x0000000802087981 */",
+        "/*0170*/                   STG.E.128 [R4.64], R8 ;                         /* 0x0000000804007986 */"
+      ],
+      "ptx_sha256": "f973488c040964c79b45acb72eba07b7cfda089964c32a42cc7742563e781f05",
+      "commands": [
+        [
+          "artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+          "blog/examples/triton/results/irregular/indirect/rows_512/kernel.ttir",
+          "--convert-triton-to-tritongpu=target=cuda:89 num-warps=4 threads-per-warp=32 num-ctas=1",
+          "--verify-each"
+        ],
+        [
+          "artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+          "blog/examples/triton/results/irregular/indirect/rows_512/before_coalesce.mlir",
+          "--tritongpu-coalesce",
+          "--verify-each"
+        ]
+      ]
+    },
+    "rows_37": {
+      "n_regs": 12,
+      "shared": 0,
+      "ptx_loads": [
+        "ld.global.b32 { %r1 }, [ %rd1 + 0 ];",
+        "@%p1 ld.global.b32 { %r3 }, [ %rd2 + 0 ];"
+      ],
+      "ptx_shared": [],
+      "sass_memory": [
+        "/*00b0*/                   LDG.E R2, [R4.64] ;                           /* 0x0000000804027981 */",
+        "/*0190*/              @!P0 LDG.E R9, [R2.64] ;                           /* 0x0000000802098981 */",
+        "/*01d0*/                   STG.E [R4.64], R9 ;                           /* 0x0000000904007986 */"
+      ],
+      "ptx_sha256": "3c6193eab66d601a78108feec3097399de04f6ea3d3a1211b6d7d48ad25fb848",
+      "commands": [
+        [
+          "artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+          "blog/examples/triton/results/irregular/indirect/rows_37/kernel.ttir",
+          "--convert-triton-to-tritongpu=target=cuda:89 num-warps=4 threads-per-warp=32 num-ctas=1",
+          "--verify-each"
+        ],
+        [
+          "artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+          "blog/examples/triton/results/irregular/indirect/rows_37/before_coalesce.mlir",
+          "--tritongpu-coalesce",
+          "--verify-each"
+        ]
+      ]
+    },
+    "tile_32": {
+      "n_regs": 12,
+      "shared": 0,
+      "ptx_loads": [
+        "ld.global.b32 { %r1 }, [ %rd1 + 0 ];",
+        "ld.global.b32 { %r2 }, [ %rd2 + 0 ];"
+      ],
+      "ptx_shared": [
+        "shfl.sync.idx.b32 \t%r3, %r1, %r6, 31, -1;"
+      ],
+      "sass_memory": [
+        "/*0070*/                   LDG.E R4, [R4.64] ;                              /* 0x0000000404047981 */",
+        "/*0080*/                   LDG.E R2, [R2.64] ;                              /* 0x0000000402027981 */",
+        "/*00c0*/                   SHFL.IDX PT, R9, R2, R9, 0x1f ;                  /* 0x00001f0902097589 */",
+        "/*00e0*/                   STG.E [R6.64], R9 ;                              /* 0x0000000906007986 */"
+      ],
+      "ptx_sha256": "2aa398eaec62db1cb70c80fbac1df91e7ec4523f8d749c60776f1fb87d8e45ee",
+      "commands": [
+        [
+          "artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+          "blog/examples/triton/results/irregular/indirect/tile_32/kernel.ttir",
+          "--convert-triton-to-tritongpu=target=cuda:89 num-warps=4 threads-per-warp=32 num-ctas=1",
+          "--verify-each"
+        ],
+        [
+          "artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+          "blog/examples/triton/results/irregular/indirect/tile_32/before_coalesce.mlir",
+          "--tritongpu-coalesce",
+          "--verify-each"
+        ]
+      ]
+    },
+    "tile_128": {
+      "n_regs": 12,
+      "shared": 512,
+      "ptx_loads": [
+        "ld.global.b32 { %r3 }, [ %rd1 + 0 ];",
+        "ld.global.b32 { %r1 }, [ %rd2 + 0 ];"
+      ],
+      "ptx_shared": [
+        "st.shared::cta.b32 [ %r2 + 0 ], %r3;",
+        "ld.shared.b32 \t%r4, [%r10];"
+      ],
+      "sass_memory": [
+        "/*0070*/                   LDG.E R3, [R2.64] ;                                    /* 0x0000000402037981 */",
+        "/*0080*/                   LDG.E R4, [R4.64] ;                                    /* 0x0000000404047981 */",
+        "/*00a0*/                   STS [R0.X4], R3 ;                                      /* 0x0000000300007388 */",
+        "/*00c0*/                   LDS R9, [R4.X4] ;                                      /* 0x0000000004097984 */",
+        "/*00d0*/                   STG.E [R6.64], R9 ;                                    /* 0x0000000906007986 */"
+      ],
+      "ptx_sha256": "f1dca2c73ecc48b9e01e3bcc0a3bc29c32819b15ca64084705a86ae63f0bebac",
+      "commands": [
+        [
+          "artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+          "blog/examples/triton/results/irregular/indirect/tile_128/kernel.ttir",
+          "--convert-triton-to-tritongpu=target=cuda:89 num-warps=4 threads-per-warp=32 num-ctas=1",
+          "--verify-each"
+        ],
+        [
+          "artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+          "blog/examples/triton/results/irregular/indirect/tile_128/before_coalesce.mlir",
+          "--tritongpu-coalesce",
+          "--verify-each"
+        ]
+      ]
+    }
+  },
+  "index_distributions": [
+    {
+      "kind": "identity",
+      "ptx_sha256": "c019c7756838b784ad5b512cd199e69eccf89a669e9f08ff3387be4044778b9e"
+    },
+    {
+      "kind": "random",
+      "ptx_sha256": "c019c7756838b784ad5b512cd199e69eccf89a669e9f08ff3387be4044778b9e"
+    },
+    {
+      "kind": "stride8",
+      "ptx_sha256": "c019c7756838b784ad5b512cd199e69eccf89a669e9f08ff3387be4044778b9e"
+    },
+    {
+      "kind": "repeated",
+      "ptx_sha256": "c019c7756838b784ad5b512cd199e69eccf89a669e9f08ff3387be4044778b9e"
+    }
+  ],
+  "tail_guard": true,
+  "checks": 10,
+  "pass_scope": "TTIR converted to initial TTGIR, then isolated Coalesce; final kernel uses full pipeline",
+  "timing": false
+}

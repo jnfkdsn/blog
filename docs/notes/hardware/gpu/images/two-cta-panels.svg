@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 399" role="img" aria-labelledby="t d">
+<title id="t">双 CTA 的一条 MMA 如何使用两边的 shared 和 TMEM</title>
+<desc id="d">左边 rank 0 供上半 A 和左半 B，右边 rank 1 供下半 A 和右半 B。各半输出需要本地 A 和两半 B。虚线标出本地输出需要对端 B 的关系，不表示芯片布线。右半 B 中的同一个值 3 参与上下两个输出 21 和负 12。</desc>
+<style>text{font:15px sans-serif;fill:#203748}.h{font-size:18px;font-weight:bold}.s{font-size:13px}.c{text-anchor:middle}.a{fill:#dcf1ec;stroke:#438578}.b{fill:#e0e9fb;stroke:#5673aa}.m{fill:#f5f3fb;stroke:#8370a3}.d{fill:#fcf1d9;stroke:#ac873e}.local{fill:none;stroke:#406070;stroke-width:2;marker-end:url(#end)}.peer{fill:none;stroke:#73589b;stroke-width:2.4;stroke-dasharray:6 4;marker-end:url(#endpeer)}</style>
+<defs><marker id="end" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8z" fill="#406070"/></marker><marker id="endpeer" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8z" fill="#73589b"/></marker></defs>
+<rect width="860" height="399" rx="12" fill="#f9fbfc"/>
+<text class="h" x="20" y="32">一条 256×256×16 MMA，两个本地输出</text>
+<rect x="18" y="50" width="397" height="307" rx="8" fill="#eff5f8" stroke="#bccbd4"/>
+<rect x="445" y="50" width="397" height="307" rx="8" fill="#eff5f8" stroke="#bccbd4"/>
+<g class="c"><text class="h" x="216" y="76">rank 0</text><text class="h" x="643" y="76">rank 1</text>
+<rect class="a" x="35" y="92" width="163" height="59" rx="5"/><text x="116" y="116">shared · A 上半</text><text x="116" y="138" class="s">行 0…127</text>
+<rect class="b" x="217" y="92" width="179" height="59" rx="5"/><text x="306" y="116">shared · B 左半</text><text x="306" y="138" class="s">列 0…127</text>
+<rect class="b" x="464" y="92" width="179" height="59" rx="5"/><text x="553" y="116">shared · B 右半</text><text x="553" y="138" class="s">列 128…255，含 B[2,133]</text>
+<rect class="a" x="662" y="92" width="163" height="59" rx="5"/><text x="743" y="116">shared · A 下半</text><text x="743" y="138" class="s">行 128…255</text>
+<path class="local" d="M116 152v59"/><path class="local" d="M278 152v59"/><path class="local" d="M583 152v59"/><path class="local" d="M743 152v59"/>
+<path class="peer" d="M355 152 508 210"/><path class="peer" d="M505 152 351 210"/>
+<rect class="m" x="44" y="215" width="345" height="47" rx="5"/><text x="216" y="244">上半 A × 全部 B</text>
+<rect class="m" x="471" y="215" width="345" height="47" rx="5"/><text x="643" y="244">下半 A × 全部 B</text>
+<path class="local" d="M216 263v19"/><path class="local" d="M643 263v19"/>
+<rect class="d" x="44" y="285" width="345" height="59" rx="5"/><text x="216" y="309">本地 TMEM · D 的上 128 行</text><text x="216" y="332" class="s">D[9,133] ← 7 × 3 = 21</text>
+<rect class="d" x="471" y="285" width="345" height="59" rx="5"/><text x="643" y="309">本地 TMEM · D 的下 128 行</text><text x="643" y="332" class="s">D[137,133] ← (−4) × 3 = −12</text>
+</g><text class="s" x="22" y="381">虚线表示计算依赖对端的半份 B。两侧乘加属于同一次双 CTA 发起，箭头只描述数据来源。</text>
+</svg>

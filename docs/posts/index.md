@@ -2,9 +2,14 @@
 order: 0
 ---
 
-# 实践记录
+# 工程实践
 
-这里记录动手实践、踩坑经历和性能调优。每篇实践都尽量保留 baseline、性能现象、瓶颈分析、优化版本和复盘结论。
+## 从程序或源码开始
+
+- [从树生成控制流图](../book/courses/traditional-compiler/control-flow/from-tree.md)　把相同输入分别交给树解释器和块执行器，核对结果与调用记录。
+- [Store 与 InsertSlice](../notes/compile/npu-ir/insert_slice_transfer.md)　从比赛中的冗余搬运追到编译器插入 Load 的条件。
+- [修改 Relax 和 TensorIR](../notes/compile/tvm/08_investigation.md)　同一项改动放在不同位置，怎样看出它到底有没有生效？
+- [项目实战](../projects/index.md)　查找可以接续的完整程序和测量记录。
 
 ## 算子优化
 

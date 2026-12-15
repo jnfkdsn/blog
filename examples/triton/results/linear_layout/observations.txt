@@ -1,0 +1,127 @@
+
+Source Blocked tensor type
+tensor<8x16xf32, #ttg.blocked<{sizePerThread = [1, 2], threadsPerWarp = [4, 8], warpsPerCTA = [2, 1], order = [1, 0]}>>
+
+Same mapping as a Linear tensor type
+tensor<8x16xf32, #ttg.linear<{register = [[0, 1]], lane = [[0, 2], [0, 4], [0, 8], [1, 0], [2, 0]], warp = [[4, 0]], block = []}>>
+
+Source bases
+
+ - register=1 -> (0, 1)
+ - lane=1 -> (0, 2)
+   lane=2 -> (0, 4)
+   lane=4 -> (0, 8)
+   lane=8 -> (1, 0)
+   lane=16 -> (2, 0)
+ - warp=1 -> (4, 0)
+ - block is a size 1 dimension
+where out dims are: [dim0 (size 8), dim1 (size 16)]
+
+Source bit matrix (output bits in rows, input bits in columns)
+[[0, 0, 0, 0, 1, 0, 0], [0, 0, 0, 0, 0, 1, 0], [0, 0, 0, 0, 0, 0, 1], [1, 0, 0, 0, 0, 0, 0], [0, 1, 0, 0, 0, 0, 0], [0, 0, 1, 0, 0, 0, 0], [0, 0, 0, 1, 0, 0, 0]]
+
+Source position
+{'register': 1, 'lane': 10, 'warp': 1, 'block': 0} -> {'dim0': 5, 'dim1': 5}
+
+Same encoding, shape [8, 32]
+
+ - register=1 -> (0, 1)
+   register=2 -> (0, 16)
+ - lane=1 -> (0, 2)
+   lane=2 -> (0, 4)
+   lane=4 -> (0, 8)
+   lane=8 -> (1, 0)
+   lane=16 -> (2, 0)
+ - warp=1 -> (4, 0)
+ - block is a size 1 dimension
+where out dims are: [dim0 (size 8), dim1 (size 32)]
+
+Same encoding, shape [4, 16]
+
+ - register=1 -> (0, 1)
+ - lane=1 -> (0, 2)
+   lane=2 -> (0, 4)
+   lane=4 -> (0, 8)
+   lane=8 -> (1, 0)
+   lane=16 -> (2, 0)
+ - warp=1 -> (0, 0)
+ - block is a size 1 dimension
+where out dims are: [dim0 (size 4), dim1 (size 16)]
+
+Source composed with T(i,j)=(i,j XOR i)
+
+ - register=1 -> (0, 1)
+ - lane=1 -> (0, 2)
+   lane=2 -> (0, 4)
+   lane=4 -> (0, 8)
+   lane=8 -> (1, 1)
+   lane=16 -> (2, 2)
+ - warp=1 -> (4, 4)
+ - block is a size 1 dimension
+where out dims are: [dim0 (size 8), dim1 (size 16)]
+
+Composed position
+{'register': 1, 'lane': 10, 'warp': 1, 'block': 0} -> {'dim0': 5, 'dim1': 0}
+
+Destination Blocked tensor type
+tensor<8x16xf32, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [4, 8], warpsPerCTA = [2, 1], order = [1, 0]}>>
+
+Destination bases
+
+ - register=1 -> (0, 8)
+ - lane=1 -> (0, 1)
+   lane=2 -> (0, 2)
+   lane=4 -> (0, 4)
+   lane=8 -> (1, 0)
+   lane=16 -> (2, 0)
+ - warp=1 -> (4, 0)
+ - block is a size 1 dimension
+where out dims are: [dim0 (size 8), dim1 (size 16)]
+
+Destination position -> source position
+
+ - register=1 -> (0, 4, 0, 0)
+ - lane=1 -> (1, 0, 0, 0)
+   lane=2 -> (0, 1, 0, 0)
+   lane=4 -> (0, 2, 0, 0)
+   lane=8 -> (0, 8, 0, 0)
+   lane=16 -> (0, 16, 0, 0)
+ - warp=1 -> (0, 0, 1, 0)
+ - block is a size 1 dimension
+where out dims are: [register (size 2), lane (size 32), warp (size 2), block (size 1)]
+
+Destination warp 1, lanes 8..15: source (warp, lane, register)
+lane 8: r0 -> (1, 8, 0); r1 -> (1, 12, 0)
+lane 9: r0 -> (1, 8, 1); r1 -> (1, 12, 1)
+lane 10: r0 -> (1, 9, 0); r1 -> (1, 13, 0)
+lane 11: r0 -> (1, 9, 1); r1 -> (1, 13, 1)
+lane 12: r0 -> (1, 10, 0); r1 -> (1, 14, 0)
+lane 13: r0 -> (1, 10, 1); r1 -> (1, 14, 1)
+lane 14: r0 -> (1, 11, 0); r1 -> (1, 15, 0)
+lane 15: r0 -> (1, 11, 1); r1 -> (1, 15, 1)
+
+Positions whose hardware coordinate changes
+{'register': 64, 'lane': 112, 'warp': 0, 'block': 0}
+
+Shared element offset -> logical coordinates
+
+ - offset=1 -> (0, 1)
+   offset=2 -> (0, 2)
+   offset=4 -> (0, 4)
+   offset=8 -> (0, 8)
+   offset=16 -> (1, 1)
+   offset=32 -> (2, 2)
+   offset=64 -> (4, 4)
+where out dims are: [dim0 (size 8), dim1 (size 16)]
+
+Source position -> shared element offset
+{'offset': 80}
+
+Replicated mapping: surjective, injective, invertible
+[True, False, False]
+
+Pseudo-inverse picks one owner
+{'dim0': 1, 'dim1': 5} -> {'register': 1, 'lane': 10, 'warp': 0, 'block': 0}
+
+Conversion between identical replicated layouts
+{'register': 1, 'lane': 10, 'warp': 1, 'block': 0} -> {'register': 1, 'lane': 10, 'warp': 1, 'block': 0}

@@ -1,7 +1,7 @@
 ---
 order: 10
 title: 低比特格式、量化粒度与流程
-updated: 2026-10-17
+updated: 2026-11-24
 ---
 
 # 低比特格式、量化粒度与流程
@@ -49,7 +49,7 @@ LLM 的权重和激活经常有 outlier，所以一些论文设计了特殊数�
 
 **NormalFloat, NF**
 
-NF 是 QLoRA 使用的格式。它不是均匀地把 [-1,1] 切成等距区间，而是假设权重近似服从正态分布，用正态分布分位点来放置量化点。这样每个 bin 期望包含差不多数量的值，信息利用率更高。论文指出 NF 主要用于 **weight-only quantization**。
+NF 是 QLoRA 使用的格式，依据近似正态分布安排量化点，使各区间覆盖相近的概率质量。综述主要在 weight-only quantization 中讨论它。
 
 **Micro Scaling FP**
 

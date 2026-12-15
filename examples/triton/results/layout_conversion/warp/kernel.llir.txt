@@ -1,0 +1,65 @@
+; ModuleID = 'LLVMDialectModule'
+source_filename = "LLVMDialectModule"
+target datalayout = "e-p3:32:32-p4:32:32-p5:32:32-p6:32:32-p7:32:32-i64:64-i128:128-i256:256-v16:16-v32:32-n16:32:64"
+
+; Function Attrs: nounwind
+define ptx_kernel void @warp(ptr addrspace(1) %0, ptr addrspace(1) %1, ptr addrspace(1) readnone captures(none) %2, ptr addrspace(1) readnone captures(none) %3) local_unnamed_addr #0 !dbg !4 {
+  %5 = tail call i32 @llvm.nvvm.read.ptx.sreg.tid.x(), !dbg !11
+  %6 = shl nuw nsw i32 %5, 1, !dbg !12
+  %7 = and i32 %6, 62, !dbg !12
+  %8 = zext nneg i32 %7 to i64, !dbg !13
+  %9 = getelementptr [4 x i8], ptr addrspace(1) %0, i64 %8, !dbg !13
+  %10 = tail call { i32, i32 } asm sideeffect "mov.u32 $0, 0x0;\0A\09mov.u32 $1, 0x0;\0A\09ld.global.v2.b32 { $0, $1 }, [ $2 + 0 ];", "=r,=r,l"(ptr addrspace(1) %9) #3, !dbg !14
+  %11 = extractvalue { i32, i32 } %10, 0, !dbg !14
+  %12 = extractvalue { i32, i32 } %10, 1, !dbg !14
+  %13 = and i32 %5, 1, !dbg !15
+  %14 = icmp eq i32 %13, 0, !dbg !15
+  %15 = select i1 %14, i32 %12, i32 %11, !dbg !15
+  %16 = tail call i32 @llvm.nvvm.shfl.sync.bfly.i32(i32 -1, i32 %15, i32 1, i32 31), !dbg !15
+  %.v = select i1 %14, i32 %16, i32 %12, !dbg !15
+  %17 = and i32 %6, 60, !dbg !16
+  %18 = or disjoint i32 %17, %13, !dbg !17
+  %19 = zext nneg i32 %18 to i64, !dbg !18
+  %20 = getelementptr [4 x i8], ptr addrspace(1) %1, i64 %19, !dbg !18
+  %21 = getelementptr i8, ptr addrspace(1) %20, i64 8, !dbg !18
+  %22 = select i1 %14, i32 %11, i32 %16, !dbg !15
+  tail call void asm sideeffect "st.global.b32 [ $1 + 0 ], { $0 };", "r,l"(i32 %22, ptr addrspace(1) %20) #3, !dbg !19
+  tail call void asm sideeffect "st.global.b32 [ $1 + 0 ], { $0 };", "r,l"(i32 %.v, ptr addrspace(1) %21) #3, !dbg !19
+  ret void, !dbg !20
+}
+
+; Function Attrs: mustprogress nocallback nofree nosync nounwind speculatable willreturn memory(none)
+declare noundef range(i32 0, 1024) i32 @llvm.nvvm.read.ptx.sreg.tid.x() #1
+
+; Function Attrs: convergent nocallback nounwind memory(inaccessiblemem: readwrite)
+declare i32 @llvm.nvvm.shfl.sync.bfly.i32(i32, i32, i32, i32) #2
+
+attributes #0 = { nounwind "nvvm.reqntid"="32" }
+attributes #1 = { mustprogress nocallback nofree nosync nounwind speculatable willreturn memory(none) }
+attributes #2 = { convergent nocallback nounwind memory(inaccessiblemem: readwrite) }
+attributes #3 = { nounwind }
+
+!llvm.dbg.cu = !{!0}
+!llvm.module.flags = !{!2, !3}
+
+!0 = distinct !DICompileUnit(language: DW_LANG_C, file: !1, producer: "triton", isOptimized: true, runtimeVersion: 0, emissionKind: LineTablesOnly)
+!1 = !DIFile(filename: "input.ttgir", directory: "/workspace/blog/examples/triton/results/layout_conversion/warp/.cache")
+!2 = !{i32 2, !"Debug Info Version", i32 3}
+!3 = !{i32 4, !"nvvm-reflect-ftz", i32 1}
+!4 = distinct !DISubprogram(name: "warp", linkageName: "warp", scope: !1, file: !1, line: 6, type: !5, scopeLine: 6, spFlags: DISPFlagDefinition | DISPFlagOptimized, unit: !0)
+!5 = !DISubroutineType(cc: DW_CC_normal, types: !6)
+!6 = !{null, !7, !7, !9, !9}
+!7 = !DIDerivedType(tag: DW_TAG_pointer_type, name: "pointer", baseType: !8, size: 64, dwarfAddressSpace: 1)
+!8 = !DIBasicType(name: "float", size: 32, encoding: DW_ATE_float)
+!9 = !DIDerivedType(tag: DW_TAG_pointer_type, name: "pointer", baseType: !10, size: 64, dwarfAddressSpace: 1)
+!10 = !DIBasicType(name: "unknown_type", encoding: DW_ATE_signed)
+!11 = !DILocation(line: 7, column: 12, scope: !4)
+!12 = !DILocation(line: 14, column: 17, scope: !4)
+!13 = !DILocation(line: 17, column: 14, scope: !4)
+!14 = !DILocation(line: 18, column: 8, scope: !4)
+!15 = !DILocation(line: 19, column: 16, scope: !4)
+!16 = !DILocation(line: 27, column: 17, scope: !4)
+!17 = !DILocation(line: 28, column: 17, scope: !4)
+!18 = !DILocation(line: 30, column: 14, scope: !4)
+!19 = !DILocation(line: 31, column: 3, scope: !4)
+!20 = !DILocation(line: 32, column: 3, scope: !4)

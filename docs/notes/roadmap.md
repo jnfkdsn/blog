@@ -1,46 +1,31 @@
 ---
 order: 1
-title: 学习路线
-updated: 2026-10-17
+title: 按问题选读
+updated: 2026-12-14
 ---
 
-# 学习路线
+# 按问题选读
 
-理解 AI 编译与执行，需要把模型中的计算、编译器中的表示、硬件上的算子和运行时的组织联系起来。知识库按这些对象归档，学习时则围绕一个具体程序穿过它们，不必按文件夹顺序逐页读完。
+<span id="学习路线"></span>
 
-## 四个领域如何连接
+一个模型可以从不同地方读起。看数学表达式，关心的是结果依赖哪些输入。打开一个编译产物，关心的是谁在执行计算。拿到一次推理请求，还要知道它什么时候能用上设备、哪些状态留给了下一次调用。
 
-以矩阵乘法、bias 和激活为例：模型描述希望得到的结果，编译器决定保留哪些操作、能否融合，以及调用已有实现还是生成代码；算子实现安排分块、访存和并行；运行时管理输入、存储和调用。在推理服务中，请求批次与序列长度又决定了这段计算实际面对的形状。
+下面按手头的问题跨专题阅读。想从构造编译器或运行模型开始，可以先看[教材的两条学习路线](../book/index.md)。
 
-| 当前需要解释的事情 | 对应入口 |
+## 从手里的问题进入
+
+| 想看清的事情 | 适合从这里开始 |
 |---|---|
-| 函数、对象、模板和工程怎样组成程序 | [C++ 工程基础](./cpp/) |
-| 计算如何表示、变换和生成执行产物 | [编译器](./compile/) |
-| 一个计算如何映射到 GPU/NPU 资源 | [算子编程与优化](./kernels/) |
-| 模型怎样逐步执行，请求如何驱动计算 | [模型与推理系统](./inference/) |
+| 模板、对象和所有权怎样组成一个可扩展的编译器 | [C++ 工程基础](./cpp/index.md)与 [MLIR](./compile/mlir/index.md) |
+| 矩阵的一个元素何时能交给下一步 | [归约与初始化](./compile/ai-basics/reduction.md)和[不同机器上的同一个矩阵块](./hardware/npu/block_delivery.md) |
+| 线程为什么要等待，计算单元为何有时吃不满数据 | [GPU 架构](./hardware/gpu/index.md)或 [NPU 设计](./hardware/npu/index.md) |
+| 怎样亲手写出一份并行实现，检查它改变了哪些读写 | [CUDA](./kernels/cuda/index.md)、[Ascend C](./kernels/ascend-c/index.md)与[算子编译](./compile/triton/index.md) |
+| 推理请求如何触发计算，哪些数据需要保留 | [模型结构](./inference/model_architecture.md)与 [nano-vLLM](./inference/nanovllm.md) |
 
-## 建立编译全链路认识
+## 沿一次注意力计算走一遍
 
-有传统编译基础时，可先从 [MLIR 学习路径](./compile/mlir/learning_path)选择必要的 IR 与变换内容。能够解释一个小程序和一次变换后，就可以穿插具体编译系统，不必等全部 MLIR 扩展学完。
+在[模型结构](./inference/model_architecture.md)里找到一次注意力计算，记下每行分数来自哪些位置。再看 [FlashAttention](./kernels/algorithms/flash_attention.md) 怎样逐块取得新的分数，旧结果为什么要重新缩放。
 
-接着分别阅读 [TVM 总览](./compile/tvm/01_execution)与 [PyTorch Compiler 总览](./compile/pytorch-compiler/01_execution)，沿各自课程追踪模型、IR、实现选择、产物与执行。第一轮以推理为主，再用 [PyTorch 训练章节](./compile/pytorch-compiler/08_training)理解反向图带来的变化。
+接着选一个实现读。[在线更新的 MLIR 实现](./compile/mlir/tutorials/kernels/online_attention.md)适合看哪些状态要从一轮带到下一轮。[硬件上的数据交接](./hardware/npu/block_delivery.md)适合看这些量由谁持有、什么时候可以覆盖。回到推理系统，区分一次计算内部需要保留的统计量，和下一次生成仍要使用的 KV 缓存。
 
-两套系统之后，借助[系统对照](./compile/compiler_comparison)选择深入点：图优化与动态形状、算子编译与目标后端、内存与运行时都可以成为后续主线。
-
-## 深入算子与目标编译
-
-从 [CUDA](./kernels/cuda/)或 [Ascend C](./kernels/ascend-c/)了解目标硬件的计算、存储和同步，再用 Reduce、Softmax、Matmul 等小算子建立正确性与性能判断。可以只选择当前硬件可验证的一条路线。
-
-进入 [Triton](./compile/triton/)时，先理解块级程序表达，再跟踪一个加法 kernel 的编译路径。随后将任务扩大到归约或矩阵乘法，分析布局、并行映射与代码生成；Triton-Ascend 按自己的目标路径单独验证。
-
-## 连接模型与推理运行时
-
-[模型结构](./inference/model_architecture)解释算子在计算中的位置；[FlashAttention](./kernels/algorithms/flash_attention)连接算法与访存；[nano-vLLM](./inference/nanovllm)提供推理引擎的源码阅读入口。先围绕模型计算与一次请求建立认识，再按任务深入量化、批处理和缓存管理。
-
-当前推理笔记仍在扩展，已有内容和待补范围集中写在[推理系统首页](./inference/)。该方向可以与编译器学习交替进行，不成为开始编译实验的新前置关卡。
-
-## 阅读与实践的深度
-
-每轮选择一个有限产物：解释一次表示变化、修改一条规则、实现一个算子，或追踪一次调用。先写出预期，再通过 IR、测试或测量检查结果。通读文档、运行参考程序与独立实现是不同的学习成果。
-
-长期深化目标见[编译器能力与项目](./compile/capabilities)。各模块首页维护自己的篇章顺序；个人阅读进度在工作区记录，不写入公开教程的“下一步”安排。
+顺着其中一处判断，可以再去读[论文](./papers/index.md)或做[一个可以检验的改动](./compile/capabilities.md)。例如把整行改成几个块，先写下自己认为需要保留的状态，再用最大值出现在最后一块的输入检验。

@@ -14,28 +14,37 @@ export function readBook(docs) {
   const read = file => readFileSync(join(docs, file), 'utf8')
   const dirs = root => readdirSync(join(docs, root), { withFileTypes: true })
     .filter(dir => dir.isDirectory()).map(dir => dir.name).sort()
-  const courses = []
+  const catalog = []
   const pages = new Map()
   const paths = new Map()
   const sidebar = {}
   const shelf = { text: '教材', items: [
-    item('book/index.md', '阅读首页'), item('book/courses/index.md', '课程索引'),
+    item('book/courses/index.md', '课程目录'), item('book/index.md', '学习路线'),
   ] }
   for (const slug of dirs('book/courses')) {
     const folder = 'book/courses/' + slug + '/'
     const index = folder + 'index.md'
     const source = read(index)
+    const metadata = source.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? ''
     const course = item(index, title(index, source))
     const sequence = [index]
     const groups = []
     const sections = [...source.matchAll(/<!-- chapters -->([\s\S]*?)<!-- \/chapters -->/g)]
     if (sections.length !== 1) throw new Error(index + ' 需要一份正文清单')
-    let group
+    let group, chapter
+    const lessons = []
+    const numbers = new Set()
     for (const line of sections[0][1].split('\n')) {
       if (!line.trim()) continue
       if (/^###? /.test(line)) {
         group = { text: line.replace(/^###? /, ''), items: [], collapsed: false }
         groups.push(group)
+        chapter = undefined
+        continue
+      }
+      const heading = line.match(/^<!-- chapter (\d+) (.+) -->$/)
+      if (heading) {
+        chapter = { number: heading[1], text: heading[2], items: [] }
         continue
       }
       const match = line.match(/^- \[([^\]]+)\]\(\.\/([a-zA-Z0-9_/-]+\.md)\)/)
@@ -49,8 +58,25 @@ export function readBook(docs) {
         groups.push(group)
       }
       const entry = item(file, label)
-      group.items.push(entry)
-      pages.set(file, { entry, course, routes: [] })
+      const [part, ...rest] = label.split('　')
+      const name = rest.join('　')
+      const number = part.match(/^第 (\d+) 章/)?.[1]
+      if (number) numbers.add(number)
+      const split = part.match(/ · (\d+)$/)
+      if (split && chapter) {
+        if (number !== chapter.number || Number(split[1]) !== chapter.items.length + 1) {
+          throw new Error(index + ' 章号或篇次不连续 ' + label)
+        }
+        if (!chapter.items.length) group.items.push({
+          text: '第 ' + number + ' 章　' + chapter.text, collapsed: true, items: chapter.items
+        })
+        chapter.items.push(item(file, number + '.' + split[1] + '　' + name))
+      } else {
+        chapter = undefined
+        group.items.push(entry)
+      }
+      lessons.push(entry)
+      pages.set(file, { entry, course, part, chapter: chapter?.text, routes: [] })
       sequence.push(file)
     }
     if (sequence.length < 2) throw new Error(index + ' 没有正文')
@@ -60,13 +86,26 @@ export function readBook(docs) {
         throw new Error('未登记正文 ' + folder + file)
       }
     }
-    pages.set(index, { entry: course })
+    const selection = lessons.every(l => l.text.includes('章选讲　'))
+    const chapterNumbers = [...numbers]
+    const singleRange = chapterNumbers.every((n, i) => Number(n) === Number(chapterNumbers[0]) + i)
+    const chapterLabel = !numbers.size ? '导读' : singleRange
+      ? '第 ' + (numbers.size === 1 ? chapterNumbers[0] : chapterNumbers[0] + '–' + chapterNumbers.at(-1)) + ' 章'
+      : numbers.size + ' 章'
+    const summary = {
+      ...course, slug, first: lessons[0], articles: lessons.length, chapters: numbers.size,
+      area: metadata.match(/^area: (.+)$/m)?.[1] ?? '其他课程',
+      description: metadata.match(/^description: (.+)$/m)?.[1] ?? '',
+      selection, scope: chapterLabel + (selection ? '选讲' : ''),
+    }
+    const order = Number(metadata.match(/^order: (\d+)$/m)?.[1] ?? 999)
+    catalog.push({ ...summary, lessons, order })
+    pages.set(index, { entry: course, summary })
     for (const [i, file] of sequence.entries()) {
       const page = pages.get(file)
       page.prev = pages.get(sequence[i - 1])?.entry ?? false
       page.next = pages.get(sequence[i + 1])?.entry ?? false
     }
-    courses.push(course)
     sidebar['/' + folder] = [{ text: '本课', items: [course] }, ...groups, shelf]
   }
 
@@ -110,7 +149,8 @@ export function readBook(docs) {
     }
     programs.push(program)
   }
-  const list = { text: '按课程阅读', items: courses }
+  catalog.sort((a, b) => a.order - b.order)
+  const list = { text: '按课程阅读', items: catalog.map(({ text, link }) => ({ text, link })) }
   // Never repeat a direction's home in the same sidebar or imply that all
   // courses in the library are prerequisites for every direction.
   sidebar['/book/'] = [{ ...shelf, items: shelf.items.slice(0, 2) }, ...programs, list]
@@ -118,7 +158,7 @@ export function readBook(docs) {
     const home = program.items[0].link
     sidebar[home] = [program, { ...shelf, items: shelf.items.filter(link => link.link !== home) }]
   }
-  return { sidebar, pages, paths, shelf, list }
+  return { sidebar, pages, paths, shelf, list, catalog }
 }
 
 // Static hosts need old .html paths. These files stay out of Markdown, the

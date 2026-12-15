@@ -1,0 +1,176 @@
+{
+  "triton": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "target": "sm_89",
+  "device_execution": true,
+  "device_checks": [
+    {
+      "case": "sum_default",
+      "input": [
+        10000.0,
+        10000.0,
+        10000.0,
+        10000.0,
+        10000.0,
+        10000.0,
+        10000.0,
+        10000.0
+      ],
+      "output": "inf"
+    },
+    {
+      "case": "sum_half",
+      "input": [
+        10000.0,
+        10000.0,
+        10000.0,
+        10000.0,
+        10000.0,
+        10000.0,
+        10000.0,
+        10000.0
+      ],
+      "output": "inf"
+    },
+    {
+      "case": "sum_fp32",
+      "input": [
+        10000.0,
+        10000.0,
+        10000.0,
+        10000.0,
+        10000.0,
+        10000.0,
+        10000.0,
+        10000.0
+      ],
+      "output": "80000.0"
+    },
+    {
+      "case": "division",
+      "input": -7,
+      "output": [
+        -3,
+        -2
+      ]
+    }
+  ],
+  "observer_sha256": "bc0903b1a75dc65a0276c07e394d335fa60045d17d926c60dcade796cdfc39c7",
+  "cases": [
+    {
+      "case": "broadcast",
+      "signature": {
+        "out": "*i32",
+        "stride": "i32"
+      },
+      "constexprs": {},
+      "rejected": false
+    },
+    {
+      "case": "i32_f16",
+      "signature": {
+        "x": "*i32",
+        "y": "*fp16",
+        "out": "*fp32"
+      },
+      "constexprs": {},
+      "rejected": false
+    },
+    {
+      "case": "f16_bf16",
+      "signature": {
+        "x": "*fp16",
+        "y": "*bf16",
+        "out": "*fp32"
+      },
+      "constexprs": {},
+      "rejected": false
+    },
+    {
+      "case": "i32_u32",
+      "signature": {
+        "x": "*i32",
+        "y": "*u32",
+        "out": "*u32"
+      },
+      "constexprs": {},
+      "rejected": false
+    },
+    {
+      "case": "f16_div",
+      "signature": {
+        "x": "*fp16",
+        "y": "*fp16",
+        "out": "*fp32"
+      },
+      "constexprs": {},
+      "rejected": false
+    },
+    {
+      "case": "literal",
+      "signature": {
+        "x": "*fp16",
+        "out": "*fp16"
+      },
+      "constexprs": {},
+      "rejected": false
+    },
+    {
+      "case": "sum_default",
+      "signature": {
+        "x": "*fp16",
+        "out": "*fp32",
+        "HALF": "constexpr"
+      },
+      "constexprs": {
+        "HALF": false
+      },
+      "rejected": false
+    },
+    {
+      "case": "sum_half",
+      "signature": {
+        "x": "*fp16",
+        "out": "*fp32",
+        "HALF": "constexpr"
+      },
+      "constexprs": {
+        "HALF": true
+      },
+      "rejected": false
+    },
+    {
+      "case": "sum_fp32",
+      "signature": {
+        "x": "*fp16",
+        "out": "*fp32"
+      },
+      "constexprs": {},
+      "rejected": false
+    },
+    {
+      "case": "division",
+      "signature": {
+        "x": "*i32",
+        "out": "*i32"
+      },
+      "constexprs": {},
+      "rejected": false
+    },
+    {
+      "case": "invalid_broadcast",
+      "rejected": true,
+      "diagnostic": "at 2:6:\ndef invalid_broadcast(out):\n    v=tl.arange(0,4)+tl.arange(0,8)\n      ^\nValueError('Cannot make_shape_compatible: incompatible dimensions at index 0: 4 and 8')"
+    },
+    {
+      "case": "invalid_range",
+      "rejected": true,
+      "diagnostic": "arange's range must be a power of 2"
+    },
+    {
+      "case": "runtime_range",
+      "rejected": true,
+      "diagnostic": "arange's arguments must be of type tl.constexpr"
+    }
+  ]
+}

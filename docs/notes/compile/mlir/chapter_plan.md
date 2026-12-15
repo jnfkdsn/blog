@@ -1,16 +1,60 @@
 ---
-order: 3
-title: IR 定义之后的阅读顺序
-updated: 2026-10-04
+pageClass: compact-tables
+order: 1
+prev:
+  text: MLIR 编译器构造
+  link: /notes/compile/mlir/
+title: MLIR 专题补读目录
+updated: 2026-12-15
 ---
 
-# IR 定义之后的阅读顺序
+# MLIR 专题补读目录
 
-这份路线从已理解基础 IR、Pass / Pattern 和 IR 定义开始，依次连接表示转换、张量计算、存储、执行、优化与目标项目。**可以按本页从上往下读：每一站按表内顺序推进，完成本站目标后进入下一站。** 不需要先读完所属目录中的所有扩展文章。
+<span id="mlir-顺读目录"></span>
 
-本页统一维护后续文章的阅读次序；[学习路径](./learning_path)记录阶段标准与已反馈进度，[覆盖表](./coverage)保留长期知识范围与深度。侧栏按知识分类排列，文件中的 `order` 只决定同级菜单位置，不能跨目录当作学习顺序。
+这里收录按机制展开的文章，页尾按下方补读顺序接续。初学 MLIR 可以跟着[《MLIR 与多层中间表示》](../../../book/courses/mlir/index.md)的正式章节阅读。只想找一项操作，可用[机制索引](./index.md)或[方言目录](./dialects/index.md)。
+
+## 读懂一段程序
+
+[前八章](../../../book/courses/mlir/index.md#读懂并构造一段-ir)从分块矩阵乘法开始，一直读到从树生成两种控制流。读完后可以在这里选读自己想深入的机制。
+
+[随文代码与运行记录](../../../../examples/mlir/first/README.md)可独立复现。需要查细节时，可看[内建模块](./dialects/builtin.md)、[类型与属性](./core/types_attributes.md)、[算术与比较](./dialects/arith.md)、[沿边传值](./dialects/cf.md)、[结构化控制流](./dialects/scf/index.md)和[多路选择](./dialects/scf/regions_switch.md)。
+
+### 补读与查阅
+
+1. [内存与效果](./core/effects.md)　同一个 SSA 引用两次读到的内容可以不同。
+2. [条件循环](./dialects/scf/while.md)　当大部分工作都放在判断之前。
+3. [函数与调用](./dialects/func.md)　对照声明、参数与调用点的类型。
+4. [对照两份完整 IR](./tutorials/reading_ir.md)　从展开后的跳转回头查正数求和的每一步。
+5. [阅读与验证 IR](./guides/inspecting_ir.md)　辨认解析、验证、转换和执行各自能发现什么错误。
+
+## 修改程序
+
+先观察一次删除加零的结果，再跟着工具找出谁决定修改、谁保证所用的对象仍然有效。需要实际写变换时会用到 C++。
+
+1. [一次加零消除](./compiler/transforms/index.md)　从输入到输出，先认识各层在做什么。
+2. [Pass 与流水线](./compiler/transforms/passes.md)　一次变换在哪个对象上运行。
+3. [C++ IR API](./compiler/transforms/ir_api.md)　替换和删除怎样改变引用关系与对象寿命。
+4. [PatternRewriter](./compiler/transforms/rewriting.md)　如何检查匹配条件、修改操作并发出通知。
+5. [改写驱动](./compiler/transforms/rewrite_drivers.md)　谁找下一次机会，什么时候停止。
+6. [实现并测试一个小 Pass](./tutorials/first_pass.md)　将规则、注册、工具和回归测试接成一个工程。
+
+## 定义操作
+
+此前可以直接使用 `arith.addi`。现在轮到我们决定一种新操作的字段、约束，以及其他变换可以依赖它的什么性质。
+
+1. [自定义操作与方言接入](./compiler/ir_definition/dialect_basics.md)　用 `my.add` 走完操作定义、注册和工具接入。
+2. [操作定义与验证](./compiler/ir_definition/op_definition.md)　用区间截断说明哪些输入应该被拒绝。
+3. [Trait 与 Interface](./compiler/ir_definition/traits_interfaces.md)　通用算法如何向操作查询信息。
+4. [自定义属性与类型](./compiler/ir_definition/types_attributes.md)　区分作为计算参数的区间和作为结果保证的区间。
+5. [带区域的操作](./compiler/ir_definition/regions_assembly.md)　定义自己的传值和退出规则。
+6. [解析与打印](./compiler/ir_definition/assembly_format.md)　检查读入与写出的程序是否对应同一组对象。
+
+<span id="ir-定义之后的阅读顺序"></span>
 
 ## 路线总览
+
+接下来是从转换到目标实现的十一站。第 1 至 5 站走到一份能调用的 CPU 程序。第 6 站用 Softmax 重新串起计算和存储。第 7 至 9 站研究优化。第 10、11 站进入目标与实际项目。读完《有限源码阅读》后，可以直接从第 11 站的表格选择项目。
 
 | 顺序 | 阅读阶段 | 本阶段形成的认识 |
 |---|---|---|
@@ -25,8 +69,6 @@ updated: 2026-10-04
 | 9 | Matmul 与 Attention | 把调度与存储选择放回完整算法 |
 | 10 | GPU / NPU 映射 | 并行工作、存储和依赖怎样落实到目标设备 |
 | 11 | 真实项目源码链 | 把共同机制映射到选定编译器的实际实现 |
-
-第 1—5 站形成第一条 CPU 编译链，第 6 站用 Softmax 巩固。第 7—9 站进入优化，第 10—11 站进入目标项目。每完成一段可以停下来做有限修改，不必一次读完全部章节。
 
 ## 1. Conversion 基础
 
@@ -43,7 +85,7 @@ updated: 2026-10-04
 
 ## 2. 编译流程导读
 
-阅读[从张量计算到执行结果](./tutorials/pipelines/overview)。先跟随一个 2×3 矩阵加法，辨认高层计算、结构化计算、存储访问、循环和低层表示各自保留的信息。
+1. [从张量计算到执行结果](./tutorials/pipelines/overview.md)。跟随一个 2×3 矩阵加法，辨认高层计算、结构化计算、存储访问、循环和低层表示各自保留的信息。
 
 这一站只建立整条路径的位置感。遇到尚不熟悉的 Tensor、Linalg 或 descriptor，先辨认它们承担的工作，后面逐站展开。本文使用的 CPU 路径是一个具体选择，不要求所有编译器采用相同的方言顺序。
 
@@ -96,6 +138,8 @@ updated: 2026-10-04
 | 5.9 | [Linalg 到 CPU 的最小执行链](./tutorials/pipelines/cpu) | 将上述阶段接起来，核对输入、输出与生命周期 |
 
 第一轮到这里应能说明一个小计算如何变成可调用程序，并区分 verifier、转换、链接和数值检查。实践选择 11 实验中的一个小输入或布局变化，不要求实现完整 LLVM 后端。
+
+沿[编译器总目录](../index.md)读到这里，已经可以用一份能执行的程序进入[循环优化](../traditional/loop_optimization.md)。同一个位置的值在新顺序下仍来自原来的写入吗？希望继续顺读 MLIR，可以先用下一站的 Softmax 检验完整的执行过程。
 
 ## 6. Math / Index 与 Softmax
 
@@ -169,20 +213,22 @@ updated: 2026-10-04
 
 ## 11. 真实项目源码链
 
-先读[有限源码阅读](./guides/source_reading)，用一条 `x+0` 的变化练习“事实由谁产生、由谁消费、如何改变结果”的读法，再选择目标项目。
+1. [有限源码阅读](./guides/source_reading.md)。跟踪一条 `x+0` 的变化，找出哪段代码产生了可用的事实，后面的代码又怎样利用它改写程序。
+
+顺读到这里结束。下面四条路径中，按手头的问题选择一条，完成一次有限修改。
 
 | 路径 | 文章 | 建议进入时机 |
 |---|---|---|
-| 前端路径 | [PyTorch 矩阵乘法到 Linalg](./tutorials/pipelines/frontend) | 第 3 站后可提前读转换片段；第 5 站后更容易串起边界 |
-| GPU 路径 | [Triton 加法编译路径](/notes/compile/triton/compiler_path) | Vector、布局与 GPU 映射之后 |
-| NPU 桥接路径 | [Triton-Ascend 编译路径](/notes/compile/triton/ascend_compiler_path) | Triton 表示与 NPU 约束之后 |
-| NPU 操作与消费 | [HIVM 向量加法源码路径](/notes/compile/npu-ir/source_path) | IR 定义后可提前看 ODS；理解 NPU 约束后继续追变换和消费 |
+| 前端路径 | [PyTorch 矩阵乘法到 Linalg](./tutorials/pipelines/frontend.md) | 第 3 站后可提前读转换片段，第 5 站后更容易串起边界 |
+| GPU 路径 | [算子编译器课程](../triton/index.md) | 理解 Vector、布局与 GPU 映射后，沿一个块程序研究它的目标实现 |
+| NPU 桥接路径 | [Triton-Ascend 与 NPU 编译职责](../triton/backends/npu.md) | 理解 Triton 表示与 NPU 约束后，追踪地址恢复、存储与同步 |
+| NPU 操作与消费 | [HIVM 向量加法源码路径](../npu-ir/source_path.md) | IR 定义后可提前看 ODS，理解 NPU 约束后继续追变换和消费 |
 
-表格给出默认展开顺序；实践时先选一个项目完成一次有限修改，不要求四个项目全部通读。18 实验保存固定源码入口和阶段快照，源码检查与项目构建、运行分开记录。TVM 仍是 AI Compiler 总路线中的并行项目，不并入 MLIR 方言必读清单。
+18 实验保存固定源码入口和阶段快照，源码检查与项目构建、运行分开记录。想比较另一套编译器怎样组织张量计算，可以另读 [TVM](../tvm/index.md)。
 
 ## 主线之外的回访入口
 
-下面的文章已经有正文，按当前任务选读。它们的目录位置表示知识归属，不意味着必须在 Conversion 之前读完。
+下表按任务列出可回访的文章。例如，等到函数返回值需要拆成多个值时，再看 1:N 转换。
 
 | 需要解决的任务 | 阅读顺序或入口 | 适合回访的时机 |
 |---|---|---|
@@ -197,12 +243,8 @@ updated: 2026-10-04
 | 持久化和动态加载 | [Bytecode](./guides/bytecode) → [插件](./guides/plugins) | 需要方言版本兼容或工具扩展时 |
 | 领域表示 | [Quant](./dialects/extensions/quantization)、[Sparse](./dialects/extensions/sparse)、[Shape](./dialects/extensions/shape)、[IRDL](./dialects/extensions/irdl)、[StableHLO/TOSA](./dialects/extensions/graph_ir)、[Complex](./dialects/math/complex) | 遇到量化、稀疏、动态形状或交换表示任务时，选择相应分支 |
 
-`ir_definition` 中 `order: 60/70/80/90` 分别对应形状推导、区域接口、复杂 ODS 和参数存储，用较大的排序值把扩展放在基础五篇之后。数字不是课号、难度等级或前置要求；跳号不意味着漏了几十篇文章。
-
 ## 每一站的阅读与实践
 
-先读原理并解释主例，再从对应实验 README 选一个有限修改：写出预测，改变一个条件，观察前后 IR 或数值，最后解释原因。不要把运行验证脚本得到 passed 当成已经掌握。
+读完原理后，可从对应实验选择一个有限修改：先预测结果，再改变一个条件，观察 IR 或数值，最后解释变化原因。
 
 遇到新 API 时，先确认它在当前过程中改变哪个对象、提供什么事实；具体拼写和实现入口按文末资料查阅。主线能连起来后，再决定是否需要深入框架内部。
-
-首次沿这条路线学习时，从第 1 站的[操作转换与目标合法性](./compiler/conversion/operation_conversion)开始；已掌握的部分可以跳过，IR 定义基础按需回查。

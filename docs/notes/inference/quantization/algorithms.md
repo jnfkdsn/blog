@@ -1,7 +1,7 @@
 ---
 order: 30
 title: QAT、PTQ 与量化误差处理
-updated: 2026-10-17
+updated: 2026-11-24
 ---
 
 # QAT、PTQ 与量化误差处理
@@ -78,7 +78,7 @@ Rotation 是近年来 LLM 4-bit 量化非常重要的路线。
 QuIP 的洞察是：如果 weight 和 Hessian 不够 incoherent，量化误差会集中在某些坐标轴方向。通过正交矩阵旋转 weight，可以让数值分布更均匀，outlier 更少。后续 QuaRot、QuIP#、SpinQuant、QServe、DuQuant 等都属于这个方向。论文指出，QuIP 使用 Kronecker-structured orthogonal matrices 来降低额外计算。
 
 直觉：
-不是直接裁剪 outlier，而是“旋转坐标系”，让 outlier 不再集中在某个维度。
+旋转变换改变坐标基，使 outlier 分散到多个维度，再对变换后的数值量化。
 
 ---
 
@@ -101,7 +101,7 @@ Equivalent Transformation 主要是让模型更“好量化”；Compensation �
 
 ## 5.2.3 Mixed Precision：不同位置给不同 bit
 
-统一 INT4 很简单，但不是最优。LLM 不同层、不同 channel、不同 token 的敏感度不同，因此 mixed precision 很自然。
+不同层、channel 和 token 对误差的敏感度不同，可以据此采用 mixed precision，将位宽分配给更需要精度的部分。
 
 论文按粒度分成：
 
@@ -156,7 +156,7 @@ Equivalent Transformation 主要是让模型更“好量化”；Compensation �
 * **MBQ**：考虑语言和视觉模态敏感性差异，通过调整 reconstruction loss 来求 channel-wise equalization factors。
 
 核心问题是：
-**MLLM 不是单一文本分布，视觉 token 和语言 token 的分布、敏感性、误差传播方式都不同。**
+**MLLM 同时处理视觉与语言 token，两者的分布、误差敏感度和传播路径各有特点。**
 
 ### MoE
 
@@ -179,7 +179,7 @@ MoE 的难点是 expert 不均衡，不同 expert、router、block 的敏感度�
 
 ### Vector Quantization, VQ
 
-VQ 不是单个元素量化，而是把一组维度作为 vector，选择 codebook 中的向量来表示。论文提到 AQLM、QuIP#、GPTVQ、PV-Tuning、QTIP 等。VQ 的潜力是超低比特高精度压缩，但通常需要复杂 codebook 和特殊 kernel。
+VQ 将一组维度组成向量，用 codebook 中的项表示。综述列举 AQLM、QuIP#、GPTVQ、PV-Tuning 和 QTIP 等方法；它们通过向量编码提高压缩效率，同时需要相应 codebook 和 kernel 支持。
 
 对 PTQ 的总结：
 

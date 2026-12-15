@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-01",
+  "triton": "3.8.0",
+  "source_commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "target": "sm_89",
+  "shape": [
+    32,
+    32
+  ],
+  "num_warps": 4,
+  "device_execution": false,
+  "timing": false,
+  "stages": [
+    "parse",
+    "tritongpu-coalesce",
+    "tritongpu-remove-layout-conversions",
+    "LLVM and NVIDIA toolchain from cleaned TTGIR"
+  ],
+  "cases": {
+    "main": {
+      "change": "Source alignment 16 bytes; mask j < valid_cols",
+      "triton": "3.8.0",
+      "target": "sm_89",
+      "input": "cleaned.mlir",
+      "shared_bytes": 4096,
+      "global_memory_instructions": [
+        "@%p1 ld.global.v4.b32 { %r3, %r5, %r7, %r9 }, [ %rd1 + 0 ];",
+        "@%p2 ld.global.v4.b32 { %r11, %r13, %r15, %r17 }, [ %rd2 + 0 ];",
+        "st.global.v4.b32 [ %rd3 + 0 ], { %r18, %r19, %r20, %r21 };",
+        "st.global.v4.b32 [ %rd4 + 0 ], { %r22, %r23, %r24, %r25 };"
+      ],
+      "scope": "Enter the LLVM/toolchain stages from this TTGIR; no full TTGIR pipeline rerun."
+    },
+    "weak_alignment": {
+      "change": "Source alignment guarantee reduced from 16 to 4 bytes",
+      "triton": "3.8.0",
+      "target": "sm_89",
+      "input": "cleaned.mlir",
+      "shared_bytes": 4096,
+      "global_memory_instructions": [
+        "@%p1 ld.global.b32 { %r3 }, [ %rd1 + 0 ];",
+        "@%p2 ld.global.b32 { %r4 }, [ %rd2 + 0 ];",
+        "@%p3 ld.global.b32 { %r5 }, [ %rd3 + 0 ];",
+        "@%p4 ld.global.b32 { %r6 }, [ %rd4 + 0 ];",
+        "@%p5 ld.global.b32 { %r8 }, [ %rd5 + 0 ];",
+        "@%p6 ld.global.b32 { %r9 }, [ %rd6 + 0 ];",
+        "@%p7 ld.global.b32 { %r10 }, [ %rd7 + 0 ];",
+        "@%p8 ld.global.b32 { %r11 }, [ %rd8 + 0 ];",
+        "st.global.v4.b32 [ %rd9 + 0 ], { %r12, %r13, %r14, %r15 };",
+        "st.global.v4.b32 [ %rd10 + 0 ], { %r16, %r17, %r18, %r19 };"
+      ],
+      "scope": "Enter the LLVM/toolchain stages from this TTGIR; no full TTGIR pipeline rerun."
+    },
+    "mask_rows": {
+      "change": "Mask changed from j < limit to i < limit",
+      "triton": "3.8.0",
+      "target": "sm_89",
+      "input": "cleaned.mlir",
+      "shared_bytes": 4096,
+      "global_memory_instructions": [
+        "@%p1 ld.global.b32 { %r3 }, [ %rd1 + 0 ];",
+        "@%p2 ld.global.b32 { %r5 }, [ %rd2 + 0 ];",
+        "@%p3 ld.global.b32 { %r7 }, [ %rd3 + 0 ];",
+        "@%p4 ld.global.b32 { %r9 }, [ %rd4 + 0 ];",
+        "@%p1 ld.global.b32 { %r11 }, [ %rd5 + 0 ];",
+        "@%p2 ld.global.b32 { %r13 }, [ %rd6 + 0 ];",
+        "@%p3 ld.global.b32 { %r15 }, [ %rd7 + 0 ];",
+        "@%p4 ld.global.b32 { %r17 }, [ %rd8 + 0 ];",
+        "st.global.v4.b32 [ %rd9 + 0 ], { %r18, %r19, %r20, %r21 };",
+        "st.global.v4.b32 [ %rd10 + 0 ], { %r22, %r23, %r24, %r25 };"
+      ],
+      "scope": "Enter the LLVM/toolchain stages from this TTGIR; no full TTGIR pipeline rerun."
+    }
+  }
+}

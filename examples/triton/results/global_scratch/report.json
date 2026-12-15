@@ -1,0 +1,113 @@
+{
+  "triton": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "alignment": 64,
+  "scratch_per_cta": 256,
+  "metadata_alignment": 64,
+  "checks": [
+    {
+      "grid": [
+        1,
+        1,
+        1
+      ],
+      "ctas": 1,
+      "allocated_bytes": 256,
+      "A_offset": 0,
+      "B_offset": 128,
+      "exact": true,
+      "untouched_bytes_ok": true
+    },
+    {
+      "grid": [
+        3,
+        1,
+        1
+      ],
+      "ctas": 3,
+      "allocated_bytes": 768,
+      "A_offset": 0,
+      "B_offset": 128,
+      "exact": true,
+      "untouched_bytes_ok": true
+    },
+    {
+      "grid": [
+        2,
+        3,
+        2
+      ],
+      "ctas": 12,
+      "allocated_bytes": 3072,
+      "A_offset": 0,
+      "B_offset": 128,
+      "exact": true,
+      "untouched_bytes_ok": true
+    }
+  ],
+  "partial_sums": [
+    {
+      "shape": [
+        128,
+        4096
+      ],
+      "parts": 4,
+      "explicit_partial_bytes": 2048,
+      "hidden_scratch_bytes": 0,
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "shape": [
+        3,
+        2051
+      ],
+      "parts": 3,
+      "explicit_partial_bytes": 36,
+      "hidden_scratch_bytes": 0,
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "shape": [
+        1,
+        1
+      ],
+      "parts": 1,
+      "explicit_partial_bytes": 4,
+      "hidden_scratch_bytes": 0,
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "shape": [
+        2,
+        0
+      ],
+      "parts": 1,
+      "explicit_partial_bytes": 8,
+      "hidden_scratch_bytes": 0,
+      "exact": true,
+      "guard_ok": true
+    }
+  ],
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "missing_allocator": "Kernel requires a runtime memory allocation, but no allocator was set. Use triton.set_allocator to specify an allocator.",
+  "allocator_events": [
+    {
+      "size": 256,
+      "alignment": 64,
+      "stream_matches": true
+    },
+    {
+      "size": 768,
+      "alignment": 64,
+      "stream_matches": true
+    },
+    {
+      "size": 3072,
+      "alignment": 64,
+      "stream_matches": true
+    }
+  ]
+}

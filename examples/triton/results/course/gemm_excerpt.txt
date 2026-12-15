@@ -1,0 +1,37 @@
+Selected actual TTGIR lines (not a standalone module):
+#blocked = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>
+#mma = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [1, 4], instrShape = [16, 8]}>
+    %acc = scf.for %start = %c0_i32 to %K step %c32_i32 iter_args(%acc_27 = %cst) -> (tensor<16x32xf32, #mma>)  : i32 {
+      %a_37 = tt.load %a_33, %a_36, %cst_1 : tensor<16x32x!tt.ptr<f16>, #blocked>
+      %a_38 = ttg.local_alloc %a_37 : (tensor<16x32xf16, #blocked>) -> !ttg.memdesc<16x32xf16, #shared, #smem>
+      %b_47 = tt.load %b_43, %b_46, %cst_0 : tensor<32x32x!tt.ptr<f16>, #blocked>
+      %b_48 = ttg.local_alloc %b_47 : (tensor<32x32xf16, #blocked>) -> !ttg.memdesc<32x32xf16, #shared, #smem>
+      %a_49 = ttg.local_load %a_38 : !ttg.memdesc<16x32xf16, #shared, #smem> -> tensor<16x32xf16, #ttg.dot_op<{opIdx = 0, parent = #mma, kWidth = 2}>>
+      %b_50 = ttg.local_load %b_48 : !ttg.memdesc<32x32xf16, #shared, #smem> -> tensor<32x32xf16, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 2}>>
+      %acc_51 = tt.dot %a_49, %b_50, %acc_27, inputPrecision = tf32 : tensor<16x32xf16, #ttg.dot_op<{opIdx = 0, parent = #mma, kWidth = 2}>> * tensor<32x32xf16, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 2}>> -> tensor<16x32xf32, #mma>
+    %9 = ttg.convert_layout %acc : tensor<16x32xf32, #mma> -> tensor<16x32xf32, #blocked>
+    tt.store %6, %9, %8 : tensor<16x32x!tt.ptr<f32>, #blocked>
+
+Selected actual PTX lines:
+bar.sync 	0;
+st.shared::cta.b16 [ %r58 + 0 ], %rs1;
+st.shared::cta.b16 [ %r59 + 0 ], %rs4;
+st.shared::cta.b16 [ %r60 + 0 ], %rs3;
+st.shared::cta.b16 [ %r61 + 0 ], %rs5;
+st.shared::cta.b16 [ %r62 + 0 ], %rs6;
+st.shared::cta.b16 [ %r63 + 0 ], %rs8;
+st.shared::cta.b16 [ %r64 + 0 ], %rs10;
+st.shared::cta.b16 [ %r65 + 0 ], %rs12;
+st.shared::cta.b16 [ %r66 + 0 ], %rs7;
+st.shared::cta.b16 [ %r67 + 0 ], %rs9;
+st.shared::cta.b16 [ %r68 + 0 ], %rs11;
+st.shared::cta.b16 [ %r69 + 0 ], %rs13;
+bar.sync 	0;
+mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r132, %r133, %r134, %r135 }, { %r70, %r71, %r72, %r73 }, { %r74, %r75 }, { %r132, %r133, %r134, %r135 };
+mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r132, %r133, %r134, %r135 }, { %r76, %r77, %r78, %r79 }, { %r80, %r81 }, { %r132, %r133, %r134, %r135 };
+bar.sync 	0;
+st.shared::cta.v2.b32 [ %r99 + 0 ], { %r132, %r134 };
+st.shared::cta.v2.b32 [ %r100 + 0 ], { %r133, %r135 };
+bar.sync 	0;
+ld.shared.v2.b32 	{%r101, %r103}, [%r129];
+ld.shared.v2.b32 	{%r102, %r104}, [%r129+128];

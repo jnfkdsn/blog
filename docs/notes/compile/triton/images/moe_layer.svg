@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="420" viewBox="0 0 1080 420" role="img" aria-labelledby="title desc">
+<title id="title">单 GPU MoE 的数据与计算交接</title><desc id="desc">输入经过路由得到专家编号和权重，分发生成排列和专家前缀。第一投影选择打包输入或直接按排列读取原 token，然后激活、第二投影、按原 token 加权合并。</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#526377"/></marker></defs>
+<rect width="1080" height="420" rx="12" fill="#f7fafc"/>
+<g font-family="Arial, Noto Sans CJK SC, sans-serif" fill="#172d45" text-anchor="middle">
+<text x="540" y="34" font-size="21" font-weight="bold">动态的是专家分组；缓冲区按 T × k 预留</text>
+<g fill="#e3eefb" stroke="#527ba8" stroke-width="1.5">
+<rect x="22" y="78" width="110" height="72" rx="8"/><rect x="177" y="78" width="157" height="72" rx="8"/>
+<rect x="382" y="78" width="180" height="72" rx="8"/><rect x="610" y="78" width="175" height="72" rx="8"/>
+<rect x="837" y="78" width="214" height="72" rx="8"/>
+</g>
+<g font-size="17"><text x="77" y="108">输入 X</text><text x="77" y="132">[T, D]</text>
+<text x="255" y="108">Router + Top-k</text><text x="255" y="132">ids、weights</text>
+<text x="472" y="108">计数 / 前缀 / 排列</text><text x="472" y="132">offset、P、inverse</text>
+<text x="697" y="108">第一投影</text><text x="697" y="132">Gate + Up</text>
+<text x="944" y="108">激活 → 第二投影</text><text x="944" y="132">SwiGLU → Down</text></g>
+<g stroke="#526377" stroke-width="2" fill="none" marker-end="url(#arrow)">
+<path d="M132 114H177"/><path d="M334 114H382"/><path d="M562 114H610"/><path d="M785 114H837"/>
+<path d="M944 150V267H825"/><path d="M635 303H555"/>
+</g>
+<rect x="635" y="255" width="190" height="96" rx="8" fill="#e2f3e9" stroke="#438767"/>
+<text x="730" y="282" font-size="17">按 token 合并</text><text x="730" y="310" font-size="16">inverse + weights</text><text x="730" y="335" font-size="16">每个输出独占写回</text>
+<rect x="415" y="270" width="140" height="66" rx="8" fill="#e2f3e9" stroke="#438767"/>
+<text x="485" y="296" font-size="17">输出 Y</text><text x="485" y="322" font-size="16">[T, D]</text>
+<rect x="25" y="205" width="340" height="162" rx="8" fill="#fff4df" stroke="#c0933f"/>
+<text x="195" y="235" font-size="18" font-weight="bold">第一投影的两种输入路径</text>
+<text x="195" y="270" font-size="16">Packed：X → 排列复制 → GEMM</text>
+<text x="195" y="303" font-size="16">Indirect：GEMM 按 P 读取 X</text>
+<text x="195" y="341" font-size="15">两种路径产生同一专家行顺序</text>
+<path d="M365 220H697V150" stroke="#c0933f" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<text x="540" y="396" font-size="15">路由权重只在最终合并时乘入；各专家投影保持自己的参数和行区间。</text>
+</g></svg>

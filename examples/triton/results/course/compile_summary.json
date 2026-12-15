@@ -1,0 +1,69 @@
+[
+  {
+    "case": "softmax",
+    "triton": "3.8.0",
+    "target": "sm_89",
+    "constants": {
+      "BLOCK": 128
+    },
+    "warps": 4,
+    "stages": 1,
+    "shared_bytes": 16,
+    "has_mma": false,
+    "has_shuffle": true,
+    "has_async_copy": false,
+    "sha256": {
+      "ttir": "e7ff973b1cc4e1fb364030d2e3dd5072919039fb70ec3180836df486bf2921cf",
+      "ttgir": "56d8bb9acef5b34aa8f62f2bbc30dc416eafaaa7a27f4c17de6b575b66ab36a4",
+      "llir": "bf733b4bcbac533e63942b3a7c8f96c0c506c34286784ff2f9054557450c1922",
+      "ptx": "63e8620b840eddc1798e04b69f58c1d45a0f2cb6a1ce35140065a68b9be146c7",
+      "cubin": "b7989231128a025032cb7c225a28a3dcb4639c0899bb729aab0cd4eaba8c4c1e"
+    }
+  },
+  {
+    "case": "gemm",
+    "triton": "3.8.0",
+    "target": "sm_89",
+    "constants": {
+      "BM": 16,
+      "BN": 32,
+      "BK": 32
+    },
+    "warps": 4,
+    "stages": 3,
+    "shared_bytes": 3072,
+    "has_mma": true,
+    "has_shuffle": false,
+    "has_async_copy": false,
+    "sha256": {
+      "ttir": "691be4cf3b454ca24acc868b41bc53f4ff1def9882b016f9a65ce40f7b001ea2",
+      "ttgir": "14384e02b7f51c248dc249f61c4d3b8ab414cddee89d8a6aae841591429c57a8",
+      "llir": "d592123d739a6d592ac269118df2d1f3bad9de6be80ed904e18f28119d8d9ed3",
+      "ptx": "b8010bfd3bec51bf5d444cb8dfec004e3b4a56f3a74e06576e4698e4a9673416",
+      "cubin": "4ffd5da72d680c202bfcc97e324027a39572d7907eb20a7e9dc80f85f41bb6fc"
+    }
+  },
+  {
+    "case": "attention",
+    "triton": "3.8.0",
+    "target": "sm_89",
+    "constants": {
+      "D": 32,
+      "BK": 32,
+      "CAUSAL": true
+    },
+    "warps": 4,
+    "stages": 1,
+    "shared_bytes": 512,
+    "has_mma": false,
+    "has_shuffle": true,
+    "has_async_copy": false,
+    "sha256": {
+      "ttir": "cdcae569dbcffa80ffd8a8de2e0d1e5bb33df0f1d646956f12ab7c7f805ca0ff",
+      "ttgir": "5b9744e9c175ef92f2447b32c7680fc9d98015c52fa75cece527c7db7d6dd09d",
+      "llir": "5e7ee3f93a6e8638ab28f5fe04ff27874595b53cea9dc4693a6b08695dc48b72",
+      "ptx": "d8a7de16eb2c05b4f9ba41a8e74d6f9d30ed34babf53de33d156a1de54d612f4",
+      "cubin": "c4b4cabbecd7bdca53d95e42477b30011462c15c7683591efd59d932be3ed202"
+    }
+  }
+]

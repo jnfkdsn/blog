@@ -1,0 +1,158 @@
+{
+  "triton": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "target": "sm_89",
+  "gpu": true,
+  "BN": 32,
+  "alignment": 1,
+  "cases": {
+    "stages3": {
+      "shared_bytes": 4096,
+      "async_copy_count": 0,
+      "wait_groups": [],
+      "tests": [
+        {
+          "K": 0,
+          "tiles": 0,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 0,
+          "tiles": 0,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 1,
+          "tiles": 1,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 1,
+          "tiles": 1,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 31,
+          "tiles": 1,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 31,
+          "tiles": 1,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 32,
+          "tiles": 1,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 32,
+          "tiles": 1,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 33,
+          "tiles": 2,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 33,
+          "tiles": 2,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 64,
+          "tiles": 2,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 64,
+          "tiles": 2,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 65,
+          "tiles": 3,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 65,
+          "tiles": 3,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 128,
+          "tiles": 4,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 128,
+          "tiles": 4,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 255,
+          "tiles": 8,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 255,
+          "tiles": 8,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 256,
+          "tiles": 8,
+          "seed": 11,
+          "exact": true,
+          "guard_ok": true
+        },
+        {
+          "K": 256,
+          "tiles": 8,
+          "seed": 31,
+          "exact": true,
+          "guard_ok": true
+        }
+      ]
+    }
+  },
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

@@ -1,0 +1,127 @@
+{
+  "triton": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "shape": [
+    1024,
+    1024,
+    512
+  ],
+  "measurement_source": "../gemm_pipeline/report.json; existing six-round GPU measurements, not rerun",
+  "model_rate_GBs": 500,
+  "top_k": 2,
+  "candidates": [
+    "tile32x64_s1",
+    "tile32x64_s3",
+    "tile64x128_s3",
+    "tile64x128_cap64",
+    "invalid_BM48"
+  ],
+  "after_early_prune": [
+    "tile32x64_s1",
+    "tile32x64_s3",
+    "tile64x128_s3",
+    "tile64x128_cap64"
+  ],
+  "after_perf_prune": [
+    "tile64x128_s3",
+    "tile64x128_cap64"
+  ],
+  "rows": {
+    "tile32x64_s1": {
+      "BM": 32,
+      "BN": 64,
+      "stages": 1,
+      "grid_ctas": 512,
+      "useful_io_bytes": 6291456,
+      "tile_logical_bytes": 54525952,
+      "flops": 1073741824,
+      "useful_io_intensity": 170.66666666666666,
+      "tile_logical_intensity": 19.692307692307693,
+      "estimated_us": 109.051904,
+      "ideal_cta_bounds": {
+        "threads": 12,
+        "registers": 9,
+        "shared": 16
+      },
+      "driver_cta_bound": 9,
+      "registers": 56,
+      "shared_bytes": 6144,
+      "local_bytes_per_thread": 0,
+      "measured_median_us": 59.98338345363023,
+      "useful_io_GBs": 104.88664756404695,
+      "tflops": 17.90065451759735
+    },
+    "tile32x64_s3": {
+      "BM": 32,
+      "BN": 64,
+      "stages": 3,
+      "grid_ctas": 512,
+      "useful_io_bytes": 6291456,
+      "tile_logical_bytes": 54525952,
+      "flops": 1073741824,
+      "useful_io_intensity": 170.66666666666666,
+      "tile_logical_intensity": 19.692307692307693,
+      "estimated_us": 109.051904,
+      "ideal_cta_bounds": {
+        "threads": 12,
+        "registers": 10,
+        "shared": 8
+      },
+      "driver_cta_bound": 7,
+      "registers": 48,
+      "shared_bytes": 12288,
+      "local_bytes_per_thread": 0,
+      "measured_median_us": 56.29337499501022,
+      "useful_io_GBs": 111.76192581378656,
+      "tflops": 19.07403533888624
+    },
+    "tile64x128_s3": {
+      "BM": 64,
+      "BN": 128,
+      "stages": 3,
+      "grid_ctas": 128,
+      "useful_io_bytes": 6291456,
+      "tile_logical_bytes": 29360128,
+      "flops": 1073741824,
+      "useful_io_intensity": 170.66666666666666,
+      "tile_logical_intensity": 36.57142857142857,
+      "estimated_us": 58.720256,
+      "ideal_cta_bounds": {
+        "threads": 12,
+        "registers": 3,
+        "shared": 4
+      },
+      "driver_cta_bound": 3,
+      "registers": 158,
+      "shared_bytes": 24576,
+      "local_bytes_per_thread": 0,
+      "measured_median_us": 52.7866060364654,
+      "useful_io_GBs": 119.18659812403574,
+      "tflops": 20.341179413168764
+    },
+    "tile64x128_cap64": {
+      "BM": 64,
+      "BN": 128,
+      "stages": 3,
+      "grid_ctas": 128,
+      "useful_io_bytes": 6291456,
+      "tile_logical_bytes": 29360128,
+      "flops": 1073741824,
+      "useful_io_intensity": 170.66666666666666,
+      "tile_logical_intensity": 36.57142857142857,
+      "estimated_us": 58.720256,
+      "ideal_cta_bounds": {
+        "threads": 12,
+        "registers": 8,
+        "shared": 4
+      },
+      "driver_cta_bound": 4,
+      "registers": 64,
+      "shared_bytes": 24576,
+      "local_bytes_per_thread": 688,
+      "measured_median_us": 421.4667679342651,
+      "useful_io_GBs": 14.927525676191058,
+      "tflops": 2.547631048736607
+    }
+  }
+}

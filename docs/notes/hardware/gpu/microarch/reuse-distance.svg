@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 722 260" role="img" aria-labelledby="t d"><title id="t">二槽缓存中的重访距离</title><desc id="d">顺序 A A B B C C D D 产生四次命中；顺序 A B C D A B C D 全部缺失。</desc><g font-family="system-ui, Noto Sans CJK SC, sans-serif"><rect x="0" y="0" width="722" height="260" rx="10" fill="#f7fafb" stroke="none"/><text x="18" y="29" text-anchor="start" font-size="18" font-weight="600" fill="#243c4d">同一组 tile，各读两遍</text>
+<text x="18" y="52" text-anchor="start" font-size="13" font-weight="400" fill="#243c4d">缓存初始为空，能装两个 tile，按最近最少使用（LRU）替换。格内小字从最旧排到最新。</text>
+<text x="16" y="101" text-anchor="start" font-size="14" font-weight="600" fill="#243c4d">立即重访</text>
+<rect x="105" y="77" width="68" height="57" rx="4" fill="#ffe4bb" stroke="none"/>
+<text x="139" y="99" text-anchor="middle" font-size="14" font-weight="600" fill="#243c4d">A · 缺</text>
+<text x="139" y="121" text-anchor="middle" font-size="12" font-weight="400" fill="#243c4d">A</text>
+<rect x="181" y="77" width="68" height="57" rx="4" fill="#c2e3e3" stroke="none"/>
+<text x="215" y="99" text-anchor="middle" font-size="14" font-weight="600" fill="#243c4d">A · 中</text>
+<text x="215" y="121" text-anchor="middle" font-size="12" font-weight="400" fill="#243c4d">A</text>
+<rect x="257" y="77" width="68" height="57" rx="4" fill="#ffe4bb" stroke="none"/>
+<text x="291" y="99" text-anchor="middle" font-size="14" font-weight="600" fill="#243c4d">B · 缺</text>
+<text x="291" y="121" text-anchor="middle" font-size="12" font-weight="400" fill="#243c4d">A B</text>
+<rect x="333" y="77" width="68" height="57" rx="4" fill="#c2e3e3" stroke="none"/>
+<text x="367" y="99" text-anchor="middle" font-size="14" font-weight="600" fill="#243c4d">B · 中</text>
+<text x="367" y="121" text-anchor="middle" font-size="12" font-weight="400" fill="#243c4d">A B</text>
+<rect x="409" y="77" width="68" height="57" rx="4" fill="#ffe4bb" stroke="none"/>
+<text x="443" y="99" text-anchor="middle" font-size="14" font-weight="600" fill="#243c4d">C · 缺</text>
+<text x="443" y="121" text-anchor="middle" font-size="12" font-weight="400" fill="#243c4d">B C</text>
+<rect x="485" y="77" width="68" height="57" rx="4" fill="#c2e3e3" stroke="none"/>
+<text x="519" y="99" text-anchor="middle" font-size="14" font-weight="600" fill="#243c4d">C · 中</text>
+<text x="519" y="121" text-anchor="middle" font-size="12" font-weight="400" fill="#243c4d">B C</text>
+<rect x="561" y="77" width="68" height="57" rx="4" fill="#ffe4bb" stroke="none"/>
+<text x="595" y="99" text-anchor="middle" font-size="14" font-weight="600" fill="#243c4d">D · 缺</text>
+<text x="595" y="121" text-anchor="middle" font-size="12" font-weight="400" fill="#243c4d">C D</text>
+<rect x="637" y="77" width="68" height="57" rx="4" fill="#c2e3e3" stroke="none"/>
+<text x="671" y="99" text-anchor="middle" font-size="14" font-weight="600" fill="#243c4d">D · 中</text>
+<text x="671" y="121" text-anchor="middle" font-size="12" font-weight="400" fill="#243c4d">C D</text>
+<text x="16" y="184" text-anchor="start" font-size="14" font-weight="600" fill="#243c4d">隔轮重访</text>
+<rect x="105" y="160" width="68" height="57" rx="4" fill="#ffe4bb" stroke="none"/>
+<text x="139" y="182" text-anchor="middle" font-size="14" font-weight="600" fill="#243c4d">A · 缺</text>
+<text x="139" y="204" text-anchor="middle" font-size="12" font-weight="400" fill="#243c4d">A</text>
+<rect x="181" y="160" width="68" height="57" rx="4" fill="#ffe4bb" stroke="none"/>
+<text x="215" y="182" text-anchor="middle" font-size="14" font-weight="600" fill="#243c4d">B · 缺</text>
+<text x="215" y="204" text-anchor="middle" font-size="12" font-weight="400" fill="#243c4d">A B</text>
+<rect x="257" y="160" width="68" height="57" rx="4" fill="#ffe4bb" stroke="none"/>
+<text x="291" y="182" text-anchor="middle" font-size="14" font-weight="600" fill="#243c4d">C · 缺</text>
+<text x="291" y="204" text-anchor="middle" font-size="12" font-weight="400" fill="#243c4d">B C</text>
+<rect x="333" y="160" width="68" height="57" rx="4" fill="#ffe4bb" stroke="none"/>
+<text x="367" y="182" text-anchor="middle" font-size="14" font-weight="600" fill="#243c4d">D · 缺</text>
+<text x="367" y="204" text-anchor="middle" font-size="12" font-weight="400" fill="#243c4d">C D</text>
+<rect x="409" y="160" width="68" height="57" rx="4" fill="#ffe4bb" stroke="none"/>
+<text x="443" y="182" text-anchor="middle" font-size="14" font-weight="600" fill="#243c4d">A · 缺</text>
+<text x="443" y="204" text-anchor="middle" font-size="12" font-weight="400" fill="#243c4d">D A</text>
+<rect x="485" y="160" width="68" height="57" rx="4" fill="#ffe4bb" stroke="none"/>
+<text x="519" y="182" text-anchor="middle" font-size="14" font-weight="600" fill="#243c4d">B · 缺</text>
+<text x="519" y="204" text-anchor="middle" font-size="12" font-weight="400" fill="#243c4d">A B</text>
+<rect x="561" y="160" width="68" height="57" rx="4" fill="#ffe4bb" stroke="none"/>
+<text x="595" y="182" text-anchor="middle" font-size="14" font-weight="600" fill="#243c4d">C · 缺</text>
+<text x="595" y="204" text-anchor="middle" font-size="12" font-weight="400" fill="#243c4d">B C</text>
+<rect x="637" y="160" width="68" height="57" rx="4" fill="#ffe4bb" stroke="none"/>
+<text x="671" y="182" text-anchor="middle" font-size="14" font-weight="600" fill="#243c4d">D · 缺</text>
+<text x="671" y="204" text-anchor="middle" font-size="12" font-weight="400" fill="#243c4d">C D</text>
+<text x="18" y="242" text-anchor="start" font-size="13" font-weight="400" fill="#243c4d">中 = 命中，缺 = 缺失。第二行再访问 A 时，缓存中只剩 C、D。</text></g></svg>

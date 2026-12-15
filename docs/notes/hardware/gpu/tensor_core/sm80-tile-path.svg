@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 308" role="img" aria-labelledby="title desc">
+<title id="title">一块输出的两道字节账目</title><desc id="desc">全局边界计 A、B 读取和 D 写回。shared 到寄存器边界计两条 LDSM 的逻辑装载。HMMA 在寄存器中更新 D。</desc>
+<style>text{font-family:system-ui,"Noto Sans CJK SC",sans-serif;fill:#172e42}.label{font-weight:650}</style>
+<rect width="820" height="308" rx="12" fill="#f7fafc"/>
+<text x="18" y="30" font-size="18" class="label">16 × 8 × 16 · A/B 为 FP16，D 为 FP32，零初值</text>
+<path d="M122 77 V230" stroke="#ba7035" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M355 77 V230" stroke="#297d80" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M650 77 V230" stroke="#ba7035" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="24" y="62" font-size="16" class="label">全局输入</text>
+<text x="181" y="62" font-size="16" class="label">shared</text>
+<text x="414" y="62" font-size="16" class="label">寄存器</text>
+<text x="694" y="62" font-size="16" class="label">全局输出</text>
+<text x="28" y="105" font-size="18" class="label">A</text>
+<text x="68" y="105" font-size="19" class="">→</text>
+<text x="142" y="105" font-size="15" class="">512 B</text>
+<text x="220" y="105" font-size="15" class="">LDSM x4</text>
+<text x="331" y="105" font-size="20" class="">→</text>
+<text x="413" y="105" font-size="16" class="label">a[0..3]</text>
+<text x="28" y="154" font-size="18" class="label">B</text>
+<text x="68" y="154" font-size="19" class="">→</text>
+<text x="142" y="154" font-size="15" class="">256 B</text>
+<text x="220" y="154" font-size="15" class="">LDSM x2.trans</text>
+<text x="331" y="154" font-size="20" class="">→</text>
+<text x="413" y="154" font-size="16" class="label">b[0..1]</text>
+<line x1="500" y1="99" x2="519" y2="99" stroke="#456578" stroke-width="1"/>
+<line x1="500" y1="148" x2="519" y2="148" stroke="#456578" stroke-width="1"/>
+<line x1="519" y1="99" x2="519" y2="180" stroke="#456578" stroke-width="1"/>
+<text x="531" y="142" font-size="15" class="label">HMMA</text>
+<text x="412" y="208" font-size="17" class="label">d[0..3]  累加</text>
+<text x="596" y="207" font-size="20" class="">→</text>
+<text x="681" y="207" font-size="16" class="label">D：512 B</text>
+<rect x="15" y="247" width="12" height="12" fill="#ba7035" stroke="none" stroke-width="1"/>
+<text x="36" y="259" font-size="16" class="label">全局边界：读 768 B，写 512 B</text>
+<rect x="410" y="247" width="12" height="12" fill="#297d80" stroke="none" stroke-width="1"/>
+<text x="431" y="259" font-size="16" class="label">shared → 寄存器：读 768 B</text>
+<text x="18" y="290" font-size="15" class="">K 继续增长时，下一轮再读 A/B，同一块 D 保留到最后才写回。</text>
+</svg>

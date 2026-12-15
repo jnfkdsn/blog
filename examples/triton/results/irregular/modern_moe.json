@@ -1,0 +1,73 @@
+{
+  "torch": "2.14.1+cu126",
+  "device": "cpu",
+  "dtype": "float64",
+  "source_commit": "9b4e9788e4a3a731f7567338ed15d3ec549ce03b",
+  "route_reference_cases": 12,
+  "max_route_error": 2.220446049250313e-16,
+  "selection_bias": {
+    "before_ids": [
+      [
+        0,
+        1
+      ]
+    ],
+    "before_weights": [
+      [
+        0.5333333333333333,
+        0.4666666666666666
+      ]
+    ],
+    "after_ids": [
+      [
+        2,
+        0
+      ]
+    ],
+    "after_weights": [
+      [
+        0.4285714285714286,
+        0.5714285714285715
+      ]
+    ],
+    "same_set_weights_unchanged": true
+  },
+  "group_limit": {
+    "unrestricted": [
+      [
+        0,
+        2
+      ]
+    ],
+    "limited": [
+      [
+        2,
+        3
+      ]
+    ]
+  },
+  "fine_split_max_error": 4.440892098500626e-16,
+  "shared_routed_max_error": 1.1102230246251565e-16,
+  "feedback_one_step": {
+    "counts_before": [
+      8,
+      8,
+      0,
+      0
+    ],
+    "bias": [
+      -0.2,
+      -0.2,
+      0.2,
+      0.2
+    ],
+    "counts_after": [
+      8,
+      0,
+      8,
+      0
+    ]
+  },
+  "router_gemm_to_expert_flops": 0.005208333333333333,
+  "scope": "CPU semantic reference; no model quality, GPU speed or distributed training claim"
+}

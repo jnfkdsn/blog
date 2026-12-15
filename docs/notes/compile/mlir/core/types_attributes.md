@@ -1,12 +1,12 @@
 ---
-order: 3
+order: 5
 title: 类型、Attribute 与 Properties
-updated: 2026-09-13
+updated: 2026-11-24
 ---
 
 # 类型、Attribute 与 Properties
 
-前置：[Value 与 SSA](./values_ssa)。本章区分“程序传递的值”和“IR 对它的静态描述”，再解释类型、形状、属性、Properties 与 Location。自定义 Type/Attr 的存储和 ODS 生成留到编译器实现阶段。
+第一次构造函数时，可以先读[从类型到第一次构造](../../../../book/courses/mlir/representation/building-ir.md)。本章区分“程序传递的值”和“IR 对它的静态描述”，再解释类型、形状、属性、Properties 与 Location。自定义 Type/Attr 的存储和 ODS 生成留到编译器实现阶段。
 
 ## 1. 三种信息承担不同职责
 
@@ -23,7 +23,7 @@ module {
 }
 ```
 
-先沿加法的输入追踪一次。`%x` 的内容来自调用者；另一个输入 `%seven` 则由前面的 constant 定义。加法接收的是这两个 Value，不能直接把文本数字 `7` 当作一个 operand 对象。
+先沿加法的输入追踪一次。`%x` 来自调用者，`%seven` 由前面的 constant 定义。加法的 operands 引用这两个 Value；文本中的数字 `7` 由 constant 操作保存并解释。
 
 那么 constant 又从哪里得到 7？它没有输入操作数，而是在自身保存了整数 7 这份静态数据；操作语义规定，它的结果就是这个常量值。由此形成一条关系：**静态整数内容 → constant 操作 → 可被加法引用的 SSA 结果**。编译器读取静态内容，可以知道结果恒为 7；use-list 连接的仍是结果 Value 与使用者。
 
@@ -42,7 +42,7 @@ module {
 
 MLIR 类型系统可由 Dialect 扩展。基础阅读先区分以下层次：
 
-| 类型示例 | 静态知道的内容 | 不能据此断言的内容 |
+| 类型示例 | 静态知道的内容 | 仍需确认的信息 |
 |---|---|---|
 | `i32`、`f32` | 标量类别与位宽 | `i32` 的每个运算都采用有符号解释 |
 | `index` | 索引/尺寸计算使用的整数类型 | 在所有目标上恒为 i64 |
@@ -70,13 +70,13 @@ module {
 }
 ```
 
-`%axis` 的定义是运行时 IR 中的 SSA 值，但编译器能从 constant 看出它恒为 0；`%n` 的数值由本次传入 tensor 的尺寸决定。静态/动态是在说明信息如何表示与是否已知，不等于“编译器完全不知道这个 Value 的任何性质”。
+`%axis` 在 IR 中以 SSA 值表示，编译器可以沿其 constant 定义得知数值恒为 0；`%n` 则由传入 tensor 的尺寸决定。判断信息是否已知，需要结合类型、定义操作和分析结果。
 
-两个同类型 `tensor<?x8xf32>` 的 Value，第一维可以分别是 3 和 7。类型相同不能证明两个动态维相等；需要操作契约、形状分析或运行时条件提供额外依据。相反，一个 tensor 的尺寸被某次变换推导出来后，类型或程序也可能被进一步精化。
+两个 `tensor<?x8xf32>` 的第一维可以分别为 3 和 7。要确认它们相等，需要操作契约、形状分析或运行时检查。某次变换推导出尺寸后，还可以继续细化类型和计算。
 
 ## 4. 类型相同与显式转换
 
-操作会约束输入/结果类型，例如常用标量 `arith.addi` 要求两个输入和结果类型相同。不能像高级语言那样默认把 i32 与 i64 相加并自动提升。
+操作通过约束规定输入和结果类型。常用标量 `arith.addi` 要求两侧及结果类型一致；将 i32 与 i64 相加前，需要显式选择扩展方式并统一类型。
 
 <!-- mlir-example: types-explicit-cast -->
 ```text
@@ -89,7 +89,7 @@ module {
 }
 ```
 
-`extsi` 选择符号扩展；`extui` 选择零扩展，两者不是拼写替换。对于高位为 1 的 i32 位模式，扩展结果不同。把 i32 的 bits 重新解释成 f32 的 `bitcast` 与按数值把整数转为浮点的 `sitofp` 也不同。
+`extsi` 做符号扩展，`extui` 做零扩展；i32 最高位为 1 时，两者产生不同的 i64 数值。类似地，`bitcast` 保留位模式并换一种类型解释，`sitofp` 则按整数数值生成浮点表示。
 
 类型相等只是合法性的一个条件。两个同类型数值的相除仍可能遇到除零，两个同类型 memref 仍可能别名；verifier 不负责解决所有运行时前提。
 
@@ -100,15 +100,15 @@ Attribute 保存 IR 中不通过 SSA 动态传入的结构化数据，例如比�
 - inherent attribute 属于该 Op 自身的定义与语义，例如 `arith.cmpi` 的比较谓词。
 - discardable attribute 的语义由操作外部的方言/基础设施约定，例如带方言命名空间的附加标注。
 
-这一区分描述谁定义、验证和解释信息，不能按“名字看起来像注释”猜测是否可以删除。`discardable` 也不意味着所有 pipeline 在任何位置删除它都没有工程后果；要核对相应方言对该信息的契约。
+这一区分决定由谁定义、验证和解释信息。删除静态信息前，应查明相应方言和变换对它的使用约定，包括标为 `discardable` 的属性。
 
-例如 `arith.cmpi slt, %a, %b : i32` 的 `slt` 是静态谓词，不是 i1 条件值。操作执行比较后产生的 i1 结果，才可以传给 if 或 cond_br。
+例如 `arith.cmpi slt, %a, %b : i32` 中，`slt` 指定有符号小于比较。操作执行后产生 i1 结果，该结果可作为 if 或 cond_br 的条件。
 
 ## 6. Properties 与 Attribute 的关系
 
 在采用 Properties 的操作中，inherent 信息可以放入操作专属的 Properties 存储，而顶层 attribute dictionary 保存 discardable attributes。Properties 还可以容纳该操作定义的其他数据；它提供通用序列化所需的 Attribute 表达。
 
-所以不能把 Properties 讲成“另一种动态输入”，也不能断言所有静态信息都必然放在 `getAttrDictionary()` 里。某个 Op 是否迁移到 Properties、其访问器如何生成，要看当前版本定义。
+Properties 保存 Op 定义的静态信息。查找这些信息时，可以使用该版本生成的访问器；存储在 Properties 中的字段与 attribute dictionary 分开管理。
 
 下面是与本章第一个例子等价的完整通用格式模块：
 
@@ -124,11 +124,11 @@ Attribute 保存 IR 中不通过 SSA 动态传入的结构化数据，例如比�
 }) : () -> ()
 ```
 
-`<{...}>` 是 Properties 的通用文本位置；普通 `{...}` 的 attribute dictionary 是另一个位置。自定义语法的常量数字、函数名与函数签名，是 printer 为这些结构化数据选择的简洁写法。通用形式让存储分类更清楚，但不代表更低层的计算 IR。
+通用文本把 Properties 写在 `<{...}>` 中，把 attribute dictionary 写在 `{...}` 中。自定义语法则可把常量数字、函数名和函数签名写得更紧凑。两种文本形式描述相同的操作结构。
 
 ## 7. 别名与 Location
 
-文本可使用 `!` 类型别名、`#` 属性别名来减少重复。别名是文本层的引用便利，不会创建新的 SSA Value，也不保证产生一种与被引用类型不同的 nominal type。方言类型的 `!dialect.type` 与本地类型别名也要按实际定义区分。
+文本可用 `!` 类型别名和 `#` 属性别名简化重复写法。解析时，别名引用原来的类型或属性；方言类型 `!dialect.type` 的含义则由方言定义。
 
 Location 描述 IR 与源位置或生成位置的联系，用于诊断和变换后溯源。操作在内存中有 Location，即使普通 printer 没有显示它；没有准确源位置时可用 unknown location。下面是完整模块：
 
@@ -142,7 +142,7 @@ module {
 }
 ```
 
-`loc(...)` 不是 operand，也不参与整数计算。查看位置通常需要 `--mlir-print-debuginfo`。复杂变换可能需要融合多个来源或保留调用位置链，不能只在报错时才考虑 Location。
+`loc(...)` 保存来源位置，帮助诊断和调试。查看位置通常使用 `--mlir-print-debuginfo`；组合多条操作的变换可融合多个来源或保留调用位置链，让后续诊断仍能追到相关代码。
 
 ## 理解检查
 
@@ -158,6 +158,6 @@ module {
 
 </details>
 
-依据：[LangRef](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/docs/LangRef.md) 的 Types/Attributes/Properties；[BuiltinTypes.td](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/IR/BuiltinTypes.td)、[BuiltinAttributes.td](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/IR/BuiltinAttributes.td)；[ArithOps.td](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td)。完整模块参与 P/G；类型/API 实现未作为 C++ 编译实验报告。
+依据：[LangRef](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/docs/LangRef.md) 的 Types/Attributes/Properties；[BuiltinTypes.td](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/IR/BuiltinTypes.td)、[BuiltinAttributes.td](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/IR/BuiltinAttributes.td)；[ArithOps.td](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Dialect/Arith/IR/ArithOps.td)。
 
-下一章：[符号、作用域与隔离](./symbols_scopes)。
+[回到函数构造](../../../../book/courses/mlir/representation/building-ir.md)　[符号、作用域与隔离](../../../../book/courses/mlir/representation/symbols.md)

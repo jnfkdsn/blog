@@ -1,7 +1,7 @@
 ---
 order: 3
 title: CUDA 矩阵乘法
-updated: 2026-07-16
+updated: 2026-11-24
 tags: [cuda, gemm, tiling, tensor-core]
 status: draft
 ---
@@ -453,7 +453,7 @@ V4 的执行时间线（一个 tile 迭代）:
   加载 tile t+1 和计算 tile t 重叠 → 隐藏内存延迟
 ```
 
-下面的 V5 先建立 ping-pong buffer，但 `load_tile()` 仍使用普通 global load + shared store。同一线程必须先完成相关 load/store 才能安全消费数据，因此这版不能仅凭两份 buffer 就认为已经得到上图的稳定重叠。它更准确的作用是为下一版 `cp.async` 准备 stage 结构。
+V5 建立 ping-pong buffer，`load_tile()` 仍采用普通 global load 与 shared store。同一线程按依赖完成搬运后再消费数据；下一版再加入 `cp.async`，利用已有 stage 安排异步重叠。
 
 ```cpp
 #define BM 128

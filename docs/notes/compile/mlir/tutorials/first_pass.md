@@ -1,7 +1,7 @@
 ---
 order: 2
 title: 实现并测试一个小 Pass：从规则到编译器工具
-updated: 2026-09-13
+updated: 2026-11-24
 ---
 
 # 实现并测试一个小 Pass：从规则到编译器工具
@@ -78,7 +78,7 @@ struct RemoveAddZeroPass
 
 `OperationPass<func::FuncOp>` 表达运行对象的类型约束。它让 `getOperation()` 返回函数句柄，也让 PassManager 能检查这个 Pass 是否被放到了正确层级。`PassWrapper` 提供实现一个具体 Pass 所需的包装；Type ID 宏用于框架识别这个 C++ Pass 类型。第一次阅读先把它们与“接收一个函数”联系起来，实际编写时可以复用这段声明。
 
-函数可能只是外部声明，没有函数体，所以 `fn.isExternal()` 时直接结束。对有函数体的情况，driver 会处理函数内部的操作，包括符合其范围约束的嵌套 Region；它并不是只看入口 Block 中的一层加法。
+外部声明没有函数体，`fn.isExternal()` 时直接结束。对有函数体的情况，driver 遍历作用范围内的操作，包括符合约束的嵌套 Region。
 
 本例沿用改写驱动篇的观察配置：关闭 folding、常量 CSE 和 Region 简化，使 RHS 非零或 flags 等未匹配测试能检查自己的规则。Greedy 仍有简单死代码清理，因此无用的零常量会被删除。完整机制可回查[改写驱动篇](../compiler/transforms/rewrite_drivers)，这里重点看这段调用怎样进入 Pass。
 
@@ -168,7 +168,7 @@ module {
 
 沿数据流对照：规则把 `%a` 的 use 接回函数参数，再删除产生 `%a` 的旧加法；Greedy 随后清理失去用途的零常量。第二条加法保留，两个 operand 都指向同一个参数，函数仍然计算两倍输入。
 
-`--verify-each` 让 PassManager 在各 Pass 之后检查 IR 的合法性。它能发现类型、结构、支配等约束被破坏，却不能仅凭这份合法输出证明变换保持语义。例如错误地把函数改成直接返回参数，也可能是合法 IR。我们需要为“结果究竟改成了什么”再补测试。
+`--verify-each` 在各 Pass 后检查类型、结构和支配等 IR 约束。还需要通过输出检查和数值测试确认改写行为，例如防止合法 IR 被错误地改成直接返回参数。
 
 如果希望同时观察输入和输出，可以使用配套 `observe.py`，它会构建并打印真实前后 IR；上述输出已经足够支持正文阅读，无需先运行命令才能继续。
 
@@ -196,7 +196,7 @@ Can't add pass ... restricted to 'func.func' on a PassManager
 intended to run on 'builtin.module', did you intend to nest?
 ```
 
-这里省略了诊断中的 C++ 类名，只保留关键片段。错误发生在 pipeline 构建阶段，尚未走进 `matchAndRewrite`。排查时应修正运行层级，而不是修改加零条件。
+这里保留了诊断中的关键部分。错误发生在 pipeline 构建阶段，修正 Pass 的运行层级后，才能进入 `matchAndRewrite`。
 
 如果换成未注册的 Pass 名称，则连构造实例这一步都无法完成。配套测试同时检查这两种错误，确保命令接口与运行对象的约定确实成立。
 
@@ -247,11 +247,11 @@ artifacts/builds/mlir-20.1.8/bin/llvm-lit -v \
 | `no-match.mlir` | RHS=1、零在左侧、i64、overflow flags、未知 RHS | 检查合法输入中的不匹配情况是否保留 |
 | `pipeline.test` | help 中可见、错误运行层级、未知 Pass 名称 | 检查注册与命令接口 |
 
-实际运行三个文件全部通过。计数表示测试文件数量，不等于覆盖了所有程序。这里更值得查看的是每个文件表达的约束。
+三个测试文件分别覆盖以下行为：
 
-以 RHS=1 为例，预期输出继续保留常量 1、加法以及对加法结果的返回。它不是非法 MLIR，也不该触发编译失败。同样，左侧为零、i64 和带 flags 的加法只是超出当前规则范围；将来可以在论证后扩展，当前保留它们符合约定。
+RHS=1 时，输出应保留常量、加法和对结果的返回。左侧为零、i64 以及带 flags 的加法也由当前规则保留；扩展匹配范围时，再为相应语义补充规则和测试。
 
-这些反例使用结果确实被返回的活跃操作。Greedy 可以删除无用操作，因此不能用一个无人使用的加法来证明“规则没有匹配”；它可能通过独立的死代码清理消失。
+反例让加法结果参与返回，使操作保持活跃。这样便能检查规则是否匹配，避免无用加法被 Greedy 的死代码清理删除。
 
 重复应用检查的是：这组输入运行两次后仍满足预期输出。规则每次删除一条加法，不创建新加法，也给出了它自身不会反复制造机会的终止理由。测试与推理提供的是不同证据，应当结合使用。
 
@@ -312,7 +312,7 @@ struct RemoveAddZero : OpRewritePattern<arith::AddIOp> {
 
 </details>
 
-完整工程与观察方法见 `aicompiler-labs/llvm-mlir/04-small-pass/README.md`。从 workspace 根目录运行 `python3 aicompiler-labs/llvm-mlir/04-small-pass/observe.py --test`，可以依次看到构建、前后 IR 与 lit 结果。作者维护检查为 `docs/validate_small_pass.py`，它核对本文代码片段和实际工程，再检查正文输入输出与测试。
+[完整工程与观察方法](https://github.com/jnfkdsn/aicompiler/tree/main/llvm-mlir/04-small-pass)包含构建步骤、前后 IR 和 lit 测试，可用于修改规则后对照结果。
 
 本章采用本地 LLVM/MLIR 20.1.8。需要沿源码确认时，顺着实际调用查四个入口即可：
 

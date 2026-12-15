@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="430" height="352" viewBox="0 0 430 352" role="img" aria-labelledby="title desc">
+  <title id="title">加法的结果沿两条路到达减法</title>
+  <desc id="desc">X 与 b 产生 T。左边直接把 T 交给减法。右边按行取 T 的最大值得到 M，再把 M 交给减法。Y 为 T 减 M，只有 Y 被返回。</desc>
+  <defs>
+    <marker id="head" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7Z" fill="#35496b"/></marker>
+    <style>
+      text{font:19px system-ui,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#182944;text-anchor:middle}
+      .id{font:600 21px ui-monospace,monospace}
+      .use{fill:#343e98}
+      .stat{fill:#0d6153}
+      .edge{fill:none;stroke:#35496b;stroke-width:2;stroke-linejoin:round;marker-end:url(#head)}
+    </style>
+  </defs>
+  <rect width="430" height="352" rx="14" fill="#f5f8fc"/>
+  <g fill="#fff" stroke="#8495b1" stroke-width="1.5">
+    <rect x="53" y="14" width="78" height="38" rx="19"/>
+    <rect x="299" y="14" width="78" height="38" rx="19"/>
+    <rect x="125" y="75" width="180" height="46" rx="8" stroke="#636cca" fill="#e6ebff"/>
+    <rect x="207" y="173" width="194" height="46" rx="8" stroke="#348a77" fill="#ddf6ec"/>
+    <rect x="125" y="254" width="180" height="46" rx="8"/>
+  </g>
+  <path class="edge" d="M92 52V65H166V74"/>
+  <path class="edge" d="M338 52V65H264V74"/>
+  <path class="edge" d="M166 121V145H91V277H124"/>
+  <path class="edge" d="M264 121V145H304V172"/>
+  <path class="edge" d="M304 219V236H264V253"/>
+  <path class="edge" d="M215 300V331H248"/>
+  <text x="92" y="41" class="id">X</text><text x="338" y="41" class="id">b</text>
+  <text x="215" y="105" class="id use">T = X + b</text>
+  <text x="141" y="190" class="id use">T</text>
+  <text x="143" y="215" class="use">原值</text>
+  <text x="347" y="155" class="id use">T</text>
+  <text x="304" y="203" class="stat">按行取最大值</text>
+  <text x="347" y="244" class="id stat">M</text>
+  <text x="215" y="284" class="id">Y = <tspan class="use">T</tspan> − <tspan class="stat">M</tspan></text>
+  <text x="296" y="338">返回 Y</text>
+</svg>

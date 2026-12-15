@@ -1,7 +1,7 @@
 ---
 order: 6
 title: Tensor Core 编程
-updated: 2026-07-16
+updated: 2026-11-24
 tags: [cuda, tensor-core, wmma, mma, gemm, ampere]
 status: draft
 ---
@@ -10,7 +10,7 @@ status: draft
 
 相关路线：[CUDA 学习笔记](/notes/kernels/cuda/) / [算子编程与优化](/notes/kernels/) / 前置知识：[低精度数值与混合精度计算](/notes/kernels/cuda/low_precision) / [CUDA 矩阵乘法](/posts/GEMM) / 动手实践：[Tensor Core GEMM 实践](/posts/tensor_core_gemm)
 
-Tensor Core 是专门执行小矩阵乘加的硬件单元。它解决的不是一般意义上的任意矩阵运算，而是重复执行：
+Tensor Core 专门执行规定形状的小矩阵乘加，反复完成：
 
 $$
 D = A \times B + C
@@ -56,7 +56,7 @@ warp 中 32 个 lane 共同持有 accumulator fragment
 执行一次 mma.sync，更新一个小矩阵 tile
 ```
 
-fragment 不是某个线程持有的完整矩阵。矩阵元素会按照架构规定分散在 32 个 lane 的寄存器中。
+在这里的 warp 级接口中，fragment 将矩阵片段分布到 32 个 lane 的寄存器，布局由相应接口规定。
 
 ## GEMM 的层次化分块
 
@@ -75,7 +75,7 @@ fragment 不是某个线程持有的完整矩阵。矩阵元素会按照架构�
 | warp tile | 把 CTA 输出 tile 分给不同 warp | shared memory + registers |
 | MMA tile | 映射到一条或多条 Tensor Core 指令 | registers |
 
-例如一个 CTA 计算 `128 x 128` 输出 tile，可以由 8 个 warp 分别计算多个 `64 x 32` warp tile；每个 warp tile 再由 `m16n8k16` MMA 指令拼成。具体尺寸不是固定答案，需要在复用、并行度、寄存器压力和 shared memory 使用量之间权衡。
+例如，CTA 负责 128×128 输出，8 个 warp 分别计算 64×32 的 tile，再用 `m16n8k16` 等 MMA 指令覆盖各块。具体配置需要权衡复用、并行度、寄存器和 shared memory。
 
 ## Ampere 常见 MMA 形状
 
@@ -155,7 +155,7 @@ pipeline schedule
 epilogue
 ```
 
-CuTe 进一步用 Layout 描述数据和线程的多维映射。它适合在已经理解 WMMA、MMA tile 和流水线之后学习，而不是作为 Tensor Core 的第一个入口。
+CuTe 用 Layout 描述数据与线程的多维映射。理解 WMMA、MMA tile 和流水后，可以继续用它分析更复杂布局。
 
 ### Triton `tl.dot`
 
@@ -169,7 +169,7 @@ acc += tl.dot(a, b)
 
 ## 最小 WMMA 示例
 
-下面只计算一个 `16 x 16 x 16` tile，用于理解 API，不是完整高性能 GEMM：
+下面用一个 16×16×16 tile 展示 API 的输入、累加与写回：
 
 ```cpp
 #include <cuda_fp16.h>
@@ -280,7 +280,7 @@ GEMM + Bias + SiLU
 GEMM + Scale / Dequantize
 ```
 
-融合 epilogue 的收益通常来自减少中间 tensor 和 kernel launch，而不是减少 GEMM 的乘加数量。
+融合 epilogue 保持 GEMM 的乘加工作，将后处理接到结果产生处，从而减少中间 tensor 和额外 kernel launch。
 
 ## 如何确认真的用了 Tensor Core
 
@@ -311,7 +311,7 @@ matmul / tl.dot
   -> emit SASS HMMA
 ```
 
-这里的关键不是简单的“一条 op 替换成一条指令”。编译器必须先决定 shape、layout、memory space 和 schedule，才知道一个高层 matmul 能否合法、高效地下沉到目标 MMA 指令。
+编译器先选择 shape、layout、memory space 与 schedule，使高层 matmul 满足目标 MMA 指令的要求，再完成指令 lowering。
 
 ## 学完后的检查问题
 

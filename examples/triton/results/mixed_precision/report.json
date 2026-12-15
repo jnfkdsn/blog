@@ -1,0 +1,473 @@
+{
+  "triton": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "target": "sm_89",
+  "delta": 0.000244140625,
+  "gpu": true,
+  "cases": {
+    "ieee": {
+      "shared_bytes": 4096,
+      "mma": [],
+      "scalar_fma_count": 64,
+      "tests": [
+        {
+          "input": "identity",
+          "actual00": 1.000244140625,
+          "reference_original00": 1.000244140625,
+          "reference_stored00": 1.000244140625,
+          "max_error_original": 0.0,
+          "max_error_stored": 0.0,
+          "guard_ok": true
+        },
+        {
+          "input": "cancellation",
+          "actual00": 0.000244140625,
+          "reference_original00": 0.000244140625,
+          "reference_stored00": 0.000244140625,
+          "max_error_original": 0.0,
+          "max_error_stored": 0.0,
+          "guard_ok": true
+        },
+        {
+          "input": "random",
+          "actual00": 0.5580254197120667,
+          "reference_original00": 0.5580252664164238,
+          "reference_stored00": 0.5580252664164238,
+          "max_error_original": 2.3876750692153337e-06,
+          "max_error_stored": 2.3876750692153337e-06,
+          "guard_ok": true
+        }
+      ],
+      "storage": "fp32",
+      "mode": "ieee",
+      "output": "fp32"
+    },
+    "tf32": {
+      "shared_bytes": 4096,
+      "mma": [
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32"
+      ],
+      "scalar_fma_count": 0,
+      "tests": [
+        {
+          "input": "identity",
+          "actual00": 1.0,
+          "reference_original00": 1.000244140625,
+          "reference_stored00": 1.000244140625,
+          "max_error_original": 0.000244140625,
+          "max_error_stored": 0.000244140625,
+          "guard_ok": true
+        },
+        {
+          "input": "cancellation",
+          "actual00": 0.0,
+          "reference_original00": 0.000244140625,
+          "reference_stored00": 0.000244140625,
+          "max_error_original": 0.000244140625,
+          "max_error_stored": 0.000244140625,
+          "guard_ok": true
+        },
+        {
+          "input": "random",
+          "actual00": 0.5565440654754639,
+          "reference_original00": 0.5580252664164238,
+          "reference_stored00": 0.5580252664164238,
+          "max_error_original": 0.013914263577223807,
+          "max_error_stored": 0.013914263577223807,
+          "guard_ok": true
+        }
+      ],
+      "storage": "fp32",
+      "mode": "tf32",
+      "output": "fp32"
+    },
+    "tf32x3": {
+      "shared_bytes": 2048,
+      "mma": [
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32",
+        "mma.sync.aligned.m16n8k8.row.col.f32.tf32.tf32.f32"
+      ],
+      "scalar_fma_count": 0,
+      "tests": [
+        {
+          "input": "identity",
+          "actual00": 1.000244140625,
+          "reference_original00": 1.000244140625,
+          "reference_stored00": 1.000244140625,
+          "max_error_original": 0.0,
+          "max_error_stored": 0.0,
+          "guard_ok": true
+        },
+        {
+          "input": "cancellation",
+          "actual00": 0.000244140625,
+          "reference_original00": 0.000244140625,
+          "reference_stored00": 0.000244140625,
+          "max_error_original": 0.0,
+          "max_error_stored": 0.0,
+          "guard_ok": true
+        },
+        {
+          "input": "random",
+          "actual00": 0.5580253601074219,
+          "reference_original00": 0.5580252664164238,
+          "reference_stored00": 0.5580252664164238,
+          "max_error_original": 4.101505968634456e-06,
+          "max_error_stored": 4.101505968634456e-06,
+          "guard_ok": true
+        }
+      ],
+      "storage": "fp32",
+      "mode": "tf32x3",
+      "output": "fp32"
+    },
+    "bf16x3": {
+      "shared_bytes": 2048,
+      "mma": [
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32"
+      ],
+      "scalar_fma_count": 0,
+      "tests": [
+        {
+          "input": "identity",
+          "actual00": 1.000244140625,
+          "reference_original00": 1.000244140625,
+          "reference_stored00": 1.000244140625,
+          "max_error_original": 0.0,
+          "max_error_stored": 0.0,
+          "guard_ok": true
+        },
+        {
+          "input": "cancellation",
+          "actual00": 0.000244140625,
+          "reference_original00": 0.000244140625,
+          "reference_stored00": 0.000244140625,
+          "max_error_original": 0.0,
+          "max_error_stored": 0.0,
+          "guard_ok": true
+        },
+        {
+          "input": "random",
+          "actual00": 0.5580263137817383,
+          "reference_original00": 0.5580252664164238,
+          "reference_stored00": 0.5580252664164238,
+          "max_error_original": 0.00010434351465704594,
+          "max_error_stored": 0.00010434351465704594,
+          "guard_ok": true
+        }
+      ],
+      "storage": "fp32",
+      "mode": "bf16x3",
+      "output": "fp32"
+    },
+    "bf16x6": {
+      "shared_bytes": 2048,
+      "mma": [
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32"
+      ],
+      "scalar_fma_count": 0,
+      "tests": [
+        {
+          "input": "identity",
+          "actual00": 1.000244140625,
+          "reference_original00": 1.000244140625,
+          "reference_stored00": 1.000244140625,
+          "max_error_original": 0.0,
+          "max_error_stored": 0.0,
+          "guard_ok": true
+        },
+        {
+          "input": "cancellation",
+          "actual00": 0.000244140625,
+          "reference_original00": 0.000244140625,
+          "reference_stored00": 0.000244140625,
+          "max_error_original": 0.0,
+          "max_error_stored": 0.0,
+          "guard_ok": true
+        },
+        {
+          "input": "random",
+          "actual00": 0.5580253601074219,
+          "reference_original00": 0.5580252664164238,
+          "reference_stored00": 0.5580252664164238,
+          "max_error_original": 2.1941573358219557e-06,
+          "max_error_stored": 2.1941573358219557e-06,
+          "guard_ok": true
+        }
+      ],
+      "storage": "fp32",
+      "mode": "bf16x6",
+      "output": "fp32"
+    },
+    "fp16": {
+      "shared_bytes": 2048,
+      "mma": [
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32"
+      ],
+      "scalar_fma_count": 0,
+      "tests": [
+        {
+          "input": "identity",
+          "actual00": 1.0,
+          "reference_original00": 1.000244140625,
+          "reference_stored00": 1.0,
+          "max_error_original": 0.000244140625,
+          "max_error_stored": 0.0,
+          "guard_ok": true
+        },
+        {
+          "input": "cancellation",
+          "actual00": 0.0,
+          "reference_original00": 0.000244140625,
+          "reference_stored00": 0.0,
+          "max_error_original": 0.000244140625,
+          "max_error_stored": 0.0,
+          "guard_ok": true
+        },
+        {
+          "input": "random",
+          "actual00": 0.5602068901062012,
+          "reference_original00": 0.5580252664164238,
+          "reference_stored00": 0.5602069869637489,
+          "max_error_original": 0.007418109963774455,
+          "max_error_stored": 2.2649765014648438e-06,
+          "guard_ok": true
+        }
+      ],
+      "storage": "fp16",
+      "mode": "ieee",
+      "output": "fp32"
+    },
+    "bf16": {
+      "shared_bytes": 2048,
+      "mma": [
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32"
+      ],
+      "scalar_fma_count": 0,
+      "tests": [
+        {
+          "input": "identity",
+          "actual00": 1.0,
+          "reference_original00": 1.000244140625,
+          "reference_stored00": 1.0,
+          "max_error_original": 0.000244140625,
+          "max_error_stored": 0.0,
+          "guard_ok": true
+        },
+        {
+          "input": "cancellation",
+          "actual00": 0.0,
+          "reference_original00": 0.000244140625,
+          "reference_stored00": 0.0,
+          "max_error_original": 0.000244140625,
+          "max_error_stored": 0.0,
+          "guard_ok": true
+        },
+        {
+          "input": "random",
+          "actual00": 0.5590686798095703,
+          "reference_original00": 0.5580252664164238,
+          "reference_stored00": 0.5590686798095703,
+          "max_error_original": 0.044604410502659064,
+          "max_error_stored": 1.9073486328125e-06,
+          "guard_ok": true
+        }
+      ],
+      "storage": "bf16",
+      "mode": "ieee",
+      "output": "fp32"
+    },
+    "fp8": {
+      "shared_bytes": 1024,
+      "mma": [
+        "mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32"
+      ],
+      "scalar_fma_count": 0,
+      "tests": [
+        {
+          "input": "identity",
+          "actual00": 1.0,
+          "reference_original00": 1.000244140625,
+          "reference_stored00": 1.0,
+          "max_error_original": 0.000244140625,
+          "max_error_stored": 0.0,
+          "guard_ok": true
+        },
+        {
+          "input": "cancellation",
+          "actual00": 0.0,
+          "reference_original00": 0.000244140625,
+          "reference_stored00": 0.0,
+          "max_error_original": 0.000244140625,
+          "max_error_stored": 0.0,
+          "guard_ok": true
+        },
+        {
+          "input": "random",
+          "actual00": 0.100830078125,
+          "reference_original00": 0.5580252664164238,
+          "reference_stored00": 0.1009521484375,
+          "max_error_original": 0.7154034957059627,
+          "max_error_stored": 0.00140380859375,
+          "guard_ok": true
+        }
+      ],
+      "storage": "fp8e4nv",
+      "mode": "ieee",
+      "output": "fp32"
+    },
+    "output_fp16": {
+      "shared_bytes": 4096,
+      "mma": [],
+      "scalar_fma_count": 64,
+      "tests": [
+        {
+          "input": "identity",
+          "actual00": 1.0,
+          "reference_original00": 1.000244140625,
+          "reference_stored00": 1.000244140625,
+          "max_error_original": 0.000244140625,
+          "max_error_stored": 0.000244140625,
+          "guard_ok": true
+        },
+        {
+          "input": "cancellation",
+          "actual00": 0.000244140625,
+          "reference_original00": 0.000244140625,
+          "reference_stored00": 0.000244140625,
+          "max_error_original": 0.0,
+          "max_error_stored": 0.0,
+          "guard_ok": true
+        },
+        {
+          "input": "random",
+          "actual00": 0.55810546875,
+          "reference_original00": 0.5580252664164238,
+          "reference_stored00": 0.5580252664164238,
+          "max_error_original": 0.0049123574277203375,
+          "max_error_stored": 0.0049123574277203375,
+          "guard_ok": true
+        }
+      ],
+      "storage": "fp32",
+      "mode": "ieee",
+      "output": "fp16"
+    },
+    "scaled": {
+      "shared_bytes": 1024,
+      "mma": [
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32",
+        "mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32"
+      ],
+      "scalar_fma_count": 0,
+      "tests": [
+        {
+          "scale_a_bits": [
+            127,
+            128
+          ],
+          "scale_b_bits": [
+            127,
+            129
+          ],
+          "vary_quantized_values": false,
+          "actual00": 288.0,
+          "reference00": 288.0,
+          "guard_ok": true
+        },
+        {
+          "scale_a_bits": [
+            128,
+            127
+          ],
+          "scale_b_bits": [
+            126,
+            128
+          ],
+          "vary_quantized_values": false,
+          "actual00": 96.0,
+          "reference00": 96.0,
+          "guard_ok": true
+        },
+        {
+          "scale_a_bits": [
+            127,
+            128
+          ],
+          "scale_b_bits": [
+            127,
+            129
+          ],
+          "vary_quantized_values": true,
+          "actual00": 704.0,
+          "reference00": 704.0,
+          "guard_ok": true
+        }
+      ]
+    }
+  },
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

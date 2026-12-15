@@ -12,6 +12,8 @@ status: draft
 
 ## 模块入口
 
+想先弄清 warp、矩阵阵列和片上缓冲怎样配合，可从[硬件架构](../hardware/)进入；本页按使用的编程模型和算子查实现。
+
 | 模块 | 内容 |
 |---|---|
 | [CUDA](./cuda/) | GPU 线程、存储、同步、Tensor Core 与异步流水 |
@@ -40,7 +42,7 @@ NPU 方向从 [Ascend C 阅读顺序](./ascend-c/)进入，分别理解核间分
 - [低精度数值与混合精度计算](/notes/kernels/cuda/low_precision)：区分存储、乘法输入、累加器和输出精度。
 - [Tensor Core 编程](/notes/kernels/cuda/tensor_core)：WMMA、MMA tile、warp fragment 和 epilogue。
 - [Ampere 异步拷贝与软件流水线](/notes/kernels/cuda/async_pipeline)：`cp.async`、stage 和 copy-compute overlap。
-- [Triton 基础](/notes/compile/triton/triton_basic)：块级编程模型、`tl.load`、`tl.store`、`tl.dot`、autotune。
+- [Triton 与算子编译器](/notes/compile/triton/)：块级编程模型及语义、布局、调度和调优的课程规划。
 
 ## 典型算子
 

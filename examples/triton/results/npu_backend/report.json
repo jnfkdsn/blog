@@ -1,0 +1,354 @@
+{
+  "commits": [
+    "2badfc89e70a9b7a5e88463a116c2feddce4b101",
+    "37c6ebc33d1789500014e6a7b2b62164b3cb566b"
+  ],
+  "adapter_pass_calls": [
+    {
+      "line": 118,
+      "call": "ascend.passes.ttir.add_auto_blockify"
+    },
+    {
+      "line": 123,
+      "call": "ascend.passes.ttir.add_dag_sync"
+    },
+    {
+      "line": 124,
+      "call": "ascend.passes.ttir.add_dag_scope"
+    },
+    {
+      "line": 125,
+      "call": "passes.common.add_cse"
+    },
+    {
+      "line": 126,
+      "call": "passes.common.add_canonicalizer"
+    },
+    {
+      "line": 127,
+      "call": "ascend.passes.ttir.add_dag_ssbuffer"
+    },
+    {
+      "line": 128,
+      "call": "passes.common.add_cse"
+    },
+    {
+      "line": 129,
+      "call": "passes.common.add_canonicalizer"
+    },
+    {
+      "line": 131,
+      "call": "ascend.passes.ttir.add_triton_to_structure"
+    },
+    {
+      "line": 136,
+      "call": "ascend.passes.ttir.add_discrete_mask_access_conversion"
+    },
+    {
+      "line": 142,
+      "call": "ascend.passes.ttir.add_triton_to_annotation"
+    },
+    {
+      "line": 143,
+      "call": "ascend.passes.ttir.add_triton_to_unstructure"
+    },
+    {
+      "line": 148,
+      "call": "ascend.passes.ttir.add_triton_to_hivm"
+    },
+    {
+      "line": 149,
+      "call": "ascend.passes.ttir.add_triton_to_hfusion"
+    },
+    {
+      "line": 150,
+      "call": "ascend.passes.ttir.add_triton_to_llvm"
+    },
+    {
+      "line": 151,
+      "call": "ascend.passes.ttir.add_bubble_up_operation"
+    },
+    {
+      "line": 152,
+      "call": "ascend.passes.ttir.add_triton_to_structure"
+    },
+    {
+      "line": 157,
+      "call": "ascend.passes.ttir.add_triton_to_linalg"
+    }
+  ],
+  "triton_hfusion_branch_skips_general_auto_schedule": true,
+  "fixtures": [
+    {
+      "file": "legal_stride.mlir",
+      "upstream": "third_party/ascend/unittest/Conversion/General/TritonToLinalg/legal_stride.mlir",
+      "sha256": "f29aab509d0b55dc990b9d4e3e74fea83a3a4c58217a2ed9d24616ec49e253ce",
+      "kind": "upstream test input and FileCheck expectations; not locally executed"
+    },
+    {
+      "file": "infer_scope.mlir",
+      "upstream": "bishengir/test/Dialect/HIVM/infer-hivm-mem-scope.mlir",
+      "sha256": "6963d7062207d119b945a50b15f67992d57892966cb1b87a13bb53fa76953e79",
+      "kind": "upstream test input and FileCheck expectations; not locally executed"
+    },
+    {
+      "file": "inject_sync.mlir",
+      "upstream": "bishengir/test/Dialect/HIVM/inject-sync.mlir",
+      "sha256": "2841aebbc9c7a87eb29be87fe1cba94b98cc51873d795e3da0fae5b3f1a07f0b",
+      "kind": "upstream test input and FileCheck expectations; not locally executed"
+    }
+  ],
+  "unit_dimension_address_models": [
+    {
+      "offset": 0,
+      "shape": [
+        1,
+        1
+      ],
+      "addresses": [
+        0
+      ]
+    },
+    {
+      "offset": 0,
+      "shape": [
+        4,
+        1
+      ],
+      "addresses": [
+        0,
+        4,
+        8,
+        12
+      ]
+    },
+    {
+      "offset": 0,
+      "shape": [
+        7,
+        1
+      ],
+      "addresses": [
+        0,
+        4,
+        8,
+        12,
+        16,
+        20,
+        24
+      ]
+    },
+    {
+      "offset": 3,
+      "shape": [
+        1,
+        1
+      ],
+      "addresses": [
+        3
+      ]
+    },
+    {
+      "offset": 3,
+      "shape": [
+        4,
+        1
+      ],
+      "addresses": [
+        3,
+        7,
+        11,
+        15
+      ]
+    },
+    {
+      "offset": 3,
+      "shape": [
+        7,
+        1
+      ],
+      "addresses": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27
+      ]
+    },
+    {
+      "offset": 19,
+      "shape": [
+        1,
+        1
+      ],
+      "addresses": [
+        19
+      ]
+    },
+    {
+      "offset": 19,
+      "shape": [
+        4,
+        1
+      ],
+      "addresses": [
+        19,
+        23,
+        27,
+        31
+      ]
+    },
+    {
+      "offset": 19,
+      "shape": [
+        7,
+        1
+      ],
+      "addresses": [
+        19,
+        23,
+        27,
+        31,
+        35,
+        39,
+        43
+      ]
+    }
+  ],
+  "nonunit_stride_counterexample": {
+    "old": [
+      0,
+      0,
+      4,
+      4,
+      8,
+      8,
+      12,
+      12
+    ],
+    "new": [
+      0,
+      1,
+      4,
+      5,
+      8,
+      9,
+      12,
+      13
+    ]
+  },
+  "contiguous_mask_models": [
+    {
+      "start": 0,
+      "N": 0,
+      "width": 8,
+      "valid_length": 0
+    },
+    {
+      "start": 0,
+      "N": 0,
+      "width": 16,
+      "valid_length": 0
+    },
+    {
+      "start": 0,
+      "N": 9,
+      "width": 8,
+      "valid_length": 8
+    },
+    {
+      "start": 0,
+      "N": 9,
+      "width": 16,
+      "valid_length": 9
+    },
+    {
+      "start": 0,
+      "N": 17,
+      "width": 8,
+      "valid_length": 8
+    },
+    {
+      "start": 0,
+      "N": 17,
+      "width": 16,
+      "valid_length": 16
+    },
+    {
+      "start": 8,
+      "N": 0,
+      "width": 8,
+      "valid_length": 0
+    },
+    {
+      "start": 8,
+      "N": 0,
+      "width": 16,
+      "valid_length": 0
+    },
+    {
+      "start": 8,
+      "N": 9,
+      "width": 8,
+      "valid_length": 1
+    },
+    {
+      "start": 8,
+      "N": 9,
+      "width": 16,
+      "valid_length": 1
+    },
+    {
+      "start": 8,
+      "N": 17,
+      "width": 8,
+      "valid_length": 8
+    },
+    {
+      "start": 8,
+      "N": 17,
+      "width": 16,
+      "valid_length": 9
+    },
+    {
+      "start": 16,
+      "N": 0,
+      "width": 8,
+      "valid_length": 0
+    },
+    {
+      "start": 16,
+      "N": 0,
+      "width": 16,
+      "valid_length": 0
+    },
+    {
+      "start": 16,
+      "N": 9,
+      "width": 8,
+      "valid_length": 0
+    },
+    {
+      "start": 16,
+      "N": 9,
+      "width": 16,
+      "valid_length": 0
+    },
+    {
+      "start": 16,
+      "N": 17,
+      "width": 8,
+      "valid_length": 1
+    },
+    {
+      "start": 16,
+      "N": 17,
+      "width": 16,
+      "valid_length": 1
+    }
+  ],
+  "native_npu_pass_execution": false,
+  "device_execution": false
+}

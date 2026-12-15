@@ -1,0 +1,35 @@
+{
+  "torch": "2.14.1+cu126",
+  "device": "cpu",
+  "dtype": "float64",
+  "token_shape": [
+    2,
+    5
+  ],
+  "hidden_shape": [
+    2,
+    5,
+    16
+  ],
+  "logits_shape": [
+    2,
+    5,
+    32
+  ],
+  "cache_shape_per_layer": [
+    2,
+    4,
+    5,
+    4
+  ],
+  "layers": 2,
+  "cached_decode_max_error": 4.440892098500626e-16,
+  "future_token_changed_prefix_max_error": 0.0,
+  "ffn_parameters": 1152,
+  "ffn_matmul_flops": 23040,
+  "checks": [
+    "cached decode equals full causal prefill",
+    "future token leaves prefix unchanged",
+    "SwiGLU batched equals independent rows"
+  ]
+}

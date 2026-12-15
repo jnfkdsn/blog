@@ -1,0 +1,37 @@
+shared_repeated.mlir: shape=[512, 2], shared=2048 bytes
+Changed coordinates: {'register': 512, 'lane': 0, 'warp': 512, 'block': 0}
+ld.global.v2.b32 { %r2, %r7 }, [ %rd1 + 0 ];
+ld.global.v2.b32 { %r3, %r8 }, [ %rd2 + 0 ];
+ld.global.v2.b32 { %r4, %r9 }, [ %rd3 + 0 ];
+ld.global.v2.b32 { %r5, %r10 }, [ %rd4 + 0 ];
+ld.global.v2.b32 { %r11, %r15 }, [ %rd5 + 0 ];
+ld.global.v2.b32 { %r12, %r16 }, [ %rd6 + 0 ];
+ld.global.v2.b32 { %r13, %r17 }, [ %rd7 + 0 ];
+ld.global.v2.b32 { %r14, %r18 }, [ %rd8 + 0 ];
+st.shared::cta.v4.b32 [ %r1 + 0 ], { %r2, %r3, %r4, %r5 };
+st.shared::cta.v4.b32 [ %r6 + 0 ], { %r7, %r8, %r9, %r10 };
+bar.sync 	0;
+ld.shared.v4.b32 	{%r19, %r21, %r23, %r25}, [%r45];
+ld.shared.v4.b32 	{%r20, %r22, %r24, %r26}, [%r45+512];
+bar.sync 	0;
+st.shared::cta.v4.b32 [ %r1 + 0 ], { %r11, %r12, %r13, %r14 };
+st.shared::cta.v4.b32 [ %r6 + 0 ], { %r15, %r16, %r17, %r18 };
+bar.sync 	0;
+ld.shared.v4.b32 	{%r27, %r29, %r31, %r33}, [%r45];
+ld.shared.v4.b32 	{%r28, %r30, %r32, %r34}, [%r45+512];
+st.global.b32 [ %rd9 + 0 ], { %r19 };
+st.global.b32 [ %rd10 + 0 ], { %r20 };
+st.global.b32 [ %rd11 + 0 ], { %r21 };
+st.global.b32 [ %rd12 + 0 ], { %r22 };
+st.global.b32 [ %rd13 + 0 ], { %r23 };
+st.global.b32 [ %rd14 + 0 ], { %r24 };
+st.global.b32 [ %rd15 + 0 ], { %r25 };
+st.global.b32 [ %rd16 + 0 ], { %r26 };
+st.global.b32 [ %rd17 + 0 ], { %r27 };
+st.global.b32 [ %rd18 + 0 ], { %r28 };
+st.global.b32 [ %rd19 + 0 ], { %r29 };
+st.global.b32 [ %rd20 + 0 ], { %r30 };
+st.global.b32 [ %rd21 + 0 ], { %r31 };
+st.global.b32 [ %rd22 + 0 ], { %r32 };
+st.global.b32 [ %rd23 + 0 ], { %r33 };
+st.global.b32 [ %rd24 + 0 ], { %r34 };

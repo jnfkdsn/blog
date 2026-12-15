@@ -1,0 +1,39 @@
+/workspace/blog/examples/triton/fold_offset.mlir:6:12: error: CHECK: expected string not found in input
+ // CHECK: tt.return %[[ID]] : i32
+           ^
+<stdin>:3:26: note: scanning from here
+ %0 = tt.get_program_id x : i32
+                         ^
+<stdin>:3:26: note: with "ID" equal to "0"
+ %0 = tt.get_program_id x : i32
+                         ^
+<stdin>:6:2: note: possible intended match here
+ tt.return %1 : i32
+ ^
+
+Input file: <stdin>
+Check file: /workspace/blog/examples/triton/fold_offset.mlir
+
+-dump-input=help explains the following input dump.
+
+Input was:
+<<<<<<
+           1: module { 
+           2:  tt.func public @row_id() -> i32 { 
+           3:  %0 = tt.get_program_id x : i32 
+check:6'0                              X~~~~~~ error: no match found
+check:6'1                                      with "ID" equal to "0"
+           4:  %c0_i32 = arith.constant 0 : i32 
+check:6'0     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+           5:  %1 = arith.addi %0, %c0_i32 : i32 
+check:6'0     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+           6:  tt.return %1 : i32 
+check:6'0     ~~~~~~~~~~~~~~~~~~~~
+check:6'2      ?                   possible intended match
+           7:  } 
+check:6'0     ~~~
+           8: } 
+check:6'0     ~~
+           9:  
+check:6'0     ~
+>>>>>>

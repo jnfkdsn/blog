@@ -1,0 +1,57 @@
+{
+  "reference_source_commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "command": [
+    "/workspace/artifacts/venvs/inductor-gpu/bin/python",
+    "/workspace/blog/examples/triton/layout_propagation/observe.py",
+    "--input",
+    "/workspace/blog/examples/triton/layout_propagation/remat_range.mlir",
+    "--output",
+    "/workspace/blog/examples/triton/results/layout_propagation/remat_range"
+  ],
+  "native_commands": [
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/blog/examples/triton/results/layout_propagation/remat_range/input.mlir",
+      "--verify-each"
+    ],
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/blog/examples/triton/results/layout_propagation/remat_range/before.mlir",
+      "--tritongpu-remove-layout-conversions",
+      "--verify-each"
+    ],
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/blog/examples/triton/results/layout_propagation/remat_range/before.mlir",
+      "--allocate-shared-memory-nv=compute-capability=89 ptx-version=88",
+      "--verify-each"
+    ],
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/blog/examples/triton/results/layout_propagation/remat_range/after.mlir",
+      "--allocate-shared-memory-nv=compute-capability=89 ptx-version=88",
+      "--verify-each"
+    ]
+  ],
+  "input_sha256": "62a34f897d9c7ca353dff3abcc3cb62c9beb020c27b3a262d901f28e763cfef5",
+  "observer_sha256": "afc11a3779e82de16a0c042897356904b0c257bb33526ddf1234a585d1ac752f",
+  "triton_opt_sha256": "c4a1543f10e36deefac03a519098b8b2c4ae18e7702ef877676e66be4ccedc9a",
+  "counts": {
+    "before": {
+      "arith.addi": 1,
+      "tt.make_range": 1,
+      "tt.splat": 1,
+      "ttg.convert_layout": 1
+    },
+    "after": {
+      "arith.addi": 2,
+      "tt.make_range": 2,
+      "tt.splat": 2
+    }
+  },
+  "allocated_shared_bytes": {
+    "before": 512,
+    "after": 0
+  },
+  "device_execution": false
+}

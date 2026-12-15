@@ -1,0 +1,684 @@
+{
+  "torch": "2.14.1+cu126",
+  "device": "cpu",
+  "backend": "gloo",
+  "world_size": 4,
+  "dtype": "float64",
+  "hidden_width": 4,
+  "num_experts": 8,
+  "top_k": 2,
+  "cases": [
+    {
+      "name": "mixed",
+      "ranks": [
+        {
+          "rank": 0,
+          "tokens": 3,
+          "send": [
+            1,
+            2,
+            2,
+            1
+          ],
+          "recv": [
+            1,
+            1,
+            0,
+            2
+          ],
+          "local_expert_rows": [
+            2,
+            2
+          ],
+          "identity_roundtrip": true,
+          "remote_assignments": 5,
+          "remote_unique_token_destinations": 5,
+          "max_abs_error": 0.0
+        },
+        {
+          "rank": 1,
+          "tokens": 2,
+          "send": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "recv": [
+            2,
+            1,
+            0,
+            2
+          ],
+          "local_expert_rows": [
+            2,
+            3
+          ],
+          "identity_roundtrip": true,
+          "remote_assignments": 3,
+          "remote_unique_token_destinations": 3,
+          "max_abs_error": 0.0
+        },
+        {
+          "rank": 2,
+          "tokens": 0,
+          "send": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recv": [
+            2,
+            1,
+            0,
+            2
+          ],
+          "local_expert_rows": [
+            3,
+            2
+          ],
+          "identity_roundtrip": true,
+          "remote_assignments": 0,
+          "remote_unique_token_destinations": 0,
+          "max_abs_error": 0.0
+        },
+        {
+          "rank": 3,
+          "tokens": 4,
+          "send": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "recv": [
+            1,
+            1,
+            0,
+            2
+          ],
+          "local_expert_rows": [
+            2,
+            2
+          ],
+          "identity_roundtrip": true,
+          "remote_assignments": 6,
+          "remote_unique_token_destinations": 6,
+          "max_abs_error": 2.7755575615628914e-17
+        }
+      ],
+      "counts_matrix": [
+        [
+          1,
+          2,
+          2,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2,
+          2
+        ]
+      ],
+      "assignment_conservation": true,
+      "remote_assignments": 14,
+      "remote_unique_token_destinations": 14,
+      "activation_payload_bytes_fp64_dispatch_and_return": 896,
+      "hypothetical_bf16_payload_bytes_dispatch_and_return": 224,
+      "deduplicated_dispatch_bf16_bytes": 112,
+      "max_abs_error": 2.7755575615628914e-17
+    },
+    {
+      "name": "skew",
+      "ranks": [
+        {
+          "rank": 0,
+          "tokens": 3,
+          "send": [
+            6,
+            0,
+            0,
+            0
+          ],
+          "recv": [
+            6,
+            4,
+            0,
+            8
+          ],
+          "local_expert_rows": [
+            9,
+            9
+          ],
+          "identity_roundtrip": true,
+          "remote_assignments": 0,
+          "remote_unique_token_destinations": 0,
+          "max_abs_error": 0.0
+        },
+        {
+          "rank": 1,
+          "tokens": 2,
+          "send": [
+            4,
+            0,
+            0,
+            0
+          ],
+          "recv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "local_expert_rows": [
+            0,
+            0
+          ],
+          "identity_roundtrip": true,
+          "remote_assignments": 4,
+          "remote_unique_token_destinations": 2,
+          "max_abs_error": 0.0
+        },
+        {
+          "rank": 2,
+          "tokens": 0,
+          "send": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "local_expert_rows": [
+            0,
+            0
+          ],
+          "identity_roundtrip": true,
+          "remote_assignments": 0,
+          "remote_unique_token_destinations": 0,
+          "max_abs_error": 0.0
+        },
+        {
+          "rank": 3,
+          "tokens": 4,
+          "send": [
+            8,
+            0,
+            0,
+            0
+          ],
+          "recv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "local_expert_rows": [
+            0,
+            0
+          ],
+          "identity_roundtrip": true,
+          "remote_assignments": 8,
+          "remote_unique_token_destinations": 4,
+          "max_abs_error": 1.3877787807814457e-17
+        }
+      ],
+      "counts_matrix": [
+        [
+          6,
+          0,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          0,
+          0,
+          0
+        ]
+      ],
+      "assignment_conservation": true,
+      "remote_assignments": 12,
+      "remote_unique_token_destinations": 6,
+      "activation_payload_bytes_fp64_dispatch_and_return": 768,
+      "hypothetical_bf16_payload_bytes_dispatch_and_return": 192,
+      "deduplicated_dispatch_bf16_bytes": 48,
+      "max_abs_error": 1.3877787807814457e-17
+    },
+    {
+      "name": "local",
+      "ranks": [
+        {
+          "rank": 0,
+          "tokens": 3,
+          "send": [
+            6,
+            0,
+            0,
+            0
+          ],
+          "recv": [
+            6,
+            0,
+            0,
+            0
+          ],
+          "local_expert_rows": [
+            3,
+            3
+          ],
+          "identity_roundtrip": true,
+          "remote_assignments": 0,
+          "remote_unique_token_destinations": 0,
+          "max_abs_error": 0.0
+        },
+        {
+          "rank": 1,
+          "tokens": 2,
+          "send": [
+            0,
+            4,
+            0,
+            0
+          ],
+          "recv": [
+            0,
+            4,
+            0,
+            0
+          ],
+          "local_expert_rows": [
+            2,
+            2
+          ],
+          "identity_roundtrip": true,
+          "remote_assignments": 0,
+          "remote_unique_token_destinations": 0,
+          "max_abs_error": 0.0
+        },
+        {
+          "rank": 2,
+          "tokens": 0,
+          "send": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "local_expert_rows": [
+            0,
+            0
+          ],
+          "identity_roundtrip": true,
+          "remote_assignments": 0,
+          "remote_unique_token_destinations": 0,
+          "max_abs_error": 0.0
+        },
+        {
+          "rank": 3,
+          "tokens": 4,
+          "send": [
+            0,
+            0,
+            0,
+            8
+          ],
+          "recv": [
+            0,
+            0,
+            0,
+            8
+          ],
+          "local_expert_rows": [
+            4,
+            4
+          ],
+          "identity_roundtrip": true,
+          "remote_assignments": 0,
+          "remote_unique_token_destinations": 0,
+          "max_abs_error": 5.551115123125783e-17
+        }
+      ],
+      "counts_matrix": [
+        [
+          6,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          8
+        ]
+      ],
+      "assignment_conservation": true,
+      "remote_assignments": 0,
+      "remote_unique_token_destinations": 0,
+      "activation_payload_bytes_fp64_dispatch_and_return": 0,
+      "hypothetical_bf16_payload_bytes_dispatch_and_return": 0,
+      "deduplicated_dispatch_bf16_bytes": 0,
+      "max_abs_error": 5.551115123125783e-17
+    },
+    {
+      "name": "empty",
+      "ranks": [
+        {
+          "rank": 0,
+          "tokens": 0,
+          "send": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "local_expert_rows": [
+            0,
+            0
+          ],
+          "identity_roundtrip": true,
+          "remote_assignments": 0,
+          "remote_unique_token_destinations": 0,
+          "max_abs_error": 0.0
+        },
+        {
+          "rank": 1,
+          "tokens": 0,
+          "send": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "local_expert_rows": [
+            0,
+            0
+          ],
+          "identity_roundtrip": true,
+          "remote_assignments": 0,
+          "remote_unique_token_destinations": 0,
+          "max_abs_error": 0.0
+        },
+        {
+          "rank": 2,
+          "tokens": 0,
+          "send": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "local_expert_rows": [
+            0,
+            0
+          ],
+          "identity_roundtrip": true,
+          "remote_assignments": 0,
+          "remote_unique_token_destinations": 0,
+          "max_abs_error": 0.0
+        },
+        {
+          "rank": 3,
+          "tokens": 0,
+          "send": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "local_expert_rows": [
+            0,
+            0
+          ],
+          "identity_roundtrip": true,
+          "remote_assignments": 0,
+          "remote_unique_token_destinations": 0,
+          "max_abs_error": 0.0
+        }
+      ],
+      "counts_matrix": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "assignment_conservation": true,
+      "remote_assignments": 0,
+      "remote_unique_token_destinations": 0,
+      "activation_payload_bytes_fp64_dispatch_and_return": 0,
+      "hypothetical_bf16_payload_bytes_dispatch_and_return": 0,
+      "deduplicated_dispatch_bf16_bytes": 0,
+      "max_abs_error": 0.0
+    },
+    {
+      "name": "changed",
+      "ranks": [
+        {
+          "rank": 0,
+          "tokens": 3,
+          "send": [
+            2,
+            1,
+            2,
+            1
+          ],
+          "recv": [
+            2,
+            0,
+            0,
+            2
+          ],
+          "local_expert_rows": [
+            2,
+            2
+          ],
+          "identity_roundtrip": true,
+          "remote_assignments": 4,
+          "remote_unique_token_destinations": 4,
+          "max_abs_error": 0.0
+        },
+        {
+          "rank": 1,
+          "tokens": 2,
+          "send": [
+            0,
+            1,
+            2,
+            1
+          ],
+          "recv": [
+            1,
+            1,
+            0,
+            2
+          ],
+          "local_expert_rows": [
+            2,
+            2
+          ],
+          "identity_roundtrip": true,
+          "remote_assignments": 3,
+          "remote_unique_token_destinations": 3,
+          "max_abs_error": 8.326672684688674e-17
+        },
+        {
+          "rank": 2,
+          "tokens": 0,
+          "send": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "recv": [
+            2,
+            2,
+            0,
+            2
+          ],
+          "local_expert_rows": [
+            3,
+            3
+          ],
+          "identity_roundtrip": true,
+          "remote_assignments": 0,
+          "remote_unique_token_destinations": 0,
+          "max_abs_error": 0.0
+        },
+        {
+          "rank": 3,
+          "tokens": 4,
+          "send": [
+            2,
+            2,
+            2,
+            2
+          ],
+          "recv": [
+            1,
+            1,
+            0,
+            2
+          ],
+          "local_expert_rows": [
+            2,
+            2
+          ],
+          "identity_roundtrip": true,
+          "remote_assignments": 6,
+          "remote_unique_token_destinations": 6,
+          "max_abs_error": 0.0
+        }
+      ],
+      "counts_matrix": [
+        [
+          2,
+          1,
+          2,
+          1
+        ],
+        [
+          0,
+          1,
+          2,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2,
+          2
+        ]
+      ],
+      "assignment_conservation": true,
+      "remote_assignments": 13,
+      "remote_unique_token_destinations": 13,
+      "activation_payload_bytes_fp64_dispatch_and_return": 832,
+      "hypothetical_bf16_payload_bytes_dispatch_and_return": 208,
+      "deduplicated_dispatch_bf16_bytes": 104,
+      "max_abs_error": 8.326672684688674e-17
+    }
+  ],
+  "actual_collectives": "all_to_all_single with variable row splits",
+  "scope": "single-host CPU processes; no NCCL, NVLink/RDMA or GPU timing"
+}

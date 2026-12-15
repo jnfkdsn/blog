@@ -1,0 +1,18 @@
+module {
+  tt.func public @repeat_read(%arg0: !tt.ptr<i32>, %arg1: !tt.ptr<i32>, %arg2: i32, %arg3: i1) {
+    %c0_i32 = arith.constant 0 : i32
+    %c1_i32 = arith.constant 1 : i32
+    %c2_i32 = arith.constant 2 : i32
+    %0 = scf.for %arg4 = %c0_i32 to %arg2 step %c1_i32 iter_args(%arg5 = %c0_i32) -> (i32)  : i32 {
+      %1 = tt.load %arg0, %arg3, %c0_i32 : !tt.ptr<i32>
+      %2 = arith.muli %1, %c2_i32 : i32
+      %3 = arith.addi %arg5, %2 : i32
+      %4 = arith.addi %1, %c1_i32 : i32
+      tt.store %arg0, %4, %arg3 : !tt.ptr<i32>
+      scf.yield %3 : i32
+    }
+    tt.store %arg1, %0 : !tt.ptr<i32>
+    tt.return
+  }
+}
+

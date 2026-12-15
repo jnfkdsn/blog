@@ -1,14 +1,14 @@
 ---
 order: 60
 title: 一个值到多个值的转换
-updated: 2026-10-04
+updated: 2026-11-24
 ---
 
 # 一个值到多个值的转换
 
 之前的类型转换把一个 range 值改为一个 i32。现在源表示用一个 `tuple<i32,i32>` 保存一对整数，目标阶段希望直接传递两个 i32。计算没有变化，但 Value 的数量变了：一个操作结果、一个函数参数或一个 call operand，都可能变成两个。
 
-本章沿“构造一对值 → 调用求和函数 → 返回结果”的完整路径实现转换，重点是保存各值的对应关系，而不是只改变类型列表。
+本章沿“构造一对值 → 调用求和函数 → 返回结果”实现转换，逐步保存源值与各个目标值的对应关系。
 
 ## 1. 一对整数的源表示
 
@@ -27,7 +27,7 @@ func.func private @sum(%p:tuple<i32,i32>) -> i32 {
 }
 ```
 
-调用者传入 20、22，最终应得到 42。转换前 p 是一个 Value，具有 tuple Type；两个分量不是两个隐藏的 OpResult，只能通过定义好的操作读取。
+调用者传入 20、22，最终应得到 42。转换前 p 是具有 tuple Type 的一个 Value，消费者通过相应操作读取两个分量。
 
 目标表示则把 pair 函数改成返回两个结果，把 sum 函数改成接收两个参数。tuple 的包装与提取操作可以消失。
 
@@ -53,13 +53,13 @@ converter.addConversion([](TupleType type,
 });
 ```
 
-本例只支持这一种 pair，其他 tuple 应失败，不能假定一般嵌套 tuple 已处理完毕。
+本例支持指定的 pair 类型，其他 tuple 返回转换失败。扩展到嵌套 tuple 时，需要另外定义递归映射。
 
 类型映射还没有说明具体的 p 由哪两个 Value 表示。实际转换 my.pack(x,y) 时，才建立 `p → [x,y]`；转换函数入口时，又建立 `旧参数 p → [新参数 p0,p1]`。这是相同类型规则在不同 Value 上的具体应用。
 
 ## 3. 一次替换对应一组新值
 
-普通 `replaceOp(op, values)` 按旧结果数量逐个替换。原操作只有一个 tuple 结果，不能直接把两个 Value 塞进它的一个 operand 槽里。
+普通 `replaceOp(op, values)` 按旧结果逐项替换。这里一个旧 tuple 结果对应两个新 Value，需要用能够保留一对多关系的接口。
 
 1:N 转换框架维护“每个旧 Value 对应一个 ValueRange”的映射。my.pack 规则使用 `OneToNOpAdaptor` 读取已经转换的两个 scalar operands，再以一组替代值替换旧结果：
 
@@ -70,9 +70,9 @@ SmallVector<ValueRange> replacements{ValueRange(values)};
 rewriter.replaceOpWithMultiple(op, replacements);
 ```
 
-外层列表长度为一，因为旧操作有一个结果；该结果对应的内层列表长度为二。若旧操作有多个结果，每个旧结果必须分别给出自己的目标范围，不能丢掉组边界。
+外层列表的每项对应一个旧结果，内层列表保存该结果展开出的目标值。本例外层长度为一，内层长度为二。
 
-框架把这个对应交给后续消费者。它不是一次不顾类型的 RAUW，也不是让最终 IR 的一条引用同时指向两个值。
+框架将这组映射交给消费者的转换规则，由规则重建使用这两个目标值的新操作。
 
 ## 4. 消费者怎样读取拆开的 operand
 
@@ -87,7 +87,7 @@ rewriter.replaceOp(op, pair[index]);
 
 其中 index 对 First 为 0，对 Second 为 1。提取操作的一个结果仍然只对应一个 scalar，所以这里可用普通 replaceOp。
 
-如果改用旧 `op.getInput()`，拿到的仍是源 tuple Value，不是转换后的两项。1:N 使 adaptor 的意义更加直观：规则必须消费当前转换阶段的新表示。
+`op.getInput()` 取得源 tuple，adaptor 则提供转换后的两个分量。重建消费者时应使用后者，才能接到当前阶段的表示。
 
 ## 5. 函数、调用与 Block 边界
 
@@ -116,7 +116,7 @@ func.func private @sum(%p0:i32, %p1:i32) -> i32 {
 
 工程复用固定版本提供的函数、call 和 return 类型转换规则。call 规则还保留每个旧结果对应的新结果数量，再把新的 call 结果按组交回框架。自定义 `cf.br` 规则则平铺 adaptor 中每个原参数的目标范围，并让它们与已转换的目标 Block 参数一致。
 
-这里特意实现了所需的无条件分支规则。不能据此声称任意 `cf.cond_br`、switch、SCF Region 或外部 ABI 已自动覆盖；增加新的边界，要检查其类型和传值协议。
+本例实现无条件分支的转换。扩展到 `cf.cond_br`、switch、SCF Region 或外部 ABI 时，需要逐一处理其参数类型和传值协议。
 
 ## 6. 合法性要求闭合整条路径
 
@@ -130,9 +130,9 @@ failed to legalize operation 'func.call'
 
 这比“最后输出里好像没有 my.pack”更强：目标契约需要每一条跨边界引用都闭合。
 
-若确实需要新旧表示暂时共存，还必须设计相应 materialization，例如怎样把两项重新组合成源 tuple；那是一段有语义的桥接，不是随手增加一个 cast 就完成。相关原则见[混合表示与边界衔接](./materialization)。本实验采用完整转换，不保留这种混合边界。
+本实验采用完整转换。若要暂时保留源 tuple 消费者，还需实现将两个分量重新组合等 materialization，具体方法见[混合表示与边界衔接](./materialization)。
 
-外部调用者也必须遵守新的签名。若函数已经是公开 ABI，拆开返回值可能要求 wrapper 或新的调用约定；不能只转换内部 IR 就认定已有二进制调用者仍兼容。
+外部调用者需要与新签名一致。已有公开 ABI 可以通过 wrapper 保持原调用方式，再在包装内部拆分和组合返回值。
 
 ## 7. 从转换结果到执行
 
@@ -151,6 +151,6 @@ failed to legalize operation 'func.call'
 
 ## 依据与实践
 
-固定版本为 LLVM 20.1.8，采用当前 Dialect Conversion 中的 `OneToNOpAdaptor` 与 `replaceOpWithMultiple`。不要把其他版本的独立实验性 1:N 框架示例直接混入此工程。
+本章接口固定为 LLVM 20.1.8 的 `OneToNOpAdaptor` 与 `replaceOpWithMultiple`。
 
 源码依据：[转换框架接口](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Transforms/DialectConversion.h)、[Func call/return 的 1:N 实现](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Dialect/Func/Transforms/FuncConversions.cpp)、[上游多结果替换测试](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/test/lib/Dialect/Test/TestPatterns.cpp)。[21 工程](https://github.com/jnfkdsn/aicompiler/tree/main/llvm-mlir/21-conversion-patterns)提供完整转换、缺规则反例与 C 调用。

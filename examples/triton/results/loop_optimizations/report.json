@@ -1,0 +1,1645 @@
+{
+  "version": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "gpu": true,
+  "target": "sm_89",
+  "unroll_factor": 2,
+  "cases": {
+    "cse_equal": {
+      "pass_flags": [
+        "--triton-loop-aware-cse"
+      ],
+      "tests": [
+        {
+          "stage": "before",
+          "n": 0,
+          "parameter": -2,
+          "expected": [
+            0,
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 0,
+          "parameter": 3,
+          "expected": [
+            0,
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 1,
+          "parameter": -2,
+          "expected": [
+            -2,
+            -2
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 1,
+          "parameter": 3,
+          "expected": [
+            3,
+            3
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 2,
+          "parameter": -2,
+          "expected": [
+            -4,
+            -4
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 2,
+          "parameter": 3,
+          "expected": [
+            6,
+            6
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 3,
+          "parameter": -2,
+          "expected": [
+            -6,
+            -6
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 3,
+          "parameter": 3,
+          "expected": [
+            9,
+            9
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 5,
+          "parameter": -2,
+          "expected": [
+            -10,
+            -10
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 5,
+          "parameter": 3,
+          "expected": [
+            15,
+            15
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 8,
+          "parameter": -2,
+          "expected": [
+            -16,
+            -16
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 8,
+          "parameter": 3,
+          "expected": [
+            24,
+            24
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 0,
+          "parameter": -2,
+          "expected": [
+            0,
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 0,
+          "parameter": 3,
+          "expected": [
+            0,
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 1,
+          "parameter": -2,
+          "expected": [
+            -2,
+            -2
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 1,
+          "parameter": 3,
+          "expected": [
+            3,
+            3
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 2,
+          "parameter": -2,
+          "expected": [
+            -4,
+            -4
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 2,
+          "parameter": 3,
+          "expected": [
+            6,
+            6
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 3,
+          "parameter": -2,
+          "expected": [
+            -6,
+            -6
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 3,
+          "parameter": 3,
+          "expected": [
+            9,
+            9
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 5,
+          "parameter": -2,
+          "expected": [
+            -10,
+            -10
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 5,
+          "parameter": 3,
+          "expected": [
+            15,
+            15
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 8,
+          "parameter": -2,
+          "expected": [
+            -16,
+            -16
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 8,
+          "parameter": 3,
+          "expected": [
+            24,
+            24
+          ],
+          "guard_ok": true
+        }
+      ]
+    },
+    "cse_initial": {
+      "pass_flags": [
+        "--triton-loop-aware-cse"
+      ],
+      "tests": [
+        {
+          "stage": "before",
+          "n": 0,
+          "parameter": -2,
+          "expected": [
+            0,
+            1
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 0,
+          "parameter": 3,
+          "expected": [
+            0,
+            1
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 1,
+          "parameter": -2,
+          "expected": [
+            -2,
+            -1
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 1,
+          "parameter": 3,
+          "expected": [
+            3,
+            4
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 2,
+          "parameter": -2,
+          "expected": [
+            -4,
+            -3
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 2,
+          "parameter": 3,
+          "expected": [
+            6,
+            7
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 3,
+          "parameter": -2,
+          "expected": [
+            -6,
+            -5
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 3,
+          "parameter": 3,
+          "expected": [
+            9,
+            10
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 5,
+          "parameter": -2,
+          "expected": [
+            -10,
+            -9
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 5,
+          "parameter": 3,
+          "expected": [
+            15,
+            16
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 8,
+          "parameter": -2,
+          "expected": [
+            -16,
+            -15
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 8,
+          "parameter": 3,
+          "expected": [
+            24,
+            25
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 0,
+          "parameter": -2,
+          "expected": [
+            0,
+            1
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 0,
+          "parameter": 3,
+          "expected": [
+            0,
+            1
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 1,
+          "parameter": -2,
+          "expected": [
+            -2,
+            -1
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 1,
+          "parameter": 3,
+          "expected": [
+            3,
+            4
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 2,
+          "parameter": -2,
+          "expected": [
+            -4,
+            -3
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 2,
+          "parameter": 3,
+          "expected": [
+            6,
+            7
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 3,
+          "parameter": -2,
+          "expected": [
+            -6,
+            -5
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 3,
+          "parameter": 3,
+          "expected": [
+            9,
+            10
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 5,
+          "parameter": -2,
+          "expected": [
+            -10,
+            -9
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 5,
+          "parameter": 3,
+          "expected": [
+            15,
+            16
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 8,
+          "parameter": -2,
+          "expected": [
+            -16,
+            -15
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 8,
+          "parameter": 3,
+          "expected": [
+            24,
+            25
+          ],
+          "guard_ok": true
+        }
+      ]
+    },
+    "cse_update": {
+      "pass_flags": [
+        "--triton-loop-aware-cse"
+      ],
+      "tests": [
+        {
+          "stage": "before",
+          "n": 0,
+          "parameter": -2,
+          "expected": [
+            0,
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 0,
+          "parameter": 3,
+          "expected": [
+            0,
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 1,
+          "parameter": -2,
+          "expected": [
+            -2,
+            -1
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 1,
+          "parameter": 3,
+          "expected": [
+            3,
+            4
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 2,
+          "parameter": -2,
+          "expected": [
+            -4,
+            -2
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 2,
+          "parameter": 3,
+          "expected": [
+            6,
+            8
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 3,
+          "parameter": -2,
+          "expected": [
+            -6,
+            -3
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 3,
+          "parameter": 3,
+          "expected": [
+            9,
+            12
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 5,
+          "parameter": -2,
+          "expected": [
+            -10,
+            -5
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 5,
+          "parameter": 3,
+          "expected": [
+            15,
+            20
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 8,
+          "parameter": -2,
+          "expected": [
+            -16,
+            -8
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 8,
+          "parameter": 3,
+          "expected": [
+            24,
+            32
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 0,
+          "parameter": -2,
+          "expected": [
+            0,
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 0,
+          "parameter": 3,
+          "expected": [
+            0,
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 1,
+          "parameter": -2,
+          "expected": [
+            -2,
+            -1
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 1,
+          "parameter": 3,
+          "expected": [
+            3,
+            4
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 2,
+          "parameter": -2,
+          "expected": [
+            -4,
+            -2
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 2,
+          "parameter": 3,
+          "expected": [
+            6,
+            8
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 3,
+          "parameter": -2,
+          "expected": [
+            -6,
+            -3
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 3,
+          "parameter": 3,
+          "expected": [
+            9,
+            12
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 5,
+          "parameter": -2,
+          "expected": [
+            -10,
+            -5
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 5,
+          "parameter": 3,
+          "expected": [
+            15,
+            20
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 8,
+          "parameter": -2,
+          "expected": [
+            -16,
+            -8
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 8,
+          "parameter": 3,
+          "expected": [
+            24,
+            32
+          ],
+          "guard_ok": true
+        }
+      ]
+    },
+    "licm_read": {
+      "pass_flags": [
+        "--triton-licm"
+      ],
+      "tests": [
+        {
+          "stage": "before",
+          "n": 0,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 0,
+          "parameter": true,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 1,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 1,
+          "parameter": true,
+          "expected": [
+            6
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 2,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 2,
+          "parameter": true,
+          "expected": [
+            12
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 3,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 3,
+          "parameter": true,
+          "expected": [
+            18
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 5,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 5,
+          "parameter": true,
+          "expected": [
+            30
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 8,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 8,
+          "parameter": true,
+          "expected": [
+            48
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 0,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 0,
+          "parameter": true,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 1,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 1,
+          "parameter": true,
+          "expected": [
+            6
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 2,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 2,
+          "parameter": true,
+          "expected": [
+            12
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 3,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 3,
+          "parameter": true,
+          "expected": [
+            18
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 5,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 5,
+          "parameter": true,
+          "expected": [
+            30
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 8,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 8,
+          "parameter": true,
+          "expected": [
+            48
+          ],
+          "guard_ok": true
+        }
+      ]
+    },
+    "licm_write": {
+      "pass_flags": [
+        "--triton-licm"
+      ],
+      "tests": [
+        {
+          "stage": "before",
+          "n": 0,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 0,
+          "parameter": true,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 1,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 1,
+          "parameter": true,
+          "expected": [
+            6
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 2,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 2,
+          "parameter": true,
+          "expected": [
+            14
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 3,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 3,
+          "parameter": true,
+          "expected": [
+            24
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 5,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 5,
+          "parameter": true,
+          "expected": [
+            50
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 8,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 8,
+          "parameter": true,
+          "expected": [
+            104
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 0,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 0,
+          "parameter": true,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 1,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 1,
+          "parameter": true,
+          "expected": [
+            6
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 2,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 2,
+          "parameter": true,
+          "expected": [
+            14
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 3,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 3,
+          "parameter": true,
+          "expected": [
+            24
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 5,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 5,
+          "parameter": true,
+          "expected": [
+            50
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 8,
+          "parameter": false,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 8,
+          "parameter": true,
+          "expected": [
+            104
+          ],
+          "guard_ok": true
+        }
+      ]
+    },
+    "unroll": {
+      "pass_flags": [
+        "--triton-loop-unroll"
+      ],
+      "tests": [
+        {
+          "stage": "before",
+          "n": 0,
+          "parameter": 0,
+          "expected": [
+            5
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 1,
+          "parameter": 0,
+          "expected": [
+            5
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 2,
+          "parameter": 0,
+          "expected": [
+            6
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 3,
+          "parameter": 0,
+          "expected": [
+            8
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 5,
+          "parameter": 0,
+          "expected": [
+            15
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 8,
+          "parameter": 0,
+          "expected": [
+            33
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 0,
+          "parameter": 0,
+          "expected": [
+            5
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 1,
+          "parameter": 0,
+          "expected": [
+            5
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 2,
+          "parameter": 0,
+          "expected": [
+            6
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 3,
+          "parameter": 0,
+          "expected": [
+            8
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 5,
+          "parameter": 0,
+          "expected": [
+            15
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 8,
+          "parameter": 0,
+          "expected": [
+            33
+          ],
+          "guard_ok": true
+        }
+      ]
+    },
+    "flatten": {
+      "pass_flags": [
+        "--tritongpu-fuse-nested-loops",
+        "--canonicalize",
+        "--cse"
+      ],
+      "tests": [
+        {
+          "stage": "before",
+          "n": 0,
+          "parameter": 0,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 0,
+          "parameter": 1,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 0,
+          "parameter": 3,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 1,
+          "parameter": 0,
+          "expected": [
+            1100
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 1,
+          "parameter": 1,
+          "expected": [
+            1100
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 1,
+          "parameter": 3,
+          "expected": [
+            1103
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 2,
+          "parameter": 0,
+          "expected": [
+            2200
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 2,
+          "parameter": 1,
+          "expected": [
+            2210
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 2,
+          "parameter": 3,
+          "expected": [
+            2236
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 3,
+          "parameter": 0,
+          "expected": [
+            3300
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 3,
+          "parameter": 1,
+          "expected": [
+            3330
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 3,
+          "parameter": 3,
+          "expected": [
+            3399
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 5,
+          "parameter": 0,
+          "expected": [
+            5500
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 5,
+          "parameter": 1,
+          "expected": [
+            5600
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 5,
+          "parameter": 3,
+          "expected": [
+            5815
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 8,
+          "parameter": 0,
+          "expected": [
+            8800
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 8,
+          "parameter": 1,
+          "expected": [
+            9080
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "before",
+          "n": 8,
+          "parameter": 3,
+          "expected": [
+            9664
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 0,
+          "parameter": 0,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 0,
+          "parameter": 1,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 0,
+          "parameter": 3,
+          "expected": [
+            0
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 1,
+          "parameter": 0,
+          "expected": [
+            1100
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 1,
+          "parameter": 1,
+          "expected": [
+            1100
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 1,
+          "parameter": 3,
+          "expected": [
+            1103
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 2,
+          "parameter": 0,
+          "expected": [
+            2200
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 2,
+          "parameter": 1,
+          "expected": [
+            2210
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 2,
+          "parameter": 3,
+          "expected": [
+            2236
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 3,
+          "parameter": 0,
+          "expected": [
+            3300
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 3,
+          "parameter": 1,
+          "expected": [
+            3330
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 3,
+          "parameter": 3,
+          "expected": [
+            3399
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 5,
+          "parameter": 0,
+          "expected": [
+            5500
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 5,
+          "parameter": 1,
+          "expected": [
+            5600
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 5,
+          "parameter": 3,
+          "expected": [
+            5815
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 8,
+          "parameter": 0,
+          "expected": [
+            8800
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 8,
+          "parameter": 1,
+          "expected": [
+            9080
+          ],
+          "guard_ok": true
+        },
+        {
+          "stage": "after",
+          "n": 8,
+          "parameter": 3,
+          "expected": [
+            9664
+          ],
+          "guard_ok": true
+        }
+      ]
+    }
+  },
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

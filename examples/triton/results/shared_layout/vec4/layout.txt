@@ -1,0 +1,14 @@
+<triton._C.libtriton.ir.attribute object at 0x78ee83334e70>
+
+ - offset=1 -> (0, 1)
+   offset=2 -> (0, 2)
+   offset=4 -> (0, 4)
+   offset=8 -> (0, 8)
+   offset=16 -> (0, 16)
+   offset=32 -> (1, 4)
+   offset=64 -> (2, 8)
+   offset=128 -> (4, 16)
+   offset=256 -> (8, 0)
+   offset=512 -> (16, 0)
+ - block is a size 1 dimension
+where out dims are: [dim0 (size 32), dim1 (size 32)]

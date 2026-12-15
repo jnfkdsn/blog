@@ -1,7 +1,7 @@
 ---
 order: 2
 title: 通用语义：Trait 与 Interface
-updated: 2026-10-02
+updated: 2026-11-24
 ---
 
 # 通用语义：Trait 与 Interface
@@ -14,7 +14,7 @@ updated: 2026-10-02
 
 对于 `clamp(x, -4, 7)`，即使不知道 x，也知道任何合法执行的结果都落在 `[-4, 7]`。假设后续代码判断结果是否小于 100，这个范围足以支持“比较恒为真”的推导。
 
-消费端真正需要的是结果的上下界，并不一定需要知道操作叫 clamp，也不需要知道上下界保存为两个属性还是一个复合属性。因此可以先约定一个问题：
+消费端需要查询结果上下界。可以把这个需求定义为接口，让不同操作按各自的字段组织提供答案：
 
 > 对具有单一整数含义结果的操作，查询一个可靠的静态有符号闭区间。所有有定义执行的结果都在其中，区间不必是最紧的估计。
 
@@ -51,7 +51,7 @@ def StaticBounds : OpInterface<"StaticBounds"> {
 
 这段定义规定两个方法的名字、返回类型和用途，生成接口类及接入结构。它没有提供上下界数值；不同操作需要根据自身语义实现这些方法。
 
-这里使用有符号 `int64_t` 容纳本例 i32 的上下界。若要覆盖任意位宽、多结果或运行时范围，协议本身还需要重新设计，不能只换几个操作名就认为通用范围分析已经完成。
+这里用 `int64_t` 容纳 i32 上下界。任意位宽、多结果或运行时范围需要更丰富的协议，分别规定范围的表示与组合方式。
 
 ### 2.2 操作提供答案
 
@@ -137,7 +137,7 @@ Interface 面向“可以向不同操作提出什么问题”。另一类需求�
 | 多个操作共享某种约束或实现 | 附加合适的 Trait |
 | 通用消费者需要对象相关的答案 | 通过 Interface 调用操作提供的方法 |
 
-Trait 可以包含方法和验证逻辑，不能仅理解成一个标签；Interface 也可能提供默认实现。在 ODS 中，接口接入本身会以 trait 的形式出现，因此它们不是互斥的两个列表。先从需求判断它们各自承担什么，比先研究模板继承关系更有帮助。
+Trait 可以提供方法和验证逻辑，Interface 可以提供默认实现，并通过 ODS 的 trait 机制接入。选择时先明确需求：哪些是共同结构约束，哪些是消费者要查询的行为。
 
 上一章定义里出现的 `Pure` 就组合了现有能力。下面用它观察通用消费者真正作出一次删除决定。
 
@@ -176,13 +176,13 @@ my.clamp            dead=1
 my.opaque_clamp  dead=0
 ```
 
-运行 canonicalize 后，前者被清理，后者仍在。这里的 dead=0 表示未能证明它可被平凡删除，不表示证明了它一定有副作用。
+canonicalize 清理前者，保留后者。dead=0 表示当前效果和使用信息不足以允许平凡删除，因此保守保留该操作。
 
 ### 5.2 无效果与推测执行
 
 `Pure` 在当前版本组合 `NoMemoryEffect` 与 `AlwaysSpeculatable`。后者涉及另一项决定：把原本可能不执行的计算提前执行，是否会引入不允许的行为。
 
-例如某个除法原来位于不会进入的分支中，提前计算可能遇到非法除数。它与“结果无人使用时是否删除”不是同一个问题。本例的平凡 DCE 判断并不要求调用 `isPure` 或额外执行 speculation 检查；完整算法还处理某些读、分配和递归效果情形，不能归纳成“只有 Pure 才能删除”。
+删除无用操作与提前执行需要不同条件。除法若原本位于跳过的分支，提前计算可能遇到非法除数。本例的平凡 DCE 根据用途与效果判断可删除性；移动操作时再检查推测执行条件。完整 DCE 实现还处理某些读、分配和递归效果情形。
 
 这些声明必须由真实语义支持。若把写设备状态的操作错误声明为无效果，结构 verifier 未必发现错误，但优化可能据此删除必要行为。接口使消费者能够使用事实，事实是否可靠仍是操作作者的责任。
 
@@ -190,7 +190,7 @@ my.opaque_clamp  dead=0
 
 现在已有两种独立信息：效果信息影响删除，范围信息回答数值范围。`my.clamp` 已经直接实现了范围接口；第 5 节的 `my.opaque_clamp` 则还没有。假设一个工具希望查询后者的范围，却不修改它的 ODS 声明，可以将范围实现放在工具侧，用外部模型接入。
 
-这里继续使用同一个 `my` 方言。外部模型中的“外部”指实现放在操作定义之外，不要求属于另一个方言。实际项目可以用这种方式将某个消费者需要的接口接入已有操作，减少组件间的依赖。
+外部模型把接口实现放在操作定义之外，本例仍使用同一个 `my` 方言。真实项目可借此为已有操作提供消费者所需能力，同时减少组件依赖。
 
 <!-- source-example: external-model -->
 ```cpp
@@ -216,7 +216,7 @@ registry.addExtension(+[](MLIRContext *context, my::MyDialect *) {
 | 注册外部范围模型 | `bounds=[-4,7]` | `dead=0` |
 | 未注册外部范围模型 | `bounds=unknown` | `dead=0` |
 
-有了范围模型，操作仍然没有提供内存效果信息，所以 DCE 继续保留它。与此同时，直接实现接口的 `my.clamp` 在两个配置下都能回答范围查询。这个对照也说明：接口不是“添加后所有优化自动变聪明”的开关；必须有消费者真正查询并使用它。
+范围模型让操作能够回答上下界查询，DCE 所需的内存效果信息仍然缺失，因此继续保留它。直接实现范围接口的 `my.clamp` 在两种配置下都能回答查询；不同消费者各自使用相应接口提供的事实。
 
 直接实现与外部模型供同一个协议消费。实际开发中先掌握直接实现即可，遇到组件依赖或无法修改原操作时，再采用外部接入。
 
@@ -228,6 +228,6 @@ registry.addExtension(+[](MLIRContext *context, my::MyDialect *) {
 
 ## 实现与深入范围
 
-代码与查询、删除对照基于 LLVM `llvmorg-20.1.8`，完整实现见[IR 定义工程](https://github.com/jnfkdsn/aicompiler/tree/main/llvm-mlir/06-ir-definition)。本例实现 Op Interface；Type/Attribute Interface、类型推导、区域控制流和 bufferization 协议在对应主题中继续展开。当前的 unknown 回退是报告程序的策略，不意味着所有消费者都允许所需接口缺失。
+实现基于 LLVM 20.1.8，见[IR 定义工程](https://github.com/jnfkdsn/aicompiler/tree/main/llvm-mlir/06-ir-definition)。本例在接口缺失时报告 unknown；其他消费者可按任务要求选择保守处理或报错。Type/Attribute、形状、区域控制流与 Bufferization 接口在相应章节展开。
 
 固定版本的 [Interfaces 文档](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/docs/Interfaces.md)和 [Traits 文档](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/docs/Traits/_index.md)用于确认接入方式；[SideEffectInterfaces.cpp](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Interfaces/SideEffectInterfaces.cpp)用于核对平凡死代码判断的具体分支。

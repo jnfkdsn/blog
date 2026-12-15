@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="688" height="456" viewBox="0 0 540 358" role="img" aria-labelledby="title desc">
+  <title id="title">改变返回值后，右下角的数写到了哪里</title>
+  <desc id="desc">只返回 y 时，addmm 把负 3.5 写进 A，ReLU 再将 A 改写为 0。返回 m 和 y 时，mm 把负 3 写进 A，后续计算读取 A 并把 0 写进 B。A 仍保留负 3。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0 0 7 4 0 8 2 4Z" fill="#425970"/>
+    </marker>
+    <rect id="a" width="139" height="52" rx="9" fill="#dceefa" stroke="#3075a5" stroke-width="1.8"/>
+  </defs>
+  <rect width="540" height="358" rx="14" fill="#f4f7fb"/>
+  <path d="M16 144H524" stroke="#b9cbdb" stroke-width="1.5"/>
+  <use href="#a" x="22" y="72"/>
+  <use href="#a" x="316" y="72"/>
+  <use href="#a" x="22" y="220"/>
+  <use href="#a" x="316" y="220"/>
+  <rect x="316" y="289" width="139" height="52" rx="9" fill="#f0e5fa" stroke="#8856ad" stroke-width="1.8"/>
+  <g stroke="#425970" stroke-width="2.1" fill="none" marker-end="url(#arrow)">
+    <path d="M162 98H311"/>
+    <path d="M162 246H311"/>
+    <path d="M92 273V315H311"/>
+  </g>
+  <g font-family="Arial,'Noto Sans CJK SC','Microsoft YaHei',sans-serif" fill="#153653" font-size="22">
+    <g font-weight="bold">
+      <text x="22" y="31">只返回 y</text>
+      <text x="22" y="178">返回 m 和 y</text>
+    </g>
+    <g text-anchor="middle" font-size="21">
+      <text x="92" y="61" fill="#105f4f">addmm</text>
+      <text x="237" y="85" fill="#8b430d">原地 ReLU</text>
+      <text x="92" y="209" fill="#105f4f">mm</text>
+      <text x="237" y="234">保留原值</text>
+      <text x="209" y="303" fill="#8b430d">加偏置、ReLU</text>
+    </g>
+    <g font-size="24" font-family="'DejaVu Sans Mono',monospace" text-anchor="middle">
+      <text x="92" y="106">A  −3.5</text>
+      <text x="386" y="106">A   0</text>
+      <text x="92" y="254">A  −3</text>
+      <text x="386" y="254">A  −3</text>
+      <text x="386" y="323" fill="#63348e">B   0</text>
+    </g>
+    <g font-size="25" font-weight="bold" text-anchor="middle">
+      <text x="489" y="106">y</text>
+      <text x="489" y="254">m</text>
+      <text x="489" y="323">y</text>
+    </g>
+  </g>
+</svg>

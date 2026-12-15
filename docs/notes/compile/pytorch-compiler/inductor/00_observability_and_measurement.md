@@ -142,7 +142,7 @@ Dynamo 的 guards 记录了编译时的全局状态，其中包括 grad mode。�
 
 后续单元统一使用 **64 MiB**（`16,777,216` 个 `float32` 元素，如一维 `2^24`、二维 `16384 × 1024` 或 `4096 × 4096`）作为带宽型算子的标准输入规模，并以 **`210 GB/s`** 作为本机可达到的显存带宽参照线。
 
-在同一设备上，对单元素张量执行 1 次空载逐元素算子的中位耗时为 **`5.1 us`**，从 Python 连续发起 10 次独立小算子的总耗时为 **`92.2 us`**。小规模输入主要受启动与调度开销支配（见[运行集成规划](./coverage.md#runtime)），大规模输入主要受显存读写趟数与计算量支配（见[Lowering](./coverage.md#lowering)、[Scheduler](./coverage.md#scheduler) 和[代码生成](./coverage.md#codegen)规划）。
+在同一设备上，对单元素张量执行 1 次空载逐元素算子的中位耗时为 **`5.1 us`**，从 Python 连续发起 10 次独立小算子的总耗时为 **`92.2 us`**。小规模输入主要受启动与调度开销支配（见[运行集成](./coverage.md#runtime)），大规模输入主要受显存读写趟数与计算量支配（见[Lowering](./coverage.md#lowering)、[Scheduler](./coverage.md#scheduler) 和[代码生成](./coverage.md#codegen)规划）。
 
 ## 4. 耗时、任务有效带宽与实际访存
 

@@ -1,0 +1,242 @@
+[
+  {
+    "function": "copy",
+    "value": "pid",
+    "line": 7,
+    "contiguity": [
+      1
+    ],
+    "divisibility": [
+      1
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "copy",
+    "value": "block",
+    "line": 8,
+    "contiguity": [
+      1
+    ],
+    "divisibility": [
+      128
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": 128
+  },
+  {
+    "function": "copy",
+    "value": "start",
+    "line": 9,
+    "contiguity": [
+      1
+    ],
+    "divisibility": [
+      128
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "copy",
+    "value": "starts",
+    "line": 10,
+    "contiguity": [
+      1
+    ],
+    "divisibility": [
+      128
+    ],
+    "constancy": [
+      128
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "copy",
+    "value": "j",
+    "line": 11,
+    "contiguity": [
+      128
+    ],
+    "divisibility": [
+      1073741824
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "copy",
+    "value": "u",
+    "line": 12,
+    "contiguity": [
+      128
+    ],
+    "divisibility": [
+      128
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "copy",
+    "value": "shift",
+    "line": 13,
+    "contiguity": [
+      1
+    ],
+    "divisibility": [
+      4611686018427387904
+    ],
+    "constancy": [
+      128
+    ],
+    "constant_value": 0
+  },
+  {
+    "function": "copy",
+    "value": "offset",
+    "line": 14,
+    "contiguity": [
+      128
+    ],
+    "divisibility": [
+      128
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "copy",
+    "value": "xs",
+    "line": 15,
+    "contiguity": [
+      1
+    ],
+    "divisibility": [
+      16
+    ],
+    "constancy": [
+      128
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "copy",
+    "value": "ys",
+    "line": 16,
+    "contiguity": [
+      1
+    ],
+    "divisibility": [
+      16
+    ],
+    "constancy": [
+      128
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "copy",
+    "value": "xp",
+    "line": 17,
+    "contiguity": [
+      128
+    ],
+    "divisibility": [
+      16
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "copy",
+    "value": "yp",
+    "line": 18,
+    "contiguity": [
+      128
+    ],
+    "divisibility": [
+      16
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "copy",
+    "value": "ns",
+    "line": 19,
+    "contiguity": [
+      1
+    ],
+    "divisibility": [
+      1
+    ],
+    "constancy": [
+      128
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "copy",
+    "value": "mask",
+    "line": 20,
+    "contiguity": [
+      1
+    ],
+    "divisibility": [
+      1
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "copy",
+    "value": "zero",
+    "line": 21,
+    "contiguity": [
+      1
+    ],
+    "divisibility": [
+      1
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "copy",
+    "value": "value",
+    "line": 22,
+    "contiguity": [
+      1
+    ],
+    "divisibility": [
+      1
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  }
+]

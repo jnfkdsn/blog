@@ -1,0 +1,31 @@
+{
+  "triton": "3.8.0",
+  "llvm_revision": "5f07f818b51b786b0a87b4e514882600ecba112f",
+  "input_sha256": "a32dc31921b9158d8c71b94c75adf4354decbcf53fb905dac9c494fc2cc5f0f7",
+  "fresh_input_matches_reference": true,
+  "instrumentation": "LLVM_IR_ENABLE_DUMP=1 on observe.capture(BLOCK=256, fusion=True)",
+  "snapshots": [
+    {
+      "pass": "EarlyCSEPass",
+      "snapshot": "01_EarlyCSEPass.txt"
+    },
+    {
+      "pass": "IPSCCPPass",
+      "snapshot": "02_IPSCCPPass.txt"
+    },
+    {
+      "pass": "InstCombinePass",
+      "snapshot": "03_InstCombinePass.txt"
+    },
+    {
+      "pass": "ReassociatePass",
+      "snapshot": "04_ReassociatePass.txt"
+    },
+    {
+      "pass": "GVNPass",
+      "snapshot": "05_GVNPass.txt"
+    }
+  ],
+  "gpu_executed": false,
+  "scope": "first occurrence of selected passes in the actual Triton O3 pipeline; .txt files are function excerpts"
+}

@@ -1,7 +1,7 @@
 ---
 order: 50
 title: PyTorch Compiler
-updated: 2026-11-23
+updated: 2026-12-14
 ---
 
 # PyTorch Compiler
@@ -73,15 +73,15 @@ Inductor 核心编译部分
 | [6. 目标代码、执行包装与编译器修改](/notes/compile/pytorch-compiler/06_codegen) | 从wrapper与内核的完整调用，追到生成代码、问题定位和有限改写 |
 | [7. Export 契约与 AOTInductor 部署](/notes/compile/pytorch-compiler/07_export_aot) | 程序与约束怎样变成可加载的目标产物 |
 | [8. AOTAutograd 与前向反向图的协作](/notes/compile/pytorch-compiler/08_training) | 损失怎样产生反向图，保存值怎样跨越边界 |
-| [9. Inductor 优化与实现](/notes/compile/pytorch-compiler/inductor/) | 按七阶段重新规划机制覆盖；旧阶段教材归档，工具和实验保留 |
+| [9. Inductor 优化与实现](/notes/compile/pytorch-compiler/inductor/) | 从图改写、调度到内核与存储，追踪具体设计与实现 |
 
-第1章用一个具体模型展示编译和调用；第2—4章解释计算图怎样捕获和处理，第5—6章解释图怎样变成可执行代码，并练习修改和排查问题。第7—8章分别展开部署与训练，可按任务选读。
+第1章用一个具体模型展示编译和调用；第2—4章解释计算图怎样捕获和处理，第5—6章解释图怎样变成可执行代码，并练习修改和排查问题。从推理进入 [Inductor](./inductor/index.md) 可以直接接在第 6 章后。研究部署读第 7 章，研究训练和联合图先读第 8 章。
 
 ## 阅读目标与共同基础
 
 学完本系列，应能从一段 PyTorch 程序追踪到 FX 图、Inductor 的计算表示和生成代码，解释一次融合或存储安排，并完成一项图改写。
 
-熟悉 PyTorch 张量操作以及 IR、Pass 基本概念的读者可以从第1章开始，通用概念可结合 `ai-basics` 查阅。正文以矩阵乘法加偏置和 ReLU 为主要模型，也用逐元素运算解释融合，用 Softmax 解释归约。
+熟悉 PyTorch 张量操作以及 IR、Pass 基本概念的读者可以从第1章开始，通用概念可结合[张量计算专题选读](../ai-basics/index.md)查阅。正文以矩阵乘法加偏置和 ReLU 为主要模型，也用逐元素运算解释融合，用 Softmax 解释归约。
 
 正文包含理解过程所需的代码、图和结果；labs 提供可运行的参考工程。实践时可以先观察图和生成代码，再修改其中一项规则，检查数值结果、输入更新和输出存储关系。
 

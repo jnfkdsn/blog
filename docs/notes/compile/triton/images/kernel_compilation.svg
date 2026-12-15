@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="800" viewBox="0 0 960 800" role="img" aria-labelledby="title desc">
+  <title id="title">Triton NVIDIA 编译与执行的信息变化</title>
+  <desc id="desc">从块程序进入 TTIR、带布局的 TTGIR、线程局部 LLVM 表示、PTX 与 cubin，最后由宿主装载并启动。纵向箭头表示程序表示的交接。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L9,5 L0,10 Z" fill="#54718d"/></marker>
+    <style>
+      text { font-family: "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #20364b; }
+      .head { font-size: 24px; font-weight: 700; }
+      .label { font-size: 20px; font-weight: 600; }
+      .body { font-size: 17px; }
+      .note { font-size: 15px; fill: #50677d; }
+      .arrow { stroke: #54718d; stroke-width: 2; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="960" height="800" rx="16" fill="#f8fafc"/>
+  <text x="36" y="42" class="head">块级计算如何成为 GPU 执行方案</text>
+  <text x="36" y="70" class="note">Triton 3.8.0 · NVIDIA 路径　箭头表示程序交接</text>
+
+  <rect x="36" y="98" width="300" height="74" rx="10" fill="#e5eef8" stroke="#8ba8c5"/>
+  <text x="56" y="129" class="label">块程序 + 类型 + 配置</text>
+  <text x="56" y="155" class="body">算法划分、地址、目标、warp 数</text>
+  <text x="375" y="129" class="body">作者或上层编译器提供实现框架</text>
+  <text x="375" y="155" class="note">例如一个 program 完成一行，BLOCK=1024</text>
+  <path d="M186,173 V199" class="arrow"/>
+
+  <rect x="36" y="206" width="300" height="74" rx="10" fill="#e5eef8" stroke="#8ba8c5"/>
+  <text x="56" y="237" class="label">TTIR：块级计算关系</text>
+  <text x="56" y="263" class="body">块值、指针、归约、循环</text>
+  <text x="375" y="237" class="body">前端构造 IR，整理和简化计算</text>
+  <text x="375" y="263" class="note">规范化、Combine、CSE、广播重排</text>
+  <path d="M186,281 V307" class="arrow"/>
+
+  <rect x="36" y="314" width="300" height="74" rx="10" fill="#e0f2ed" stroke="#7da99b"/>
+  <text x="56" y="345" class="label">TTGIR：布局与片上实现</text>
+  <text x="56" y="371" class="body">元素持有者、数据搬运与调度</text>
+  <text x="375" y="345" class="body">分析地址与依赖，选择布局和计算形式</text>
+  <text x="375" y="371" class="note">合并访存、转换消除、矩阵优化、软件流水</text>
+  <path d="M186,389 V415" class="arrow"/>
+
+  <rect x="36" y="422" width="300" height="74" rx="10" fill="#e0f2ed" stroke="#7da99b"/>
+  <text x="56" y="453" class="label">线程局部表示 → LLVM IR</text>
+  <text x="56" y="479" class="body">本线程计算、通信与同步指令</text>
+  <text x="375" y="453" class="body">分配片上空间，展开块操作并生成通信</text>
+  <text x="375" y="479" class="note">逐元素、Load/Store、Reduce、Dot lowering</text>
+  <path d="M186,497 V523" class="arrow"/>
+
+  <rect x="36" y="530" width="300" height="74" rx="10" fill="#fff0d9" stroke="#c6a16a"/>
+  <text x="56" y="561" class="label">PTX → cubin</text>
+  <text x="56" y="587" class="body">虚拟指令 → 设备二进制</text>
+  <text x="375" y="561" class="body">LLVM / NVPTX 与 ptxas 完成目标编译</text>
+  <text x="375" y="587" class="note">低层优化、目标指令、物理寄存器与机器编码</text>
+  <path d="M186,605 V631" class="arrow"/>
+
+  <rect x="36" y="638" width="300" height="74" rx="10" fill="#efe8f8" stroke="#ab98c6"/>
+  <text x="56" y="669" class="label">装载 → 传参 → 启动</text>
+  <text x="56" y="695" class="body">设备句柄、grid、stream、地址</text>
+  <text x="375" y="669" class="body">宿主提供数据，运行时提交设备工作</text>
+  <text x="375" y="695" class="note">GPU 执行加载、计算和写回</text>
+
+  <text x="36" y="758" class="body">配置搜索：为候选重复编译和测量，再选择适合当前输入与设备的实现。</text>
+  <text x="36" y="784" class="note">资源信息随编译产物保存，供装载和启动使用。</text>
+</svg>

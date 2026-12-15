@@ -1,7 +1,7 @@
 ---
 order: 30
 title: Shape 计算、约束与 Witness
-updated: 2026-10-04
+updated: 2026-11-24
 ---
 
 # Shape 计算、约束与 Witness
@@ -19,11 +19,11 @@ Tensor类型中的问号说明某个尺寸在编译时未知，却没有告诉�
     : tensor<2xindex>, tensor<1xindex> -> tensor<2xindex>
 ```
 
-这里`tensor<2xindex>`是保存两个尺寸的extent tensor，不是形状为[2,1]的数据张量。广播从末维对齐：1与3可以扩展成3，前面的2保留，因此r保存[2,3]。
+这里 `tensor<2xindex>` 保存两个尺寸。广播从末维对齐：1 与 3 可以扩展成 3，前面的 2 保留，因此 r 保存 `[2,3]`。
 
 固定版本canonicalize将其折叠为一条shape.const_shape [2,3]。这个过程没有分配一个2×3的数据结果，只计算了后续数据操作需要的尺寸。
 
-Shape还提供!shape.shape和!shape.size等类型，具有与普通index/extent tensor不同的表示能力，包括错误状态的建模。不能把它们只视为不同拼写；选择哪一种会影响后续可用的转换路径。
+Shape 还提供 `!shape.shape` 和 `!shape.size` 等类型，用于表达包括错误状态在内的形状信息。选择 extent tensor 或这些专用类型，也会影响后续可用的转换路径。
 
 ## 2. 未知尺寸需要条件
 
@@ -36,7 +36,7 @@ Shape还提供!shape.shape和!shape.size等类型，具有与普通index/extent 
     : tensor<2xindex>, tensor<1xindex>
 ```
 
-结果w为!shape.witness，表示依赖代码需要满足的形状约束。它不是普通布尔值，不能直接当作scf.if的i1条件。cstr操作表达断言式要求，相关计算必须遵守它所建立的执行顺序和事实。
+结果 w 的类型为 `!shape.witness`，用于连接形状约束与依赖它的计算。cstr 操作表达需要满足的要求，后续计算通过 witness 使用这个事实。
 
 当输入换回[2,1]与[3]，同一约束可折叠为shape.const_witness true，因为编译器已经确认条件。
 
@@ -52,9 +52,9 @@ Shape还提供!shape.shape和!shape.size等类型，具有与普通index/extent 
 }
 ```
 
-区域表达“在这些约束已得到满足的前提下继续计算”。它不是一个错误时自动跳过的if分支；完整lowering应把约束兑现成检查、静态证明或项目明确保证，再消去这种中间表示。
+这个区域在形状约束成立的前提下计算。lowering 需要把约束落实为运行时检查、静态证明或项目明确保证的条件，再消去相应的中间表示。
 
-这也连接前面的Region协议：yield把内部shape值交给父操作结果；外部不能直接引用内部s。
+这里沿用 Region 的传值协议：yield 将内部的 shape 值交给父操作结果，供外部继续使用。
 
 ## 4. 从约束到明确检查
 
@@ -68,17 +68,17 @@ cf.assert %ok, "required broadcastable shapes"
     : tensor<2xindex>, tensor<1xindex> -> tensor<2xindex>
 ```
 
-现在is_broadcastable产生i1，cf.assert承担明确的断言，assuming可被去掉。输出中仍有shape操作；这一步只是把条件执行顺序落到更普通的控制/效果表示，不是最终机器执行。
+现在 is_broadcastable 产生 i1，cf.assert 执行断言，assuming 可以消去。后续还需要继续降低输出中剩余的 shape 操作。
 
-不能为了让pipeline通过，随手将所有witness替换为true。那会删除未被证明的运行时前提，使不兼容尺寸进入后续计算。
+消去 witness 前，需要先证明或检查它代表的条件。直接将未知约束替换为 true，会让尺寸不兼容的输入进入后续计算。
 
 ## 5. Verifier 与运行时合法性
 
-把静态输入改成[2,2]与[3]，两者不能广播。但固定实验的普通解析与canonicalize并不会把所有此类矛盾都变成verifier错误；相关约束会保留。IR结构可验证，与运行时条件成立是两件事。
+将静态输入改为 `[2,2]` 与 `[3]` 时，两者无法广播。在本例使用的版本中，解析和 canonicalize 会保留这项约束，等待后续检查或消解。
 
-因此“mlir-opt退出成功”不能证明任意动态形状都合法。应检查所需约束是否被证明、是否变为运行时断言，以及目标执行策略如何报告不满足条件。
+检查完整的形状处理路径时，要追踪约束最终如何落实：已由静态分析证明，还是生成运行时断言；条件失败时，程序又如何报告错误。
 
-[类型/形状推导](../../compiler/ir_definition/type_shape_inference)中的InferType与Reify提供另一类能力：操作向消费者解释结果类型或尺寸。它们不要求所有项目都显式使用Shape方言。Shape提供可组合的形状计算/约束表示，具体编译器可以选择自己的表示和消解路径。
+[类型与形状推导](../../compiler/ir_definition/type_shape_inference)中的 InferType 和 Reify 让操作向消费者提供结果类型或尺寸。Shape 方言进一步将形状计算和约束组织为 IR。项目可以按需要使用这些接口、Shape 操作，或自己的形状表示。
 
 ## 依据与实践
 

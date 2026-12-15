@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="330" viewBox="0 0 850 330" role="img" aria-label="A和C在不同时段复用0到4096字节，B在4096到6144字节与两者分别共存">
+<rect width="850" height="330" fill="#fff"/><g font-family="Arial,'Noto Sans CJK SC',sans-serif" font-size="17" fill="#172b4d">
+<text x="30" y="30" font-size="21">活跃时间 × shared 地址</text>
+<text x="28" y="86">6144 B</text><text x="28" y="140">4096 B</text><text x="62" y="260">0 B</text>
+<path d="M120 60V260H790" fill="none" stroke="#334155" stroke-width="2"/>
+<rect x="220" y="80" width="400" height="50" rx="3" fill="#fde68a" stroke="#b45309"/><text x="275" y="111">B · 2048 B · [1,5)</text>
+<rect x="120" y="140" width="300" height="110" rx="3" fill="#bfdbfe" stroke="#1d4ed8"/><text x="155" y="190">A · 4096 B · [0,3)</text><text x="155" y="221">最后读取结束后复用</text>
+<rect x="420" y="140" width="300" height="110" rx="3" fill="#bbf7d0" stroke="#15803d"/><text x="455" y="190">C · 4096 B · [3,6)</text><text x="455" y="221">使用相同地址区域</text>
+<g font-size="15"><text x="115" y="282">0</text><text x="215" y="282">1</text><text x="315" y="282">2</text><text x="415" y="282">3</text><text x="515" y="282">4</text><text x="615" y="282">5</text><text x="715" y="282">6</text></g>
+<text x="225" y="313">横轴：直线函数体操作编号；纵轴：每 CTA 的字节偏移</text></g></svg>

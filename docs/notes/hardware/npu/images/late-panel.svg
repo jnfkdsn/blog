@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="246" viewBox="0 0 820 246" role="img" aria-labelledby="title desc">
+  <title id="title">延迟同一份 B1，谁可以推进旧块</title>
+  <desc id="desc">左侧列出三种旧块执行路径，中间四个模型时间单位可以用来处理旧块，右侧在第六个单位取得 B1 后才能继续当前块。</desc>
+  <rect width="820" height="246" rx="10" fill="#f8fafc"/>
+  <g font-family="sans-serif" font-size="15" fill="#18344a">
+    <text x="20" y="30">第一段部分和已就绪，下一段还缺 B1</text>
+    <text x="285" y="62">0</text><text x="459" y="62">4</text><text x="549" y="62">6</text>
+    <path d="M290 69v138 M465 69v138 M555 69v138" stroke="#b0bfcc"/>
+    <text x="20" y="101">Hopper · 另一组就绪 warp</text>
+    <text x="20" y="146">昇腾 · 已获旧块的 AIV</text>
+    <text x="20" y="191">TPU · 排好的旧块向量工作</text>
+    <rect x="290" y="79" width="175" height="33" rx="4" fill="#13665d"/><text x="377" y="101" fill="white" text-anchor="middle">完成旧块 E</text>
+    <rect x="290" y="124" width="175" height="33" rx="4" fill="#13665d"/><text x="377" y="146" fill="white" text-anchor="middle">完成旧块 E</text>
+    <rect x="290" y="169" width="175" height="33" rx="4" fill="#13665d"/><text x="377" y="191" fill="white" text-anchor="middle">完成旧块 E</text>
+    <path d="M555 70v138" stroke="#a8521e" stroke-width="3"/>
+    <text x="572" y="101">本组可取得 full 通知</text>
+    <text x="572" y="146">MTE1 可装本代 B</text>
+    <text x="572" y="191">本代 DMA 等待可结束</text>
+    <text x="20" y="230">假定旧结果已发布、存储独立，E 所用的执行资源可用。横轴为模型时间单位。</text>
+  </g>
+</svg>

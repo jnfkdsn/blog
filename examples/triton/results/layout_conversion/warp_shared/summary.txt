@@ -1,0 +1,29 @@
+warp_shared.mlir: shape=[16, 16], shared=1024 bytes
+Changed coordinates: {'register': 224, 'lane': 240, 'warp': 0, 'block': 0}
+ld.global.v4.b32 { %r2, %r4, %r6, %r8 }, [ %rd1 + 0 ];
+ld.global.v4.b32 { %r10, %r12, %r14, %r16 }, [ %rd2 + 0 ];
+st.shared::cta.b32 [ %r1 + 0 ], %r2;
+st.shared::cta.b32 [ %r3 + 0 ], %r4;
+st.shared::cta.b32 [ %r5 + 0 ], %r6;
+st.shared::cta.b32 [ %r7 + 0 ], %r8;
+st.shared::cta.b32 [ %r9 + 0 ], %r10;
+st.shared::cta.b32 [ %r11 + 0 ], %r12;
+st.shared::cta.b32 [ %r13 + 0 ], %r14;
+st.shared::cta.b32 [ %r15 + 0 ], %r16;
+bar.warp.sync 	-1;
+ld.shared.b32 	%r17, [%r54];
+ld.shared.b32 	%r18, [%r56];
+ld.shared.b32 	%r19, [%r58];
+ld.shared.b32 	%r20, [%r60];
+ld.shared.b32 	%r21, [%r62];
+ld.shared.b32 	%r22, [%r64];
+ld.shared.b32 	%r23, [%r66];
+ld.shared.b32 	%r24, [%r68];
+st.global.b32 [ %rd3 + 0 ], { %r17 };
+st.global.b32 [ %rd4 + 0 ], { %r18 };
+st.global.b32 [ %rd5 + 0 ], { %r19 };
+st.global.b32 [ %rd6 + 0 ], { %r20 };
+st.global.b32 [ %rd7 + 0 ], { %r21 };
+st.global.b32 [ %rd8 + 0 ], { %r22 };
+st.global.b32 [ %rd9 + 0 ], { %r23 };
+st.global.b32 [ %rd10 + 0 ], { %r24 };

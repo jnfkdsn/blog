@@ -1,0 +1,10 @@
+shared.mlir: shape=[64, 2], shared=512 bytes
+Changed coordinates: {'register': 64, 'lane': 0, 'warp': 64, 'block': 0}
+ld.global.v2.b32 { %r2, %r4 }, [ %rd1 + 0 ];
+st.shared::cta.b32 [ %r1 + 0 ], %r2;
+st.shared::cta.b32 [ %r3 + 0 ], %r4;
+bar.sync 	0;
+ld.shared.b32 	%r5, [%r17];
+ld.shared.b32 	%r6, [%r17+128];
+st.global.b32 [ %rd2 + 0 ], { %r5 };
+st.global.b32 [ %rd3 + 0 ], { %r6 };

@@ -1,0 +1,473 @@
+[
+  {
+    "function": "arithmetic",
+    "value": "eight",
+    "line": 3,
+    "contiguity": [
+      1
+    ],
+    "divisibility": [
+      8
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": 8
+  },
+  {
+    "function": "arithmetic",
+    "value": "base",
+    "line": 4,
+    "contiguity": [
+      1
+    ],
+    "divisibility": [
+      8
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "arithmetic",
+    "value": "bases",
+    "line": 5,
+    "contiguity": [
+      1
+    ],
+    "divisibility": [
+      8
+    ],
+    "constancy": [
+      8
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "arithmetic",
+    "value": "range",
+    "line": 6,
+    "contiguity": [
+      8
+    ],
+    "divisibility": [
+      1073741824
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "arithmetic",
+    "value": "sum",
+    "line": 7,
+    "contiguity": [
+      8
+    ],
+    "divisibility": [
+      8
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "arithmetic",
+    "value": "ones",
+    "line": 8,
+    "contiguity": [
+      1
+    ],
+    "divisibility": [
+      1
+    ],
+    "constancy": [
+      8
+    ],
+    "constant_value": 1
+  },
+  {
+    "function": "arithmetic",
+    "value": "shifted",
+    "line": 9,
+    "contiguity": [
+      8
+    ],
+    "divisibility": [
+      1
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "arithmetic",
+    "value": "twice",
+    "line": 10,
+    "contiguity": [
+      1
+    ],
+    "divisibility": [
+      2
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "arithmetic",
+    "value": "twos",
+    "line": 11,
+    "contiguity": [
+      1
+    ],
+    "divisibility": [
+      2
+    ],
+    "constancy": [
+      8
+    ],
+    "constant_value": 2
+  },
+  {
+    "function": "arithmetic",
+    "value": "strided",
+    "line": 12,
+    "contiguity": [
+      1
+    ],
+    "divisibility": [
+      2
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "arithmetic",
+    "value": "odd",
+    "line": 13,
+    "contiguity": [
+      8
+    ],
+    "divisibility": [
+      1
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "arithmetic",
+    "value": "odd_twice",
+    "line": 14,
+    "contiguity": [
+      1
+    ],
+    "divisibility": [
+      1
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "merge",
+    "value": "b",
+    "line": 21,
+    "contiguity": [
+      4
+    ],
+    "divisibility": [
+      16
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "merge",
+    "value": "selected",
+    "line": 22,
+    "contiguity": [
+      2
+    ],
+    "divisibility": [
+      2
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "merge",
+    "value": "joined",
+    "line": 23,
+    "contiguity": [
+      2
+    ],
+    "divisibility": [
+      2
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "loop",
+    "value": "zero",
+    "line": 32,
+    "contiguity": [
+      1
+    ],
+    "divisibility": [
+      4611686018427387904
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": 0
+  },
+  {
+    "function": "loop",
+    "value": "one",
+    "line": 33,
+    "contiguity": [
+      1
+    ],
+    "divisibility": [
+      1
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": 1
+  },
+  {
+    "function": "loop",
+    "value": "init",
+    "line": 34,
+    "contiguity": [
+      8
+    ],
+    "divisibility": [
+      16
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "loop",
+    "value": "step",
+    "line": 35,
+    "contiguity": [
+      1
+    ],
+    "divisibility": [
+      8
+    ],
+    "constancy": [
+      8
+    ],
+    "constant_value": 8
+  },
+  {
+    "function": "loop",
+    "value": "next",
+    "line": 37,
+    "contiguity": [
+      8
+    ],
+    "divisibility": [
+      8
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "loop",
+    "value": "final",
+    "line": 36,
+    "contiguity": [
+      8
+    ],
+    "divisibility": [
+      8
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "two_axes",
+    "value": "i",
+    "line": 44,
+    "contiguity": [
+      8
+    ],
+    "divisibility": [
+      1073741824
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "two_axes",
+    "value": "j",
+    "line": 45,
+    "contiguity": [
+      16
+    ],
+    "divisibility": [
+      1073741824
+    ],
+    "constancy": [
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "two_axes",
+    "value": "i1",
+    "line": 46,
+    "contiguity": [
+      8,
+      1
+    ],
+    "divisibility": [
+      1073741824,
+      1
+    ],
+    "constancy": [
+      1,
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "two_axes",
+    "value": "j1",
+    "line": 47,
+    "contiguity": [
+      1,
+      16
+    ],
+    "divisibility": [
+      1,
+      1073741824
+    ],
+    "constancy": [
+      1,
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "two_axes",
+    "value": "rows",
+    "line": 48,
+    "contiguity": [
+      8,
+      1
+    ],
+    "divisibility": [
+      1073741824,
+      1
+    ],
+    "constancy": [
+      1,
+      16
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "two_axes",
+    "value": "cols",
+    "line": 49,
+    "contiguity": [
+      1,
+      16
+    ],
+    "divisibility": [
+      1,
+      1073741824
+    ],
+    "constancy": [
+      8,
+      1
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "two_axes",
+    "value": "stride",
+    "line": 50,
+    "contiguity": [
+      1,
+      1
+    ],
+    "divisibility": [
+      16,
+      16
+    ],
+    "constancy": [
+      8,
+      16
+    ],
+    "constant_value": 16
+  },
+  {
+    "function": "two_axes",
+    "value": "row_offsets",
+    "line": 51,
+    "contiguity": [
+      1,
+      1
+    ],
+    "divisibility": [
+      16,
+      16
+    ],
+    "constancy": [
+      1,
+      16
+    ],
+    "constant_value": null
+  },
+  {
+    "function": "two_axes",
+    "value": "offsets",
+    "line": 52,
+    "contiguity": [
+      1,
+      16
+    ],
+    "divisibility": [
+      1,
+      16
+    ],
+    "constancy": [
+      1,
+      1
+    ],
+    "constant_value": null
+  }
+]

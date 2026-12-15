@@ -1,0 +1,107 @@
+compare_returns.py  |  PyTorch 2.7.1+cpu  |  x86-64 Linux  |  float32
+torch  e2d141dbde55c2a4370fac5165b0561b6af4798b
+backend=inductor, fullgraph=True, dynamic=False, no_grad, 1 CPU thread
+
+TORCH_LOGS=post_grad_graphs,output_code
+Excerpts in reading order. Log prefixes, source location comments,
+imports, generated includes and benchmark helpers omitted.
+
+=== stdout ===
+PyTorch 2.7.1+cpu on cpu, torch.float32
+predict x * 1 [[0.5, 7.5], [1.5, 0.0]]
+predict x * 2 [[0.5, 15.5], [2.5, 0.0]]
+with_product x * 1 [[0.0, 8.0], [1.0, -3.0]] [[0.5, 7.5], [1.5, 0.0]]
+with_product x * 2 [[0.0, 16.0], [2.0, -6.0]] [[0.5, 15.5], [2.5, 0.0]]
+
+=== predict / post_grad_graphs ===
+    def forward(self, arg0_1: "f32[2, 3][3, 1]cpu", arg1_1: "f32[3, 2][2, 1]cpu", arg2_1: "f32[2][1]cpu"):
+        addmm_default: "f32[2, 2][2, 1]cpu" = torch.ops.aten.addmm.default(arg2_1, arg0_1, arg1_1);  arg2_1 = arg0_1 = arg1_1 = None
+
+        relu: "f32[2, 2][2, 1]cpu" = torch.ops.aten.relu.default(addmm_default);  addmm_default = None
+        return (relu,)
+
+=== predict / output_code / wrapper ===
+def call(args):
+    arg0_1, arg1_1, arg2_1 = args
+    args.clear()
+    assert_size_stride(arg0_1, (2, 3), (3, 1))
+    assert_size_stride(arg1_1, (3, 2), (2, 1))
+    assert_size_stride(arg2_1, (2, ), (1, ))
+    buf0 = empty_strided_cpu((2, 2), (2, 1), torch.float32)
+    # Topologically Sorted Source Nodes: [], Original ATen: []
+    extern_kernels.addmm(arg2_1, arg0_1, arg1_1, alpha=1, beta=1, out=buf0)
+    del arg0_1
+    del arg1_1
+    del arg2_1
+    buf1 = buf0; del buf0  # reuse
+    cpp_fused_relu_0(buf1)
+    return (buf1, )
+
+=== predict / output_code / cpp_fused_relu_0 ===
+extern "C"  void kernel(float* in_out_ptr0)
+{
+    {
+        for(int64_t x0=static_cast<int64_t>(0L); x0<static_cast<int64_t>(4L); x0+=static_cast<int64_t>(16L))
+        {
+            {
+                if(C10_LIKELY(x0 >= static_cast<int64_t>(0L) && x0 < static_cast<int64_t>(4L)))
+                {
+                    auto tmp0 = at::vec::Vectorized<float>::loadu(in_out_ptr0 + static_cast<int64_t>(x0), static_cast<int64_t>(4L));
+                    auto tmp1 = at::vec::clamp_min(tmp0, decltype(tmp0)(0));
+                    tmp1.store(in_out_ptr0 + static_cast<int64_t>(x0), static_cast<int64_t>(4L));
+                }
+            }
+        }
+    }
+}
+
+=== with_product / post_grad_graphs ===
+    def forward(self, arg0_1: "f32[2, 3][3, 1]cpu", arg1_1: "f32[3, 2][2, 1]cpu", arg2_1: "f32[2][1]cpu"):
+        mm: "f32[2, 2][2, 1]cpu" = torch.ops.aten.mm.default(arg0_1, arg1_1);  arg0_1 = arg1_1 = None
+
+        add: "f32[2, 2][2, 1]cpu" = torch.ops.aten.add.Tensor(mm, arg2_1);  arg2_1 = None
+        relu: "f32[2, 2][2, 1]cpu" = torch.ops.aten.relu.default(add);  add = None
+        return (mm, relu)
+
+=== with_product / output_code / wrapper ===
+def call(args):
+    arg0_1, arg1_1, arg2_1 = args
+    args.clear()
+    assert_size_stride(arg0_1, (2, 3), (3, 1))
+    assert_size_stride(arg1_1, (3, 2), (2, 1))
+    assert_size_stride(arg2_1, (2, ), (1, ))
+    buf0 = empty_strided_cpu((2, 2), (2, 1), torch.float32)
+    # Topologically Sorted Source Nodes: [m], Original ATen: [aten.mm]
+    extern_kernels.mm(arg0_1, arg1_1, out=buf0)
+    del arg0_1
+    del arg1_1
+    buf1 = empty_strided_cpu((2, 2), (2, 1), torch.float32)
+    cpp_fused_add_relu_0(buf0, arg2_1, buf1)
+    del arg2_1
+    return (buf0, buf1, )
+
+=== with_product / output_code / cpp_fused_add_relu_0 ===
+extern "C"  void kernel(const float* in_ptr0,
+                       const float* in_ptr1,
+                       float* out_ptr0)
+{
+    {
+        #pragma GCC ivdep
+        for(int64_t x0=static_cast<int64_t>(0L); x0<static_cast<int64_t>(2L); x0+=static_cast<int64_t>(1L))
+        {
+            #pragma GCC ivdep
+            for(int64_t x1=static_cast<int64_t>(0L); x1<static_cast<int64_t>(2L); x1+=static_cast<int64_t>(1L))
+            {
+                {
+                    {
+                        auto tmp0 = in_ptr0[static_cast<int64_t>(x1 + 2L*x0)];
+                        auto tmp1 = in_ptr1[static_cast<int64_t>(x1)];
+                        auto tmp2 = decltype(tmp0)(tmp0 + tmp1);
+                        auto tmp3 = std::max(tmp2, decltype(tmp2)(0));
+                        out_ptr0[static_cast<int64_t>(x1 + 2L*x0)] = tmp3;
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,10 @@
+cp.async.ca.shared.global [ %r1 + 0 ], [ %rd1 + 0 ], 0x4, %r2;
+cp.async.commit_group;
+cp.async.wait_group 	1;
+cp.async.wait_group 	0;
+bar.sync 	0;
+ld.shared.v4.b32 	{%r4, %r5, %r6, %r7}, [%r22];
+bar.sync 	0;
+st.shared::cta.b32 [ %r1 + 0 ], %r3;
+bar.sync 	0;
+ld.shared.v4.b32 	{%r8, %r9, %r10, %r11}, [%r22];

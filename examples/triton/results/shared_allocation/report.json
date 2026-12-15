@@ -1,0 +1,118 @@
+{
+  "triton": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "target": "cuda:89",
+  "cases": {
+    "reuse": {
+      "shared_bytes": 6144,
+      "allocation_offsets_in_operation_order": [
+        0,
+        4096,
+        0
+      ],
+      "barriers": 3,
+      "flags": [
+        "--mlir-disable-threading",
+        "--allocate-shared-memory-nv=compute-capability=89 ptx-version=88"
+      ]
+    },
+    "overlap": {
+      "shared_bytes": 10240,
+      "allocation_offsets_in_operation_order": [
+        0,
+        8192,
+        4096
+      ],
+      "barriers": 1,
+      "flags": [
+        "--mlir-disable-threading",
+        "--allocate-shared-memory-nv=compute-capability=89 ptx-version=88"
+      ]
+    },
+    "aligned": {
+      "shared_bytes": 10240,
+      "allocation_offsets_in_operation_order": [
+        0,
+        8192,
+        0
+      ],
+      "barriers": 3,
+      "flags": [
+        "--mlir-disable-threading",
+        "--allocate-shared-memory-nv=compute-capability=89 ptx-version=88"
+      ]
+    },
+    "scratch_live": {
+      "shared_bytes": 1024,
+      "allocation_offsets_in_operation_order": [
+        0,
+        512
+      ],
+      "barriers": 0,
+      "flags": [
+        "--mlir-disable-threading",
+        "--allocate-shared-memory-nv=compute-capability=89 ptx-version=88"
+      ]
+    },
+    "scratch_reuse": {
+      "shared_bytes": 512,
+      "allocation_offsets_in_operation_order": [
+        0,
+        0
+      ],
+      "barriers": 2,
+      "flags": [
+        "--mlir-disable-threading",
+        "--allocate-shared-memory-nv=compute-capability=89 ptx-version=88"
+      ]
+    },
+    "branch_local": {
+      "shared_bytes": 512,
+      "allocation_offsets_in_operation_order": [
+        0,
+        0
+      ],
+      "barriers": 2,
+      "flags": [
+        "--mlir-disable-threading",
+        "--allocate-shared-memory-nv=compute-capability=89 ptx-version=88"
+      ]
+    },
+    "branch_hoisted": {
+      "shared_bytes": 1024,
+      "allocation_offsets_in_operation_order": [
+        0,
+        512
+      ],
+      "barriers": 2,
+      "flags": [
+        "--mlir-disable-threading",
+        "--allocate-shared-memory-nv=compute-capability=89 ptx-version=88"
+      ]
+    },
+    "loop_external": {
+      "shared_bytes": 1024,
+      "allocation_offsets_in_operation_order": [
+        0,
+        512
+      ],
+      "barriers": 2,
+      "flags": [
+        "--mlir-disable-threading",
+        "--allocate-shared-memory-nv=compute-capability=89 ptx-version=88"
+      ]
+    },
+    "loop_local": {
+      "shared_bytes": 512,
+      "allocation_offsets_in_operation_order": [
+        0,
+        0
+      ],
+      "barriers": 4,
+      "flags": [
+        "--mlir-disable-threading",
+        "--allocate-shared-memory-nv=compute-capability=89 ptx-version=88"
+      ]
+    }
+  }
+}

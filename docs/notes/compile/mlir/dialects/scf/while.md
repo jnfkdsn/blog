@@ -6,7 +6,7 @@ updated: 2026-11-24
 
 # SCF While：两区域循环协议
 
-前置：[SCF for](./for)。While 不通过固定 lb/ub/step 推导是否继续，而由区域中的计算产生条件。本文解释 before/after、condition/yield、两套参数类型、首次判假和 do-while 形式；不展开循环优化算法。
+前置：[SCF for](../../../../../book/courses/mlir/representation/loop-carried-values.md)。While 不通过固定 lb/ub/step 推导是否继续，而由区域中的计算产生条件。本文解释 before/after、condition/yield、两套参数类型、首次判假和 do-while 形式；不展开循环优化算法。
 
 ## 1. 两个区域和两个终结操作
 

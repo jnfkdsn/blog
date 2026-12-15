@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="688" height="363" viewBox="0 0 568 300" role="img" aria-labelledby="title desc">
+  <title id="title">固定 k 为零时，五个输入为六个输出提供乘积</title>
+  <desc id="desc">左侧 A 的两个元素是 1、2，分别供给一行。上方 B 的三个元素是 1、2、3，分别供给一列。每个交点写出加到 C 的乘积，第二行第三列为 2 乘 3 得 6。</desc>
+  <defs>
+    <marker id="down" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#196b62"/>
+    </marker>
+    <marker id="across" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#225e99"/>
+    </marker>
+  </defs>
+  <rect width="568" height="300" rx="12" fill="#f6f8fc"/>
+  <g font-family="Arial, 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" text-anchor="middle" font-size="23">
+    <text x="82" y="55" fill="#152c43" font-weight="bold">k = 0</text>
+    <g fill="#155952">
+      <text x="361" y="34">B 的第 0 行</text>
+      <rect x="175" y="51" width="372" height="48" rx="7" fill="#d4eee7"/>
+      <path d="M299 60v30M423 60v30" stroke="#89bdb2" stroke-width="1.5"/>
+      <g font-weight="bold" font-size="26"><text x="237" y="84">1</text><text x="361" y="84">2</text><text x="485" y="84">3</text></g>
+      <g stroke="#196b62" stroke-width="3" marker-end="url(#down)">
+        <path d="M237 103v26"/><path d="M361 103v26"/><path d="M485 103v26"/>
+      </g>
+    </g>
+    <g fill="#184d83">
+      <text x="82" y="121">A 的第 0 列</text>
+      <rect x="50" y="137" width="64" height="140" rx="7" fill="#d8eafb"/>
+      <path d="M60 207h44" stroke="#9bbdde" stroke-width="1.5"/>
+      <g font-weight="bold" font-size="26"><text x="82" y="181">1</text><text x="82" y="251">2</text></g>
+      <g stroke="#225e99" stroke-width="3" marker-end="url(#across)">
+        <path d="M119 172h48"/><path d="M119 242h48"/>
+      </g>
+    </g>
+    <rect x="175" y="137" width="372" height="140" rx="7" fill="#fff" stroke="#9aacc1" stroke-width="1.5"/>
+    <path d="M299 137v140M423 137v140M175 207h372" stroke="#c5d2e0" stroke-width="1.5"/>
+    <g fill="#152c43" font-size="25">
+      <text x="237" y="181">1 × 1 = 1</text><text x="361" y="181">1 × 2 = 2</text><text x="485" y="181">1 × 3 = 3</text>
+      <text x="237" y="251">2 × 1 = 2</text><text x="361" y="251">2 × 2 = 4</text><text x="485" y="251">2 × 3 = 6</text>
+    </g>
+  </g>
+</svg>

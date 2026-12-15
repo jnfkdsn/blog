@@ -1,0 +1,15 @@
+/workspace/blog/examples/triton/results/software_pipeline/no_alignment/stages3/allocated.mlir:32:13: remark: Warning: vectorization fails vec = 1 origin vec = 1 numElems = 8 mask is -1
+
+      %25 = tt.load %24 : tensor<32x32x!tt.ptr<f16>, #blocked>
+            ^
+/workspace/blog/examples/triton/results/software_pipeline/no_alignment/stages3/allocated.mlir:32:13: note: see current operation: %399 = "tt.load"(%398) <{cache = 1 : i32, evict = 1 : i32, isVolatile = false, operandSegmentSizes = array<i32: 1, 0, 0>}> : (tensor<32x32x!tt.ptr<f16>, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>>) -> tensor<32x32xf16, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>>
+/workspace/blog/examples/triton/results/software_pipeline/no_alignment/stages3/allocated.mlir:39:13: remark: Warning: vectorization fails vec = 1 origin vec = 1 numElems = 8 mask is -1
+
+      %32 = tt.load %31 : tensor<32x32x!tt.ptr<f16>, #blocked>
+            ^
+/workspace/blog/examples/triton/results/software_pipeline/no_alignment/stages3/allocated.mlir:39:13: note: see current operation: %764 = "tt.load"(%763) <{cache = 1 : i32, evict = 1 : i32, isVolatile = false, operandSegmentSizes = array<i32: 1, 0, 0>}> : (tensor<32x32x!tt.ptr<f16>, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>>) -> tensor<32x32xf16, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>>
+/workspace/blog/examples/triton/results/software_pipeline/no_alignment/stages3/allocated.mlir:52:5: remark: Warning: vectorization fails vec = 1 origin vec = 1 elemsPerThread = 8 mask is -1
+
+    tt.store %15, %16 : tensor<32x32x!tt.ptr<f32>, #blocked>
+    ^
+/workspace/blog/examples/triton/results/software_pipeline/no_alignment/stages3/allocated.mlir:52:5: note: see current operation: "tt.store"(%419, %789) <{cache = 1 : i32, evict = 1 : i32}> : (tensor<32x32x!tt.ptr<f32>, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>>, tensor<32x32xf32, #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>>) -> ()

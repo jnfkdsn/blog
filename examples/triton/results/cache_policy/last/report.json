@@ -1,0 +1,47 @@
+{
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "triton": "3.8.0",
+  "target": "sm_89",
+  "shape": 128,
+  "dtype": "f32",
+  "n_multiple": 4,
+  "commands": [
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/blog/examples/triton/cache_policy/last.mlir",
+      "--test-print-alignment",
+      "--verify-each"
+    ],
+    [
+      "/workspace/artifacts/builds/triton-3.8.0-opt/bin/triton-opt",
+      "/workspace/blog/examples/triton/cache_policy/last.mlir",
+      "--allocate-shared-memory-nv=compute-capability=89 ptx-version=88",
+      "--convert-triton-gpu-to-llvm=compute-capability=89 ptx-version=88",
+      "--reconcile-unrealized-casts",
+      "--verify-each"
+    ]
+  ],
+  "selected_ptx": [
+    "mov.u32 \t%r6, %ctaid.x;",
+    "mov.u32 \t%r9, %tid.x;",
+    "setp.lt.s32 \t%p1, %r12, %r8;",
+    "mov.b32 \t%r1, -1059061760;",
+    "mov.u32 %r2, %r1;",
+    "mov.u32 %r3, %r1;",
+    "mov.u32 %r4, %r1;",
+    "mov.u32 %r5, %r1;",
+    "@%p1 ld.global.L1::evict_last.L2::cache_hint.v4.b32 { %r2, %r3, %r4, %r5 }, [ %rd1 + 0 ], %rd2;",
+    "st.global.v4.b32 [ %rd3 + 0 ], { %r2, %r3, %r4, %r5 };"
+  ],
+  "loads": [
+    "@%p1 ld.global.L1::evict_last.L2::cache_hint.v4.b32 { %r2, %r3, %r4, %r5 }, [ %rd1 + 0 ], %rd2;"
+  ],
+  "stores": [
+    "st.global.v4.b32 [ %rd3 + 0 ], { %r2, %r3, %r4, %r5 };"
+  ],
+  "shared_bytes": 0,
+  "device_execution": false,
+  "input_sha256": "8d592c5179653f7fa7840bf6f9ee5c49b5d3a1e93470382ab8f89eaa731ca2bd",
+  "observer_sha256": "98559c1753360b0b7099d1b206dae87f466761da2cdd19a8bbe0cf0c44b86cd1",
+  "tool_sha256": "c4a1543f10e36deefac03a519098b8b2c4ae18e7702ef877676e66be4ccedc9a"
+}

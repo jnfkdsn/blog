@@ -1,0 +1,67 @@
+{
+  "triton": "3.8.0",
+  "source_commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "target": "sm_89",
+  "cases": [
+    {
+      "case": "add4",
+      "signature": {
+        "x": "*fp32",
+        "y": "*fp32",
+        "z": "*fp32",
+        "n": "i32",
+        "BLOCK": "constexpr"
+      },
+      "constexprs": {
+        "BLOCK": 4
+      },
+      "shared_bytes": 0
+    },
+    {
+      "case": "max8",
+      "signature": {
+        "x": "*fp32",
+        "out": "*fp32",
+        "COLS": "constexpr",
+        "BLOCK": "constexpr"
+      },
+      "constexprs": {
+        "COLS": 5,
+        "BLOCK": 8
+      },
+      "shared_bytes": 0
+    }
+  ],
+  "device_checks": [
+    {
+      "kernel": "add",
+      "n": 1,
+      "guard_unchanged": true
+    },
+    {
+      "kernel": "add",
+      "n": 4,
+      "guard_unchanged": true
+    },
+    {
+      "kernel": "add",
+      "n": 10,
+      "guard_unchanged": true
+    },
+    {
+      "kernel": "add",
+      "n": 13,
+      "guard_unchanged": true
+    },
+    {
+      "kernel": "row_max",
+      "shape": [
+        3,
+        5
+      ],
+      "all_negative": true,
+      "guard_unchanged": true
+    }
+  ],
+  "observer_sha256": "ca5ac6fbbec391f24a5ef52571eeb157d2a03732f6bbaa2d699b43e9db101492"
+}

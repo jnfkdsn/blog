@@ -1,0 +1,234 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "capability": [
+    8,
+    9
+  ],
+  "torch": "2.14.1+cu126",
+  "cuda_build": "12.6",
+  "device_execution": true,
+  "numerical_checks": [
+    {
+      "case": "wide",
+      "n": 4,
+      "padded": 128,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "wide",
+      "n": 124,
+      "padded": 128,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "wide",
+      "n": 128,
+      "padded": 128,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "wide",
+      "n": 132,
+      "padded": 256,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "wide",
+      "n": 380,
+      "padded": 384,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "mask2",
+      "n": 2,
+      "padded": 128,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "mask2",
+      "n": 126,
+      "padded": 128,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "mask2",
+      "n": 128,
+      "padded": 128,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "mask2",
+      "n": 130,
+      "padded": 256,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "mask2",
+      "n": 382,
+      "padded": 384,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "mask1",
+      "n": 1,
+      "padded": 128,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "mask1",
+      "n": 127,
+      "padded": 128,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "mask1",
+      "n": 128,
+      "padded": 128,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "mask1",
+      "n": 129,
+      "padded": 256,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "mask1",
+      "n": 383,
+      "padded": 384,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "address1",
+      "n": 4,
+      "padded": 128,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "address1",
+      "n": 124,
+      "padded": 128,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "address1",
+      "n": 128,
+      "padded": 128,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "address1",
+      "n": 132,
+      "padded": 256,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "address1",
+      "n": 380,
+      "padded": 384,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "half",
+      "n": 8,
+      "padded": 256,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "half",
+      "n": 248,
+      "padded": 256,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "half",
+      "n": 256,
+      "padded": 256,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "half",
+      "n": 264,
+      "padded": 512,
+      "values_other_guard": "passed"
+    },
+    {
+      "case": "half",
+      "n": 760,
+      "padded": 768,
+      "values_other_guard": "passed"
+    }
+  ],
+  "timing_elements": 16777216,
+  "useful_bytes": 134217728,
+  "warmups_per_case": 20,
+  "rounds": 8,
+  "launches_per_round": 30,
+  "timing": {
+    "wide": {
+      "samples_ms": [
+        0.7002346674601237,
+        0.6123178482055665,
+        0.6173695882161458,
+        0.6160383860270182,
+        0.6093141555786132,
+        0.62729918162028,
+        0.6607872009277344,
+        0.6380202611287434
+      ],
+      "median_ms": 0.6223343849182129,
+      "useful_GB_s": 215.66818619163857
+    },
+    "mask2": {
+      "samples_ms": [
+        0.6814613342285156,
+        0.6154954910278321,
+        0.6101333618164062,
+        0.6126933415730794,
+        0.5936853408813476,
+        0.6129546483357747,
+        0.633681042989095,
+        0.6401983896891276
+      ],
+      "median_ms": 0.6142250696818035,
+      "useful_GB_s": 218.51554849353656
+    },
+    "mask1": {
+      "samples_ms": [
+        0.6912938435872396,
+        0.6136831919352214,
+        0.593777084350586,
+        0.5963296254475912,
+        0.6103381474812826,
+        0.5952512105305989,
+        0.6484991709391276,
+        0.6403317133585612
+      ],
+      "median_ms": 0.6120106697082519,
+      "useful_GB_s": 219.30618965186042
+    },
+    "address1": {
+      "samples_ms": [
+        0.5989034652709961,
+        0.594972801208496,
+        0.6059690475463867,
+        0.5934762954711914,
+        0.593783442179362,
+        0.6114634831746419,
+        0.5931733449300131,
+        0.6461354573567708
+      ],
+      "median_ms": 0.5969381332397461,
+      "useful_GB_s": 224.84361532000608
+    }
+  },
+  "timing_method": "CUDA events, rotating case order; compilation and allocation excluded; same buffers reused",
+  "traffic_scope": "Useful input/output bytes, not hardware DRAM counters",
+  "inputs": {
+    "wide": "051f1c2d0a77911b4ad24565c1bf783ed4b56f7277e776c88f9f428dfc8e3a83",
+    "mask2": "3ca4681cc127f4c6997553efff99ef7c410bed5fb90a8ae8e29b2f8e39c6b246",
+    "mask1": "9d1c32e6aa8f5a258f827a073a54e11117746908485bcaec710f9072dfbc86a4",
+    "address1": "61055cee1070984205829bc7612dafaed073766b14b2e094977b3f58dafa689b",
+    "half": "0dfc1ed680576b5624edf1a928750063cab0c5e886dc2a5b83b9aba35445c300"
+  }
+}

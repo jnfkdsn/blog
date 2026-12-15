@@ -1,0 +1,61 @@
+{
+  "model": "finite state protocol, not hardware validation",
+  "correct": {
+    "2slots_1tiles": {
+      "states": 5,
+      "terminal_states": 1,
+      "safe": true
+    },
+    "2slots_2tiles": {
+      "states": 16,
+      "terminal_states": 1,
+      "safe": true
+    },
+    "2slots_6tiles": {
+      "states": 60,
+      "terminal_states": 1,
+      "safe": true
+    },
+    "2slots_8tiles": {
+      "states": 82,
+      "terminal_states": 1,
+      "safe": true
+    },
+    "3slots_1tiles": {
+      "states": 5,
+      "terminal_states": 1,
+      "safe": true
+    },
+    "3slots_2tiles": {
+      "states": 16,
+      "terminal_states": 1,
+      "safe": true
+    },
+    "3slots_6tiles": {
+      "states": 120,
+      "terminal_states": 1,
+      "safe": true
+    },
+    "3slots_8tiles": {
+      "states": 172,
+      "terminal_states": 1,
+      "safe": true
+    }
+  },
+  "negative": {
+    "no_empty": {
+      "violation": "overwrite before MMA completion",
+      "trace": [
+        "load.start(0)",
+        "load.start(1)",
+        "load.start(2)"
+      ]
+    },
+    "no_ready": {
+      "violation": "read before this generation arrives",
+      "trace": [
+        "mma.start(0)"
+      ]
+    }
+  }
+}

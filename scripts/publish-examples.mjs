@@ -33,7 +33,7 @@ function copySelected(from, to) {
   }
 }
 
-for (const course of ['ai-basics', 'compiler_comparison', 'traditional/first', 'mlir/first', 'tvm', 'pytorch-compiler/inductor']) {
+for (const course of ['workloads/decoder', 'ai-basics', 'compiler_comparison', 'traditional/first', 'mlir/first', 'traditional/loop_optimization', 'tvm', 'pytorch-compiler/inductor', 'triton', 'hardware/tensor_core', 'hardware/global_access', 'hardware/async_pipeline', 'hardware/microarch', 'hardware/device_scheduling', 'hardware/npu']) {
   const source = join(root, 'examples', course)
   const target = join(root, 'docs/public/examples', course)
   // Each target is generated exclusively by this script.

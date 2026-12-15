@@ -1,0 +1,6 @@
+ptxas info    : 0 bytes gmem
+ptxas info    : Compiling entry function 'transpose_coalesced' for 'sm_89'
+ptxas info    : Function properties for transpose_coalesced
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 27 registers, used 1 barriers, 392 bytes cmem[0]
+ptxas info    : Compile time = 2.468 ms

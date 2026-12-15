@@ -1,0 +1,5 @@
+/workspace/blog/examples/triton/load_store/mask1.mlir:17:10: remark: Warning: vectorization fails vec = 1 origin vec = 4 numElems = 4 mask is 1
+
+    %v = tt.load %xp, %mask, %other : tensor<128x!tt.ptr<f32>, #layout>
+         ^
+/workspace/blog/examples/triton/load_store/mask1.mlir:17:10: note: see current operation: %135 = "tt.load"(%126, %101, %134) <{cache = 1 : i32, evict = 1 : i32, isVolatile = false, operandSegmentSizes = array<i32: 1, 1, 1>}> : (tensor<128x!tt.ptr<f32>, #ttg.blocked<{sizePerThread = [4], threadsPerWarp = [32], warpsPerCTA = [1], order = [0]}>>, tensor<128xi1, #ttg.blocked<{sizePerThread = [4], threadsPerWarp = [32], warpsPerCTA = [1], order = [0]}>>, tensor<128xf32, #ttg.blocked<{sizePerThread = [4], threadsPerWarp = [32], warpsPerCTA = [1], order = [0]}>>) -> tensor<128xf32, #ttg.blocked<{sizePerThread = [4], threadsPerWarp = [32], warpsPerCTA = [1], order = [0]}>>

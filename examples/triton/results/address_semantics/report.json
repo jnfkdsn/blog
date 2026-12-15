@@ -1,0 +1,242 @@
+{
+  "triton": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "target": "sm_89",
+  "cases": [
+    {
+      "case": "tile_tail",
+      "signature": {
+        "x": "*fp32",
+        "out": "*fp32",
+        "M": "i32",
+        "N": "i32",
+        "s0": "i32",
+        "s1": "i32",
+        "row0": "i32",
+        "col0": "i32"
+      },
+      "constexprs": {}
+    },
+    {
+      "case": "where",
+      "signature": {
+        "x": "*fp32",
+        "out": "*fp32",
+        "N": "i32"
+      },
+      "constexprs": {}
+    },
+    {
+      "case": "masked",
+      "signature": {
+        "x": "*fp32",
+        "out": "*fp32",
+        "N": "i32"
+      },
+      "constexprs": {}
+    },
+    {
+      "case": "valid_difference",
+      "signature": {
+        "x": "*fp32",
+        "out": "*fp32",
+        "N": "i32",
+        "FULL": "constexpr"
+      },
+      "constexprs": {
+        "FULL": false
+      }
+    },
+    {
+      "case": "zero_difference",
+      "signature": {
+        "x": "*fp32",
+        "out": "*fp32",
+        "N": "i32",
+        "FULL": "constexpr"
+      },
+      "constexprs": {
+        "FULL": true
+      }
+    }
+  ],
+  "device_checks": [
+    {
+      "case": "tile_tail",
+      "shape": [
+        3,
+        5
+      ],
+      "strides": [
+        8,
+        1
+      ],
+      "origin": [
+        2,
+        4
+      ],
+      "output": [
+        20.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "case": "tile_tail",
+      "shape": [
+        5,
+        3
+      ],
+      "strides": [
+        1,
+        8
+      ],
+      "origin": [
+        4,
+        2
+      ],
+      "output": [
+        20.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "case": "valid_difference",
+      "n": 1,
+      "output": [
+        91.0,
+        91.0,
+        91.0,
+        91.0,
+        91.0,
+        91.0,
+        91.0,
+        91.0
+      ],
+      "guard_unchanged": true
+    },
+    {
+      "case": "zero_difference",
+      "n": 1,
+      "output": [
+        -1.0,
+        91.0,
+        91.0,
+        91.0,
+        91.0,
+        91.0,
+        91.0,
+        91.0
+      ],
+      "guard_unchanged": true
+    },
+    {
+      "case": "valid_difference",
+      "n": 2,
+      "output": [
+        91.0,
+        91.0,
+        91.0,
+        91.0,
+        91.0,
+        91.0,
+        91.0,
+        91.0
+      ],
+      "guard_unchanged": true
+    },
+    {
+      "case": "zero_difference",
+      "n": 2,
+      "output": [
+        -1.0,
+        -2.0,
+        91.0,
+        91.0,
+        91.0,
+        91.0,
+        91.0,
+        91.0
+      ],
+      "guard_unchanged": true
+    },
+    {
+      "case": "valid_difference",
+      "n": 5,
+      "output": [
+        2.0,
+        2.0,
+        2.0,
+        91.0,
+        91.0,
+        91.0,
+        91.0,
+        91.0
+      ],
+      "guard_unchanged": true
+    },
+    {
+      "case": "zero_difference",
+      "n": 5,
+      "output": [
+        2.0,
+        2.0,
+        2.0,
+        -4.0,
+        -5.0,
+        91.0,
+        91.0,
+        91.0
+      ],
+      "guard_unchanged": true
+    },
+    {
+      "case": "valid_difference",
+      "n": 8,
+      "output": [
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        91.0,
+        91.0
+      ],
+      "guard_unchanged": true
+    },
+    {
+      "case": "zero_difference",
+      "n": 8,
+      "output": [
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        -7.0,
+        -8.0
+      ],
+      "guard_unchanged": true
+    },
+    {
+      "case": "masked_nan",
+      "valid_nan_preserved": true,
+      "masked_positions_zero": true
+    }
+  ],
+  "unsafe_where_launched": false,
+  "observer_sha256": "784779aaa5e5e6eace8c10ab78bc41e4183e615b86588ba8bf38f6e9c2f9cbf8"
+}

@@ -21,4 +21,4 @@ excludeFromSidebar: true
 | [插件与动态扩展](./plugins) | 将方言和Pass能力加载进宿主，区分IRDL约束定义 |
 | [有限源码阅读](./source_reading) | 从x+0变化追ODS、生成类、fold、driver、Conversion和测试 |
 
-[章节目录](../chapter_plan)与[覆盖表](../coverage)记录各项范围。机制的完整解释归入 `core/`、`dialects/` 或 `compiler/`，工具指南通过具体任务连接它们。
+[章节目录](../chapter_plan)与[主题索引](../coverage)记录各项范围。机制的完整解释归入 `core/`、`dialects/` 或 `compiler/`，工具指南通过具体任务连接它们。

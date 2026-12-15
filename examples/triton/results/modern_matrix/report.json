@@ -1,0 +1,246 @@
+{
+  "triton": "3.8.0",
+  "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+  "tile": [
+    64,
+    64,
+    32
+  ],
+  "cases": {
+    "sm89_s1": {
+      "shared": 8192,
+      "tmem": 0,
+      "global_scratch_size": 0,
+      "target": ".target sm_89",
+      "instructions": [
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r162, %r163, %r164, %r165 }, { %r70, %r71, %r72, %r73 }, { %r74, %r75 }, { %r162, %r163, %r164, %r165 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r166, %r167, %r168, %r169 }, { %r70, %r71, %r72, %r73 }, { %r76, %r77 }, { %r166, %r167, %r168, %r169 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r170, %r171, %r172, %r173 }, { %r70, %r71, %r72, %r73 }, { %r78, %r79 }, { %r170, %r171, %r172, %r173 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r174, %r175, %r176, %r177 }, { %r70, %r71, %r72, %r73 }, { %r80, %r81 }, { %r174, %r175, %r176, %r177 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r178, %r179, %r180, %r181 }, { %r82, %r83, %r84, %r85 }, { %r74, %r75 }, { %r178, %r179, %r180, %r181 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r182, %r183, %r184, %r185 }, { %r82, %r83, %r84, %r85 }, { %r76, %r77 }, { %r182, %r183, %r184, %r185 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r186, %r187, %r188, %r189 }, { %r82, %r83, %r84, %r85 }, { %r78, %r79 }, { %r186, %r187, %r188, %r189 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r190, %r191, %r192, %r193 }, { %r82, %r83, %r84, %r85 }, { %r80, %r81 }, { %r190, %r191, %r192, %r193 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r162, %r163, %r164, %r165 }, { %r86, %r87, %r88, %r89 }, { %r90, %r91 }, { %r162, %r163, %r164, %r165 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r166, %r167, %r168, %r169 }, { %r86, %r87, %r88, %r89 }, { %r92, %r93 }, { %r166, %r167, %r168, %r169 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r170, %r171, %r172, %r173 }, { %r86, %r87, %r88, %r89 }, { %r94, %r95 }, { %r170, %r171, %r172, %r173 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r174, %r175, %r176, %r177 }, { %r86, %r87, %r88, %r89 }, { %r96, %r97 }, { %r174, %r175, %r176, %r177 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r178, %r179, %r180, %r181 }, { %r98, %r99, %r100, %r101 }, { %r90, %r91 }, { %r178, %r179, %r180, %r181 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r182, %r183, %r184, %r185 }, { %r98, %r99, %r100, %r101 }, { %r92, %r93 }, { %r182, %r183, %r184, %r185 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r186, %r187, %r188, %r189 }, { %r98, %r99, %r100, %r101 }, { %r94, %r95 }, { %r186, %r187, %r188, %r189 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r190, %r191, %r192, %r193 }, { %r98, %r99, %r100, %r101 }, { %r96, %r97 }, { %r190, %r191, %r192, %r193 };"
+      ]
+    },
+    "sm90_s1": {
+      "shared": 16384,
+      "tmem": 0,
+      "global_scratch_size": 256,
+      "target": ".target sm_90a",
+      "instructions": [
+        "@%p4 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r15], [%rd18, {%r99, %r8}], [%r18];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r18], %r8;",
+        "@%p7 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r18], [%rd19, {%r8, %r99}], [%r19];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r19], %r8;",
+        "wgmma.fence.sync.aligned;",
+        "wgmma.mma_async.sync.aligned.m64n64k16.f32.f16.f16 {%r100,%r101,%r102,%r103,%r104,%r105,%r106,%r107,%r108,%r109,%r110,%r111,%r112,%r113,%r114,%r115,%r116,%r117,%r118,%r119,%r120,%r121,%r122,%r123,%r124,%r125,%r126,%r127,%r128,%r129,%r130,%r131}, %rd20, %rd21, %p9, 1, 1, 0, 1;",
+        "wgmma.mma_async.sync.aligned.m64n64k16.f32.f16.f16 {%r100,%r101,%r102,%r103,%r104,%r105,%r106,%r107,%r108,%r109,%r110,%r111,%r112,%r113,%r114,%r115,%r116,%r117,%r118,%r119,%r120,%r121,%r122,%r123,%r124,%r125,%r126,%r127,%r128,%r129,%r130,%r131}, %rd22, %rd23, %p9, 1, 1, 0, 1;",
+        "wgmma.commit_group.sync.aligned;",
+        "wgmma.wait_group.sync.aligned 0;"
+      ]
+    },
+    "sm90_s3": {
+      "shared": 24600,
+      "tmem": 0,
+      "global_scratch_size": 256,
+      "target": ".target sm_90a",
+      "instructions": [
+        "@%p6 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r11], [%rd9, {%r7, %r7}], [%r8];",
+        "@%p7 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r12], [%rd10, {%r7, %r7}], [%r8];",
+        "@%p8 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r13], [%rd9, {%r4, %r7}], [%r9];",
+        "@%p9 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r14], [%rd10, {%r7, %r4}], [%r9];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r28], %r124;",
+        "wgmma.fence.sync.aligned;",
+        "wgmma.mma_async.sync.aligned.m64n64k16.f32.f16.f16 {%r127,%r128,%r129,%r130,%r131,%r132,%r133,%r134,%r135,%r136,%r137,%r138,%r139,%r140,%r141,%r142,%r143,%r144,%r145,%r146,%r147,%r148,%r149,%r150,%r151,%r152,%r153,%r154,%r155,%r156,%r157,%r158}, %rd18, %rd19, %p18, 1, 1, 0, 1;",
+        "wgmma.mma_async.sync.aligned.m64n64k16.f32.f16.f16 {%r127,%r128,%r129,%r130,%r131,%r132,%r133,%r134,%r135,%r136,%r137,%r138,%r139,%r140,%r141,%r142,%r143,%r144,%r145,%r146,%r147,%r148,%r149,%r150,%r151,%r152,%r153,%r154,%r155,%r156,%r157,%r158}, %rd20, %rd21, %p18, 1, 1, 0, 1;",
+        "wgmma.commit_group.sync.aligned;",
+        "wgmma.wait_group.sync.aligned 1;",
+        "@%p20 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r34], [%rd9, {%r35, %r7}], [%r33];",
+        "@%p21 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r36], [%rd10, {%r7, %r35}], [%r33];",
+        "wgmma.wait_group.sync.aligned 0;"
+      ]
+    },
+    "sm100_s1": {
+      "shared": 8200,
+      "tmem": 64,
+      "global_scratch_size": 256,
+      "target": ".target sm_100a",
+      "instructions": [
+        "@%p1 tcgen05.alloc.cta_group::1.sync.aligned.shared::cta.b32 [%r5], 64;",
+        "@%p1 tcgen05.relinquish_alloc_permit.cta_group::1.sync.aligned;",
+        "@%p4 tcgen05.st.sync.aligned.16x32bx2.x32.b32 [%r67 + 0], 32, {%r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11};",
+        "tcgen05.wait::st.sync.aligned;",
+        "@%p6 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r5], [%rd9, {%r11, %r11}], [%r12];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r12], %r11;",
+        "@%p9 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r12], [%rd10, {%r11, %r11}], [%r65];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r65], %r11;",
+        "@%p22 tcgen05.mma.cta_group::1.kind::f16 [ %r134 + 0 ], %rd20, %rd21, %r30, %p21;",
+        "@%p22 tcgen05.mma.cta_group::1.kind::f16 [ %r134 + 0 ], %rd22, %rd23, %r30, %p4;",
+        "@%p22 tcgen05.commit.cta_group::1.mbarrier::arrive::one.shared::cluster.b64 [%r65];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r65], %r11;",
+        "@%p25 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r5], [%rd9, {%r7, %r11}], [%r12];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r12], %r11;",
+        "@%p28 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r12], [%rd10, {%r11, %r7}], [%r65];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r65], %r11;",
+        "@%p40 tcgen05.mma.cta_group::1.kind::f16 [ %r134 + 0 ], %rd20, %rd21, %r40, %p39;",
+        "@%p40 tcgen05.mma.cta_group::1.kind::f16 [ %r134 + 0 ], %rd22, %rd23, %r40, %p39;",
+        "@%p40 tcgen05.commit.cta_group::1.mbarrier::arrive::one.shared::cluster.b64 [%r65];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r65], %r53;",
+        "@%p43 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r5], [%rd9, {%r42, %r53}], [%r12];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r12], %r53;",
+        "@%p46 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r12], [%rd10, {%r53, %r42}], [%r65];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r65], %r53;",
+        "@%p58 tcgen05.mma.cta_group::1.kind::f16 [ %r134 + 0 ], %rd20, %rd21, %r51, %p57;",
+        "@%p58 tcgen05.mma.cta_group::1.kind::f16 [ %r134 + 0 ], %rd22, %rd23, %r51, %p57;",
+        "@%p58 tcgen05.commit.cta_group::1.mbarrier::arrive::one.shared::cluster.b64 [%r65];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r65], %r53;",
+        "@%p61 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r5], [%rd9, {%r54, %r53}], [%r12];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r12], %r53;",
+        "@%p64 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r12], [%rd10, {%r53, %r54}], [%r65];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r65], %r53;",
+        "@%p76 tcgen05.mma.cta_group::1.kind::f16 [ %r134 + 0 ], %rd20, %rd21, %r63, %p75;",
+        "@%p76 tcgen05.mma.cta_group::1.kind::f16 [ %r134 + 0 ], %rd22, %rd23, %r63, %p75;",
+        "@%p76 tcgen05.commit.cta_group::1.mbarrier::arrive::one.shared::cluster.b64 [%r65];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r65], %r66;",
+        "tcgen05.ld.sync.aligned.16x32bx2.x32.b32 {%r69, %r78, %r86, %r94, %r70, %r79, %r87, %r95, %r71, %r80, %r88, %r96, %r72, %r81, %r89, %r97, %r74, %r82, %r90, %r98, %r75, %r83, %r91, %r99, %r76, %r84, %r92, %r100, %r77, %r85, %r93, %r101}, [%r67 + 0], 32;",
+        "tcgen05.wait::ld.sync.aligned;",
+        "@%p1 tcgen05.dealloc.cta_group::1.sync.aligned.b32 %r134, 64;"
+      ]
+    },
+    "sm100_s3": {
+      "shared": 24624,
+      "tmem": 64,
+      "global_scratch_size": 256,
+      "target": ".target sm_100a",
+      "instructions": [
+        "@%p1 tcgen05.alloc.cta_group::1.sync.aligned.shared::cta.b32 [%r5], 64;",
+        "@%p1 tcgen05.relinquish_alloc_permit.cta_group::1.sync.aligned;",
+        "@%p4 tcgen05.st.sync.aligned.16x32bx2.x32.b32 [%r67 + 0], 32, {%r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11, %r11};",
+        "tcgen05.wait::st.sync.aligned;",
+        "@%p10 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r5], [%rd40, {%r11, %r11}], [%r12];",
+        "@%p11 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r14], [%rd41, {%r11, %r11}], [%r12];",
+        "@%p12 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r15], [%rd40, {%r7, %r11}], [%r13];",
+        "@%p13 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r16], [%rd41, {%r11, %r7}], [%r13];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r12], %r11;",
+        "@%p26 tcgen05.mma.cta_group::1.kind::f16 [ %r134 + 0 ], %rd16, %rd17, %r34, %p25;",
+        "@%p26 tcgen05.mma.cta_group::1.kind::f16 [ %r134 + 0 ], %rd18, %rd19, %r34, %p4;",
+        "@%p26 tcgen05.commit.cta_group::1.mbarrier::arrive::one.shared::cluster.b64 [%r61];",
+        "@%p27 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r38], [%rd40, {%r8, %r11}], [%r63];",
+        "@%p28 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r39], [%rd41, {%r11, %r8}], [%r63];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r13], %r11;",
+        "@%p32 tcgen05.mma.cta_group::1.kind::f16 [ %r134 + 0 ], %rd22, %rd23, %r42, %p31;",
+        "@%p32 tcgen05.mma.cta_group::1.kind::f16 [ %r134 + 0 ], %rd24, %rd25, %r42, %p31;",
+        "@%p32 tcgen05.commit.cta_group::1.mbarrier::arrive::one.shared::cluster.b64 [%r66];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r61], %r53;",
+        "@%p33 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r5], [%rd40, {%r46, %r53}], [%r12];",
+        "@%p34 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r14], [%rd41, {%r53, %r46}], [%r12];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r63], %r53;",
+        "@%p38 tcgen05.mma.cta_group::1.kind::f16 [ %r134 + 0 ], %rd28, %rd29, %r49, %p37;",
+        "@%p38 tcgen05.mma.cta_group::1.kind::f16 [ %r134 + 0 ], %rd30, %rd31, %r49, %p37;",
+        "@%p38 tcgen05.commit.cta_group::1.mbarrier::arrive::one.shared::cluster.b64 [%r61];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r66], %r53;",
+        "@%p43 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r15], [%rd40, {%r54, %r53}], [%r13];",
+        "@%p43 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r16], [%rd41, {%r53, %r54}], [%r13];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r12], %r62;",
+        "@%p42 tcgen05.mma.cta_group::1.kind::f16 [ %r134 + 0 ], %rd34, %rd35, %r57, %p41;",
+        "@%p42 tcgen05.mma.cta_group::1.kind::f16 [ %r134 + 0 ], %rd36, %rd37, %r57, %p41;",
+        "@%p42 tcgen05.commit.cta_group::1.mbarrier::arrive::one.shared::cluster.b64 [%r66];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r61], %r62;",
+        "@%p43 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r38], [%rd40, {%r64, %r65}], [%r63];",
+        "@%p43 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r39], [%rd41, {%r65, %r64}], [%r63];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r66], %r62;",
+        "tcgen05.ld.sync.aligned.16x32bx2.x32.b32 {%r69, %r78, %r86, %r94, %r70, %r79, %r87, %r95, %r71, %r80, %r88, %r96, %r72, %r81, %r89, %r97, %r74, %r82, %r90, %r98, %r75, %r83, %r91, %r99, %r76, %r84, %r92, %r100, %r77, %r85, %r93, %r101}, [%r67 + 0], 32;",
+        "tcgen05.wait::ld.sync.aligned;",
+        "@%p1 tcgen05.dealloc.cta_group::1.sync.aligned.b32 %r134, 64;"
+      ]
+    },
+    "sm120_s1": {
+      "shared": 8192,
+      "tmem": 0,
+      "global_scratch_size": 256,
+      "target": ".target sm_120a",
+      "instructions": [
+        "@%p4 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r45], [%rd16, {%r144, %r21}], [%r44];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r44], %r21;",
+        "@%p7 cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes [%r45], [%rd17, {%r21, %r144}], [%r44];",
+        "mbarrier.try_wait.parity.shared::cta.b64 complete, [%r44], %r21;",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r145, %r146, %r147, %r148 }, { %r46, %r47, %r48, %r49 }, { %r50, %r51 }, { %r145, %r146, %r147, %r148 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r149, %r150, %r151, %r152 }, { %r46, %r47, %r48, %r49 }, { %r52, %r53 }, { %r149, %r150, %r151, %r152 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r153, %r154, %r155, %r156 }, { %r46, %r47, %r48, %r49 }, { %r54, %r55 }, { %r153, %r154, %r155, %r156 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r157, %r158, %r159, %r160 }, { %r46, %r47, %r48, %r49 }, { %r56, %r57 }, { %r157, %r158, %r159, %r160 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r161, %r162, %r163, %r164 }, { %r58, %r59, %r60, %r61 }, { %r50, %r51 }, { %r161, %r162, %r163, %r164 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r165, %r166, %r167, %r168 }, { %r58, %r59, %r60, %r61 }, { %r52, %r53 }, { %r165, %r166, %r167, %r168 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r169, %r170, %r171, %r172 }, { %r58, %r59, %r60, %r61 }, { %r54, %r55 }, { %r169, %r170, %r171, %r172 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r173, %r174, %r175, %r176 }, { %r58, %r59, %r60, %r61 }, { %r56, %r57 }, { %r173, %r174, %r175, %r176 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r145, %r146, %r147, %r148 }, { %r62, %r63, %r64, %r65 }, { %r66, %r67 }, { %r145, %r146, %r147, %r148 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r149, %r150, %r151, %r152 }, { %r62, %r63, %r64, %r65 }, { %r68, %r69 }, { %r149, %r150, %r151, %r152 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r153, %r154, %r155, %r156 }, { %r62, %r63, %r64, %r65 }, { %r70, %r71 }, { %r153, %r154, %r155, %r156 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r157, %r158, %r159, %r160 }, { %r62, %r63, %r64, %r65 }, { %r72, %r73 }, { %r157, %r158, %r159, %r160 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r161, %r162, %r163, %r164 }, { %r74, %r75, %r76, %r77 }, { %r66, %r67 }, { %r161, %r162, %r163, %r164 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r165, %r166, %r167, %r168 }, { %r74, %r75, %r76, %r77 }, { %r68, %r69 }, { %r165, %r166, %r167, %r168 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r169, %r170, %r171, %r172 }, { %r74, %r75, %r76, %r77 }, { %r70, %r71 }, { %r169, %r170, %r171, %r172 };",
+        "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 { %r173, %r174, %r175, %r176 }, { %r74, %r75, %r76, %r77 }, { %r72, %r73 }, { %r173, %r174, %r175, %r176 };"
+      ]
+    }
+  },
+  "gpu": [
+    {
+      "K": 32,
+      "seed": 11,
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "K": 32,
+      "seed": 31,
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "K": 64,
+      "seed": 11,
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "K": 64,
+      "seed": 31,
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "K": 128,
+      "seed": 11,
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "K": 128,
+      "seed": 31,
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "K": 160,
+      "seed": 11,
+      "exact": true,
+      "guard_ok": true
+    },
+    {
+      "K": 160,
+      "seed": 31,
+      "exact": true,
+      "guard_ok": true
+    }
+  ],
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}
