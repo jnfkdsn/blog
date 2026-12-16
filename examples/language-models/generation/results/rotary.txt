@@ -1,0 +1,5 @@
+486 past 7 start 7 max logit errors [5.329070518200751e-15, 3.9968028886505635e-15] same argmax per row [486, 486]
+486 past 7 start 0 max logit errors [9.581032469558876, 8.324933940125778] same argmax per row [476, 485]
+row 387 prompt [4, 6, 2, 9, 9, 9, 9, 10] p(green) full vs reset 0.9995447628552286 0.7446151154746855
+486 past 8 start 8 max logit errors [5.329070518200751e-15] same argmax per row [486]
+486 past 8 start 0 max logit errors [12.542551860458053] same argmax per row [468]

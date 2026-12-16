@@ -6,6 +6,8 @@
 
 [Transformer 与现代语言模型](../courses/language-models/index.md)从八条短报讲起。先给一句话算概率，再看它怎样变成一组预测题。接着从[前文怎样抵达当前位置](../courses/language-models/transformer/paths.md)进入 Transformer，沿[两层解码器](../courses/language-models/transformer/decoder.md)追到生成，再看[翻译中的交叉注意力](../courses/language-models/transformer/cross.md)。
 
+有了网络，接下来就能研究[没见过的组合](../courses/language-models/generation/training.md)。同一套权重可以给参考答案[计分](../courses/language-models/generation/likelihood.md)，也可以[自己选择后续](../courses/language-models/generation/sampling.md)。[增量前向](../courses/language-models/generation/cache.md)和[跨块反向传播](../courses/language-models/generation/truncation.md)分别说明推理和训练需要保留什么。
+
 ## 从已有权重出发
 
 可以直接读[从连续生成到并发请求](./paths/requests.md)。只需要会读向量和矩阵运算。用两层小模型算出一个新 token，再跟着第二条请求进来，区分真正保存的内容和提前分配的空间。无需先学编译器，也不要求先训练出自己的模型。

@@ -1,0 +1,45 @@
+# 从两字任务到分块训练
+
+本目录对应《Transformer 与现代语言模型》第 11–15 章。程序只在 CPU 上运行，不下载模型。[第 20 步的权重与记录](./results/copy.json)已经随文附上，可以直接复算，不必先训练。
+
+## 准备文件和环境
+
+从 blog 仓库根目录进入。使用 Python 3.10 或更新版本和 PyTorch。本次记录用 Python 3.12、PyTorch 2.7.1+cpu，固定单线程、CPU 双精度。初始化先按 PyTorch 默认浮点类型创建，再转为双精度。`decoding.py` 只用 Python 标准库。
+
+```bash
+cd examples/language-models/generation
+python copying.py
+python coverage.py
+python scoring.py
+python decoding.py
+python cache.py
+python rotary.py
+python gradients.py
+```
+
+若单独下载文件，保留下面的相对位置。除 `decoding.py` 与 `rotary.py` 外，各程序通过 [copying.py](./copying.py) 读取同一份解码器定义。`rotary.py` 单独使用第 9 章的程序与权重。
+
+```text
+examples/
+  triton/irregular/model.py
+  language-models/
+    transformer/decoder.py
+    transformer/results/state.json
+    generation/
+      copying.py   coverage.py   scoring.py
+      decoding.py  cache.py      rotary.py   gradients.py
+      results/copy.json
+```
+
+可从[课程仓库](https://github.com/jnfkdsn/blog/tree/main/examples)一次取齐上述文件。若只取本章的文件，还需[网络定义](../../triton/irregular/model.py)、[查表模型](../transformer/decoder.py)和[查表权重](../transformer/results/state.json)。
+
+`copying.py --export runs/copy.json` 可以另存新权重，先建 `runs` 目录。程序默认只打印结果，其余程序仍读原来的 `results/copy.json`。改变 PyTorch 版本、默认初始化类型或矩阵乘法后端时，不宜要求训练轨迹逐位相同。
+
+## 从哪里开始读输出
+
+- [两字训练](./results/copying.txt)中，甲甲、乙乙组成固定整批，甲乙、乙甲只做观察。`step` 是已经完成的更新数。权重文件的 `rows` 有原文、实际输入、目标、两行分数和概率、逐步贪心选择与停止原因。五列依次为垫、始、止、甲、乙。训练导出不包含优化器状态。
+- [覆盖实验](./results/coverage.txt)对每种出题方式使用同一批 32 个种子。四个提示位置固定，加入训练集的题目不再是留出题。星号表示达到生成上限。另换入错误的标准答案检查因果依赖。
+- [计分对照](./results/scoring.txt)先按指定答案计分，再改变前缀。窗口实验使用另一段固定编号，训练时没有覆盖所有位置。`reset` 改变位置表下标。输出只用于核对索引和单位。
+- [完整枚举](./results/decoding.txt)使用一张单独规定的条件概率表。`p` 是原模型的整句概率，`normalized` 是包含结束符的每步几何平均，`q` 是逐步 Top-p 产生的整句概率。抽样次数可以波动，解析概率独立计算。
+- [缓存对照](./results/cache.txt)依次检查四个位置的全部切法、显式偏移与两种错误掩码、改动输入或权重、删除开头。[旋转位置](./results/rotary.txt)检查第 9 章的 486 道题，追加时始终使用正确编号序列作为参照。
+- [梯度对照](./results/gradients.txt)从同一份快照独立开始每次计算。后半段照常求导，再手工把边界梯度传回前半段。中心差分分别更新和冻结历史。绑定版直接将输出参数替换为输入表，只在各自模型内比较。单步更新使用普通梯度下降，不覆盖已存权重。

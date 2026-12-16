@@ -1,0 +1,19 @@
+columns ('甲甲', '乙乙', '甲乙', '乙甲') seeds range(0, 32)
+train ('甲甲', '乙乙')
+seed 17 NLL per target [('甲甲', 1.9e-05), ('乙乙', 0.000247), ('甲乙', 3.713997), ('乙甲', 4.432146)]
+32 甲止 乙止 乙止 甲止
+train ('甲甲', '乙乙', '甲甲', '乙乙')
+seed 17 NLL per target [('甲甲', 1.9e-05), ('乙乙', 0.000247), ('甲乙', 3.713997), ('乙甲', 4.432146)]
+32 甲止 乙止 乙止 甲止
+train ('甲甲', '乙乙', '甲乙')
+seed 17 NLL per target [('甲甲', 1.2e-05), ('乙乙', 0.001719), ('甲乙', 0.000124), ('乙甲', 4.092944)]
+unseen 乙甲 answered correctly at seed 30
+31 甲止 乙止 甲止 甲止
+1 甲止 乙止 甲止 乙止
+train ('甲甲', '乙乙', '甲乙', '乙甲')
+seed 17 NLL per target [('甲甲', 0.00235), ('乙乙', 0.001399), ('甲乙', 0.000495), ('乙甲', 0.001635)]
+32 甲止 乙止 甲止 乙止
+mean row NLL on uniform prompts 2.0366024076699945
+swap supplied answer, row-wise max |Δlogit| [0.0, 0.0, 0.0, 4.990641042934308]
+last input as answer, gold [3, 4] read from input [3, 4]
+last input as answer with prompt only [4, 3]

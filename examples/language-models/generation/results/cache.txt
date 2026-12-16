@@ -1,0 +1,19 @@
+2.7.1+cpu 4 prompts, 8 partitions, all logits/keys/values max abs 0.0
+past 2 offset max per row [1.7763568394002505e-15, 1.7763568394002505e-15] max KV by layer [0.0, 4.440892098500626e-16]
+past 2 corner max per row [1.7512366278996145, 0.567033142431999] max KV by layer [0.0, 0.6678160487985185]
+past 2 open max per row [2.0034986943852298, 0.024654908438071832] max KV by layer [0.0, 0.2549763144087274]
+past 2 reset max per row [11.316252391646998, 6.09263634271176] max KV by layer [1.9601259614040534, 1.6756063623683417]
+past 3 offset max per row [1.7763568394002505e-15] max KV by layer [0.0, 4.440892098500626e-16]
+past 3 corner max per row [1.6140647469044516] max KV by layer [0.0, 0.4744988869203458]
+past 3 open max per row [1.7763568394002505e-15] max KV by layer [0.0, 4.440892098500626e-16]
+past 3 reset max per row [5.514402336058142] max KV by layer [1.720605301787862, 1.4005413909049234]
+offset change to first new row after editing future 0.0
+corner change to first new row after editing future 0.0
+open change to first new row after editing future 1.003124668731377
+head prefix KV differences [0.0, 0.0] stale vs fresh logits 0.0 new vs original 23.58346022123006
+first_proj prefix KV differences [0.0, 1.185012832101864] stale vs fresh logits 0.9985143301137427 new vs original 4.969175865316628
+drop BOS vs replay at same coordinates, KV by layer [0.0, 0.34188138905915494]
+甲甲 layer 2 KV 0.23466856662272373 last logits 0.031691335452886715
+乙乙 layer 2 KV 0.1990136394915512 last logits 0.021344072224672272
+甲乙 layer 2 KV 0.23466856662272373 last logits 0.03254477275972567
+乙甲 layer 2 KV 0.34188138905915494 last logits 0.04214909022138791

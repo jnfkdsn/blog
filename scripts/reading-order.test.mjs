@@ -35,16 +35,17 @@ test('directory links to published sections and ranks introductory lessons above
     活跃空洞: 'color', 栈帧布局: 'frame', 重定位: 'object', 后端调试: 'diagnose',
     pratt: 'binding-power', LALR: 'lookahead', 确定赋值: 'fallthrough', 支配关系: 'dominance',
     别名: 'views', 短路: 'expressions', OpBuilder: 'building-ir', GEP: 'address',
-    'scf.for': 'loop-carried-values', iter_args: 'loop-carried-values', 'kv cache': 'generation',
+    'scf.for': 'loop-carried-values', iter_args: 'loop-carried-values', 'kv cache': 'cache',
     'Definite Assignment': 'fallthrough', 'SSA 支配': 'dominance', 'CFG': 'expressions',
     SSA: 'ssa', 闭包: 'evaluation', 'LL（1）': 'prediction', '使用者': 'values',
     语法分析: 'prediction', 大步语义: 'evaluation', 栈机: 'expressions', '移入/归约': 'lookahead',
-    'kv_cache': 'generation', BlockArgument: 'ir-model',
+    'kv_cache': 'cache', BlockArgument: 'ir-model',
   })) {
     const hits = find(query)
     assert(hits[0]?.link.endsWith('/' + file + '.html'), query)
     assert.equal(new Set(hits.map(m => m.link)).size, hits.length)
   }
+  assert(find('kv cache').some(m => m.link.endsWith('/workloads/decoder/generation.html')))
   assert.equal(find('LALR')[0].sections[0].id, '合并以后才有的冲突')
   assert.equal(find('iter_args')[0].sections[0].id, '同一个数在程序中的四个位置')
   assert(find('LR(1)')[0].sections.some(s => s.text.startsWith('LR(1)')))
@@ -74,6 +75,11 @@ test('language-model concepts can be found at the section that explains them', (
     retrieval: ['直接读取', '相对偏好', '替换'], llama: ['Llama', '通道配对', '词表分数'],
     prediction: ['末端归一化', '输入端'], encoder: ['遮盖预测', '双向'],
     cross: ['交叉注意力', '改动源句', '完整结构'],
+    training: ['标签错位', '梯度更新'], coverage: ['训练覆盖', '归纳偏置', '验证泄漏'],
+    likelihood: ['条件似然', '困惑度', '每词元'], windows: ['滑动计分', '位置编号', '分词器'],
+    sampling: ['祖先采样', '温度', 'Top-p'], beam: ['束搜索', '长度偏置', '提前停止'],
+    cache: ['增量前向', '缓存失效', '预填充'], mask: ['因果掩码', 'SDPA', '位置编号'],
+    truncation: ['跨块梯度', '中心差分'], recompute: ['激活重算', '损失屏蔽', '权重绑定'],
   })) {
     for (const query of queries) {
       const hits = filterDirectory(catalog, query).flatMap(([, courses]) => courses.flatMap(c => c.matches))
@@ -151,11 +157,15 @@ test('chapter numbers stay distinct from article order and supplementary materia
   const lm = order('language-models',
     ['probability', 'bpe', 'teacher-forcing', 'packing', 'embeddings', 'tying'].map(n => 'text/' + n)
       .concat(['paths', 'lookup', 'scores', 'heads', 'position', 'residual', 'ffn', 'decoder',
-        'prediction', 'retrieval', 'llama', 'encoder', 'cross'].map(n => 'transformer/' + n)))
+        'prediction', 'retrieval', 'llama', 'encoder', 'cross'].map(n => 'transformer/' + n))
+      .concat(['training', 'coverage', 'likelihood', 'windows', 'sampling', 'beam',
+        'cache', 'mask', 'truncation', 'recompute'].map(n => 'generation/' + n)))
   assert.deepEqual(lm.map(p => p.entry.text.split('　')[0]),
     ['第 1 章', '第 2 章', '第 3 章 · 1', '第 3 章 · 2', '第 4 章 · 1', '第 4 章 · 2',
      '第 5 章 · 1', '第 5 章 · 2', '第 6 章 · 1', '第 6 章 · 2', '第 7 章',
-     '第 8 章 · 1', '第 8 章 · 2', '第 9 章 · 1', '第 9 章 · 2', '第 9 章 · 3', '第 9 章 · 4', '第 10 章 · 1', '第 10 章 · 2'])
+     '第 8 章 · 1', '第 8 章 · 2', '第 9 章 · 1', '第 9 章 · 2', '第 9 章 · 3', '第 9 章 · 4', '第 10 章 · 1', '第 10 章 · 2',
+     '第 11 章 · 1', '第 11 章 · 2', '第 12 章 · 1', '第 12 章 · 2', '第 13 章 · 1',
+     '第 13 章 · 2', '第 14 章 · 1', '第 14 章 · 2', '第 15 章 · 1', '第 15 章 · 2'])
   const core = order('traditional-compiler', ['frontend/source-to-function',
     'frontend/tokens', 'frontend/automata', 'frontend/scanner',
     'frontend/prediction', 'frontend/descent', 'frontend/binding-power', 'frontend/diagnostics',
@@ -217,9 +227,9 @@ test('the directory and collapsed chapters only contain published articles', () 
   const dir = 'book/courses/traditional-compiler/'
   const core = catalog.find(c => c.slug === 'traditional-compiler')
   const lm = catalog.find(c => c.slug === 'language-models')
-  assert.equal(lm.articles, 19)
-  assert.equal(lm.scope, '第 1–10 章')
-  assert.equal(lm.chapters, 10)
+  assert.equal(lm.articles, 29)
+  assert.equal(lm.scope, '第 1–15 章')
+  assert.equal(lm.chapters, 15)
   assert.equal(core.articles, 79)
   assert.equal(core.chapters, 23)
   assert.equal(core.scope, '第 1–23 章')

@@ -1,0 +1,27 @@
+tied False
+3+1 NLL first vs last 7.4279907875263245 3.58869352960216e-06 gradient max error 6.661338147750939e-16
+whole loss 3.7139971881099263 embedding calls 1 activation grad at BOS 0.18470284102332235 table grad BOS/甲 [0.18470284102332235, 0.40148833359647795]
+connected loss 3.713997188109927 embedding calls 2 activation grad at BOS 0.18470284102332243 table grad BOS/甲 [0.18470284102332243, 0.4014883335964781]
+max changes logits, grad, parameter, updated p 1.7763568394002505e-15 6.661338147750939e-16 embedding.weight 2.949029909160572e-17
+checkpoint loss 3.713997188109927 embedding calls 3 activation grad at BOS 0.18470284102332243 table grad BOS/甲 [0.18470284102332243, 0.4014883335964781]
+max changes logits, grad, parameter, updated p 1.7763568394002505e-15 6.661338147750939e-16 embedding.weight 2.949029909160572e-17
+truncated loss 3.713997188109927 embedding calls 2 activation grad at BOS None table grad BOS/甲 [0.0, 3.222175318462564e-06]
+max changes logits, grad, parameter, updated p 1.7763568394002505e-15 0.5468548717167734 layers.0.qkv.weight 0.05358364742369681
+boundary gradient norms K1 V1 K2 V2 [0.20656093861457883, 0.45622481862318365, 0.052286830620200286, 0.5063833793516865]
+QKV[38,0] via K1 V1 K2 V2 [0.0, 0.5165274496993086, -0.0011814299554785436, 0.03150885197294333]
+rebuilt gradient max error 6.661338147750939e-16
+layers.0.qkv.weight 38 0 refresh True central 0.5087214154819719 autograd 0.5087214154352185
+layers.0.qkv.weight 38 0 refresh False central -0.03813345623715492 autograd -0.03813345628155481
+tied True
+whole loss 4.858263679910271 embedding calls 1 activation grad at BOS 0.24961133689740816 table grad BOS/甲 [0.24933503190606893, 2.375149518051971]
+connected loss 4.858263679910271 embedding calls 2 activation grad at BOS 0.2496113368974082 table grad BOS/甲 [0.24933503190606898, 2.375149518051972]
+max changes logits, grad, parameter, updated p 1.3322676295501878e-15 1.7763568394002505e-15 layers.1.down.weight 4.996003610813204e-16
+checkpoint loss 4.858263679910271 embedding calls 3 activation grad at BOS 0.2496113368974082 table grad BOS/甲 [0.24933503190606898, 2.375149518051972]
+max changes logits, grad, parameter, updated p 1.3322676295501878e-15 1.7763568394002505e-15 layers.1.down.weight 4.996003610813204e-16
+truncated loss 4.858263679910271 embedding calls 2 activation grad at BOS None table grad BOS/甲 [0.003933872938825492, 2.383007939177477]
+max changes logits, grad, parameter, updated p 1.3322676295501878e-15 0.8662762588368805 layers.1.qkv.weight 0.01835958798497861
+boundary gradient norms K1 V1 K2 V2 [0.28750204596961565, 0.697560459289021, 0.09055745959239277, 0.9344111356883694]
+QKV[38,0] via K1 V1 K2 V2 [0.0, 0.3875003432672579, -0.007279190644109467, 0.0734076342704512]
+rebuilt gradient max error 1.7763568394002505e-15
+layers.0.qkv.weight 36 0 refresh True central 0.5554945309071968 autograd 0.5554945307964954
+layers.0.qkv.weight 36 0 refresh False central -0.04368703296897535 autograd -0.043687032929288584
