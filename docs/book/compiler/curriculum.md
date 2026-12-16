@@ -827,8 +827,8 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <p id="topic-traditional-compiler-4" class="outline-topic"><span>一项优化如何成立</span><a href="#course-traditional-compiler">回到课首 ↑</a></p>
 
-<details id="chapter-traditional-compiler-14" class="outline-chapter" data-keys="常量传播、公共子表达式消除、死代码消除">
-<summary><span>14</span><strong>常量传播、公共子表达式消除与死代码消除</strong><small>规划中</small></summary>
+<details id="chapter-traditional-compiler-14" class="outline-chapter" data-keys="常量传播、公共子表达式消除、死代码消除、条件常量传播、cse、dce、不可达块">
+<summary><span>14</span><strong>常量传播、公共子表达式消除与死代码消除</strong><small>正文</small></summary>
 <p class="chapter-points"><b>常量折叠与传播</b>　折叠一次运算 · 检查目标整数的范围 · 沿使用关系传播</p>
 <p class="chapter-points"><b>条件成为常量</b>　值与可执行边怎样互相影响 · 区分暂时未知和已经证明不可行</p>
 <p class="chapter-points"><b>删除不可达块</b>　简化分支 · 按入边修复 φ 和使用关系 · 还有其他前驱的合流块</p>
@@ -836,30 +836,48 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p class="chapter-points"><b>死代码消除</b>　无使用者的结果与可观察效果 · 出错与不终止的计算 · 删除一条指令后重新检查其输入</p>
 <p class="chapter-points"><b>几种优化如何相互促进</b>　按顺序回看传播、删边和清理 · 规范化带来的下一次机会</p>
 
+- 正文　[常量折叠与常量传播](../../book/courses/traditional-compiler/optimization/constants.md)
+- 正文　[条件常量传播与可执行边](../../book/courses/traditional-compiler/optimization/conditional.md)
+- 正文　[分支简化、不可达块与 φ 修复](../../book/courses/traditional-compiler/optimization/prune.md)
+- 正文　[公共子表达式消除与支配关系](../../book/courses/traditional-compiler/optimization/cse.md)
+- 正文　[死代码消除与可观察行为](../../book/courses/traditional-compiler/optimization/dead.md)
+
 </details>
 
-<details id="chapter-traditional-compiler-15" class="outline-chapter" data-keys="">
-<summary><span>15</span><strong>从地址关系到内存优化</strong><small>规划中</small></summary>
+<details id="chapter-traditional-compiler-15" class="outline-chapter" data-keys="存储转发、死存储消除、dse、调用摘要">
+<summary><span>15</span><strong>从地址关系到内存优化</strong><small>正文</small></summary>
 <p class="chapter-points"><b>读与写的关系</b>　重复读取与存储转发 · 部分覆盖、别名与数组参数重叠</p>
 <p class="chapter-points"><b>最后一次可见写入</b>　死存储消除 · 调用者、提前退出和未知调用可能读到的值</p>
 <p class="chapter-points"><b>越过函数边界</b>　调用摘要与内联分别提供什么 · 跨过程常量的边界</p>
 
+- 正文　[重复读取、存储转发与别名](../../book/courses/traditional-compiler/optimization/forwarding.md)
+- 正文　[死存储消除与写入的可见性](../../book/courses/traditional-compiler/optimization/stores.md)
+- 正文　[调用摘要、内联与跨过程常量](../../book/courses/traditional-compiler/optimization/summaries.md)
+
 </details>
 
-<details id="chapter-traditional-compiler-16" class="outline-chapter" data-keys="">
-<summary><span>16</span><strong>从循环依赖到向量化</strong><small>可参阅</small></summary>
+<details id="chapter-traditional-compiler-16" class="outline-chapter" data-keys="自然循环、licm、循环不变量外提、循环交换、标量收尾">
+<summary><span>16</span><strong>从循环依赖到向量化</strong><small>正文</small></summary>
 <p class="chapter-points"><b>循环结构与外提</b>　循环头、回边、前置块与归纳变量 · 零次迭代与可能失败的运算</p>
 <p class="chapter-points"><b>改变迭代顺序</b>　从下标推依赖方向 · 交换与分块 · 无法静态消歧时生成两个版本</p>
 <p class="chapter-points"><b>从标量到向量</b>　展开、向量主体与标量收尾 · 运行时别名检查 · 浮点归约何时破坏原承诺</p>
+
+- 正文　[自然循环与循环不变量外提](../../book/courses/traditional-compiler/optimization/licm.md)
+- 正文　[从下标等式到循环依赖、交换与分块](../../book/courses/traditional-compiler/optimization/dependences.md)
+- 正文　[循环向量化、运行时检查与标量收尾](../../book/courses/traditional-compiler/optimization/vectorization.md)
 
 参阅　[循环优化](../../notes/compile/traditional/loop_optimization.md)
 
 </details>
 
-<details id="chapter-traditional-compiler-17" class="outline-chapter" data-keys="">
-<summary><span>17</span><strong>优化次序与错误定位</strong><small>规划中</small></summary>
-<p class="chapter-points"><b>优化如何组合</b>　从漏掉的优化反查所需事实 · 分析缓存与失效 · 迭代与停止条件 · 局部规则和整段代价</p>
-<p class="chapter-points"><b>定位错误编译</b>　用解释器对照返回与写入 · 越界和溢出前的事件 · 缩减到首次分歧 · 静态指令数与实际开销</p>
+<details id="chapter-traditional-compiler-17" class="outline-chapter" data-keys="分析失效、过期的支配树、编译预算、错误编译、差分测试">
+<summary><span>17</span><strong>优化次序与错误定位</strong><small>正文</small></summary>
+<p class="chapter-points"><b>优化如何组合</b>　从漏掉的优化反查所需事实 · 分析失效与过期的支配树 · 迭代与编译预算 · 局部规则和整段代价</p>
+<p class="chapter-points"><b>定位错误编译</b>　用解释器对照返回与写入 · 越界和溢出前的事件 · 缩减到首次分歧 · 静态规模、动态次数与机器性能</p>
+
+- 正文　[优化次序、不动点与编译预算](../../book/courses/traditional-compiler/optimization/ordering.md)
+- 正文　[分析失效与过期的支配树](../../book/courses/traditional-compiler/optimization/invalidation.md)
+- 正文　[错误编译的定位、缩减与执行对照](../../book/courses/traditional-compiler/optimization/diagnosis.md)
 
 </details>
 

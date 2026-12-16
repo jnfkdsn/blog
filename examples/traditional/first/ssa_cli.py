@@ -4,6 +4,7 @@ from copy import deepcopy
 from pathlib import Path
 import construct
 import frontend
+import optimizer
 import sealed
 from ssa_ir import dump, read_module, run
 
@@ -28,7 +29,11 @@ def main():
     ap.add_argument("--run", nargs="*", metavar="ARG", help="compare one call instead of printing IR")
     ap.add_argument("--memory", help="comma-separated i32 cells, each view argument is start:length")
     ap.add_argument("--method", choices=["idf", "sealed"], help="print only this SSA form")
+    ap.add_argument("--opt", action="store_true", help="also run the verified SSA optimizer")
+    ap.add_argument("--trace", action="store_true", help="with --opt, print or execute snapshots after each pass")
     args = ap.parse_args()
+    if args.trace and not args.opt:
+        ap.error("--trace 需要 --opt")
     try:
         bodies, module = read_module(args.path.read_text(encoding="utf8"))
         if not module or args.entry is not None and args.entry not in module:
@@ -54,6 +59,15 @@ def main():
     for method, make in [("idf", construct.construct), ("sealed", sealed.construct)]:
         if not args.method or args.method == method:
             versions[method] = {k: make(f) for k, f in module.items()}
+            if args.opt:
+                snapshots = [] if args.trace else None
+                optimized, report = optimizer.optimize(module, versions[method], trace=snapshots)
+                if not report.converged:
+                    print(method, "optimization budget reached", report.rounds)
+                if args.trace:
+                    for r, step, snapshot in snapshots:
+                        versions[f"{method}.{r}.{step}"] = snapshot
+                versions[method + ".opt"] = optimized
     if args.run is not None:
         compare(bodies, module, versions, name, inputs, cells)
         return

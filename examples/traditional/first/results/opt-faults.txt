@@ -1,0 +1,30 @@
+invalidate False idom(J) T -> T
+A
+  br c T F
+T
+  add u x 1
+  call w u
+  jump J
+J
+  ret u
+F
+  jump J
+caught u unavailable at J:0
+invalidate True idom(J) T -> A
+A
+  br c T F
+T
+  add u x 1
+  call w u
+  jump J
+J
+  add v x 1
+  ret v
+F
+  jump J
+write before bounds calls [] memory [9]
+write after bounds calls [] memory [9]
+write swapped bounds calls [7] memory [9]
+sum before overflow calls [3] memory None
+sum after overflow calls [3] memory None
+sum swapped overflow calls [] memory None

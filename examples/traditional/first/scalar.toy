@@ -1,0 +1,43 @@
+fn route() -> i32 {
+    var k: i32 = 2 + 3
+    var x: i32 = 1
+    while 4 < k {
+        x = 7
+        break
+    }
+    if x < 5 { return outside(99) }
+    return x + 1
+}
+
+fn later() -> i32 {
+    var i: i32 = 0
+    while i < 2 { i = i + 1 }
+    return i
+}
+
+fn share(c: bool, x: i32) -> i32 {
+    var u: i32 = x + 1
+    if c { outside(x + 1) }
+    return (x + 1) - u
+}
+
+fn siblings(c: bool, x: i32) -> i32 {
+    if c { outside(x + 1) }
+    else { outside(x + 1) }
+    return x + 1
+}
+
+fn unused(a: [i32], x: i32) -> i32 {
+    var y: i32 = x + 0
+    var z: bool = y < 4
+    outside(3)
+    var t: i32 = x + 1
+    var u: i32 = a[0]
+    return 9
+}
+
+fn exact() -> i32 {
+    outside(3)
+    var t: i32 = 2147483647 + 1
+    return 9
+}

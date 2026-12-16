@@ -1,0 +1,60 @@
+fn pair(a: [i32]) -> i32 {
+    a[0] = 7
+    a[1] = 9
+    return a[0]
+}
+
+fn compare(a: [i32], b: [i32]) -> bool {
+    var first: i32 = a[0]
+    b[0] = 7
+    return first < a[0]
+}
+
+fn twice(a: [i32]) -> i32 {
+    a[0] = 1
+    a[0] = 2
+    return a[0]
+}
+
+fn mayStop(a: [i32], x: i32) -> i32 {
+    a[0] = 1
+    a[0] = x + 1
+    return a[0]
+}
+
+fn peek(a: [i32]) -> i32 {
+    return outside(a[0])
+}
+
+fn visit(a: [i32]) -> i32 {
+    return peek(a)
+}
+
+fn touch(a: [i32]) -> i32 {
+    a[0] = 8
+    return 0
+}
+
+fn readOnly(a: [i32]) -> i32 {
+    a[0] = 7
+    visit(a)
+    return a[0]
+}
+
+fn clobber(a: [i32], b: [i32]) -> i32 {
+    a[0] = 7
+    touch(b)
+    return a[0]
+}
+
+fn decide(a: [i32]) -> i32 {
+    a[0] = 7
+    if a[0] < 5 { return outside(99) }
+    return a[0] + 1
+}
+
+fn expanded(a: [i32]) -> i32 {
+    a[0] = 7
+    outside(a[0])
+    return a[0]
+}

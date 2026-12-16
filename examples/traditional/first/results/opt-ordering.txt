@@ -1,0 +1,152 @@
+constants prune cse forward dse licm dce
+A
+  addr t0.1 v0 0
+  store t0.1 7
+  addr t1.1 v0 0
+  load t2.1 t1.1
+  lt t3.1 t2.1 5
+  br t3.1 B1 B2
+B1
+  call t4.1 99
+  ret t4.1
+B2
+  addr t5.1 v0 0
+  load t6.1 t5.1
+  add t7.1 t6.1 1
+  ret t7.1
+1 cse
+A
+  addr t0.1 v0 0
+  store t0.1 7
+  load t2.1 t0.1
+  lt t3.1 t2.1 5
+  br t3.1 B1 B2
+B1
+  call t4.1 99
+  ret t4.1
+B2
+  load t6.1 t0.1
+  add t7.1 t6.1 1
+  ret t7.1
+1 forward
+A
+  addr t0.1 v0 0
+  store t0.1 7
+  lt t3.1 7 5
+  br t3.1 B1 B2
+B1
+  call t4.1 99
+  ret t4.1
+B2
+  load t6.1 t0.1
+  add t7.1 t6.1 1
+  ret t7.1
+2 constants
+A
+  addr t0.1 v0 0
+  store t0.1 7
+  set t3.1 False
+  br False B1 B2
+B1
+  call t4.1 99
+  ret t4.1
+B2
+  load t6.1 t0.1
+  add t7.1 t6.1 1
+  ret t7.1
+2 prune
+A
+  addr t0.1 v0 0
+  store t0.1 7
+  set t3.1 False
+  jump B2
+B2
+  load t6.1 t0.1
+  add t7.1 t6.1 1
+  ret t7.1
+2 dce
+A
+  addr t0.1 v0 0
+  store t0.1 7
+  jump B2
+B2
+  load t6.1 t0.1
+  add t7.1 t6.1 1
+  ret t7.1
+whole module 3 rounds stable True
+cse forward constants prune dse licm dce
+A
+  addr t0.1 v0 0
+  store t0.1 7
+  addr t1.1 v0 0
+  load t2.1 t1.1
+  lt t3.1 t2.1 5
+  br t3.1 B1 B2
+B1
+  call t4.1 99
+  ret t4.1
+B2
+  addr t5.1 v0 0
+  load t6.1 t5.1
+  add t7.1 t6.1 1
+  ret t7.1
+1 cse
+A
+  addr t0.1 v0 0
+  store t0.1 7
+  load t2.1 t0.1
+  lt t3.1 t2.1 5
+  br t3.1 B1 B2
+B1
+  call t4.1 99
+  ret t4.1
+B2
+  load t6.1 t0.1
+  add t7.1 t6.1 1
+  ret t7.1
+1 forward
+A
+  addr t0.1 v0 0
+  store t0.1 7
+  lt t3.1 7 5
+  br t3.1 B1 B2
+B1
+  call t4.1 99
+  ret t4.1
+B2
+  load t6.1 t0.1
+  add t7.1 t6.1 1
+  ret t7.1
+1 constants
+A
+  addr t0.1 v0 0
+  store t0.1 7
+  set t3.1 False
+  br False B1 B2
+B1
+  call t4.1 99
+  ret t4.1
+B2
+  load t6.1 t0.1
+  add t7.1 t6.1 1
+  ret t7.1
+1 prune
+A
+  addr t0.1 v0 0
+  store t0.1 7
+  set t3.1 False
+  jump B2
+B2
+  load t6.1 t0.1
+  add t7.1 t6.1 1
+  ret t7.1
+1 dce
+A
+  addr t0.1 v0 0
+  store t0.1 7
+  jump B2
+B2
+  load t6.1 t0.1
+  add t7.1 t6.1 1
+  ret t7.1
+whole module 2 rounds stable True

@@ -1,0 +1,27 @@
+fn report(n: i32, x: i32, limit: i32) -> i32 {
+    var i: i32 = 0
+    while i < n {
+        if limit < x { outside(i) }
+        i = i + 1
+    }
+    return i
+}
+
+fn risky(n: i32, x: i32) -> i32 {
+    var i: i32 = 0
+    while i < n {
+        outside(i)
+        outside(x + 1)
+        i = i + 1
+    }
+    return i
+}
+
+fn fill(y: [i32], x: [i32], n: i32) -> i32 {
+    var i: i32 = 0
+    while i < n {
+        y[i] = x[i] + 1
+        i = i + 1
+    }
+    return i
+}

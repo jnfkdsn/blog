@@ -1,4 +1,4 @@
-# 从源文件到控制流、SSA 与数组存储
+# 从源文件到控制流、SSA 与优化
 
 下面的命令都从 `blog/examples/traditional/first/` 运行。从源文件到树与普通控制流图只需 Python 3.9+ 标准库，本次使用 Python 3.12.4。对照 C 和运行 MLIR 的部分另列工具。如果只想读代码，`results/` 中已经留了对应的文本输出。
 
@@ -245,3 +245,34 @@ opt-14 -S -passes=mem2reg -verify-each runs/slots-before.ll -o runs/slots-after.
 diff -u results/slots-before.ll runs/slots-before.ll
 diff -u <(tail -n +2 results/slots-after.ll) <(tail -n +2 runs/slots-after.ll)
 ```
+
+## 第 14–17 章　优化一份已经合法的 SSA
+
+仍在 `examples/traditional/first` 下使用 Python 3.9+。不带 `--opt` 保留原有的未优化路径。打印时加 `--trace` 可以逐轮读一份新文件在每项优化后的 SSA。`--run` 比较树、普通 CFG、两种原始 SSA 及各自优化后的结果，允许块路径发生变化。与 `--opt --trace` 合用时还逐份执行中间快照。
+
+```sh
+python3 ssa_cli.py scalar.toy --entry route --method idf --opt --trace
+python3 ssa_cli.py memory.toy --entry decide --opt --trace --memory 9 --run 0:1
+python3 ssa_cli.py memory.toy --entry mayStop --memory 9 --opt --run 0:1 2147483647
+python3 ssa_cli.py failures.toy --entry write --memory 9 --opt --run 0:1 1
+python3 ssa_cli.py failures.toy --entry sum --opt --run 2147483647
+```
+
+`optimizer.py` 以整份模块为单位运行。`optimize(functions, original, order=..., budget=..., trace=...)` 接受 `read_module` 的函数表与按函数名索引的 SSA，返回独立副本和轮数、是否收敛、各轮改动过的函数。`trace` 传空列表可取回每道工序后的模块副本。默认顺序是 `constants prune cse forward dse licm dce`，每一步都跑 `ssa_ir.verify`。`summaries=False` 可观察没有过程间写入摘要时的保守处理。输入应当是经过前端检查、签名匹配的程序。
+
+| 命令（接在 `python3` 后） | 可复核的现象 |
+|---|---|
+| `opt_demo.py propagation` | `scalar.py` 如何同时求值和标边。`?` 是等待，`*` 是无法限定在单一常量。另有剪枝、公共子表达式和死代码清理快照 |
+| `opt_demo.py memory` | `memory_opt.py` 的块内转发和覆盖。`readOnly` 比较有无摘要，`expanded` 是手工展开的对照 |
+| `opt_demo.py cost` | `loop_opt.py` 单独外提前后的块和指令计数。只统计正常返回的这个函数，不计 φ |
+| `groups.py` | 独立模拟 `motion.toy` 中 `fill` 的四路分组、后备、收尾和溢出重放。真实 Clang 向量循环另见 `../loop_optimization` |
+| `opt_demo.py ordering` | 改变 pass 次序，比较 `decide` 两次简化的先后 |
+| `opt_demo.py faults` | 只在诊断实验的副本上故意使用过期支配树、调换可能失败的求值与调用 |
+
+```sh
+python3 opt_demo.py --check
+python3 test_optimizer.py
+python3 -m unittest discover
+```
+
+`--check` 逐字核对 `results/opt-*.txt`，显式加 `--write` 才会重写这些记录。`test_optimizer.py` 另用树和普通图对照每个 pass 的输出，比较类型、正常结果或错误类别、外部记录和宿主内存，并把分组模型与逐项执行对照。只选可终止的有限输入。未限定的自写循环、递归和错误的实验变换可能一直运行，不能从超时推断语义相同。
