@@ -5,8 +5,8 @@ from pathlib import Path
 import subprocess
 import sys
 
-from graph import Graph, replay, require
-import verify
+from checker.graph import Graph, replay, require
+from checker import verify
 
 
 SAMPLES = {p.stem: p for p in sorted(Path(__file__).with_name("graphs").glob("*.json"))}

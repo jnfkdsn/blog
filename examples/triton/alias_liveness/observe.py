@@ -13,7 +13,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--opt', type=Path, default=WORKSPACE / 'artifacts/builds/triton-3.8.0-opt/bin/triton-opt')
     ap.add_argument('--inputs', type=Path, default=HERE)
-    ap.add_argument('--out', type=Path, default=BLOG / 'examples/triton/results/alias_liveness')
+    ap.add_argument('--out', type=Path, default=BLOG / 'examples/triton/runs/alias_liveness')
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     jobs = [

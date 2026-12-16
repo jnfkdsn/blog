@@ -12,7 +12,7 @@ pageClass: compact-tables
 
 先考虑 B3 为什么不能独自完成这项工作。从 B1 到 B3 只有一条边，在普通图里却可能带来 $d_0$、$d_1$ 中的任何一个。**一条边只能给一条 φ 填一个实参。** 只在 B3 放 φ，仍然不知道这格该怎么填。先在 B1 给两种来路的结果取一个共同的名字，B3 就能引用它。放置算法的任务，正是找齐这些需要先取名的地方。
 
-换一段程序。下面的 [`carry`](../../../../../examples/traditional/first/carry.toy) 仍然是同一台前端可以读入的源码。正数累加到 x，y 留下最近一次累加的下标。先只看 x。
+换一段程序。下面的 [`carry`](../../../../../examples/traditional/programs/carry.toy) 仍然是同一台前端可以读入的源码。正数累加到 x，y 留下最近一次累加的下标。先只看 x。
 
 ```text
 fn carry(a: [i32], n: i32) -> i32 {
@@ -52,7 +52,7 @@ A ─→ H ─→ B ─→ T ─→ J ─┘
 | T、F | B4、B5 | 累加并记下标，或直接经过 |
 | J | B6 | 两路合流，递增 i，回到 H |
 
-前端给 x 的声明编号是 2。收集对 `v2` 的写入，得到 A 和 T。[边界表](../../../../../examples/traditional/first/results/dominators.txt)里 A 的边界为空，T 的边界只有 J。于是 J 开头要写
+前端给 x 的声明编号是 2。收集对 `v2` 的写入，得到 A 和 T。[边界表](../../../../../examples/traditional/results/dominators.txt)里 A 的边界为空，T 的边界只有 J。于是 J 开头要写
 
 ```text
 xJ = φ [xT, T], [?, F]
@@ -100,7 +100,7 @@ y 和 x 的原始定义块完全相同，按图也会在 J 和 H 合流。可这
 
 换回[原变量的活跃性](./liveness.md)。在 J 入口，x 有机会一路走到 X 被读，y 没有。于是给上面那段代码加一个条件。在 `placed.add(j)` 之前，若变量不在 `live_in[j]` 中，就跳过这个候选，也不必为它传播新定义。理由是，从这里到任何原有读取都必须先经过别的写入，后面的使用自然不需要这里的合流结果。得到的形式称为裁剪过的 SSA（pruned SSA）。
 
-现在只把末行换成 `return x + y`。J 可以直接回 H，再去 X 读 y，途中没有覆盖它。H 和 J 的 y 同时活了。[实际放置记录](../../../../../examples/traditional/first/results/construction.txt)在这里仅列三个源变量，另生成的表达式临时量不在这张对照表里。
+现在只把末行换成 `return x + y`。J 可以直接回 H，再去 X 读 y，途中没有覆盖它。H 和 J 的 y 同时活了。[实际放置记录](../../../../../examples/traditional/results/construction.txt)在这里仅列三个源变量，另生成的表达式临时量不在这张对照表里。
 
 | 方案 | H 上合流 | J 上合流 | 共计 |
 |---|---|---|---:|
@@ -108,11 +108,11 @@ y 和 x 的原始定义块完全相同，按图也会在 J 和 H 合流。可这
 | 按 `return x` 裁剪 | x、i | x | 3 |
 | 按 `return x + y` 裁剪 | x、y、i | x、y | 5 |
 
-在 [`place`](../../../../../examples/traditional/first/construct.py) 里，不裁剪的结果只用来观察候选。局部声明离开作用域以后，某些入边根本没有它的值。回想[同名变量的遮蔽](../frontend/names-and-types.md)。真分支里新声明的 x 在假分支上从未出现，把它与外层 x 当作同一变量合流，反而会改变返回值。这里始终按声明身份区分变量，对经过初始化检查的程序只生成裁剪后的方案。若仍有一条需要的入边找不到值，就得回查那条路上的声明和赋值。随手补一个零，会把编译器漏掉的定义悄悄变成程序行为。
+在 [`place`](../../../../../examples/traditional/toycc/transforms/construct.py) 里，不裁剪的结果只用来观察候选。局部声明离开作用域以后，某些入边根本没有它的值。回想[同名变量的遮蔽](../frontend/names-and-types.md)。真分支里新声明的 x 在假分支上从未出现，把它与外层 x 当作同一变量合流，反而会改变返回值。这里始终按声明身份区分变量，对经过初始化检查的程序只生成裁剪后的方案。若仍有一条需要的入边找不到值，就得回查那条路上的声明和赋值。随手补一个零，会把编译器漏掉的定义悄悄变成程序行为。
 
 ## 构造器要先算出所有到达定义吗
 
-打开 [`construct.py`](../../../../../examples/traditional/first/construct.py)，能找到求支配关系的 `dominance` 和求活跃性的 `liveness`，却找不到第 9 章的 `reaching`。这里有两个很容易混淆的问题。
+打开 [`construct.py`](../../../../../examples/traditional/toycc/transforms/construct.py)，能找到求支配关系的 `dominance` 和求活跃性的 `liveness`，却找不到第 9 章的 `reaching`。这里有两个很容易混淆的问题。
 
 - **哪里写过 x？** 扫一遍指令就能列出 A 和 T。即使不知道哪些路通往返回块 X，这份清单也能写出来。
 - **哪些写入能到达 `return x`？** 还得考虑沿路有没有新的写入覆盖旧值。这才是[到达定义分析](./reaching.md)回答的问题。在普通图上，A 和 T 都有可能。

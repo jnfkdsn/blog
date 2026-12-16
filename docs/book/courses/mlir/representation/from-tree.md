@@ -10,7 +10,7 @@ pageClass: compact-tables mlir-intro
 
 <span id="从一棵语法树构造-ir"></span>
 
-[传统编译原理开篇](../../traditional-compiler/frontend/source-to-function.md)的两个函数都把 7 交给了 `outside`。`shadow` 把 7 存进新声明的局部变量，`update` 却改了形参。现在把[小语言里的初值](../../traditional-compiler/frontend/names-and-types.md)从 7 换成 `x + 1`。这样第 3 行还得先读一次 x，生成器既要选对从哪里读，也要选对把结果交给谁。先看第一版 [shadow](../../../../../examples/mlir/first/shadow.toy)。`outside` 会记下收到的整数，再原样返回它。
+[传统编译原理开篇](../../traditional-compiler/frontend/source-to-function.md)的两个函数都把 7 交给了 `outside`。`shadow` 把 7 存进新声明的局部变量，`update` 却改了形参。现在把[小语言里的初值](../../traditional-compiler/frontend/names-and-types.md)从 7 换成 `x + 1`。这样第 3 行还得先读一次 x，生成器既要选对从哪里读，也要选对把结果交给谁。先看第一版 [shadow](../../../../../examples/mlir/ir-construction/inputs/shadow.toy)。`outside` 会记下收到的整数，再原样返回它。
 
 ```text
 fn shadow(c: bool, x: i32) -> i32 {
@@ -22,13 +22,13 @@ fn shadow(c: bool, x: i32) -> i32 {
 }
 ```
 
-把第 3 行换成 `x = x + 1`，函数改名叫 [update](../../../../../examples/mlir/first/update.toy)。传入 `true, 10`，两次都算出 11，也都记录了 11。`shadow` 最后返回 10，`update` 却返回 11。差别到离开大括号时才显出来。
+把第 3 行换成 `x = x + 1`，函数改名叫 [update](../../../../../examples/mlir/ir-construction/inputs/update.toy)。传入 `true, 10`，两次都算出 11，也都记录了 11。`shadow` 最后返回 10，`update` 却返回 11。差别到离开大括号时才显出来。
 
-[前面手写的构造器](../../../../../examples/mlir/first/choose.cpp)事先就知道该给出口加一个参数。现在把这两段程序分别交给前端，得到两棵语法树。我们要写一个能处理这两棵树的生成器，让它自己算出**接下来在哪个块里写，最后那次读 x 要用哪个值**。
+[前面手写的构造器](../../../../../examples/mlir/ir-construction/src/choose.cpp)事先就知道该给出口加一个参数。现在把这两段程序分别交给前端，得到两棵语法树。我们要写一个能处理这两棵树的生成器，让它自己算出**接下来在哪个块里写，最后那次读 x 要用哪个值**。
 
 ## 声明已经绑定，还缺哪个值 {#树已经告诉了我们什么}
 
-用[传统编译原理里的前端](../../../../../examples/traditional/first/tree.py)做名字绑定和类型检查。它从已经分好语句的树开始。参数 c 和 x 的声明编号分别是 0、1。再遇到一条局部声明，就给它一个新编号。右侧初始化式先在原来的作用域里求值。
+用[传统编译原理里的前端](../../../../../examples/traditional/toycc/frontend/tree.py)做名字绑定和类型检查。它从已经分好语句的树开始。参数 c 和 x 的声明编号分别是 0、1。再遇到一条局部声明，就给它一个新编号。右侧初始化式先在原来的作用域里求值。
 
 ```text
 shadow 的真侧       update 的真侧
@@ -51,7 +51,7 @@ outside(读 2)       outside(读 1)
 
 ## 用环境记录每处声明当前的 SSA 值 {#带着一张表向前生成}
 
-给每个尚可继续写入的块配一张表。键是声明编号，值是到达这里时代表该声明的 MLIR `Value`。在[生成器源码](../../../../../examples/mlir/first/from_tree.cpp)里，它叫 `Env`。
+给每个尚可继续写入的块配一张表。键是声明编号，值是到达这里时代表该声明的 MLIR `Value`。在[生成器源码](../../../../../examples/mlir/ir-construction/src/from_tree.cpp)里，它叫 `Env`。
 
 ```cpp
 using Env = std::map<int, Value>;
@@ -151,7 +151,7 @@ for (auto &[d, v] : env) {
 
 同一次遍历决定块参数、左边实参和右边实参的排列。即使两个变量的类型都叫 `i32`，也能保证第一个参数从两条边接收的都是同一条声明的当前值。两条 `cf.br` 要分别写到 `p.block` 和 `q.block` 的末尾。
 
-这里的 `x == y` 比较的是同一个 SSA 定义。看[生成结果](../../../../../examples/mlir/first/results/trees-cf.mlir)中的 `@same`，它的两侧各写了一次常量 1。人能看出数值相等，生成器见到的却是两条常量操作的不同结果，仍然传了一个块参数。这种做法允许多传值，也还没有判断后面的语句会不会再读它。减少冗余和在任意控制流图上系统地构造 SSA，都可以另作研究。
+这里的 `x == y` 比较的是同一个 SSA 定义。看[生成结果](../../../../../examples/mlir/ir-construction/results/trees-cf.mlir)中的 `@same`，它的两侧各写了一次常量 1。人能看出数值相等，生成器见到的却是两条常量操作的不同结果，仍然传了一个块参数。这种做法允许多传值，也还没有判断后面的语句会不会再读它。减少冗余和在任意控制流图上系统地构造 SSA，都可以另作研究。
 
 ### 只有一侧能继续，或两侧都不能继续
 
@@ -183,13 +183,13 @@ fn nested(c: bool, x: i32) -> i32 {
 }
 ```
 
-沿着[生成的块编号](../../../../../examples/mlir/first/results/trees-cf.mlir)读。左边刚开始是 `^bb1`，生成内层条件后，它已经以条件跳转结束。内层真侧 `^bb3` 直接返回，只有 `^bb4` 能继续做加法。因此外层拿到的 `p.block` 是 `^bb4`。如果还往 `^bb1` 末尾添加一条跳转，就会在已有的终结操作后面又写一条。
+沿着[生成的块编号](../../../../../examples/mlir/ir-construction/results/trees-cf.mlir)读。左边刚开始是 `^bb1`，生成内层条件后，它已经以条件跳转结束。内层真侧 `^bb3` 直接返回，只有 `^bb4` 能继续做加法。因此外层拿到的 `p.block` 是 `^bb4`。如果还往 `^bb1` 末尾添加一条跳转，就会在已有的终结操作后面又写一条。
 
 ![外层的真侧从 bb1 开始，内层真侧在 bb3 返回。只有 bb4 和 bb2 还能继续，分别把加一的结果和原值传到 bb5。](./images/nested-exits.svg)
 
 汇合处只有 `^bb4` 和 `^bb2` 两个来源。拿 `true, −1` 走一遍，依次记下 0、7，交回 7。换成 `false, −1`，也交回 7，记录却变成 −1、7。只查返回值，根本看不出汇合时传错了 x。换成 `true, 3` 则只记 3，直接交回 3。
 
-我们真的改了一条边。让 `^bb4` 传回入口的 x，保留加法，也不动两个调用。输入 `true, −1` 时，[改动前后的日志](../../../../../examples/mlir/first/results/wrong-nested.txt)分别为 `[0, 7]` 和 `[−1, 7]`。这一次，连调用次数也查不出错。必须看传给调用的值。
+我们真的改了一条边。让 `^bb4` 传回入口的 x，保留加法，也不动两个调用。输入 `true, −1` 时，[改动前后的日志](../../../../../examples/mlir/ir-construction/results/wrong-nested.txt)分别为 `[0, 7]` 和 `[−1, 7]`。这一次，连调用次数也查不出错。必须看传给调用的值。
 
 ## 回边还没生成，怎样先写循环头
 
@@ -218,7 +218,7 @@ for (int d : ids)
 
 先把旧环境里的 `%x` 和常量零写到入口那条边上。接着换掉环境里的两个句柄。判断和循环体都从这两个新参数读值。循环体末尾得到另一张表 `end.env`，从中按原顺序取出两个新值，送回循环头。出口继续用**判断时的环境**。假如循环推广到可变上界，第一次判断就可能退出。那时循环体里的两个加法还一次都没有发生。
 
-这是[生成的跳转版本](../../../../../examples/mlir/first/results/trees-cf.mlir)里 `@count` 的主体。只改了名字，合并展示两个相同的常量 1，并省去常量定义。
+这是[生成的跳转版本](../../../../../examples/mlir/ir-construction/results/trees-cf.mlir)里 `@count` 的主体。只改了名字，合并展示两个相同的常量 1，并省去常量定义。
 
 ```text
     cf.br ^head(%x, %zero : i32, i32)
@@ -234,9 +234,9 @@ for (int d : ids)
     return %a : i32
 ```
 
-回到第六章的方法，设进入函数时的 x 是 $x_0$。每次到达循环头，两个参数满足 $a=x_0+i$。入口交出 $(x_0,0)$，回边同时把两项加一，关系保持成立。出口时 $i=3$，因此返回 $x_0+3$。把回边第一个位置[改成仍传 `%a`](../../../../../examples/mlir/first/results/wrong-count.txt)，下标会照常到达 3，函数却交回 $x_0$。
+回到第六章的方法，设进入函数时的 x 是 $x_0$。每次到达循环头，两个参数满足 $a=x_0+i$。入口交出 $(x_0,0)$，回边同时把两项加一，关系保持成立。出口时 $i=3$，因此返回 $x_0+3$。把回边第一个位置[改成仍传 `%a`](../../../../../examples/mlir/ir-construction/results/wrong-count.txt)，下标会照常到达 3，函数却交回 $x_0$。
 
-同一棵树也能生成[结构化循环](../../../../../examples/mlir/first/results/trees-scf.mlir)。这里直接保留 `while` 的求值顺序。before 用当前的 x、i 检查条件，`scf.condition` 把这对值送给 after 或送出循环。after 算出两个新值，再一起 `yield` 回去。展开[这一份生成物](../../../../../examples/mlir/first/results/trees-scf-cf.mlir)，可以再次找到分别从入口与回边进入的两个块参数。
+同一棵树也能生成[结构化循环](../../../../../examples/mlir/ir-construction/results/trees-scf.mlir)。这里直接保留 `while` 的求值顺序。before 用当前的 x、i 检查条件，`scf.condition` 把这对值送给 after 或送出循环。after 算出两个新值，再一起 `yield` 回去。展开[这一份生成物](../../../../../examples/mlir/ir-construction/results/trees-scf-cf.mlir)，可以再次找到分别从入口与回边进入的两个块参数。
 
 <details>
 <summary>为什么不一律生成 scf.for</summary>

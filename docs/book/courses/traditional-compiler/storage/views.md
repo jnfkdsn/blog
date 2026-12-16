@@ -29,7 +29,7 @@ import SharedCells from './SharedCells.vue'
 
 可以请一个函数只处理中间的两个数。把 11 所在的位置和长度 2 交给它就够了。函数拿到的这一对信息叫作一个**数组视图**。它从自己的起点数，若形参名叫 b，`b[0]` 就是 11，`b[1]` 是 9。函数若给第一个元素写入 7，调用者的第 1 号格也就变成了 7。
 
-本章给前面的小语言加一种形参类型 `[i32]`，表示这样的连续视图。我们用 `起点:长度` 记录一次传参，两个数都以元素为单位。刚才的视图写成 `1:2`，能访问的是宿主数组的 1、2 两格。`1:2` 是[运行程序时](../../../../../examples/traditional/first/README.md)指定实参的记法。函数体里仍然写 `a[i]`。
+本章给前面的小语言加一种形参类型 `[i32]`，表示这样的连续视图。我们用 `起点:长度` 记录一次传参，两个数都以元素为单位。刚才的视图写成 `1:2`，能访问的是宿主数组的 1、2 两格。`1:2` 是[运行程序时](../../../../../examples/traditional/README.md)指定实参的记法。函数体里仍然写 `a[i]`。
 
 ```text
 fn fell(a: [i32], b: [i32]) -> bool {
@@ -106,16 +106,16 @@ return now < old
 
 这门小语言把范围限定得很窄。视图只能作为形参，能继续传给别的函数，能改元素，不能给整个视图重新赋值。函数只返回整数或布尔值，也不能把地址藏进整数数组。这样，宿主只需保证在最外层调用结束前，借出的存储不会被释放或挪动。还要保证视图本身没有伸出宿主的范围。函数每一次访问则要服从视图自己的长度。
 
-在[实验目录](../../../../../examples/traditional/first/README.md)可以直接运行[这个函数](../../../../../examples/traditional/first/views.toy)。
+在[实验目录](../../../../../examples/traditional/README.md)可以直接运行[这个函数](../../../../../examples/traditional/programs/views.toy)。
 
 ```sh
-python3 frontend.py views.toy --entry fell --memory 3,11,9,5 --run 0:2 1:2
+python3 -m toycc programs/views.toy --entry fell --memory 3,11,9,5 --run 0:2 1:2
 ```
 
 ```text
 fell(0:2, 1:2)  result=True  calls=[]  memory=[3, 7, 9, 5]
 ```
 
-末尾的 `memory` 是调用者收回的整段存储。把最后一个参数换成 `0:2` 或 `2:2`，可以和[三份记录](../../../../../examples/traditional/first/results/views.txt)核对。两次都会返回假，调用者收到的数组却不同。
+末尾的 `memory` 是调用者收回的整段存储。把最后一个参数换成 `0:2` 或 `2:2`，可以和[三份记录](../../../../../examples/traditional/results/views.txt)核对。两次都会返回假，调用者收到的数组却不同。
 
 到这里，我们一直靠格号认出同一位置。机器的地址通常以字节计，二维数组还得知道一行跨过多远。接下来从第 1 号格出发，看看[怎样把下标换算成字节地址](./address.md)。

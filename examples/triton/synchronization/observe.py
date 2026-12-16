@@ -13,7 +13,7 @@ BLOG = HERE.parents[2]
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--opt', type=Path, default=BLOG.parent / 'artifacts/builds/triton-3.8.0-opt/bin/triton-opt')
-    ap.add_argument('--out', type=Path, default=BLOG / 'examples/triton/results/synchronization')
+    ap.add_argument('--out', type=Path, default=BLOG / 'examples/triton/runs/synchronization')
     ap.add_argument('--input', type=Path, default=HERE / 'input.mlir')
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--separate-with', choices=['load', 'arithmetic'], default='load')

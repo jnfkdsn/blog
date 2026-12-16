@@ -37,7 +37,7 @@ return %r : i32
 
 ## 把剩下的语句写成延续 {#把还没写的语句作为参数}
 
-仅有一次选择时，把剩下的几句放进假侧就够了。嵌套选择有几种不同的“剩下”。在[这份输入](../../../../../examples/mlir/first/nested.toy)里，先用手指按住中间那行 `return outside(x)`。
+仅有一次选择时，把剩下的几句放进假侧就够了。嵌套选择有几种不同的“剩下”。在[这份输入](../../../../../examples/mlir/ir-construction/inputs/nested.toy)里，先用手指按住中间那行 `return outside(x)`。
 
 ```text
 fn nested(c: bool, x: i32) -> i32 {
@@ -66,7 +66,7 @@ fn nested(c: bool, x: i32) -> i32 {
 
 每一段都要读 x，却还不知道到时 x 是哪个 SSA 值。因而可以把它写成一个接收环境的函数。给它当前的声明到值的映射，它就能接着生成代码，交回这条路径上整个源函数的结果。这样的“接下来还要做什么”称为**延续**（continuation）。这次它接收的是编译时环境，返回的是 MLIR 的 `Value`。
 
-[构造器](../../../../../examples/mlir/first/from_tree.cpp)里与此相关的接口只有两行。
+[构造器](../../../../../examples/mlir/ir-construction/src/from_tree.cpp)里与此相关的接口只有两行。
 
 ```cpp
 using Resume = std::function<Value(const Env &)>;
@@ -120,7 +120,7 @@ return pick.getResult(0);
 | 内层假侧 | 先是原值，加一后是新值 | 做加法，再生成外层之后的两次调用 |
 | 外层假侧 | 原值 | 生成外层之后的两次调用 |
 
-抽出[生成物](../../../../../examples/mlir/first/results/source-scf.mlir)的轮廓，给结果改名并省去类型、常量和比较。先从最深的 `yield` 往外读。
+抽出[生成物](../../../../../examples/mlir/ir-construction/results/source-scf.mlir)的轮廓，给结果改名并省去类型、常量和比较。先从最深的 `yield` 往外读。
 
 ```text
 %outer = scf.if %c {
@@ -146,7 +146,7 @@ return %outer
 
 ## 公共出口能省下多少重复代码 {#公共出口到底节省了什么}
 
-原来的 [CF 版本](../../../../../examples/mlir/first/results/source-cf.mlir)里有三处静态调用。结构化版本有五处，因为最后两次调用在两个区域里各写了一份。两者运行一次都只会调用一次或两次。把已经重复的 SCF 交给 `convert-scf-to-cf`，也不会仅仅因为改成跳转就自动找回公共后缀。
+原来的 [CF 版本](../../../../../examples/mlir/ir-construction/results/source-cf.mlir)里有三处静态调用。结构化版本有五处，因为最后两次调用在两个区域里各写了一份。两者运行一次都只会调用一次或两次。把已经重复的 SCF 交给 `convert-scf-to-cf`，也不会仅仅因为改成跳转就自动找回公共后缀。
 
 把差异放大。让下列条件连续出现 $k$ 次，最后只写一行 `return outside(x)`。
 
@@ -154,7 +154,7 @@ return %outer
 if c { if x > 0 { return x } }
 ```
 
-每一组都有两个正常出口。当前生成法在每个出口重新生成剩下的全部语句。设末尾那次调用被写成 $N(k)$ 份，就有 $N(0)=1$，$N(k+1)=2N(k)$。这与条件是否相关无关，生成器还没有分析条件的真假。[实测的静态计数](../../../../../examples/mlir/first/results/growth.txt)如下。
+每一组都有两个正常出口。当前生成法在每个出口重新生成剩下的全部语句。设末尾那次调用被写成 $N(k)$ 份，就有 $N(0)=1$，$N(k+1)=2N(k)$。这与条件是否相关无关，生成器还没有分析条件的真假。[实测的静态计数](../../../../../examples/mlir/ir-construction/results/growth.txt)如下。
 
 | 条件组数 | 保留公共块 | 两侧各接后续语句 |
 |---|---|---|

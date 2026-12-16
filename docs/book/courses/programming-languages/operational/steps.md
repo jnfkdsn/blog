@@ -96,4 +96,4 @@ c + (3 + 4)
 
 进展也不能保证终止。`loop` 每次都有且只有一个后继，沿着它却永远到不了值。
 
-实验里的 [focus 和 fill](../../../../../examples/programming-languages/semantics/small.py) 分别负责沿规则找到位置、按相反顺序把周围的树装回去。下一篇可以逐步查看每次装回之前手中都有什么。
+实验里的 [focus 和 fill](../../../../../examples/programming-languages/semantics/core/small.py) 分别负责沿规则找到位置、按相反顺序把周围的树装回去。下一篇可以逐步查看每次装回之前手中都有什么。

@@ -1,13 +1,15 @@
 """Compile identical block programs for CDNA3/CDNA4, without a GPU driver."""
-import argparse,importlib.util,json,os,re
+import argparse,json,os,re
 from pathlib import Path
+import sys
 import triton
 import triton.language as tl
 from triton.compiler import ASTSource
 from triton.backends.compiler import GPUTarget
 from triton._C.libtriton import ir,amd
 HERE=Path(__file__).resolve().parent
-spec=importlib.util.spec_from_file_location('helpers',HERE.parent/'software_pipeline/observe.py');h=importlib.util.module_from_spec(spec);spec.loader.exec_module(h)
+sys.path.insert(0, str(HERE.parent))
+from labtools import pipeline as h
 
 def clean(source,dest):
     ctx=ir.context();ir.load_dialects(ctx);amd.load_dialects(ctx)
@@ -32,7 +34,7 @@ def matmul(a,b,c):
     tl.store(c+i[:,None]*64+j[None,:],value)
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--out',type=Path,default=HERE.parent/'results/amd_backend');p.add_argument('--nonk',type=int,default=0);p.add_argument('--triton-opt',type=Path,required=True);a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True);os.environ.setdefault('TRITON_CACHE_DIR',str(HERE.parent/'.cache/amd_backend'))
+    p=argparse.ArgumentParser();p.add_argument('--out',type=Path,default=HERE.parent/'runs/amd_backend');p.add_argument('--nonk',type=int,default=0);p.add_argument('--triton-opt',type=Path,required=True);a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True);os.environ.setdefault('TRITON_CACHE_DIR',str(HERE.parent/'.cache/amd_backend'))
     report={'version':triton.__version__,'source_commit':'c01b6774b1865984607d89d89d3a10833de92037','matrix_instr_nonkdim':a.nonk,'device_validation':False,'cases':{}}
     for arch in ['gfx942','gfx950']:
         for name,fn,sig in [('add',add,{'x':'*fp32','y':'*fp32','z':'*fp32'}),('sum',row_sum,{'x':'*fp32','y':'*fp32'}),('matmul',matmul,{'a':'*fp16','b':'*fp16','c':'*fp32'})]:

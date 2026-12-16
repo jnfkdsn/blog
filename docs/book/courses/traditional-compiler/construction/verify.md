@@ -21,16 +21,16 @@ J    v2.2 = φ [v2.4, T], [v2.3, F]    ← 改在这里
 
 这份程序能顺利通过 SSA 验证。要判断验证器是否漏查，得先写清楚它从输入中能知道些什么。
 
-想先拿到一份正确结果，在[教学编译器目录](../../../../../examples/traditional/first/README.md)运行这两条命令。第一条打印普通块，第二条打印刚写好的支配边界法生成的 SSA。两份输出使用同一套块号。
+想先拿到一份正确结果，在[教学编译器目录](../../../../../examples/traditional/README.md)运行这两条命令。第一条打印普通块，第二条打印刚写好的支配边界法生成的 SSA。两份输出使用同一套块号。
 
 ```sh
-python3 frontend.py carry.toy --cfg
-python3 ssa_cli.py carry.toy --method idf
+python3 -m toycc programs/carry.toy --cfg
+python3 -m toycc --emit ssa programs/carry.toy --method idf
 ```
 
 ## 从头核对定义与使用
 
-[`verify(fn, ir)`](../../../../../examples/traditional/first/ssa_ir.py) 收到源函数的签名信息和一份构造好的 IR。它不看改名时的压栈顺序，也不要求名字带什么编号。先检查块的终结指令与跳转目标，再由跳转目标重建前驱。这个小 IR 每对块之间至多有一条同方向的边，恰好可以拿前驱名作 φ 表的键。
+[`verify(fn, ir)`](../../../../../examples/traditional/toycc/ir/ssa_ir.py) 收到源函数的签名信息和一份构造好的 IR。它不看改名时的压栈顺序，也不要求名字带什么编号。先检查块的终结指令与跳转目标，再由跳转目标重建前驱。这个小 IR 每对块之间至多有一条同方向的边，恰好可以拿前驱名作 φ 表的键。
 
 **第一趟只登记定义。** 记录每个名字的类型、所在块和指令位置。形参记为入口位置 −2，φ 结果记为各自块的 −1，普通指令从 0 编起。一个名字只能登记一次。先收齐这张表，稍后才能检查回边上那些文本次序靠后的定义。
 
@@ -42,7 +42,7 @@ python3 ssa_cli.py carry.toy --method idf
 
 ## 同一格的四种填法
 
-在[配套目录](../../../../../examples/traditional/first/README.md)里运行 `python3 ssa_demo.py construction`。[最后四行](../../../../../examples/traditional/first/results/construction.txt)只替换 `B5 → B6`，即 F 到 J 的输入。
+在[配套目录](../../../../../examples/traditional/README.md)里运行 `python3 -m experiments.ssa.ssa_demo construction`。[最后四行](../../../../../examples/traditional/results/construction.txt)只替换 `B5 → B6`，即 F 到 J 的输入。
 
 | F 传来的实参 | 它在哪里定义 | 检查结果 |
 |---|---|---|
@@ -69,18 +69,18 @@ python3 ssa_cli.py carry.toy --method idf
 
 ## 让构造器接受两种检验
 
-在 [`test_ssa.py`](../../../../../examples/traditional/first/test_ssa.py) 里，故意造坏的程序和从源码生成的程序分开测试。前者确保缺边、重名、未定义、类型不符、块内次序和错误支配都各有机会触发诊断，同时保留刚才这份应该通过结构检查的错译。
+在 [`test_ssa.py`](../../../../../examples/traditional/tests/test_ssa.py) 里，故意造坏的程序和从源码生成的程序分开测试。前者确保缺边、重名、未定义、类型不符、块内次序和错误支配都各有机会触发诊断，同时保留刚才这份应该通过结构检查的错译。
 
 后者从同一份输入分别运行语法树、普通 CFG 和重新命名后的 CFG。可以先单独运行这一组。
 
 ```sh
-python3 -m unittest test_ssa.Execution.test_carry_and_live_y
-python3 -m unittest test_ssa.Execution.test_mark
+python3 -m unittest tests.test_ssa.Execution.test_carry_and_live_y
+python3 -m unittest tests.test_ssa.Execution.test_mark
 ```
 
 对 `carry`，把三个元素分别取为 −1、0、3 或有符号 32 位最大值，n 从 0 取到 4。两种返回表达式一共 640 种组合，既会走空循环也能遇到越界和加法溢出。对 `mark`，还要让两个数组视图共享同一格，比较出错前的调用记录和最后的数组。给每种执行器一份新的内存，但在复制时保留同一份输入中的共享关系。否则测试本身已经改了别名。
 
-还有一类错误连比较数值也很难发现。两条路都给 x 写了 1，把它们接反，运行结果仍是 1。[另一组测试](../../../../../examples/traditional/first/test_flow.py)给值带上写入位置的标记，在小图上把每条分支都当作可选项。每次到达读取处，就把 SSA 输入携带的标记和沿这条路遇见的最后一次赋值位置比较。它检验的是构造器有没有忠实保留定义来源。若将来优化器已经证明两路同值并把它们合并，就不再要求这条性质。
+还有一类错误连比较数值也很难发现。两条路都给 x 写了 1，把它们接反，运行结果仍是 1。[另一组测试](../../../../../examples/traditional/tests/test_flow.py)给值带上写入位置的标记，在小图上把每条分支都当作可选项。每次到达读取处，就把 SSA 输入携带的标记和沿这条路遇见的最后一次赋值位置比较。它检验的是构造器有没有忠实保留定义来源。若将来优化器已经证明两路同值并把它们合并，就不再要求这条性质。
 
 这些输入提供了能反复检查的证据。要把结论扩展到任意多轮，还得回到改名时的不变量。每次进入 H，都要接到原程序此时的 x。初次来自 A，进入 T 就累加，进入 F 就原样传递，J 把这轮结果交还给 H。逐轮保持这个关系，才解释了为什么零轮、一轮和任意多轮都能在 X 读到正确的数。
 

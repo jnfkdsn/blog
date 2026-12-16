@@ -28,7 +28,7 @@ fn siblings(c: bool, x: i32) -> i32 {
 
 ## 先看一个可复用的定义
 
-在 [`share` 的原始指令](../../../../../examples/traditional/first/results/opt-propagation.txt)里，形参 x 叫 `v1`。这三条加法依次位于入口、条件为真的分支、汇合后的出口。
+在 [`share` 的原始指令](../../../../../examples/traditional/results/opt-propagation.txt)里，形参 x 叫 `v1`。这三条加法依次位于入口、条件为真的分支、汇合后的出口。
 
 ```text
 A     add t0.1 v1 1
@@ -76,7 +76,7 @@ B3    sub  t4.1 t0.1 v2.1
 
 ## 沿支配树维护表达式表
 
-[`cse`](../../../../../examples/traditional/first/scalar.py) 只做能直接使用已有定义的替换。可以把它的表理解为“从入口到这个块的支配树路径上，已经有哪些答案”。
+[`cse`](../../../../../examples/traditional/toycc/transforms/scalar.py) 只做能直接使用已有定义的替换。可以把它的表理解为“从入口到这个块的支配树路径上，已经有哪些答案”。
 
 1. 进入一个块时，继承直接支配者处理完后的表。
 2. 按指令次序扫描，先把操作数换成已经选好的代表值。遇到没见过的键，就记下当前结果。再次遇到同一个键，就记录替换并略过这条指令。

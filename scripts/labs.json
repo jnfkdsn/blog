@@ -1,77 +1,125 @@
 {
   "traditional": {
     "title": "传统编译原理",
-    "include": ["traditional/first", "traditional/loop_optimization", "mlir/first"],
+    "include": [
+      "traditional"
+    ],
     "environment": "Python 3.9+ 标准库",
-    "command": "python3 frontend.py shadow.toy --run true 10",
-    "expect": "返回 10，外部调用留下 7。把 shadow.toy 换成 update.toy，调用不变，返回值变为 7。"
+    "command": "python3 -m toycc programs/shadow.toy --run true 10",
+    "expect": "返回 10，外部调用留下 7。把 programs/shadow.toy 换成 programs/update.toy，调用不变，返回值变为 7。",
+    "exclude": [
+      "traditional/workshop"
+    ]
   },
   "workshop": {
     "title": "独立工程 · 从源码到 SSA",
-    "include": ["traditional/workshop"],
+    "include": [
+      "traditional/workshop"
+    ],
     "environment": "Python 3.9+ 标准库",
     "command": "python3 check.py --list",
     "expect": "列出前端四组验收用例。要直接做数据流或 SSA，在同一目录运行 python3 bridge.py --case count --trace，按 BRIDGE.md 接入自己的程序。"
   },
   "semantics": {
     "title": "编程语言与程序语义",
-    "include": ["programming-languages/semantics"],
+    "include": [
+      "programming-languages/semantics"
+    ],
     "environment": "Python 3.10+ 标准库",
     "command": "python3 examples.py --check",
     "expect": "在 shadow 里，词法作用域下的结果是 3。换成动态作用域后结果变为 11。"
   },
   "mlir": {
     "title": "MLIR 与多层中间表示",
-    "include": ["mlir/first", "traditional/first", "mlir/bufferization"],
+    "include": [
+      "mlir/ir-construction",
+      "mlir/bufferization",
+      "traditional/toycc/__init__.py",
+      "traditional/toycc/frontend",
+      "traditional/toycc/ir/__init__.py",
+      "traditional/toycc/ir/lower.py",
+      "traditional/toycc/ir/paths.py",
+      "traditional/experiments/__init__.py",
+      "traditional/experiments/control_flow/__init__.py",
+      "traditional/experiments/control_flow/inputs.py",
+      "traditional/programs/branches.toy",
+      "traditional/programs/shadow.toy",
+      "traditional/programs/update.toy"
+    ],
     "environment": "mlir-opt 20.1.8",
     "command": "mlir-opt results/choose.mlir --convert-scf-to-cf",
     "expect": "在 choose_scf 里找到两条通向同一块的 cf.br。一条传入加一后的结果，另一条传入原值。"
   },
   "principles": {
     "title": "AI 编译通用原理",
-    "include": ["compiler_comparison"],
+    "include": [
+      "compilation-principles/graphs"
+    ],
     "environment": "Python 3.12 · PyTorch 2.7.1 CPU",
     "command": "python3 uses.py",
     "expect": "在 pair t+t 一段，乘法结果有两个使用者，三个使用位置。其中一处在返回值里。"
   },
   "workloads": {
     "title": "AI 模型与工作负载分析",
-    "include": ["workloads/decoder", "shared/__init__.py", "shared/models"],
+    "include": [
+      "workloads/decoder",
+      "shared/__init__.py",
+      "shared/models"
+    ],
     "environment": "Python 3.12 · PyTorch 2.7.1 CPU",
     "command": "python3 generate.py",
     "expect": "第一步写入三个位置，键值共 1536 字节。下一次只输入一个编号，键值增加 512 字节。"
   },
   "language-models": {
     "title": "Transformer 与现代语言模型",
-    "include": ["language-models/text", "language-models/transformer", "language-models/generation", "language-models/checkpoint", "shared/__init__.py", "shared/models"],
+    "include": [
+      "language-models/text",
+      "language-models/transformer",
+      "language-models/generation",
+      "language-models/checkpoint",
+      "shared/__init__.py",
+      "shared/models"
+    ],
     "environment": "Python 3.12 标准库",
     "command": "python3 reports.py",
     "expect": "八条短报有四条以「下雨」开头，只有一条恰好在这里结束。两个概率分别是 1/2 和 1/8。"
   },
   "gemm": {
     "title": "Triton · GEMM 软件流水",
-    "include": ["triton/gemm_pipeline", "triton/software_pipeline/observe.py", "triton/register_pressure/observe.py", "triton/results/gemm_pipeline"],
+    "include": [
+      "triton/gemm_pipeline",
+      "triton/labtools/__init__.py",
+      "triton/labtools/pipeline.py",
+      "triton/labtools/resources.py",
+      "triton/results/gemm_pipeline"
+    ],
     "environment": "Python 3.9+ 标准库",
     "command": "python3 compare.py",
     "expect": "两份 TTIR 相同。沿两份 TTGIR 查找静态异步搬运操作，分别能找到 0 处和 6 处。"
   },
   "hardware": {
     "title": "GPU 与 NPU 的缓冲复用",
-    "include": ["hardware"],
+    "include": [
+      "hardware"
+    ],
     "environment": "Python 3.9+ 标准库",
-    "command": "python3 async_pipeline/slot_model.py",
+    "command": "python3 gpu/async_pipeline/slot_model.py",
     "expect": "第 0 块与第 2 块复用同一位置。提前覆盖后，第四项从 16 变成 24。"
   },
   "tvm": {
     "title": "TVM 与 Relax",
-    "include": ["tvm"],
+    "include": [
+      "tvm"
+    ],
     "environment": "TVM 0.20.0 · LLVM 14 · NumPy 1.26.4",
     "command": "python3 first_build.py",
     "expect": "同一个可执行程序收到第二份偏置后，结果第一行的第二项从 7.5 变为 12。"
   },
   "inductor": {
     "title": "Inductor 与分支批量化",
-    "include": ["pytorch-compiler/inductor"],
+    "include": [
+      "pytorch-compiler/inductor"
+    ],
     "environment": "Python 3.9+ 标准库",
     "command": "python3 calls.py",
     "expect": "两份包装程序里分别出现三处 mm 和一处 bmm。只读取生成代码，不导入 PyTorch。"

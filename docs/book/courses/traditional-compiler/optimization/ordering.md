@@ -22,7 +22,7 @@ fn decide(a: [i32]) -> i32 {
 
 ## 从留在程序中的指令倒推
 
-一次针对某类分析或改写的程序遍历，常称为一个 pass。把第 14–16 章实现的几个 pass 交给[同一个驱动程序](../../../../../examples/traditional/first/optimizer.py)，按默认次序各做一次。第一轮结束后，[快照](../../../../../examples/traditional/first/results/opt-ordering.txt)的入口仍有这样几行。
+一次针对某类分析或改写的程序遍历，常称为一个 pass。把第 14–16 章实现的几个 pass 交给[同一个驱动程序](../../../../../examples/traditional/toycc/transforms/optimizer.py)，按默认次序各做一次。第一轮结束后，[快照](../../../../../examples/traditional/results/opt-ordering.txt)的入口仍有这样几行。
 
 ```text
 addr  t0.1 v0 0
@@ -46,7 +46,7 @@ br    t3.1 B1 B2
 
 ## 调换顺序能解决多少
 
-[`python3 opt_demo.py ordering`](../../../../../examples/traditional/first/opt_demo.py) 在同一份 [memory.toy](../../../../../examples/traditional/first/memory.toy) 上试了两种次序。下表只列出会改动 `decide` 的步骤。
+[`python3 -m experiments.optimization.opt_demo ordering`](../../../../../examples/traditional/experiments/optimization/opt_demo.py) 在同一份 [memory.toy](../../../../../examples/traditional/programs/memory.toy) 上试了两种次序。下表只列出会改动 `decide` 的步骤。
 
 | 方案 | 第一轮 | 第二轮 | 第三轮 |
 |---|---|---|---|
@@ -63,12 +63,12 @@ br    t3.1 B1 B2
 
 第 9 章的求解器固定一张图，反复更新事实。本章的每一轮可能连图都换了。一种稳妥的起点是给每个 pass 记录是否真的改动了程序。只有完整一轮什么都没变，才报告这套规则在这里已经稳定。
 
-[`optimize`](../../../../../examples/traditional/first/optimizer.py) 对比每一步前后的块、φ 和类型表，默认最多跑八轮。八轮是为了在实验中限制反复改写的成本。最后一轮仍有变化时，报告 `converged=False`，交回已经通过结构检查的版本。下面的调用可以单独观察一轮。
+[`optimize`](../../../../../examples/traditional/toycc/transforms/optimizer.py) 对比每一步前后的块、φ 和类型表，默认最多跑八轮。八轮是为了在实验中限制反复改写的成本。最后一轮仍有变化时，报告 `converged=False`，交回已经通过结构检查的版本。下面的调用可以单独观察一轮。
 
 ```python
-from opt_demo import build
-from optimizer import optimize
-from ssa_ir import dump
+from experiments.optimization.opt_demo import build
+from toycc.transforms.optimizer import optimize
+from toycc.ir.ssa_ir import dump
 
 functions, source = build("memory")
 one, report = optimize(functions, source, budget=1)
@@ -83,8 +83,8 @@ dump(one["decide"])
 ## 保留能重放的过程
 
 ```sh
-python3 opt_demo.py ordering
-python3 ssa_cli.py memory.toy --entry decide \
+python3 -m experiments.optimization.opt_demo ordering
+python3 -m toycc --emit ssa programs/memory.toy --entry decide \
     --method idf --opt --trace
 ```
 

@@ -23,7 +23,7 @@ fn choose(c: bool, x: i32) -> i32 {
 }
 ```
 
-函数体里的三处 x 都指向 1 号形参。下面是[第 6 章翻译器](./from-tree.md)为它写出的[普通控制流图](../../../../../examples/traditional/first/results/lower.txt)。`v1` 是这个形参在本次调用里的位置，刚进入 A 时，里面放着传进来的数。
+函数体里的三处 x 都指向 1 号形参。下面是[第 6 章翻译器](./from-tree.md)为它写出的[普通控制流图](../../../../../examples/traditional/results/lower.txt)。`v1` 是这个形参在本次调用里的位置，刚进入 A 时，里面放着传进来的数。
 
 ```text
 A:   br v0 B1 B2
@@ -133,7 +133,7 @@ J(x2):
 
 原来在 J 的 φ 里查“从 T 来拿什么”，现在去读 T 末尾的 `jump`。`x2` 仍然是一个新定义。这里没有新建函数调用，也无需再从 J 返回 T。两种写法下，图中从 `x0` 到返回值的关系都一样。
 
-[MLIR 的显式控制流](https://mlir.llvm.org/docs/LangRef/#blocks)使用后一种写法。下面是[手写的可执行示例](../../../../../examples/traditional/first/merge.mlir)里的第一个函数。`%` 标出值，`^` 标出块，冒号后是类型。`i1` 在这里用作条件。
+[MLIR 的显式控制流](https://mlir.llvm.org/docs/LangRef/#blocks)使用后一种写法。下面是[手写的可执行示例](../../../../../examples/traditional/comparisons/mlir/merge.mlir)里的第一个函数。`%` 标出值，`^` 标出块，冒号后是类型。`i1` 在这里用作条件。
 
 ```mlir
 func.func @choose(

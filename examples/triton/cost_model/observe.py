@@ -1,10 +1,12 @@
 """Compare explicit traffic/resource models with existing measured GEMM data."""
-import argparse,json,importlib.util,math
+import argparse,json,math
 from pathlib import Path
+import sys
 import triton
 from triton.runtime.autotuner import Autotuner
 HERE=Path(__file__).resolve().parent
-spec=importlib.util.spec_from_file_location('gemm_example',HERE.parent/'gemm_pipeline/observe.py');gemm=importlib.util.module_from_spec(spec);spec.loader.exec_module(gemm)
+sys.path.insert(0, str(HERE.parent))
+from gemm_pipeline import kernel as gemm
 
 
 def traffic(M,N,K,BM,BN):
@@ -23,7 +25,7 @@ def estimate_us(M,N,K,BM,BN,**kwargs):
 
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--top-k',type=int,default=2);ap.add_argument('--out',type=Path,default=HERE.parent/'results/cost_model');args=ap.parse_args();args.out.mkdir(parents=True,exist_ok=True)
+    ap=argparse.ArgumentParser();ap.add_argument('--top-k',type=int,default=2);ap.add_argument('--out',type=Path,default=HERE.parent/'runs/cost_model');args=ap.parse_args();args.out.mkdir(parents=True,exist_ok=True)
     measured=json.loads((HERE.parent/'results/gemm_pipeline/report.json').read_text());M,N,K=measured['bench']['shape'];rows={}
     configs=[];names={}
     for name in measured['bench']['cases']:

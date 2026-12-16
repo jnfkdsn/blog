@@ -21,7 +21,7 @@ fn add_one(x: i32) -> i32 {
 
 这次用 C++ 直接建立[上一章](./ir-model.md)读过的对象。我们已经知道这三行源码的意思，先用手写的构造步骤代替前端。`x` 对应函数入口参数，`y` 此后没有再赋值，可以直接用加法结果表示。只考虑加一不会溢出的输入。
 
-先看构造器实际打印出来的[完整结果](../../../../../examples/mlir/first/results/add.mlir)。
+先看构造器实际打印出来的[完整结果](../../../../../examples/mlir/ir-construction/results/add.mlir)。
 
 <!-- mlir-example: built-add -->
 ```text
@@ -34,7 +34,7 @@ module {
 }
 ```
 
-接下来每一次创建都可以在这里找到落点。代码节选自同一份可编译的 [build.cpp](../../../../../examples/mlir/first/build.cpp)，沿用 LLVM 20.1.8 的接口。
+接下来每一次创建都可以在这里找到落点。代码节选自同一份可编译的 [build.cpp](../../../../../examples/mlir/ir-construction/src/build.cpp)，沿用 LLVM 20.1.8 的接口。
 
 ## 在 MLIRContext 中创建模块 {#先准备一个放函数的地方}
 
@@ -122,7 +122,7 @@ one ──────▶ └────────────┘
 
 `add` 和 `op` 指向同一条加法。知道它是整数加法时，可以直接问 `add.getLhs()` 左边是谁、`add.getRhs()` 右边是谁。写一个能遍历任意操作的工具时，只需拿到 `op`，按位置读 `op->getOperand(0)` 和 `op->getOperand(1)`。切换接口时，入口块里始终只有一条加法。
 
-`y` 则指向图右边的结果。下一条操作需要拿它当输入，回头查定义又能走回同一个 `op`。[构造程序](../../../../../examples/mlir/first/build.cpp)在打印前实际检查了这些对应关系。
+`y` 则指向图右边的结果。下一条操作需要拿它当输入，回头查定义又能走回同一个 `op`。[构造程序](../../../../../examples/mlir/ir-construction/src/build.cpp)在打印前实际检查了这些对应关系。
 
 ```cpp
 if (add.getLhs() != op->getOperand(0) ||
@@ -165,14 +165,14 @@ mod->print(llvm::outs());
 
 ## 漏掉返回，为什么报错在加号上
 
-用配套构造器的 `--unfinished` 选项跳过最后一次创建。`verify` 收到一份停在加法处的模块，输出的[诊断](../../../../../examples/mlir/first/results/diagnostics.txt)以这句话开始。
+用配套构造器的 `--unfinished` 选项跳过最后一次创建。`verify` 收到一份停在加法处的模块，输出的[诊断](../../../../../examples/mlir/ir-construction/results/diagnostics.txt)以这句话开始。
 
 ```text
 loc("add.toy":2:18): error:
   block with no terminator
 ```
 
-这里把第一条诊断折成两行，省略了后面打印的加法。验证器看到函数入口块最后放的是一条加法。加法没有说明怎样退出这个块，不能充当**终结操作**（terminator）。[这里的检查](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/IR/Verifier.cpp#L143-L160)把错误报告在实际存在的最后一条操作上。加法带着我们传入的 `at(2, 18)`，对应[源程序](../../../../../examples/mlir/first/add.toy)第二行的加号。缺失的返回指令自己没有位置可供报告。
+这里把第一条诊断折成两行，省略了后面打印的加法。验证器看到函数入口块最后放的是一条加法。加法没有说明怎样退出这个块，不能充当**终结操作**（terminator）。[这里的检查](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/IR/Verifier.cpp#L143-L160)把错误报告在实际存在的最后一条操作上。加法带着我们传入的 `at(2, 18)`，对应[源程序](../../../../../examples/mlir/ir-construction/inputs/add.toy)第二行的加号。缺失的返回指令自己没有位置可供报告。
 
 所以，插入点告诉构造器**下一条写到哪里**，源码位置告诉阅读诊断的人**这条从哪里来**。在同一行里，我们先为第 20 列的 1 建常量，再为第 18 列的加号建加法。两个次序本来就可以不同。
 
@@ -180,7 +180,7 @@ loc("add.toy":2:18): error:
 
 ## 编译构造器，验证生成的函数 {#亲手造出这个函数}
 
-在 [实验目录](../../../../../examples/mlir/first/README.md)下，将 `LLVM` 指向带头文件、库和 CMake 配置的 LLVM/MLIR 20.1.8 构建或安装目录。只需编译这一个工具即可试验。
+在 [实验目录](../../../../../examples/mlir/ir-construction/README.md)下，将 `LLVM` 指向带头文件、库和 CMake 配置的 LLVM/MLIR 20.1.8 构建或安装目录。只需编译这一个工具即可试验。
 
 ```sh
 cmake -S . -B runs/build -G Ninja \
@@ -191,7 +191,7 @@ runs/build/build --locations
 runs/build/build --unfinished
 ```
 
-最后一条预期失败。可以对照[带位置的输出](../../../../../examples/mlir/first/results/locations.mlir)找出源码第 3 行的返回。接着在自己的副本里，把函数改成 `return x + x`，尝试只用入口参数构造两处输入。打印出的加法应能通过上一章 `@double` 的查询，不再需要任何常量。
+最后一条预期失败。可以对照[带位置的输出](../../../../../examples/mlir/ir-construction/results/locations.mlir)找出源码第 3 行的返回。接着在自己的副本里，把函数改成 `return x + x`，尝试只用入口参数构造两处输入。打印出的加法应能通过上一章 `@double` 的查询，不再需要任何常量。
 
 下一步恢复 `if`。一旦出现两条路径，生成加法和返回时就得分别回答两个问题。该往哪个块里写？这个块里能引用哪个值？
 

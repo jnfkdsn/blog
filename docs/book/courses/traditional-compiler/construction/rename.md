@@ -12,7 +12,7 @@ import RenameTrace from './RenameTrace.vue'
 
 # 沿支配树重命名
 
-[上一节](./placement.md)已经确定，`carry` 的 H 和 J 都要给 x 放一条 φ。可以先替这两个结果各取一个新名字，把输入留空。下面就是[构造器](../../../../../examples/traditional/first/construct.py)刚为它们预留的位置。
+[上一节](./placement.md)已经确定，`carry` 的 H 和 J 都要给 x 放一条 φ。可以先替这两个结果各取一个新名字，把输入留空。下面就是[构造器](../../../../../examples/traditional/toycc/transforms/construct.py)刚为它们预留的位置。
 
 ```text
 H   v2.1 = φ [ ?, A ], [ ?, J ]
@@ -48,7 +48,7 @@ J → H                     │  └─ J
 
 把填表的时刻换到**每个前驱的末尾**，困难就消失了。走到 T 的末尾，x 的栈顶是刚累加出的 `v2.4`，这时就填好 J 来自 T 的那一格。走到 J 的末尾，栈顶是 J 自己的 φ 结果 `v2.2`，把它填进 H 来自 J 的那一格。J 里的加法更新的是 i，不会改变 x 的栈顶。写进表格的名字也不会随着弹栈而消失。
 
-下面逐步重放 [x 的改名记录](../../../../../examples/traditional/first/results/construction.txt)。两行分别列出 H、J 的结果和各自的两个输入。左侧是来源块，箭头后是从那里送来的版本。可以从“离开 T”往前后各走一步。
+下面逐步重放 [x 的改名记录](../../../../../examples/traditional/results/construction.txt)。两行分别列出 H、J 的结果和各自的两个输入。左侧是来源块，箭头后是从那里送来的版本。可以从“离开 T”往前后各走一步。
 
 <RenameTrace />
 
@@ -82,7 +82,7 @@ def visit(b):
 
 可以逐层检查这个过程。第一次来到某个块，父块的栈仍然完整，先访问过的兄弟都已经退栈。若两条路径带来不同的有效定义，上一节已在合流处给仍要使用的变量安排了 φ。压入块头定义后，每次普通读取就只需要沿祖先链找最近的定义。每处理一条指令，写入覆盖栈顶所代表的当前版本。到终结指令时，这个关系恰好适用于所有出边。退出前恢复原栈，下一棵子树也有了相同的保证。
 
-最后，把两条 φ 和它们的使用者放到一起读。下面省略下标、地址检查和与 x 无关的指令，保留[实际输出](../../../../../examples/traditional/first/results/construction.txt)里的版本号。
+最后，把两条 φ 和它们的使用者放到一起读。下面省略下标、地址检查和与 x 无关的指令，保留[实际输出](../../../../../examples/traditional/results/construction.txt)里的版本号。
 
 ```text
 A    set v2.3 10

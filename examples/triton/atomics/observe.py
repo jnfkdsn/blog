@@ -35,7 +35,7 @@ def save(dest,k):
  for ext in ['ttir','ttgir']:
   m=ir.parse_mlir_module(str((dest/f'kernel.{ext}').resolve()),ctx);m.context=ctx;(dest/f'{ext}.mlir').write_text(m.str_nodebug())
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,default=HERE.parent/'results/atomics');ap.add_argument('--check',action='store_true');ap.add_argument('--initial',type=int,default=0);args=ap.parse_args();args.out.mkdir(parents=True,exist_ok=True)
+ ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,default=HERE.parent/'runs/atomics');ap.add_argument('--check',action='store_true');ap.add_argument('--initial',type=int,default=0);args=ap.parse_args();args.out.mkdir(parents=True,exist_ok=True)
  os.environ.setdefault('TRITON_CACHE_DIR',str(HERE.parent/'.cache/atomics'));assert triton.__version__=='3.8.0'
  report={'triton':triton.__version__,'commit':'c01b6774b1865984607d89d89d3a10833de92037','target':'sm_89','gpu':args.check,'initial':args.initial,'cases':{}}
  for name,keep,sem,scope in [('tickets',True,'relaxed','gpu'),('count_only',False,'relaxed','gpu'),('cta_scope',True,'relaxed','cta'),('acq_rel',True,'acq_rel','gpu')]:

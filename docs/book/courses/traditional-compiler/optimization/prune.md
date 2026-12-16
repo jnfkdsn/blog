@@ -14,7 +14,7 @@ import RouteGraph from './RouteGraph.vue'
 
 从 B1 到 B3 的路断了，B3 还在。从 B3 到 B4 的路断了，B4 就消失了。删掉两条同样走不到的边，为什么会有两种结果？
 
-先在图里选 B3，对照「原图」和「传播」。再停在「修复」，看 B3 和 B4 各自还剩什么。图中的指令取自[优化器保存的四份程序](../../../../../examples/traditional/first/results/opt-propagation.txt)。
+先在图里选 B3，对照「原图」和「传播」。再停在「修复」，看 B3 和 B4 各自还剩什么。图中的指令取自[优化器保存的四份程序](../../../../../examples/traditional/results/opt-propagation.txt)。
 
 <RouteGraph />
 
@@ -31,7 +31,7 @@ B3    br False B4 B5    →    jump B5
 
 为什么要从入口走一遍？试想另一份程序里，B4 通往 B6，B6 又绕回 B4。即使已经切断这两个块和入口之间唯一的连接，数前驱时它们仍各有一个前驱。只删除前驱数为零的块，会把整个孤立的环留在图上。
 
-[`prune`](../../../../../examples/traditional/first/scalar.py) 先改所有常量分支，再调用[第 9 章的 `cfg`](../../../../../examples/traditional/first/dataflow.py)，一次得到可达的块和它们现在的前驱。**能从入口到达，才有保留一个块的必要。哪条边还存在，决定了它能从谁那里收值。**
+[`prune`](../../../../../examples/traditional/toycc/transforms/scalar.py) 先改所有常量分支，再调用[第 9 章的 `cfg`](../../../../../examples/traditional/toycc/analysis/dataflow.py)，一次得到可达的块和它们现在的前驱。**能从入口到达，才有保留一个块的必要。哪条边还存在，决定了它能从谁那里收值。**
 
 ## 把 φ 的实参跟着边一起改掉
 
@@ -61,7 +61,7 @@ v1.1 = phi [v1.2, B1] [v1.3, B2]
 
 ## 同样接错一个值，哪次能看出差别
 
-在常量传播之后、删边之前，故意把 B3 从 B2 收到的输入换成 1，随后照常修复 φ。对上面两种版本各试一次。运行 `python3 opt_demo.py phi`，可以核对[四次执行](../../../../../examples/traditional/first/results/opt-phi.txt)。
+在常量传播之后、删边之前，故意把 B3 从 B2 收到的输入换成 1，随后照常修复 φ。对上面两种版本各试一次。运行 `python3 -m experiments.optimization.opt_demo phi`，可以核对[四次执行](../../../../../examples/traditional/results/opt-phi.txt)。
 
 | B2 原来的赋值 | 正确转接 | 错接为 1 |
 |---|---|---|

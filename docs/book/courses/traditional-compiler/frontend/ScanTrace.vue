@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { scans } from '../../../../../examples/traditional/first/results/traces.json'
+import { scans } from '../../../../../examples/traditional/results/traces.json'
 const input = ref('abb')
 const at = ref(3)
 const rows = computed(() => scans[input.value])

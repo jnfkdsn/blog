@@ -18,7 +18,7 @@ fn twice(a: [i32]) -> i32 {
 }
 ```
 
-在这门单线程语言里，宿主借出数组，等函数返回或失败才重新观察数组。中途没有人读第一格，第二次写入又完整覆盖它。只要第一次检查成功，就一定能走到写入 2 的地方。所以[实际优化结果](../../../../../examples/traditional/first/results/opt-memory.txt)是
+在这门单线程语言里，宿主借出数组，等函数返回或失败才重新观察数组。中途没有人读第一格，第二次写入又完整覆盖它。只要第一次检查成功，就一定能走到写入 2 的地方。所以[实际优化结果](../../../../../examples/traditional/results/opt-memory.txt)是
 
 ```text
 addr  t0.1 v0 0
@@ -30,7 +30,7 @@ ret   2
 
 ## 在下一笔写入之前停下来
 
-将第二行赋值改成 `a[0] = x + 1`，得到 [`mayStop`](../../../../../examples/traditional/first/memory.toy)。假定第一格合法，初值为 9。
+将第二行赋值改成 `a[0] = x + 1`，得到 [`mayStop`](../../../../../examples/traditional/programs/memory.toy)。假定第一格合法，初值为 9。
 
 | x | 第一次写入后 | 求第二个右值 | 宿主最后看到 |
 |---|---|---|---|
@@ -40,7 +40,7 @@ ret   2
 如果提前删去第一笔写入，第二组输入的错误类别完全不变，数组却会保留 9。可以用下面的命令检查这个常常被漏掉的区别。
 
 ```sh
-python3 ssa_cli.py memory.toy --entry mayStop \
+python3 -m toycc --emit ssa programs/memory.toy --entry mayStop \
     --memory 9 --opt --run 0:1 2147483647
 ```
 
@@ -58,7 +58,7 @@ python3 ssa_cli.py memory.toy --entry mayStop \
 
 对 `twice` 而言，转发已经去掉最后一次读取，公共子表达式消除又把第二次地址检查合并到了第一次。逆向越过写 2 的指令，K 里就有了第一格。紧接着遇到写 1 的指令，可以删除。对 `mayStop`，两次写入之间多出的 `add` 恰好把这项保证清空。
 
-[`dse`](../../../../../examples/traditional/first/memory_opt.py) 只对已经检查过的位置这样做。即使删掉了写入，原先计算地址和右值的指令也先保留，随后由[死代码消除](./dead.md)逐条判断。这样一来，`a[0] = outside(1)` 中的那次调用就不会随着存储一起丢失。
+[`dse`](../../../../../examples/traditional/toycc/transforms/memory_opt.py) 只对已经检查过的位置这样做。即使删掉了写入，原先计算地址和右值的指令也先保留，随后由[死代码消除](./dead.md)逐条判断。这样一来，`a[0] = outside(1)` 中的那次调用就不会随着存储一起丢失。
 
 ## 放大到多个基本块
 

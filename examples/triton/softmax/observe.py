@@ -93,7 +93,7 @@ def launch(kernels, buffers, rows, split):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--out', type=Path, default=HERE.parent / 'results/softmax')
+    ap.add_argument('--out', type=Path, default=HERE.parent / 'runs/softmax')
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--bench', action='store_true')
     ap.add_argument('--triton-opt', type=Path)

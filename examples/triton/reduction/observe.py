@@ -22,7 +22,7 @@ def reduce_matrix(x,out,rows,cols,L:gl.constexpr,AXIS:gl.constexpr):
   gl.store(out+j,s,j<cols)
 
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,default=HERE.parent/'results/reduction');ap.add_argument('--check',action='store_true');ap.add_argument('--triton-opt',type=Path);args=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,default=HERE.parent/'runs/reduction');ap.add_argument('--check',action='store_true');ap.add_argument('--triton-opt',type=Path);args=ap.parse_args()
  args.out.mkdir(parents=True,exist_ok=True);os.environ.setdefault('TRITON_CACHE_DIR',str(HERE.parent/'.cache/reduction'))
  assert triton.__version__=='3.8.0'
  configs=[('rows_warp',BlockedLayout([1,1],[1,32],[4,1],[1,0]),1,'fp32'),('rows_split',BlockedLayout([1,1],[4,8],[1,4],[1,0]),1,'fp32'),('columns',BlockedLayout([1,1],[4,8],[1,4],[1,0]),0,'fp32'),('rows_local4',BlockedLayout([1,4],[4,8],[1,4],[1,0]),1,'fp32'),('rows_integer',BlockedLayout([1,1],[1,32],[4,1],[1,0]),1,'i32'),('rows_partition_integer',BlockedLayout([1,1],[4,8],[1,4],[1,0]),1,'i32')]

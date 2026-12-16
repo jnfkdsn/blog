@@ -54,7 +54,7 @@ B 较大时，实例数变少，每个实例处理更多数据；资源占用和
 
 ### 观察任务
 
-对照[转置消费案例的生成代码](../../../../../examples/pytorch-compiler/inductor/u1/results/transpose_consumer/output_code.py)，标出二维坐标各自的范围，以及每个输入的连续方向。再对照下一节行归约的 `xindex` 与 `r0_index`：前者选择输出行，后者选择同一行内参与归约的元素。
+对照[转置消费案例的生成代码](../../../../../examples/pytorch-compiler/inductor/fusion/results/transpose_consumer/output_code.py)，标出二维坐标各自的范围，以及每个输入的连续方向。再对照下一节行归约的 `xindex` 与 `r0_index`：前者选择输出行，后者选择同一行内参与归约的元素。
 
 ## 6.3 索引化简与公共表达式消除
 
@@ -147,7 +147,7 @@ answer = tl.max(acc, axis=1)
 
 第 ④ 章的 split reduction 把一个大归约拆成多个部分结果及最后汇总，增加实例间并行度。本节的 looped/persistent 决定每个实例内部怎样处理自己负责的范围。一个分层方案可以第一层采用 looped，最后汇总采用 persistent。
 
-已有 [U2 生成结果](../../../../../examples/pytorch-compiler/inductor/u2/results/report.json)恰好包含这三种情况：1000 长度的 persistent、8193 长度的 looped、少量超长行的两层组合。
+已有 [U2 生成结果](../../../../../examples/pytorch-compiler/inductor/reduction/results/report.json)恰好包含这三种情况：1000 长度的 persistent、8193 长度的 looped、少量超长行的两层组合。
 
 ### 资源与耗时对照
 

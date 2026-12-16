@@ -86,7 +86,7 @@ FX 在两边都出现了，来源不同。左边若图里漏了运算，先检�
 
 ### TVM 合成一个函数
 
-打开[同一份 FX 导入实验](../../../examples/compiler_comparison/results/from_fx.txt)的 `single`。先看标着 `Control` 的一段。直接用 `tvm.compile` 编译导入结果，VM 依次调用 `matmul`、`add`、`relu`，一共三次。开篇的一次调用从哪里来？
+打开[同一份 FX 导入实验](../../../examples/compilation-principles/graphs/results/from_fx.txt)的 `single`。先看标着 `Control` 的一段。直接用 `tvm.compile` 编译导入结果，VM 依次调用 `matmul`、`add`、`relu`，一共三次。开篇的一次调用从哪里来？
 
 我们在编译前显式跑了[五个 Relax 变换](https://github.com/apache/tvm/blob/1c60502cfba5ca4ed948e07bf6c064426418187d/python/tvm/relax/pipeline.py#L48-L100)。这版默认的构建流程没有其中最后两个融合步骤。跟着第一步 `LegalizeOps` 往下看。此时 Relax 已经能用 `R.call_tir` 调用三个具体的计算函数。每个函数用 TensorIR 写出循环、索引和读写的缓冲区，这样的函数叫 `PrimFunc`。下面省略类型和模块前缀。
 
@@ -127,7 +127,7 @@ return %4
 
 ### Inductor 的两次调用
 
-[另一份记录](../../../examples/compiler_comparison/results/returns.txt)中，`aot_graphs` 里还有三步。到 `post_grad_graphs`，矩阵乘法和加法已经变成 `aten.addmm`，它一次算出 `b + x @ w`。这里的改变发生在图上。
+[另一份记录](../../../examples/compilation-principles/graphs/results/returns.txt)中，`aot_graphs` 里还有三步。到 `post_grad_graphs`，矩阵乘法和加法已经变成 `aten.addmm`，它一次算出 `b + x @ w`。这里的改变发生在图上。
 
 从图到代码还有一步。Inductor 要给外部调用准备接收结果的缓冲区，还要把 ReLU 这样逐个位置的计算写成元素表达式。接着，调度器根据哪些计算读写哪些缓冲区来安排执行，检查旧空间能否交给下一个结果。这里的 `addmm` 已经选成普通外部调用，[调度器](https://github.com/pytorch/pytorch/blob/e2d141dbde55c2a4370fac5165b0561b6af4798b/torch/_inductor/scheduler.py#L3549-L3560)不会把它与后继合成一个内核。打开 `output_code`，就能看到这两次调用。
 
@@ -168,7 +168,7 @@ TVM 的 [FuseOps](./tvm/03_graph_optimization.md) 会沿使用关系寻找各条
 
 Inductor 仍能用 `addmm`。真正失效的是 `buf1 = buf0`。调度器把[图的输出也记成使用者](https://github.com/pytorch/pytorch/blob/e2d141dbde55c2a4370fac5165b0561b6af4798b/torch/_inductor/scheduler.py#L2352-L2355)，这时 ReLU 不再是 `buf0` 唯一剩下的使用者，不能通过[原地复用检查](https://github.com/pytorch/pytorch/blob/e2d141dbde55c2a4370fac5165b0561b6af4798b/torch/_inductor/scheduler.py#L515-L549)。在 `with_bias` 的 wrapper 里，`buf1` 有了自己的一次分配。`cpp_fused_relu_0(buf0, buf1)` 现在有两个参数，分别用来读和写。
 
-从 [`ir_post_fusion` 日志](../../../examples/compiler_comparison/results/returns.txt)可以直接看出这处差异。`op1` 是做 ReLU 的任务，`can_inplace` 表示这个使用者能否原地更新。下面简写了 `buf0.users`。
+从 [`ir_post_fusion` 日志](../../../examples/compilation-principles/graphs/results/returns.txt)可以直接看出这处差异。`op1` 是做 ReLU 的任务，`can_inplace` 表示这个使用者能否原地更新。下面简写了 `buf0.users`。
 
 ```text
 只返回 y    op1        True
@@ -219,7 +219,7 @@ TVM 这边也在 `m` 处分开。`matmul` 单独写出矩阵，剩下的 `add` �
 
 ### 三种返回方式对照
 
-把[三份 VM 程序](../../../examples/compiler_comparison/results/from_fx.txt)和[三份 wrapper](../../../examples/compiler_comparison/results/returns.txt)放在一起，表里每个箭头都分隔两次计算调用。表中简写了函数名，最后一列写两次调用间传的值。
+把[三份 VM 程序](../../../examples/compilation-principles/graphs/results/from_fx.txt)和[三份 wrapper](../../../examples/compilation-principles/graphs/results/returns.txt)放在一起，表里每个箭头都分隔两次计算调用。表中简写了函数名，最后一列写两次调用间传的值。
 
 | 返回 | TVM | Inductor | 传递 |
 |---|---|---|---|
@@ -268,9 +268,9 @@ def copied(x):
     return a, a.clone()
 ```
 
-在 PyTorch 直接执行，改第一项后第二项仍是 0。换回 Inductor 编译，结果也一样。翻到[生成的 C++ 节选](../../../examples/compiler_comparison/results/cpu.txt)就能看到前面那种“一次计算交两份结果”的实际例子。`cpp_fused_clone_relu_0` 算出一份 `tmp1`，接着对 `out_ptr0` 和 `out_ptr1` 各写一次。wrapper 给它准备了两块独立的存储。
+在 PyTorch 直接执行，改第一项后第二项仍是 0。换回 Inductor 编译，结果也一样。翻到[生成的 C++ 节选](../../../examples/compilation-principles/graphs/results/cpu.txt)就能看到前面那种“一次计算交两份结果”的实际例子。`cpp_fused_clone_relu_0` 算出一份 `tmp1`，接着对 `out_ptr0` 和 `out_ptr1` 各写一次。wrapper 给它准备了两块独立的存储。
 
-同一个 `copied` 函数经 TVM 导入、编译和执行，改完第一项再看第二项，却又读到 99。沿[这次实验的三份记录](../../../examples/compiler_comparison/results/cpu.txt)往前找，下面简写了变量名。
+同一个 `copied` 函数经 TVM 导入、编译和执行，改完第一项再看第二项，却又读到 99。沿[这次实验的三份记录](../../../examples/compilation-principles/graphs/results/cpu.txt)往前找，下面简写了变量名。
 
 ```text
 FX         clone = a.clone()
@@ -294,7 +294,7 @@ VM         make_tuple %2, %2
 
 TVM 的 VM 收到数组时，`main` 的接口已经编好了。若导入时写死 `[2,3]`，第二次就会在入口报出 `shape[0]` 不匹配，VM 不会回去重新追踪 Python。我们也可以在 `from_fx` 的输入说明里把 2 换成符号 `tvm.tir.Var("B", "int64")`。这次生成的 Relax 从 `[B,3]` 推出 `[B,2]`，编译一次，同一个 VM 就跑完了三批。两次都走了 FX 导入，差别在编译之前交给它的形状信息。
 
-代价也能在原来的例子里看见。两个版本都只调用一次 `fused_matmul_add_relu` 来算数值，符号版还要计算形状。翻到[符号版本的 LLVM 节选](../../../examples/compiler_comparison/results/batches.txt)，可以找到 `%B` 左移 3 位。这里要申请的临时空间是 `8 × B` 字节，正好放下 B 行、每行两个 FP32。矩阵乘法写入这块空间，加偏置就地更新，ReLU 再读它、写最终结果。即使传回两行，这份代码也和前面固定两行、只剩一次向量写入的版本不同。
+代价也能在原来的例子里看见。两个版本都只调用一次 `fused_matmul_add_relu` 来算数值，符号版还要计算形状。翻到[符号版本的 LLVM 节选](../../../examples/compilation-principles/graphs/results/batches.txt)，可以找到 `%B` 左移 3 位。这里要申请的临时空间是 `8 × B` 字节，正好放下 B 行、每行两个 FP32。矩阵乘法写入这块空间，加偏置就地更新，ReLU 再读它、写最终结果。即使传回两行，这份代码也和前面固定两行、只剩一次向量写入的版本不同。
 
 ### 动态形状也会带上条件
 
@@ -306,7 +306,7 @@ PyTorch 这边先接到五行的是包装后的 Python 函数。某个版本的 
 | 3×2 | True | 1 | 2 | 2 |
 | 3×4 | True | 1 | 1 | 1 |
 
-第一行限制了具体形状，五行需要另一个版本。意外的是第二行。已经打开动态形状，五行怎么还得交一张图？看[重新捕获的日志](../../../examples/compiler_comparison/results/batches.txt)，首先报告的失败条件是
+第一行限制了具体形状，五行需要另一个版本。意外的是第二行。已经打开动态形状，五行怎么还得交一张图？看[重新捕获的日志](../../../examples/compilation-principles/graphs/results/batches.txt)，首先报告的失败条件是
 
 ```text
 w.size()[1] == x.size()[0]
@@ -322,7 +322,7 @@ w.size()[1] == x.size()[0]
 
 最后再用 `return t, y` 的版本。保留权重和输入，只把偏置的第二项从 −0.5 改成 3。右下角成了 `−3 + 3 = 0`，其余三项也都非负。现在整张 `t` 和 `y` 逐项相等。能让调用者拿到两份指向同一块存储的结果吗？
 
-在[两份编译程序](../../../examples/compiler_comparison/returns.py)的原始返回值上各试一次。先写 `t[1,1] = 99`，再读 `y[1,1]`。两边都读到 0，符合原函数两个输出能独立修改的行为。再把偏置换回去，送给同一个 VM 和同一个 `run`。右下角又要同时交出 −3.5 和 0。如果只在那批相等的数据上比较返回瞬间的数值，就会漏掉误覆盖和共享存储这两种错误。
+在[两份编译程序](../../../examples/compilation-principles/graphs/returns.py)的原始返回值上各试一次。先写 `t[1,1] = 99`，再读 `y[1,1]`。两边都读到 0，符合原函数两个输出能独立修改的行为。再把偏置换回去，送给同一个 VM 和同一个 `run`。右下角又要同时交出 −3.5 和 0。如果只在那批相等的数据上比较返回瞬间的数值，就会漏掉误覆盖和共享存储这两种错误。
 
 这里可以沿两条路径反过来查。谁负责判断新输入适不适用？接口上的两项在哪一步各自得到存储？如果已经在导入时丢了复制，去查循环调度就太晚了。如果要知道最后到底写了几次，只读最初的图又太早了。
 
@@ -330,9 +330,9 @@ w.size()[1] == x.size()[0]
 
 在 Linux 上使用 PyTorch 2.7.1+cpu 和 C++ 编译器。TVM 部分使用带 LLVM 14 的 TVM 0.20.0，目标为 `llvm -num-cores=1`。把三个脚本放到同一目录，`batches.py` 会从 `returns.py` 导入模型。
 
-- [三种返回方式](../../../examples/compiler_comparison/returns.py)的 TVM 入口为 `python returns.py --tvm`。PyTorch 使用下方命令，用一份空缓存，以免复跑时跳过中间图日志。对照 [Inductor 节选](../../../examples/compiler_comparison/results/returns.txt)和 [TVM 各阶段](../../../examples/compiler_comparison/results/from_fx.txt)。[相邻 TVM 课程的原始记录](../../../examples/compiler_comparison/results/tvm.txt)中还有手写 Relax 的独立实验。
-- [双输出与复制](../../../examples/compiler_comparison/observe.py)加上 `--inductor` 和 `--relax` 两个选项，对照[写入前后与导入结果](../../../examples/compiler_comparison/results/cpu.txt)。
-- [批量变化](../../../examples/compiler_comparison/batches.py)运行 `TORCH_LOGS=recompiles python batches.py --tvm`，对照[图数与失败条件](../../../examples/compiler_comparison/results/batches.txt)。`python batches.py --llvm` 还会打印两份 VM 的完整 LLVM IR。后两个脚本去掉参数就能单跑 PyTorch。
+- [三种返回方式](../../../examples/compilation-principles/graphs/returns.py)的 TVM 入口为 `python returns.py --tvm`。PyTorch 使用下方命令，用一份空缓存，以免复跑时跳过中间图日志。对照 [Inductor 节选](../../../examples/compilation-principles/graphs/results/returns.txt)和 [TVM 各阶段](../../../examples/compilation-principles/graphs/results/from_fx.txt)。[相邻 TVM 课程的原始记录](../../../examples/compilation-principles/graphs/results/tvm.txt)中还有手写 Relax 的独立实验。
+- [双输出与复制](../../../examples/compilation-principles/graphs/observe.py)加上 `--inductor` 和 `--relax` 两个选项，对照[写入前后与导入结果](../../../examples/compilation-principles/graphs/results/cpu.txt)。
+- [批量变化](../../../examples/compilation-principles/graphs/batches.py)运行 `TORCH_LOGS=recompiles python batches.py --tvm`，对照[图数与失败条件](../../../examples/compilation-principles/graphs/results/batches.txt)。`python batches.py --llvm` 还会打印两份 VM 的完整 LLVM IR。后两个脚本去掉参数就能单跑 PyTorch。
 
 ```bash
 (

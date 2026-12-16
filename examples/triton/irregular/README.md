@@ -18,7 +18,7 @@ source ../artifacts/venvs/inductor-gpu/bin/activate
 
 | 章节 | 入口 | 观察与检查 |
 |---|---|---|
-| 01 | [model.py](./model.py) | 完整 Decoder、缓存/整段一致、因果前缀、FFN 行独立 |
+| 01 | [验证程序](./model.py)与[模型定义](../../shared/models/mini_decoder.py) | 完整 Decoder、缓存/整段一致、因果前缀、FFN 行独立 |
 | 02 | [moe.py](./moe.py) | token 与 expert 两种顺序、输入/路由/权重梯度 |
 | 03 | [indexing.py](./indexing.py) | gather 多维坐标、重复 scatter_add、梯度和排列 |
 | 04 | [routing.py](./routing.py)、[observe_dispatch.py](./observe_dispatch.py) | 双向映射及容量推演、GPU 分发与合并 |

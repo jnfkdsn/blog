@@ -14,7 +14,7 @@ pageClass: compact-tables
 
 ## 一条指令内部也有先后
 
-从 [bridge 的机器操作](../../../../../examples/traditional/first/results/backend-scan.txt)开始。为了对照后面的表，把虚拟名字缩短。
+从 [bridge 的机器操作](../../../../../examples/traditional/results/backend-scan.txt)开始。为了对照后面的表，把虚拟名字缩短。
 
 ```text
 0    y = add x 1
@@ -66,4 +66,4 @@ pageClass: compact-tables
 
 在允许一次分配中途换位置的实现里，还能只在调用附近保存、恢复 y。这里每个虚拟名字从头到尾只分配一个位置，因此一次跨调用，就限制了它的整段寿命。
 
-[完整占用表](../../../../../examples/traditional/first/results/backend-points.txt)里，x、y、r、z 依次是 `v0`、`t0.1`、`t1.1`、`t2.1`。[analyze](../../../../../examples/traditional/first/allocate.py)对每一点的占用集合两两连边，也为每个名字记录从最早到最晚出现的范围。下一篇先只保留范围，看看这个简化能换来什么。
+[完整占用表](../../../../../examples/traditional/results/backend-points.txt)里，x、y、r、z 依次是 `v0`、`t0.1`、`t1.1`、`t2.1`。[analyze](../../../../../examples/traditional/toycc/backend/x86/allocate.py)对每一点的占用集合两两连边，也为每个名字记录从最早到最晚出现的范围。下一篇先只保留范围，看看这个简化能换来什么。

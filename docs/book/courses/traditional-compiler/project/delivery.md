@@ -14,7 +14,7 @@ pageClass: compact-tables
 
 自己设计一个和前面示范不同的函数。保留一个必须跨调用才能用到的值，另有一条路径可以绕过该调用。让宿主能通过返回值以外的现象分辨两条路径，例如一笔可见写入，或者一次发生在失败之前的外部事件。
 
-先写接口说明。函数叫什么，视图怎样展开，哪些参数可以重叠，谁保证内存有效，布尔值怎样表示，结果何时可用？沿用[实验运行时](../../../../../examples/traditional/first/runtime.c)时，说明谁在什么时刻清除错误状态。先按这份说明列出几组宿主输入和预期观察，再运行编译器。这样即使树和机器碰巧犯了同一个错误，还有一份独立的判断依据。
+先写接口说明。函数叫什么，视图怎样展开，哪些参数可以重叠，谁保证内存有效，布尔值怎样表示，结果何时可用？沿用[实验运行时](../../../../../examples/traditional/runtime/runtime.c)时，说明谁在什么时刻清除错误状态。先按这份说明列出几组宿主输入和预期观察，再运行编译器。这样即使树和机器碰巧犯了同一个错误，还有一份独立的判断依据。
 
 ## 让自己的后端接手一项决定
 
@@ -24,15 +24,15 @@ pageClass: compact-tables
 
 ## 构造和检查交付物
 
-可以从以下命令起步。`mine.toy` 和 `client.c` 都由你准备。前一个文件交给教学编译器，后一个文件独立编译。示例命令使用 Linux x86-64，工作目录是 `examples/traditional/first`。
+可以从以下命令起步。`mine.toy` 和 `client.c` 都由你准备。前一个文件交给教学编译器，后一个文件独立编译。示例命令使用 Linux x86-64，工作目录是 `examples/traditional`。
 
 ```sh
 mkdir -p runs
-python3 x86.py mine.toy --opt --alloc scan --regs 2 \
+python3 -m toycc --emit asm mine.toy --opt --alloc scan --regs 2 \
     --report runs/mine.txt -o runs/mine.s
 gcc -c runs/mine.s -o runs/mine.o
 gcc -c client.c -o runs/client.o
-gcc runs/client.o runs/mine.o runtime.c outside.s -o runs/client
+gcc runs/client.o runs/mine.o runtime/runtime.c runtime/outside.s -o runs/client
 ./runs/client
 ```
 

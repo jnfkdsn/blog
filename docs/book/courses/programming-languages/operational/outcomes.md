@@ -60,15 +60,15 @@ if(fail, a, b)      ↦ fail
 
 按照我们的规则，`true + fail` 得到什么？左边虽然不是整数，却已经是一个值，求值上下文允许接着求右边。`v + fail` 因而给出 `fail`。如果解释器拿到左值就立刻检查它是不是整数，那么程序根本走不到右侧，行为就变了。
 
-对照[环境求值器](../../../../../examples/programming-languages/semantics/big.py)的加法分支，两个递归调用都在种类检查之前。Python 里还要特别小心，`True` 可以参与整数加法。这里使用 `type(a) is int`，避免教学语言悄悄继承宿主的这条规则。也可以用带独立标记的值表示整数和布尔值。
+对照[环境求值器](../../../../../examples/programming-languages/semantics/core/big.py)的加法分支，两个递归调用都在种类检查之前。Python 里还要特别小心，`True` 可以参与整数加法。这里使用 `type(a) is int`，避免教学语言悄悄继承宿主的这条规则。也可以用带独立标记的值表示整数和布尔值。
 
 ## 用完预算以后还没结束
 
 在[实验目录](../../../../../examples/programming-languages/semantics/README.md)运行下面几行。
 
 ```python
-from small import trace
-from terms import LOOP, add
+from core.small import trace
+from core.terms import LOOP, add
 
 for e in (add(1, add(2, 3)), add(1, LOOP)):
     print(trace(e, limit=1)[0])

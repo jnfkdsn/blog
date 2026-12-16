@@ -15,7 +15,7 @@ next:
 y = torch.relu(x @ w + b)
 ```
 
-打开这行代码在一块 NVIDIA GPU 上的[编译结果](../../../examples/pytorch-compiler/inductor/u1/results/linear_relu/output_code.py)，最外层依然是一个 Python 文件。往里看，有一处调用现成的矩阵乘法，还有一段新生成的 Triton 程序，专门负责加偏置和 ReLU。在文件里搜索 `def call`，就能在 `Runner` 的这个方法里先找到 `extern_kernels.mm`，再找到名字以 `.run` 结尾的内核调用。
+打开这行代码在一块 NVIDIA GPU 上的[编译结果](../../../examples/pytorch-compiler/inductor/fusion/results/linear_relu/output_code.py)，最外层依然是一个 Python 文件。往里看，有一处调用现成的矩阵乘法，还有一段新生成的 Triton 程序，专门负责加偏置和 ReLU。在文件里搜索 `def call`，就能在 `Runner` 的这个方法里先找到 `extern_kernels.mm`，再找到名字以 `.run` 结尾的内核调用。
 
 这份文件里能同时看到 AI 编译器的两项工作。**一项是为每段计算找到实现，另一项是把这些实现接成能运行的程序。** 前一项会深入到线程、内存和指令，后一项要知道谁先算、结果放哪里、谁接着用。
 
@@ -159,9 +159,9 @@ PyTorch 用一组运行时条件（guard）判断已有版本能否继续用。�
 
 ## 一段计算怎样交给 GPU
 
-回到开头那份程序。模型仍然只返回 `y`。这次看的是一份[已有的 GPU 实验记录](../../../examples/pytorch-compiler/inductor/u1/results/linear_relu/run_info.json)，用的是 PyTorch 2.14.1、Triton 3.8.0 和 RTX 4060 Laptop GPU。两个矩阵都是 4096×4096，偏置有 4096 项。
+回到开头那份程序。模型仍然只返回 `y`。这次看的是一份[已有的 GPU 实验记录](../../../examples/pytorch-compiler/inductor/fusion/results/linear_relu/run_info.json)，用的是 PyTorch 2.14.1、Triton 3.8.0 和 RTX 4060 Laptop GPU。两个矩阵都是 4096×4096，偏置有 4096 项。
 
-[FX 图](../../../examples/pytorch-compiler/inductor/u1/results/linear_relu/fx_graph_readable.py)仍然能认出矩阵乘法、加法和 ReLU。[调用程序](../../../examples/pytorch-compiler/inductor/u1/results/linear_relu/output_code.py)的两处计算简写如下。
+[FX 图](../../../examples/pytorch-compiler/inductor/fusion/results/linear_relu/fx_graph_readable.py)仍然能认出矩阵乘法、加法和 ReLU。[调用程序](../../../examples/pytorch-compiler/inductor/fusion/results/linear_relu/output_code.py)的两处计算简写如下。
 
 ```python
 extern_kernels.mm(x, w, out=buf0)

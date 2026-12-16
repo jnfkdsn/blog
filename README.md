@@ -6,14 +6,14 @@
 
 ## 先跑一台小编译器
 
-只需 Python 3.9 或更新版本，使用标准库。已有仓库时，从 `cd examples/traditional/first` 开始。也可以[只取这个实验包](https://jnfkdsn.github.io/blog/examples/labs/traditional.zip)，解压后从含 `examples` 的目录开始。
+只需 Python 3.9 或更新版本，使用标准库。已有仓库时，从 `cd examples/traditional` 开始。也可以[只取这个实验包](https://jnfkdsn.github.io/blog/examples/labs/traditional.zip)，解压后从含 `examples` 的目录开始。
 
 ```sh
 git clone https://github.com/jnfkdsn/blog.git
 cd blog
-cd examples/traditional/first
-python3 frontend.py shadow.toy --run true 10
-python3 frontend.py update.toy --run true 10
+cd examples/traditional
+python3 -m toycc programs/shadow.toy --run true 10
+python3 -m toycc programs/update.toy --run true 10
 ```
 
 ```text
@@ -21,11 +21,13 @@ shadow(true, 10)  result=10  calls=[7]
 update(true, 10)  result=7  calls=[7]
 ```
 
-两个函数都把 7 交给了外部函数。[第一份程序](./examples/traditional/first/shadow.toy)在分支里声明了一个新的 x，[第二份](./examples/traditional/first/update.toy)改写的是原来的 x。沿树执行和沿控制流图执行都要保留这个区别。用 `python3 ssa_cli.py update.toy --method idf` 再看一遍，找出出口从两条路接收不同值的位置。
+两个函数都把 7 交给了外部函数。[第一份程序](./examples/traditional/programs/shadow.toy)在分支里声明了一个新的 x，[第二份](./examples/traditional/programs/update.toy)改写的是原来的 x。沿树执行和沿控制流图执行都要保留这个区别。用 `python3 -m toycc --emit ssa programs/update.toy --method idf` 再看一遍，找出出口从两条路接收不同值的位置。
 
 - **自己构造编译器**　[项目路线](https://jnfkdsn.github.io/blog/book/labs/traditional.html)贯穿第 1–23 章，连接三次阶段实践。[独立包](https://jnfkdsn.github.io/blog/examples/labs/workshop.zip)可以从[扫描源码](./examples/traditional/workshop/README.md)写到 SSA，也能直接选一张图做[数据流、支配和重命名](./examples/traditional/workshop/BRIDGE.md)。
 - **观察模型执行**　从[八条短报的概率](./examples/language-models/text/README.md)开始，或在 CPU 上[跟踪一次生成](./examples/workloads/decoder/README.md)，把每步的缓存结果与完整前缀重算对齐。
 - **研究编译器输出**　[编译产物对读](./docs/book/labs/artifacts.md)把 LLVM IR、MLIR、Triton 和 Inductor 的生成代码与输入、命令和版本放在一起。只读记录无需 GPU。
+
+[参考工程](./examples/traditional/README.md)给出各模块的源码入口，[复现手册](./examples/traditional/GUIDE.md)列出命令和预期结果。自己实现时，建议把代码放进自己的项目，单独保存版本和测试。
 
 ## 按目录查找
 

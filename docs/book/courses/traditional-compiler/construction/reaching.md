@@ -14,7 +14,7 @@ pageClass: compact-tables
 
 ## 同一条入边上的两个来源
 
-[`mark`](../../../../../examples/traditional/first/mark.toy) 记下 `old = a[0]`，从零开始递增 i。只要 i 超过 old，就把 `outside(i)` 写入 `b[0]` 并退出。最后返回 `i - a[0]`。下面保留[块表](../../../../../examples/traditional/first/results/mark.txt)的编号，用源码里的名字缩写各块。
+[`mark`](../../../../../examples/traditional/programs/mark.toy) 记下 `old = a[0]`，从零开始递增 i。只要 i 超过 old，就把 `outside(i)` 写入 `b[0]` 并退出。最后返回 `i - a[0]`。下面保留[块表](../../../../../examples/traditional/results/mark.txt)的编号，用源码里的名字缩写各块。
 
 ```text
  A   old = a[0]；i = 0       → B1
@@ -27,7 +27,7 @@ B3   return i - a[0]
 
 先遮住减法的右边，只看左边的 `v4`，它代表第 4 号声明 i。程序里有两处给它写值的指令。用 $d_0$ 表示 A 的第 4 条指令 `set v4 0`，用 $d_1$ 表示 B2 的第 2 条指令 `set v4 t3`。沿任意一次正常到达减法的执行往回走，遇到的**第一处**对 i 的写入，就是这次读取的来源。
 
-让 a 和 b 指向不同的格子。[四次实际执行](../../../../../examples/traditional/first/results/flow.txt)的末段如下。
+让 a 和 b 指向不同的格子。[四次实际执行](../../../../../examples/traditional/results/flow.txt)的末段如下。
 
 | `a[0]`、n | 最后怎样走到 B3 | 最后的写入 | 减法读到的 i |
 |---|---|---|---:|
@@ -59,7 +59,7 @@ $$
 f_B(X)=\mathrm{GEN}_B\cup(X\setminus\mathrm{KILL}_B).
 $$
 
-把当前的入口集合 $\mathrm{IN}[B]$ 代进去，便得到 $\mathrm{OUT}[B]=f_B(\mathrm{IN}[B])$。[教学编译器的 `reaching` 函数](../../../../../examples/traditional/first/dataflow.py)先收集程序里各变量的定义位置，算好每块的 GEN 和 KILL。后来回边送来新的消息，换一个 X 再算一次就行，不必重扫块里的每条指令。
+把当前的入口集合 $\mathrm{IN}[B]$ 代进去，便得到 $\mathrm{OUT}[B]=f_B(\mathrm{IN}[B])$。[教学编译器的 `reaching` 函数](../../../../../examples/traditional/toycc/analysis/dataflow.py)先收集程序里各变量的定义位置，算好每块的 GEN 和 KILL。后来回边送来新的消息，换一个 X 再算一次就行，不必重扫块里的每条指令。
 
 这也说明了块传递函数省去了什么。若要回答中间那次读取，仍然得从入口逐条算到读的位置。直接拿出口集合去查，会把未来的 $d_3$ 交给过去的使用者。
 

@@ -37,7 +37,7 @@ def mapping(encoding,shape,builder):
  return {'encoding':str(builder.get_distributed_ty(builder.get_half_ty(),shape,attr)), 'shape':shape,'bases':bases,'positions':entries}
 
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,default=HERE.parent/'results/matrix_fragments');ap.add_argument('--check',action='store_true');ap.add_argument('--triton-opt',type=Path);ap.add_argument('--warp-grid',nargs=2,type=int,default=[2,2]);args=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,default=HERE.parent/'runs/matrix_fragments');ap.add_argument('--check',action='store_true');ap.add_argument('--triton-opt',type=Path);ap.add_argument('--warp-grid',nargs=2,type=int,default=[2,2]);args=ap.parse_args()
  assert triton.__version__=='3.8.0';assert args.warp_grid in [[2,2],[1,4],[4,1]]
  args.out.mkdir(parents=True,exist_ok=True);os.environ.setdefault('TRITON_CACHE_DIR',str(HERE.parent/'.cache/matrix_fragments'))
  ctx=ir.context();ir.load_dialects(ctx);nvidia.load_dialects(ctx);builder=gluon_ir.GluonOpBuilder(ctx)

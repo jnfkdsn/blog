@@ -13,7 +13,7 @@ stack (13, [7], None)
 fault (97, [7], None)
 ```
 
-两行来自[同一次实验](../../../../../examples/traditional/first/results/backend-fault.txt)。括号里依次是返回值、外部调用记录和宿主数组，这个函数没有数组。两边都向外部发送过一次 7，都没有报告错误。调用者给的 x 都是 5。
+两行来自[同一次实验](../../../../../examples/traditional/results/backend-fault.txt)。括号里依次是返回值、外部调用记录和宿主数组，这个函数没有数组。两边都向外部发送过一次 7，都没有报告错误。调用者给的 x 都是 5。
 
 为了复现一个后端错误，实验只在一份临时副本里改变了一个值的保存位置。先把改动遮住。如果只知道这两行输出，能把问题缩小到什么范围？
 
@@ -22,22 +22,22 @@ fault (97, [7], None)
 `bridge` 的返回表达式是 `(x+1) + outside(7)`。若最后一步仍是一条正确的加法，`outside` 也确实交回 7，那么另一个输入应该是 90。这个推断有两个前提。仅仅看到日志里的 7，还不能说明调用者从返回寄存器中拿到的也是 7。
 
 ```sh
-python3 ssa_cli.py backend.toy --entry bridge --opt --run 5
-python3 native.py backend.toy --entry bridge --run 5
-python3 backend_demo.py
+python3 -m toycc --emit ssa programs/backend.toy --entry bridge --opt --run 5
+python3 -m toycc.native programs/backend.toy --entry bridge --run 5
+python3 -m experiments.backend.backend_demo
 ```
 
 第一条把树、普通控制流图和优化前后的两种 SSA 放在一起。第二条检查各个正常后端。前两条都得到 13。第三条还会构造故障副本，重新运行两份代码，校验前面的 13 与 97 都能复现。若要直接看到它打印两行对照，可以运行
 
 ```sh
-python3 -c 'import backend_demo as b; print(b.fault(b.observations()["stack-asm"]))'
+python3 -c 'from experiments.backend import backend_demo as b; print(b.fault(b.observations()["stack-asm"]))'
 ```
 
 原版正常，只能说明这组输入在已经试过的路径上没有暴露分歧。要找到错误的理由，还得把副本和原件放在同一个调用现场观察。
 
 ## 第一次出现差异的三个位置
 
-看 [fault](../../../../../examples/traditional/first/backend_demo.py) 实际替换的两处指令。全栈槽版把 y 写到 `-8(%rbp)`，故障版把 y 留在 `%r10`。相应的取值位置也改了。下表只摘出和这两个数有关的指令。
+看 [fault](../../../../../examples/traditional/experiments/backend/backend_demo.py) 实际替换的两处指令。全栈槽版把 y 写到 `-8(%rbp)`，故障版把 y 留在 `%r10`。相应的取值位置也改了。下表只摘出和这两个数有关的指令。
 
 | 执行到这里 | 全栈槽版本 | 故障副本 |
 |---|---|---|
@@ -49,7 +49,7 @@ python3 -c 'import backend_demo as b; print(b.fault(b.observations()["stack-asm"
 
 **第一次作出不可靠的决定**发生在把 y 的位置改成 `%r10` 时。y 活过调用，这个位置却不受保护。刚刚写完时，两边都确实把 6 存到了各自声称的位置，暂时看不到数值分歧。
 
-**最迟到哪一条指令，旧值一定已经丢失？** [outside.s](../../../../../examples/traditional/first/outside.s) 先调用 `record`，再执行 `movl $90, %r10d`。前者也有权改写这个寄存器。只读这份汇编，无法断言 6 第一次消失在何处，却能确定返回前 `%r10d` 已经是 90。此时 `%eax` 里仍是 `record` 返回的 7。两份代码随后都把这个 7 保存在了第二个槽里。
+**最迟到哪一条指令，旧值一定已经丢失？** [outside.s](../../../../../examples/traditional/runtime/outside.s) 先调用 `record`，再执行 `movl $90, %r10d`。前者也有权改写这个寄存器。只读这份汇编，无法断言 6 第一次消失在何处，却能确定返回前 `%r10d` 已经是 90。此时 `%eax` 里仍是 `record` 返回的 7。两份代码随后都把这个 7 保存在了第二个槽里。
 
 **错误作为算术输入出现**是在加载 y 的那条指令上。现在一个版本取到 6，另一个取到 90。再加上同一个 7，才有了 13 和 97。这个实验只靠这段直线指令和寄存器约定就能逐步复算，不需要假设其他编译选项下的外部函数也恰好留下 90。
 
@@ -57,14 +57,14 @@ python3 -c 'import backend_demo as b; print(b.fault(b.observations()["stack-asm"
 
 删掉 `outside` 里的那次改写，故障副本可能暂时算对。可另一位宿主作者完全可以在那个位置放 91。应当重新满足调用边界的保存条件，例如保留原来的栈槽，或者像默认分配那样选择 `%rbx` 并在两端保存和恢复它。
 
-还有一个容易忽视的区别。[分配检查器](../../../../../examples/traditional/first/allocate.py)可以拒绝把 y 直接分配到 `%r10` 的错误位置表。这里改动发生在它已经检查过的汇编生成结果里。单独给分配器加测试，不能保证最后写进文件的寄存器名就是它选中的那个。
+还有一个容易忽视的区别。[分配检查器](../../../../../examples/traditional/toycc/backend/x86/allocate.py)可以拒绝把 y 直接分配到 `%r10` 的错误位置表。这里改动发生在它已经检查过的汇编生成结果里。单独给分配器加测试，不能保证最后写进文件的寄存器名就是它选中的那个。
 
 ```sh
-python3 -m unittest test_backend.Mechanics.test_illegal_homes
-python3 test_backend.py
+python3 -m unittest tests.test_backend.Mechanics.test_illegal_homes
+python3 -m tests.test_backend
 ```
 
-[原生对照](../../../../../examples/traditional/first/results/backend-comparisons.txt)覆盖 13 个输入模块，每种组合 1,396 次调用。全栈槽、线性扫描、着色分别配合两种 SSA 和优化开关，一共 16,752 次。每次都对照源解释器和普通图，检查正常结果或错误、外部事件和整块宿主内存。这些程序都有界，输入也有限。对某条从未触发过的路径，单凭这份报告还不能断言它正确。
+[原生对照](../../../../../examples/traditional/results/backend-comparisons.txt)覆盖 13 个输入模块，每种组合 1,396 次调用。全栈槽、线性扫描、着色分别配合两种 SSA 和优化开关，一共 16,752 次。每次都对照源解释器和普通图，检查正常结果或错误、外部事件和整块宿主内存。这些程序都有界，输入也有限。对某条从未触发过的路径，单凭这份报告还不能断言它正确。
 
 ## 地址没变，内容呢
 
@@ -77,7 +77,7 @@ python3 test_backend.py
 
 两次都在第一轮写了 1。把最后一次读取换成入口的 old，就把第二行也算成了 1。可是地址本身由 a 的起点和下标 0 决定。循环没有改变这份视图，能到达出口还说明入口的下标检查已经成功。为什么要再算一次地址？
 
-对照[实际生成的两份指令表](../../../../../examples/traditional/first/results/backend-choices.txt)，A 中的 `t0.1` 就是第一次取到的地址。
+对照[实际生成的两份指令表](../../../../../examples/traditional/results/backend-choices.txt)，A 中的 `t0.1` 就是第一次取到的地址。
 
 ```text
 两版入口 A                 未优化的出口 B3
@@ -100,8 +100,8 @@ load t1.1 t0.1             load t8.1 t7.1
 原先 mark 为最后一次取址保留起点和长度。现在只需保留已经算出的地址。两个版本还要保留 i 和写 b 的地址。为什么 `9 → 8` 仍然要扣 72 字节？两版都保存一个寄存器，少掉的那个槽正好变回[八字节对齐填充](./frame.md)。
 
 ```sh
-python3 native.py mark.toy --entry mark --memory 0,0 --run 0:1 1:1 1
-python3 native.py mark.toy --entry mark --memory 0,0 --run 0:1 0:1 1
+python3 -m toycc.native programs/mark.toy --entry mark --memory 0,0 --run 0:1 1:1 1
+python3 -m toycc.native programs/mark.toy --entry mark --memory 0,0 --run 0:1 0:1 1
 ```
 
 两次都给宿主两格初值为 0 的内存。`a` 始终指向第一格，只把 `b` 的起点从 1 改为 0。对照输出中的三项，调用记录都是 `[1]`，写完后的内存从 `[0, 1]` 变成 `[1, 0]`，返回值也从 1 变成 0。第二次运行时，第二格一直没有人碰过。

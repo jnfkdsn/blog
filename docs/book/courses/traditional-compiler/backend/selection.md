@@ -25,17 +25,17 @@ ret t0.1
 
 ## 先让每个名字都有地方可去
 
-在 `examples/traditional/first` 里运行
+在 `examples/traditional` 里运行
 
 ```sh
 mkdir -p runs
-python3 x86.py backend.toy --alloc stack \
+python3 -m toycc --emit asm programs/backend.toy --alloc stack \
     --report runs/stack.txt -o runs/stack.s
 ```
 
-[位置表](../../../../../examples/traditional/first/results/backend-stack.txt)把 `v0`、`v1` 和 `t0.1` 安排在相对 `%rbp` 偏移 −16、−24 和 −8 的槽里。这里 `%rbp` 是函数进入后设定的固定参照点，负偏移对应较低的地址。为了让机器整数、指针和临时复制都能使用同一套槽，每个位置统一占 8 字节。对 i32 只解释低 4 字节。
+[位置表](../../../../../examples/traditional/results/backend-stack.txt)把 `v0`、`v1` 和 `t0.1` 安排在相对 `%rbp` 偏移 −16、−24 和 −8 的槽里。这里 `%rbp` 是函数进入后设定的固定参照点，负偏移对应较低的地址。为了让机器整数、指针和临时复制都能使用同一套槽，每个位置统一占 8 字节。对 i32 只解释低 4 字节。
 
-[生成的汇编](../../../../../examples/traditional/first/results/backend-stack-asm.txt)中，入口已经把两个参数寄存器的内容存到各自的槽里。沿着 `plus(8,3)` 读主体。
+[生成的汇编](../../../../../examples/traditional/results/backend-stack-asm.txt)中，入口已经把两个参数寄存器的内容存到各自的槽里。沿着 `plus(8,3)` 读主体。
 
 ```text
 movl -16(%rbp), %eax     # eax ← 8
@@ -52,7 +52,7 @@ jmp .L.plus.done
 
 ## 一条源操作可以展开，几条也可以合起来
 
-[后端入口](../../../../../examples/traditional/first/x86.py)先让 [select](../../../../../examples/traditional/first/machine.py) 选择机器操作。里面还可以出现虚拟名字。到 `emit` 才知道右操作数到底是立即数、寄存器还是栈槽，因而能把它写成 `$3`、`%ebx` 或 `-24(%rbp)`。在这两个阶段之间，我们可以换分配器，不必重写如何处理第 17 章的错误语义。
+[后端入口](../../../../../examples/traditional/toycc/driver.py)先让 [select](../../../../../examples/traditional/toycc/backend/x86/machine.py) 选择机器操作。里面还可以出现虚拟名字。到 `emit` 才知道右操作数到底是立即数、寄存器还是栈槽，因而能把它写成 `$3`、`%ebx` 或 `-24(%rbp)`。在这两个阶段之间，我们可以换分配器，不必重写如何处理第 17 章的错误语义。
 
 观察下面三个形状。
 
@@ -64,7 +64,7 @@ jmp .L.plus.done
 
 最后一种选择值得细看。假如用 `lt` 产生一个普通布尔值，机器先用 `cmpl` 设置标志，再用 `setl` 取出 0 或 1，最后才有一个能存入槽的整数。紧接着的分支可能又要对它做一次测试。
 
-在 [descend 的选择结果](../../../../../examples/traditional/first/results/backend-scan.txt)里，可以直接读到 `jl v0 1 B1 B2`。这是后端的一条复合操作。它要比较 n 和 1，并根据结果在两个块之间选择。展开时写成下面的形状。
+在 [descend 的选择结果](../../../../../examples/traditional/results/backend-scan.txt)里，可以直接读到 `jl v0 1 B1 B2`。这是后端的一条复合操作。它要比较 n 和 1，并根据结果在两个块之间选择。展开时写成下面的形状。
 
 ```text
 movl  n所在的位置, %eax
@@ -85,8 +85,8 @@ jmp   B2
 
 对照 `plus` 和比较分支。选择器可以决定让一次比较直接供跳转使用，却还不知道加法的两个输入将在哪些位置。整个教学编译器里，能看到两种研究选择的方法。
 
-- 实际运行 `x86.py` 时，[machine.py](../../../../../examples/traditional/first/machine.py) 按局部形状改写操作，生成的 `jl` 还带着两个待比较的值和两个目标块。等分配器给出位置，[发射器](../../../../../examples/traditional/first/x86.py)才把它实现为装入、比较、条件跳转和另一次跳转。在列表里看见一个 `jl`，不能据此把机器指令数记成一。
-- 下一篇的 [cover.py](../../../../../examples/traditional/first/cover.py) 单独研究另一种选择算法。它先限定允许使用的模式与代价，再在一棵树上找最优覆盖。可以运行这个实验检查推导。编译 `plus` 时没有调用它。
+- 实际运行 `python3 -m toycc --emit asm` 时，[machine.py](../../../../../examples/traditional/toycc/backend/x86/machine.py) 按局部形状改写操作，生成的 `jl` 还带着两个待比较的值和两个目标块。等分配器给出位置，[发射器](../../../../../examples/traditional/toycc/backend/x86/x86.py)才把它实现为装入、比较、条件跳转和另一次跳转。在列表里看见一个 `jl`，不能据此把机器指令数记成一。
+- 下一篇的 [cover.py](../../../../../examples/traditional/experiments/backend/cover.py) 单独研究另一种选择算法。它先限定允许使用的模式与代价，再在一棵树上找最优覆盖。可以运行这个实验检查推导。编译 `plus` 时没有调用它。
 
 这些局部规则已经能生成可工作的程序。但一旦一个计算可以被多种指令覆盖，选择当前看起来最大的一块，可能迫使下一步多装入一个值。下一篇把这种牵连写成能求解的问题。
 

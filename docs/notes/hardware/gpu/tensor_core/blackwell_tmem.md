@@ -72,7 +72,7 @@ SM100 把这份状态放进矩阵单元能直接读写的片上存储。对本�
 
 读出布局把 64 行分成四段，每个 warp 持有 16 行。lane 0…15 各占一行的左 32 列，lane 16…31 取同一批行的右 32 列。于是 D[17,5] 出现在 **warp 1、lane 1 的第 5 号字**。这里的第 17 行指逻辑矩阵行。M=64 的布局和读形状一起决定它如何分布，硬套上一节全高面板的公式会找错人。
 
-写布局则让一个 warp 每次负责两行，每条线程写四个相邻 FP32。warp 0 先写行 0、1，下一批是 8、9，再下一批是 16、17。在行 17 中，lane 16 管列 0…3，**lane 17** 管列 4…7。D[17,5] 因而要从 warp 1 的 lane 1 换到 warp 0 的 lane 17。一条 warp 内的 shuffle 到不了对面的 warp。在这份 PTX 中，线程把结果写进 shared，同步后用 `ldmatrix` 按新归属取回。枚举全块 4,096 个输出，有 **3,072 个换了 warp**。[两种布局的坐标与地址复算](../../../../../examples/hardware/tensor_core/tmem_ownership.py)
+写布局则让一个 warp 每次负责两行，每条线程写四个相邻 FP32。warp 0 先写行 0、1，下一批是 8、9，再下一批是 16、17。在行 17 中，lane 16 管列 0…3，**lane 17** 管列 4…7。D[17,5] 因而要从 warp 1 的 lane 1 换到 warp 0 的 lane 17。一条 warp 内的 shuffle 到不了对面的 warp。在这份 PTX 中，线程把结果写进 shared，同步后用 `ldmatrix` 按新归属取回。枚举全块 4,096 个输出，有 **3,072 个换了 warp**。[两种布局的坐标与地址复算](../../../../../examples/hardware/gpu/tensor_core/tmem_ownership.py)
 
 ![同一 warp 的两种 v4 写回，一种铺满两行，另一种分散在十六行的左右两半](./tmem-store-sectors.svg)
 
@@ -85,7 +85,7 @@ SM100 把这份状态放进矩阵单元能直接读写的片上存储。对本�
 | 四个 warp、每个八条写，逐指令累加 | 512 次 sector 覆盖 | 1,024 次 sector 覆盖 |
 | 整块输出覆盖的不同 sector | 512 | 512 |
 
-图右侧在每个触及的 sector 中只写 16 B，后续指令才写另一半。图左侧把相邻两个线程的 16 B 接在一起，一次就填满 32 B。两版各有一笔开销。一个在 CTA 内交换数据并同步，另一个增加逐条写指令覆盖的 sector 数。二者写出的有用数据都是 16 KiB。离线反汇编也能在重排版看到 `STS.128` 和 `LDSM.16.M88.4`。这能确认重排落到了机器指令。哪版更快、实际到显存多少字节，仍需 SM100 上相同条件的计时与计数。[保留原读者的完整 PTX](../../../../../examples/hardware/tensor_core/tmem_reader_store.ptx) · [单 CTA 编译输入与配置](../../../../../examples/triton/results/warp_specialization/report.json) · [sector 的计算口径](../microarch/global_access)
+图右侧在每个触及的 sector 中只写 16 B，后续指令才写另一半。图左侧把相邻两个线程的 16 B 接在一起，一次就填满 32 B。两版各有一笔开销。一个在 CTA 内交换数据并同步，另一个增加逐条写指令覆盖的 sector 数。二者写出的有用数据都是 16 KiB。离线反汇编也能在重排版看到 `STS.128` 和 `LDSM.16.M88.4`。这能确认重排落到了机器指令。哪版更快、实际到显存多少字节，仍需 SM100 上相同条件的计时与计数。[保留原读者的完整 PTX](../../../../../examples/hardware/gpu/tensor_core/tmem_reader_store.ptx) · [单 CTA 编译输入与配置](../../../../../examples/triton/results/warp_specialization/report.json) · [sector 的计算口径](../microarch/global_access)
 
 ## 5. 两个 CTA 协作时，远端的半份 B 去了哪里
 
@@ -97,7 +97,7 @@ SM100 的 `cta_group::2` 允许同一 cluster 内 rank 最低位不同的一对 
 
 让 B 中只有 B[2,133]=3 非零，再取 A[9,2]=7、A[137,2]=−4。B[2,133] 在 rank 1 的 shared 中，局部列是 5。rank 0 的 D[9,133] 应得 **21**，rank 1 的 D[137,133] 应得 **−12**。如果每边只用本地 A 和本地 B 做一次普通矩阵乘，rank 0 连第 133 列都没有，算不出 21。这就是双 CTA 矩阵路径需要提供的跨边供数能力。在 NVIDIA 公布的双 SM 分区图中，两边的 Tensor Core 都需要本地与对端供给的半份 B。软件交给双 CTA 指令两份输入描述符，无需为那个 21 显式写一条 peer load 再复制半份 B。结果仍分开存。若两边首列都为 0，这两个 D 各自在本地 lane 9、列 133，甚至格地址都同为 `0x00090085`。区分它们还要说清是哪一个 CTA 的 TMEM。[NVIDIA 的双 SM MMA 分区图，第 8 页](https://semianalysis.com/wp-content/uploads/2025/03/The-Present-and-Future-of-CUTLASS-Tensor-Core-Programming-Vijay-Thakkar.pdf#page=8)
 
-合作的代价也能用 21 来解释。rank 0 已搬完自己的 A 和 B 时，对端若还欠 B[2,133]，整条矩阵操作仍不能发起。下面是一份完整的 Gluon 双 CTA 内核为**同样的 256×256×16** 形状离线生成的关键顺序。保留操作和实际常量，省去地址计算与谓词寄存器名。[Gluon 原函数](https://github.com/triton-lang/triton/blob/c01b6774b1865984607d89d89d3a10833de92037/python/tutorials/gluon/14-multicta.py#L362-L399) · [完整双 CTA PTX](../../../../../examples/hardware/tensor_core/two_cta_tile.ptx)
+合作的代价也能用 21 来解释。rank 0 已搬完自己的 A 和 B 时，对端若还欠 B[2,133]，整条矩阵操作仍不能发起。下面是一份完整的 Gluon 双 CTA 内核为**同样的 256×256×16** 形状离线生成的关键顺序。保留操作和实际常量，省去地址计算与谓词寄存器名。[Gluon 原函数](https://github.com/triton-lang/triton/blob/c01b6774b1865984607d89d89d3a10833de92037/python/tutorials/gluon/14-multicta.py#L362-L399) · [完整双 CTA PTX](../../../../../examples/hardware/gpu/tensor_core/two_cta_tile.ptx)
 
 ```text
 两个 CTA 各出一个 warp    alloc.cta_group::2，256 列
@@ -110,7 +110,7 @@ rank 0 的指定 warp        等两边输入就绪，elect 出一个线程
 两个 CTA                  同步，成对 dealloc 256 列
 ```
 
-这里有三处值得对着数字读。第一，8192 B 正好是**每边**的 A 与 B 各 4096 B。发起者要看见两边的输入都已到达。第二，idesc 的 M=256、N=256 及 FP32 累加给出 `0x10400010`，真实内核的 B 沿 N 连续，又设置 bit 16，得到 **`0x10410010`**。选择双 CTA 的是指令上的 `cta_group::2`。第三，mask=3 把矩阵完成通知送给 rank 0 和 1，各自可以在本地取结果。每边 4 个 warp、每个 warp 32 条线程、每条线程四次各取 64 个字，合计 4×32×4×64 个 FP32，恰好是本地 128×256 半块。跨 K 保留的 D 可以一直放在 TMEM，但一次读出这么宽的片段，寄存器压力会集中出现在 epilogue，这也是可以分片读取、分片消费的地方。只有在最后一次 TMEM 访问已收束后，两个 CTA 的规定 warp 才能一起回收这份分配。[PTX 指令描述符与矩阵操作](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#tcgen05-instruction-descriptor) · [完整双 CTA PTX](../../../../../examples/hardware/tensor_core/two_cta_tile.ptx)
+这里有三处值得对着数字读。第一，8192 B 正好是**每边**的 A 与 B 各 4096 B。发起者要看见两边的输入都已到达。第二，idesc 的 M=256、N=256 及 FP32 累加给出 `0x10400010`，真实内核的 B 沿 N 连续，又设置 bit 16，得到 **`0x10410010`**。选择双 CTA 的是指令上的 `cta_group::2`。第三，mask=3 把矩阵完成通知送给 rank 0 和 1，各自可以在本地取结果。每边 4 个 warp、每个 warp 32 条线程、每条线程四次各取 64 个字，合计 4×32×4×64 个 FP32，恰好是本地 128×256 半块。跨 K 保留的 D 可以一直放在 TMEM，但一次读出这么宽的片段，寄存器压力会集中出现在 epilogue，这也是可以分片读取、分片消费的地方。只有在最后一次 TMEM 访问已收束后，两个 CTA 的规定 warp 才能一起回收这份分配。[PTX 指令描述符与矩阵操作](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#tcgen05-instruction-descriptor) · [完整双 CTA PTX](../../../../../examples/hardware/gpu/tensor_core/two_cta_tile.ptx)
 
 若在完整 PTX 里找这次交接，最短的线索是这三个操作数。两条指令受同一个选举谓词保护，矩阵目的地址和完成通知的地址则各有所指。
 
@@ -120,7 +120,7 @@ mov.b16 %rs1, 3;
 @%p20 tcgen05.commit.cta_group::2.mbarrier::arrive::one.shared::cluster.multicast::cluster.b64 [%r32], %rs1;
 ```
 
-`%r453` 指向给这次乘加分配的 TMEM，`%r32` 指向完成 barrier，`%rs1` 选择收到通知的 CTA。最后要做 bias 的读者在第二个地址等，在第一个地址取数据。这个完整内核实际选择转换成 FP16 后经 shared 写回，和开头直接做 bias 的教学排程可以在同一处分岔。[双 CTA PTX](../../../../../examples/hardware/tensor_core/two_cta_tile.ptx)
+`%r453` 指向给这次乘加分配的 TMEM，`%r32` 指向完成 barrier，`%rs1` 选择收到通知的 CTA。最后要做 bias 的读者在第二个地址等，在第一个地址取数据。这个完整内核实际选择转换成 FP16 后经 shared 写回，和开头直接做 bias 的教学排程可以在同一处分岔。[双 CTA PTX](../../../../../examples/hardware/gpu/tensor_core/two_cta_tile.ptx)
 
 同一个内核的目标反汇编依次出现 `UTMALDG.2D.2CTA`、`UTCHMMA.2CTA`、`UTCBAR.2CTA.MULTICAST` 和 `LDTM.x64`。这把远端 B 的协作、D 的本地归属和最后的读回连到了同一份机器代码。这里核对了分区、数值模型和离线目标指令。两个 SM 间的布线、传输周期与实际加速比不在这些证据的可见范围内。
 

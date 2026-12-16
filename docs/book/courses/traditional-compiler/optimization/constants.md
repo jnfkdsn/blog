@@ -25,7 +25,7 @@ lt  t1.1 4 v0.1
 br  t1.1 B2 B3
 ```
 
-这里借用了[完整程序 route](../../../../../examples/traditional/first/scalar.toy)里的编号。`add` 把结果交给 `t0.1`，`set` 对应变量 k 的初始化，`lt` 表示有符号小于。最后一条指令决定往哪里走。
+这里借用了[完整程序 route](../../../../../examples/traditional/programs/scalar.toy)里的编号。`add` 把结果交给 `t0.1`，`set` 对应变量 k 的初始化，`lt` 表示有符号小于。最后一条指令决定往哪里走。
 
 ## 在编译时算出一个结果
 
@@ -33,7 +33,7 @@ br  t1.1 B2 B3
 
 试着把 2 换成 2147483647，把 3 换成 1。写编译器用的 Python 可以算出 2147483648。我们的源语言却规定，有符号 32 位整数的范围是 −2147483648 到 2147483647，越界就以 `overflow` 结束这次执行。若写入 2147483648，得到的 IR 连类型检查都过不了。若截成 −2147483648，类型对了，程序却能继续向下跑。
 
-编译时求值必须重现**被编译语言**对这次运算的约定。[`fold`](../../../../../examples/traditional/first/scalar.py) 先用数学整数求值，确认结果可表示才交回常量。遇到必然溢出的加法，它拒绝给出一个普通值，保留原运算。
+编译时求值必须重现**被编译语言**对这次运算的约定。[`fold`](../../../../../examples/traditional/toycc/transforms/scalar.py) 先用数学整数求值，确认结果可表示才交回常量。遇到必然溢出的加法，它拒绝给出一个普通值，保留原运算。
 
 为什么不立即报告整个程序失败？看同一份文件里的 `exact`。
 
@@ -61,17 +61,17 @@ return 9
 
 ## 改操作数时要认得它的角色
 
-有一张“定义到使用者”的表，就能直接访问用到这个值的指令。教学实现选择更容易检查的做法，先求好一批常量，再完整扫描一次程序。`substitute` 把指令交给[与 SSA 构造共用的操作数访问器](../../../../../examples/traditional/first/ssa_ir.py)。它会读 `br` 的条件，跳过两个目标块名，还会进入每一条 φ 的输入表。给定义起的名字不在替换范围里。
+有一张“定义到使用者”的表，就能直接访问用到这个值的指令。教学实现选择更容易检查的做法，先求好一批常量，再完整扫描一次程序。`substitute` 把指令交给[与 SSA 构造共用的操作数访问器](../../../../../examples/traditional/toycc/ir/ssa_ir.py)。它会读 `br` 的条件，跳过两个目标块名，还会进入每一条 φ 的输入表。给定义起的名字不在替换范围里。
 
 例如 `set v0.1 t0.1` 变成 `set v0.1 5`。假如把两处名字一概替换，就会得到没有意义的 `set 5 5`。若只改普通指令，传给 φ 的旧名字又会留在跳转边上。
 
 到这里，旧定义即使暂时没人使用，也可以留在程序里。**改写使用、改变控制流、删除定义各有各的理由。** 后面会分别看到它们的检查条件。
 
-在 `examples/traditional/first` 下运行下面的命令。去掉 `--opt` 就能单独看构造器输出的 SSA。
+在 `examples/traditional` 下运行下面的命令。去掉 `--opt` 就能单独看构造器输出的 SSA。
 
 ```sh
-python3 ssa_cli.py scalar.toy --entry route \
+python3 -m toycc --emit ssa programs/scalar.toy --entry route \
     --method idf --opt --trace
 ```
 
-对照[第一份快照](../../../../../examples/traditional/first/results/opt-propagation.txt)，找到 `route 1 constants`（命令行打印为 `route idf.1.constants`）。这时 `br True B2 B3` 还在，另一处比较却已经算成了假。第二个比较用到的 x 有两个来源，一个是 1，一个是 7。单看算术，编译器凭什么只采用 7？
+对照[第一份快照](../../../../../examples/traditional/results/opt-propagation.txt)，找到 `route 1 constants`（命令行打印为 `route idf.1.constants`）。这时 `br True B2 B3` 还在，另一处比较却已经算成了假。第二个比较用到的 x 有两个来源，一个是 1，一个是 7。单看算术，编译器凭什么只采用 7？

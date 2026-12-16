@@ -99,7 +99,7 @@ $r$ 是维数，$o$ 是起始偏移。括号内的量都按元素计。接口如
 
 ## C 数组类型如何决定 LLVM GEP 的步长 {#把一行的跨度交给类型}
 
-上面的推导用数字记录步长。另一种办法是让编译器从类型中读出它。下面是[实际编译的 C 函数](../../../../../examples/traditional/first/loads.c)。这台机器上的 `int` 占四字节，`long` 占八字节。
+上面的推导用数字记录步长。另一种办法是让编译器从类型中读出它。下面是[实际编译的 C 函数](../../../../../examples/traditional/comparisons/llvm/loads.c)。这台机器上的 `int` 占四字节，`long` 占八字节。
 
 ```c
 int cell(int (*a)[5], long i, long j) {
@@ -109,7 +109,7 @@ int cell(int (*a)[5], long i, long j) {
 
 `a` 指向一个含五个整数的数组。给它传入 `int data[3][5]`，`a + 1` 就跨过五个整数。这里由调用者限制行号和逻辑列号。C 函数本身既没有收到行数，也不知道我们只使用每行的前四列。
 
-在 [Clang 14 生成并经 mem2reg 处理的 LLVM IR](../../../../../examples/traditional/first/results/loads-before.ll) 中，`cell` 的关键部分如下。为方便窄屏阅读，这里给结果改了短名，并将长指令折行。
+在 [Clang 14 生成并经 mem2reg 处理的 LLVM IR](../../../../../examples/traditional/results/loads-before.ll) 中，`cell` 的关键部分如下。为方便窄屏阅读，这里给结果改了短名，并将长指令折行。
 
 ```llvm
 %row = getelementptr inbounds [5 x i32],
@@ -121,6 +121,6 @@ int cell(int (*a)[5], long i, long j) {
 
 第一条 `getelementptr`（GEP）按整行移动 $i$ 步。第二条的第一个下标 0 表示留在选中的那一行，再用 $j$ 指向行里的一个整数。两条指令都只计算地址。直到 `load` 才真的读出四字节内容。
 
-这里的 `inbounds` 给地址计算附加了约束，不能拿它当运行时的越界诊断。正文开头那个逻辑列数 4 更无从由它猜出。[LLVM 14 的 GEP 说明](https://releases.llvm.org/14.0.0/docs/GetElementPtr.html)专门解释了第一项下标和取地址的含义。[实验](../../../../../examples/traditional/first/check_loads.py)给每一行的第五格填入 -1，仅用十二组合法逻辑坐标调用这个函数，最后一个数确实是 23。
+这里的 `inbounds` 给地址计算附加了约束，不能拿它当运行时的越界诊断。正文开头那个逻辑列数 4 更无从由它猜出。[LLVM 14 的 GEP 说明](https://releases.llvm.org/14.0.0/docs/GetElementPtr.html)专门解释了第一项下标和取地址的含义。[实验](../../../../../examples/traditional/comparisons/llvm/check_loads.py)给每一行的第五格填入 -1，仅用十二组合法逻辑坐标调用这个函数，最后一个数确实是 23。
 
 下一步把检查写回我们自己的编译器。先回到只有一个下标的连续视图，省去行步长的干扰。即使地址公式只剩一次乘加，[翻译一次数组赋值](./store.md)时仍得小心决定先算什么。

@@ -1,80 +1,13 @@
-"""Small decoder and SwiGLU reference. Random weights; no model download.
-
-Learned absolute position embeddings keep this executable model compact.
-The MoE chapters reuse only the row-wise SwiGLU computation.
-"""
-from pathlib import Path
+"""Check incremental decoding and expose the shared SwiGLU reference for MoE."""
 import argparse
 import json
-import math
+from pathlib import Path
+import sys
 
 import torch
-from torch import nn
-from torch.nn import functional as F
 
-
-def rms_norm(x, weight, eps=1e-6):
-    return x * torch.rsqrt(x.square().mean(dim=-1, keepdim=True) + eps) * weight
-
-
-def swiglu(x, gate, up, down):
-    """Weights use mathematical orientations [D,F], [D,F], [F,D]."""
-    return (F.silu(x @ gate) * (x @ up)) @ down
-
-
-class DecoderLayer(nn.Module):
-    def __init__(self, d=16, heads=4, f=24):
-        super().__init__()
-        assert d % heads == 0
-        self.heads = heads
-        self.qkv = nn.Linear(d, 3 * d, bias=False)
-        self.proj = nn.Linear(d, d, bias=False)
-        self.gate = nn.Linear(d, f, bias=False)
-        self.up = nn.Linear(d, f, bias=False)
-        self.down = nn.Linear(f, d, bias=False)
-        self.norm1 = nn.Parameter(torch.ones(d))
-        self.norm2 = nn.Parameter(torch.ones(d))
-
-    def forward(self, x, past=None):
-        b, s, d = x.shape
-        z = rms_norm(x, self.norm1)
-        q, k, v = self.qkv(z).chunk(3, dim=-1)
-        q, k, v = [a.reshape(b, s, self.heads, d // self.heads)
-                   .transpose(1, 2) for a in (q, k, v)]
-        past_len = 0 if past is None else past[0].shape[2]
-        if past is not None:
-            k = torch.cat((past[0], k), dim=2)
-            v = torch.cat((past[1], v), dim=2)
-        query_pos = past_len + torch.arange(s, device=x.device)
-        key_pos = torch.arange(k.shape[2], device=x.device)
-        allowed = key_pos[None, :] <= query_pos[:, None]
-        scores = (q @ k.transpose(-1, -2)) / math.sqrt(d // self.heads)
-        p = scores.masked_fill(~allowed, -torch.inf).softmax(dim=-1)
-        a = (p @ v).transpose(1, 2).reshape(b, s, d)
-        x = x + self.proj(a)
-        z = rms_norm(x, self.norm2)
-        x = x + self.down(F.silu(self.gate(z)) * self.up(z))
-        return x, (k, v)
-
-
-class MiniDecoder(nn.Module):
-    def __init__(self, vocab=32, d=16, heads=4, f=24, layers=2):
-        super().__init__()
-        self.embedding = nn.Embedding(vocab, d)
-        self.position = nn.Embedding(64, d)
-        self.layers = nn.ModuleList([DecoderLayer(d, heads, f) for _ in range(layers)])
-        self.norm = nn.Parameter(torch.ones(d))
-        self.head = nn.Linear(d, vocab, bias=False)
-
-    def forward(self, token_ids, cache=None):
-        offset = 0 if cache is None else cache[0][0].shape[2]
-        positions = offset + torch.arange(token_ids.shape[1], device=token_ids.device)
-        x = self.embedding(token_ids) + self.position(positions)
-        new_cache = []
-        for i, layer in enumerate(self.layers):
-            x, kv = layer(x, None if cache is None else cache[i])
-            new_cache.append(kv)
-        return self.head(rms_norm(x, self.norm)), new_cache
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from shared.models.mini_decoder import MiniDecoder, swiglu
 
 
 def main():

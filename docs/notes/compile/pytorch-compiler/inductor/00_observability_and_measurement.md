@@ -34,7 +34,7 @@ class Model(torch.nn.Module):
 
 ### 运行自己的模型
 
-完整的 [inspect_model.py](../../../../../examples/pytorch-compiler/inductor/u0/inspect_model.py) 与正文保存在同一个仓库。它准备三个长度为 4096 的输入，编译后比较数值，再打印产物路径。核心开关是：
+完整的 [inspect_model.py](../../../../../examples/pytorch-compiler/inductor/baseline/inspect_model.py) 与正文保存在同一个仓库。它准备三个长度为 4096 的输入，编译后比较数值，再打印产物路径。核心开关是：
 
 ```python
 compiled = torch.compile(
@@ -49,14 +49,14 @@ actual = compiled(*inputs)  # 首次调用触发编译与执行
 在已经激活 GPU Python 环境的终端中，从 **blog 仓库根目录**运行：
 
 ```bash
-python examples/pytorch-compiler/inductor/u0/inspect_model.py
+python examples/pytorch-compiler/inductor/baseline/inspect_model.py
 ```
 
-脚本会创建 `examples/pytorch-compiler/inductor/u0/runs/<时间>/`。每轮使用独立编译缓存并关闭 FX 图缓存，便于稳定取得这次编译的产物。运行记录留在 `runs/`；下方用于阅读的选定结果保存在同仓库的 `results/`，随网页一起发布。环境配置与更多运行入口见[实验与参考结果](./reference_results.md)。
+脚本会创建 `examples/pytorch-compiler/inductor/baseline/runs/<时间>/`。每轮使用独立编译缓存并关闭 FX 图缓存，便于稳定取得这次编译的产物。运行记录留在 `runs/`；下方用于阅读的选定结果保存在同仓库的 `results/`，随网页一起发布。环境配置与更多运行入口见[实验与参考结果](./reference_results.md)。
 
 ### 按数据流阅读一个节点
 
-打开这次例子的[融合前 IR](../../../../../examples/pytorch-compiler/inductor/u0/results/chain/ir_pre_fusion.txt)，它只有一个顶层节点：
+打开这次例子的[融合前 IR](../../../../../examples/pytorch-compiler/inductor/baseline/results/chain/ir_pre_fusion.txt)，它只有一个顶层节点：
 
 ```text
 op0: SchedulerNode(ComputedBuffer)
@@ -75,7 +75,7 @@ r = ops.mul(b, vz)
 ops.store("buf0", p, r)
 ```
 
-加法、ReLU 和乘法在进入 Scheduler 时已经处于同一个计算体。[融合后 IR](../../../../../examples/pytorch-compiler/inductor/u0/results/chain/ir_post_fusion.txt)仍只有一个节点；[生成代码](../../../../../examples/pytorch-compiler/inductor/u0/results/chain/output_code.py)则把这段计算写成一个 Triton kernel，并生成分配 `buf0`、调用 kernel、返回输出的 Python 包装。Python 包装在宿主端执行，Triton 源码继续编译为 GPU 代码。
+加法、ReLU 和乘法在进入 Scheduler 时已经处于同一个计算体。[融合后 IR](../../../../../examples/pytorch-compiler/inductor/baseline/results/chain/ir_post_fusion.txt)仍只有一个节点；[生成代码](../../../../../examples/pytorch-compiler/inductor/baseline/results/chain/output_code.py)则把这段计算写成一个 Triton kernel，并生成分配 `buf0`、调用 kernel、返回输出的 Python 包装。Python 包装在宿主端执行，Triton 源码继续编译为 GPU 代码。
 
 后续遇到 `op0_op1: FusedSchedulerNode(...)` 时，下面的 `.snodes[0]` 等条目列出组内子节点。先看顶层调度组，再看组内计算。想追踪一次融合为什么被接受或拒绝，可再启用 `TORCH_LOGS="fusion"` 查看候选及 `WhyNoFuse` 记录。
 
@@ -162,7 +162,7 @@ Dynamo 的 guards 记录了编译时的全局状态，其中包括 grad mode。�
 | 各自实现请求的读写量 / 时间 | 约 200 GB/s | 约 200 GB/s | 两种实现搬运数据的速度接近 |
 | 共同任务基准 / 时间 | 约 100 GB/s | 约 200 GB/s | 融合后用一半时间完成同一任务 |
 
-这组时间用于说明口径。实际测量保存在[参考报告](../../../../../examples/pytorch-compiler/inductor/u1/results/report.json)。编译版本少搬运中间数据，完成任务更快；即使两种实现的硬件带宽利用率接近，也能产生加速。
+这组时间用于说明口径。实际测量保存在[参考报告](../../../../../examples/pytorch-compiler/inductor/fusion/results/report.json)。编译版本少搬运中间数据，完成任务更快；即使两种实现的硬件带宽利用率接近，也能产生加速。
 
 实际经过 DRAM 的字节数还受缓存和内存事务影响，应通过硬件计数器测量。任务有效带宽用于比较实现效率，拷贝基准用于提供数量级参照；分析硬件是否饱和时，再结合 DRAM 吞吐量等指标。NVIDIA 的[访存吞吐量说明](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#throughput-reported-by-visual-profiler)区分了请求流量与实际内存吞吐量。
 
@@ -173,6 +173,6 @@ Dynamo 的 guards 记录了编译时的全局状态，其中包括 grad mode。�
 
 ## 验证范围
 
-带宽表保留原作者在 WSL2 + NVIDIA GeForce RTX 4060 Laptop GPU（Driver `566.26`）、Python `3.12.4`、PyTorch `2.14.1+cu126`、Triton `3.8.0` 环境中的实测结果，原始数据已随本仓库保存为[带宽报告](../../../../../examples/pytorch-compiler/inductor/u0/results/bandwidth/u0_report.json)。当前复现入口是 [u0/measure.py](../../../../../examples/pytorch-compiler/inductor/u0/measure.py)。长度 4096 的模型观察示例另有[运行记录](../../../../../examples/pytorch-compiler/inductor/u0/results/chain/run_info.json)，用于核对 FX、IR 与生成代码。
+带宽表保留原作者在 WSL2 + NVIDIA GeForce RTX 4060 Laptop GPU（Driver `566.26`）、Python `3.12.4`、PyTorch `2.14.1+cu126`、Triton `3.8.0` 环境中的实测结果，原始数据已随本仓库保存为[带宽报告](../../../../../examples/pytorch-compiler/inductor/baseline/results/bandwidth/u0_report.json)。当前复现入口是 [baseline/measure.py](../../../../../examples/pytorch-compiler/inductor/baseline/measure.py)。长度 4096 的模型观察示例另有[运行记录](../../../../../examples/pytorch-compiler/inductor/baseline/results/chain/run_info.json)，用于核对 FX、IR 与生成代码。
 
 沿编译顺序阅读，下一步是[Pre-grad 的高层图改写](./01_pre_grad.md)。

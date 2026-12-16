@@ -43,7 +43,7 @@ def segmented(x,head,out,n):
  gl.store(out+i,s,i<n)
 
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,default=HERE.parent/'results/scan');ap.add_argument('--check',action='store_true');ap.add_argument('--triton-opt',type=Path)
+ ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,default=HERE.parent/'runs/scan');ap.add_argument('--check',action='store_true');ap.add_argument('--triton-opt',type=Path)
  ap.add_argument('--heads',nargs='*',type=int,default=[0,7,63,64,129]);ap.add_argument('--case',choices=['contiguous2','striped1','one_warp','reverse2','affine','segmented']);args=ap.parse_args()
  args.out.mkdir(parents=True,exist_ok=True);os.environ.setdefault('TRITON_CACHE_DIR',str(HERE.parent/'.cache/scan'))
  assert triton.__version__=='3.8.0'

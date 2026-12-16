@@ -193,4 +193,4 @@ i    = 4 × (n // 8) + 2 × ((m % 16) // 8) + n % 2
 
 </details>
 
-CPU 程序按不同顺序实现了生产者铺砖和消费者寻址，还可以核对 0x1080 处重启的模式、同一 A 面板的两段 K 以及 D 的线程归属。对应的 Hopper 探针让 B 依次选出两半 K，能检查两种起点下实际算出的每个 D。探针已为 sm_90a 离线编译，本章的数值是 CPU 参考，Hopper 设备结果与吞吐尚待实测。[坐标核验程序](../../../../../examples/hardware/tensor_core/hopper_layout.py) · [Hopper 数值探针](../../../../../examples/hardware/tensor_core/hopper_layout_probe.cu)
+CPU 程序按不同顺序实现了生产者铺砖和消费者寻址，还可以核对 0x1080 处重启的模式、同一 A 面板的两段 K 以及 D 的线程归属。对应的 Hopper 探针让 B 依次选出两半 K，能检查两种起点下实际算出的每个 D。探针已为 sm_90a 离线编译，本章的数值是 CPU 参考，Hopper 设备结果与吞吐尚待实测。[坐标核验程序](../../../../../examples/hardware/gpu/tensor_core/hopper_layout.py) · [Hopper 数值探针](../../../../../examples/hardware/gpu/tensor_core/hopper_layout_probe.cu)

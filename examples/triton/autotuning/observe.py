@@ -28,7 +28,7 @@ class ObservedTuner(Autotuner):
 
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,default=HERE.parent/'results/autotuning');ap.add_argument('--omit-m',action='store_true');args=ap.parse_args();args.out.mkdir(parents=True,exist_ok=True)
+    ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,default=HERE.parent/'runs/autotuning');ap.add_argument('--omit-m',action='store_true');args=ap.parse_args();args.out.mkdir(parents=True,exist_ok=True)
     os.environ.setdefault('TRITON_CACHE_DIR',str(HERE.parent/'.cache/autotuning'))
     import torch
     from triton.testing import do_bench_cudagraph

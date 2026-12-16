@@ -73,7 +73,7 @@ S 2
 
 ## 环境里怎样放下函数自己
 
-如果在创建闭包的时候就要求它的环境里已经有自己，很容易画出一个环。这种表示可以实现。我们的[解释器](../../../../../examples/programming-languages/semantics/big.py)使用另一种办法，创建时只保存递归函数代码和当时已经存在的外层环境。
+如果在创建闭包的时候就要求它的环境里已经有自己，很容易画出一个环。这种表示可以实现。我们的[解释器](../../../../../examples/programming-languages/semantics/core/big.py)使用另一种办法，创建时只保存递归函数代码和当时已经存在的外层环境。
 
 ```text
 C = ⟨rec s(n). b, ρd⟩
@@ -133,14 +133,14 @@ W W → W W → W W → …
 
 ```python
 from examples import cases, sum_to
-from small import trace
-from terms import app, show
+from core.small import trace
+from core.terms import app, show
 
 for e in (cases["recursive"], cases["spin"], cases["omega"], app(sum_to, -1)):
     state, path = trace(e, limit=20)
     print(state, len(path) - 1, show(path[-1]))
 ```
 
-[运行记录](../../../../../examples/programming-languages/semantics/traces.txt)里的 `recursive` 一项用 18 步得到 6。上面的循环把预算定为 20 步，后面三次都会用完。你现在有两种独立于预算的发散证据，一种是可以反复使用的自循环，另一种是始终向负方向前进、永远选不到停止分支的参数。
+[运行记录](../../../../../examples/programming-languages/semantics/results/traces.txt)里的 `recursive` 一项用 18 步得到 6。上面的循环把预算定为 20 步，后面三次都会用完。你现在有两种独立于预算的发散证据，一种是可以反复使用的自循环，另一种是始终向负方向前进、永远选不到停止分支的参数。
 
 到这里，保存函数定义时的环境已经足以解释自由名字、返回的函数和递归。若两个闭包共享一格能被改写的存储，调用其中一个之后，另一个却会读到不同的数。此前环境中保存的到底该是数，还是以后可以反复前往的位置？这是[存储、引用与求值次序](../../../compiler/curriculum.md#chapter-programming-languages-3)要接手的问题。

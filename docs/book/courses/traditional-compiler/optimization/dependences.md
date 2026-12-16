@@ -70,7 +70,7 @@ j − i = Y − X = d
 
 前者必须严格小于后者。只要 `d ≥ W`，两个编号至少相差一组，所有这些依赖都满足条件。若 `0 < d < W`，直接取 `i = 0`，两个点就在第一组中，依赖被倒置。若整个循环连一组都凑不齐，本来就只有逐项执行。落入尾部的消费者也会等前面的组完成。
 
-在 `examples/traditional/first` 下运行 `python3 distance.py`。[实验](../../../../../examples/traditional/first/distance.py)用源解释器执行 `fill`，再对同样的初值强制分组。下表列出[输出](../../../../../examples/traditional/first/results/opt-distance.txt)中的第一处分歧，格号从 0 开始。
+在 `examples/traditional` 下运行 `python3 -m experiments.optimization.distance`。[实验](../../../../../examples/traditional/experiments/optimization/distance.py)用源解释器执行 `fill`，再对同样的初值强制分组。下表列出[输出](../../../../../examples/traditional/results/opt-distance.txt)中的第一处分歧，格号从 0 开始。
 
 | 输出起点 | W = 4 | W = 8 |
 |---|---|---|
@@ -104,7 +104,7 @@ for i = 1, 2
 
 只要差向量里第一个非零分量为正，生产点就排在消费点之前。原次序满足，交换后不满足。这种检验对每条需要保持的跨迭代依赖都要成立。若两个操作被安排到同一个时刻，还得检查时刻内部的先后关系。
 
-给每格初值 `100i + j`，原程序用 `A[0,2] = 2` 算出 `A[1,1] = 3`，再得到 `A[2,0] = 4`。交换后先读到旧的 101，结果变为 102。[C 实验中的 `check_order`](../../../../../examples/traditional/loop_optimization/check.c)可以复现这两个数。
+给每格初值 `100i + j`，原程序用 `A[0,2] = 2` 算出 `A[1,1] = 3`，再得到 `A[2,0] = 4`。交换后先读到旧的 101，结果变为 102。[C 实验中的 `check_order`](../../../../../examples/traditional/comparisons/loop_optimization/check.c)可以复现这两个数。
 
 ## 分块也在重新排序
 

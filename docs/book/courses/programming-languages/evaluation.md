@@ -156,7 +156,7 @@ outside(3) + (x + 1)
     → 溢出，日志 []
 ```
 
-第一个表达式先记下 3，第二个出错时还没来得及调用。可以在[小解释器的最后一段](../../../../examples/traditional/first/tree.py)核对这两条[执行记录](../../../../examples/traditional/first/results/tree.txt)。这里的求值顺序和溢出处理是这门小语言的约定，不可直接套用到 C 的加法上。
+第一个表达式先记下 3，第二个出错时还没来得及调用。可以在[小解释器的最后一段](../../../../examples/traditional/toycc/frontend/tree.py)核对这两条[执行记录](../../../../examples/traditional/results/tree.txt)。这里的求值顺序和溢出处理是这门小语言的约定，不可直接套用到 C 的加法上。
 
 回到开头，只把 `x + 1` 的数值 11 交出去，接收者根本分不清程序有没有写回 x。即使补上最后的存储，也无法区分上面两个同样溢出的表达式。**一次求值应该交出什么，取决于这门语言允许接下来的程序观察到什么。** 这已经足以解释为什么[短路条件](../traditional-compiler/control-flow/expressions.md#短路发生在求值之前)有时禁止提前算出右边的值。
 

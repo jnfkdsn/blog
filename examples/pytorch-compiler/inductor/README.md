@@ -1,6 +1,17 @@
 # Inductor 配套实验与参考结果
 
-[Inductor 课程](../../../docs/notes/compile/pytorch-compiler/inductor/index.md)按七个编译阶段组织。`pre_grad/` 对应第一章，`stages/` 对应第二至七章。想从实际产物看一次优化，可以先读[实验与参考结果](../../../docs/notes/compile/pytorch-compiler/inductor/reference_results.md)，按问题查找 `u0/` 的观测基准、`u1/` 的物化与融合或 `u2/` 的行归约。
+## 按阶段找规则，按问题看结果
+
+| 入口 | 怎么读 |
+|---|---|
+| [pre_grad](./pre_grad/README.md)、[stages](./stages/README.md) | 先在图上定位改写，再沿调度、代码生成与缓存往下查 |
+| [baseline](./baseline/inspect_model.py)、[fusion](./fusion/cases.py)、[reduction](./reduction/observe.py) | 分别从一次执行、中间值是否落地、一行归约如何展开入手。旧记录中的 U0、U1、U2 依次对应这三个目录 |
+| [stack](./stack/compare_returns.py) | 改变函数要交给调用者的值，比较实际返回 |
+
+这是带参考实现的对照包。想先自己做，单独复制 `fusion/exercises/` 或 `stages/exercises/` 中的文件。相邻的 `solutions/` 是自查用的参考，运行阶段实验的参考模式时需要它们。保留报告中采集时的名称与路径。
+
+
+[Inductor 课程](../../../docs/notes/compile/pytorch-compiler/inductor/index.md)按七个编译阶段组织。`pre_grad/` 对应第一章，`stages/` 对应第二至七章。想从实际产物看一次优化，可以先读[实验与参考结果](../../../docs/notes/compile/pytorch-compiler/inductor/reference_results.md)，按问题查找 `baseline/` 的观测基准、`fusion/` 的物化与融合或 `reduction/` 的行归约。
 
 在 `examples/pytorch-compiler/inductor` 运行 `python3 calls.py`，可以只用 Python 标准库解析 batch_small 的两份输出。先沿打印出的行号确认实参形状，再查看同目录的 `ir_post_fusion.txt`。脚本只统计给定包装程序中直接写出的调用点。重新生成这些文件需要下文的设备环境。
 
@@ -16,18 +27,18 @@
 
 第 ②—⑦ 章各补充了一条具体源码判断路径；本轮局部实现集中在 AOT 保存策略和归约候选生成，使用 [stages/practice.py](stages/practice.py) 与 [练习文件](stages/exercises/local_policies.py)。其他章节沿正文推演判断并对照结果，更多改输入和旧 U1/U2 任务按需要选择。
 
-## 从 U0 开始
+## 从一次基准运行开始
 
-1. 打开 [u0/inspect_model.py](u0/inspect_model.py)，先看 `Model.forward()` 和 `torch.compile()`。脚本使用三个长度为 4096 的 CUDA 输入，导出编译产物并对比 eager 的数值结果。
-2. 阅读 [参考 FX 图](u0/results/chain/fx_graph_readable.py)、[融合前 IR](u0/results/chain/ir_pre_fusion.txt)、[融合后 IR](u0/results/chain/ir_post_fusion.txt)和[生成代码](u0/results/chain/output_code.py)，对应正文中的讲解。
+1. 打开 [baseline/inspect_model.py](baseline/inspect_model.py)，先看 `Model.forward()` 和 `torch.compile()`。脚本使用三个长度为 4096 的 CUDA 输入，导出编译产物并对比 eager 的数值结果。
+2. 阅读 [参考 FX 图](baseline/results/chain/fx_graph_readable.py)、[融合前 IR](baseline/results/chain/ir_pre_fusion.txt)、[融合后 IR](baseline/results/chain/ir_post_fusion.txt)和[生成代码](baseline/results/chain/output_code.py)，对应正文中的讲解。
 3. 运行脚本，按打印的路径打开自己的结果。再修改 `forward()`，例如同时返回中间值与最终值，比较输出存储和融合节点。
-4. 学到计时后，运行 [u0/measure.py](u0/measure.py)，对照[参考带宽报告](u0/results/bandwidth/u0_report.json)，理解数据规模与缓存条件对测量的影响。
+4. 学到计时后，运行 [baseline/measure.py](baseline/measure.py)，对照[参考带宽报告](baseline/results/bandwidth/u0_report.json)，理解数据规模与缓存条件对测量的影响。
 
 以下命令均从 **blog 仓库根目录**运行，`python` 应来自配置好的 GPU 环境：
 
 ```bash
-python examples/pytorch-compiler/inductor/u0/inspect_model.py
-python examples/pytorch-compiler/inductor/u0/measure.py
+python examples/pytorch-compiler/inductor/baseline/inspect_model.py
+python examples/pytorch-compiler/inductor/baseline/measure.py
 ```
 
 `inspect_model.py` 用于观察编译，不测量性能。`measure.py` 预热后重复计时，记录冷、热缓存条件下的拷贝表现及小算子开销。
@@ -57,26 +68,26 @@ python examples/pytorch-compiler/inductor/u0/measure.py
 
 `linear_relu` 的程序和历史结果保留为矩阵乘贯通案例的库调用对照资料。
 
-先读 [u1/cases.py](u1/cases.py)中对应的输入程序，再运行一组对照：
+先读 [fusion/cases.py](fusion/cases.py)中对应的输入程序，再运行一组对照：
 
 ```bash
-python examples/pytorch-compiler/inductor/u1/observe.py chain observable
-python examples/pytorch-compiler/inductor/u1/observe.py reuse3 reuse5
-python examples/pytorch-compiler/inductor/u1/observe.py tone_box3x3_default tone_box3x3_realized
-python examples/pytorch-compiler/inductor/u1/observe.py observable stencil_observable softmax_manual
+python examples/pytorch-compiler/inductor/fusion/observe.py chain observable
+python examples/pytorch-compiler/inductor/fusion/observe.py reuse3 reuse5
+python examples/pytorch-compiler/inductor/fusion/observe.py tone_box3x3_default tone_box3x3_realized
+python examples/pytorch-compiler/inductor/fusion/observe.py observable stencil_observable softmax_manual
 ```
 
-省略案例名会运行当前注册的全部案例。每次生成独立的 `u1/runs/<时间与运行标识>/`，其中 `report.json` 汇总节点、kernel、数值检查后取得的耗时和有效带宽；每个案例的子目录保存 FX、IR 和生成代码。报告内的 `dir`、`output_code` 路径以该报告所在目录为基准。
+省略案例名会运行当前注册的全部案例。每次生成独立的 `fusion/runs/<时间与运行标识>/`，其中 `report.json` 汇总节点、kernel、数值检查后取得的耗时和有效带宽；每个案例的子目录保存 FX、IR 和生成代码。报告内的 `dir`、`output_code` 路径以该报告所在目录为基准。
 
-已有的一组完整参考结果保存在 [u1/results/report.json](u1/results/report.json)。这份报告记录一次运行的输入、代码与测量条件。复测结果按运行目录单独保存。
+已有的一组完整参考结果保存在 [fusion/results/report.json](fusion/results/report.json)。这份报告记录一次运行的输入、代码与测量条件。复测结果按运行目录单独保存。
 
 ## 独立练习
 
-练习骨架是 [u1/exercises/u1_fusion_choices.py](u1/exercises/u1_fusion_choices.py)。其中的计数预测对应 GraphLowering，横向融合策略对应 Scheduler。使用 `--part 1` 单独检查计数预测，或用 `--part 2` 单独检查横向融合。省略 `--part` 会依次检查两项。
+练习骨架是 [fusion/exercises/u1_fusion_choices.py](fusion/exercises/u1_fusion_choices.py)。其中的计数预测对应 GraphLowering，横向融合策略对应 Scheduler。使用 `--part 1` 单独检查计数预测，或用 `--part 2` 单独检查横向融合。省略 `--part` 会依次检查两项。
 
 ```bash
-python examples/pytorch-compiler/inductor/u1/check_u1_exercise.py \
-  examples/pytorch-compiler/inductor/u1/exercises/u1_fusion_choices.py
+python examples/pytorch-compiler/inductor/fusion/check_u1_exercise.py \
+  examples/pytorch-compiler/inductor/fusion/exercises/u1_fusion_choices.py
 ```
 
 检查器读取显式指定的实现。`solutions/` 保存作者参考版本，供完成练习后的比较与维护验证使用；学习者文件中的 TODO 保持独立。
@@ -95,16 +106,16 @@ python examples/pytorch-compiler/inductor/u1/check_u1_exercise.py \
 
 ## U2：跟踪一个输出行
 
-[归约代码生成一章](../../../docs/notes/compile/pytorch-compiler/inductor/06_kernel_codegen.md)中的行最大值实验固定计算 `x.amax(dim=1)`。从[短行](u2/results/short/output_code.py)读到[长行](u2/results/long/output_code.py)，再对照[实际启动配置](u2/results/report.json)。对少量超长行，沿[拆分后的 IR](u2/results/split/ir_pre_fusion.txt)追踪两层归约交接的张量。
+[归约代码生成一章](../../../docs/notes/compile/pytorch-compiler/inductor/06_kernel_codegen.md)中的行最大值实验固定计算 `x.amax(dim=1)`。从[短行](reduction/results/short/output_code.py)读到[长行](reduction/results/long/output_code.py)，再对照[实际启动配置](reduction/results/report.json)。对少量超长行，沿[拆分后的 IR](reduction/results/split/ir_pre_fusion.txt)追踪两层归约交接的张量。
 
 在 blog 根目录运行以下命令可复现同形状对照：
 
 ```bash
-python examples/pytorch-compiler/inductor/u2/observe.py short short_loop
-python examples/pytorch-compiler/inductor/u2/observe.py split unsplit
+python examples/pytorch-compiler/inductor/reduction/observe.py short short_loop
+python examples/pytorch-compiler/inductor/reduction/observe.py split unsplit
 ```
 
-[observe.py](u2/observe.py) 也接受 `long`、`exercise`；省略案例名将执行六组。脚本逐行核对 eager、打印配置与中位耗时，并将每次结果保存到 `u2/runs/`。
+[observe.py](reduction/observe.py) 也接受 `long`、`exercise`；省略案例名将执行六组。脚本逐行核对 eager、打印配置与中位耗时，并将每次结果保存到 `reduction/runs/`。
 
 ## 环境
 

@@ -78,7 +78,7 @@ return left
 | `+`、`-` | 40 | 41 |
 | `*` | 50 | 51 |
 
-[实际的 expr 函数](../../../../../examples/traditional/first/syntax.py)只有这样一段循环。`POWER` 就是上表。
+[实际的 expr 函数](../../../../../examples/traditional/toycc/frontend/syntax.py)只有这样一段循环。`POWER` 就是上表。
 
 ```python
 def expr(self, minimum=0):
@@ -118,11 +118,11 @@ def expr(self, minimum=0):
 
 ## 分组之后才轮到求值
 
-运行[这四个函数](../../../../../examples/traditional/first/expressions.toy)，先看[生成的树](../../../../../examples/traditional/first/results/expressions.txt)，再看[返回值和调用记录](../../../../../examples/traditional/first/results/frontend.txt)。
+运行[这四个函数](../../../../../examples/traditional/programs/expressions.toy)，先看[生成的树](../../../../../examples/traditional/results/expressions.txt)，再看[返回值和调用记录](../../../../../examples/traditional/results/frontend.txt)。
 
 ```bash
-python3 frontend.py expressions.toy --ast
-python3 frontend.py expressions.toy --run true 10
+python3 -m toycc programs/expressions.toy --ast
+python3 -m toycc programs/expressions.toy --run true 10
 ```
 
 前三个结果依次为 5、9、4，第二个函数特意给 `3 - 2` 加了一对括号。语法树里保留了 `group` 和整对括号的范围。检查表达式时直接使用里面的树，原来的分组已经在父子关系里了。

@@ -12,7 +12,7 @@ python3 compare.py
 
 ## 离线编译
 
-参考环境用 Linux、Python 3.12、Triton 3.8.0，目标 sm_89。在独立环境中安装 `triton==3.8.0`，保留相邻的 [software_pipeline](../software_pipeline/observe.py) 和 [register_pressure](../register_pressure/observe.py) 两个辅助文件。以下命令只编译，不启动 GPU 内核。
+参考环境用 Linux、Python 3.12、Triton 3.8.0，目标 sm_89。在独立环境中安装 `triton==3.8.0`，保留相邻的 [流水工具](../labtools/pipeline.py)和[资源查询](../labtools/resources.py) 两个辅助文件。以下命令只编译，不启动 GPU 内核。
 
 ```sh
 python3 observe.py --configs tile32x64_s1 tile32x64_s3
@@ -40,7 +40,7 @@ python3 observe.py --check --bench --out ../runs/gemm-checked
 - `bench/` 保存 M=N=1024、K=512 的后端产物。四个 warp，计时前先编译、核对和预热。使用 CUDA Graph 计时，复用输入，六轮交替执行，每次 `rep=40` 毫秒。
 - 保存的 `report.json` 包含五种配置各 12 组 GPU 测试。计时另核对四份完整矩阵。小整数 FP16 输入、FP32 输出，与 FP64 参考精确相等，常规测试含输出哨兵。自己离线编译时报告的 `tests` 为空。
 - `--configs tile32x64_epilogue --check`单独观察后处理。`--out`将练习结果保存在`../runs/`新目录，避免覆盖参考。
-- 本实验复用邻近`software_pipeline/observe.py`的原生工具包装，以及`register_pressure/observe.py`的驱动资源查询；均随blog仓库发布。
+- [kernel.py](./kernel.py)定义分块、配置和编译停点。[observe.py](./observe.py)负责组织编译、对照与计时。两个脚本和所需工具均在实验包中。
 
 后处理练习需同步修改kernel和参考式；性能表只比较纯GEMM。任务关键修改留给读者，作者的局部验证保存在站点外。
 

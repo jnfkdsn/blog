@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed } from 'vue'
-import results from '../../../../../examples/mlir/first/results/paths.json'
+import results from '../../../../../examples/mlir/ir-construction/results/paths.json'
 const input = ref(10)
 const cond = ref(true)
 const changed = ref(false)

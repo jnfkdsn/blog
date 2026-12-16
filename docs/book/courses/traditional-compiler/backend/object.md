@@ -24,20 +24,20 @@ pageClass: compact-tables
 
 ## 分开编译两边
 
-进入 `examples/traditional/first`。先只生成两个目标文件。宿主交给 GCC 编译，`backend.toy` 交给我们自己的编译器。`gcc -c runs/module.s` 根据扩展名调用汇编器。
+进入 `examples/traditional`。先只生成两个目标文件。宿主交给 GCC 编译，`backend.toy` 交给我们自己的编译器。`gcc -c runs/module.s` 根据扩展名调用汇编器。
 
 ```sh
 mkdir -p runs
-python3 x86.py backend.toy -o runs/module.s
+python3 -m toycc --emit asm programs/backend.toy -o runs/module.s
 gcc -c runs/module.s -o runs/module.o
-gcc -c native_host.c -o runs/host.o
+gcc -c runtime/native_host.c -o runs/host.o
 readelf -WS runs/module.o
 readelf -Ws runs/module.o
 readelf -Wr runs/module.o
 objdump -dr runs/module.o
 ```
 
-下文数字取自[本次保存的结果](../../../../../examples/traditional/first/results/backend-elf.txt)，用的是 Linux x86-64、GCC 11.4 和 GNU Binutils 2.38。反汇编中的地址与机器字节按十六进制读。换个工具链或让前面一个函数少生成几条指令，偏移都可能改变。
+下文数字取自[本次保存的结果](../../../../../examples/traditional/results/backend-elf.txt)，用的是 Linux x86-64、GCC 11.4 和 GNU Binutils 2.38。反汇编中的地址与机器字节按十六进制读。换个工具链或让前面一个函数少生成几条指令，偏移都可能改变。
 
 ELF 可重定位文件把不同用途的内容分成节。`.text` 放代码，`.symtab` 记录符号，`.rela.text` 记下哪些代码字段还需要调整。省略无关列，`module.o` 的符号表里有
 
@@ -71,9 +71,9 @@ D − 下一条指令地址
 把剩下的定义交给链接器。为便于观察，这次显式生成非 PIE 主程序。先不加 `outside.s`，链接会报告缺少 `outside`。要保留可运行结果，执行下面的完整命令。
 
 ```sh
-gcc -c runtime.c -o runs/runtime.o
+gcc -c runtime/runtime.c -o runs/runtime.o
 gcc -no-pie runs/host.o runs/module.o runs/runtime.o \
-    hand.s probe.s outside.s -o runs/demo
+    runtime/hand.s runtime/probe.s runtime/outside.s -o runs/demo
 objdump -d runs/demo
 ```
 

@@ -18,7 +18,7 @@ import LiveBands from './LiveBands.vue'
 
 ## 在同一条回边上看见空洞
 
-用 X、Y、N 表示循环头的三个值，用 T 表示减一的结果。下面的图直接读取[后端保存的占用点](../../../../../examples/traditional/first/results/backend-points.txt)。先在点 8 和点 9 看 N，再切到「连续区间」。
+用 X、Y、N 表示循环头的三个值，用 T 表示减一的结果。下面的图直接读取[后端保存的占用点](../../../../../examples/traditional/results/backend-points.txt)。先在点 8 和点 9 看 N，再切到「连续区间」。
 
 <LiveBands />
 
@@ -48,15 +48,15 @@ import LiveBands from './LiveBands.vue'
 
 手算时可以先移走 N，再移走 T。剩下 X、Y 很好处理。按移走的相反次序放回，T 和 N 都能选到第三种颜色。若 N 要跨调用，它可能只有两种合法颜色，这时得换一个点先移，或重新考虑颜色的选择。
 
-如果每个点的度数都很大，这条充分条件就帮不上忙了。四个点首尾相连成一个正方形，每个点度数都是 2，用两种颜色却能绕一圈交替排好。于是[教学着色器](../../../../../examples/traditional/first/allocate.py)在找不到安全点时，暂时挑一个度数大的点移走，给它保留尝试机会。重新放回时真的没颜色可用，才给它分槽。
+如果每个点的度数都很大，这条充分条件就帮不上忙了。四个点首尾相连成一个正方形，每个点度数都是 2，用两种颜色却能绕一圈交替排好。于是[教学着色器](../../../../../examples/traditional/toycc/backend/x86/allocate.py)在找不到安全点时，暂时挑一个度数大的点移走，给它保留尝试机会。重新放回时真的没颜色可用，才给它分槽。
 
 ## 在同一份程序上复算两种决定
 
 ```sh
 mkdir -p runs
-python3 x86.py backend.toy --alloc scan --regs 3 \
+python3 -m toycc --emit asm programs/backend.toy --alloc scan --regs 3 \
     --report runs/s3.txt -o runs/s3.s
-python3 x86.py backend.toy --alloc color --regs 3 \
+python3 -m toycc --emit asm programs/backend.toy --alloc color --regs 3 \
     --report runs/c3.txt -o runs/c3.s
 ```
 
@@ -96,4 +96,4 @@ B 和 C 本来就得分开。AD 又同时避开两者，至少需要第三种颜
 
 这正是保守合并要考虑周围邻居的原因。对照前面的交换循环，N、T 的邻居同为 X、Y，本来就能同色。教学实现只消去已经同址的复制，保守合并和区间拆分留给更完整的分配器。
 
-无论怎样选，[verify_home](../../../../../examples/traditional/first/allocate.py) 都会重新遍历实际占用点，检查位置冲突和调用约束。它能发现两份活值被分到同一槽，发现不了发射器把两个不同槽算成同一个地址。要排除后一种错误，还得把位置表放进真实的栈帧。
+无论怎样选，[verify_home](../../../../../examples/traditional/toycc/backend/x86/allocate.py) 都会重新遍历实际占用点，检查位置冲突和调用约束。它能发现两份活值被分到同一槽，发现不了发射器把两个不同槽算成同一个地址。要排除后一种错误，还得把位置表放进真实的栈帧。

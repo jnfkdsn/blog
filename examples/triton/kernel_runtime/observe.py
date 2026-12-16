@@ -1,17 +1,18 @@
 """Trace CompiledKernel loading, launch arguments, streams and graph replay."""
-import argparse,importlib.util,json,os
+import argparse,json,os
 from pathlib import Path
+import sys
 import torch
 import triton
 from triton.compiler import ASTSource
 from triton.backends.compiler import GPUTarget
 from triton.runtime import driver
 HERE=Path(__file__).resolve().parent
-spec=importlib.util.spec_from_file_location('toolchain_example',HERE.parent/'target_toolchain/observe.py')
-example=importlib.util.module_from_spec(spec);spec.loader.exec_module(example)
+sys.path.insert(0, str(HERE.parent))
+from target_toolchain import kernel as example
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,default=HERE.parent/'results/kernel_runtime');args=ap.parse_args();args.out.mkdir(parents=True,exist_ok=True)
+    ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,default=HERE.parent/'runs/kernel_runtime');args=ap.parse_args();args.out.mkdir(parents=True,exist_ok=True)
     assert triton.__version__=='3.8.0';os.environ.setdefault('TRITON_CACHE_DIR',str(HERE.parent/'.cache/kernel_runtime'))
     kernel=triton.compile(ASTSource(example.affine,{'x':'*fp32','y':'*fp32','scale':'fp32','bias':'fp32','n':'i32','BLOCK':'constexpr'},constexprs={'BLOCK':256},attrs={(i,):[('tt.divisibility',16)] for i in [0,1]}),target=GPUTarget('cuda',89,32),options={'num_warps':4})
     report={'triton':triton.__version__,'commit':'c01b6774b1865984607d89d89d3a10833de92037','device':torch.cuda.get_device_name(),'after_compile':{'module_initialized':kernel.module is not None,'function_initialized':kernel.function is not None},'events':[],'checks':[]}

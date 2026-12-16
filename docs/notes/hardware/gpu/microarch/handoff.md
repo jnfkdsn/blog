@@ -52,7 +52,7 @@ warp 0 的部分和 ──────┴→ part[0…3] → 全 CTA 屏障 → 
 
 若把范围判断移到整个归约的外面，原来写死的全 warp 掩码和跨 warp 屏障就要重新审查。同步 shuffle 的 mask 指出参与的 lane，每个调用线程自身以及它要读取的来源都要按该操作的契约参与。即使专门给最后一个 warp 写出只含低五位的 mask，照搬步长 16 的归约仍可能读到未参与的源 lane，其返回值不能用于求和。独立线程调度也使“程序计数器差不多走到这里了”无法代替指定的同步。补单位元的实现让数学有效范围与协作范围可以各自明确。[CUDA 对 Independent Thread Scheduling 的说明](https://docs.nvidia.com/cuda/archive/12.4.1/cuda-c-programming-guide/index.html#simt-architecture)
 
-在 RTX 4060 Laptop 上，把归约与归一化分别编译成 sm_89 函数，前者的 SASS 有一处 CTA `BAR.SYNC`，后者有两处。两个函数均保留 warp 内下降 shuffle。测试取长度 0、1、31、32、33、101、128，每个长度各用一行递增值和 128 行单点为 1 的输入。把 1 移到每一列，能查出哪个贡献被漏掉或重复；还逐项检查尾部未写位置。空行输出和为零，算归一化时对和为零的行约定输出零。[两个 CUDA 实现及数值核对](../../../../../examples/hardware/microarch/row_handoff.cu)
+在 RTX 4060 Laptop 上，把归约与归一化分别编译成 sm_89 函数，前者的 SASS 有一处 CTA `BAR.SYNC`，后者有两处。两个函数均保留 warp 内下降 shuffle。测试取长度 0、1、31、32、33、101、128，每个长度各用一行递增值和 128 行单点为 1 的输入。把 1 移到每一列，能查出哪个贡献被漏掉或重复；还逐项检查尾部未写位置。空行输出和为零，算归一化时对和为零的行约定输出零。[两个 CUDA 实现及数值核对](../../../../../examples/hardware/gpu/microarch/row_handoff.cu)
 
 ## 从 CTA 屏障到发布一个标志
 
@@ -90,7 +90,7 @@ if (is_producer) {
 
 ### 从一条实际的 TMA store 倒推两次交接
 
-在一份 Triton 双 CTA 矩阵内核的尾部，各 warp 已经把自己持有的结果转成 FP16。普通线程先用 `st.shared::cta.v4.b32` 写各自的片段，随后有如下几条实际 PTX，省去了计算地址的指令。[完整输出内核](../../../../../examples/hardware/tensor_core/two_cta_tile.ptx)
+在一份 Triton 双 CTA 矩阵内核的尾部，各 warp 已经把自己持有的结果转成 FP16。普通线程先用 `st.shared::cta.v4.b32` 写各自的片段，随后有如下几条实际 PTX，省去了计算地址的指令。[完整输出内核](../../../../../examples/hardware/gpu/tensor_core/two_cta_tile.ptx)
 
 ```text
 fence.proxy.async.shared::cta

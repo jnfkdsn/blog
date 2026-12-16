@@ -14,13 +14,13 @@ pageClass: compact-tables
 
 ## 从一条实际路径算出执行次数
 
-运行 `python3 opt_demo.py cost`。这次单独开启循环不变量外提，避免混进其他优化的影响。固定 `x=4, limit=2`，所以每一次进入 B2 都会走向记录 i 的 B4。先取 `n=1`。
+运行 `python3 -m experiments.optimization.opt_demo cost`。这次单独开启循环不变量外提，避免混进其他优化的影响。固定 `x=4, limit=2`，所以每一次进入 B2 都会走向记录 i 的 B4。先取 `n=1`。
 
 ```text
 A → B1 → B2 → B4 → B6 → B1 → B3
 ```
 
-[执行记录](../../../../../examples/traditional/first/results/opt-cost.txt)给出了外提前后的基本块。只数普通指令，包含跳转，不计块头 φ。把每个块里的条数乘以它在这条路径上出现的次数，再加起来。
+[执行记录](../../../../../examples/traditional/results/opt-cost.txt)给出了外提前后的基本块。只数普通指令，包含跳转，不计块头 φ。把每个块里的条数乘以它在这条路径上出现的次数，再加起来。
 
 | 块 | 做的事 | 每次到达执行几条，前 → 后 | 到达次数 |
 |---|---|---|---|

@@ -10,7 +10,7 @@ pageClass: compact-tables
 
 回到 `mark` 最后的 `return i - a[0]`。我们已经能说出左边的 i 来自哪次赋值。现在把右边的读取也写到那幅图上。沿正常出口离开，第一格还保存着进入循环时的值。沿 `break` 离开，中间却多了一笔对 `b[0]` 的写入。
 
-如果在合流点把前面知道的内容全部忘掉，重新读一次就好。这也正是[块内转发器](../../../../../examples/traditional/first/memory_opt.py)的做法。可如果只在**其中一条路上**需要重新读呢？
+如果在合流点把前面知道的内容全部忘掉，重新读一次就好。这也正是[块内转发器](../../../../../examples/traditional/toycc/transforms/memory_opt.py)的做法。可如果只在**其中一条路上**需要重新读呢？
 
 ## 对同一段内存历史，向前和向后各问一次
 
@@ -43,10 +43,10 @@ join     return *a
 
 ## MemoryPhi 汇合的是什么
 
-打开[对应的 LLVM IR](../../../../../examples/traditional/first/memory-join.ll)。先看没有附加约定的 `read_after`。在 `examples/traditional/first` 目录用 LLVM 14 打印它的 [MemorySSA 分析结果](../../../../../examples/traditional/first/results/opt-memoryssa.txt)。
+打开[对应的 LLVM IR](../../../../../examples/traditional/comparisons/llvm/memory-join.ll)。先看没有附加约定的 `read_after`。在 `examples/traditional` 目录用 LLVM 14 打印它的 [MemorySSA 分析结果](../../../../../examples/traditional/results/opt-memoryssa.txt)。
 
 ```sh
-opt-14 -passes='print<memoryssa>' -disable-output memory-join.ll
+opt-14 -passes='print<memoryssa>' -disable-output comparisons/llvm/memory-join.ll
 ```
 
 把注释里的编号保留下来，所得关系如下。
@@ -77,10 +77,10 @@ join     3 = MemoryPhi({entry,1},{write,2})
 
 ## 最后哪条路真的需要读
 
-再单独运行一次 LLVM 14 的全局值编号优化（GVN），观察[变换后的 IR](../../../../../examples/traditional/first/results/opt-gvn.ll)。
+再单独运行一次 LLVM 14 的全局值编号优化（GVN），观察[变换后的 IR](../../../../../examples/traditional/results/opt-gvn.ll)。
 
 ```sh
-opt-14 -passes=gvn -S memory-join.ll -o -
+opt-14 -passes=gvn -S comparisons/llvm/memory-join.ll -o -
 ```
 
 `separate` 里已经能直接 `ret i32 7`。更有意思的是 `read_after`。它把读取放到了 `write` 块里，直接来的那条路也省下了一次读取。出口只剩这两行。

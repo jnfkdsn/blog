@@ -110,7 +110,7 @@ B → c
 
 ## 怎样读一次冲突报告
 
-运行 `python3 lr.py` 可以得到[各个状态及冲突所在的格子](../../../../../examples/traditional/first/results/lr.txt)。下表每格写“状态数 / 冲突格数”，不使用优先级声明，不自动偏向移入。LR(0) 会在所有终结符和结束列填普通归约，因此第三份文法中同一对完成项目会在六列发生冲突。
+运行 `python3 -m experiments.parsing.lr` 可以得到[各个状态及冲突所在的格子](../../../../../examples/traditional/results/lr.txt)。下表每格写“状态数 / 冲突格数”，不使用优先级声明，不自动偏向移入。LR(0) 会在所有终结符和结束列填普通归约，因此第三份文法中同一对完成项目会在六列发生冲突。
 
 | 文法 | LR(0) | SLR | 规范 LR(1) | LALR(1) |
 |---|---:|---:|---:|---:|
@@ -121,4 +121,4 @@ B → c
 
 实际查错时，先把那一格的项目和前看列出来。若问题只在合并后出现，就拆开看原状态。若 SLR 批准了一次奇怪的归约，顺着 FOLLOW 找到把那个符号带进来的具体产生式。即使规范 LR(1) 也有冲突，能断言的仍只是这份文法无法这样确定地分析。要断言歧义，得像开头那样另拿出两棵树或给出证明。
 
-[建表程序](../../../../../examples/traditional/first/lr.py)为了让这个差别可见，先建完整规范族，再合并。[Cornell 的 LR(1) 与 LALR 讲义](https://www.cs.cornell.edu/courses/cs4120/2023sp/notes/lr/)从项目和上下文推导了这种方法。现在还剩一种与冲突正好相反的情形，[眼前的输入在表里一个动作也找不到](./lr-errors.md)。
+[建表程序](../../../../../examples/traditional/experiments/parsing/lr.py)为了让这个差别可见，先建完整规范族，再合并。[Cornell 的 LR(1) 与 LALR 讲义](https://www.cs.cornell.edu/courses/cs4120/2023sp/notes/lr/)从项目和上下文推导了这种方法。现在还剩一种与冲突正好相反的情形，[眼前的输入在表里一个动作也找不到](./lr-errors.md)。

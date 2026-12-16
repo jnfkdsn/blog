@@ -10,10 +10,10 @@ pageClass: compact-tables
 
 [第一次实践](./first-compiler.md)里，程序沿着错误的边送来了一个值。这一次，要由你自己决定，现有程序里的哪条指令可以消失。
 
-在 `examples/traditional/first` 目录执行
+在 `examples/traditional` 目录执行
 
 ```sh
-python3 ssa_cli.py memory.toy --entry decide \
+python3 -m toycc --emit ssa programs/memory.toy --entry decide \
     --method idf --opt
 ```
 
@@ -27,19 +27,19 @@ python3 ssa_cli.py memory.toy --entry decide \
 
 ## 用同一组输入接上两种 SSA
 
-[`try_pass.py`](../../../../../examples/traditional/first/try_pass.py) 提供一个空的 `candidate(fn, ir)`。复制一份到同一个实验目录中再编辑。可以先运行原文件，看看一条指令也不改时的基线。
+[`try_pass.py`](../../../../../examples/traditional/experiments/optimization/try_pass.py) 提供一个空的 `candidate(fn, ir)`。复制一份到同一个实验目录中再编辑。可以先运行原文件，看看一条指令也不改时的基线。
 
 ```sh
-python3 try_pass.py
+python3 -m experiments.optimization.try_pass
 ```
 
 ```text
 SSA changed {'idf': False, 'sealed': False}
 ```
 
-`fn` 保存入口签名和普通图。`ir` 是单独复制出来的 SSA，供你的函数就地改写。`ir.graph` 保存指令序列，`ir.phis` 按入边记录实参，`ir.types` 记录定义的类型。可以用 [`dump` 和 `verify`](../../../../../examples/traditional/first/ssa_ir.py) 查看并检查程序。
+`fn` 保存入口签名和普通图。`ir` 是单独复制出来的 SSA，供你的函数就地改写。`ir.graph` 保存指令序列，`ir.phis` 按入边记录实参，`ir.types` 记录定义的类型。可以用 [`dump` 和 `verify`](../../../../../examples/traditional/toycc/ir/ssa_ir.py) 查看并检查程序。
 
-这个入口默认先跑现有的[优化流水线](../../../../../examples/traditional/first/optimizer.py)，再把两份优化过的 SSA 分别交给你的函数。若想从刚构造的 SSA 入手，调用 `check` 时加上 `optimized=False`。记得保存候选变换前后的两份程序，才能看清哪一步做了工作。
+这个入口默认先跑现有的[优化流水线](../../../../../examples/traditional/toycc/transforms/optimizer.py)，再把两份优化过的 SSA 分别交给你的函数。若想从刚构造的 SSA 入手，调用 `check` 时加上 `optimized=False`。记得保存候选变换前后的两份程序，才能看清哪一步做了工作。
 
 示范输入只有长度为 0 和 1 的两个视图。换成你的函数和实参，把你设计的边界情况补进 `cases`。一个测试项由实参元组和宿主数组组成，多个视图可以共享同一数组。运行器会检查两种构造方法下的原版与改写版，比较返回值或错误、外部调用顺序和宿主内存。选用能结束的程序，运行器没有为无限循环设置退出条件。
 

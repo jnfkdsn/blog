@@ -40,7 +40,7 @@ def save(k,dest,opt):
  return {'shared_bytes':k.metadata.shared,'mma':re.findall(r'\bmma.sync[\w.]+',ptx),'scalar_fma_count':len(re.findall(r'\bfma.rn.f32',ptx)),'tests':[]}
 
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,default=HERE.parent/'results/mixed_precision');ap.add_argument('--check',action='store_true');ap.add_argument('--triton-opt',type=Path);ap.add_argument('--delta',type=float,default=2**-12);args=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,default=HERE.parent/'runs/mixed_precision');ap.add_argument('--check',action='store_true');ap.add_argument('--triton-opt',type=Path);ap.add_argument('--delta',type=float,default=2**-12);args=ap.parse_args()
  assert triton.__version__=='3.8.0';args.out.mkdir(parents=True,exist_ok=True);os.environ.setdefault('TRITON_CACHE_DIR',str(HERE.parent/'.cache/mixed_precision'))
  configs=[('ieee','fp32','ieee','fp32'),('tf32','fp32','tf32','fp32'),('tf32x3','fp32','tf32x3','fp32'),('bf16x3','fp32','bf16x3','fp32'),('bf16x6','fp32','bf16x6','fp32'),('fp16','fp16','ieee','fp32'),('bf16','bf16','ieee','fp32'),('fp8','fp8e4nv','ieee','fp32'),('output_fp16','fp32','ieee','fp16')]
  report={'triton':triton.__version__,'commit':'c01b6774b1865984607d89d89d3a10833de92037','target':'sm_89','delta':args.delta,'gpu':args.check,'cases':{}}

@@ -21,7 +21,7 @@ readelf -Wl runs/demo
 readelf -Ws runs/demo
 ```
 
-链接器整理函数、常量和数据时要区分许多节。装载器更关心哪一段文件需要映射到哪一段虚拟地址、给它什么权限。[程序头表](https://gabi.xinuos.com/elf/07-pheader.html)中的每个 `PT_LOAD` 描述一段这样的范围。下面从[记录](../../../../../examples/traditional/first/results/backend-elf.txt)中摘出两行，数字均为十六进制。
+链接器整理函数、常量和数据时要区分许多节。装载器更关心哪一段文件需要映射到哪一段虚拟地址、给它什么权限。[程序头表](https://gabi.xinuos.com/elf/07-pheader.html)中的每个 `PT_LOAD` 描述一段这样的范围。下面从[记录](../../../../../examples/traditional/results/backend-elf.txt)中摘出两行，数字均为十六进制。
 
 | 文件偏移 | 虚拟地址 | 文件大小 | 内存大小 | 权限 |
 |---|---|---|---|---|
@@ -30,13 +30,13 @@ readelf -Ws runs/demo
 
 `0x401554` 落在第一行的范围里。它比段首高 `0x554`，在文件里的开头就是 `0x1000 + 0x554 = 0x1554`。这个换算只适用于段中确实来自文件的那一部分。
 
-第二行装入内存后远比文件中长。文件提供的初始化内容之后，额外空间在装载时补零。[运行时](../../../../../examples/traditional/first/runtime.c)里就有一个可以从零开始的事件数组。链接时无需把几千个零逐个写进文件。可用 `readelf -WS` 查 `.bss`，再看程序头末尾的节与段对照。
+第二行装入内存后远比文件中长。文件提供的初始化内容之后，额外空间在装载时补零。[运行时](../../../../../examples/traditional/runtime/runtime.c)里就有一个可以从零开始的事件数组。链接时无需把几千个零逐个写进文件。可用 `readelf -WS` 查 `.bss`，再看程序头末尾的节与段对照。
 
 ## 从入口到返回
 
 运行 `./runs/demo`。在这个动态链接的 Linux 程序中，系统根据可执行文件的程序头组织映射，并通过指定的动态链接器准备所需的共享库。程序启动代码随后会调用 C 的 `main`。`main` 和程序入口地址承担不同的职责。可以把 `readelf -h` 的入口地址与符号表中的 `_start`、`main` 分别比较。
 
-现在沿着 [native_host.c](../../../../../examples/traditional/first/native_host.c) 里对生成函数的第一次调用往下走。
+现在沿着 [native_host.c](../../../../../examples/traditional/runtime/native_host.c) 里对生成函数的第一次调用往下走。
 
 ```text
 main
@@ -69,7 +69,7 @@ preserved registers OK
 
 | 入口 | 每次调用时实际做的事 |
 |---|---|
-| `ssa_cli.py` | 执行器沿图取出操作，逐条解释它的含义 |
+| `python3 -m toycc --emit ssa` | 执行器沿图取出操作，逐条解释它的含义 |
 | `runs/demo` | 事先生成目标文件，和宿主链接，启动后直接调用 |
 | `native.py` | 在一次实验中编译成临时共享对象，装入当前进程，按 C 接口调用 |
 

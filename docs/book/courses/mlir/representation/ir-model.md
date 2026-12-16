@@ -82,7 +82,7 @@ module {
 
 这张小图特意从使用处指向定义，查的是来源。沿箭头去查，两个位置得到相同的 `Value`。沿相反方向，从 `%x` 去找哪里在用它，会得到两处**使用**（use）。使用这个值的操作（user）只有一条。以后要改写 IR，替换一个输入位置和替换某个值的全部使用显然会做不同的事。
 
-把指尖停在第二个输入位置上。在[查询程序](../../../../../examples/mlir/first/inspect.cpp)里，传给这个函数的 `slot` 就是那个位置。`slot.get()` 跨过图里的一根箭头。
+把指尖停在第二个输入位置上。在[查询程序](../../../../../examples/mlir/ir-construction/src/inspect.cpp)里，传给这个函数的 `slot` 就是那个位置。`slot.get()` 跨过图里的一根箭头。
 
 ```cpp
 static void showSource(
@@ -101,7 +101,7 @@ static void showSource(
 }
 ```
 
-`dyn_cast` 试着把值当成块参数来看。成功就直接读出参数编号。失败就只剩操作结果这一种可能，可以放心地去取定义它的操作和结果编号。对于 `@add_one` 的第二个输入，这段代码会走到 `else`，打印 `arith.constant result 0`。换到 `@double` 的同一位置，再看[实际输出](../../../../../examples/mlir/first/results/slots.txt)。
+`dyn_cast` 试着把值当成块参数来看。成功就直接读出参数编号。失败就只剩操作结果这一种可能，可以放心地去取定义它的操作和结果编号。对于 `@add_one` 的第二个输入，这段代码会走到 `else`，打印 `arith.constant result 0`。换到 `@double` 的同一位置，再看[实际输出](../../../../../examples/mlir/ir-construction/results/slots.txt)。
 
 ```text
 @double  arith.addi
@@ -114,15 +114,15 @@ static void showSource(
 
 ## 通用打印格式里多了什么 {#为什么打印出来变了样}
 
-把[这两个函数](../../../../../examples/mlir/first/objects.mlir)交给 `mlir-opt`，让它用通用格式打印，再读回来。
+把[这两个函数](../../../../../examples/mlir/ir-construction/inputs/objects.mlir)交给 `mlir-opt`，让它用通用格式打印，再读回来。
 
 ```sh
-mlir-opt objects.mlir \
+mlir-opt inputs/objects.mlir \
   --mlir-print-op-generic > generic.mlir
 mlir-opt generic.mlir
 ```
 
-这次和第一章展开 `scf.if` 有一个关键区别。第一章改变了程序内部的结构，这里只改变把它写在纸上的方式。平常看到的 `func.func @add_one(...)` 是函数方言提供的简洁语法。通用写法把操作名放在双引号里，把操作数、静态信息、区域和类型分别写出来。下面只留第一个函数，给值取回原来的名字，省去加法的默认属性。[完整输出](../../../../../examples/mlir/first/results/objects-generic.mlir)里可以看到它们。
+这次和第一章展开 `scf.if` 有一个关键区别。第一章改变了程序内部的结构，这里只改变把它写在纸上的方式。平常看到的 `func.func @add_one(...)` 是函数方言提供的简洁语法。通用写法把操作名放在双引号里，把操作数、静态信息、区域和类型分别写出来。下面只留第一个函数，给值取回原来的名字，省去加法的默认属性。[完整输出](../../../../../examples/mlir/ir-construction/results/objects-generic.mlir)里可以看到它们。
 
 <!-- mlir-example: ir-model-2 -->
 ```text
@@ -168,11 +168,11 @@ module {
 
 在 `@caller` 里，`%input` 参与本函数的值传递，`@callee` 则用**符号名**指向另一项定义。第二次调用会多一条调用操作和一个新的结果，两个调用仍可以共用同一项函数定义。模块里的书写次序也没有要求先运行 `@callee` 再运行 `@caller`。后面讲[符号与作用域](./symbols.md)时会继续追这条关系。
 
-再解析打印出来的程序，得到的是新的一批对象，不能拿两次解析的内存地址一一相等当作检查。查看[重新打印的文本](../../../../../examples/mlir/first/results/objects-printed.mlir)，两个函数的入口参数都叫 `%arg0`，在各自的函数里分别定义。用刚才的查询程序去检查，三份文本里加法的输入来源和使用次数完全相同。这验证了我们关心的那几条关系。还可以把 IR 保存成二进制的 [bytecode](https://mlir.llvm.org/docs/BytecodeFormat/)，换一种传输方式。
+再解析打印出来的程序，得到的是新的一批对象，不能拿两次解析的内存地址一一相等当作检查。查看[重新打印的文本](../../../../../examples/mlir/ir-construction/results/objects-printed.mlir)，两个函数的入口参数都叫 `%arg0`，在各自的函数里分别定义。用刚才的查询程序去检查，三份文本里加法的输入来源和使用次数完全相同。这验证了我们关心的那几条关系。还可以把 IR 保存成二进制的 [bytecode](https://mlir.llvm.org/docs/BytecodeFormat/)，换一种传输方式。
 
 ## 沿定义查找加一操作 {#回到那条加法}
 
-现在已经能读懂[查询程序](../../../../../examples/mlir/first/inspect.cpp)标出加一的那部分了。遍历函数体找到整数加法，把两个输入都查一遍，因为常量 1 也可能写在左边。对于这里的标量 `i32`，某个输入直接来自值为 1 的 `arith.constant`，就找到了一处目标。在 `@add_one` 上运行，`[i32 one]` 标在第 1 个位置。交换加法的两个输入，它会跟着常量移到第 0 个位置。保留 `%one` 这个名字，只把存的数改成 2，标记就消失了。
+现在已经能读懂[查询程序](../../../../../examples/mlir/ir-construction/src/inspect.cpp)标出加一的那部分了。遍历函数体找到整数加法，把两个输入都查一遍，因为常量 1 也可能写在左边。对于这里的标量 `i32`，某个输入直接来自值为 1 的 `arith.constant`，就找到了一处目标。在 `@add_one` 上运行，`[i32 one]` 标在第 1 个位置。交换加法的两个输入，它会跟着常量移到第 0 个位置。保留 `%one` 这个名字，只把存的数改成 2，标记就消失了。
 
 若输入来自函数参数，仅靠这次局部查询还不能认定它恒为 1。以后学习程序分析，才会沿调用和路径继续推断。要真正动手替换一处或全部使用，可以看[引用替换和删除](../../../../notes/compile/mlir/compiler/transforms/ir_api.md)。
 

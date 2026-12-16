@@ -11,7 +11,7 @@ python3 bridge.py --case count --trace
 
 打开 [count.json](graphs/count.json)，找到 `head`。当 x 从 3 开始，第一次到这里读的是形参，第二次到这里读的是循环体算出的 2。两次执行同一条比较，x 的来源却变了。第 4 项把反复执行的路径画进图里，第 5 项要在没有实参时找到可能的来源，第 6 项把每次读取该用哪个定义写进程序。
 
-**已经有前端**，从下面的 `cfg` 开始。**只学分析或 SSA**，任选第 5 或第 6 项，直接使用包内图。第一条命令只会检查教学输入并解释执行。实现写进自己的程序，包内 `main.py` 刻意留空。每个请求启动一次进程，读一个 UTF-8 JSON 对象，标准输出只写一个 JSON 值，调试信息走标准错误。可用任意语言，替换 `--` 后面的命令即可。只运行可信程序。
+**已经有前端**，从下面的 `cfg` 开始。**只学分析或 SSA**，任选第 5 或第 6 项，直接使用包内图。第一条命令只会检查教学输入并解释执行。实现写进自己的程序，包内 `starter/main.py` 刻意留空。每个请求启动一次进程，读一个 UTF-8 JSON 对象，标准输出只写一个 JSON 值，调试信息走标准错误。可用任意语言，替换 `--` 后面的命令即可。只运行可信程序。
 
 ## 4　一次编译，换几组实参
 
@@ -26,8 +26,8 @@ expr = sum [ "<" sum ]
 `sum` 是原来的加减表达式，括号内用新 `expr`。小于比较两个 i32，得到 bool。每次进入块，按声明顺序建立局部绑定，离开时遮蔽结束。循环每轮先算布尔条件，假就退出。所有算术都检查 i32 溢出，求值从左到右，失败立刻停止。`outside` 记录一个 i32，返回它本身。
 
 ```sh
-python3 bridge.py --stage cfg --case branch --trace -- python3 main.py
-python3 bridge.py --stage cfg --save runs/v1 -- python3 main.py
+python3 bridge.py --stage cfg --case branch --trace -- python3 starter/main.py
+python3 bridge.py --stage cfg --save runs/v1 -- python3 starter/main.py
 python3 bridge.py --input runs/v1/count.json --trace
 ```
 
@@ -55,11 +55,11 @@ python3 bridge.py --input runs/v1/count.json --trace
 ## 5　从每个块的入口看
 
 ```sh
-python3 bridge.py --stage flow --case count --part reach -- python3 main.py
-python3 bridge.py --stage flow --case self --part live -- python3 main.py
-python3 bridge.py --stage flow --case cascade --part dom -- python3 main.py
-python3 bridge.py --stage flow -- python3 main.py
-python3 bridge.py --stage flow --input runs/v1/count.json -- python3 main.py
+python3 bridge.py --stage flow --case count --part reach -- python3 starter/main.py
+python3 bridge.py --stage flow --case self --part live -- python3 starter/main.py
+python3 bridge.py --stage flow --case cascade --part dom -- python3 starter/main.py
+python3 bridge.py --stage flow -- python3 starter/main.py
+python3 bridge.py --stage flow --input runs/v1/count.json -- python3 starter/main.py
 ```
 
 前四条用教材图，最后一条用自己保存的图。请求是 `{"stage":"flow","graph":…}`。按图中原名返回一个对象，每个**可达块**一项。沿普通跳转和分支两臂算结构可达，忽略不可达块发出的边。调用会正常返回，潜在溢出不增加图上的边。按正常继续执行的路径分析，暂不做常量折叠。
@@ -86,9 +86,9 @@ python3 bridge.py --stage flow --input runs/v1/count.json -- python3 main.py
 可以沿支配树重命名，也可以在读取时沿前驱寻找定义。两种做法都接收 `{"stage":"ssa","graph":…}`。直接从普通图出发，进程间没有可依赖的全局表。需要分析时，在自己的程序里调用第 5 项实现。
 
 ```sh
-python3 bridge.py --stage ssa --case branch --trace -- python3 main.py
-python3 bridge.py --stage ssa -- python3 main.py
-python3 bridge.py --stage ssa --input runs/v1/count.json -- python3 main.py
+python3 bridge.py --stage ssa --case branch --trace -- python3 starter/main.py
+python3 bridge.py --stage ssa -- python3 starter/main.py
+python3 bridge.py --stage ssa --input runs/v1/count.json -- python3 starter/main.py
 ```
 
 回复形如 `{"blocks":{…},"phis":{…}}`。上面单块加法的一个合法回复是
@@ -110,8 +110,8 @@ python3 bridge.py --stage ssa --input runs/v1/count.json -- python3 main.py
 ## 一次接通与一次陌生输入
 
 ```sh
-python3 check.py -- python3 main.py
-python3 bridge.py --stage chain --save runs/v2 -- python3 main.py
+python3 check.py -- python3 starter/main.py
+python3 bridge.py --stage chain --save runs/v2 -- python3 starter/main.py
 python3 bridge.py --input runs/v2/nested.json --trace
 ```
 

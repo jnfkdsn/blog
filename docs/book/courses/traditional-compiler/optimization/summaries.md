@@ -8,7 +8,7 @@ pageClass: compact-tables
 
 # 调用摘要、内联与跨过程常量
 
-一次调用可以同时允许转发、阻止删除。看[这三个函数](../../../../../examples/traditional/first/memory.toy)。
+一次调用可以同时允许转发、阻止删除。看[这三个函数](../../../../../examples/traditional/programs/memory.toy)。
 
 ```text
 fn readOnly(a: [i32]) -> i32 {
@@ -49,7 +49,7 @@ ret    v
 
 这是沿调用图反向传播的一次[不动点求解](../construction/fixed-point.md)。递归并不要求把函数无限展开。设 f 调 g，g 又调 f，只有 g 里有一句写入。g 的标记会传给 f，再绕回来就没有新信息。若两者都没有写入，也不调用别的目标，就没有产生写入的来源。但这样的递归仍可能不返回。
 
-[`writers`](../../../../../examples/traditional/first/memory_opt.py) 知道内置 `outside` 只记录一个整数并原样返回。它有可见效果，却不会写宿主数组。因而 `peek` 和 `visit` 都没有获得可能写的标记。`readOnly` 自己反而有，因为它开头就写了 7。使用摘要时，问的是**眼前这次调用的目标**。
+[`writers`](../../../../../examples/traditional/toycc/transforms/memory_opt.py) 知道内置 `outside` 只记录一个整数并原样返回。它有可见效果，却不会写宿主数组。因而 `peek` 和 `visit` 都没有获得可能写的标记。`readOnly` 自己反而有，因为它开头就写了 7。使用摘要时，问的是**眼前这次调用的目标**。
 
 ```text
 addr   p a 0
@@ -58,7 +58,7 @@ invoke r visit a
 ret    7
 ```
 
-这份摘要足以让 7 穿过调用，却不足以删除调用。它没有许诺不读内存、不记录事件、一定成功或一定返回。把目标换成 [`touch(b)`](../../../../../examples/traditional/first/memory.toy)，其中写了 `b[0] = 8`。因为 a 和 b 可能重叠，连最后的 `ret 7` 也不再有依据。
+这份摘要足以让 7 穿过调用，却不足以删除调用。它没有许诺不读内存、不记录事件、一定成功或一定返回。把目标换成 [`touch(b)`](../../../../../examples/traditional/programs/memory.toy)，其中写了 `b[0] = 8`。因为 a 和 b 可能重叠，连最后的 `ret 7` 也不再有依据。
 
 ## 把调用点的事实送进函数体
 
@@ -72,14 +72,14 @@ outside(a[0])
 return a[0]
 ```
 
-同一个块内，转发现在能看见两次读取，两处都可以换成 7。[实际结果](../../../../../examples/traditional/first/results/opt-memory.txt)只剩 `addr`、`store`、`call 7` 和 `ret 7`。原来的通用 `peek` 仍然适用于其他调用者。
+同一个块内，转发现在能看见两次读取，两处都可以换成 7。[实际结果](../../../../../examples/traditional/results/opt-memory.txt)只剩 `addr`、`store`、`call 7` 和 `ret 7`。原来的通用 `peek` 仍然适用于其他调用者。
 
 一般的**内联**要把实参按原顺序各求值一次，复制并改名被调者的块，接好每个返回出口，必要时在继续执行的地方汇合返回值。把一个有副作用的实参直接抄进两处形参使用点，会多执行一次。这里用手工展开隔离了内联能多暴露什么信息，教学优化器本身实现的是调用摘要。
 
 还有一条路是把各个调用点提供的事实送到被调者入口。若两次调用分别传入标量 7 和 8，合并后就无法断定形参为 7。若只为实参为 7 的调用建立一个特化版本，就能保留这项事实，代价是多了一份代码。数组还多一层限制，知道传入哪个视图，不等于知道调用时每格装着什么。
 
 ```sh
-python3 opt_demo.py memory
+python3 -m experiments.optimization.opt_demo memory
 ```
 
 对照 `readOnly opaque`、`readOnly after` 和 `expanded after`。三次结果里，留意第一格的读取消失在哪里，以及哪一条指令仍然负责把 7 送到宿主。

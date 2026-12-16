@@ -24,7 +24,7 @@ fn swap(x: i32, y: i32, n: i32) -> i32 {
 }
 ```
 
-源程序已经小心地用 old 保存了 x。奇怪的是，看[后端收到的回边请求](../../../../../examples/traditional/first/results/backend-scan.txt)，old 却不见了。
+源程序已经小心地用 old 保存了 x。奇怪的是，看[后端收到的回边请求](../../../../../examples/traditional/results/backend-scan.txt)，old 却不见了。
 
 ```text
 B2    sub t1.1 v2.1 1
@@ -85,6 +85,6 @@ print(list(order([("X","Y"), ("Y","X"), ("N","T")], "tmp")))
 
 ## 顺序化要等到什么时候
 
-真正的 [serialize](../../../../../examples/traditional/first/machine.py) 先拒绝重复目的和临时位置冲突。它要到**位置已经分配以后**才运行。若两个名字已经同处一个位置，就不必复制。若分配让原来互不相同的输入输出位置连成环，仍能在这个时刻发现。
+真正的 [serialize](../../../../../examples/traditional/toycc/backend/x86/machine.py) 先拒绝重复目的和临时位置冲突。它要到**位置已经分配以后**才运行。若两个名字已经同处一个位置，就不必复制。若分配让原来互不相同的输入输出位置连成环，仍能在这个时刻发现。
 
-[枚举测试](../../../../../examples/traditional/first/test_backend.py)给一至五个目的各自选择任一旧位置或一个额外源，逐个比较顺序执行与同时读取的结果。要让这份证明适用于真实栈帧，还有一个前提。不同位置名不能暗中占用同一片存储。下一章从这个前提出发，找出哪些值必须分开。
+[枚举测试](../../../../../examples/traditional/tests/test_backend.py)给一至五个目的各自选择任一旧位置或一个额外源，逐个比较顺序执行与同时读取的结果。要让这份证明适用于真实栈帧，还有一个前提。不同位置名不能暗中占用同一片存储。下一章从这个前提出发，找出哪些值必须分开。

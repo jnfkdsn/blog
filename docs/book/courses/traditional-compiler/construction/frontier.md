@@ -64,9 +64,9 @@ for join in blocks:
             runner = parent[runner]
 ```
 
-为什么能跳过单前驱块？在本课有独立入口的可达图中，若 J 只有一个前驱 P，那么 P 严格支配 J，支配 P 的各块也都严格支配 J。没有一条这样的边能作证。入口无前驱。重复目标的分支在这份[实现](../../../../../examples/traditional/first/dataflow.py)里需要先拆成可区分的边。
+为什么能跳过单前驱块？在本课有独立入口的可达图中，若 J 只有一个前驱 P，那么 P 严格支配 J，支配 P 的各块也都严格支配 J。没有一条这样的边能作证。入口无前驱。重复目标的分支在这份[实现](../../../../../examples/traditional/toycc/analysis/dataflow.py)里需要先拆成可区分的边。
 
-读[完整边界表](../../../../../examples/traditional/first/results/dominators.txt)，B2 的边界恰好是 B1、B3。原来要沿很多路径追查的两处汇合，都可以直接从表里取出。[支配边界的经典论文](https://www.cs.utexas.edu/~pingali/CS380C/2010/papers/ssaCytron.pdf)接下来利用这一性质构造 SSA。
+读[完整边界表](../../../../../examples/traditional/results/dominators.txt)，B2 的边界恰好是 B1、B3。原来要沿很多路径追查的两处汇合，都可以直接从表里取出。[支配边界的经典论文](https://www.cs.utexas.edu/~pingali/CS380C/2010/papers/ssaCytron.pdf)接下来利用这一性质构造 SSA。
 
 ## 自然循环与多入口环
 

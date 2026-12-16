@@ -1,11 +1,11 @@
 """Compile the same tiled GEMM with controlled register limits on sm_89."""
 import argparse
-import ctypes
 import json
 import os
 import re
 import subprocess
 from pathlib import Path
+import sys
 
 import triton
 import triton.language as tl
@@ -13,6 +13,8 @@ from triton.backends.compiler import GPUTarget
 from triton.compiler import ASTSource
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from labtools.resources import resources
 
 
 @triton.jit
@@ -29,37 +31,9 @@ def tiles(a, b, c, tiles_count, BM: tl.constexpr, BN: tl.constexpr):
     tl.store(c + i[:, None] * BN + j[None, :], acc)
 
 
-def resources(kernel):
-    """Ask the driver about the loaded cubin, using its actual shared allocation."""
-    kernel._init_handles()
-    cuda = ctypes.CDLL('libcuda.so.1')
-    occ = cuda.cuOccupancyMaxActiveBlocksPerMultiprocessor
-    occ.argtypes = [ctypes.POINTER(ctypes.c_int), ctypes.c_void_p,
-                    ctypes.c_int, ctypes.c_size_t]
-    blocks = ctypes.c_int()
-    status = occ(ctypes.byref(blocks), ctypes.c_void_p(kernel.function),
-                 kernel.metadata.num_warps * 32, kernel.metadata.shared)
-    if status:
-        raise RuntimeError(f'cuOccupancyMaxActiveBlocksPerMultiprocessor: {status}')
-    props = {}
-    for name, attr in [('max_threads_per_sm', 39), ('registers_per_sm', 82),
-                       ('shared_bytes_per_sm', 81), ('warp_size', 10)]:
-        value = ctypes.c_int()
-        if cuda.cuDeviceGetAttribute(ctypes.byref(value), attr, 0):
-            raise RuntimeError(f'cuDeviceGetAttribute: {attr}')
-        props[name] = value.value
-    return {'registers_per_thread': kernel.n_regs,
-            'local_bytes_per_thread': kernel.n_spills * 4,
-            'triton_n_spills': kernel.n_spills,
-            'shared_bytes_per_cta': kernel.metadata.shared,
-            'max_active_ctas_per_sm': blocks.value,
-            'max_active_warps_per_sm': blocks.value * kernel.metadata.num_warps,
-            'device_limits': props}
-
-
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--out', type=Path, default=HERE.parent / 'results/register_pressure')
+    ap.add_argument('--out', type=Path, default=HERE.parent / 'runs/register_pressure')
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--bm', type=int, choices=[32, 64, 128], default=64)
     ap.add_argument('--bn', type=int, choices=[32, 64, 128], default=128)

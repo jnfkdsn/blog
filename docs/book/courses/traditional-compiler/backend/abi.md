@@ -18,7 +18,7 @@ import CallStack from './CallStack.vue'
 
 ## 先在 C 这一侧写下接口
 
-本课程后端面向 Linux x86-64，使用 [System V AMD64 ABI](https://gitlab.com/x86-psABIs/x86-64-ABI) 的整数和指针子集。用[源文件](../../../../../examples/traditional/first/backend.toy)里的一个函数确定边界。
+本课程后端面向 Linux x86-64，使用 [System V AMD64 ABI](https://gitlab.com/x86-psABIs/x86-64-ABI) 的整数和指针子集。用[源文件](../../../../../examples/traditional/programs/backend.toy)里的一个函数确定边界。
 
 ```text
 fn six(a: [i32], b: [i32], i: i32, n: i32) -> i32 {
@@ -47,7 +47,7 @@ extern int toy_fn_six(int *a, int len_a, int *b, int len_b,
 
 `%esi` 是 `%rsi` 的低 32 位，`%r8d` 是 `%r8` 的低 32 位。读整数只使用约定的低位。若用 `%edi` 暂存第一个指针，地址的高半部就丢了。返回的整数放在 `%eax`。源语言的布尔量在这个边界上也用整数 0 和 1 表示。
 
-真实 ABI 还规定浮点、聚合类型和栈上传参。这里展开后超过六个整数类参数会在编译时被拒绝。这是[教学实现](../../../../../examples/traditional/first/machine.py)的限制。不能只在调用者一端偷偷把第七项放上栈，另一端还得知道去哪里取它。
+真实 ABI 还规定浮点、聚合类型和栈上传参。这里展开后超过六个整数类参数会在编译时被拒绝。这是[教学实现](../../../../../examples/traditional/toycc/backend/x86/machine.py)的限制。不能只在调用者一端偷偷把第七项放上栈，另一端还得知道去哪里取它。
 
 ## 调用前后，谁应当恢复旧值
 

@@ -65,7 +65,7 @@ InstCombine 负责组合和简化局部表达式。例如，先把乘法变成�
 
 ### 2.1 输入 kernel 与局部份额
 
-[实验代码](../../../../../examples/triton/target_toolchain/observe.py)计算 `y[i]=x[i]×scale+bias`，scale、bias、n 是运行参数，BLOCK 是编译常量：
+[实验代码](../../../../../examples/triton/target_toolchain/kernel.py)计算 `y[i]=x[i]×scale+bias`，scale、bias、n 是运行参数，BLOCK 是编译常量：
 
 ```python
 @triton.jit

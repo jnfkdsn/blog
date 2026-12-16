@@ -207,13 +207,13 @@ updated: 2026-12-16
 
 <!-- /chapters -->
 
-起步时只需要能看懂函数、赋值、条件和循环。小语言规定从左到右求值，整数加减乘超出有符号 32 位整数范围就立即报错，已经发生的调用仍然算数。对照 C 和 MLIR 时，先用不会溢出的输入。[随文实验](../../../../examples/traditional/first/README.md)列出了各段程序的运行方法。想直接看输出，每篇也附有对应的结果。
+起步时只需要能看懂函数、赋值、条件和循环。小语言规定从左到右求值，整数加减乘超出有符号 32 位整数范围就立即报错，已经发生的调用仍然算数。对照 C 和 MLIR 时，先用不会溢出的输入。[随文实验](../../../../examples/traditional/README.md)列出了各段程序的运行方法。想直接看输出，每篇也附有对应的结果。
 
 读到这里，可以去 [MLIR](../mlir/index.md) 看怎样构造这样的函数。若对“执行一个程序”本身感兴趣，[程序语义与求值](../programming-languages/evaluation.md)会从一次嵌套调用讲清名字、位置和状态。想把定义和使用的关系放回模型里，可以看[计算图中的值与使用](../compilation-principles/values.md)。
 
 ## 独立选读
 
-读到第 16 章，可以在[循环优化实验](../../../../examples/traditional/loop_optimization/README.md)中改变两段数组的重叠关系，再查 Clang 为同一个函数生成的两条循环各在什么条件下执行。
+读到第 16 章，可以在[循环优化实验](../../../../examples/traditional/comparisons/loop_optimization/README.md)中改变两段数组的重叠关系，再查 Clang 为同一个函数生成的两条循环各在什么条件下执行。
 
 读过第 19 章，可以接着看 [Triton 的矩阵指令选择](../../../notes/compile/triton/codegen/matrix.md)。一条矩阵指令要求不同线程分别持有特定的输入片段。这时“操作数已经备好”又多了一层含义。具体到一块 GPU，可以沿 [SM80 的供数、乘加与写回](../../../notes/hardware/gpu/tensor_core/sm80_fragment.md) 跟一个元素走完全程。
 

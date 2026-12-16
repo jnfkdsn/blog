@@ -7,6 +7,8 @@ const props = defineProps<{ name: keyof typeof labs }>()
 const lab = computed(() => labs[props.name])
 const folder = computed(() => 'examples/' + lab.value.include[0])
 const commands = computed(() => 'cd ' + folder.value + '\n' + lab.value.command)
+// Keep flags like --run intact on narrow screens. Copy the original command.
+const tokens = computed(() => commands.value.split(/(\s+)/))
 const feedback = ref('')
 async function copy() {
   try {
@@ -29,7 +31,7 @@ async function copy() {
     </div>
     <div class="lab-shell">
       <button type="button" aria-live="polite" @click="copy">{{ feedback || '复制命令' }}</button>
-      <code>{{ commands }}</code>
+      <code><template v-for="(part, i) in tokens" :key="i"><span v-if="i % 2 === 0">{{ part }}</span><template v-else>{{ part }}</template></template></code>
     </div>
     <div class="lab-expect">{{ lab.expect }}</div>
   </section>
@@ -67,6 +69,7 @@ async function copy() {
   color: var(--vp-c-text-1);
   background: none;
 }
+.lab-shell code span { display: inline-block; max-width: 100%; vertical-align: top; }
 .lab-shell button { float: right; margin: 0 0 0 12px; color: var(--vp-c-brand-1); font-size: 13px; }
 .lab-shell button:hover { text-decoration: underline; }
 .lab-expect { padding: 12px 16px; line-height: 1.8; }

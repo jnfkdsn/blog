@@ -38,7 +38,7 @@ int32_t update(bool c, int32_t x) {
 
 ## 一次调用留下了什么
 
-把 `true` 和 10 交给两个函数。[调用者](../../../../../examples/traditional/first/caller.c)先打印函数名和参数，等函数返回后再打印结果。夹在中间的字来自 `outside`。
+把 `true` 和 10 交给两个函数。[调用者](../../../../../examples/traditional/comparisons/clang/caller.c)先打印函数名和参数，等函数返回后再打印结果。夹在中间的字来自 `outside`。
 
 ```text
 shadow(true,10): outside(7) return 10
@@ -112,7 +112,7 @@ update
 
 **后端**要为具体的机器选指令，安排值放在哪里。这里给 Linux 上的 x86-64 处理器生成代码，故意把优化级别设为 `-O0`。这样容易在指令中认出那两个变量。后面再看中间存取消失的版本。
 
-在[这次编译的指令](../../../../../examples/traditional/first/results/instructions.txt)里，`rbp` 指向本次调用的栈帧里一个固定的参照位置。可以把 `[rbp-8]` 和 `[rbp-12]` 看作相邻的两格，各能放一个 4 字节整数。两次调用各有自己的栈帧。表里把反汇编中的十六进制偏移换成了十进制。
+在[这次编译的指令](../../../../../examples/traditional/results/instructions.txt)里，`rbp` 指向本次调用的栈帧里一个固定的参照位置。可以把 `[rbp-8]` 和 `[rbp-12]` 看作相邻的两格，各能放一个 4 字节整数。两次调用各有自己的栈帧。表里把反汇编中的十六进制偏移换成了十进制。
 
 | 执行到这里 | `shadow(true,10)` | `update(true,10)` |
 |---|---|---|
@@ -133,17 +133,17 @@ mov eax, DWORD PTR [rbp-0x8]
 
 ## 目标文件怎样找到外部函数 {#还差一个函数才能运行}
 
-生成上面的代码时，编译器只读了 [functions.c](../../../../../examples/traditional/first/functions.c)。这个文件里没有 `outside` 的实现，只凭开头那行声明，编译器就知道要传一个整数过去、按什么方式接收结果。实际将要调用的地址在哪里？
+生成上面的代码时，编译器只读了 [functions.c](../../../../../examples/traditional/comparisons/clang/functions.c)。这个文件里没有 `outside` 的实现，只凭开头那行声明，编译器就知道要传一个整数过去、按什么方式接收结果。实际将要调用的地址在哪里？
 
 在放着两个源文件的目录里，用 Clang 14 把它们各自编译成目标文件。`-c` 表示先停在这里。
 
 ```bash
-clang-14 -std=c11 -O0 -c functions.c
-clang-14 -std=c11 -O0 -c caller.c
+clang-14 -std=c11 -O0 -c comparisons/clang/functions.c
+clang-14 -std=c11 -O0 -c comparisons/clang/caller.c
 nm functions.o
 ```
 
-`nm` 列出目标文件的符号。这里摘出[结果](../../../../../examples/traditional/first/results/symbols.txt)里的三行。
+`nm` 列出目标文件的符号。这里摘出[结果](../../../../../examples/traditional/results/symbols.txt)里的三行。
 
 ```text
                  U outside
@@ -158,7 +158,7 @@ clang-14 functions.o caller.o -o demo
 ./demo
 ```
 
-第一行由编译器驱动程序调起链接器。`caller.o` 提供 `main` 和 `outside`，它自己又需要 `functions.o` 里的 `shadow` 和 `update`。链接器把这些引用同相应的定义接起来，和所需的启动代码、库一起生成可执行文件。第二行才启动这个程序，`main` 先后送入不同的参数，得到[开头那几行记录](../../../../../examples/traditional/first/results/calls.txt)。
+第一行由编译器驱动程序调起链接器。`caller.o` 提供 `main` 和 `outside`，它自己又需要 `functions.o` 里的 `shadow` 和 `update`。链接器把这些引用同相应的定义接起来，和所需的启动代码、库一起生成可执行文件。第二行才启动这个程序，`main` 先后送入不同的参数，得到[开头那几行记录](../../../../../examples/traditional/results/calls.txt)。
 
 如果把 `outside` 改成只打印一对方括号中的数字，保持声明不变，就可以只重编译 `caller.c` 再重新链接。原来的 `functions.o` 中，两处调用仍然能找到新的实现。这个小改动说明了单独编译为什么可行，也解释了为什么编译 `functions.c` 时，不能光凭一个函数声明就猜它没有可见效果。
 
@@ -174,4 +174,4 @@ clang-14 functions.o caller.o -o demo
 
 如果已经看过 [TVM 的一次执行](../../../../notes/compile/tvm/01_execution.md)，可以把这里的调用者换成一段模型程序。它也得找到已经编译好的计算函数，准备参数，再把结果交回去。区别在于，模型中的一个函数可能直接把结果写到调用者提供的数组里。此时只盯着 `return` 后面写的数，就会错过[真正交付的结果](../../compilation-principles/contract.md#一个函数也能写出两份结果)。
 
-想查工具的分工，可以对照 [Clang 的工具链说明](https://clang.llvm.org/docs/Toolchain.html)。源码、命令和不同表示的输出见[随文实验](../../../../../examples/traditional/first/README.md)。
+想查工具的分工，可以对照 [Clang 的工具链说明](https://clang.llvm.org/docs/Toolchain.html)。源码、命令和不同表示的输出见[随文实验](../../../../../examples/traditional/README.md)。

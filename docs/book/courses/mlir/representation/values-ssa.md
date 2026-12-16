@@ -46,7 +46,7 @@ module {
 }
 ```
 
-条件为假时，执行沿着 `入口 → ^right → ^join` 绕开了加法。用 `mlir-opt bad.mlir` 检查[这个程序](../../../../../examples/mlir/first/bad.mlir)，会在 `return` 处得到 `operand #0 does not dominate this use`。
+条件为假时，执行沿着 `入口 → ^right → ^join` 绕开了加法。用 `mlir-opt bad.mlir` 检查[这个程序](../../../../../examples/mlir/ir-construction/inputs/bad.mlir)，会在 `return` 处得到 `operand #0 does not dominate this use`。
 
 </details>
 
@@ -100,7 +100,7 @@ func.func private @outside(i32) -> i32
   return %selected : i32
 ```
 
-在[实验文件](../../../../../examples/mlir/first/choices.mlir)里，为了和原函数并排比较，改过的函数取名 `@both`，`@outside` 的实现由[宿主](../../../../../examples/mlir/first/runtime.c)提供。传入 `true, 10`，外部函数看到 10，`@both` 交回 11。传入 `false, 10`，两个地方都得到 10。原输入支配出口，所以可以直接用。**需要通过块参数合在一起的，只有随路径改变的那一项。** 即便外部调用的结果 `%old` 没有被使用，调用本身仍然会留下记录。
+在[实验文件](../../../../../examples/mlir/ir-construction/inputs/choices.mlir)里，为了和原函数并排比较，改过的函数取名 `@both`，`@outside` 的实现由[宿主](../../../../../examples/mlir/ir-construction/src/runtime.c)提供。传入 `true, 10`，外部函数看到 10，`@both` 交回 11。传入 `false, 10`，两个地方都得到 10。原输入支配出口，所以可以直接用。**需要通过块参数合在一起的，只有随路径改变的那一项。** 即便外部调用的结果 `%old` 没有被使用，调用本身仍然会留下记录。
 
 ## 两条边跳到同一块，能传不同的值吗 {#一条边可以直接带着实参走}
 
@@ -124,7 +124,7 @@ module {
 
 这里两个目标标签完全相同，来源也都是入口块。仅仅记下“前一个块是入口”已经无法还原到底传来了哪个数。需要记下**走的是这条分支的哪一个后继位置**。这也是说“沿边传值”比说“从前一个块拿值”更准确的地方。
 
-在[实际的分支对象](../../../../../examples/mlir/first/model.cpp)上，可以分别拿到后继块和对应的实参。下面的 `br` 是这个函数里的 `cf::CondBranchOp`。
+在[实际的分支对象](../../../../../examples/mlir/ir-construction/src/model.cpp)上，可以分别拿到后继块和对应的实参。下面的 `br` 是这个函数里的 `cf::CondBranchOp`。
 
 ```cpp
 Operation *op = br.getOperation();
@@ -139,7 +139,7 @@ Value b = br.getFalseDestOperands()[0];
 | 0，真 | `^join` | `%a` | 1 |
 | 1，假 | `^join` | `%b` | 2 |
 
-[实际读到](../../../../../examples/mlir/first/results/model.txt)的 `yes == no` 为真。分支有三个输入位置，第 0 个留给条件。后面两段实参各自从第 0 项数起，长度由这条分支记录。换一条分支，真侧的目标若需要两个参数，假侧的第一项就会跟着往后移。只根据目标块去查一份参数表，或者一律把输入 2 当成假侧第一项，都会出错。
+[实际读到](../../../../../examples/mlir/ir-construction/results/model.txt)的 `yes == no` 为真。分支有三个输入位置，第 0 个留给条件。后面两段实参各自从第 0 项数起，长度由这条分支记录。换一条分支，真侧的目标若需要两个参数，假侧的第一项就会跟着往后移。只根据目标块去查一份参数表，或者一律把输入 2 当成假侧第一项，都会出错。
 
 而在原来的 `choose_increment` 中，`%inc` 必须先在左块里算出来。不能让入口的分支直接传一个还没有在那里定义的 `%inc`。
 
@@ -158,7 +158,7 @@ join:
 
 问题出在两项都写着 `%entry`。LLVM 的 φ 从前驱块辨认来值，看不出是该块分支指令的第几个后继。两条边都得有对应的项，但同一前驱的多项必须引用**同一个值**。即使某次运行恰好 `a == b`，两个形参仍是不同的定义。[LLVM 20.1.8 的验证器](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/llvm/lib/IR/Verifier.cpp#L3115-L3144)拒绝这样的 φ。把两项都改成 `%a` 就能通过，当然也失去了选小值的效果。
 
-这次转换中，`mlir-opt` 先把操作转成 MLIR 的 LLVM 方言。此时[仍能看到两个相同的目标](../../../../../examples/mlir/first/results/same-target.txt)。
+这次转换中，`mlir-opt` 先把操作转成 MLIR 的 LLVM 方言。此时[仍能看到两个相同的目标](../../../../../examples/mlir/ir-construction/results/same-target.txt)。
 
 ```mlir
 llvm.cond_br %0, ^bb1(%arg0 : i32), ^bb1(%arg1 : i32)
@@ -183,13 +183,13 @@ define i32 @same_target(i32 %0, i32 %1) {
 
 为真时，从 `%2` 直达 `%4`，取 `%0`。为假时，先去新块 `%6`，那里只有一个来值，`%7` 接收 `%1`，再把它带到 `%4`。现在 `%4` 看前驱是 `%2` 还是 `%6` 就够了。多走的一步把分支的后继位置变成了可区分的前驱块。
 
-这是这一版[导出代码](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Dialect/LLVMIR/Transforms/LegalizeForExport.cpp#L27-L65)的做法。它会处理重复出现且带块参数的后继，并不等到实参不同才拆边。也可以查看[复现脚本](../../../../../examples/mlir/first/run.py)里的 `check_same_target`，对照两次验证和生成物。
+这是这一版[导出代码](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Dialect/LLVMIR/Transforms/LegalizeForExport.cpp#L27-L65)的做法。它会处理重复出现且带块参数的后继，并不等到实参不同才拆边。也可以查看[复现脚本](../../../../../examples/mlir/ir-construction/run.py)里的 `check_same_target`，对照两次验证和生成物。
 
 </details>
 
 ## 用构造器连接四个基本块 {#自己建出四个块}
 
-回到第一个函数。手里已有一个签名为 `(i1, i32) -> i32` 的函数 `fn`，函数体还是空的。[构造器](../../../../../examples/mlir/first/choose.cpp)先建好块和参数，稍后生成跳转就有明确的目标了。
+回到第一个函数。手里已有一个签名为 `(i1, i32) -> i32` 的函数 `fn`，函数体还是空的。[构造器](../../../../../examples/mlir/ir-construction/src/choose.cpp)先建好块和参数，稍后生成跳转就有明确的目标了。
 
 ```cpp
 Block *entry = fn.addEntryBlock();

@@ -5,7 +5,7 @@ HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[3]
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--triton-ascend',type=Path,default=ROOT/'upstream/triton-ascend');p.add_argument('--npu-ir',type=Path,default=ROOT/'upstream/AscendNPU-IR');p.add_argument('--out',type=Path,default=HERE.parent/'results/npu_backend');a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
+    p=argparse.ArgumentParser();p.add_argument('--triton-ascend',type=Path,default=ROOT/'upstream/triton-ascend');p.add_argument('--npu-ir',type=Path,default=ROOT/'upstream/AscendNPU-IR');p.add_argument('--out',type=Path,default=HERE.parent/'runs/npu_backend');a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
     expected=['2badfc89e70a9b7a5e88463a116c2feddce4b101','37c6ebc33d1789500014e6a7b2b62164b3cb566b']
     for folder,commit in zip([a.triton_ascend,a.npu_ir],expected):
         assert subprocess.check_output(['git','-C',str(folder),'rev-parse','HEAD'],text=True).strip()==commit

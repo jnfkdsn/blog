@@ -20,7 +20,7 @@ a[outside(i)] = outside(7)
 
 ## 找到数组元素的位置后，还要读出它的值吗 {#语法树上还看不出一个下标要不要读}
 
-把这句放回[完整的函数](../../../../../examples/traditional/first/views.toy)。
+把这句放回[完整的函数](../../../../../examples/traditional/programs/views.toy)。
 
 ```text
 fn put(a: [i32], i: i32) -> i32 {
@@ -29,7 +29,7 @@ fn put(a: [i32], i: i32) -> i32 {
 }
 ```
 
-两处方括号里面都是表达式。[递归下降分析器](../../../../../examples/traditional/first/syntax.py)读完名字，看到 `[`，就读一个表达式，再要求一个 `]`，得到 `element(名字, 下标)`。因此 `a[i+1] * 2` 中的加法属于下标，乘法留给外面的表达式。现在读语句开头的名字，还要允许这种新形状。
+两处方括号里面都是表达式。[递归下降分析器](../../../../../examples/traditional/toycc/frontend/syntax.py)读完名字，看到 `[`，就读一个表达式，再要求一个 `]`，得到 `element(名字, 下标)`。因此 `a[i+1] * 2` 中的加法属于下标，乘法留给外面的表达式。现在读语句开头的名字，还要允许这种新形状。
 
 ```text
 赋值语句      → 名字 "=" 表达式
@@ -39,7 +39,7 @@ fn put(a: [i32], i: i32) -> i32 {
 
 两处 `element` 都要检查名字是否指向 `[i32]` 视图，下标能否给出 `i32`。`a[true]` 在这里就被拒绝。`a[3]` 的类型没有错，能否访问还要看这次传进来的长度。
 
-接下来，**父节点决定这个位置还需不需要读取**。赋值接收的位置能写一个 `i32`，于是左侧在求出位置时就停下来。`return` 需要一个 `i32` 值，才在位置外面再包一层 `load`。下面把[绑定后的树](../../../../../examples/traditional/first/results/views.txt)按层次展开，0 号声明对应 a，1 号声明对应 i。
+接下来，**父节点决定这个位置还需不需要读取**。赋值接收的位置能写一个 `i32`，于是左侧在求出位置时就停下来。`return` 需要一个 `i32` 值，才在位置外面再包一层 `load`。下面把[绑定后的树](../../../../../examples/traditional/results/views.txt)按层次展开，0 号声明对应 a，1 号声明对应 i。
 
 ```text
 store
@@ -60,7 +60,7 @@ return
 
 ## 给执行器加上寻址、读取和写入指令 {#给执行器加三条指令}
 
-[块执行器](../../../../../examples/traditional/first/paths.py)里，每次调用仍有自己的局部表。让变量表里的一个位置也能保存“宿主数组和格号”这一对信息，就可以先找到位置，过几条指令才使用它。
+[块执行器](../../../../../examples/traditional/toycc/ir/paths.py)里，每次调用仍有自己的局部表。让变量表里的一个位置也能保存“宿主数组和格号”这一对信息，就可以先找到位置，过几条指令才使用它。
 
 | 指令 | 执行时的动作 |
 |---|---|
@@ -84,14 +84,14 @@ values["t1"] = (view.cells, view.start + i)
 
 第 6 章[处理实参的循环](../control-flow/calls.md#求实参会改变当前块)只往列表里存了操作数。等执行到 `invoke` 时，执行器才根据这张列表去取数。假如第二个实参会修改变量，怎么保证第一个实参仍是原来的值？
 
-让 `take(x, y)` 只交回第一个数。[两段小程序](../../../../../examples/traditional/first/arguments.toy)都从 11 开始，求第二个实参时都要写入 7。
+让 `take(x, y)` 只交回第一个数。[两段小程序](../../../../../examples/traditional/programs/arguments.toy)都从 11 开始，求第二个实参时都要写入 7。
 
 ```text
 take(x, replaceLocal(x))    // 给自己的形参 x 赋 7
 take(a[0], write(a))        // 给收到的视图第 0 格写 7
 ```
 
-先读[标量版本的指令](../../../../../examples/traditional/first/results/arguments.txt)。`v0` 是调用者的 x。
+先读[标量版本的指令](../../../../../examples/traditional/results/arguments.txt)。`v0` 是调用者的 x。
 
 ```text
 invoke t0 replaceLocal v0
@@ -126,7 +126,7 @@ def address(e, b):
     return b, p
 ```
 
-现在读[翻译器](../../../../../examples/traditional/first/lower.py)生成写入的三行。`args[0]` 是左边的 `addr` 子树，`args[1]` 是右边的表达式。
+现在读[翻译器](../../../../../examples/traditional/toycc/ir/lower.py)生成写入的三行。`args[0]` 是左边的 `addr` 子树，`args[1]` 是右边的表达式。
 
 ```python
 b, p = address(args[0], b)
@@ -138,7 +138,7 @@ emit(b, "store", p, v)
 
 翻译时三行都会执行，先写下的 `addr` 却能在**运行时**阻止后面的指令。和第 6 章的溢出一样，错误直接结束整次执行，图里只画正常继续的边。即使右侧调用函数或者中途经过几个基本块，`p` 也要一直保留到能发出 `store` 的地方。
 
-运行 `python3 frontend.py views.toy --cfg --entry put`，会看到一个基本块。先遮住注释，试着指出 i 为 3 时最后执行到哪一行。
+运行 `python3 -m toycc programs/views.toy --cfg --entry put`，会看到一个基本块。先遮住注释，试着指出 i 为 3 时最后执行到哪一行。
 
 ```text
 A:  call t0 v1       记录 i
@@ -150,11 +150,11 @@ A:  call t0 v1       记录 i
     ret t4
 ```
 
-取 `a = 0:2`，即使宿主实际准备了四格，第二条指令也必须拒绝 3。下面是从[随文实验](../../../../../examples/traditional/first/README.md)目录运行的两次调用。
+取 `a = 0:2`，即使宿主实际准备了四格，第二条指令也必须拒绝 3。下面是从[随文实验](../../../../../examples/traditional/README.md)目录运行的两次调用。
 
 ```sh
-python3 frontend.py views.toy --entry put --memory 3,11,9,5 --run 0:2 1
-python3 frontend.py views.toy --entry put --memory 3,11,9,5 --run 0:2 3
+python3 -m toycc programs/views.toy --entry put --memory 3,11,9,5 --run 0:2 1
+python3 -m toycc programs/views.toy --entry put --memory 3,11,9,5 --run 0:2 3
 ```
 
 ```text
@@ -181,7 +181,7 @@ fn replace(a: [i32], i: i32, b: [i32]) -> i32 {
 | `1:0` | 先记录 0，检查失败 | 没有正常返回，外层加法和写入都不执行 |
 | `1:2` | 先记录 0，再记录 7，写入第 1 号格，返回 7 | 把 7 加 1，向早已选好的第 1 号格写入 8 |
 
-[实际输出](../../../../../examples/traditional/first/results/views.txt)保留了两个很容易漏掉的细节。
+[实际输出](../../../../../examples/traditional/results/views.txt)保留了两个很容易漏掉的细节。
 
 ```text
 replace(0:2, 1, 1:0)  result=bounds  calls=[4, 1, 0]  memory=[4, 11, 9, 5]
@@ -194,8 +194,8 @@ replace(0:2, 1, 1:2)  result=4  calls=[4, 1, 0, 7]  memory=[4, 8, 9, 5]
 
 树解释器直接沿着左侧子树找位置，图执行器则依次读 `addr`、`load` 和 `store`。让两者运行同一份文件，要先解决测试程序自己可能引入的一处错误。不能让树先改完数组，再拿改过的数组去跑图。也不能把每个实参分别深拷贝一次，那样两个重叠窗口就被复制到了两块独立的存储上。
 
-[执行入口](../../../../../examples/traditional/first/frontend.py)每次把**整组实参和它们共同指向的数组一起复制**。这样两次执行互不影响，每一次内部又保留原有的别名关系。最后同时核对结果或错误、外部调用的次序与实参、宿主拿回的全部元素。
+[执行入口](../../../../../examples/traditional/toycc/interpreter.py)每次把**整组实参和它们共同指向的数组一起复制**。这样两次执行互不影响，每一次内部又保留原有的别名关系。最后同时核对结果或错误、外部调用的次序与实参、宿主拿回的全部元素。
 
-可以用 `python3 -m unittest -v test_storage` 运行[对照测试](../../../../../examples/traditional/first/test_storage.py)。其中有一组故意把 `put` 的第二、三条指令换位。下标为 3 时，两种译法都报越界，数组都没变。只有多出来的那次 `outside(7)` 会使比较失败。还有一组删掉 `fell` 里对相邻元素的写入，只有最后一项观察能抓住它。
+可以用 `python3 -m unittest -v tests.test_storage` 运行[对照测试](../../../../../examples/traditional/tests/test_storage.py)。其中有一组故意把 `put` 的第二、三条指令换位。下标为 3 时，两种译法都报越界，数组都没变。只有多出来的那次 `outside(7)` 会使比较失败。还有一组删掉 `fell` 里对相邻元素的写入，只有最后一项观察能抓住它。
 
 再看 `put` 最后为返回式生成的两条指令。刚刚写入 7，为什么还要重新求一次地址，重新读一次？按语言的规则逐步翻译，自然会得到这两条指令。接下来换到一份真实的 LLVM IR，看看[第二次读取何时可以省掉](./loads.md)。

@@ -5,7 +5,12 @@ import triton
 import triton.language as tl
 from triton.compiler import ASTSource
 from triton.backends.compiler import GPUTarget
-from observe import native,clean,HERE
+import sys
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from labtools.pipeline import clean, native
+
 @triton.jit
 def gather_tiles(a,b,indices,c,tiles_count):
     i=tl.arange(0,32);j=tl.arange(0,32);r=tl.arange(0,32)
@@ -19,7 +24,7 @@ def gather_tiles(a,b,indices,c,tiles_count):
     tl.store(c+i[:,None]*32+j[None,:],acc)
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--triton-opt',required=True,type=Path)
-    ap.add_argument('--out',type=Path,default=HERE.parent/'results/software_pipeline/indirect');ap.add_argument('--check',action='store_true');ap.add_argument('--stages',nargs='+',type=int,default=[2,3,4]);args=ap.parse_args()
+    ap.add_argument('--out',type=Path,default=HERE.parent/'runs/software_pipeline/indirect');ap.add_argument('--check',action='store_true');ap.add_argument('--stages',nargs='+',type=int,default=[2,3,4]);args=ap.parse_args()
     args.out.mkdir(parents=True,exist_ok=True);os.environ.setdefault('TRITON_CACHE_DIR',str(HERE.parent/'.cache/software_pipeline'))
     assert triton.__version__=='3.8.0'
     if args.check:import torch

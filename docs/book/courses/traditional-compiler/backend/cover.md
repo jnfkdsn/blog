@@ -79,7 +79,7 @@ $$
 
 固定根所用的模式后，它要求的孩子状态也就固定了。假如某个孩子用了更昂贵的合法方案，换成相同状态的最便宜方案，根仍然可以使用它，另一棵子树也不受影响。于是至少有一份最优解可以这样拼出来。再遍历所有能覆盖根的模式，就不会漏掉它。
 
-[可运行的求解器](../../../../../examples/traditional/first/cover.py)用一张字典存一个节点的候选。下面是组合双操作数的部分。每个记录保存代价和用于读回选择的表达式。
+[可运行的求解器](../../../../../examples/traditional/experiments/backend/cover.py)用一张字典存一个节点的候选。下面是组合双操作数的部分。每个记录保存代价和用于读回选择的表达式。
 
 ```python
 def combine(dst, src):
@@ -88,7 +88,7 @@ def combine(dst, src):
         candidates.append((cost + price + 1, f"{op}({a}, {b})"))
 ```
 
-运行 `python3 cover.py`。在 `add(imul3(b, $4), a)` 里，打印在第一位的乘积就是被覆盖的寄存器。这里使用表达式字符串便于观察。若模式大小与状态数固定，每个节点只比较常数个模式，使用回溯指针的表可以在线性时间内填完。把整棵子树的字符串反复拷贝，不能沿用这个开销估计。
+运行 `python3 -m experiments.backend.cover`。在 `add(imul3(b, $4), a)` 里，打印在第一位的乘积就是被覆盖的寄存器。这里使用表达式字符串便于观察。若模式大小与状态数固定，每个节点只比较常数个模式，使用回溯指针的表可以在线性时间内填完。把整棵子树的字符串反复拷贝，不能沿用这个开销估计。
 
 ## 共享让哪一步推理失效
 
@@ -96,4 +96,4 @@ def combine(dst, src):
 
 可以保留原值，复制一份给其中一个使用者。也可以在第二处重新乘一次。在这个计数模型里，复制和重新乘都可能只花一条，保留原值却需要占住一个位置。如果 p 很贵，重新计算又会变得不划算。若 b 中途被改过，连再读一次的资格都失去了。
 
-这时“换掉孩子的方案不会影响另一棵子树”已经不成立。`cover.py` 缓存相同子树的**求解结果**，不会决定运行时复用同一个寄存器。实际项目的 [select](../../../../../examples/traditional/first/machine.py) 保留 SSA 的共享关系，只在有把握的地方做局部选择。想把这道题扩展到真实机器，可以对照 [Cornell 的树覆盖讲义](https://www.cs.cornell.edu/courses/cs4120/2023sp/notes/tiles/)和 [LLVM 的指令选择](https://llvm.org/docs/CodeGenerator.html#instruction-selection)。
+这时“换掉孩子的方案不会影响另一棵子树”已经不成立。`cover.py` 缓存相同子树的**求解结果**，不会决定运行时复用同一个寄存器。实际项目的 [select](../../../../../examples/traditional/toycc/backend/x86/machine.py) 保留 SSA 的共享关系，只在有把握的地方做局部选择。想把这道题扩展到真实机器，可以对照 [Cornell 的树覆盖讲义](https://www.cs.cornell.edu/courses/cs4120/2023sp/notes/tiles/)和 [LLVM 的指令选择](https://llvm.org/docs/CodeGenerator.html#instruction-selection)。

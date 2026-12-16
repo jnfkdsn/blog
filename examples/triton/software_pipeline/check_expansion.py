@@ -7,7 +7,7 @@ HERE=Path(__file__).resolve().parent
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--input',type=Path,default=HERE.parent/'results/software_pipeline')
-    ap.add_argument('--out',type=Path,default=HERE.parent/'results/software_pipeline/expansion')
+    ap.add_argument('--out',type=Path,default=HERE.parent/'runs/software_pipeline/expansion')
     ap.add_argument('--stages',nargs='+',type=int,default=[1,2,3,4]);ap.add_argument('--check',action='store_true');args=ap.parse_args()
     os.environ.setdefault('TRITON_CACHE_DIR',str(HERE.parent/'.cache/software_pipeline'))
     if args.check:import torch

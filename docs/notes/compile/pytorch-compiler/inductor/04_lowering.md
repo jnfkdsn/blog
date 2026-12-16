@@ -129,10 +129,10 @@ V.graph.register_operation(self.data)
 因此 `reuse5` 的加法成为独立的 buf0，之后创建的 sin 和归约 loader 都能通过这个名称读取它。这个改变会进入 `ir_pre_fusion.txt`；Scheduler 继续决定这些计算能否重新合并。
 
 ```bash
-python examples/pytorch-compiler/inductor/u1/observe.py reuse3 reuse5
+python examples/pytorch-compiler/inductor/fusion/observe.py reuse3 reuse5
 ```
 
-入口：[U1 观察脚本](../../../../../examples/pytorch-compiler/inductor/u1/observe.py)。对照源码回答两个问题：四输入为何恰好没有越过阈值？若 a 已经因图输出要求成为 ComputedBuffer，再调用 `should_realize_on_reuse` 时最前面的类型检查会怎样处理？已有四输入与相邻切片实验可继续用于核对。
+入口：[U1 观察脚本](../../../../../examples/pytorch-compiler/inductor/fusion/observe.py)。对照源码回答两个问题：四输入为何恰好没有越过阈值？若 a 已经因图输出要求成为 ComputedBuffer，再调用 `should_realize_on_reuse` 时最前面的类型检查会怎样处理？已有四输入与相邻切片实验可继续用于核对。
 
 ### 单个使用者也会切断表达式
 
@@ -264,10 +264,10 @@ Inductor 用 [`FlexibleLayout`](../../../../../.sources/pytorch/5c48869085840297
 
 这一选择会在 `ir_pre_fusion.txt` 中留下两层计算。每一层内部再采用多大的块、循环多少次，由代码生成决定。
 
-已有 [U2 split 参考 IR](../../../../../examples/pytorch-compiler/inductor/u2/results/split/ir_pre_fusion.txt)使用 `[4,1048576]` 的行最大值，禁用 cooperative reduction 以观察普通分层路径。`split` 有两个 kernel，`unsplit` 有一个；它们使用同一输入和数值检查。
+已有 [U2 split 参考 IR](../../../../../examples/pytorch-compiler/inductor/reduction/results/split/ir_pre_fusion.txt)使用 `[4,1048576]` 的行最大值，禁用 cooperative reduction 以观察普通分层路径。`split` 有两个 kernel，`unsplit` 有一个；它们使用同一输入和数值检查。
 
 ```bash
-python examples/pytorch-compiler/inductor/u2/observe.py split unsplit
+python examples/pytorch-compiler/inductor/reduction/observe.py split unsplit
 ```
 
 先对照 split/unsplit 的中间形状，计算部分结果占多少字节；再比较耗时。已有单次测量只显示小幅差别，性能判断应重复运行并保留设备状态相近的多轮结果。

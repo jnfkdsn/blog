@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { lr, items, rules } from '../../../../../examples/traditional/first/results/traces.json'
+import { lr, items, rules } from '../../../../../examples/traditional/results/traces.json'
 const source = ref('i-i*i')
 const at = ref(6)
 const steps = computed(() => lr[source.value])

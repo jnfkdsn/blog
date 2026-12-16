@@ -41,7 +41,7 @@ $\{d\}$ 是解。倘若事实全集还包含一个来自别处的定义 $e$，$\
 
 第 10 次轮到 B3，出口也没变，原因却不同。第 7 次算 B3 时，来自 B4 的 $d_1$ 就已经在集合里了。现在从 B1 再收到一次，连入口的并集都没变。**排队只意味着需要重新检查**。消息可能在合并前驱时就已重复，也可能被块内的写入覆盖。
 
-在[求解器的实现](../../../../../examples/traditional/first/dataflow.py)里，`waiting` 记录此刻正在排队的块。要先把当前块移出这个集合，再通知邻居，否则有自环时就无法通知自己。
+在[求解器的实现](../../../../../examples/traditional/toycc/analysis/dataflow.py)里，`waiting` 记录此刻正在排队的块。要先把当前块移出这个集合，再通知邻居，否则有自环时就无法通知自己。
 
 ```python
 while queue:
@@ -56,7 +56,7 @@ while queue:
                 waiting.add(neighbor)
 ```
 
-到达定义把每块的 OUT 存在 `facts` 里，依赖者是后继。活跃性存的是 IN，依赖者换成前驱。用 `python3 ssa_demo.py flow` [重算完整块表](../../../../../examples/traditional/first/results/flow.txt)，正着排初始队列与倒着排分别访问了 10 和 20 次块才求出到达定义，活跃性则分别用了 16 和 10 次。倒着排只改变初次排队顺序。两次计算的最终集合逐项相同。
+到达定义把每块的 OUT 存在 `facts` 里，依赖者是后继。活跃性存的是 IN，依赖者换成前驱。用 `python3 -m experiments.ssa.ssa_demo flow` [重算完整块表](../../../../../examples/traditional/results/flow.txt)，正着排初始队列与倒着排分别访问了 10 和 20 次块才求出到达定义，活跃性则分别用了 16 和 10 次。倒着排只改变初次排队顺序。两次计算的最终集合逐项相同。
 
 ## 为什么停在最小不动点
 

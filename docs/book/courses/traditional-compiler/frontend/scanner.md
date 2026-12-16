@@ -44,7 +44,7 @@ import ScanTrace from './ScanTrace.vue'
 
 ## 扫描器怎样记住最长的接受前缀 {#把选择写成循环}
 
-从位置 `start` 开始，每次读一个字符。记 `q` 为当前状态，`pos` 为下一次尝试读取的位置，`best` 为一对数值，记下最远的接受位置和在那里胜出的类别。省去记录动画步骤的部分，[DFA.match](../../../../../examples/traditional/first/automata.py) 的循环如下。
+从位置 `start` 开始，每次读一个字符。记 `q` 为当前状态，`pos` 为下一次尝试读取的位置，`best` 为一对数值，记下最远的接受位置和在那里胜出的类别。省去记录动画步骤的部分，[DFA.match](../../../../../examples/traditional/toycc/frontend/automata.py) 的循环如下。
 
 ```python
 q, pos, best = 0, start, None
@@ -69,13 +69,13 @@ return best
 
 把 `c && x > 0` 误写成 `c & x > 0`。从单个 `&` 出发，自动机确实能走一步，因为 `&&` 以它开头。可这一步没有到达接受状态，下一个字符又是空格。此时 `best` 仍为空。诊断应指向这次扫描的**起点**，也就是单独出现的 `&`。
 
-[扫描器](../../../../../examples/traditional/first/automata.py)把失败处的一个字符送成 `bad` 记号，保留它的范围，再从后一个字符继续。这样上层还能读到 x。若连一个字符都不跳过，下一次又会卡在同一处。普通记号规则也不允许接受空串，建表时一旦在初始闭包里看见接受点就拒绝这组规则。表示文件结束的 `$` 单独产生一次。
+[扫描器](../../../../../examples/traditional/toycc/frontend/automata.py)把失败处的一个字符送成 `bad` 记号，保留它的范围，再从后一个字符继续。这样上层还能读到 x。若连一个字符都不跳过，下一次又会卡在同一处。普通记号规则也不允许接受空串，建表时一旦在初始闭包里看见接受点就拒绝这组规则。表示文件结束的 `$` 单独产生一次。
 
 ```bash
-python3 automata.py
+python3 -m experiments.parsing.automata
 ```
 
-[输出](../../../../../examples/traditional/first/results/automata.txt)的最后两行列出每次读完后的偏移、状态号和 `best`。读 `abb` 时试读位置从 1 走到 3，记录一直是 `(1, 'A')`。[随图程序](../../../../../examples/traditional/first/trace_data.py)也从这个循环收集数据。
+[输出](../../../../../examples/traditional/results/automata.txt)的最后两行列出每次读完后的偏移、状态号和 `best`。读 `abb` 时试读位置从 1 走到 3，记录一直是 `(1, 'A')`。[随图程序](../../../../../examples/traditional/experiments/parsing/trace_data.py)也从这个循环收集数据。
 
 ## 回退会让扫描时间变成平方级吗 {#一次查表和整个文件的代价}
 

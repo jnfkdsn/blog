@@ -10,7 +10,7 @@ pageClass: compact-tables
 
 一条 φ 收到 1 和 7，能不能把它当成 7？这取决于带来 1 的那条边有没有机会走到。
 
-这是上一节 [`route`](../../../../../examples/traditional/first/scalar.toy) 的全貌。循环体里的 `break` 很重要，它让我们能看清两条通向循环后方的路。
+这是上一节 [`route`](../../../../../examples/traditional/programs/scalar.toy) 的全貌。循环体里的 `break` 很重要，它让我们能看清两条通向循环后方的路。
 
 ```text
 fn route() -> i32 {
@@ -64,7 +64,7 @@ fn later() -> i32 {
 }
 ```
 
-循环头 B1 有 `i = φ [0, A] [next, B2]`。如果看到 0 就把 `i < 2` 永久改成真，原本返回 2 的程序将失去正常出口。跟着[逐轮记录](../../../../../examples/traditional/first/results/opt-propagation.txt)走一次。每遍按 A、B1、B2、B3 的顺序扫描，前面刚得到的消息，后面的块立刻可以用。
+循环头 B1 有 `i = φ [0, A] [next, B2]`。如果看到 0 就把 `i < 2` 永久改成真，原本返回 2 的程序将失去正常出口。跟着[逐轮记录](../../../../../examples/traditional/results/opt-propagation.txt)走一次。每遍按 A、B1、B2、B3 的顺序扫描，前面刚得到的消息，后面的块立刻可以用。
 
 | 扫描 | 在 B1 处理 φ 时看见的输入 | i 和条件 | 这一遍的进展 |
 |---|---|---|---|
@@ -76,11 +76,11 @@ fn later() -> i32 {
 
 ## 从空表开始实现求解器
 
-现在把这三遍扫描写出来。以下代码按顺序接在一起，可以在 `examples/traditional/first` 中另存为一个 Python 文件运行。我们沿用[已有的指令访问器](../../../../../examples/traditional/first/dataflow.py)和[单条指令的折叠规则](../../../../../examples/traditional/first/scalar.py)。先为同一个格子定义“再收到一个结果”是什么意思。
+现在把这三遍扫描写出来。以下代码按顺序接在一起，可以在 `examples/traditional` 中另存为一个 Python 文件运行。我们沿用[已有的指令访问器](../../../../../examples/traditional/toycc/analysis/dataflow.py)和[单条指令的折叠规则](../../../../../examples/traditional/toycc/transforms/scalar.py)。先为同一个格子定义“再收到一个结果”是什么意思。
 
 ```python
-from dataflow import definition, operands
-from scalar import PENDING, MANY, fold, substitute
+from toycc.analysis.dataflow import definition, operands
+from toycc.transforms.scalar import PENDING, MANY, fold, substitute
 
 def join(x, y):
     if x is PENDING:
@@ -196,8 +196,8 @@ def constants(ir, params):
 在文件末尾加上这个入口。先运行 `later`，再看 `route`。
 
 ```python
-from opt_demo import build, show
-from ssa_ir import dump, verify
+from experiments.optimization.opt_demo import build, show
+from toycc.ir.ssa_ir import dump, verify
 
 functions, module = build("scalar")
 for name in ("later", "route"):

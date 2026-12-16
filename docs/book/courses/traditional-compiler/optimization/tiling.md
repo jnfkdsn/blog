@@ -14,7 +14,7 @@ pageClass: compact-tables
 
 ## 六个部分和能换来多少复用
 
-[矩阵乘法实验](../../../../../examples/traditional/loop_optimization/check.c)中的 `check_tiles` 比较了两种分块。A 是 5×3，B 是 3×7，输出 C 是 5×7。三个数组互不重叠，C 从零开始累加。每个输出需要三项乘积，共 105 次乘加。先只盯住左上角两行三列。
+[矩阵乘法实验](../../../../../examples/traditional/comparisons/loop_optimization/check.c)中的 `check_tiles` 比较了两种分块。A 是 5×3，B 是 3×7，输出 C 是 5×7。三个数组互不重叠，C 从零开始累加。每个输出需要三项乘积，共 105 次乘加。先只盯住左上角两行三列。
 
 ![固定 k 时 A 的两个元素与 B 的三个元素分别贡献给六个部分和](./outer-product.svg)
 
@@ -75,7 +75,7 @@ A 的块      B 的块      C 的部分和
 BM × BK  +  BK × BN  +  BM × BN
 ```
 
-看[逐块复算程序](../../../../../examples/traditional/first/tile_reuse.py)的[输出](../../../../../examples/traditional/first/results/opt-tiles.txt)。每种安排都完成 105 次乘加，右下角都是 166。
+看[逐块复算程序](../../../../../examples/traditional/experiments/optimization/tile_reuse.py)的[输出](../../../../../examples/traditional/results/opt-tiles.txt)。每种安排都完成 105 次乘加，右下角都是 166。
 
 | BM × BN × BK | 最大同时保留量 | 总搬运量 |
 |---|---:|---:|
@@ -92,7 +92,7 @@ BM × BK  +  BK × BN  +  BM × BN
 这给出了选择分块的三个不同依据。先用[依赖关系](./dependences.md)判断次序能否改变，再用存储容量筛去放不下的安排，最后比较剩下的方案到底省了哪些搬运。若只是把一个逐项读写、每项只用一次的循环切成小段，即使分块完全合法，也未必能带来任何复用。
 
 ```sh
-python3 tile_reuse.py
+python3 -m experiments.optimization.tile_reuse
 ```
 
 还可以到 [MLIR 的分块与边界处理](../../../../notes/compile/mlir/compiler/optimization/tiling.md)看这几层循环如何写进 IR。下一节先放下矩阵乘法，回到每项只用一次的 `y[i] = x[i] + 1`。它很少有值得保留的部分和，却能让多项计算一起进行。

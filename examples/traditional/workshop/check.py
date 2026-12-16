@@ -4,7 +4,7 @@ import json
 import subprocess
 import sys
 
-from cases import CASES
+from fixtures.cases import CASES
 
 
 def check(command, request, expected):

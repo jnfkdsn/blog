@@ -46,7 +46,7 @@ fn odd(n: i32) -> bool {
 
 这张表记录了每个函数与调用者之间的约定，参数类型的有序列表和结果类型合称**签名**。调用者按签名准备实参，函数体则有义务兑现声明的结果。把 `odd` 的第一处 `return false` 改为 `return 0`，在检查 `even` 时仍然一切正常。等读到 `odd` 自己的返回语句，才会在 0 的位置报告它没有履约。只通过调用处的检查，不能证明整份文件通过。
 
-[Source.bind](../../../../../examples/traditional/first/frontend.py) 因此把同一棵文件树走了两遍。第一遍取每个函数的名字、形参和结果，检查重名。函数体暂存在 `definitions` 中。第二遍才做以下工作。
+[Source.bind](../../../../../examples/traditional/toycc/frontend/source.py) 因此把同一棵文件树走了两遍。第一遍取每个函数的名字、形参和结果，检查重名。函数体暂存在 `definitions` 中。第二遍才做以下工作。
 
 ```python
 for name, (params, body) in definitions.items():
@@ -78,14 +78,14 @@ fn g() -> i32 { return 3 }
 
 ## 递归调用为何需要各自的活动记录 {#一个声明可以同时有几份内容}
 
-去[实验目录](../../../../../examples/traditional/first/README.md)，看一眼绑定后的 [parity.toy](../../../../../examples/traditional/first/parity.toy)。
+去[实验目录](../../../../../examples/traditional/README.md)，看一眼绑定后的 [parity.toy](../../../../../examples/traditional/programs/parity.toy)。
 
 ```bash
-python3 frontend.py parity.toy
-python3 frontend.py parity.toy --entry score --run 3
+python3 -m toycc programs/parity.toy
+python3 -m toycc programs/parity.toy --entry score --run 3
 ```
 
-在[第一份输出](../../../../../examples/traditional/first/results/parity.txt)里，`score`、`even` 和 `odd` 读自己的 n 都写作 `('read', 0)`。声明编号在每个函数里从头分配。即使给声明全局编号，运行时仍有另一个问题。先把执行停在最内层的 `odd(0)`。
+在[第一份输出](../../../../../examples/traditional/results/parity.txt)里，`score`、`even` 和 `odd` 读自己的 n 都写作 `('read', 0)`。声明编号在每个函数里从头分配。即使给声明全局编号，运行时仍有另一个问题。先把执行停在最内层的 `odd(0)`。
 
 ```text
 调用还没有返回       本次调用的 0 号       正在等什么
@@ -98,7 +98,7 @@ score(3)                    3             条件的真假
 
 两个 `even` 引用同一个参数声明，却同时需要两份不同的内容。每次调用都从实参新建一张存储表，这份只属于本次调用的状态就是活动记录的一部分。`odd(0)` 返回的 `false` 一路传回 `score`。这时 `score` 还要读自己的 n，算出 $0-3$。如果所有调用共用一张表，最后一次调用留下的 0 就会冒充 3。
 
-[树解释器](../../../../../examples/traditional/first/tree.py)中，`_call` 每次都新建 `values`，却把记录外部调用的 `events` 传了下去。于是一次完整执行留下
+[树解释器](../../../../../examples/traditional/toycc/frontend/tree.py)中，`_call` 每次都新建 `values`，却把记录外部调用的 `events` 传了下去。于是一次完整执行留下
 
 ```text
 score(3)  result=-3  calls=[3, 2, 1, 0]
@@ -108,6 +108,6 @@ score(3)  result=-3  calls=[3, 2, 1, 0]
 
 ## 实参何时求值，函数体何时开始执行 {#调用从哪个时刻开始}
 
-把一次调用写成 `f(outside(1), g(), outside(3))`。这里规定从左向右算出所有实参，再进入 f。若 `g()` 先记录 2 再发生整数溢出，应当保留 `[1, 2]`。第三个实参没有求值，f 的函数体也没有运行。[这组测试](../../../../../examples/traditional/first/test_semantics.py)还把中间一项放到短路运算的右边，检查跳过它时会不会连第三项也一起漏掉。
+把一次调用写成 `f(outside(1), g(), outside(3))`。这里规定从左向右算出所有实参，再进入 f。若 `g()` 先记录 2 再发生整数溢出，应当保留 `[1, 2]`。第三个实参没有求值，f 的函数体也没有运行。[这组测试](../../../../../examples/traditional/tests/test_semantics.py)还把中间一项放到短路运算的右边，检查跳过它时会不会连第三项也一起漏掉。
 
 检查这个调用时，参数类型按照签名从外向内传给每个实参。每个实参又有自己的结构，可以从内部逐层推得类型。[把这两个方向写下来](./typing.md)，就能说清一次错误究竟发生在哪一层。

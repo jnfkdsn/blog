@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import log from '../../../../../examples/traditional/first/results/opt-propagation.txt?raw'
+import log from '../../../../../examples/traditional/results/opt-propagation.txt?raw'
 
 const labels = ['原图', '传播', '修复', '清理']
 const notes = [

@@ -65,9 +65,9 @@ return t, y
 | y | 一个函数做完三步 | 矩阵乘加偏置，再原地激活 |
 | t，y | 先算出 t，再单独激活 | 矩阵乘加偏置，再把激活写入另一处 |
 
-TVM 的变化从[调用程序](../../../../examples/compiler_comparison/results/from_fx.txt)就能看到，原先的一次数值调用拆成了两次。Inductor 两次都调用两个函数。只数调用次数，几乎看不出它为了保留 t 做了什么。
+TVM 的变化从[调用程序](../../../../examples/compilation-principles/graphs/results/from_fx.txt)就能看到，原先的一次数值调用拆成了两次。Inductor 两次都调用两个函数。只数调用次数，几乎看不出它为了保留 t 做了什么。
 
-往下多读一行。[Inductor 生成的代码](../../../../examples/compiler_comparison/results/returns.txt)里，`addmm` 做矩阵乘法并加上偏置，把 t 写进 `buf0`。下文省略输入参数，只看输出写到哪儿。
+往下多读一行。[Inductor 生成的代码](../../../../examples/compilation-principles/graphs/results/returns.txt)里，`addmm` 做矩阵乘法并加上偏置，把 t 写进 `buf0`。下文省略输入参数，只看输出写到哪儿。
 
 ```python
 # 只交回 y
@@ -148,4 +148,4 @@ t ──→ ReLU ──→ 返回 t、y
 
 刚才丢掉的是一个负数，这次丢掉的是一个位置。**判断某项信息能否消失，要看程序后面还要靠它区分哪些情况。** 模型的约定划定这条边界，编译器在边界内寻找实现。下一步，走进[一张计算图](./values.md)，看编译器怎样把一个值的全部用途记录下来。
 
-想核对三种返回方式的实际生成代码，可读[两套编译系统的对照](../../../notes/compile/compiler_comparison.md#三种返回方式对照)和[实验输入](../../../../examples/compiler_comparison/returns.py)。
+想核对三种返回方式的实际生成代码，可读[两套编译系统的对照](../../../notes/compile/compiler_comparison.md#三种返回方式对照)和[实验输入](../../../../examples/compilation-principles/graphs/returns.py)。

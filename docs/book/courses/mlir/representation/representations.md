@@ -32,7 +32,7 @@ $$
 
 在右下角，输出只剩 1 行 2 列。取 A 的最后一行和 B 的最后两列，仍要把长度为 4 的内积算完。换句话说，这一块仍然能交给一个矩阵乘法去做，只是输入形状变成了 `1×4` 和 `4×2`。
 
-在[编译器实际生成的 IR](../../../../../examples/mlir/first/results/tiled.mlir) 里，先略去操作数、类型和传递中间结果的几行，只保留下面这部分嵌套。缩进表示谁的内部还有一段程序。
+在[编译器实际生成的 IR](../../../../../examples/mlir/ir-construction/results/tiled.mlir) 里，先略去操作数、类型和传递中间结果的几行，只保留下面这部分嵌套。缩进表示谁的内部还有一段程序。
 
 ```text
 scf.for               选择输出的行
@@ -58,7 +58,7 @@ MLIR 给一次加法、一个循环和一整个函数提供了共同的表示单
 
 ## 从 scf.if 的结果到显式跳转 {#把两层表示缩小到一次选择}
 
-上面省略的几行里，有两行值得先捡回来。翻到[原程序](../../../../../examples/mlir/first/product.mlir)和[分块后的程序](../../../../../examples/mlir/first/results/tiled.mlir)末尾，看看函数究竟返回谁。
+上面省略的几行里，有两行值得先捡回来。翻到[原程序](../../../../../examples/mlir/ir-construction/inputs/product.mlir)和[分块后的程序](../../../../../examples/mlir/ir-construction/results/tiled.mlir)末尾，看看函数究竟返回谁。
 
 ```text
 分块前    return %y : tensor<3x5xi32>
@@ -121,8 +121,8 @@ module {
 
 | 运行的程序 | 它收到什么 | 这一次做了什么 |
 |---|---|---|
-| [C++ 构造程序](../../../../../examples/mlir/first/choose.cpp) | 源码里写好的构造步骤 | 建立函数、两个分支及返回操作，打印出[模块](../../../../../examples/mlir/first/results/choose.mlir) |
-| `mlir-opt` | 上面的模块和指定的变换 | 把结构化选择展开为[显式跳转](../../../../../examples/mlir/first/results/choose-cf.mlir) |
+| [C++ 构造程序](../../../../../examples/mlir/ir-construction/src/choose.cpp) | 源码里写好的构造步骤 | 建立函数、两个分支及返回操作，打印出[模块](../../../../../examples/mlir/ir-construction/results/choose.mlir) |
+| `mlir-opt` | 上面的模块和指定的变换 | 把结构化选择展开为[显式跳转](../../../../../examples/mlir/ir-construction/results/choose-cf.mlir) |
 | 编译得到的用户函数 | 条件与整数，例如 `false, 10` | 实际走假侧，返回 10 |
 
 `mlir-opt` 是运行编译变换的工具。这里由我们在命令行选择一个叫 `convert-scf-to-cf` 的 Pass，即一次有明确任务的编译处理。用 LLVM 20.1.8，拿到上表的 `choose.mlir` 后即可试验。
@@ -131,8 +131,8 @@ module {
 mlir-opt choose.mlir --convert-scf-to-cf
 ```
 
-在输出的 `@choose_scf` 里，`scf.if` 消失了，两条路径却都还在。工具此刻没有一个具体条件可以用来选路。要观察一次调用，还得继续编译并从宿主程序传入参数。[配套实验](../../../../../examples/mlir/first/README.md)把这几步分开保存了。
+在输出的 `@choose_scf` 里，`scf.if` 消失了，两条路径却都还在。工具此刻没有一个具体条件可以用来选路。要观察一次调用，还得继续编译并从宿主程序传入参数。[配套实验](../../../../../examples/mlir/ir-construction/README.md)把这几步分开保存了。
 
 回到矩阵乘法，编译工具也只需在程序里写下一份循环体。四个输出块的计算发生在调用函数时。理解这种区别后，就可以开始看编译器本身怎样工作了。先走进真分支，取出其中最普通的 `x + 1`，看看它在内存里究竟由哪些对象组成。
 
-[下一章 · MLIR 的对象模型与定义使用关系](./ir-model.md)　[MLIR 语言参考](https://mlir.llvm.org/docs/LangRef/)　[分块前的程序](../../../../../examples/mlir/first/product.mlir)　[这次使用的变换](../../../../../examples/mlir/first/tile.mlir)
+[下一章 · MLIR 的对象模型与定义使用关系](./ir-model.md)　[MLIR 语言参考](https://mlir.llvm.org/docs/LangRef/)　[分块前的程序](../../../../../examples/mlir/ir-construction/inputs/product.mlir)　[这次使用的变换](../../../../../examples/mlir/ir-construction/inputs/tile.mlir)

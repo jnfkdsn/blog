@@ -248,7 +248,7 @@ H 每次都重新判断条件。第一次从 A 进入时 i 为 0，后来从 B �
 
 ## 沿基本块执行，核对调用顺序 {#让图自己跑一遍}
 
-[paths.py](../../../../../examples/traditional/first/paths.py) 用一张表按块名存放指令，用另一张表存放变量当前的值。它的执行过程可以概括为
+[paths.py](../../../../../examples/traditional/toycc/ir/paths.py) 用一张表按块名存放指令，用另一张表存放变量当前的值。它的执行过程可以概括为
 
 ```text
 当前块 = A
@@ -261,7 +261,7 @@ H 每次都重新判断条件。第一次从 A 进入时 i 为 0，后来从 B �
         交回结果，结束
 ```
 
-用 `python3 paths.py` 跑它。一段[实际输出](../../../../../examples/traditional/first/results/paths.txt)如下，末尾依次是返回值和调用记录。
+用 `python3 -m experiments.control_flow.paths` 跑它。一段[实际输出](../../../../../examples/traditional/results/paths.txt)如下，末尾依次是返回值和调用记录。
 
 ```text
 early False A->F->J 10 [10]

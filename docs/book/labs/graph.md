@@ -40,7 +40,7 @@ fn f(c: bool, x: i32) -> i32 {
 python3 bridge.py --case count --trace
 ```
 
-先把输出和上面的四次读取对齐。现在运行的是[包内图](../../../examples/traditional/workshop/graphs/count.json)。`main.py` 留给你实现，后面的检查才会启动它。`--` 后面可以替换成自己的可执行程序。接口、完整指令表和最小回复在包内的 [BRIDGE.md](../../../examples/traditional/workshop/BRIDGE.md)。
+先把输出和上面的四次读取对齐。现在运行的是[包内图](../../../examples/traditional/workshop/graphs/count.json)。`starter/main.py` 留给你实现，后面的检查才会启动它。`--` 后面可以替换成自己的可执行程序。接口、完整指令表和最小回复在包内的 [BRIDGE.md](../../../examples/traditional/workshop/BRIDGE.md)。
 
 - 从文本写起，先做[记号、语法树和绑定](./traditional.md#workshop)，再接第 4 项。
 - 手头已有图，按 `count.json` 的格式另存一份。给自己的图配上手算的预期，从第 5 或第 6 项进入。
@@ -53,8 +53,8 @@ python3 bridge.py --case count --trace
 先接已有的分支，再支持 `while`。先做的 [branch](../../../examples/traditional/workshop/graphs/branch.json) 改写形参，[shadow](../../../examples/traditional/workshop/graphs/shadow.json) 只改动内层变量。等这两张图的调用和返回都对了，再把循环体末尾接回条件。最后的 [nested](../../../examples/traditional/workshop/graphs/nested.json) 在循环体内又分了两条路，让一次溢出有机会发生在第二轮。
 
 ```sh
-python3 bridge.py --stage cfg --case branch --trace -- python3 main.py
-python3 bridge.py --stage cfg --save runs/first -- python3 main.py
+python3 bridge.py --stage cfg --case branch --trace -- python3 starter/main.py
+python3 bridge.py --stage cfg --save runs/first -- python3 starter/main.py
 python3 bridge.py --input runs/first/count.json --trace
 ```
 
@@ -69,9 +69,9 @@ python3 bridge.py --input runs/first/count.json --trace
 往回找，哪些写入能够到达这里，中途没有再给同一个位置赋值？往前找，这个位置现在的值，沿哪条路能在下次改写前被读到？前一个问题从定义出发向后继传播，后一个问题从读取出发向前驱传播。分别把[到达定义](../courses/traditional-compiler/construction/reaching.md)和[活跃性](../courses/traditional-compiler/construction/liveness.md)写进自己的分析器。
 
 ```sh
-python3 bridge.py --stage flow --case count --part reach -- python3 main.py
-python3 bridge.py --stage flow --case self --part live -- python3 main.py
-python3 bridge.py --stage flow --case cascade --part dom -- python3 main.py
+python3 bridge.py --stage flow --case count --part reach -- python3 starter/main.py
+python3 bridge.py --stage flow --case self --part live -- python3 starter/main.py
+python3 bridge.py --stage flow --case cascade --part dom -- python3 starter/main.py
 ```
 
 在 [self](../../../examples/traditional/workshop/graphs/self.json) 里，`again` 有一条自环，还有一条入边来自永远走不到的 `ghost`。先在纸上删掉从入口到不了的部分，再给工作队列选一个初始顺序。留下最后一次集合发生变化的记录。换个顺序，如果答案变了，先查回边能不能让刚处理过的块重新入队。
@@ -81,8 +81,8 @@ python3 bridge.py --stage flow --case cascade --part dom -- python3 main.py
 再看 [cascade](../../../examples/traditional/workshop/graphs/cascade.json)。从入口去某个块，哪些地方无论如何都得经过？哪一条旁路会结束这种保证？在输出里给出[直接支配者](../courses/traditional-compiler/construction/dominators.md)和[支配边界](../courses/traditional-compiler/construction/frontier.md)。最后去掉 `--part`，对七张图检查全部事实。
 
 ```sh
-python3 bridge.py --stage flow -- python3 main.py
-python3 bridge.py --stage flow --input runs/first/count.json -- python3 main.py
+python3 bridge.py --stage flow -- python3 starter/main.py
+python3 bridge.py --stage flow --input runs/first/count.json -- python3 starter/main.py
 ```
 
 第二条需要先保存自己的图。把它和教材图的报告放在一起。拆块可能改变直接支配者，也会改变定义所在的指令位置。核对的是每张输入图上应该成立的事实。
@@ -94,8 +94,8 @@ python3 bridge.py --stage flow --input runs/first/count.json -- python3 main.py
 选择[迭代支配边界与重命名](../courses/traditional-compiler/construction/placement.md)或[按需构造](../courses/traditional-compiler/construction/sealed.md)中的一种。在自己的程序里完成构造，先别做复制传播。导出时保留原图的指令位置和边。
 
 ```sh
-python3 bridge.py --stage ssa --case branch --trace -- python3 main.py
-python3 bridge.py --stage ssa -- python3 main.py
+python3 bridge.py --stage ssa --case branch --trace -- python3 starter/main.py
+python3 bridge.py --stage ssa -- python3 starter/main.py
 ```
 
 **试一次能骗过执行结果的改动。** 在 `branch` 的真侧，x 被写成 7。如果传入的 x 刚好也是 7，误用旧形参会返回相同的结果。试着在自己的实现副本里制造这个错误，先只留下这组实参，再换成 10。分清哪一次可以从结果发现问题，哪一次必须看值的来源。
@@ -113,8 +113,8 @@ python3 bridge.py --stage ssa -- python3 main.py
 全程实现完成后，在新目录保留一次完整记录。
 
 ```sh
-python3 check.py -- python3 main.py
-python3 bridge.py --stage chain --save runs/second -- python3 main.py
+python3 check.py -- python3 starter/main.py
+python3 bridge.py --stage chain --save runs/second -- python3 starter/main.py
 python3 bridge.py --input runs/second/nested.json --trace
 ```
 

@@ -50,13 +50,13 @@ L_{P,J}=\mathrm{IN}[J]\cup U_{P,J}\\
 \end{gathered}
 $$
 
-先把边上要读的输入加给这条边，再对所有出边求并，最后逆着 P 的指令求入口需求。在 [`liveness`](../../../../../examples/traditional/first/dataflow.py) 里，边上的使用集合预先算一次，随后还是让 IN 的变化通知前驱。没有 φ 时，第一行就退回到前面的普通活跃性方程。
+先把边上要读的输入加给这条边，再对所有出边求并，最后逆着 P 的指令求入口需求。在 [`liveness`](../../../../../examples/traditional/toycc/analysis/dataflow.py) 里，边上的使用集合预先算一次，随后还是让 IN 的变化通知前驱。没有 φ 时，第一行就退回到前面的普通活跃性方程。
 
 若手边已有加法前的集合 `{v, z}`，则要先减去 φ 结果，再添上对应边的实参。两种公式选的起点不同。即使一个 φ 的结果暂时没有使用者，当前 IR 的输入也仍计作使用。消掉这条死指令再重算，才会得到新的需求。
 
 ## 再进一次循环头
 
-把 [`mark` 改名后的程序](../../../../../examples/traditional/first/results/edge-live.txt) 摘出几行。左边的名字是 SSA 定义，右边保留传来它们的控制流边。
+把 [`mark` 改名后的程序](../../../../../examples/traditional/results/edge-live.txt) 摘出几行。左边的名字是 SSA 定义，右边保留传来它们的控制流边。
 
 ```text
 A     v4.3 = 0
@@ -85,7 +85,7 @@ i 则有两种来路。从 B1 正常退出，得到的是循环头的 `v4.1`。�
 
 ## 在 MLIR 里查的是哪一个时刻
 
-[第 7 章的 `choose`](../../../../../examples/traditional/first/merge.mlir) 用块参数表达同一关系。真分支把加一的结果送到 J，假分支送原来的 x。没有 z 这样的值直接穿过 J。
+[第 7 章的 `choose`](../../../../../examples/traditional/comparisons/mlir/merge.mlir) 用块参数表达同一关系。真分支把加一的结果送到 J，假分支送原来的 x。没有 z 这样的值直接穿过 J。
 
 ```text
 ^T:
@@ -98,6 +98,6 @@ i 则有两种来路。从 B1 正常退出，得到的是循环头的 `v4.1`。�
   return %x2 : i32
 ```
 
-查看 MLIR 20.1.8 的[活跃性输出](../../../../../examples/traditional/first/results/mlir-live.txt)。在 `choose` 中，1、2 号块分别对应 T、F。`CurrentlyLive` 在第一条 `cf.br` 上列出 `val_3`，即加法结果，第二条列出 `arg1@0`，即入口的 x。两个块的 `LiveOut` 一栏却都空着。
+查看 MLIR 20.1.8 的[活跃性输出](../../../../../examples/traditional/results/mlir-live.txt)。在 `choose` 中，1、2 号块分别对应 T、F。`CurrentlyLive` 在第一条 `cf.br` 上列出 `val_3`，即加法结果，第二条列出 `arg1@0`，即入口的 x。两个块的 `LiveOut` 一栏却都空着。
 
 原因就在语法里。这里的跳转指令自己读取了实参。查 **`cf.br` 这条指令处**，看得见它正在用的值。查**基本块结束后**，J 已经用自己的块参数表示收到的数，旧名字也没有别的用途了。[这份实现](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Analysis/Liveness.cpp#L53-L108)的块级集合与我们把 φ 输入记在边上的做法可以同时成立。把这两个读数对齐，首先要找到两份表示分别把使用写在了哪里。

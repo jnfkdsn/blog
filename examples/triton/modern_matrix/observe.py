@@ -1,12 +1,14 @@
 """Same descriptor GEMM through MMA v2, Hopper WGMMA and Blackwell TMEM."""
-import argparse,importlib.util,json,os,re
+import argparse,json,os,re
 from pathlib import Path
+import sys
 import triton
 import triton.language as tl
 from triton.compiler import ASTSource
 from triton.backends.compiler import GPUTarget
 HERE=Path(__file__).resolve().parent
-spec=importlib.util.spec_from_file_location('helpers',HERE.parent/'software_pipeline/observe.py');h=importlib.util.module_from_spec(spec);spec.loader.exec_module(h)
+sys.path.insert(0, str(HERE.parent))
+from labtools import pipeline as h
 
 @triton.jit
 def gemm(a,b,c,K:tl.constexpr,BM:tl.constexpr,BN:tl.constexpr,SCALE:tl.constexpr):
@@ -25,7 +27,7 @@ def compile_one(cap,bm,bn,k,stages,scale=False):
     return triton.compile(ASTSource(gemm,{'a':'*fp16','b':'*fp16','c':'*fp32','K':'constexpr','BM':'constexpr','BN':'constexpr','SCALE':'constexpr'},constexprs={'K':k,'BM':bm,'BN':bn,'SCALE':scale},attrs={(i,):[('tt.divisibility',16)] for i in range(3)}),target=GPUTarget('cuda',cap,32),options={'num_warps':4,'num_stages':stages})
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--triton-opt',required=True,type=Path);p.add_argument('--out',type=Path,default=HERE.parent/'results/modern_matrix');p.add_argument('--bm',type=int,default=64);p.add_argument('--bn',type=int,default=64);p.add_argument('--check',action='store_true');p.add_argument('--scale',action='store_true');a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True);os.environ.setdefault('TRITON_CACHE_DIR',str(HERE.parent/'.cache/modern_matrix'))
+    p=argparse.ArgumentParser();p.add_argument('--triton-opt',required=True,type=Path);p.add_argument('--out',type=Path,default=HERE.parent/'runs/modern_matrix');p.add_argument('--bm',type=int,default=64);p.add_argument('--bn',type=int,default=64);p.add_argument('--check',action='store_true');p.add_argument('--scale',action='store_true');a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True);os.environ.setdefault('TRITON_CACHE_DIR',str(HERE.parent/'.cache/modern_matrix'))
     r={'triton':triton.__version__,'commit':'c01b6774b1865984607d89d89d3a10833de92037','tile':[a.bm,a.bn,32],'cases':{},'gpu':[]}
     for cap in [89,90,100,120]:
       for stages in ([1,3] if cap in [90,100] else [1]):

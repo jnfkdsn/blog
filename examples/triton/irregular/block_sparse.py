@@ -5,7 +5,7 @@ from pathlib import Path
 import torch
 import triton as tr
 import triton.language as tl
-from observe_indirect import save_kernel
+from artifacts import save_kernel
 
 
 @tr.jit

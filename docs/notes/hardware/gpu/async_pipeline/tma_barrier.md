@@ -89,7 +89,7 @@ mask 的低两位取 1。TMA 将数据复制到两个 CTA 中相同相对偏移�
 
 ## 从一条实际指令检查协议
 
-配套 CUDA 程序按上述三代、两目的 CTA 编写。CUDA 12.4 以 sm_90a 离线编译后，反汇编可见 `SYNCS.ARRIVE.TRANS64`、`UTMALDG.2D.MULTICAST` 和 `SYNCS.PHASECHK.TRANS64.TRYWAIT`。这三处分别对应登记、提交和等待。程序还在初始化后发布 barrier，并在各轮读完后让整个 cluster 会合。逐坐标核对和改变到达顺序的检查在 CPU 上执行，Hopper 上的数值与时间仍待设备验证。[CUDA 源码](../../../../../examples/hardware/async_pipeline/tma_multicast.cu) · [坐标与计数推演](../../../../../examples/hardware/async_pipeline/tma_tile.py)
+配套 CUDA 程序按上述三代、两目的 CTA 编写。CUDA 12.4 以 sm_90a 离线编译后，反汇编可见 `SYNCS.ARRIVE.TRANS64`、`UTMALDG.2D.MULTICAST` 和 `SYNCS.PHASECHK.TRANS64.TRYWAIT`。这三处分别对应登记、提交和等待。程序还在初始化后发布 barrier，并在各轮读完后让整个 cluster 会合。逐坐标核对和改变到达顺序的检查在 CPU 上执行，Hopper 上的数值与时间仍待设备验证。[CUDA 源码](../../../../../examples/hardware/gpu/async_pipeline/tma_multicast.cu) · [坐标与计数推演](../../../../../examples/hardware/gpu/async_pipeline/tma_tile.py)
 
 把目的 mask 从 3 改成 1，rank 1 仍登记 128 B 并照旧等待。它会卡在本地 full，因为这轮没有传输向它记完成。若再换成 shared→global 的 TMA store，源槽何时可复用又成了写出方向的问题，应按该方向的 bulk group/read 等待规则追踪；上面这份用于全局搬入的 full 账本无法证明结果已写回全局。
 

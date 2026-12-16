@@ -22,7 +22,7 @@ i = 0                outside(i)
 
 ## 在两条指令中间停一下
 
-把 [`mark` 的 B2](../../../../../examples/traditional/first/results/mark.txt) 展开。`v4` 是 i，`v3` 是 old。第一行的加法和第二行的赋值分开，正好能看见同一个名字所指的值何时换了。
+把 [`mark` 的 B2](../../../../../examples/traditional/results/mark.txt) 展开。`v4` 是 i，`v3` 是 old。第一行的加法和第二行的赋值分开，正好能看见同一个名字所指的值何时换了。
 
 ```text
 ①  add t3 v4 1
@@ -72,7 +72,7 @@ $$
 
 现在选一个在 B1 完全没有出现的名字 b，跟踪它怎么进入 B1 的活入集合。B4 要用 b 求地址。B2 有机会走到 B4，又没有重写 b，于是进入 B2 时就得有 b。B1 可能去 B2，所以 b 继续传到 B1。到这里还没有完。B5 的跳转目标恰好是 B1，下一轮可能用 b，**这一轮选择不写数组的 B5 也得保留 b**。B5 的需求再传回 B2，已没有新变化。
 
-把 v0 到 v4 依次换回 a、b、n、old、i，就能读出[全部结果](../../../../../examples/traditional/first/results/flow.txt)。
+把 v0 到 v4 依次换回 a、b、n、old、i，就能读出[全部结果](../../../../../examples/traditional/results/flow.txt)。
 
 | 块 | 入口需要 | 出口需要 |
 |---|---|---|

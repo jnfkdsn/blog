@@ -18,7 +18,7 @@ updated: 2026-12-15
 
 [前八章](../../../book/courses/mlir/index.md#读懂并构造一段-ir)从分块矩阵乘法开始，一直读到从树生成两种控制流。读完后可以在这里选读自己想深入的机制。
 
-[随文代码与运行记录](../../../../examples/mlir/first/README.md)可独立复现。需要查细节时，可看[内建模块](./dialects/builtin.md)、[类型与属性](./core/types_attributes.md)、[算术与比较](./dialects/arith.md)、[沿边传值](./dialects/cf.md)、[结构化控制流](./dialects/scf/index.md)和[多路选择](./dialects/scf/regions_switch.md)。
+[随文代码与运行记录](../../../../examples/mlir/ir-construction/README.md)可独立复现。需要查细节时，可看[内建模块](./dialects/builtin.md)、[类型与属性](./core/types_attributes.md)、[算术与比较](./dialects/arith.md)、[沿边传值](./dialects/cf.md)、[结构化控制流](./dialects/scf/index.md)和[多路选择](./dialects/scf/regions_switch.md)。
 
 ### 补读与查阅
 

@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import walks from '../../../../../examples/programming-languages/semantics/walk.json'
+import walks from '../../../../../examples/programming-languages/semantics/results/walk.json'
 const names = { sum: '得到值', stuck: '卡住', error: '报错', loop: '无限运行' }
 const key = ref('sum')
 const at = ref(0)

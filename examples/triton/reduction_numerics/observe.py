@@ -51,7 +51,7 @@ def encode(v):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--out', type=Path, default=HERE.parent/'results/reduction_numerics')
+    ap.add_argument('--out', type=Path, default=HERE.parent/'runs/reduction_numerics')
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--large', type=float, default=1e8)
     args = ap.parse_args(); args.out.mkdir(parents=True, exist_ok=True)

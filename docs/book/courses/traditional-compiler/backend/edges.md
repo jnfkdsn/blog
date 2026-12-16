@@ -14,7 +14,7 @@ pageClass: compact-tables
 
 ## 把按结果排列的表转过来
 
-在 [backend.toy](../../../../../examples/traditional/first/backend.toy) 的 `choose(flag,n)` 里，条件为真时把 x 更新为 `outside(7)`，否则沿用 n，最后返回 `x + n`。合流处 x 的两个来源不同。
+在 [backend.toy](../../../../../examples/traditional/programs/backend.toy) 的 `choose(flag,n)` 里，条件为真时把 x 更新为 `outside(7)`，否则沿用 n，最后返回 `x + n`。合流处 x 的两个来源不同。
 
 ```text
 B1    t = call outside(7)      B2    沿用 n
@@ -36,7 +36,7 @@ for b, phis in ir.phis.items():
             edges.setdefault((p, b), []).append((dest, source))
 ```
 
-于是原来写在 B3 块头的定义，变成 B1、B2 两处都能写的目的位置。我们已经离开了单赋值形式。每条到达 B3 的路径必须恰好执行它对应的那一组复制。[实际输出](../../../../../examples/traditional/first/results/backend-scan.txt)里 x 叫 `v2.1`，B1 和 B2 末尾都出现了写它的 `parallel`。
+于是原来写在 B3 块头的定义，变成 B1、B2 两处都能写的目的位置。我们已经离开了单赋值形式。每条到达 B3 的路径必须恰好执行它对应的那一组复制。[实际输出](../../../../../examples/traditional/results/backend-scan.txt)里 x 叫 `v2.1`，B1 和 B2 末尾都出现了写它的 `parallel`。
 
 ## 分支的一个目标需要单独改道
 
@@ -52,7 +52,7 @@ for b, phis in ir.phis.items():
 
 在 B3 开头无条件写 1，会把 B2 送来的 7 盖掉。若放在 B1 的末尾，两条路都会执行它。在这份小程序里，走 B2 时多写的 1 还会被 7 覆盖，单看最终结果甚至发现不了。但要把这变成通用规则，还须证明另一路不需要那个位置里的旧值，并处理它与分支输入的干涉。
 
-[place_edges](../../../../../examples/traditional/first/machine.py)选择了一个更容易验证的规则。先保存原图的后继表和入度。对于每一条有复制的边 `p → b`，按下面的顺序找位置。
+[place_edges](../../../../../examples/traditional/toycc/backend/x86/machine.py)选择了一个更容易验证的规则。先保存原图的后继表和入度。对于每一条有复制的边 `p → b`，按下面的顺序找位置。
 
 | 原图条件 | 放置位置 | 凭什么只在需要时执行 |
 |---|---|---|
@@ -60,7 +60,7 @@ for b, phis in ir.phis.items():
 | 否则，b 只有一个前驱 | b 的开头 | 进入 b 一定来自 p |
 | 两边都无法保证 | 新块 `E_p_b` | 只有这一条边转去新块 |
 
-最后一种就是拆分临界边。要改的是分支的某一个目标，另一条路必须继续指向原来的块。看[选择结果](../../../../../examples/traditional/first/results/backend-scalar.txt)中的四行。
+最后一种就是拆分临界边。要改的是分支的某一个目标，另一条路必须继续指向原来的块。看[选择结果](../../../../../examples/traditional/results/backend-scalar.txt)中的四行。
 
 ```text
 B1         jl 4 t0.1 B2 E_B1_B3
@@ -73,10 +73,10 @@ E_B1_B3    parallel ('v1.1', 1)
 
 ## 要让两条路都接受检验
 
-原来的 k 等于 5，永远从 B2 走。即便忘记发射新块里的复制，只测这一份输入仍有可能成功。[回归测试](../../../../../examples/traditional/first/test_backend.py)把 k 改为参数，保留其余结构。
+原来的 k 等于 5，永远从 B2 走。即便忘记发射新块里的复制，只测这一份输入仍有可能成功。[回归测试](../../../../../examples/traditional/tests/test_backend.py)把 k 改为参数，保留其余结构。
 
 ```sh
-python3 -m unittest test_backend.Execution.test_distinct_edge_outcomes
+python3 -m unittest tests.test_backend.Execution.test_distinct_edge_outcomes
 ```
 
 当 k 为 4，沿新块带去 1，后面的 `x < 5` 为真，返回 99 并记录 99。当 k 为 5，从 B2 带去 7，返回 8，记录为空。现在两组复制都有机会影响最终结果。

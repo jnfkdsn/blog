@@ -10,18 +10,18 @@ pageClass: compact-tables
 
 这门课最早的两个函数 [`shadow` 和 `update`](../frontend/source-to-function.md) 都会在条件成立时调用 `outside(7)`。一个返回原来的 x，另一个返回 7。前端分清了两次声明的身份，Clang 还给它们建了不同的栈槽。等到 LLVM 消去这些栈槽，区别又藏在哪里？
 
-打开[提升之后的 IR](../../../../../examples/traditional/first/results/promoted.ll)。`shadow` 最后直接 `ret i32 %x`。`update` 却在返回前多了一条定义。
+打开[提升之后的 IR](../../../../../examples/traditional/results/promoted.ll)。`shadow` 最后直接 `ret i32 %x`。`update` 却在返回前多了一条定义。
 
 ```text
 %x.addr.0 = phi i32 [ 7, %if.then ], [ %x, %entry ]
 ret i32 %x.addr.0
 ```
 
-现在我们已经能从赋值构造这条 φ。可 [Clang 最初交出的 IR](../../../../../examples/traditional/first/results/original.ll) 里连“给 x 赋值”这种操作都没有了，只有往某个地址存数、从某个地址读数。要让前几章的算法派上用场，先得辨认哪一组内存访问可以当作同一个变量的读写。
+现在我们已经能从赋值构造这条 φ。可 [Clang 最初交出的 IR](../../../../../examples/traditional/results/original.ll) 里连“给 x 赋值”这种操作都没有了，只有往某个地址存数、从某个地址读数。要让前几章的算法派上用场，先得辨认哪一组内存访问可以当作同一个变量的读写。
 
 ## 先找地址的全部使用
 
-把 `update` 的调用暂时拿掉，只留下[`local`](../../../../../examples/traditional/first/slots.c)。下面是[提升前](../../../../../examples/traditional/first/results/slots-before.ll)只跟踪 `%x.addr` 的结果，省去布尔参数的存取。
+把 `update` 的调用暂时拿掉，只留下[`local`](../../../../../examples/traditional/comparisons/llvm/slots.c)。下面是[提升前](../../../../../examples/traditional/results/slots-before.ll)只跟踪 `%x.addr` 的结果，省去布尔参数的存取。
 
 ```text
 entry:
@@ -48,7 +48,7 @@ if.end:
 
 把真分支改为 `change(&x)`。函数声明只告诉我们它接收一个指针。若它写入 7，返回时需要读到 7。若它什么也不写，返回时应当读到原值。现在写入可能发生在函数外部，不能凭这两条控制流路径给出两个已知输入。
 
-实际运行 `mem2reg`，在 [`address_taken` 的结果](../../../../../examples/traditional/first/results/slots-after.ll) 里还能找到这几条指令。
+实际运行 `mem2reg`，在 [`address_taken` 的结果](../../../../../examples/traditional/results/slots-after.ll) 里还能找到这几条指令。
 
 ```text
 %x.addr = alloca i32, align 4
@@ -71,12 +71,12 @@ ret i32 %0
 
 ## 复现 LLVM 的 mem2reg
 
-在[实验目录](../../../../../examples/traditional/first/README.md)用 Clang 和 LLVM 14 复现。保留名字便于对照。关闭 `-O0` 默认附加的 `optnone`，只运行指定的提升过程。
+在[实验目录](../../../../../examples/traditional/README.md)用 Clang 和 LLVM 14 复现。保留名字便于对照。关闭 `-O0` 默认附加的 `optnone`，只运行指定的提升过程。
 
 ```sh
 mkdir -p runs
 clang-14 -S -emit-llvm -O0 -Xclang -disable-O0-optnone \
-  -fno-discard-value-names slots.c -o runs/slots.ll
+  -fno-discard-value-names comparisons/llvm/slots.c -o runs/slots.ll
 opt-14 -S -passes=mem2reg -verify-each runs/slots.ll -o -
 ```
 
@@ -86,7 +86,7 @@ opt-14 -S -passes=mem2reg -verify-each runs/slots.ll -o -
 
 ## 再看最初那条减法
 
-沿着这一阶段读到这里，可以重新翻开 [`mark` 的输出](../../../../../examples/traditional/first/results/edge-live.txt)。
+沿着这一阶段读到这里，可以重新翻开 [`mark` 的输出](../../../../../examples/traditional/results/edge-live.txt)。
 
 ```text
 B3   v4.2 = phi [v4.1, B1] [v4.4, B4]
@@ -101,8 +101,8 @@ B3   v4.2 = phi [v4.1, B1] [v4.4, B4]
 可以让两个视图先错开一格，随后完全重合。最后的 1 是 n。两次都从 B4 到达 B3，i 都等于 1，`outside` 都只记录一次 1。
 
 ```sh
-python3 ssa_cli.py mark.toy --memory 0,99 --run 0:1 1:1 1
-python3 ssa_cli.py mark.toy --memory 0,99 --run 0:1 0:1 1
+python3 -m toycc --emit ssa programs/mark.toy --memory 0,99 --run 0:1 1:1 1
+python3 -m toycc --emit ssa programs/mark.toy --memory 0,99 --run 0:1 0:1 1
 ```
 
 第一次写的是第二格，减法得到 `1 - 0`。第二次写入的恰好就是 a 的第一格，减法变成 `1 - 1`。保留那次 `load`，两种 SSA 都能得到这两个不同的答案。
@@ -113,4 +113,4 @@ python3 ssa_cli.py mark.toy --memory 0,99 --run 0:1 0:1 1
 
 写一个小函数，返回数组前 n 项中最后一个正数，没遇到就返回参数给定的缺省值。遇到第一个负数要立刻停止，零不改变结果。先自己决定块怎样连接，写下哪些地方需要合流，每条来路送什么。尤其留意两种退出途径。
 
-再用 `frontend.py` 和 `ssa_cli.py` 比较自己的图和实际结果。若 φ 数量不同，把每个输入追到对应的赋值，判断差异来自分块、冗余合流还是传错了值。最后挑一组输入，让“循环中取错旧值”和“提前退出时拿错结果”能单独暴露出来。保留能说明差异的最小输入和几行 IR，试着向别人指出最早传错值的那条边。
+再用 `python3 -m toycc` 的 `--emit cfg` 和 `--emit ssa` 比较自己的图和实际结果。若 φ 数量不同，把每个输入追到对应的赋值，判断差异来自分块、冗余合流还是传错了值。最后挑一组输入，让“循环中取错旧值”和“提前退出时拿错结果”能单独暴露出来。保留能说明差异的最小输入和几行 IR，试着向别人指出最早传错值的那条边。

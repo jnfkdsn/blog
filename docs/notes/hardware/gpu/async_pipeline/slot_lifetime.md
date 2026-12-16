@@ -104,4 +104,4 @@ CUDA 的多级 `pipeline` 示例先提交第一批搬运。在循环里先取得
 
 </details>
 
-[可运行的槽位与滤波模型](../../../../../examples/hardware/async_pipeline/slot_model.py)列出各块的时间区间、完整输出，以及同一地址提前覆盖时改变的具体值。
+[可运行的槽位与滤波模型](../../../../../examples/hardware/gpu/async_pipeline/slot_model.py)列出各块的时间区间、完整输出，以及同一地址提前覆盖时改变的具体值。

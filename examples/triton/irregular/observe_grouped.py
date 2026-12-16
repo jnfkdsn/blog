@@ -7,7 +7,7 @@ import torch
 import triton
 from grouped import launch,task_map
 from bench import alternating
-from observe_indirect import save_kernel
+from artifacts import save_kernel
 
 
 def main():

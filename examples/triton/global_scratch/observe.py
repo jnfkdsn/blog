@@ -1,11 +1,13 @@
 """Native global-scratch allocation -> hidden pointer -> per-CTA device writes."""
-import argparse,json,os,subprocess,importlib.util,math
+import argparse,json,os,subprocess,math
 from pathlib import Path
+import sys
 import triton
 import triton.language as tl
 from triton.backends.compiler import GPUTarget
 HERE=Path(__file__).resolve().parent
-spec=importlib.util.spec_from_file_location('helpers',HERE.parent/'software_pipeline/observe.py');helpers=importlib.util.module_from_spec(spec);spec.loader.exec_module(helpers)
+sys.path.insert(0, str(HERE.parent))
+from labtools import pipeline as helpers
 
 @triton.jit
 def partial_sum(x,p,ROWS:tl.constexpr,COLS:tl.constexpr,PARTS:tl.constexpr,BLOCK:tl.constexpr):
@@ -23,7 +25,7 @@ def finish_sum(p,out,PARTS:tl.constexpr,BLOCK:tl.constexpr):
 
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--triton-opt',type=Path,required=True);ap.add_argument('--out',type=Path,default=HERE.parent/'results/global_scratch');ap.add_argument('--alignment',type=int,choices=[64,256],default=64);ap.add_argument('--check',action='store_true');args=ap.parse_args();args.out.mkdir(parents=True,exist_ok=True)
+    ap=argparse.ArgumentParser();ap.add_argument('--triton-opt',type=Path,required=True);ap.add_argument('--out',type=Path,default=HERE.parent/'runs/global_scratch');ap.add_argument('--alignment',type=int,choices=[64,256],default=64);ap.add_argument('--check',action='store_true');args=ap.parse_args();args.out.mkdir(parents=True,exist_ok=True)
     os.environ.setdefault('TRITON_CACHE_DIR',str(HERE.parent/'.cache/global_scratch'))
     source=args.out/'input.ttgir';source.write_text((HERE/'input.ttgir').read_text().replace('alignment = 64',f'alignment = {args.alignment}'))
     helpers.native(args.triton_opt,source,args.out/'allocated.mlir',['--tritongpu-global-scratch-memory-allocation'])

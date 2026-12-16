@@ -16,7 +16,7 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 ### 传统编译原理 {#traditional}
 
-[看源程序](../../../examples/traditional/first/shadow.toy)。分支里把 7 交给外部函数，为什么最后还能返回 10？先跑树解释器和基本块执行器，再到[教学编译器项目](./traditional.md)接着做 SSA、优化和后端。
+[看源程序](../../../examples/traditional/programs/shadow.toy)。分支里把 7 交给外部函数，为什么最后还能返回 10？先跑树解释器和基本块执行器。要读实现，可以跟着[源码路线](../../../examples/traditional/README.md)从驱动走到分配器。要自己接手，到[教学编译器项目](./traditional.md)接着做 SSA、优化和后端。
 
 想自己实现分析，直接去[从自己的控制流图到 SSA](./graph.md)。独立包附七张小图，不需要先写完前端。下方下载的是随文参考工程。
 
@@ -24,13 +24,13 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 ### 编程语言与程序语义 {#semantics}
 
-函数定义时有一个 x，调用时又有另一个 x。沿[求值记录](../../../examples/programming-languages/semantics/traces.txt)找到产生 3 的那次代换。换成[闭包解释器](../../../examples/programming-languages/semantics/big.py)，同一个 x 被保存在什么地方？
+函数定义时有一个 x，调用时又有另一个 x。沿[求值记录](../../../examples/programming-languages/semantics/results/traces.txt)找到产生 3 的那次代换。换成[闭包解释器](../../../examples/programming-languages/semantics/core/big.py)，同一个 x 被保存在什么地方？
 
 <LabEntry name="semantics" />
 
 ### MLIR 与多层中间表示 {#mlir}
 
-回到[选择分支](../courses/mlir/representation/region-results.md)。先看[结构化的选择](../../../examples/mlir/first/results/choose.mlir)，再看[展开后的控制流](../../../examples/mlir/first/results/choose-cf.mlir)。两条路径都能把结果交到出口，交接的位置有何变化？
+回到[选择分支](../courses/mlir/representation/region-results.md)。先看[结构化的选择](../../../examples/mlir/ir-construction/results/choose.mlir)，再看[展开后的控制流](../../../examples/mlir/ir-construction/results/choose-cf.mlir)。两条路径都能把结果交到出口，交接的位置有何变化？
 
 <LabEntry name="mlir" />
 

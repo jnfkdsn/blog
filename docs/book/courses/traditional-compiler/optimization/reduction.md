@@ -24,15 +24,15 @@ fn stamp(a: [i32], i: i32) -> i32 {
 
 故障输入是 `i = 1`。先顺着源码读一遍。写入 1 后，初始化 probe 时下标越界，第二次写入不会发生。现在要解释的是，为什么第一笔写入也不见了。
 
-[复现实验](../../../../../examples/traditional/first/reduce_bug.py)在运行期间临时换掉优化器的一条判断，让同一个源文件可以交给有缺陷和正常的两个版本。实验退出时恢复原判断，常规编译命令始终走正常版本。下面先从运行结果反推原因，最后再打开那条规则。
+[复现实验](../../../../../examples/traditional/experiments/optimization/reduce_bug.py)在运行期间临时换掉优化器的一条判断，让同一个源文件可以交给有缺陷和正常的两个版本。实验退出时恢复原判断，常规编译命令始终走正常版本。下面先从运行结果反推原因，最后再打开那条规则。
 
 ## 第一份出错的快照
 
-进入 `examples/traditional/first`。先让正常版本给出参照，再运行故障实验。可以先只看[记录](../../../../../examples/traditional/first/results/opt-reduce.txt)的前十二步。
+进入 `examples/traditional`。先让正常版本给出参照，再运行故障实验。可以先只看[记录](../../../../../examples/traditional/results/opt-reduce.txt)的前十二步。
 
 ```sh
-python3 ssa_cli.py stamp.toy --opt --memory 9 --run 0:1 1
-python3 reduce_bug.py
+python3 -m toycc --emit ssa programs/stamp.toy --opt --memory 9 --run 0:1 1
+python3 -m experiments.optimization.reduce_bug
 ```
 
 树、普通图和未优化 SSA 一致。实验把每份中间程序都交给同一组初始输入，找到第一次偏离。
@@ -64,7 +64,7 @@ python3 reduce_bug.py
 
 仅仅要求“运行失败”，删掉 size 的声明就能制造一个名字解析错误。反过来，如果强求两个版本都必须打印 5，就永远去不掉开头那次与故障无关的调用。更有用的是比较同一份候选程序在两边的行为。
 
-[`classify`](../../../../../examples/traditional/first/reduce_bug.py) 先拒绝不合法的源文件，重新生成图和 SSA。若找不到任何执行差异，这次删减也不接受。找到了，才检查下面这个条件。这里的元组依次保存错误、调用序列和宿主数组。
+[`classify`](../../../../../examples/traditional/experiments/optimization/reduce_bug.py) 先拒绝不合法的源文件，重新生成图和 SSA。若找不到任何执行差异，这次删减也不接受。找到了，才检查下面这个条件。这里的元组依次保存错误、调用序列和宿主数组。
 
 ```python
 expected, actual = steps[0][3], steps[k][3]
@@ -132,7 +132,7 @@ def faulty_total(inst):
 
 ## 修复后还要试一次合法访问
 
-修复点在死存储消除对失败的处理。恢复[正常的判断](../../../../../examples/traditional/first/memory_opt.py)，让尚未证明安全的 `addr` 和其他可能失败的指令一样，清空覆盖保证。这样不用把已经证明多余的 `load` 加回去。
+修复点在死存储消除对失败的处理。恢复[正常的判断](../../../../../examples/traditional/toycc/transforms/memory_opt.py)，让尚未证明安全的 `addr` 和其他可能失败的指令一样，清空覆盖保证。这样不用把已经证明多余的 `load` 加回去。
 
 回归测试既要运行缩小后的例子，也要回到最初的文件。将 i 改成 0 还可以观察正常路径，保证原本应该完成的第二次写入没有受损。
 
@@ -142,7 +142,7 @@ def faulty_total(inst):
 | 缩小后 | 越界，调用 `[]`，数组 `[1]` | 返回 0，调用 `[]`，数组 `[2]` |
 
 ```sh
-python3 -m unittest test_revision.Reduction
+python3 -m unittest tests.test_revision.Reduction
 ```
 
-[测试](../../../../../examples/traditional/first/test_revision.py)分别采用两种 SSA 构造方式，在每一步重新执行。它还要求故障版本确实会失败。否则，哪天重排了优化顺序，恰巧再也走不到这个缺陷，单看“修复版通过”就可能误以为反例仍然有效。
+[测试](../../../../../examples/traditional/tests/test_revision.py)分别采用两种 SSA 构造方式，在每一步重新执行。它还要求故障版本确实会失败。否则，哪天重排了优化顺序，恰巧再也走不到这个缺陷，单看“修复版通过”就可能误以为反例仍然有效。

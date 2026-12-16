@@ -10,7 +10,7 @@ pageClass: compact-tables
 
 `return i - a[0]` 里，减法左边的 i 已经有了十分精确的来历。循环一次也没进，就从循环头带出初值。沿 `break` 退出，就带出这一轮加过一的值。[出口那条 φ](../construction/edge-live.md) 把它们分开了。
 
-右边的 `a[0]` 在[函数开头](../../../../../examples/traditional/first/mark.toy)已经读过一遍。现在编译器能不能把减法改成 `i - old`？
+右边的 `a[0]` 在[函数开头](../../../../../examples/traditional/programs/mark.toy)已经读过一遍。现在编译器能不能把减法改成 `i - old`？
 
 ```text
 old = a[0]
@@ -46,13 +46,13 @@ return a[0]
 
 如果把第一行换成 `old = a[0]`，最后同样可以直接返回 old。这次提供答案的是一次早先的读取，叫**冗余加载消除**。两种做法都要找到一个覆盖所需位置的值，并证明从那次访问到现在，没有写入能改变所需内容。
 
-别忘了 `a[1] = 9` 本身还在。长度只有 1 时，第一格已经被写成 7，随后在第二格上越界，函数不会执行返回。[`pair` 的优化结果](../../../../../examples/traditional/first/results/opt-memory.txt)恰好保留了两次检查和写入，最后才是 `ret 7`。
+别忘了 `a[1] = 9` 本身还在。长度只有 1 时，第一格已经被写成 7，随后在第二格上越界，函数不会执行返回。[`pair` 的优化结果](../../../../../examples/traditional/results/opt-memory.txt)恰好保留了两次检查和写入，最后才是 `ret 7`。
 
 <span id="把这个证明做成一张会失效的表"></span>
 
 ## 记录可复用的值，遇到写入时怎样更新
 
-[`forward`](../../../../../examples/traditional/first/memory_opt.py) 顺着块内指令扫描。表项 `(a, 0) → 7` 承诺，到达当前指令之前，这个位置最近已知的内容是 7。a 使用视图的 SSA 身份，下标可以是常量，也可以是一个 SSA 名字。
+[`forward`](../../../../../examples/traditional/toycc/transforms/memory_opt.py) 顺着块内指令扫描。表项 `(a, 0) → 7` 承诺，到达当前指令之前，这个位置最近已知的内容是 7。a 使用视图的 SSA 身份，下标可以是常量，也可以是一个 SSA 名字。
 
 | 遇到的操作 | 表的变化 |
 |---|---|
@@ -63,12 +63,12 @@ return a[0]
 
 注意查表和删表的条件恰好不同。**复用时要确定读的是同一格。失效时只要不能排除重叠，就得舍弃旧答案。** 对 `a[i]` 和 `a[j]`，不同的下标名字也可能在执行时取相同的整数。对 `a[0]` 和 `b[0]`，两个视图可能共用同一个起点。
 
-看 [`compare`](../../../../../examples/traditional/first/memory.toy)。第一行把 `a[0]` 读进 first，第二行向 `b[0]` 写 7，最后比较 `first < a[0]`。第一次读取给表里加了一项。写入 b 时，优化器不知道两个起点的关系，必须取消这一项。下一次读取可以复用旧地址，仍要重新取数。
+看 [`compare`](../../../../../examples/traditional/programs/memory.toy)。第一行把 `a[0]` 读进 first，第二行向 `b[0]` 写 7，最后比较 `first < a[0]`。第一次读取给表里加了一项。写入 b 时，优化器不知道两个起点的关系，必须取消这一项。下一次读取可以复用旧地址，仍要重新取数。
 
 ```sh
-python3 ssa_cli.py memory.toy --entry compare \
+python3 -m toycc --emit ssa programs/memory.toy --entry compare \
     --opt --memory 0,99 --run 0:1 1:1
-python3 ssa_cli.py memory.toy --entry compare \
+python3 -m toycc --emit ssa programs/memory.toy --entry compare \
     --opt --memory 0,99 --run 0:1 0:1
 ```
 

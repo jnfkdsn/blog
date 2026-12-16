@@ -12,7 +12,7 @@ import FourLanes from './FourLanes.vue'
 
 # 循环向量化、运行时检查与标量收尾
 
-编译一份只有一个循环的 [C 函数](../../../../../examples/traditional/loop_optimization/add1.c)，让 LLVM 报告它找到的循环，结果有两个。
+编译一份只有一个循环的 [C 函数](../../../../../examples/traditional/comparisons/loop_optimization/add1.c)，让 LLVM 报告它找到的循环，结果有两个。
 
 ```text
 Loop at depth 1 containing: %for.body<header><latch><exiting>
@@ -38,13 +38,13 @@ Loop at depth 1 containing: %vector.body<header><latch><exiting>
 
 <FourLanes />
 
-图中同时给出两种信息。表里是[按指定宽度强行分组](../../../../../examples/traditional/first/distance.py)和原始逐项执行的对照。下方还列出**只有区间分离才成组**的保守策略会走哪条路。右移四格时，即使四路分组算对了，区间检查仍会让程序逐项计算。
+图中同时给出两种信息。表里是[按指定宽度强行分组](../../../../../examples/traditional/experiments/optimization/distance.py)和原始逐项执行的对照。下方还列出**只有区间分离才成组**的保守策略会走哪条路。右移四格时，即使四路分组算对了，区间检查仍会让程序逐项计算。
 
 把 W 换回 4，观察长度 4 时的左右错位，再把长度改成 5，选择分离，找出交给标量循环的那一项。接下来核对真实的编译结果。
 
 ## 沿着生成的 IR 找入口
 
-[这份 LLVM IR](../../../../../examples/traditional/loop_optimization/results/add1.ll)来自 x86-64 上的 Clang 14。编译时保留了块名，关闭了循环展开，向量化报告给出的宽度 W 是 4。下面只还原这份产物的选择。
+[这份 LLVM IR](../../../../../examples/traditional/comparisons/loop_optimization/results/add1.ll)来自 x86-64 上的 Clang 14。编译时保留了块名，关闭了循环展开，向量化报告给出的宽度 W 是 4。下面只还原这份产物的选择。
 
 1. `entry` 先检查 `n > 0`。否则直接结束。
 2. `for.body.preheader` 检查 n 是否小于 4。连一组都凑不齐，直接把起点 0 交给标量循环。
@@ -77,7 +77,7 @@ start = φ [0, 长度不足]
 
 ## 让第三项失败
 
-C 实验使用不会溢出的输入。根据 [LLVM 14 的加法语义](https://releases.llvm.org/14.0.0/docs/LangRef.html#add-instruction)，`add nsw` 遇到有符号溢出会产生 `poison`，它没有替小语言检查并报告错误。回到 [`fill`](../../../../../examples/traditional/first/motion.toy)，假定输入与输出分离，长度都是 4。
+C 实验使用不会溢出的输入。根据 [LLVM 14 的加法语义](https://releases.llvm.org/14.0.0/docs/LangRef.html#add-instruction)，`add nsw` 遇到有符号溢出会产生 `poison`，它没有替小语言检查并报告错误。回到 [`fill`](../../../../../examples/traditional/programs/motion.toy)，假定输入与输出分离，长度都是 4。
 
 ```text
 x = [10, 20, 2147483647, 40]
@@ -86,10 +86,10 @@ y = [ 0,  0,          0,  0]
 
 标量执行会先写出 11 和 21，在第 2 项溢出。若一次检查完四项，发现溢出就立即返回错误，y 却仍然全为零。这里连别名都没有，结果照样错了。
 
-[四路执行模型](../../../../../examples/traditional/first/groups.py)给出一种解决方法。先保证访问范围完整且两段分离。读取一组数，如果其中有最大正整数，暂不写这组的任何结果，从**这一组的起点**恢复逐项执行。更早已经完成的组照旧保留。遇到长度不够的视图也回到原循环，按原顺序决定哪次访问先失败。模型没有为整段提前报错。
+[四路执行模型](../../../../../examples/traditional/experiments/optimization/groups.py)给出一种解决方法。先保证访问范围完整且两段分离。读取一组数，如果其中有最大正整数，暂不写这组的任何结果，从**这一组的起点**恢复逐项执行。更早已经完成的组照旧保留。遇到长度不够的视图也回到原循环，按原顺序决定哪次访问先失败。模型没有为整段提前报错。
 
 ```sh
-python3 groups.py
+python3 -m experiments.optimization.groups
 ```
 
 最后一行能看见 `replay` 和随后三次逐项尝试。这里展示的是分组、恢复位置与可见写入的关系。教学编译器只对这段循环执行前面实现的 SSA 优化，真实向量指令来自独立的 Clang 实验。
@@ -107,6 +107,6 @@ python3 groups.py
 -16777216    1
 ```
 
-按行加时，第一行的精确和 16777217 正好落在相邻的可表示数 16777216 与 16777218 中间，舍入回 16777216。随后正负抵消，最后剩 1。按列加时先抵消，再加两个 1，得到 2。[`check_order`](../../../../../examples/traditional/loop_optimization/check.c)记录了两种次序。向量归约若改变求和树，就要知道源程序是否允许这种差异，或者采用保留原次序的实现。
+按行加时，第一行的精确和 16777217 正好落在相邻的可表示数 16777216 与 16777218 中间，舍入回 16777216。随后正负抵消，最后剩 1。按列加时先抵消，再加两个 1，得到 2。[`check_order`](../../../../../examples/traditional/comparisons/loop_optimization/check.c)记录了两种次序。向量归约若改变求和树，就要知道源程序是否允许这种差异，或者采用保留原次序的实现。
 
-可以到[循环优化实验](../../../../../examples/traditional/loop_optimization/README.md)重建这两条循环。它们说明了编译器怎样安排工作。要知道值得为多少次迭代付出检查和分流的代价，还得把实际输入和机器带进来。
+可以到[循环优化实验](../../../../../examples/traditional/comparisons/loop_optimization/README.md)重建这两条循环。它们说明了编译器怎样安排工作。要知道值得为多少次迭代付出检查和分流的代价，还得把实际输入和机器带进来。

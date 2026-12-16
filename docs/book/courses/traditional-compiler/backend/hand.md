@@ -21,7 +21,7 @@ fn bridge(x: i32) -> i32 {
 
 ## 读第一份手写汇编
 
-下面是 [hand.s](../../../../../examples/traditional/first/hand.s) 的函数体。采用 GNU 汇编器的 AT&T 写法，源操作数在左，目的操作数在右。`$` 引出立即数，`%` 引出寄存器。后缀 `l` 处理 32 位，`q` 处理 64 位。
+下面是 [hand.s](../../../../../examples/traditional/runtime/hand.s) 的函数体。采用 GNU 汇编器的 AT&T 写法，源操作数在左，目的操作数在右。`$` 引出立即数，`%` 引出寄存器。后缀 `l` 处理 32 位，`q` 处理 64 位。
 
 ```text
 hand_bridge:
@@ -61,11 +61,11 @@ hand_bridge:
 
 ## 让另一份程序真正调用它
 
-进入 [examples/traditional/first](../../../../../examples/traditional/first/README.md) 目录，使用 Linux x86-64 和 GCC。这里的 GCC 编译 C 宿主、汇编和链接我们写好的机器指令。
+进入 [examples/traditional](../../../../../examples/traditional/README.md) 目录，使用 Linux x86-64 和 GCC。这里的 GCC 编译 C 宿主、汇编和链接我们写好的机器指令。
 
 ```sh
 mkdir -p runs
-gcc -DHAND_ONLY native_host.c runtime.c hand.s outside.s -o runs/hand
+gcc -DHAND_ONLY runtime/native_host.c runtime/runtime.c runtime/hand.s runtime/outside.s -o runs/hand
 ./runs/hand
 ```
 
@@ -73,6 +73,6 @@ gcc -DHAND_ONLY native_host.c runtime.c hand.s outside.s -o runs/hand
 hand result=13 calls 7
 ```
 
-[宿主](../../../../../examples/traditional/first/native_host.c)只凭 `extern int hand_bridge(int)` 调用函数。[运行时](../../../../../examples/traditional/first/runtime.c)保存错误和调用记录。[outside.s](../../../../../examples/traditional/first/outside.s) 进门先检查栈对齐，离开前故意改写一批调用者负责保护的寄存器。把它们都原样留着，会让错误的保存方案碰巧通过。
+[宿主](../../../../../examples/traditional/runtime/native_host.c)只凭 `extern int hand_bridge(int)` 调用函数。[运行时](../../../../../examples/traditional/runtime/runtime.c)保存错误和调用记录。[outside.s](../../../../../examples/traditional/runtime/outside.s) 进门先检查栈对齐，离开前故意改写一批调用者负责保护的寄存器。把它们都原样留着，会让错误的保存方案碰巧通过。
 
 要把这一段推广到整门语言，难点之一是我们刚才直接替 y 选定了 `%rbx`。编译器面对一整幅控制流图，还不知道哪个值需要跨越调用。下一章先给每个值一个互不干扰的位置，把“该发射什么操作”和“哪个值值得留在寄存器里”分开解决。

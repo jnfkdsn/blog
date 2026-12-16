@@ -10,7 +10,7 @@ pageClass: compact-tables
 
 [上一章](./source-to-function.md)从两个 C 函数一路看到机器最后读了哪一格。现在把方向倒过来。我们自己写一个前端，让它从文件开头的第一个字符读起，最后指出 `return x` 中的 x 对应哪条声明。
 
-先约定一门小语言。它有函数、有局部变量，条件必须是真或假，名字可以在内层重新声明。下面是 [shadow.toy](../../../../../examples/traditional/first/shadow.toy) 的全文。`c: bool` 表示参数 c 取布尔值，`-> i32` 表示函数交回一个有符号 32 位整数。宿主提供 `outside`，它记录传进来的整数，再把它原样交回。
+先约定一门小语言。它有函数、有局部变量，条件必须是真或假，名字可以在内层重新声明。下面是 [shadow.toy](../../../../../examples/traditional/programs/shadow.toy) 的全文。`c: bool` 表示参数 c 取布尔值，`-> i32` 表示函数交回一个有符号 32 位整数。宿主提供 `outside`，它记录传进来的整数，再把它原样交回。
 
 ```text
 fn shadow(c: bool, x: i32) -> i32 {
@@ -104,10 +104,10 @@ if x   →  if  id("x")
 
 行列和文件偏移用于不同场合。假设误把一行写成 `中 x`，第一个字符不在这门语言的标识符集合内。它占一个码点、三个 UTF-8 字节，在许多终端上还会占两格。按码点计，x 从偏移 2 开始，按字节计却从 4 开始。把这两个数混用，诊断很可能划到别处。显示下划线时还要单独处理制表符与字符宽度。
 
-在[随文实验](../../../../../examples/traditional/first/README.md)目录运行
+在[随文实验](../../../../../examples/traditional/README.md)目录运行
 
 ```bash
-python3 frontend.py shadow.toy --tokens
+python3 -m toycc programs/shadow.toy --tokens
 ```
 
-可以在[整条记号流](../../../../../examples/traditional/first/results/tokens.txt)里找到四个拼写为 x 的名字。现在已经能从其中任何一个准确地取回原文。至于扫描时如何同时照看十几种可能的拼写，[下一篇](./automata.md)把这些规则放进同一张图。
+可以在[整条记号流](../../../../../examples/traditional/results/tokens.txt)里找到四个拼写为 x 的名字。现在已经能从其中任何一个准确地取回原文。至于扫描时如何同时照看十几种可能的拼写，[下一篇](./automata.md)把这些规则放进同一张图。

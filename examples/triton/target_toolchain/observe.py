@@ -1,20 +1,15 @@
 """Capture real LLVM translation/optimization and the NVIDIA toolchain."""
 import argparse,json,os,re,subprocess
 from pathlib import Path
+import sys
 os.environ.setdefault('TRITON_ALWAYS_COMPILE','1')
 import triton
-import triton.language as tl
 from triton.compiler import ASTSource
 from triton.backends.compiler import GPUTarget
 from triton._C.libtriton import llvm
 HERE=Path(__file__).resolve().parent
-
-@triton.jit
-def affine(x,y,scale,bias,n,BLOCK:tl.constexpr):
-    i=tl.program_id(0)*BLOCK+tl.arange(0,BLOCK)
-    value=tl.load(x+i,i<n,other=0)
-    result=value*scale+bias
-    tl.store(y+i,result,i<n)
+sys.path.insert(0, str(HERE.parent))
+from target_toolchain.kernel import affine
 
 
 def capture(dest,block,fusion):
@@ -41,7 +36,7 @@ def capture(dest,block,fusion):
 
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,default=HERE.parent/'results/target_toolchain');ap.add_argument('--check',action='store_true');ap.add_argument('--block',type=int,default=256);args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,default=HERE.parent/'runs/target_toolchain');ap.add_argument('--check',action='store_true');ap.add_argument('--block',type=int,default=256);args=ap.parse_args()
     assert triton.__version__=='3.8.0';assert args.block>0 and args.block&(args.block-1)==0
     os.environ.setdefault('TRITON_CACHE_DIR',str(HERE.parent/'.cache/target_toolchain'))
     bin_dir=Path(triton.__file__).parent/'backends/nvidia/bin'

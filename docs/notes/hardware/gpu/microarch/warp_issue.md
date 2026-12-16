@@ -87,7 +87,7 @@ a = step(ring, a);              b = step(ring, b);
 | 独立计时中位数 | 1.189 ms | 0.656 ms |
 | 每秒完成的百万次 warp load | 661 | 1198 |
 
-先看前两行，它们固定了请求总数和驻留情况。再看就绪与发射：双链提高了发射机会，同时每秒完成的读取约为单链的 1.81 倍。一种看似矛盾的现象是，双链的 long scoreboard 比例仍然很高。双链每次返回还得计算下一轮地址，两个可并行的请求可以一起在途，也可以一起等。停顿比例的分母是各自运行中的活跃 warp 周期；把一次执行缩短时，剩余时间仍然可能大部分花在同一类等待上。global load 的具体延迟无法从两列百分比相减得到。[实验源码](../../../../../examples/hardware/microarch/issue.cu) · [Nsight Compute 对调度器和停顿的定义](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#warp-stall-reasons)
+先看前两行，它们固定了请求总数和驻留情况。再看就绪与发射：双链提高了发射机会，同时每秒完成的读取约为单链的 1.81 倍。一种看似矛盾的现象是，双链的 long scoreboard 比例仍然很高。双链每次返回还得计算下一轮地址，两个可并行的请求可以一起在途，也可以一起等。停顿比例的分母是各自运行中的活跃 warp 周期；把一次执行缩短时，剩余时间仍然可能大部分花在同一类等待上。global load 的具体延迟无法从两列百分比相减得到。[实验源码](../../../../../examples/hardware/gpu/microarch/issue.cu) · [Nsight Compute 对调度器和停顿的定义](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#warp-stall-reasons)
 
 ## 从“等待结果”到“等待通路”
 

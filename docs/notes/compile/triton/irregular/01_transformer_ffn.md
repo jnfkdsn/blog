@@ -69,7 +69,7 @@ softmax(scores) @ V       [B,H,S,d]
 
 ### 2.2 一段完整的 Attention 计算
 
-下面摘自[可运行小模型](../../../../../examples/triton/irregular/model.py)。q、k、v 已经拆成 head；有缓存时，k、v 还包括之前的位置。代码的局部变量 `d` 表示完整隐藏宽度 D，因此每个 head 的宽度写成 `d // self.heads`。
+下面摘自[可运行小模型](../../../../../examples/shared/models/mini_decoder.py)。q、k、v 已经拆成 head；有缓存时，k、v 还包括之前的位置。代码的局部变量 `d` 表示完整隐藏宽度 D，因此每个 head 的宽度写成 `d // self.heads`。
 
 ```python
 query_pos = past_len + torch.arange(s, device=x.device)

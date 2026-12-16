@@ -8,7 +8,7 @@ pageClass: compact-tables
 
 # 死代码消除与可观察行为
 
-[`unused`](../../../../../examples/traditional/first/scalar.toy) 的返回值写死为 9。下面哪几行能消失？
+[`unused`](../../../../../examples/traditional/programs/scalar.toy) 的返回值写死为 9。下面哪几行能消失？
 
 ```text
 fn unused(a: [i32], x: i32) -> i32 {
@@ -40,7 +40,7 @@ z = set b
 
 这是局部**死代码消除**（DCE）最小的一套算法。把“没有用户”且“单独拿掉这次求值也安全”的定义放进队列。每删一条，就取消它对每个输入的使用。某个输入失去最后一个用户时，再检查它是否也满足这两个条件。
 
-[`dce`](../../../../../examples/traditional/first/scalar.py) 按**使用这个值的指令数**计数。`sub r x x` 是 x 的一个用户，删除时也只扣一次。若数的是操作数出现的次数，就得加二、减二。还得把分支条件、返回、存储和每条 φ 的实参都算进去。尤其不能因为 `store` 没有结果名字，就忽略它对地址和值的使用。
+[`dce`](../../../../../examples/traditional/toycc/transforms/scalar.py) 按**使用这个值的指令数**计数。`sub r x x` 是 x 的一个用户，删除时也只扣一次。若数的是操作数出现的次数，就得加二、减二。还得把分支条件、返回、存储和每条 φ 的实参都算进去。尤其不能因为 `store` 没有结果名字，就忽略它对地址和值的使用。
 
 把上面四条指令放进实现里，`counts` 记每个名字的用户数，`removable` 只收录可安全删除的定义，值是它用到的名字集合。初始时 `removable["z"] = {"b"}`，`counts["b"] = 1`。工作队列里只有 z。
 
@@ -73,7 +73,7 @@ u = set v
 
 这门语言借来的数组在调用期间一直有效，没有并发修改、易失读取或设备寄存器。越界检查就在 `addr` 里。去掉 `set` 之后，没人用 v，可以跳过普通的 `load`。但即便再也没人用 p，仍要知道 a 是不是空视图。
 
-最后[实际留下的指令](../../../../../examples/traditional/first/results/opt-propagation.txt)只有四条。
+最后[实际留下的指令](../../../../../examples/traditional/results/opt-propagation.txt)只有四条。
 
 ```text
 call t2.1 3
@@ -87,9 +87,9 @@ ret  9
 可以在本地把两种失败分开看。
 
 ```sh
-python3 ssa_cli.py scalar.toy --entry unused \
+python3 -m toycc --emit ssa programs/scalar.toy --entry unused \
     --opt --memory 6 --run 0:0 2
-python3 ssa_cli.py scalar.toy --entry unused \
+python3 -m toycc --emit ssa programs/scalar.toy --entry unused \
     --opt --memory 6 --run 0:0 2147483647
 ```
 

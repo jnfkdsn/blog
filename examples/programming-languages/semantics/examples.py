@@ -3,9 +3,9 @@ from pathlib import Path
 import argparse
 import json
 
-from big import evaluate, outcome, readback
-from small import fill, split, trace
-from terms import FAIL, LOOP, add, app, choice, fun, let, names, rec, show, subst, var, zero
+from core.big import evaluate, outcome, readback
+from core.small import fill, split, trace
+from core.terms import FAIL, LOOP, add, app, choice, fun, let, names, rec, show, subst, var, zero
 
 ROOT = Path(__file__).resolve().parent
 x, y, f, n = map(var, ("x", "y", "f", "n"))
@@ -106,7 +106,7 @@ if __name__ == "__main__":
         indent=2, ensure_ascii=False) + "\n"}
     for name, content in reports.items():
         if args.write:
-            (ROOT/name).write_text(content, encoding="utf-8")
-        if args.check and (ROOT/name).read_text(encoding="utf-8") != content:
+            (ROOT / "results" / name).write_text(content, encoding="utf-8")
+        if args.check and (ROOT / "results" / name).read_text(encoding="utf-8") != content:
             raise AssertionError(name)
     print(reports["traces.txt"], end="")

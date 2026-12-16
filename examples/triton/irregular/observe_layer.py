@@ -9,7 +9,7 @@ from layer import MoELayer,stage_reference
 from dispatch_kernels import Dispatch
 from grouped import activate
 from bench import alternating
-from observe_indirect import save_kernel
+from artifacts import save_kernel
 
 
 def make(t,d,f,e,k,seed,bias=False):

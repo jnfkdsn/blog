@@ -1,5 +1,15 @@
 # Triton 编译器观察素材
 
+## 从观察目标找入口
+
+- 只有标准库时，用 [GEMM 对读](./gemm_pipeline/README.md)沿保存的两份程序找流水第一次出现的位置。`results/` 是采集时的产物，包含原始文件名和源码行号。核对旧版位置可以查阅[迁移前的版本](https://github.com/jnfkdsn/blog/tree/4a864db9abac7d32d68f05ab42d5153bc0d99e9f/examples/triton)。
+- 想改变分块，先读 [GEMM 内核与配置](./gemm_pipeline/kernel.py)。[Attention](./attention_pipeline/observe.py) 与[代价模型](./cost_model/observe.py)共用这份定义。离线编译可看 IR 和指令，实际运行和计时另需设备。
+- 想改变编译过程，直接查看 [Pass 执行和快照](./labtools/pipeline.py)、[访存编译](./labtools/memory.py)或[资源查询](./labtools/resources.py)。资源查询会访问已加载的内核。工具链和运行时专题共用 [affine](./target_toolchain/kernel.py)。保留这些目录之间的相对位置。
+- [不规则计算](./irregular/README.md)包含稀疏访问与专家路由。模型计算共用 [MiniDecoder 与 SwiGLU](../shared/models/mini_decoder.py)，[采集工具](./irregular/artifacts.py)保存编译阶段与设备指令。
+
+重跑时把新结果写入 `runs/`，用各脚本的 `--help` 确认参数。`--out` 的默认写入位置已经与参考结果分开。读取原记录的工具仍默认从 `results/` 取输入。
+
+
 这些脚本为算子编译器课程提供可重复的 IR 观察。先从[内容地图](../../docs/notes/compile/triton/index.md)选择问题，再使用相关输入。版本固定为 Triton 3.8.0，源码 commit 为 `c01b6774b1865984607d89d89d3a10833de92037`。[版本核对](./baseline.json)
 
 公开样例中的 `/workspace` 表示采集时的工作区根目录，`/opt/anaconda3` 表示当时的 Python 安装目录。调试位置和工具记录保留相对路径与行号。复现时使用本机路径，记录中的哈希对应采集时的原始文件。

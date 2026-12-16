@@ -1,12 +1,12 @@
 """Online matrix Attention and a materialized three-kernel comparison."""
 import argparse
-import importlib.util
 import json
 import math
 import os
 import re
 import statistics
 from pathlib import Path
+import sys
 
 import triton
 import triton.language as tl
@@ -14,9 +14,9 @@ from triton.compiler import ASTSource
 from triton.backends.compiler import GPUTarget
 
 HERE = Path(__file__).resolve().parent
-spec = importlib.util.spec_from_file_location('gemm_helpers', HERE.parent / 'gemm_pipeline/observe.py')
-gemm = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(gemm)
+sys.path.insert(0, str(HERE.parent))
+from gemm_pipeline import kernel as gemm
+from labtools import resources as regs
 
 
 @triton.jit
@@ -123,7 +123,7 @@ def compile_staged(s, d, causal):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--triton-opt', required=True, type=Path)
-    ap.add_argument('--out', type=Path, default=HERE.parent/'results/attention_pipeline')
+    ap.add_argument('--out', type=Path, default=HERE.parent/'runs/attention_pipeline')
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--bench', action='store_true')
     ap.add_argument('--configs', nargs='+', choices=list(CONFIGS), default=list(CONFIGS))
@@ -170,7 +170,7 @@ def main():
                 torch.cuda.synchronize()
                 error=compare(out,reference(q,k,v,causal))
                 row['tests'].append({'S':s,'D':d,'causal':causal,'seed':47,'scale':4,'max_abs_error':error,'finite':True})
-            row.update(gemm.regs.resources(kernel))
+            row.update(regs.resources(kernel))
         report['cases'][name]=row
         print(name,len(row['tests']),row['mma_static'],row['cp_async_static'],flush=True)
     if args.bench:
@@ -186,7 +186,7 @@ def main():
             launch();torch.cuda.synchronize();error=compare(out,ref)
             funcs[name]=launch
             measurements[name]={'samples_ms':[],'max_abs_error':error,'intermediate_global_bytes':0,
-                                **gemm.regs.resources(ker)}
+                                **regs.resources(ker)}
             gemm.snapshot(ker,args.out/'bench'/name)
         ks,kp,kv=compile_staged(s,d,causal)
         scores=torch.empty((s,s),device='cuda');prob=torch.empty((s,s),device='cuda',dtype=torch.float16)

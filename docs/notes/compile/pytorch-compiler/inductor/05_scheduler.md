@@ -32,7 +32,7 @@ Codegen / wrapper
 
 对应入口是 [`Scheduler._init`](../../../../../.sources/pytorch/5c4886908584029761b579af026dcfb627c84070/torch/_inductor/scheduler.py#L4256)。融合前的日志已经经过依赖分析和初始排序；融合后的日志记录调度结构，实际寄存器值、内存访问与启动次数继续由生成代码和运行结果体现。
 
-下面各节分别展开候选搜索、普通融合、循环变换、模板融合、峰值顺序与混合归约。真实案例保存在 [U1 观察脚本](../../../../../examples/pytorch-compiler/inductor/u1/observe.py)和[阶段 GPU 脚本](../../../../../examples/pytorch-compiler/inductor/stages/gpu.py)中。
+下面各节分别展开候选搜索、普通融合、循环变换、模板融合、峰值顺序与混合归约。真实案例保存在 [U1 观察脚本](../../../../../examples/pytorch-compiler/inductor/fusion/observe.py)和[阶段 GPU 脚本](../../../../../examples/pytorch-compiler/inductor/stages/gpu.py)中。
 
 ## 5.2 融合候选与优先级
 
@@ -62,7 +62,7 @@ Codegen / wrapper
 
 ```bash
 # blog 根目录；日志记录候选及放弃原因
-TORCH_LOGS=fusion python examples/pytorch-compiler/inductor/u1/observe.py reuse5
+TORCH_LOGS=fusion python examples/pytorch-compiler/inductor/fusion/observe.py reuse5
 ```
 
 先在前融合 IR 中确认加法、sin 与行归约，再用日志追踪最先合并的候选。指出第一次合并之后，剩余候选的输入、输出和范围有哪些变化。日志拒绝原因对应实际先遇到的检查条件，后面的条件可能尚未执行。
@@ -185,16 +185,16 @@ return x.sin(), x.cos()
 ### 任务
 
 ```bash
-python examples/pytorch-compiler/inductor/u1/observe.py observable stencil_observable softmax_manual
+python examples/pytorch-compiler/inductor/fusion/observe.py observable stencil_observable softmax_manual
 ```
 
 为 observable 找到中间结果的写回和后继使用；为 stencil 找到相邻下标。softmax 则沿“最大值 → 指数 → 和 → 归一化”追踪 kernel 内数据，并指出哪个结果必须先完成归约。
 
-横向策略练习沿用 [check_u1_exercise.py](../../../../../examples/pytorch-compiler/inductor/u1/check_u1_exercise.py) 的 `--part 2` 入口：
+横向策略练习沿用 [check_u1_exercise.py](../../../../../examples/pytorch-compiler/inductor/fusion/check_u1_exercise.py) 的 `--part 2` 入口：
 
 ```bash
-python examples/pytorch-compiler/inductor/u1/check_u1_exercise.py \
-  examples/pytorch-compiler/inductor/u1/exercises/u1_fusion_choices.py --part 2
+python examples/pytorch-compiler/inductor/fusion/check_u1_exercise.py \
+  examples/pytorch-compiler/inductor/fusion/exercises/u1_fusion_choices.py --part 2
 ```
 
 对共享完整 x 与只共享广播向量的两种情况，分别给出自己的融合条件，再检查图、数值与测量结果。
@@ -373,7 +373,7 @@ Scheduler 用 `FusedMixOrderReductions` 表达组合后的节点。[`MixOrderRed
 已有 `col_and_row_sums` 使用 `[16384,1024]`。参考代码中一个实例覆盖 64 行，写出行和与 `[256,1024]` 的列部分和，随后再归约 workspace。源码和产物分别说明“组合条件”和“最后采用了怎样的执行分工”。
 
 ```bash
-python examples/pytorch-compiler/inductor/u1/observe.py col_and_row_sums
+python examples/pytorch-compiler/inductor/fusion/observe.py col_and_row_sums
 ```
 
 **任务：** 在生成代码中找到同一加载值进入两个 `tl.sum` 的位置，再找到最终列汇总。计算 workspace 元素数；将行数缩小后重新观察，解释共享读取与额外汇总的相对成本怎样变化。

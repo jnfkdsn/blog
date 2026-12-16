@@ -35,7 +35,7 @@ func.func @local(
 
 这一层既没有操作数，也没有入口块参数。`%flag`、`%x` 和 `%one` 在外面已经可用，可以直接捕获。到底加一还是减一，由区域内部的 `cf.cond_br` 决定。这里说区域执行一次，指一次进入。若内部有回边，各个块仍然可以执行多次。
 
-两个出口都能提供一个 `i32`。外层的 `return` 只需拿到 `%r`。把它[转换为 CF](../../../../../../examples/mlir/first/results/regions-cf.mlir)，原来两条 `yield` 都变成了指向同一个块的 `cf.br`。下面只保留出口，值和块改回易读的名字。
+两个出口都能提供一个 `i32`。外层的 `return` 只需拿到 `%r`。把它[转换为 CF](../../../../../../examples/mlir/ir-construction/results/regions-cf.mlir)，原来两条 `yield` 都变成了指向同一个块的 `cf.br`。下面只保留出口，值和块改回易读的名字。
 
 ```text
 ^yes:
@@ -48,7 +48,7 @@ func.func @local(
   return %r : i32
 ```
 
-在 LLVM 20.1.8 中，这份程序能通过验证并转成 CF。如果把[原始输入](../../../../../../examples/mlir/first/regions.mlir)直接交给负责把张量计算落实到存储的 One-Shot Bufferization，并打开函数边界处理，则会碰到一条不同的[诊断](../../../../../../examples/mlir/first/results/diagnostics.txt)。
+在 LLVM 20.1.8 中，这份程序能通过验证并转成 CF。如果把[原始输入](../../../../../../examples/mlir/ir-construction/inputs/regions.mlir)直接交给负责把张量计算落实到存储的 One-Shot Bufferization，并打开函数边界处理，则会碰到一条不同的[诊断](../../../../../../examples/mlir/ir-construction/results/diagnostics.txt)。
 
 ```text
 op without unique scf.yield is not supported
@@ -87,7 +87,7 @@ func.func @by_tag(
 
 输入 x 为 7。先看标签 0，命中第一项，返回 7。再给标签加上 $2^{32}$。在这次 64 位 `index` 的实验里，新标签完全能表示，而且不等于 0 或 2，应该走默认分支，返回 6。
 
-[实际生成的 CF](../../../../../../examples/mlir/first/results/regions-cf.mlir) 在分派前多了一行。
+[实际生成的 CF](../../../../../../examples/mlir/ir-construction/results/regions-cf.mlir) 在分派前多了一行。
 
 ```text
 %0 = arith.index_cast %arg0 : index to i32
@@ -98,7 +98,7 @@ cf.switch %0 : i32, [
 ]
 ```
 
-当 `index` 从 64 位缩到 32 位，`4294967296` 的低 32 位全是零。于是这次又走了第一项。[本机结果](../../../../../../examples/mlir/first/results/switch.txt)确实是 7。对照用的 −1、0、1、2、3 都没暴露这个区别。
+当 `index` 从 64 位缩到 32 位，`4294967296` 的低 32 位全是零。于是这次又走了第一项。[本机结果](../../../../../../examples/mlir/ir-construction/results/switch.txt)确实是 7。对照用的 −1、0、1、2、3 都没暴露这个区别。
 
 两个分支的传值、汇合块的类型都可以完全正确，分派本身仍然走错了路。这里的限制出在 [LLVM 20.1.8 的转换实现](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Conversion/SCFToControlFlow/SCFToControlFlow.cpp#L643-L700)。如果不能证明标签落在能安全转换的范围内，就需要保留足够位宽的比较和分支。换版本或目标后应重新看实际的转换结果。
 

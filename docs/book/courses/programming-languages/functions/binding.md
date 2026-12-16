@@ -76,10 +76,10 @@ FV(f a)            = FV(f) ∪ FV(a)
 =  λz. y + z
 ```
 
-结果的自由变量集合仍是 `{y}`。若把这个 y 解释为 10，再传入 1，确实能得到 11。[代换程序](../../../../../examples/programming-languages/semantics/terms.py)用添撇号的办法取新名字，所以它会写成 `λy′. y + y′`。两份结果 α 等价。
+结果的自由变量集合仍是 `{y}`。若把这个 y 解释为 10，再传入 1，确实能得到 11。[代换程序](../../../../../examples/programming-languages/semantics/core/terms.py)用添撇号的办法取新名字，所以它会写成 `λy′. y + y′`。两份结果 α 等价。
 
 ```python
-from terms import add, fun, names, show, subst, var
+from core.terms import add, fun, names, show, subst, var
 
 e = fun("y", add(var("x"), var("y")))
 result = subst(e, {"x": var("y")})

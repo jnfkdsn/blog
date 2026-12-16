@@ -13,53 +13,53 @@ outline: [2, 3]
 
 ### 局部变量提升
 
-输入是 [functions.c](../../../examples/traditional/first/functions.c)。先在 [Clang 14 的输出](../../../examples/traditional/first/results/original.ll)找 `@shadow` 和 `@update`，再看 [mem2reg 之后](../../../examples/traditional/first/results/promoted.ll)的两个出口。
+输入是 [functions.c](../../../examples/traditional/comparisons/clang/functions.c)。先在 [Clang 14 的输出](../../../examples/traditional/results/original.ll)找 `@shadow` 和 `@update`，再看 [mem2reg 之后](../../../examples/traditional/results/promoted.ll)的两个出口。
 
 ```llvm
 %x.addr.0 = phi i32 [ 7, %if.then ], [ %x, %entry ]
 ```
 
-这行只出现在 `update`。它把原来藏在栈槽里的选择写成了沿边取值。`shadow` 里的内层声明即使执行了，也不会给外层变量产生新定义。[实验手册](../../../examples/traditional/first/README.md)列出关闭 `optnone` 和单独运行提升的命令。用[教学编译器](./traditional.md#reference)也能看到相同的选择关系。
+这行只出现在 `update`。它把原来藏在栈槽里的选择写成了沿边取值。`shadow` 里的内层声明即使执行了，也不会给外层变量产生新定义。[实验手册](../../../examples/traditional/README.md)列出关闭 `optnone` 和单独运行提升的命令。用[教学编译器](./traditional.md#reference)也能看到相同的选择关系。
 
 ### 再读一次能得到什么
 
-编译 [loads.c](../../../examples/traditional/first/loads.c)，对照 [GVN 之前](../../../examples/traditional/first/results/loads-before.ll)与[之后](../../../examples/traditional/first/results/loads-after.ll)。在 `@fell` 里第一次读取和第二次读取之间有一次写入。地址关系未知，两次 `load` 都还在。再找 `@neighbor` 和 `@same`，它们分别剩下零次和一次读取。
+编译 [loads.c](../../../examples/traditional/comparisons/llvm/loads.c)，对照 [GVN 之前](../../../examples/traditional/results/loads-before.ll)与[之后](../../../examples/traditional/results/loads-after.ll)。在 `@fell` 里第一次读取和第二次读取之间有一次写入。地址关系未知，两次 `load` 都还在。再找 `@neighbor` 和 `@same`，它们分别剩下零次和一次读取。
 
-在 `examples/traditional/first` 执行 `python3 check_loads.py` 可以重建这对文件并[核对结果与内存](../../../examples/traditional/first/results/loads.txt)。需要 Linux x86-64 和 LLVM 14。它还会编译并加载本地代码，请使用可信副本。
+在 `examples/traditional` 执行 `python3 -m comparisons.llvm.check_loads` 可以重建这对文件并[核对结果与内存](../../../examples/traditional/results/loads.txt)。需要 Linux x86-64 和 LLVM 14。它还会编译并加载本地代码，请使用可信副本。
 
 ### 循环里的一次检查
 
-- [add1.c](../../../examples/traditional/loop_optimization/add1.c) → [add1.ll](../../../examples/traditional/loop_optimization/results/add1.ll)。从 `vector.memcheck` 开始，先按冲突成立的方向走，再按另一条路走。哪一条会进入向量循环？
-- [bias.c](../../../examples/traditional/loop_optimization/bias.c) → [bias.ll](../../../examples/traditional/loop_optimization/results/bias.ll)。两个函数只差输出参数上的 `restrict`。指针 p 本身没有变化，`*p` 却可能被循环里的写入改变。找到两处对 `%p` 的读取，看它们落在循环体内还是进入循环之前。
+- [add1.c](../../../examples/traditional/comparisons/loop_optimization/add1.c) → [add1.ll](../../../examples/traditional/comparisons/loop_optimization/results/add1.ll)。从 `vector.memcheck` 开始，先按冲突成立的方向走，再按另一条路走。哪一条会进入向量循环？
+- [bias.c](../../../examples/traditional/comparisons/loop_optimization/bias.c) → [bias.ll](../../../examples/traditional/comparisons/loop_optimization/results/bias.ll)。两个函数只差输出参数上的 `restrict`。指针 p 本身没有变化，`*p` 却可能被循环里的写入改变。找到两处对 `%p` 的读取，看它们落在循环体内还是进入循环之前。
 
-按[循环实验](../../../examples/traditional/loop_optimization/README.md)给出的优化参数复现。测试含重叠的输入时，先核对自己调用的是哪个版本，遵守对应的地址约定。
+按[循环实验](../../../examples/traditional/comparisons/loop_optimization/README.md)给出的优化参数复现。测试含重叠的输入时，先核对自己调用的是哪个版本，遵守对应的地址约定。
 
 ## MLIR 中的值和存储
 
 ### 外观不同的同一条操作
 
-打开 [objects.mlir](../../../examples/mlir/first/objects.mlir) 和[通用打印](../../../examples/mlir/first/results/objects-generic.mlir)。在 `@double` 里，同一个参数在加法中出现了两次。换回通用打印后，操作名字、实参和类型签名都能逐项对上。这里改变的是打印形式。
+打开 [objects.mlir](../../../examples/mlir/ir-construction/inputs/objects.mlir) 和[通用打印](../../../examples/mlir/ir-construction/results/objects-generic.mlir)。在 `@double` 里，同一个参数在加法中出现了两次。换回通用打印后，操作名字、实参和类型签名都能逐项对上。这里改变的是打印形式。
 
 ### 把选择展开为分支
 
-在[原模块](../../../examples/mlir/first/results/choose.mlir)里，`@choose_increment` 已经显式跳转，`@choose_scf` 通过 `scf.yield` 交出结果。看[转换后的模块](../../../examples/mlir/first/results/choose-cf.mlir)，找两条 `cf.br` 如何把不同的实参交给同一个块参数。
+在[原模块](../../../examples/mlir/ir-construction/results/choose.mlir)里，`@choose_increment` 已经显式跳转，`@choose_scf` 通过 `scf.yield` 交出结果。看[转换后的模块](../../../examples/mlir/ir-construction/results/choose-cf.mlir)，找两条 `cf.br` 如何把不同的实参交给同一个块参数。
 
 ```sh
-cd examples/mlir/first
-mlir-opt objects.mlir --mlir-print-op-generic
+cd examples/mlir/ir-construction
+mlir-opt inputs/objects.mlir --mlir-print-op-generic
 mlir-opt results/choose.mlir --convert-scf-to-cf
 ```
 
 ### 两条生成路径在哪里会合
 
-这次输入是 [update.toy](../../../examples/mlir/first/update.toy)。这里的真分支给 x 加一，和上面 C 函数写入常数 7 的版本不同。沿一行读完一条路径，再沿一列比较同一层的文件。
+这次输入是 [update.toy](../../../examples/mlir/ir-construction/inputs/update.toy)。这里的真分支给 x 加一，和上面 C 函数写入常数 7 的版本不同。沿一行读完一条路径，再沿一列比较同一层的文件。
 
 | 从绑定树起步 | 构造出的 MLIR | 导出到 LLVM IR |
 |---|---|---|
-| 直接生成跳转 | [沿边传值](../../../examples/mlir/first/results/source-cf.mlir) | [找到 update 的 φ](../../../examples/mlir/first/results/source-cf.ll) |
-| 先保留结构化选择 | [从区域交出值](../../../examples/mlir/first/results/source-scf.mlir) | [穿过额外的块找到 φ](../../../examples/mlir/first/results/source-scf.ll) |
+| 直接生成跳转 | [沿边传值](../../../examples/mlir/ir-construction/results/source-cf.mlir) | [找到 update 的 φ](../../../examples/mlir/ir-construction/results/source-cf.ll) |
+| 先保留结构化选择 | [从区域交出值](../../../examples/mlir/ir-construction/results/source-scf.mlir) | [穿过额外的块找到 φ](../../../examples/mlir/ir-construction/results/source-scf.ll) |
 
-两行都由 [unit.py](../../../examples/mlir/first/unit.py) 生成。沿 `@update` 的返回值向前读，比较真、假分支各自送来的数。块数不同本身不能说明错译。[MLIR 手册](../../../examples/mlir/first/README.md)给出 20.1.8 工具链和 CPU 调用步骤。
+两行都由 [unit.py](../../../examples/mlir/ir-construction/unit.py) 生成。沿 `@update` 的返回值向前读，比较真、假分支各自送来的数。块数不同本身不能说明错译。[MLIR 手册](../../../examples/mlir/ir-construction/README.md)给出 20.1.8 工具链和 CPU 调用步骤。
 
 ### 同时保留新旧张量
 

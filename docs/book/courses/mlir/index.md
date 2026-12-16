@@ -32,7 +32,7 @@ description: 从一条操作读懂多层 IR，用 C++ 构造两种控制流，�
 
 <!-- /chapters -->
 
-[随文工程](../../../../examples/mlir/first/README.md)包含构造程序、输入和输出。把一处赋值改为局部声明，观察生成器把哪个值交给后面的调用。再对照[词法作用域和求值](../programming-languages/evaluation.md)，就能把选择声明与选择路径这两步分开。
+[随文工程](../../../../examples/mlir/ir-construction/README.md)包含构造程序、输入和输出。把一处赋值改为局部声明，观察生成器把哪个值交给后面的调用。再对照[词法作用域和求值](../programming-languages/evaluation.md)，就能把选择声明与选择路径这两步分开。
 
 ## 后续与补读
 

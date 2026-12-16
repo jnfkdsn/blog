@@ -34,34 +34,42 @@ def verify_archive(key, lab, tmp):
             require(not set(relative.parts).intersection({"runs", "__pycache__", "node_modules"})
                     and not any(p.startswith(".") for p in relative.parts), name)
             require(archive.read(name) == (ROOT / relative).read_bytes(), f"{name}: bytes differ")
+        if key in {"workloads", "language-models"}:
+            require(f"{key}/examples/shared/models/mini_decoder.py" in names and
+                    not any("/examples/triton/" in path for path in names), key)
+        if key == "gemm":
+            require(not any("/software_pipeline/" in path or "/register_pressure/" in path
+                            for path in names), "GEMM imported a second experiment")
         archive.extractall(tmp)
     return Path(tmp) / key / "examples" / lab["include"][0]
 
 
 def traditional(folder, native):
+    for name in ("hand.s", "outside.s", "probe.s", "native_host.c", "runtime.c"):
+        require((folder / "runtime" / name).is_file(), "Missing runtime input: " + name)
     # Two changes of binding and one change of aliasing.
-    update = run(folder, "python3", "frontend.py", "update.toy", "--run", "true", "10")
+    update = run(folder, "python3", "-m", "toycc", "programs/update.toy", "--run", "true", "10")
     require("result=7  calls=[7]" in update, update)
     for start, value, memory in [(1, 1, "[0, 1]"), (0, 0, "[1, 99]")]:
-        out = run(folder, "python3", "ssa_cli.py", "mark.toy", "--opt", "--memory", "0,99",
+        out = run(folder, "python3", "-m", "toycc", "--emit", "ssa", "programs/mark.toy", "--opt", "--memory", "0,99",
                   "--run", "0:1", f"{start}:1", "1")
         require(out.count(f"{value} calls [1] memory {memory}") == 5, out)
     (folder / "runs").mkdir()
     for mode, regs, slots, moves in [("scan", 2, 3, 5), ("scan", 3, 1, 4), ("color", 3, 0, 3)]:
         tag = f"runs/{mode}{regs}"
-        run(folder, "python3", "x86.py", "backend.toy", "--alloc", mode, "--regs", str(regs),
+        run(folder, "python3", "-m", "toycc", "--emit", "asm", "programs/backend.toy", "--alloc", mode, "--regs", str(regs),
             "--report", tag + ".txt", "-o", tag + ".s")
         table = (folder / (tag + ".txt")).read_text().split("swap params")[1]
         backedge = (folder / (tag + ".s")).read_text().split(".L.swap.B2:")[1].split("jmp .L.swap.B1")[0]
         require(int(re.search(r"save .*? slots (\d+)", table)[1]) == slots
                 and backedge.count("movq ") - 1 == moves, tag)
     if native:
-        run(folder, "python3", "check_swap.py")
+        run(folder, "python3", "-m", "experiments.backend.check_swap")
 
 
 def workshop(folder, output):
-    starter = {"main.py", "cases.py", "check.py", "README.md",
-               "BRIDGE.md", "bridge.py", "graph.py", "verify.py"}
+    starter = {"starter/main.py", "fixtures/cases.py", "fixtures/__init__.py", "check.py", "README.md",
+               "BRIDGE.md", "bridge.py", "checker/__init__.py", "checker/graph.py", "checker/verify.py"}
     names = {"branch", "shadow", "count", "nested", "cascade", "self", "swap"}
     starter.update(f"graphs/{name}.json" for name in names)
     require({f.relative_to(folder).as_posix() for f in folder.rglob("*") if f.is_file()} == starter,
@@ -121,6 +129,14 @@ def main():
     for key, lab in LABS.items():
         with TemporaryDirectory() as tmp:
             folder = verify_archive(key, lab, tmp)
+            if key == "mlir":
+                run(folder, "python3", "-c", "import unit, check_mlir")
+                for name, result in (("shadow", 10), ("update", 11)):
+                    call = run(folder, "python3", "read_source.py", name, "run")
+                    require(f"result={result}  calls=[11]" in call, call)
+                toy = folder.parents[1] / "traditional/toycc"
+                require((toy / "frontend/tree.py").is_file() and not (toy / "backend").exists(),
+                        "MLIR needs only the teaching front end, fixtures and CFG")
             if key not in expected:
                 print(key, "archive only")
                 continue
@@ -128,11 +144,14 @@ def main():
             require(all(s in output for s in expected[key]), key + ": " + output[:300])
             if key == "traditional":
                 traditional(folder, args.native)
-                require((folder / "../../mlir/first/unit.py").is_file(), "missing MLIR")
+                require(not (folder / "workshop").exists() and not (folder.parent / "mlir").exists(),
+                        "reference package includes unrelated projects")
+                run(folder, "python3", "-m", "unittest", "tests.test_driver")
+            elif key == "semantics":
+                run(folder, "python3", "-m", "unittest", "discover")
             elif key == "workshop":
                 workshop(folder, output)
             elif key == "mlir":
-                require((folder / "../../traditional/first/tree.py").is_file(), "missing AST")
                 require(output.strip() == (folder / "results/choose-cf.mlir").read_text().strip(), key)
                 b = folder.parent / "bufferization"
                 result = run(b, "mlir-opt", "storage.mlir", "--one-shot-bufferize=bufferize-function-boundaries")
@@ -149,7 +168,7 @@ def main():
                 require(output.count("extern_kernels.mm") == 3 and output.count("extern_kernels.bmm") == 1, key)
             elif key == "hardware":
                 require("2 True 21 0" in run(folder, "python3", "npu/event_order.py"), key)
-                run(folder, "python3", "tensor_core/mma_tile.py")
+                run(folder, "python3", "gpu/tensor_core/mma_tile.py")
             print(key, "archive + replay OK")
 
 

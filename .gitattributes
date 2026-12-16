@@ -13,21 +13,21 @@ examples/triton/global_scratch/input.ttgir -linguist-documentation linguist-lang
 examples/**/results/** linguist-documentation
 
 # 传统编译。局部变量提升、读取消除和循环变换。
-examples/traditional/first/results/original.ll    -linguist-documentation
-examples/traditional/first/results/promoted.ll    -linguist-documentation
-examples/traditional/first/results/loads-before.ll -linguist-documentation
-examples/traditional/first/results/loads-after.ll  -linguist-documentation
-examples/traditional/loop_optimization/results/add1.ll -linguist-documentation
-examples/traditional/loop_optimization/results/bias.ll -linguist-documentation
+examples/traditional/results/original.ll    -linguist-documentation
+examples/traditional/results/promoted.ll    -linguist-documentation
+examples/traditional/results/loads-before.ll -linguist-documentation
+examples/traditional/results/loads-after.ll  -linguist-documentation
+examples/traditional/comparisons/loop_optimization/results/add1.ll -linguist-documentation
+examples/traditional/comparisons/loop_optimization/results/bias.ll -linguist-documentation
 
 # MLIR。通用形式、分支改写、同一源程序的两条翻译路径与缓冲化。
-examples/mlir/first/results/objects-generic.mlir -linguist-documentation
-examples/mlir/first/results/choose.mlir          -linguist-documentation
-examples/mlir/first/results/choose-cf.mlir       -linguist-documentation
-examples/mlir/first/results/source-cf.mlir       -linguist-documentation
-examples/mlir/first/results/source-scf.mlir      -linguist-documentation
-examples/mlir/first/results/source-cf.ll         -linguist-documentation
-examples/mlir/first/results/source-scf.ll        -linguist-documentation
+examples/mlir/ir-construction/results/objects-generic.mlir -linguist-documentation
+examples/mlir/ir-construction/results/choose.mlir          -linguist-documentation
+examples/mlir/ir-construction/results/choose-cf.mlir       -linguist-documentation
+examples/mlir/ir-construction/results/source-cf.mlir       -linguist-documentation
+examples/mlir/ir-construction/results/source-scf.mlir      -linguist-documentation
+examples/mlir/ir-construction/results/source-cf.ll         -linguist-documentation
+examples/mlir/ir-construction/results/source-scf.ll        -linguist-documentation
 examples/mlir/bufferization/results/storage.mlir -linguist-documentation
 
 # Triton。32×64 计算块的两种流水配置共享同一份 TTIR，只计一个输入。

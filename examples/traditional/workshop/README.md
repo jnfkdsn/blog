@@ -1,19 +1,22 @@
 # 独立工程　第 1–6 项，从源码到 SSA
 
+**保留自己的工程。** `starter/main.py` 是空入口。可以把它复制到另一目录，在那里维护源码、提交与测试。从这里运行 `python3 check.py -- python3 /path/to/my-compiler/main.py`，后续换成 `bridge.py` 仍能调用同一入口。`fixtures/` 保存前端用例，`graphs/` 给出可直接接手的图，`checker/` 保存验收器共用的图检查与执行逻辑。这些文件都可以保持原样。
+
+
 [项目全程](https://jnfkdsn.github.io/blog/book/labs/traditional.html) · [第 2 章起的课程目录](https://jnfkdsn.github.io/blog/book/courses/traditional-compiler/)
 
 从零写前端，先读下面四项。已有前端或只想实现一个算法，直接打开[第 4–6 项，带着自己的图继续](./BRIDGE.md)。在本目录执行 `python3 bridge.py --case count --trace` 就能先看一次循环，不必实现词法和语法分析。两条路都用同一个空入口和同一套图。
 
-先拿纸算一遍 `cases.py` 里的 `INITIAL`。设形参 x 的初值为 10，条件为真。声明左侧的 x、初值里的 x 和下一行调用读的 x，分别在哪个时刻生效？到第四步，把这个判断交给你写的编译器检验。
+先拿纸算一遍 `fixtures/cases.py` 里的 `INITIAL`。设形参 x 的初值为 10，条件为真。声明左侧的 x、初值里的 x 和下一行调用读的 x，分别在哪个时刻生效？到第四步，把这个判断交给你写的编译器检验。
 
-这一段只做第 2–8 章语言的一个子集。目录里有输入、预期观察、检查器和一个空的 Python 入口，没有参考编译器。留一份自己的副本，把实现放在 `main.py` 或自己的模块里。检查器只需 Python 3.9+。用其他语言时，把命令中 `--` 后面的部分换成你编好的程序。
+这一段只做第 2–8 章语言的一个子集。目录里有输入、预期观察、检查器和一个空的 Python 入口，没有参考编译器。留一份自己的副本，把实现放在 `starter/main.py` 或自己的模块里。检查器只需 Python 3.9+。用其他语言时，把命令中 `--` 后面的部分换成你编好的程序。
 
 ```sh
 python3 check.py --list
-python3 check.py --stage scan -- python3 main.py
+python3 check.py --stage scan -- python3 starter/main.py
 python3 check.py --case binding --list
-python3 check.py --case binding -- python3 main.py
-python3 check.py -- python3 main.py
+python3 check.py --case binding -- python3 starter/main.py
+python3 check.py -- python3 starter/main.py
 ```
 
 第一次只看用例。空实现运行第二条会报未实现，完成一组再选下一组。每例启动一个进程，标准输入为一个 UTF-8 JSON 对象，含 `stage` 和 `source`，执行时另有 `args`。标准输出只交一项 JSON 值，调试信息写到标准错误。语言本身的预期错误也要以状态 0 交回答案。检查器遇到不符返回 1，命令无法启动或单例超过 10 秒返回 2。只运行你信任的命令。

@@ -12,7 +12,7 @@ pageClass: compact-tables
 
 在编辑器里还没写完一行代码时，下一行最好仍然能跳到定义，最后一个花括号也最好能找到配对的位置。编译器拿到的输入往往就是这样一份改到一半的程序。
 
-把 `shadow` 的内层块改成[下面的样子](../../../../../examples/traditional/first/errors.toy)。两个表达式都少了右操作数。
+把 `shadow` 的内层块改成[下面的样子](../../../../../examples/traditional/programs/errors.toy)。两个表达式都少了右操作数。
 
 ```text
 fn broken(c: bool, x: i32) -> i32 {
@@ -55,7 +55,7 @@ var y: i32 = x +
 
 ## 回到语句列表寻找同步点 {#把处理权交还给读语句列表的那一层}
 
-[实际实现](../../../../../examples/traditional/first/syntax.py)把发现错误和重新开始分开放置。最先确认失败的函数记下当前记号的范围与原因，抛出 `Mismatch`。它不试图猜自己外面有多少层调用。异常沿着调用栈向外传，直到最近一个正在读语句列表的块。
+[实际实现](../../../../../examples/traditional/toycc/frontend/syntax.py)把发现错误和重新开始分开放置。最先确认失败的函数记下当前记号的范围与原因，抛出 `Mismatch`。它不试图猜自己外面有多少层调用。异常沿着调用栈向外传，直到最近一个正在读语句列表的块。
 
 ```text
 block                  保留已读完的语句
@@ -87,10 +87,10 @@ block                  保留已读完的语句
 运行下面的命令。命令会打印部分语法树和两条诊断，以失败状态退出。
 
 ```bash
-python3 frontend.py errors.toy --ast
+python3 -m toycc programs/errors.toy --ast
 ```
 
-[输出](../../../../../examples/traditional/first/results/errors.txt)里最值得检查的是这几行。
+[输出](../../../../../examples/traditional/results/errors.txt)里最值得检查的是这几行。
 
 ```text
 block [34,117)
@@ -105,11 +105,11 @@ block [34,117)
 
 两个 `error` 节点圈出的是放弃的语句，诊断中的下划线标出的是最先发现失败的地方，二者的范围自然不同。外层的 `return` 仍然与 `if` 平级。这个前端一旦记下词法或语法错误，就不把这份文件交给名字解析和代码生成。
 
-把程序改成 `if c { outside(c) }`，语法分析就能正常结束。那棵树上的实参是合法的名字，和形参的类型是否相容，要查过声明才知道。可以分别用 `--ast` 和默认模式读 [type-error.toy](../../../../../examples/traditional/first/type-error.toy)，比较两次停止的位置。
+把程序改成 `if c { outside(c) }`，语法分析就能正常结束。那棵树上的实参是合法的名字，和形参的类型是否相容，要查过声明才知道。可以分别用 `--ast` 和默认模式读 [type-error.toy](../../../../../examples/traditional/programs/type-error.toy)，比较两次停止的位置。
 
 ## 给前端增加一种比较运算符 {#把前端改动一次}
 
-可以在[实验目录](../../../../../examples/traditional/first/README.md)的一份副本里，试着给这门语言加上 `>=`。先只做词法和语法两层，让它和 `>` 同级，暂不改求值器。下面三条语句每次只选一条，放进 `shadow` 的函数体。
+可以在[实验目录](../../../../../examples/traditional/README.md)的一份副本里，试着给这门语言加上 `>=`。先只做词法和语法两层，让它和 `>` 同级，暂不改求值器。下面三条语句每次只选一条，放进 `shadow` 的函数体。
 
 ```text
 if x >= 3 + 2 && c { return x }
@@ -121,6 +121,6 @@ if x >= { return x }
 
 ## 建树之后的两条路 {#从树继续}
 
-到此已经有一条能从[源文件](../../../../../examples/traditional/first/shadow.toy)构造[语法树](../../../../../examples/traditional/first/results/shadow.txt)的路径。如果正想知道树上两个同名的 `x` 各指哪条声明，可以直接去第 5 章[沿树查找声明](./names-and-types.md)。
+到此已经有一条能从[源文件](../../../../../examples/traditional/programs/shadow.toy)构造[语法树](../../../../../examples/traditional/results/shadow.txt)的路径。如果正想知道树上两个同名的 `x` 各指哪条声明，可以直接去第 5 章[沿树查找声明](./names-and-types.md)。
 
 下一章换一种办法建树。递归下降先选定要读的结构，再依次读它的孩子。也可以先认出几个完整的子树，**多看一点右边的输入，再决定怎样把它们拼成父节点**。[自底向上的分析](./handles.md)就从这些子树开始。

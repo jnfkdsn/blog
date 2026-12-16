@@ -32,7 +32,7 @@ import OperationView from './OperationView.vue'
 
 **包含关系**让我们从 `scf.if` 走进它拥有的两个区域，再走进每个块，枚举里面的操作。两侧都要检查，编译器才知道有哪些代码。反过来，从加法沿所在块、所在区域向外走，第一个遇到的父操作就是 `scf.if`。
 
-**使用关系**把某个输入位置连到它引用的值上。入口参数 `%x` 用在加法和假侧的 `yield` 上。它们在不同的块里，两个输入位置都直接指向同一个定义。在[实际的 C++ 查询](../../../../../examples/mlir/first/model.cpp)里，`fn` 是 `@choose_scf`，它的参数 0 是条件，参数 1 才是 x。
+**使用关系**把某个输入位置连到它引用的值上。入口参数 `%x` 用在加法和假侧的 `yield` 上。它们在不同的块里，两个输入位置都直接指向同一个定义。在[实际的 C++ 查询](../../../../../examples/mlir/ir-construction/src/model.cpp)里，`fn` 是 `@choose_scf`，它的参数 0 是条件，参数 1 才是 x。
 
 ```cpp
 Value x = fn.getArgument(1);
@@ -56,7 +56,7 @@ x used by arith.addi inside scf.if
 
 ## 一条 Operation 能告诉我们什么 {#所有操作共有的结构}
 
-把遇到的几条操作交给同一段遍历程序。下表截取自[逐项查询结果](../../../../../examples/mlir/first/results/model.txt)。数的是操作自己拥有的输入位置、结果、区域与块后继。数字只针对这里的实例。分支取第四章选较小值的版本，循环取第六章求和的版本，其余几行都取自 `@choose_scf`。
+把遇到的几条操作交给同一段遍历程序。下表截取自[逐项查询结果](../../../../../examples/mlir/ir-construction/results/model.txt)。数的是操作自己拥有的输入位置、结果、区域与块后继。数字只针对这里的实例。分支取第四章选较小值的版本，循环取第六章求和的版本，其余几行都取自 `@choose_scf`。
 
 | 操作 | 输入 | 结果 | 区域 | 后继 |
 |---|---:|---:|---:|---:|
@@ -137,7 +137,7 @@ module {
 
 ## 嵌套符号表里的两个同名函数 {#两个同名函数}
 
-给刚才的模块再放进一个带名字的模块 `@lib`，里面也定义 `@step`，这次把参数原样返回。下面是[完整输入](../../../../../examples/mlir/first/names.mlir)中新加的部分。
+给刚才的模块再放进一个带名字的模块 `@lib`，里面也定义 `@step`，这次把参数原样返回。下面是[完整输入](../../../../../examples/mlir/ir-construction/inputs/names.mlir)中新加的部分。
 
 ```text
   module @lib {
@@ -159,7 +159,7 @@ module {
 
 从 `@inner` 里的调用出发，首先遇到的符号表是 `@lib`。于是这里调用内层 `@step`。外面的 `@direct` 在另一张表里找，得到的仍然是加一的函数。同一张表里不能用同一个名字登记两项定义。
 
-`@mark` 上的 `demo.ref` 是为观察查找而附加的属性。路径 `@lib::@step` 要先从外层表找到 `@lib`，再进入它的表查 `@step`。[查询程序](../../../../../examples/mlir/first/model.cpp)把 `@mark` 作为查找起点，比较返回的操作对象，确认这条路径与 `@inner` 的调用找到了同一项定义。
+`@mark` 上的 `demo.ref` 是为观察查找而附加的属性。路径 `@lib::@step` 要先从外层表找到 `@lib`，再进入它的表查 `@step`。[查询程序](../../../../../examples/mlir/ir-construction/src/model.cpp)把 `@mark` 作为查找起点，比较返回的操作对象，确认这条路径与 `@inner` 的调用找到了同一项定义。
 
 ```cpp
 auto path = mark->getAttrOfType<
@@ -208,11 +208,11 @@ module {
 假设要把外层 `@step` 改名为 `@advance`。只改定义，原来的 `func.call` 和 `func.constant` 都失去了目标。全文替换，又会误改 `@lib` 里的另一项定义。我们已经有办法准确表达这次修改的范围了。
 
 ```sh
-runs/build/model names.mlir
-runs/build/model names.mlir --rename
+runs/build/model inputs/names.mlir
+runs/build/model inputs/names.mlir --rename
 ```
 
-[这段程序](../../../../../examples/mlir/first/model.cpp)先在外层建 `SymbolTable table(mod)`，找到要改的 `step`，确保新名字没有占用，再调用 `table.rename(step, "advance")` 并检查返回值。[改名后的模块](../../../../../examples/mlir/first/results/renamed.mlir)里，`func.call` 和 `func.constant` 里引用外层函数的名字都跟着改了，`call_indirect %f` 这一行原样保留。`@lib::@step` 也原样保留。
+[这段程序](../../../../../examples/mlir/ir-construction/src/model.cpp)先在外层建 `SymbolTable table(mod)`，找到要改的 `step`，确保新名字没有占用，再调用 `table.rename(step, "advance")` 并检查返回值。[改名后的模块](../../../../../examples/mlir/ir-construction/results/renamed.mlir)里，`func.call` 和 `func.constant` 里引用外层函数的名字都跟着改了，`call_indirect %f` 这一行原样保留。`@lib::@step` 也原样保留。
 
 查某个已知符号的使用可以用 `SymbolTable::getSymbolUses`。它有可能无法确定全部使用，这和查明范围内确实没有使用不同。对于公开的函数，还要考虑范围外的调用者。仅凭 `func.func` 没有 SSA 结果就删掉它，连本章最初的那次调用都会丢掉目标。
 
@@ -221,7 +221,7 @@ runs/build/model names.mlir --rename
 
 把外层三个函数取出来，编译成 Linux 共享库。MLIR 验证顺利通过，第一次在宿主进程里调用却失败了。在这台机器上，动态链接器的绑定记录显示，库里对 `step` 的调用被解析到了 `libc.so.6` 的同名函数。两者的调用约定并不相容。
 
-回看生成物，MLIR 的 `private` 没有在这条转换路径上把 `step` 变成仅限当前目标文件使用的局部符号。[实验脚本](../../../../../examples/mlir/first/run.py)链接这个测试库时加了 [`-Wl,-Bsymbolic-functions`](https://sourceware.org/binutils/docs/ld/Options.html)，让库内对本库已定义函数的引用优先绑定到本地。现在改名前后、直接和间接两种写法，传入 10 都交回 11。
+回看生成物，MLIR 的 `private` 没有在这条转换路径上把 `step` 变成仅限当前目标文件使用的局部符号。[实验脚本](../../../../../examples/mlir/ir-construction/run.py)链接这个测试库时加了 [`-Wl,-Bsymbolic-functions`](https://sourceware.org/binutils/docs/ld/Options.html)，让库内对本库已定义函数的引用优先绑定到本地。现在改名前后、直接和间接两种写法，传入 10 都交回 11。
 
 这项选择只服务于这个受控实验。依赖动态替换函数的程序需要保留自己的链接约定。诊断时也值得先确认出错发生在哪一步，给 MLIR 的符号查找换个起点，并不能修正动态链接器已经作出的选择。
 

@@ -32,7 +32,7 @@ def encode(v):
  return v
 
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,default=HERE.parent/'results/math_functions');ap.add_argument('--check',action='store_true');ap.add_argument('--tiny',type=float,default=1e-8);args=ap.parse_args();args.out.mkdir(parents=True,exist_ok=True)
+ ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,default=HERE.parent/'runs/math_functions');ap.add_argument('--check',action='store_true');ap.add_argument('--tiny',type=float,default=1e-8);args=ap.parse_args();args.out.mkdir(parents=True,exist_ok=True)
  os.environ.setdefault('TRITON_CACHE_DIR',str(HERE.parent/'.cache/math_functions'));assert triton.__version__=='3.8.0'
  configs=[('exp_fast',0,True,False),('exp_library',1,True,False),('exp_sub_one',2,True,False),('expm1_library',3,True,False),('sqrt_ftz',4,True,False),('sqrt_keep',4,False,False),('contract_on',5,True,True),('contract_off',5,True,False),('explicit_fma',6,True,False)]
  report={'triton':triton.__version__,'commit':'c01b6774b1865984607d89d89d3a10833de92037','target':'sm_89','gpu':args.check,'tiny':args.tiny,'cases':{}}

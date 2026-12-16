@@ -16,7 +16,7 @@ pageClass: compact-tables
 | 0 | 2147483646 | 溢出 | `[7]` | `[41]` |
 | 0 | 5 | 13 | `[7]` | `[13]` |
 
-这是[同一份函数](../../../../../examples/traditional/first/backend.toy)的三次执行。
+这是[同一份函数](../../../../../examples/traditional/programs/backend.toy)的三次执行。
 
 ```text
 fn edge(a: [i32], i: i32, x: i32) -> i32 {
@@ -29,7 +29,7 @@ fn edge(a: [i32], i: i32, x: i32) -> i32 {
 
 ## 检查左边的位置
 
-源程序里只写了一个 a。SSA 里的 `addr t0.1 v0 v1` 用视图 `v0` 和下标 `v1` 求地址。按第 18 章的约定把视图拆开，[机器指令表](../../../../../examples/traditional/first/results/backend-scan.txt)中就出现了四个要跨过调用的量。
+源程序里只写了一个 a。SSA 里的 `addr t0.1 v0 v1` 用视图 `v0` 和下标 `v1` 求地址。按第 18 章的约定把视图拆开，[机器指令表](../../../../../examples/traditional/results/backend-scan.txt)中就出现了四个要跨过调用的量。
 
 ```text
 addr   t0.1 v0 v0.len v1
@@ -40,7 +40,7 @@ addr   t2.1 v0 v0.len v1
 
 第一次算出的地址 `t0.1` 得留到写入。返回表达式又要取址一次，所以起点、长度、下标也得留下来。四者当中，地址的区间 `[2,6)` 最早结束，另外三个都到点 8。按[线性扫描的替换规则](./scan.md)，地址拿到了唯一能跨调用的 `%rbx`，其余三个留在槽里。
 
-于是[默认汇编](../../../../../examples/traditional/first/results/backend-scan-asm.txt)中，a 的起点、长度、i 分别在 `%rbp` 下方偏移 16、24、32 字节的位置。
+于是[默认汇编](../../../../../examples/traditional/results/backend-scan-asm.txt)中，a 的起点、长度、i 分别在 `%rbp` 下方偏移 16、24、32 字节的位置。
 
 ```text
 movl -32(%rbp), %eax
@@ -81,16 +81,16 @@ movl %eax, (%r11)
 只有最外层宿主在一次新调用前清零错误状态。每个内部调用者都负责在失败时继续返回。这套协议适用于这里单线程、没有重入的实验。多线程共享一个错误位置会相互干扰。允许失败后在函数内恢复，或要求退栈时执行清理动作，也需要更丰富的控制流。
 
 ```sh
-python3 native.py backend.toy --entry edge --memory 41 --run 0:1 1 5
-python3 native.py backend.toy --entry edge --memory 41 --run 0:1 0 2147483646
-python3 native.py backend.toy --entry edge --memory 41 --run 0:1 0 5
+python3 -m toycc.native programs/backend.toy --entry edge --memory 41 --run 0:1 1 5
+python3 -m toycc.native programs/backend.toy --entry edge --memory 41 --run 0:1 0 2147483646
+python3 -m toycc.native programs/backend.toy --entry edge --memory 41 --run 0:1 0 5
 ```
 
-[运行器](../../../../../examples/traditional/first/native.py)每次从同一份初始缓冲区开始。`0:1` 表示从下标 0 开始、长度为 1 的视图。它把两种 SSA、开关优化与三种位置安排生成的机器函数逐一交给同样的输入。早期的 [write 和 sum](../optimization/diagnosis.md) 也纳入了[整组对照](../../../../../examples/traditional/first/test_backend.py)。
+[运行器](../../../../../examples/traditional/toycc/native.py)每次从同一份初始缓冲区开始。`0:1` 表示从下标 0 开始、长度为 1 的视图。它把两种 SSA、开关优化与三种位置安排生成的机器函数逐一交给同样的输入。早期的 [write 和 sum](../optimization/diagnosis.md) 也纳入了[整组对照](../../../../../examples/traditional/tests/test_backend.py)。
 
 ## 哪一次读取可以完全省去
 
-打开优化，再看[同一份 edge 的两种结果](../../../../../examples/traditional/first/results/backend-choices.txt)。成功路径只剩下四个机器操作。
+打开优化，再看[同一份 edge 的两种结果](../../../../../examples/traditional/results/backend-choices.txt)。成功路径只剩下四个机器操作。
 
 ```text
 addr   t0.1 v0 v0.len v1

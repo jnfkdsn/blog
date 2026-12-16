@@ -30,7 +30,7 @@ t 在加法里出现了两次，返回时又出现了一次。把这段程序交
 return (add, mul)
 ```
 
-这里将长行折开，省去了输入节点和乘法的参数，原文见[打印结果](../../../../examples/compiler_comparison/results/uses.txt)。数出三处和读到两个都没有错。要看清差别，得把图上的一条线追到它接入的**具体位置**。
+这里将长行折开，省去了输入节点和乘法的参数，原文见[打印结果](../../../../examples/compilation-principles/graphs/results/uses.txt)。数出三处和读到两个都没有错。要看清差别，得把图上的一条线追到它接入的**具体位置**。
 
 ## 为什么三处使用只有两个使用者 {#一条边的两端}
 
@@ -53,7 +53,7 @@ return (add, mul)
 
 ## 在 PyTorch FX 里找回三处使用 {#在内存中的图上找回三处使用}
 
-[这段可以运行的程序](../../../../examples/compiler_comparison/uses.py)用 `torch.fx.symbolic_trace` 得到图。这里只看一个函数，没有调用 `torch.compile`。把输入、乘法、加法和返回四个节点依次取出。
+[这段可以运行的程序](../../../../examples/compilation-principles/graphs/uses.py)用 `torch.fx.symbolic_trace` 得到图。这里只看一个函数，没有调用 `torch.compile`。把输入、乘法、加法和返回四个节点依次取出。
 
 ```python
 from torch.fx import symbolic_trace

@@ -23,7 +23,7 @@ acc[i,j] = Σ A[i,k] × B[k,j],  0 ≤ k < k₀
 
 下一轮只加入 $[k_0,\min(k_0+BK,K))$ 的贡献，末轮之外的位置用零补齐。循环结束时得到完整的 K 轴归约，随后才能施加依赖最终结果的 ReLU。流水可以提前准备未来输入，布局可以改变由哪个线程保存部分和；这些实现变化都要保持输出坐标与已累加范围的对应。浮点实现还需按约定的精度检查重分组带来的舍入。
 
-[实验的实际 kernel](../../../../../examples/triton/gemm_pipeline/observe.py)如下：
+[实验的实际 kernel](../../../../../examples/triton/gemm_pipeline/kernel.py)如下：
 
 ```python
 @triton.jit
@@ -72,7 +72,7 @@ FLOPs = 2 × 32 × 64 × 32 = 131072
 
 用于展示 IR 的矩阵大小为 `M=64、N=128、K=128`，主配置为 `32×64` 输出块、4 warp、3 阶段。grid 为 `2×2`，每个 program 处理四个 K 块。输入基址保证 16 字节对齐。
 
-[原生观察脚本](../../../../../examples/triton/gemm_pipeline/observe.py)按固定后端的相关 Pass 顺序保留以下产物；完整后端结果另存为 `ttgir.mlir`：
+[原生观察脚本](../../../../../examples/triton/gemm_pipeline/kernel.py)按固定后端的相关 Pass 顺序保留以下产物；完整后端结果另存为 `ttgir.mlir`：
 
 | 阶段 | 当前程序表达了什么 | 主要决定与产物 |
 |---|---|---|

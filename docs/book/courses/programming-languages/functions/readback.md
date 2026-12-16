@@ -162,13 +162,13 @@ p a ⇓ₛ w
 
 ## 数学结论和运行实验的距离
 
-回到开头的表。刚才的证明沿着大步那一行走。现在用[逐步代换](../../../../../examples/programming-languages/semantics/small.py)和[闭包求值](../../../../../examples/programming-languages/semantics/big.py)运行[开头的程序](../../../../../examples/programming-languages/semantics/examples.py)，实际比较的是对角上的两项。
+回到开头的表。刚才的证明沿着大步那一行走。现在用[逐步代换](../../../../../examples/programming-languages/semantics/core/small.py)和[闭包求值](../../../../../examples/programming-languages/semantics/core/big.py)运行[开头的程序](../../../../../examples/programming-languages/semantics/examples.py)，实际比较的是对角上的两项。
 
 ```python
 from examples import nested
-from small import trace
-from big import evaluate, readback
-from terms import app, show
+from core.small import trace
+from core.big import evaluate, readback
+from core.terms import app, show
 
 g = evaluate(nested)
 f = g.env["f"]
@@ -182,4 +182,4 @@ print(evaluate(app(nested, 1)))
 
 从定理走到这个实验，还需要沿表格左列把[第一章的对应证明](../operational/agreement.md)扩充到函数和应用。正向先提升函数位置的序列，再提升实参，补上 β 那一步，接上函数体的序列。反向碰到根上的 β 步时，已知的恰好是代换后函数体的成功推导，另两个前提用值规则补齐。动作若发生在函数或实参位置，就像第一章恢复加法的子推导一样，先恢复那个位置的推导。这里还没有证明两份具体 Python 实现无误。
 
-即使求得的值相同，成本也可以很不一样。让恒等函数 `λx. x` 在 0 外面套 54 层。逐步代换只做 54 次 β 归约。环境求值器会访问 54 个应用、54 个函数、54 次函数体里的 x 和最里面的 0，一共 163 次。给它们各 160 次机会，前者成功，后者用完预算。把后者的预算调到 163，它也拿到 0。[这个实验](../../../../../examples/programming-languages/semantics/test_semantics.py)提醒我们，比较求值结果之前，要先弄清运行记录里的数字在数什么。
+即使求得的值相同，成本也可以很不一样。让恒等函数 `λx. x` 在 0 外面套 54 层。逐步代换只做 54 次 β 归约。环境求值器会访问 54 个应用、54 个函数、54 次函数体里的 x 和最里面的 0，一共 163 次。给它们各 160 次机会，前者成功，后者用完预算。把后者的预算调到 163，它也拿到 0。[这个实验](../../../../../examples/programming-languages/semantics/tests/test_semantics.py)提醒我们，比较求值结果之前，要先弄清运行记录里的数字在数什么。

@@ -42,7 +42,7 @@ def native(opt, source, dest, flags):
 
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('--triton-opt',required=True,type=Path)
-    ap.add_argument('--out',type=Path,default=HERE.parent/'results/matrix_lowering')
+    ap.add_argument('--out',type=Path,default=HERE.parent/'runs/matrix_lowering')
     ap.add_argument('--check',action='store_true'); ap.add_argument('--num-warps',type=int,default=4)
     args=ap.parse_args(); assert triton.__version__=='3.8.0'; args.out.mkdir(parents=True,exist_ok=True)
     os.environ.setdefault('TRITON_CACHE_DIR',str(HERE.parent/'.cache/matrix_lowering'))

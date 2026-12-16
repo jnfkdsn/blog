@@ -149,13 +149,13 @@ def parens(self, item):
 
 ## 在语法树上核对语句的归属 {#看一棵从文本生成的树}
 
-在[实验目录](../../../../../examples/traditional/first/README.md)运行
+在[实验目录](../../../../../examples/traditional/README.md)运行
 
 ```bash
-python3 frontend.py shadow.toy --ast
+python3 -m toycc programs/shadow.toy --ast
 ```
 
-从[实际输出](../../../../../examples/traditional/first/results/shadow.txt)的函数体开始读。节点旁的两个数是[字符范围](./tokens.md)，起点包含在内，终点留给后面。
+从[实际输出](../../../../../examples/traditional/results/shadow.txt)的函数体开始读。节点旁的两个数是[字符范围](./tokens.md)，起点包含在内，终点留给后面。
 
 ```text
 block [34,109)
@@ -176,4 +176,4 @@ block [34,109)
 
 记号流里的冒号和等号在树上找不到了。`var` 节点的三个孩子分别占着名字、声明类型和初值的位置，已经把原来靠标点表达的关系保存下来。`discard` 与 `call` 可以共享一段原文。反过来，`return` 的范围从 99 开始，已经越过内层块的终点 94。
 
-[解析器源码](../../../../../examples/traditional/first/syntax.py)中所有正常返回都遵守同一个约定。输入前进多远，要看这次调用负责多大的结构。`block` 有花括号指明边界，`parens` 有圆括号。读到 `x - 3 * 2` 时，减号的右边到底应该读到 3 还是 2？这就是留给 [expr 函数](./binding-power.md)的工作。
+[解析器源码](../../../../../examples/traditional/toycc/frontend/syntax.py)中所有正常返回都遵守同一个约定。输入前进多远，要看这次调用负责多大的结构。`block` 有花括号指明边界，`parens` 有圆括号。读到 `x - 3 * 2` 时，减号的右边到底应该读到 3 还是 2？这就是留给 [expr 函数](./binding-power.md)的工作。

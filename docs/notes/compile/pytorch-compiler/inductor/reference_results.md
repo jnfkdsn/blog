@@ -7,7 +7,7 @@ updated: 2026-11-29
 
 # 实验与参考结果
 
-本页按编译阶段收录程序与结果。[主题索引](./coverage.md)可查对应的优化。`pre_grad/` 和 `stages/` 按阶段安排实验，`u0/`、`u1/`、`u2/` 分别提供带宽基准、物化与融合、归约代码生成的对照。
+本页按编译阶段收录程序与结果。[主题索引](./coverage.md)可查对应的优化。`pre_grad/` 和 `stages/` 按阶段安排实验，`baseline/`、`fusion/`、`reduction/` 分别提供带宽基准、物化与融合、归约代码生成的对照。
 
 <a id="pre-grad-results"></a>
 
@@ -128,26 +128,26 @@ GPU 实验按顺序执行。新结果默认写入 `stages/runs/`，也可传 `--
 
 ## U0：从一个模型开始
 
-[观察脚本](../../../../../examples/pytorch-compiler/inductor/u0/inspect_model.py)使用三个长度为 4096 的 CUDA 输入。打开其中的 `Model.forward()` 就能修改待编译程序；文件中的编译、数值检查和导出步骤可以直接阅读。
+[观察脚本](../../../../../examples/pytorch-compiler/inductor/baseline/inspect_model.py)使用三个长度为 4096 的 CUDA 输入。打开其中的 `Model.forward()` 就能修改待编译程序；文件中的编译、数值检查和导出步骤可以直接阅读。
 
 | 参考文件 | 阅读内容 |
 |---|---|
-| [FX 图](../../../../../examples/pytorch-compiler/inductor/u0/results/chain/fx_graph_readable.py) | 三个张量运算如何连接 |
-| [融合前 IR](../../../../../examples/pytorch-compiler/inductor/u0/results/chain/ir_pre_fusion.txt) | 输入、输出与每个位置的计算 |
-| [融合后 IR](../../../../../examples/pytorch-compiler/inductor/u0/results/chain/ir_post_fusion.txt) | Scheduler 最终保留的节点 |
-| [生成代码](../../../../../examples/pytorch-compiler/inductor/u0/results/chain/output_code.py) | 输出分配、kernel 内部计算与调用 |
-| [运行说明](../../../../../examples/pytorch-compiler/inductor/u0/results/chain/run_info.json) | 版本、设备、输入与数值验证状态 |
+| [FX 图](../../../../../examples/pytorch-compiler/inductor/baseline/results/chain/fx_graph_readable.py) | 三个张量运算如何连接 |
+| [融合前 IR](../../../../../examples/pytorch-compiler/inductor/baseline/results/chain/ir_pre_fusion.txt) | 输入、输出与每个位置的计算 |
+| [融合后 IR](../../../../../examples/pytorch-compiler/inductor/baseline/results/chain/ir_post_fusion.txt) | Scheduler 最终保留的节点 |
+| [生成代码](../../../../../examples/pytorch-compiler/inductor/baseline/results/chain/output_code.py) | 输出分配、kernel 内部计算与调用 |
+| [运行说明](../../../../../examples/pytorch-compiler/inductor/baseline/results/chain/run_info.json) | 版本、设备、输入与数值验证状态 |
 
-这组参考结果经过 GPU 执行与 eager 数值对照；计时学习使用另一份 [measure.py](../../../../../examples/pytorch-compiler/inductor/u0/measure.py)，参考数据是[拷贝与启动开销报告](../../../../../examples/pytorch-compiler/inductor/u0/results/bandwidth/u0_report.json)，其来源见[记录说明](../../../../../examples/pytorch-compiler/inductor/u0/results/bandwidth/run_info.json)。
+这组参考结果经过 GPU 执行与 eager 数值对照；计时学习使用另一份 [measure.py](../../../../../examples/pytorch-compiler/inductor/baseline/measure.py)，参考数据是[拷贝与启动开销报告](../../../../../examples/pytorch-compiler/inductor/baseline/results/bandwidth/u0_report.json)，其来源见[记录说明](../../../../../examples/pytorch-compiler/inductor/baseline/results/bandwidth/run_info.json)。
 
 在 blog 根目录、已激活的 GPU Python 环境中执行：
 
 ```bash
-python examples/pytorch-compiler/inductor/u0/inspect_model.py
-python examples/pytorch-compiler/inductor/u0/measure.py
+python examples/pytorch-compiler/inductor/baseline/inspect_model.py
+python examples/pytorch-compiler/inductor/baseline/measure.py
 ```
 
-脚本会打印新结果的位置：`examples/pytorch-compiler/inductor/u0/runs/<本次运行>/`。可以把 `forward()` 改为同时返回中间值和最终值，再比较两次产物中的返回值、节点和 store。
+脚本会打印新结果的位置：`examples/pytorch-compiler/inductor/baseline/runs/<本次运行>/`。可以把 `forward()` 改为同时返回中间值和最终值，再比较两次产物中的返回值、节点和 store。
 
 ## Scheduler 之前的 FX 图
 
@@ -174,44 +174,44 @@ python examples/pytorch-compiler/inductor/u0/measure.py
 
 [节点重排](./05_scheduler.md#peak-memory)已有 CPU 估计示例保留为历史资料；本次新增 GPU 换序、调度估计与实际峰值对照，见上面的阶段结果。
 
-先看 [cases.py](../../../../../examples/pytorch-compiler/inductor/u1/cases.py)中的函数，再通过 [observe.py](../../../../../examples/pytorch-compiler/inductor/u1/observe.py)运行选定案例：
+先看 [cases.py](../../../../../examples/pytorch-compiler/inductor/fusion/cases.py)中的函数，再通过 [observe.py](../../../../../examples/pytorch-compiler/inductor/fusion/observe.py)运行选定案例：
 
 ```bash
-python examples/pytorch-compiler/inductor/u1/observe.py reuse3 reuse5
+python examples/pytorch-compiler/inductor/fusion/observe.py reuse3 reuse5
 ```
 
-所有案例的一轮历史运行汇总在 [report.json](../../../../../examples/pytorch-compiler/inductor/u1/results/report.json)。相关历史性能数字引用这份报告，保留原始数值并在正文按毫秒取舍显示位数。表中链接指向这轮运行的原始产物，历史源码与缓存路径注释也一并保留。原始记录中的 `linear_relu` 保留为矩阵乘贯通案例的库调用对照资料。
+所有案例的一轮历史运行汇总在 [report.json](../../../../../examples/pytorch-compiler/inductor/fusion/results/report.json)。相关历史性能数字引用这份报告，保留原始数值并在正文按毫秒取舍显示位数。表中链接指向这轮运行的原始产物，历史源码与缓存路径注释也一并保留。原始记录中的 `linear_relu` 保留为矩阵乘贯通案例的库调用对照资料。
 
 | 案例 | 输入图 | 调度 IR | 生成代码 | 来源与配置 |
 |---|---|---|---|---|
-| `chain` | [FX](../../../../../examples/pytorch-compiler/inductor/u1/results/chain/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/u1/results/chain/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/u1/results/chain/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/u1/results/chain/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/u1/results/chain/run_info.json) |
-| `observable` | [FX](../../../../../examples/pytorch-compiler/inductor/u1/results/observable/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/u1/results/observable/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/u1/results/observable/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/u1/results/observable/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/u1/results/observable/run_info.json) |
-| `reuse3` | [FX](../../../../../examples/pytorch-compiler/inductor/u1/results/reuse3/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/u1/results/reuse3/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/u1/results/reuse3/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/u1/results/reuse3/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/u1/results/reuse3/run_info.json) |
-| `reuse5` | [FX](../../../../../examples/pytorch-compiler/inductor/u1/results/reuse5/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/u1/results/reuse5/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/u1/results/reuse5/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/u1/results/reuse5/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/u1/results/reuse5/run_info.json) |
-| `softmax_manual` | [FX](../../../../../examples/pytorch-compiler/inductor/u1/results/softmax_manual/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/u1/results/softmax_manual/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/u1/results/softmax_manual/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/u1/results/softmax_manual/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/u1/results/softmax_manual/run_info.json) |
-| `softmax_aten` | [FX](../../../../../examples/pytorch-compiler/inductor/u1/results/softmax_aten/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/u1/results/softmax_aten/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/u1/results/softmax_aten/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/u1/results/softmax_aten/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/u1/results/softmax_aten/run_info.json) |
-| `rmsnorm_manual` | [FX](../../../../../examples/pytorch-compiler/inductor/u1/results/rmsnorm_manual/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/u1/results/rmsnorm_manual/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/u1/results/rmsnorm_manual/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/u1/results/rmsnorm_manual/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/u1/results/rmsnorm_manual/run_info.json) |
-| `rmsnorm_aten` | [FX](../../../../../examples/pytorch-compiler/inductor/u1/results/rmsnorm_aten/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/u1/results/rmsnorm_aten/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/u1/results/rmsnorm_aten/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/u1/results/rmsnorm_aten/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/u1/results/rmsnorm_aten/run_info.json) |
-| `col_and_row_sums` | [FX](../../../../../examples/pytorch-compiler/inductor/u1/results/col_and_row_sums/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/u1/results/col_and_row_sums/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/u1/results/col_and_row_sums/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/u1/results/col_and_row_sums/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/u1/results/col_and_row_sums/run_info.json) |
-| `transpose_consumer` | [FX](../../../../../examples/pytorch-compiler/inductor/u1/results/transpose_consumer/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/u1/results/transpose_consumer/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/u1/results/transpose_consumer/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/u1/results/transpose_consumer/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/u1/results/transpose_consumer/run_info.json) |
-| `transpose_no_reorder` | [FX](../../../../../examples/pytorch-compiler/inductor/u1/results/transpose_no_reorder/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/u1/results/transpose_no_reorder/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/u1/results/transpose_no_reorder/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/u1/results/transpose_no_reorder/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/u1/results/transpose_no_reorder/run_info.json) |
-| `stencil_observable` | [FX](../../../../../examples/pytorch-compiler/inductor/u1/results/stencil_observable/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/u1/results/stencil_observable/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/u1/results/stencil_observable/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/u1/results/stencil_observable/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/u1/results/stencil_observable/run_info.json) |
-| `tone_box3x3_default` | [FX](../../../../../examples/pytorch-compiler/inductor/u1/results/tone_box3x3_default/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/u1/results/tone_box3x3_default/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/u1/results/tone_box3x3_default/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/u1/results/tone_box3x3_default/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/u1/results/tone_box3x3_default/run_info.json) |
-| `tone_box3x3_realized` | [FX](../../../../../examples/pytorch-compiler/inductor/u1/results/tone_box3x3_realized/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/u1/results/tone_box3x3_realized/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/u1/results/tone_box3x3_realized/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/u1/results/tone_box3x3_realized/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/u1/results/tone_box3x3_realized/run_info.json) |
-| `linear_relu` | [FX](../../../../../examples/pytorch-compiler/inductor/u1/results/linear_relu/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/u1/results/linear_relu/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/u1/results/linear_relu/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/u1/results/linear_relu/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/u1/results/linear_relu/run_info.json) |
+| `chain` | [FX](../../../../../examples/pytorch-compiler/inductor/fusion/results/chain/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/fusion/results/chain/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/fusion/results/chain/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/fusion/results/chain/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/fusion/results/chain/run_info.json) |
+| `observable` | [FX](../../../../../examples/pytorch-compiler/inductor/fusion/results/observable/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/fusion/results/observable/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/fusion/results/observable/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/fusion/results/observable/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/fusion/results/observable/run_info.json) |
+| `reuse3` | [FX](../../../../../examples/pytorch-compiler/inductor/fusion/results/reuse3/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/fusion/results/reuse3/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/fusion/results/reuse3/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/fusion/results/reuse3/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/fusion/results/reuse3/run_info.json) |
+| `reuse5` | [FX](../../../../../examples/pytorch-compiler/inductor/fusion/results/reuse5/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/fusion/results/reuse5/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/fusion/results/reuse5/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/fusion/results/reuse5/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/fusion/results/reuse5/run_info.json) |
+| `softmax_manual` | [FX](../../../../../examples/pytorch-compiler/inductor/fusion/results/softmax_manual/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/fusion/results/softmax_manual/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/fusion/results/softmax_manual/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/fusion/results/softmax_manual/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/fusion/results/softmax_manual/run_info.json) |
+| `softmax_aten` | [FX](../../../../../examples/pytorch-compiler/inductor/fusion/results/softmax_aten/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/fusion/results/softmax_aten/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/fusion/results/softmax_aten/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/fusion/results/softmax_aten/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/fusion/results/softmax_aten/run_info.json) |
+| `rmsnorm_manual` | [FX](../../../../../examples/pytorch-compiler/inductor/fusion/results/rmsnorm_manual/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/fusion/results/rmsnorm_manual/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/fusion/results/rmsnorm_manual/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/fusion/results/rmsnorm_manual/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/fusion/results/rmsnorm_manual/run_info.json) |
+| `rmsnorm_aten` | [FX](../../../../../examples/pytorch-compiler/inductor/fusion/results/rmsnorm_aten/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/fusion/results/rmsnorm_aten/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/fusion/results/rmsnorm_aten/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/fusion/results/rmsnorm_aten/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/fusion/results/rmsnorm_aten/run_info.json) |
+| `col_and_row_sums` | [FX](../../../../../examples/pytorch-compiler/inductor/fusion/results/col_and_row_sums/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/fusion/results/col_and_row_sums/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/fusion/results/col_and_row_sums/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/fusion/results/col_and_row_sums/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/fusion/results/col_and_row_sums/run_info.json) |
+| `transpose_consumer` | [FX](../../../../../examples/pytorch-compiler/inductor/fusion/results/transpose_consumer/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/fusion/results/transpose_consumer/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/fusion/results/transpose_consumer/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/fusion/results/transpose_consumer/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/fusion/results/transpose_consumer/run_info.json) |
+| `transpose_no_reorder` | [FX](../../../../../examples/pytorch-compiler/inductor/fusion/results/transpose_no_reorder/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/fusion/results/transpose_no_reorder/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/fusion/results/transpose_no_reorder/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/fusion/results/transpose_no_reorder/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/fusion/results/transpose_no_reorder/run_info.json) |
+| `stencil_observable` | [FX](../../../../../examples/pytorch-compiler/inductor/fusion/results/stencil_observable/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/fusion/results/stencil_observable/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/fusion/results/stencil_observable/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/fusion/results/stencil_observable/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/fusion/results/stencil_observable/run_info.json) |
+| `tone_box3x3_default` | [FX](../../../../../examples/pytorch-compiler/inductor/fusion/results/tone_box3x3_default/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/fusion/results/tone_box3x3_default/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/fusion/results/tone_box3x3_default/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/fusion/results/tone_box3x3_default/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/fusion/results/tone_box3x3_default/run_info.json) |
+| `tone_box3x3_realized` | [FX](../../../../../examples/pytorch-compiler/inductor/fusion/results/tone_box3x3_realized/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/fusion/results/tone_box3x3_realized/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/fusion/results/tone_box3x3_realized/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/fusion/results/tone_box3x3_realized/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/fusion/results/tone_box3x3_realized/run_info.json) |
+| `linear_relu` | [FX](../../../../../examples/pytorch-compiler/inductor/fusion/results/linear_relu/fx_graph_readable.py) | [融合前](../../../../../examples/pytorch-compiler/inductor/fusion/results/linear_relu/ir_pre_fusion.txt) / [融合后](../../../../../examples/pytorch-compiler/inductor/fusion/results/linear_relu/ir_post_fusion.txt) | [代码](../../../../../examples/pytorch-compiler/inductor/fusion/results/linear_relu/output_code.py) | [记录](../../../../../examples/pytorch-compiler/inductor/fusion/results/linear_relu/run_info.json) |
 
 
 ### 转置的交替测量
 
-输入为 `4096 × 4096` 的 float32 方阵，两个版本都返回指数矩阵及转置加一的结果。此前 RTX 4060 Laptop GPU 的六轮交替复测记录给出的中位数为：开启循环重排 0.932 ms（1 个 kernel），关闭 1.361 ms（2 个 kernel）。11 月 26 日保存的 U1 教材快照记录了这两个中位数。另一次[归档运行](../../../../../examples/pytorch-compiler/inductor/u1/results/report.json)的耗时排序相反，可用于对照编译结构；该 JSON 记录的是单次运行，并未保存上述六轮的逐轮采样。
+输入为 `4096 × 4096` 的 float32 方阵，两个版本都返回指数矩阵及转置加一的结果。此前 RTX 4060 Laptop GPU 的六轮交替复测记录给出的中位数为：开启循环重排 0.932 ms（1 个 kernel），关闭 1.361 ms（2 个 kernel）。11 月 26 日保存的 U1 教材快照记录了这两个中位数。另一次[归档运行](../../../../../examples/pytorch-compiler/inductor/fusion/results/report.json)的耗时排序相反，可用于对照编译结构；该 JSON 记录的是单次运行，并未保存上述六轮的逐轮采样。
 
 ## 独立练习
 
-[学习者文件](../../../../../examples/pytorch-compiler/inductor/u1/exercises/u1_fusion_choices.py)的第一个 TODO 对应 GraphLowering 的物化计数预测，第二个对应 Scheduler 的横向融合策略。可用 `--part 1` 或 `--part 2` 单独检查。两项一起检查时传入实现文件：
+[学习者文件](../../../../../examples/pytorch-compiler/inductor/fusion/exercises/u1_fusion_choices.py)的第一个 TODO 对应 GraphLowering 的物化计数预测，第二个对应 Scheduler 的横向融合策略。可用 `--part 1` 或 `--part 2` 单独检查。两项一起检查时传入实现文件：
 
 ```bash
-python examples/pytorch-compiler/inductor/u1/check_u1_exercise.py \
-  examples/pytorch-compiler/inductor/u1/exercises/u1_fusion_choices.py
+python examples/pytorch-compiler/inductor/fusion/check_u1_exercise.py \
+  examples/pytorch-compiler/inductor/fusion/exercises/u1_fusion_choices.py
 ```
 
 <a id="u2-results"></a>
@@ -222,12 +222,12 @@ python examples/pytorch-compiler/inductor/u1/check_u1_exercise.py \
 
 | 输入与改变的条件 | 实际产物 |
 |---|---|
-| 4096 × 1000，开关 persistent | [整行 kernel](../../../../../examples/pytorch-compiler/inductor/u2/results/short/output_code.py) · [同形状循环 kernel](../../../../../examples/pytorch-compiler/inductor/u2/results/short_loop/output_code.py) |
-| 4096 × 8193，默认策略 | [五轮读取的 kernel](../../../../../examples/pytorch-compiler/inductor/u2/results/long/output_code.py) |
-| 4 × 1048576，开关 split，两组都关闭 cooperative | [拆分后的 IR](../../../../../examples/pytorch-compiler/inductor/u2/results/split/ir_pre_fusion.txt) · [分两层汇总](../../../../../examples/pytorch-compiler/inductor/u2/results/split/output_code.py) · [单 kernel 循环](../../../../../examples/pytorch-compiler/inductor/u2/results/unsplit/output_code.py) |
-| 2048 × 3001，读码练习 | [练习 kernel](../../../../../examples/pytorch-compiler/inductor/u2/results/exercise/output_code.py) |
+| 4096 × 1000，开关 persistent | [整行 kernel](../../../../../examples/pytorch-compiler/inductor/reduction/results/short/output_code.py) · [同形状循环 kernel](../../../../../examples/pytorch-compiler/inductor/reduction/results/short_loop/output_code.py) |
+| 4096 × 8193，默认策略 | [五轮读取的 kernel](../../../../../examples/pytorch-compiler/inductor/reduction/results/long/output_code.py) |
+| 4 × 1048576，开关 split，两组都关闭 cooperative | [拆分后的 IR](../../../../../examples/pytorch-compiler/inductor/reduction/results/split/ir_pre_fusion.txt) · [分两层汇总](../../../../../examples/pytorch-compiler/inductor/reduction/results/split/output_code.py) · [单 kernel 循环](../../../../../examples/pytorch-compiler/inductor/reduction/results/unsplit/output_code.py) |
+| 2048 × 3001，读码练习 | [练习 kernel](../../../../../examples/pytorch-compiler/inductor/reduction/results/exercise/output_code.py) |
 
-[GPU 报告](../../../../../examples/pytorch-compiler/inductor/u2/results/report.json)记录各组的编译选项、实际 launcher 配置、与 eager 的数值核对、中位耗时和生成代码哈希。[实验脚本](../../../../../examples/pytorch-compiler/inductor/u2/observe.py)可按案例名复现，默认依次运行六组。
+[GPU 报告](../../../../../examples/pytorch-compiler/inductor/reduction/results/report.json)记录各组的编译选项、实际 launcher 配置、与 eager 的数值核对、中位耗时和生成代码哈希。[实验脚本](../../../../../examples/pytorch-compiler/inductor/reduction/observe.py)可按案例名复现，默认依次运行六组。
 
 ## 本地运行与结果保存
 

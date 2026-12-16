@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import data from '../../../../../examples/traditional/first/results/backend-points.txt?raw'
+import data from '../../../../../examples/traditional/results/backend-points.txt?raw'
 const names = [['X','v0.1'],['Y','v1.1'],['N','v2.1'],['T','t1.1']]
 const raw = data.split('\nswap\n')[1].split('\npressure\n')[0]
 const points = raw.split('\n').map(line=>line.trim().split(/\s+/)).filter(r=>/^\d+$/.test(r[0]))

@@ -1,6 +1,7 @@
 """One descriptor block access: ordinary pointers on sm89 and TMA on sm90/sm100."""
-import argparse,json,importlib.util,os,re
+import argparse,json,os,re
 from pathlib import Path
+import sys
 import triton
 import triton.language as tl
 from triton.compiler import ASTSource
@@ -8,7 +9,8 @@ from triton.backends.compiler import GPUTarget
 from triton.backends.nvidia.compiler import CUDABackend
 from triton._C.libtriton import ir
 HERE=Path(__file__).resolve().parent
-spec=importlib.util.spec_from_file_location('helpers',HERE.parent/'software_pipeline/observe.py');h=importlib.util.module_from_spec(spec);spec.loader.exec_module(h)
+sys.path.insert(0, str(HERE.parent))
+from labtools import pipeline as h
 
 @triton.jit
 def read_tile(x,y,M:tl.constexpr,N:tl.constexpr,SX:tl.constexpr,
@@ -34,7 +36,7 @@ def source_for(fn,shape,offset,bn=32,pad='zero',last=1):
 
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--triton-opt',required=True,type=Path);ap.add_argument('--out',type=Path,default=HERE.parent/'results/descriptors');ap.add_argument('--bn',type=int,default=32);ap.add_argument('--check',action='store_true');args=ap.parse_args();args.out.mkdir(parents=True,exist_ok=True)
+    ap=argparse.ArgumentParser();ap.add_argument('--triton-opt',required=True,type=Path);ap.add_argument('--out',type=Path,default=HERE.parent/'runs/descriptors');ap.add_argument('--bn',type=int,default=32);ap.add_argument('--check',action='store_true');args=ap.parse_args();args.out.mkdir(parents=True,exist_ok=True)
     os.environ.setdefault('TRITON_CACHE_DIR',str(HERE.parent/'.cache/descriptors'))
     report={'triton':triton.__version__,'commit':'c01b6774b1865984607d89d89d3a10833de92037','block':[32,args.bn],'targets':{},'gpu':[],'rejections':[]}
     for cap in [89,90,100]:

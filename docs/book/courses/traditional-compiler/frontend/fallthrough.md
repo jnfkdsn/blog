@@ -38,7 +38,7 @@ fn f(c: bool) -> i32 {      fn g(c: bool) -> i32 {
 
 没有 `else` 就补一个空序列。这样 f 的条件语句得到“假或真”，函数末尾可能到达。g 还接着一句 `return 0`，整个序列得到“真且假”。最后这一步把两条路径都关上了。
 
-[实现](../../../../../examples/traditional/first/tree.py)对一串语句从前往后扫描。一旦某个成员不能正常走出，整个序列就不能正常走出，剩余语句不必再参与这次判断。分支中只要有一侧可以继续，就得接着扫描后面的语句。
+[实现](../../../../../examples/traditional/toycc/frontend/tree.py)对一串语句从前往后扫描。一旦某个成员不能正常走出，整个序列就不能正常走出，剩余语句不必再参与这次判断。分支中只要有一侧可以继续，就得接着扫描后面的语句。
 
 ```python
 def falls_through(code):
@@ -59,11 +59,11 @@ def falls_through(code):
 
 反向推理不成立。`while true { return 1 }` 一定会进入循环，表里却允许零次，于是仍会报告缺失返回。即使两侧的返回都很明显，若写成两个相继的 `if`，还可能需要证明两个条件互补。为了让规则可预测，这一版只看语句结构。另一个边界是 `while true { }`，它也到不了末尾，却没有交给调用者任何值。排除落到末尾的可能性，与证明终止是两个目标。
 
-还有个很实际的次序问题。`return 0 return true` 放在返回整数的函数里，第二句确实执行不到。本语言仍要求它通过名字和类型检查。因此 [Source.bind](../../../../../examples/traditional/first/frontend.py) 先检查完整的树，再调用 `falls_through`。漏掉返回时，诊断指向最后的 `}`。后面的控制流生成器也会拒绝手工交给它的残缺树。
+还有个很实际的次序问题。`return 0 return true` 放在返回整数的函数里，第二句确实执行不到。本语言仍要求它通过名字和类型检查。因此 [Source.bind](../../../../../examples/traditional/toycc/frontend/source.py) 先检查完整的树，再调用 `falls_through`。漏掉返回时，诊断指向最后的 `}`。后面的控制流生成器也会拒绝手工交给它的残缺树。
 
 ## 确定赋值分析如何合并分支 {#让每条能继续的路再带一点信息}
 
-目前 `var` 必须有初值。为了研究下一条规则，单独放宽这一个限制，允许先声明、后写入。以下代码用于推演，配套的[小程序](../../../../../examples/traditional/first/assignment.py)直接接收已经分清声明身份的读写事件。
+目前 `var` 必须有初值。为了研究下一条规则，单独放宽这一个限制，允许先声明、后写入。以下代码用于推演，配套的[小程序](../../../../../examples/traditional/experiments/parsing/assignment.py)直接接收已经分清声明身份的读写事件。
 
 ```text
 var y: i32
@@ -104,7 +104,7 @@ def merge(left, right):
 
 ## 循环可能一次也不执行 {#循环会带回什么}
 
-把上例的条件语句换成 `while c { y = 7 }`。哪怕检查循环体一次就能知道末尾必有 y，第一次检查 c 时仍可能直接退出。运行 `python3 assignment.py`，[第四个结果](../../../../../examples/traditional/first/results/assignment.txt)就来自这条路径。
+把上例的条件语句换成 `while c { y = 7 }`。哪怕检查循环体一次就能知道末尾必有 y，第一次检查 c 时仍可能直接退出。运行 `python3 -m experiments.parsing.assignment`，[第四个结果](../../../../../examples/traditional/results/assignment.txt)就来自这条路径。
 
 这里刻意只研究固定声明的读写，条件不执行赋值，写入只增加事实，没有撤销初始化的操作。第一次进入循环体可依靠的集合，往后每一轮仍可依靠。只按入口集合检查一轮就足够保守。更丰富的语言要区分条件为真、为假、从 `break` 离开、从 `continue` 回去时的事实。可对照 [Java 语言规范中的确定赋值](https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html)，看一条短路表达式为什么也能出现两套结论。
 

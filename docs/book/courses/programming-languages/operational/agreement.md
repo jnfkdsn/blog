@@ -114,6 +114,6 @@ e →* v₂
 
 例如 `if(true, 7, loop)` 在定理范围内。未选分支可以发散，所选程序仍能成功。对于 `loop` 和 `1 + true`，等价式两边都不成立。定理没有把二者区分开，也没有说大步推导的节点数等于小步执行的步数。
 
-[实验](../../../../../examples/programming-languages/semantics/test_semantics.py)把叶子限为 `0、1、false、true、fail、loop`，枚举最多六个节点的全部 7,170 棵树。两条执行路径都得到 504 个成功结果，其余分别卡住、报错或耗尽预算。实验能找出解释器写错了哪一条规则。上面的证明给出的是数学关系对任意大小的树和任意整数的保证。把上限改成七，再跑一遍，只改变前者的覆盖范围。
+[实验](../../../../../examples/programming-languages/semantics/tests/test_semantics.py)把叶子限为 `0、1、false、true、fail、loop`，枚举最多六个节点的全部 7,170 棵树。两条执行路径都得到 504 个成功结果，其余分别卡住、报错或耗尽预算。实验能找出解释器写错了哪一条规则。上面的证明给出的是数学关系对任意大小的树和任意整数的保证。把上限改成七，再跑一遍，只改变前者的覆盖范围。
 
 可以对照 [Software Foundations 的小步语义一章](https://softwarefoundations.cis.upenn.edu/plf-current/Smallstep.html) 中从多步执行恢复求值推导的做法。下面加入函数时，会出现一种新的困难。求值可以把一段函数体复制到应用处，下一棵语法树甚至可能比原来的更大。

@@ -8,7 +8,7 @@ CASES=['cse_equal','cse_initial','cse_update','licm_read','licm_write','unroll',
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--triton-opt',required=True,type=Path)
-    p.add_argument('--out',type=Path,default=HERE.parent/'results/loop_optimizations')
+    p.add_argument('--out',type=Path,default=HERE.parent/'runs/loop_optimizations')
     p.add_argument('--check',action='store_true');p.add_argument('--unroll-factor',type=int,default=2)
     p.add_argument('--cases',nargs='+',choices=CASES,default=CASES)
     args=p.parse_args();assert triton.__version__=='3.8.0' and args.unroll_factor>=1

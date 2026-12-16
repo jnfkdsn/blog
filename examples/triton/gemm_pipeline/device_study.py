@@ -1,6 +1,6 @@
 """Full-grid GEMM: cubin resources, exact output checks, and independent timing.
 
-Reuses observe.py's kernel and four configurations. Run collect_counters.py
+Reuses kernel.py's GEMM and four configurations. Run collect_counters.py
 separately; profiler replay durations are never used as benchmark times.
 """
 import argparse
@@ -15,11 +15,15 @@ import statistics
 import subprocess
 import time
 
-import observe
+import sys
+import triton
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from gemm_pipeline import kernel as gemm
+from labtools import resources as regs
 
 HERE = Path(__file__).resolve().parent
 SHAPE = (1024, 1024, 512)
-NAMES = list(observe.CONFIGS)[:4]
+NAMES = list(gemm.CONFIGS)[:4]
 
 
 def save(path, value):
@@ -30,7 +34,7 @@ def device(torch):
     props = torch.cuda.get_device_properties(0)
     return {"name": props.name, "sm_count": props.multi_processor_count,
             "capability": list(torch.cuda.get_device_capability()),
-            "torch": torch.__version__, "triton": observe.triton.__version__,
+            "torch": torch.__version__, "triton": triton.__version__,
             "nvidia_smi": subprocess.check_output([
                 shutil.which("nvidia-smi") or "/usr/lib/wsl/lib/nvidia-smi",
                 "--query-gpu=name,driver_version,pstate,clocks.sm,clocks.mem,temperature.gpu,utilization.gpu",
@@ -47,10 +51,10 @@ def inputs(torch, seed):
 
 def launcher(torch, name, kernel, data):
     m, n, _ = SHAPE
-    bm, bn, *_ = observe.CONFIGS[name]
+    bm, bn, *_ = gemm.CONFIGS[name]
     guarded = torch.full((m * n + 32,), -777., device="cuda")
     out = guarded[16:16 + m * n].view(m, n)
-    grid = (observe.triton.cdiv(m, bm), observe.triton.cdiv(n, bn), 1)
+    grid = (triton.cdiv(m, bm), triton.cdiv(n, bn), 1)
     return (lambda: kernel[grid](*data, out)), out, guarded
 
 
@@ -70,11 +74,11 @@ def check(torch, kernels):
 
 
 def compile_report(kernels, root):
-    tools = Path(observe.triton.__file__).parent / "backends/nvidia/bin"
+    tools = Path(triton.__file__).parent / "backends/nvidia/bin"
     rows = {}
     for name, kernel in kernels.items():
         dest = root / name
-        observe.snapshot(kernel, dest)
+        gemm.snapshot(kernel, dest)
         cubin = dest / "kernel.cubin"
         cubin.write_bytes(kernel.asm["cubin"])
         sass = subprocess.check_output([str(tools / "cuobjdump"), "-sass", str(cubin)], text=True)
@@ -95,10 +99,10 @@ def compile_report(kernels, root):
         assert canonical(sass) == canonical(sass2), "ptxas flags changed SASS"
         assert resource == res2, "ptxas flags changed resources"
         opcodes = Counter(re.findall(r"/\*[0-9a-f]+\*/\s+(?:@!?P\d+\s+)?([A-Z][A-Z0-9_.]*)\s", sass))
-        bm, bn, stages, limit, _ = observe.CONFIGS[name]
+        bm, bn, stages, limit, _ = gemm.CONFIGS[name]
         rows[name] = {"config": {"BM": bm, "BN": bn, "num_stages": stages, "maxnreg": limit},
                       "grid_ctas": (SHAPE[0] // bm) * (SHAPE[1] // bn),
-                      **observe.regs.resources(kernel), "sass_opcodes": dict(sorted(opcodes.items())),
+                      **regs.resources(kernel), "sass_opcodes": dict(sorted(opcodes.items())),
                       "ptx_sha256": hashlib.sha256(kernel.asm["ptx"].encode()).hexdigest(),
                       "ptxas_command": cmd, "reassembled_sass_matches": True}
     if set(NAMES[2:]).issubset(kernels):
@@ -171,9 +175,9 @@ def main():
     root.mkdir(parents=True, exist_ok=True)
     os.environ.setdefault("TRITON_CACHE_DIR", str(root / ".cache/triton"))
     import torch
-    assert observe.triton.__version__ == "3.8.0"
+    assert triton.__version__ == "3.8.0"
     assert torch.cuda.get_device_capability() == (8, 9)
-    kernels = {name: observe.compile_kernel(SHAPE, observe.CONFIGS[name])
+    kernels = {name: gemm.compile_kernel(SHAPE, gemm.CONFIGS[name])
                for name in ([args.variant] if args.variant else NAMES)}
     for kernel in kernels.values():
         kernel._init_handles()
@@ -189,7 +193,7 @@ def main():
         torch.cuda.profiler.stop()
         return
     report = {"shape": SHAPE, "device": device(torch), "checks": check(torch, kernels),
-              "source_sha256": hashlib.sha256((HERE / "observe.py").read_bytes()).hexdigest(),
+              "source_sha256": hashlib.sha256((HERE / "kernel.py").read_bytes()).hexdigest(),
               "reference_commit": "c01b6774b1865984607d89d89d3a10833de92037",
               "inputs": "contiguous FP16 integers in [-2, 2]; FP32 output; BK=32; no epilogue"}
     if args.mode == "compile":

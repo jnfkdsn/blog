@@ -28,7 +28,7 @@ now = load p
 
 ## 用三个 C 函数观察 LLVM 的 GVN {#先把输入控制住}
 
-下面是[同一份 C 源文件](../../../../../examples/traditional/first/loads.c)中的第一个函数。它沿用[两段视图的实验](./views.md)，用整数 0 和 1 表示假和真。
+下面是[同一份 C 源文件](../../../../../examples/traditional/comparisons/llvm/loads.c)中的第一个函数。它沿用[两段视图的实验](./views.md)，用整数 0 和 1 表示假和真。
 
 ```c
 int fell(int *a, int *b) {
@@ -40,7 +40,7 @@ int fell(int *a, int *b) {
 
 还编译了两个只接收 a 的函数。`neighbor` 把中间一行换成 `a[0] = 7`，`same` 则换成 `a[1] = 7`。三个函数都没有其他调用，所有读写都是普通的非原子、非 `volatile` 访问。实验只传入足够长、对齐且有效的数组。这几个 C 函数不带小语言的视图长度和越界检查。故意传入越界地址不能用来检验上一节的错误语义。
 
-先用 Clang 14 生成 LLVM IR，允许后续优化，再用[第 7 章的 mem2reg](../control-flow/loop-ssa.md#mem2reg)消去保存形参和局部变量的栈槽。现在查看[优化前的快照](../../../../../examples/traditional/first/results/loads-before.ll)。`fell` 中，留下了真正访问数组元素的两次读取和一次写入。
+先用 Clang 14 生成 LLVM IR，允许后续优化，再用[第 7 章的 mem2reg](../control-flow/loop-ssa.md#mem2reg)消去保存形参和局部变量的栈槽。现在查看[优化前的快照](../../../../../examples/traditional/results/loads-before.ll)。`fell` 中，留下了真正访问数组元素的两次读取和一次写入。
 
 ```llvm
 %arrayidx = getelementptr inbounds i32, i32* %a, i64 1
@@ -56,7 +56,7 @@ ret i32 %conv
 
 先把三条长指令认出来。第一条和第三条取地址指令都从 a 前进一个整数，中间那条从 b 前进零个。`%0` 就是 `old`，`%1` 就是 `now`。最后 `icmp slt` 做有符号小于比较，`zext` 把一位答案扩展成可返回的 32 位整数。
 
-下一步只运行一次 [LLVM 14 的 GVN](https://releases.llvm.org/14.0.0/docs/Passes.html#gvn-global-value-numbering)。GVN 是全局值编号（Global Value Numbering）的缩写。它会寻找能够用已有结果替代的计算。对于两条加法，可以从运算和输入判断结果是否相同。遇到读取，还得把中间对存储的影响算进去。现在到[处理后的快照](../../../../../examples/traditional/first/results/loads-after.ll)里，分别追踪返回值。
+下一步只运行一次 [LLVM 14 的 GVN](https://releases.llvm.org/14.0.0/docs/Passes.html#gvn-global-value-numbering)。GVN 是全局值编号（Global Value Numbering）的缩写。它会寻找能够用已有结果替代的计算。对于两条加法，可以从运算和输入判断结果是否相同。遇到读取，还得把中间对存储的影响算进去。现在到[处理后的快照](../../../../../examples/traditional/results/loads-after.ll)里，分别追踪返回值。
 
 ## 共用一个地址，为什么还要读两次 {#两次读取共用一个地址}
 
@@ -114,7 +114,7 @@ ret i32 %conv
 | `a[0] = 7` | 沿用 `old` | 已知为假 | 0 |
 | `a[1] = 7` | 直接用 7 | 覆盖前的数 | 1 |
 
-表中数的是这次 [LLVM IR 的指令](../../../../../examples/traditional/first/results/loads.txt)。它能帮助解释编译器利用了哪些事实，不能据此读出机器执行时间。改用不同版本或另一组优化，留下的指令也可以不同。
+表中数的是这次 [LLVM IR 的指令](../../../../../examples/traditional/results/loads.txt)。它能帮助解释编译器利用了哪些事实，不能据此读出机器执行时间。改用不同版本或另一组优化，留下的指令也可以不同。
 
 ## 能省掉读取，也能省掉边界检查吗 {#回到有边界检查的程序}
 
@@ -124,11 +124,11 @@ ret i32 %conv
 
 ## 复现三组 LLVM IR 对照 {#运行这组对照}
 
-在[实验目录](../../../../../examples/traditional/first/README.md)用 Python 3.9 或更新版本和 LLVM、Clang 14 运行 `python3 check_loads.py`。[脚本](../../../../../examples/traditional/first/check_loads.py)把两份 IR 分别编成可调用的函数。两个起点各有三种选择，`old` 取六个数，合起来可以核对 $3\times3\times6=54$ 组 `fell` 的结果和最终数组。小语言的树与图也各自运行同一批合法输入。其中两类输入还可以直接与 `neighbor` 和 `same` 对照。写错地址、少写一次或者返回错误的比较结果，都可能被这些对照抓住。
+在[实验目录](../../../../../examples/traditional/README.md)用 Python 3.9 或更新版本和 LLVM、Clang 14 运行 `python3 -m comparisons.llvm.check_loads`。[脚本](../../../../../examples/traditional/comparisons/llvm/check_loads.py)把两份 IR 分别编成可调用的函数。两个起点各有三种选择，`old` 取六个数，合起来可以核对 $3\times3\times6=54$ 组 `fell` 的结果和最终数组。小语言的树与图也各自运行同一批合法输入。其中两类输入还可以直接与 `neighbor` 和 `same` 对照。写错地址、少写一次或者返回错误的比较结果，都可能被这些对照抓住。
 
 ## 把写入放到一条分支上
 
-最后留一段[新的小程序](../../../../../examples/traditional/first/watch.toy)。如果能证明第二次读出的数等于 `saved`，最后的减法就可以直接换成 0。
+最后留一段[新的小程序](../../../../../examples/traditional/programs/watch.toy)。如果能证明第二次读出的数等于 `saved`，最后的减法就可以直接换成 0。
 
 ```text
 fn watch(a: [i32], b: [i32], i: i32, c: bool) -> i32 {
@@ -142,6 +142,6 @@ fn watch(a: [i32], b: [i32], i: i32, c: bool) -> i32 {
 
 先让两段视图长度都为 2，起点自己选。能否固定 a、b 和 i，只改变 c，就让一种情况可以沿用旧值，另一种情况必须考虑新值？再把 b 缩到只有一格。如果只盯着最后一次读取，可能漏掉什么行为？
 
-先画出能走到减法的路径，记下要保留的调用与写入，再用 `python3 frontend.py watch.toy --cfg` 看生成的块。把实参按 a、b、i、c 的顺序交给 `--run`，用 `--memory 3,11,9,5` 指定初值，就能核对自己的判断。
+先画出能走到减法的路径，记下要保留的调用与写入，再用 `python3 -m toycc programs/watch.toy --cfg` 看生成的块。把实参按 a、b、i、c 的顺序交给 `--run`，用 `--memory 3,11,9,5` 指定初值，就能核对自己的判断。
 
 现在可以把两种追踪任务分开了。读局部变量 x，要找出沿着哪些路径、哪些赋值的结果能到达这里。读 `a[i]` 时，还要认出写成 `b[j]` 的赋值是否也改动了这个位置。[第一次项目实践](../project/first-compiler.md)把它们放到同一条减法指令里。从源文件走到执行结果，看看能不能查出减号两边各自的错译。

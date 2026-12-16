@@ -42,7 +42,7 @@ fn descend(n: i32) -> i32 {
 
 ## 把实参算好，再交给被调用者
 
-调用也有一段常常被省略的准备过程。看[前端用过的函数](../../../../../examples/traditional/first/arguments.toy)。
+调用也有一段常常被省略的准备过程。看[前端用过的函数](../../../../../examples/traditional/programs/arguments.toy)。
 
 ```text
 fn take(x: i32, y: i32) -> i32 { return x }
@@ -62,11 +62,11 @@ fn shared(a: [i32]) -> i32 {
 
 如果语言允许把调用者变量本身按引用传入，就得保留那个可写位置。再看另一种情形，函数造出一个局部对象，返回后还有闭包要访问它。现在连“在函数返回时收回整帧”也要重新考察。编译器可以证明对象没有逃出这次活动，或为逃出的对象另找寿命足够长的存储。这里的小语言只借用宿主数组，禁止返回局部地址，宿主要保证借出的数组在调用期间一直有效。
 
-在 `examples/traditional/first` 下，可以先用现有执行器对照这两次调用。
+在 `examples/traditional` 下，可以先用现有执行器对照这两次调用。
 
 ```sh
-python3 ssa_cli.py backend.toy --entry descend --run 3
-python3 ssa_cli.py arguments.toy --entry shared --memory 41 --run 0:1
+python3 -m toycc --emit ssa programs/backend.toy --entry descend --run 3
+python3 -m toycc --emit ssa programs/arguments.toy --entry shared --memory 41 --run 0:1
 ```
 
 前者返回 6 并留下调用 `[0]`。后者返回 41，宿主内存却是 `[7]`。两份程序都要把一个先算出的整数带过调用。接下来要替它们决定，机器上有哪些地方允许这个数一直留着。

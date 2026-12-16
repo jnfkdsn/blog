@@ -53,11 +53,11 @@ module {
 
 **原来 `%selected` 是汇合块的参数，现在它是 `scf.if` 的结果。** 在两份 IR 中，`return` 都只需引用一个值。变化的是这个值在哪里定义，以及哪条规则把它同两侧的计算联系起来。
 
-下面用相同输入分别调用两个函数。先切换真假，再试着只改变 SCF 的假侧。路径说明按 IR 推演，返回值取自[本机执行记录](../../../../../examples/mlir/first/results/paths.json)。
+下面用相同输入分别调用两个函数。先切换真假，再试着只改变 SCF 的假侧。路径说明按 IR 推演，返回值取自[本机执行记录](../../../../../examples/mlir/ir-construction/results/paths.json)。
 
 <ChoiceTrace />
 
-修改后的 [`@adjust`](../../../../../examples/mlir/first/choices.mlir) 把常量 1 放到选择之前，假侧改成下面两行。
+修改后的 [`@adjust`](../../../../../examples/mlir/ir-construction/inputs/choices.mlir) 把常量 1 放到选择之前，假侧改成下面两行。
 
 ```text
 %dec = arith.subi %x, %one : i32
@@ -100,9 +100,9 @@ b.create<func::ReturnOp>(
 
 `TypeRange{x.getType()}` 声明这次选择交回一个与 x 同类型的值。最后的 C++ 参数 `true` 表示要创建 else 块。**程序运行时选哪一边由 `cond` 决定。** 构造器现在必须把两边都写出来。
 
-`InsertionGuard` 保存的是刚建完 `scf.if` 时外层的插入点。花括号里的代码先后进入两块，补齐各自的 `yield`。离开 C++ 作用域时，守卫恢复插入点，最后一条返回就写到了 `scf.if` 后面。[完整构造器](../../../../../examples/mlir/first/choose.cpp)中的 `buildCF` 与 `buildSCF` 接收同样的函数签名。
+`InsertionGuard` 保存的是刚建完 `scf.if` 时外层的插入点。花括号里的代码先后进入两块，补齐各自的 `yield`。离开 C++ 作用域时，守卫恢复插入点，最后一条返回就写到了 `scf.if` 后面。[完整构造器](../../../../../examples/mlir/ir-construction/src/choose.cpp)中的 `buildCF` 与 `buildSCF` 接收同样的函数签名。
 
-如果把分支里的 `scf.yield` 直接换成 `func.return`，就把两种退出混淆了。后者要求所属区域的父操作是 `func.func`，这里直接的父操作却是 `scf.if`。验证器会[拒绝这份改动](../../../../../examples/mlir/first/results/diagnostics.txt)。嵌套两层选择时也一样，内层 `yield` 先交给内层选择，外层还可以继续做别的计算。
+如果把分支里的 `scf.yield` 直接换成 `func.return`，就把两种退出混淆了。后者要求所属区域的父操作是 `func.func`，这里直接的父操作却是 `scf.if`。验证器会[拒绝这份改动](../../../../../examples/mlir/ir-construction/results/diagnostics.txt)。嵌套两层选择时也一样，内层 `yield` 先交给内层选择，外层还可以继续做别的计算。
 
 ## 一侧提前返回，剩下的语句放在哪里
 
@@ -146,7 +146,7 @@ return %r : i32
 
 `arith.select` 在两个已经提供的值中选一个。执行到它时，前一行调用早已发生。选中 `%x` 只能让结果不取 `%y`，撤不回这次调用。
 
-让 [`outside`](../../../../../examples/mlir/first/runtime.c) 记下来过几次、收到了什么，然后原样返回输入。对输入 10，[三份实际执行结果](../../../../../examples/mlir/first/results/paths.json)如下。
+让 [`outside`](../../../../../examples/mlir/ir-construction/src/runtime.c) 记下来过几次、收到了什么，然后原样返回输入。对输入 10，[三份实际执行结果](../../../../../examples/mlir/ir-construction/results/paths.json)如下。
 
 | 程序 | 条件为真 | 条件为假 |
 |---|---|---|
@@ -160,7 +160,7 @@ return %r : i32
 
 ## 从 scf.if 到显式分支与汇合块 {#把结构化选择展开一次}
 
-最后检查第一章留下的那一步。对[同一份模块](../../../../../examples/mlir/first/results/choose.mlir)运行 `mlir-opt --convert-scf-to-cf`。在 LLVM 20.1.8 的[转换结果](../../../../../examples/mlir/first/results/choose-cf.mlir)中，原来假侧的 `scf.yield %x` 变成了 `cf.br ^bb3(%arg1 : i32)`。`%arg1` 就是输入 x。真侧传的是加法的结果 `%0`。接着出现下面几行。
+最后检查第一章留下的那一步。对[同一份模块](../../../../../examples/mlir/ir-construction/results/choose.mlir)运行 `mlir-opt --convert-scf-to-cf`。在 LLVM 20.1.8 的[转换结果](../../../../../examples/mlir/ir-construction/results/choose-cf.mlir)中，原来假侧的 `scf.yield %x` 变成了 `cf.br ^bb3(%arg1 : i32)`。`%arg1` 就是输入 x。真侧传的是加法的结果 `%0`。接着出现下面几行。
 
 ```text
 ^bb3(%1: i32):

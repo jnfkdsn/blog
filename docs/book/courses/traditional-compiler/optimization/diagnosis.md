@@ -34,7 +34,7 @@ store p v                    store p v
 
 单看定义到使用的关系，`store` 需要 p 和 v，在它之前算出这两个值就够了。两份程序都满足。可左边的取址可能结束整个执行，右边的调用又会留下可见记录。二者之间还有一条**由求值规则规定的先后关系**，它没有表现为一条 SSA 数据边。
 
-把指令换回去可以修好这个例子。要检查自己是否真的理解原因，再看[同一文件](../../../../../examples/traditional/first/failures.toy)里没有任何数组的 `sum`。
+把指令换回去可以修好这个例子。要检查自己是否真的理解原因，再看[同一文件](../../../../../examples/traditional/programs/failures.toy)里没有任何数组的 `sum`。
 
 ```text
 return outside(3) + (x + 1)
@@ -53,24 +53,24 @@ return outside(3) + (x + 1)
 
 ## 沿优化快照定位第一次执行分歧
 
-进入 `examples/traditional/first`。前两条命令运行正常编译路径。第三条在副本上制造错误，并展示[实际差异](../../../../../examples/traditional/first/results/opt-faults.txt)。
+进入 `examples/traditional`。前两条命令运行正常编译路径。第三条在副本上制造错误，并展示[实际差异](../../../../../examples/traditional/results/opt-faults.txt)。
 
 ```sh
-python3 ssa_cli.py failures.toy --entry write \
+python3 -m toycc --emit ssa programs/failures.toy --entry write \
     --memory 9 --opt --run 0:1 1
-python3 ssa_cli.py failures.toy --entry sum \
+python3 -m toycc --emit ssa programs/failures.toy --entry sum \
     --opt --run 2147483647
-python3 opt_demo.py faults
+python3 -m experiments.optimization.opt_demo faults
 ```
 
 `--run` 先比较源语言的树解释器和普通控制流图，再执行两种构造方法产生的 SSA，以及各自优化后的版本。它们可以走过不同的基本块，甚至有不同数目的指令。比较时保留的共同观察是**返回值及其类型或错误类别、按顺序发生的外部调用、宿主拿回的数组**。
 
-有一个很隐蔽的实验错误。若 a 和 b 原本共享一块数组，每次运行前分别深拷贝两个视图，就会把共享内存拆成两块。这样测上千万次，也碰不到[`mark` 中的别名反例](./forwarding.md)。[测试程序](../../../../../examples/traditional/first/test_optimizer.py)每次把实参和宿主数组作为一个整体复制，既隔离各次执行，又保留内部共享。
+有一个很隐蔽的实验错误。若 a 和 b 原本共享一块数组，每次运行前分别深拷贝两个视图，就会把共享内存拆成两块。这样测上千万次，也碰不到[`mark` 中的别名反例](./forwarding.md)。[测试程序](../../../../../examples/traditional/tests/test_optimizer.py)每次把实参和宿主数组作为一个整体复制，既隔离各次执行，又保留内部共享。
 
 发现分歧后，固定源文件、输入、构造方法、优化顺序和轮数。用 `--method idf --opt --trace` 取出一份快照序列。再把 `--trace` 和 `--run` 一起使用，可以对自己的文件逐步执行，遇到观察结果不符就停下。运行时两种构造方法都参与比较，不需要指定 `--method`。
 
 ```sh
-python3 ssa_cli.py memory.toy --entry decide \
+python3 -m toycc --emit ssa programs/memory.toy --entry decide \
     --opt --trace --memory 9 --run 0:1
 ```
 

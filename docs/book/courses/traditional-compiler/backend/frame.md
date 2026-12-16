@@ -14,7 +14,7 @@ pageClass: compact-tables
 
 ## 在一张栈图里标出两种不同的保存
 
-看默认两个可分配寄存器时的 `swap`。[分配记录](../../../../../examples/traditional/first/results/backend-scan.txt)要求用到 `%rbx`，还为三个虚拟名字准备独立槽。进入函数，先压入旧 `%rbp`，再令当前 `%rbp` 等于此时的 `%rsp`。接下来的地址都从这个固定点计算。
+看默认两个可分配寄存器时的 `swap`。[分配记录](../../../../../examples/traditional/results/backend-scan.txt)要求用到 `%rbx`，还为三个虚拟名字准备独立槽。进入函数，先压入旧 `%rbp`，再令当前 `%rbp` 等于此时的 `%rsp`。接下来的地址都从这个固定点计算。
 
 ```text
 高地址
@@ -45,7 +45,7 @@ $$
 8(s+m)+p \equiv 0 \pmod {16}.
 $$
 
-[frame_for](../../../../../examples/traditional/first/x86.py) 把所有函数统一处理，取 `p = (-8 * (s + m)) % 16`。其中寄存器空间用 `pushq` 逐个获得，`subq` 只需再扣掉 `8m+p`。若把寄存器的字节数再扣一次，下面这张表就对不上了。
+[frame_for](../../../../../examples/traditional/toycc/backend/x86/x86.py) 把所有函数统一处理，取 `p = (-8 * (s + m)) % 16`。其中寄存器空间用 `pushq` 逐个获得，`subq` 只需再扣掉 `8m+p`。若把寄存器的字节数再扣一次，下面这张表就对不上了。
 
 | 同一分配器 | s | m | p | 另减的字节数 |
 |---|---:|---:|---:|---:|
@@ -55,7 +55,7 @@ $$
 
 前两行同样扣了八字节。`pressure` 在里面存了 c，`bridge` 却只为了对齐而把它留空。若像手写版那样不使用帧指针，就得重新计算起点，不能直接照抄这个公式。
 
-再算一次[调度改变了比较位置的 unused](./schedule.md)。两个版本都保存一个 `%rbx`。调度前有两个槽，`16 + 8` 字节，最后八个字节用于对齐。调度后多出的第三个槽正好占掉那八字节。两份[实际汇编](../../../../../examples/traditional/first/results/backend-choices.txt)里都有 `subq $24, %rsp`。要找多出来的工作，可以查哪一处把 y 存到了栈上、哪一次比较又取回它。只比较两条序言就漏掉了这件事。
+再算一次[调度改变了比较位置的 unused](./schedule.md)。两个版本都保存一个 `%rbx`。调度前有两个槽，`16 + 8` 字节，最后八个字节用于对齐。调度后多出的第三个槽正好占掉那八字节。两份[实际汇编](../../../../../examples/traditional/results/backend-choices.txt)里都有 `subq $24, %rsp`。要找多出来的工作，可以查哪一处把 y 存到了栈上、哪一次比较又取回它。只比较两条序言就漏掉了这件事。
 
 ## 序言结束，下一条执行哪一块
 
@@ -73,16 +73,16 @@ $$
 
 **逻辑入口**由程序表示规定，**物理排列**由后端决定。两块之间没有跳转时，机器才会自然落到后面那一块。这里连序言也有这样一条隐含的边。
 
-[Machine.layout](../../../../../examples/traditional/first/machine.py) 先给出 A，其他块保持相对顺序。区间的点编号、位置报告和汇编都采用这份排列。当前普通块末尾都有显式控制转移。将来若想省去一条跳到紧邻块的指令，就得在重新排块时再次核对这条边。也可以在序言末尾明确跳到 A，让入口位置不再受限。
+[Machine.layout](../../../../../examples/traditional/toycc/backend/x86/machine.py) 先给出 A，其他块保持相对顺序。区间的点编号、位置报告和汇编都采用这份排列。当前普通块末尾都有显式控制转移。将来若想省去一条跳到紧邻块的指令，就得在重新排块时再次核对这条边。也可以在序言末尾明确跳到 A，让入口位置不再受限。
 
 ```sh
-python3 -m unittest test_backend.Mechanics.test_layout
-python3 -m unittest test_backend.Execution.test_entry_fallthrough
+python3 -m unittest tests.test_backend.Mechanics.test_layout
+python3 -m unittest tests.test_backend.Execution.test_entry_fallthrough
 ```
 
 ## 从每个出口都能回到同一位调用者
 
-读[实际汇编](../../../../../examples/traditional/first/results/backend-scan-asm.txt)的 `toy_fn_swap`。正常出口把差放进 `%eax`，溢出出口先更新错误码。两条路都汇入同一个尾声。
+读[实际汇编](../../../../../examples/traditional/results/backend-scan-asm.txt)的 `toy_fn_swap`。正常出口把差放进 `%eax`，溢出出口先更新错误码。两条路都汇入同一个尾声。
 
 ```text
 .L.swap.done:
@@ -94,10 +94,10 @@ python3 -m unittest test_backend.Execution.test_entry_fallthrough
 
 第一步退回到保存旧 `%rbx` 的地方。接着两次弹栈，对应序言中的两次压栈，次序刚好反过来。最后 `ret` 看见的才是宿主留下的返回地址。函数调用嵌套多少层都可以使用同一组相对偏移，每次进入都会建立新的参照点。
 
-怎样观察一个函数悄悄改坏了调用者的值？[probe.s](../../../../../examples/traditional/first/probe.s) 先保护自己的调用者，再给 `%rbx` 与 `%r12–%r15` 放入五个不同的 64 位数。调用生成函数，回来后逐个比较。改变种子可以避免碰巧写回相同的数，只查低 32 位还会漏掉高位损坏。
+怎样观察一个函数悄悄改坏了调用者的值？[probe.s](../../../../../examples/traditional/runtime/probe.s) 先保护自己的调用者，再给 `%rbx` 与 `%r12–%r15` 放入五个不同的 64 位数。调用生成函数，回来后逐个比较。改变种子可以避免碰巧写回相同的数，只查低 32 位还会漏掉高位损坏。
 
 ```sh
-python3 -m unittest test_backend.Execution.test_preservation
+python3 -m unittest tests.test_backend.Execution.test_preservation
 ```
 
 测试用 `hold` 让五个整数一起活过一次调用。开放六个可分配寄存器时，五个保留寄存器都有机会派上用场。测试还让第一个加法溢出，检查连一次 `outside` 都没有走到的早退路径。这和直接检查 `hold` 的返回值是两项不同的实验。

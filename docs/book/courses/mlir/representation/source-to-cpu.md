@@ -10,7 +10,7 @@ pageClass: compact-tables mlir-intro
 
 <span id="从源文件一直走到-cpu"></span>
 
-把两份源文件里的一行并排放好。左边是 [shadow](../../../../../examples/mlir/first/shadow.toy)，右边是 [update](../../../../../examples/mlir/first/update.toy)。
+把两份源文件里的一行并排放好。左边是 [shadow](../../../../../examples/mlir/ir-construction/inputs/shadow.toy)，右边是 [update](../../../../../examples/mlir/ir-construction/inputs/update.toy)。
 
 ```text
 var x: i32 = x + 1         x = x + 1
@@ -22,15 +22,14 @@ var x: i32 = x + 1         x = x + 1
 
 ## 同一棵语法树，怎样对照四种实现 {#四条路从哪一步分开}
 
-在 `blog/examples/mlir/first` 目录，用[传统编译原理的前端](../../../../../examples/traditional/first/frontend.py)读入本章的源文件。只运行下面几行需要 Python 3.9 或更高版本。
+在 `blog/examples/mlir/ir-construction` 目录，用[传统编译原理的前端](../../../../../examples/traditional/toycc/frontend/source.py)读入本章的源文件。[这段实验](../../../../../examples/mlir/ir-construction/read_source.py)固定比较 `true, 10`。MLIR 包已带所需的前端和普通图模块，只需 Python 3.9 或更高版本。
 
 ```bash
-front=../../traditional/first/frontend.py
-python3 "$front" shadow.toy --tokens
-python3 "$front" shadow.toy --ast
-python3 "$front" shadow.toy
-python3 "$front" shadow.toy --run true 10
-python3 "$front" update.toy --run true 10
+python3 read_source.py shadow tokens
+python3 read_source.py shadow ast
+python3 read_source.py shadow bound
+python3 read_source.py shadow run
+python3 read_source.py update run
 ```
 
 词法器认出 `var`，解析器于是选择声明节点，保留了名字、声明类型和初值。绑定器先检查初值，再为内层 x 引入 2 号。把两棵绑定树在条件内部的部分抽出来看，变动一共有两处。
@@ -63,7 +62,7 @@ discard                     discard
 
 ## 从源程序的变量追到 LLVM 的 φ {#在出口寻找那个-1-号}
 
-按[实验说明](../../../../../examples/mlir/first/README.md)把 `LLVM` 指向 LLVM/MLIR 20.1.8 的构建目录。下面的第一条会构建并运行本单元的整组实验。后面两条可以单独重放生成阶段。
+按[实验说明](../../../../../examples/mlir/ir-construction/README.md)把 `LLVM` 指向 LLVM/MLIR 20.1.8 的构建目录。下面的第一条会构建并运行本单元的整组实验。后面两条可以单独重放生成阶段。
 
 ```bash
 python3 -B unit.py "$LLVM"
@@ -71,11 +70,11 @@ runs/build/from_tree cf < runs/source.json
 runs/build/from_tree scf < runs/source.json
 ```
 
-[脚本的 source_pipeline](../../../../../examples/mlir/first/unit.py)直接读取三份 `.toy`，把文件生成的节点与手工写出的树对照，包括声明编号、表达式类型、嵌套和行号。随后真正序列化给 C++ 的是**从文件生成的树**。字符范围留在前端，JSON 只把行号传下去。
+[脚本的 source_pipeline](../../../../../examples/mlir/ir-construction/unit.py)直接读取三份 `.toy`，把文件生成的节点与手工写出的树对照，包括声明编号、表达式类型、嵌套和行号。随后真正序列化给 C++ 的是**从文件生成的树**。字符范围留在前端，JSON 只把行号传下去。
 
-看 [CF 的输出](../../../../../examples/mlir/first/results/source-cf.mlir)。`@shadow` 真侧算出的 `%0` 被调用读过之后，出了分支就不再需要它。两条边都不带实参，最后直接返回入口的 `%arg1`。`@update` 的真侧却把 `%0` 送进了汇合块，假侧送来的仍是 `%arg1`。在 [SCF 的输出](../../../../../examples/mlir/first/results/source-scf.mlir)里，同一个差别表现为 `scf.if` 有没有结果。
+看 [CF 的输出](../../../../../examples/mlir/ir-construction/results/source-cf.mlir)。`@shadow` 真侧算出的 `%0` 被调用读过之后，出了分支就不再需要它。两条边都不带实参，最后直接返回入口的 `%arg1`。`@update` 的真侧却把 `%0` 送进了汇合块，假侧送来的仍是 `%arg1`。在 [SCF 的输出](../../../../../examples/mlir/ir-construction/results/source-scf.mlir)里，同一个差别表现为 `scf.if` 有没有结果。
 
-继续看[直接生成 CF 这一路的 LLVM IR](../../../../../examples/mlir/first/results/source-cf.ll)。以下几行来自 `@update`，省去前驱注释。
+继续看[直接生成 CF 这一路的 LLVM IR](../../../../../examples/mlir/ir-construction/results/source-cf.ll)。以下几行来自 `@update`，省去前驱注释。
 
 ```llvm
 7:
@@ -83,13 +82,13 @@ runs/build/from_tree scf < runs/source.json
   ret i32 %8
 ```
 
-沿假侧的 6 号块过来，`phi` 取形参 `%1`。沿真侧的 3 号块过来，它取加法结果 `%4`。这就是块参数在 LLVM IR 中的对应物。`%4` 和前面的 `%0` 恰好来自同一个加法，不同表示可以各自编号。追踪时要认准加法的输入和它通往哪条边。再查[经过 SCF 的版本](../../../../../examples/mlir/first/results/source-scf.ll)，多出来的跳转块可能会改变前驱编号。
+沿假侧的 6 号块过来，`phi` 取形参 `%1`。沿真侧的 3 号块过来，它取加法结果 `%4`。这就是块参数在 LLVM IR 中的对应物。`%4` 和前面的 `%0` 恰好来自同一个加法，不同表示可以各自编号。追踪时要认准加法的输入和它通往哪条边。再查[经过 SCF 的版本](../../../../../examples/mlir/ir-construction/results/source-scf.ll)，多出来的跳转块可能会改变前驱编号。
 
-将这些文件编译成可调用函数还有几步。[run.py](../../../../../examples/mlir/first/run.py) 插入一个接收两个 32 位整数的入口，先把第一个与零比较，再把得到的 `i1` 传给原函数。这样 Python 端只需按两个 32 位整数的约定调用。之后转到 LLVM 方言，翻译为 LLVM IR，用 `llc` 生成目标文件，最后与[记录调用的 C 代码](../../../../../examples/mlir/first/runtime.c)链接成动态库。每次调用前都先清空日志。
+将这些文件编译成可调用函数还有几步。[run.py](../../../../../examples/mlir/ir-construction/run.py) 插入一个接收两个 32 位整数的入口，先把第一个与零比较，再把得到的 `i1` 传给原函数。这样 Python 端只需按两个 32 位整数的约定调用。之后转到 LLVM 方言，翻译为 LLVM IR，用 `llc` 生成目标文件，最后与[记录调用的 C 代码](../../../../../examples/mlir/ir-construction/src/runtime.c)链接成动态库。每次调用前都先清空日志。
 
 ## 返回值相同，调用记录却不同 {#有时返回值完全看不出问题}
 
-第三个源文件 [nested.toy](../../../../../examples/mlir/first/nested.toy) 在两条继续的路径上都返回 `outside(7)`。即使传错 x，最后这一步仍然得到 7。于是把调用参数也列在[观察结果](../../../../../examples/mlir/first/results/source.txt)里。
+第三个源文件 [nested.toy](../../../../../examples/mlir/ir-construction/inputs/nested.toy) 在两条继续的路径上都返回 `outside(7)`。即使传错 x，最后这一步仍然得到 7。于是把调用参数也列在[观察结果](../../../../../examples/mlir/ir-construction/results/source.txt)里。
 
 | 程序 | 输入 | 返回值 | `outside` 依次收到 |
 |---|---|---|---|
@@ -99,13 +98,13 @@ runs/build/from_tree scf < runs/source.json
 | `nested` | `true, -1` | 7 | `[0, 7]` |
 | `nested` | `false, -1` | 7 | `[-1, 7]` |
 
-最后两行正好区分“执行过加法”和“没有执行加法”。如果把真侧送出的值换回旧 x，两行的返回值和调用次数仍然完全一样，第一处调用却会收到错误的数。第一篇里[真正改坏一条边的实验](../../../../../examples/mlir/first/results/wrong-nested.txt)就能暴露它。
+最后两行正好区分“执行过加法”和“没有执行加法”。如果把真侧送出的值换回旧 x，两行的返回值和调用次数仍然完全一样，第一处调用却会收到错误的数。第一篇里[真正改坏一条边的实验](../../../../../examples/mlir/ir-construction/results/wrong-nested.txt)就能暴露它。
 
-三份源文件各取两种条件和 −12 至 12，共 150 组。每次都将四条路径逐一与事先给出的预期核对。另有[传统课原版的五个函数](../../../../../examples/traditional/first/check_mlir.py)，其中 `shadow` 和 `update` 使用常量 7。它们有各自的预期，不能把两组同名函数当作同一份输入。
+三份源文件各取两种条件和 −12 至 12，共 150 组。每次都将四条路径逐一与事先给出的预期核对。另有[传统课原版的五个函数](../../../../../examples/mlir/ir-construction/check_mlir.py)，其中 `shadow` 和 `update` 使用常量 7。它们有各自的预期，不能把两组同名函数当作同一份输入。
 
 ## 把验证器诊断与执行结果放在一起 {#让不同的错误在不同地方暴露}
 
-[随文工程](../../../../../examples/mlir/first/README.md)把同一批已经绑定的树交给树解释器、普通控制流图执行器和两个 C++ 生成器。两份 MLIR 都先验证，再编译到 CPU 执行。这里用到了四种互相补充的观察。
+[随文工程](../../../../../examples/mlir/ir-construction/README.md)把同一批已经绑定的树交给树解释器、普通控制流图执行器和两个 C++ 生成器。两份 MLIR 都先验证，再编译到 CPU 执行。这里用到了四种互相补充的观察。
 
 | 刻意制造的变化 | 在哪里发现 |
 |---|---|
@@ -114,12 +113,12 @@ runs/build/from_tree scf < runs/source.json
 | 把循环回边的新值换成旧值 | 类型和支配仍然合规，[运行求和](./loop-carried-values.md#算对了-却没有带走)才看到结果不同 |
 | 把 `outside(x)` 提到提前返回之前 | [返回值相同](./region-results.md#把它改写成-select-会怎样)，调用记录却不同 |
 
-检查通过也有范围。[记录](../../../../../examples/mlir/first/results/trees.txt)列出部分具体输入，完整脚本对 12 棵树分别试了两种条件和 −12 到 12 的整数。加法均不溢出。生成器支持直接读写局部标量、比较、加法、对 `outside` 的调用、分支和没有中途退出的循环。循环体内的 `return`、`break`、`continue` 以及短路逻辑暂时不支持。它也没有实现小语言要求的溢出诊断。若地址能够逃逸，或一次调用能通过别名修改局部变量，只换一张编译时的表就不够了。
+检查通过也有范围。[记录](../../../../../examples/mlir/ir-construction/results/trees.txt)列出部分具体输入，完整脚本对 12 棵树分别试了两种条件和 −12 到 12 的整数。加法均不溢出。生成器支持直接读写局部标量、比较、加法、对 `outside` 的调用、分支和没有中途退出的循环。循环体内的 `return`、`break`、`continue` 以及短路逻辑暂时不支持。它也没有实现小语言要求的溢出诊断。若地址能够逃逸，或一次调用能通过别名修改局部变量，只换一张编译时的表就不够了。
 
 <details>
 <summary>对照 C++ 和生成物</summary>
 
-在仓库的 `examples/mlir/first` 目录，把 `LLVM` 设为 LLVM/MLIR 20.1.8 的构建目录。运行环境和依赖见[实验说明](../../../../../examples/mlir/first/README.md)。
+在仓库的 `examples/mlir/ir-construction` 目录，把 `LLVM` 设为 LLVM/MLIR 20.1.8 的构建目录。运行环境和依赖见[实验说明](../../../../../examples/mlir/ir-construction/README.md)。
 
 ```sh
 python3 -B unit.py "$LLVM"
@@ -129,9 +128,9 @@ runs/build/from_tree scf \
   < runs/trees.json
 ```
 
-[unit.py](../../../../../examples/mlir/first/unit.py)里的 `cases` 列出原始树，`tree.bind` 赋予声明编号并检查类型。生成器接收它们的 JSON 表示。打开 [from_tree.cpp](../../../../../examples/mlir/first/from_tree.cpp) 时，从 `sequence` 和 `branch` 就能跟到合流。看 `loop` 可以找到预建的头参数。结构化部分的 `update` 处理不含返回的语句，`finish` 处理必须决定函数返回值的路径。
+[unit.py](../../../../../examples/mlir/ir-construction/unit.py)里的 `cases` 列出原始树，`tree.bind` 赋予声明编号并检查类型。生成器接收它们的 JSON 表示。打开 [from_tree.cpp](../../../../../examples/mlir/ir-construction/src/from_tree.cpp) 时，从 `sequence` 和 `branch` 就能跟到合流。看 `loop` 可以找到预建的头参数。结构化部分的 `update` 处理不含返回的语句，`finish` 处理必须决定函数返回值的路径。
 
-带 `--locations` 的输出中，`loc("update":3:1)` 指到示例 `update` 的第 3 行。从前端传给生成器的 JSON 只保留行号，列号统一取 1。要指到加号本身还得由前端保留更细的源范围。可以把[结构化版本再次展开](../../../../../examples/mlir/first/results/trees-scf-cf.mlir)，比较 `@nested` 的调用有几份，实际一次走过几份。
+带 `--locations` 的输出中，`loc("update":3:1)` 指到示例 `update` 的第 3 行。从前端传给生成器的 JSON 只保留行号，列号统一取 1。要指到加号本身还得由前端保留更细的源范围。可以把[结构化版本再次展开](../../../../../examples/mlir/ir-construction/results/trees-scf-cf.mlir)，比较 `@nested` 的调用有几份，实际一次走过几份。
 
 </details>
 
@@ -161,7 +160,7 @@ python3 -B try_ir.py "$LLVM" \
   collect.mlir collect 1 -1
 ```
 
-[这个小程序](../../../../../examples/mlir/first/try_ir.py)会编译并运行你提供的本地代码，只用于自己信任的输入。最后两个数分别给 c 和 x。它只打印观察到的结果，不提供参考实现。最后试着把循环体里的局部声明换成对外面 x 的赋值。原先的输入能分辨两份程序吗？
+[这个小程序](../../../../../examples/mlir/ir-construction/try_ir.py)会编译并运行你提供的本地代码，只用于自己信任的输入。最后两个数分别给 c 和 x。它只打印观察到的结果，不提供参考实现。最后试着把循环体里的局部声明换成对外面 x 的赋值。原先的输入能分辨两份程序吗？
 
 ---
 

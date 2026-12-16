@@ -32,10 +32,10 @@ fn f(c: bool, x: i32) -> i32 {
 
 <LabEntry name="workshop" />
 
-包中的[前端手册](../../../examples/traditional/workshop/README.md)列出各步文法和输出。打开[公开用例](../../../examples/traditional/workshop/cases.py)，在[空入口](../../../examples/traditional/workshop/main.py)接入自己的实现。[检查器](../../../examples/traditional/workshop/check.py)每次把一个 JSON 请求交给你的程序。写好记号扫描后，在 `examples/traditional/workshop` 运行
+包中的[前端手册](../../../examples/traditional/workshop/README.md)列出各步文法和输出。把空入口复制到自己的项目里，可以保留独立的修改历史。下方命令按直接使用解压副本演示。打开[公开用例](../../../examples/traditional/workshop/fixtures/cases.py)，在[空入口](../../../examples/traditional/workshop/starter/main.py)接入自己的实现。[检查器](../../../examples/traditional/workshop/check.py)每次把一个 JSON 请求交给你的程序。写好记号扫描后，在 `examples/traditional/workshop` 运行
 
 ```sh
-python3 check.py --stage scan -- python3 main.py
+python3 check.py --stage scan -- python3 starter/main.py
 ```
 
 把 `scan` 换成 `parse`、`bind`、`run` 即可分组检查。使用 C++ 等语言时，替换 `--` 后的命令即可。包里的另一份[图与 SSA 手册](../../../examples/traditional/workshop/BRIDGE.md)从循环开始。尚未写前端，也可以用 `python3 bridge.py --case count --trace` 观察一张图怎样接收四组输入。
@@ -61,17 +61,17 @@ python3 check.py --stage scan -- python3 main.py
 
 ## 改写与验证　保存程序行为 {#scalar}
 
-**7　标量优化，第 14 章。** 从第 6 项留下的 SSA，或用 [scalar.toy](../../../examples/traditional/first/scalar.toy) 生成的图开始。先让已知分支排除一条边，修正合流处的输入，再尝试[删除无用计算](../courses/traditional-compiler/optimization/dead.md)。把一个没人读取结果的表达式换成可能溢出的运算，检查自己保留了哪些行为。每改一次图就保存一份执行结果，定位第一次分歧。这里可以合法地删指令或改边，第 6 项要求逐条对应的检查器已经不适用。
+**7　标量优化，第 14 章。** 从第 6 项留下的 SSA，或用 [scalar.toy](../../../examples/traditional/programs/scalar.toy) 生成的图开始。先让已知分支排除一条边，修正合流处的输入，再尝试[删除无用计算](../courses/traditional-compiler/optimization/dead.md)。把一个没人读取结果的表达式换成可能溢出的运算，检查自己保留了哪些行为。每改一次图就保存一份执行结果，定位第一次分歧。这里可以合法地删指令或改边，第 6 项要求逐条对应的检查器已经不适用。
 
 **8　内存或循环优化，第 15–17 章。** 选一条变换规则，列出依赖的事实、改写会使哪些事实失效。用[可能重叠的地址](#alias)或一次也不进入的循环试着推翻这条规则。保存能触发变化的输入，也保存必须拒绝变换的输入。
 
-[实践二](../courses/traditional-compiler/project/optimizer.md)把自己的优化接进编译器。用参考工程时，`python3 try_pass.py` 的空实现会打印两个 `False`。这只说明两份 SSA 都没发生变化。只有改写确实命中，再检查行为，才检验到了新规则。
+[实践二](../courses/traditional-compiler/project/optimizer.md)把自己的优化接进编译器。用参考工程时，`python3 -m experiments.optimization.try_pass` 的空实现会打印两个 `False`。这只说明两份 SSA 都没发生变化。只有改写确实命中，再检查行为，才检验到了新规则。
 
 ## 从优化到交付　把函数交给别人
 
 **9　指令选择和退出 SSA，第 18–20 章。** 先手写一个能被 C 调用的函数，再把 SSA 值映射到机器操作，把 φ 拆成各条入边上的复制。用一个交换环检验[并行复制](../courses/traditional-compiler/backend/parallel.md)，确认第一个写入不会破坏第二个读取。留下虚拟位置的读写和调用限制。可以先把所有值放在栈上，走通一次第 11 项，给寄存器分配留一份对照。
 
-**10　分配位置，第 21 章。** 拿自己的机器块或[参考工程的指令选择结果](../../../examples/traditional/first/machine.py)，输出每个活跃值的位置和溢出决定。选一个调用后仍需使用的值，再选一个跨回边的值，沿两条路径检查它们。下面的[分配实验](#swap)演示怎样把寄存器预算和算法的影响分开。
+**10　分配位置，第 21 章。** 拿自己的机器块或[参考工程的指令选择结果](../../../examples/traditional/toycc/backend/x86/machine.py)，输出每个活跃值的位置和溢出决定。选一个调用后仍需使用的值，再选一个跨回边的值，沿两条路径检查它们。下面的[分配实验](#swap)演示怎样把寄存器预算和算法的影响分开。
 
 **11　机器代码和接口，第 22–23 章。** 生成可汇编的函数，检查栈帧、符号、重定位和外部调用。把目标文件交给一份独立编译的宿主，分别走完正常返回和错误返回。宿主能否只凭你的接口说明正确调用它？
 
@@ -81,23 +81,27 @@ python3 check.py --stage scan -- python3 main.py
 
 <LabEntry name="traditional" />
 
-以下实验均在 `examples/traditional/first` 运行。[工程手册](../../../examples/traditional/first/README.md)按章给出更多输入与工具版本。把[局部声明](../../../examples/traditional/first/shadow.toy)换成[对形参赋值](../../../examples/traditional/first/update.toy)，第一处可见差异出现在返回值。
+以下实验均在 `examples/traditional` 运行。[源码路线](../../../examples/traditional/README.md)从命令行走到各个模块，[复现手册](../../../examples/traditional/GUIDE.md)按章列出输入和工具版本。
+
+从 [driver.py](../../../examples/traditional/toycc/driver.py) 看编译器，`read_module` 交出绑定树与普通图，`build_ssa` 接受普通图，`assembly` 把一组函数编成汇编。要单独观察一个停点，在 `python3 -m toycc programs/update.toy` 后加 `--emit ast`、`--emit cfg`、`--emit ssa` 或 `--emit asm`。
+
+把[局部声明](../../../examples/traditional/programs/shadow.toy)换成[对形参赋值](../../../examples/traditional/programs/update.toy)，第一处可见差异出现在返回值。
 
 ```sh
-python3 frontend.py update.toy --run true 10
-python3 ssa_cli.py shadow.toy --method idf
-python3 ssa_cli.py update.toy --method idf
+python3 -m toycc programs/update.toy --run true 10
+python3 -m toycc --emit ssa programs/shadow.toy --method idf
+python3 -m toycc --emit ssa programs/update.toy --method idf
 ```
 
 在 `shadow` 里，写进去的是内层变量，出口直接返回形参 `v1`。在 `update` 里，经过真分支才会改写形参，出口处的 `phi [v1.2, B1] [v1, B2]` 要根据来路取值。同一行 `return x`，先要靠绑定决定读的是谁，再由控制流决定读到哪一次写入。
 
 ### 内存读取消除的反例 {#alias}
 
-[mark.toy](../../../examples/traditional/first/mark.toy) 在入口读一次 `a[0]`，在出口又读一次。中间只写过 b。先看下面两次调用里，哪一次能用原值替换第二次读取。
+[mark.toy](../../../examples/traditional/programs/mark.toy) 在入口读一次 `a[0]`，在出口又读一次。中间只写过 b。先看下面两次调用里，哪一次能用原值替换第二次读取。
 
 ```sh
-python3 ssa_cli.py mark.toy --opt --memory 0,99 --run 0:1 1:1 1
-python3 ssa_cli.py mark.toy --opt --memory 0,99 --run 0:1 0:1 1
+python3 -m toycc --emit ssa programs/mark.toy --opt --memory 0,99 --run 0:1 1:1 1
+python3 -m toycc --emit ssa programs/mark.toy --opt --memory 0,99 --run 0:1 0:1 1
 ```
 
 `0:1` 表示从第 0 格起借用一格。a 固定从第 0 格开始，b 的起点是唯一改动。
@@ -111,13 +115,13 @@ python3 ssa_cli.py mark.toy --opt --memory 0,99 --run 0:1 0:1 1
 
 ### 交换循环的寄存器分配 {#swap}
 
-[backend.toy](../../../examples/traditional/first/backend.toy) 里的 `swap` 每轮交换 x 和 y。只用 Python 就能生成三份报告和汇编。以下命令会写入 `runs` 下指定的文件。
+[backend.toy](../../../examples/traditional/programs/backend.toy) 里的 `swap` 每轮交换 x 和 y。只用 Python 就能生成三份报告和汇编。以下命令会写入 `runs` 下指定的文件。
 
 ```sh
 mkdir -p runs
-python3 x86.py backend.toy --alloc scan --regs 2 --report runs/scan2.txt -o runs/scan2.s
-python3 x86.py backend.toy --alloc scan --regs 3 --report runs/scan3.txt -o runs/scan3.s
-python3 x86.py backend.toy --alloc color --regs 3 --report runs/color3.txt -o runs/color3.s
+python3 -m toycc --emit asm programs/backend.toy --alloc scan --regs 2 --report runs/scan2.txt -o runs/scan2.s
+python3 -m toycc --emit asm programs/backend.toy --alloc scan --regs 3 --report runs/scan3.txt -o runs/scan3.s
+python3 -m toycc --emit asm programs/backend.toy --alloc color --regs 3 --report runs/color3.txt -o runs/color3.s
 ```
 
 在每份报告里找到 `swap params` 后的 `save` 行，读出 `slots`。再看汇编的 `.L.swap.B2`。减法后第一条 `movq` 把结果从 `%rax` 写回分配位置。只数它之后到 `jmp .L.swap.B1` 之前的移动，才得到回边复制的代价。
@@ -128,9 +132,9 @@ python3 x86.py backend.toy --alloc color --regs 3 --report runs/color3.txt -o ru
 | 线性扫描 | 3 | 1 | 4 |
 | 图着色 | 3 | 0 | 3 |
 
-前两行只改变预算，后两行更换了分配器。即使没有溢出槽，第三行仍要用临时位置完成交换。若只数槽，很容易漏掉这笔代价。[两种实现](../../../examples/traditional/first/allocate.py)同时改变了活跃范围的表示、处理次序和选择策略。想单独研究活跃区间里的空洞，先固定指令、块序和预算，在同一个分配器中改变怎样处理空洞，再找一份让差异消失的输入。
+前两行只改变预算，后两行更换了分配器。即使没有溢出槽，第三行仍要用临时位置完成交换。若只数槽，很容易漏掉这笔代价。[两种实现](../../../examples/traditional/toycc/backend/x86/allocate.py)同时改变了活跃范围的表示、处理次序和选择策略。想单独研究活跃区间里的空洞，先固定指令、块序和预算，在同一个分配器中改变怎样处理空洞，再找一份让差异消失的输入。
 
-在 Linux x86-64 上装好 GCC，可用 `python3 check_swap.py` 检查这三份汇编。它先用相同参数重新生成文本，确认相符后才编译并加载原文件。只在可信副本中运行。输入 31 和 12，循环 0、1、2 次的结果依次应为 19、−19、19。
+在 Linux x86-64 上装好 GCC，可用 `python3 -m experiments.backend.check_swap` 检查这三份汇编。它先用相同参数重新生成文本，确认相符后才编译并加载原文件。只在可信副本中运行。输入 31 和 12，循环 0、1、2 次的结果依次应为 19、−19、19。
 
 要判断哪种策略更快，还需要更多程序。先补上预算为 2 的图着色结果，再选一份有跨调用活跃值的函数。记录实际走过的路径，分别核对行为与计时。如果排序改变，回到分配报告里，看哪一段值的寿命改变了结论。
 

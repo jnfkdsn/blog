@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--triton-opt', required=True, type=Path)
-    parser.add_argument('--out', type=Path, default=HERE.parent / 'results/register_pressure/reorder')
+    parser.add_argument('--out', type=Path, default=HERE.parent / 'runs/register_pressure/reorder')
     parser.add_argument('--cases', nargs='+')
     args = parser.parse_args()
     rows = {}

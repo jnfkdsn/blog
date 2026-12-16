@@ -11,13 +11,14 @@ LABS = json.loads(Path(__file__).with_name("labs.json").read_text(encoding="utf-
 def published_files(lab):
     # Recover the original Markdown rather than packaging the browser's .md.txt.
     names = set()
+    excluded = [PUBLIC / name for name in lab.get("exclude", [])]
     for part in lab["include"]:
         path = PUBLIC / part
         if not path.exists() or not path.resolve().is_relative_to(PUBLIC):
             raise ValueError(f"Missing or invalid lab dependency: {part}")
         paths = path.rglob("*") if path.is_dir() else [path]
         for file in paths:
-            if file.is_file():
+            if file.is_file() and not any(file.is_relative_to(base) for base in excluded):
                 name = file.relative_to(PUBLIC).as_posix()
                 names.add(name[:-4] if name.endswith(".md.txt") else name)
     if lab["include"][0] + "/README.md" not in names:

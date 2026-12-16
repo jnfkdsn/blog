@@ -122,7 +122,7 @@ for (unsigned step = 0; step < 2*S; ++step) {
 
 **怎样读这些计数。** 表中 L1TEX 只计 LSU 的 global load；L2 只计来自 TEX 路径的读 sector，命中率分母是这组 L2 读 sector；DRAM 一列是设备侧 `dram__bytes_read.sum`。三者观察的范围不同。比如两轮采集中，8 MiB 隔轮组的 L2 缺失都恰好是 262,144 个 sector（8 MiB），DRAM 却分别是 10.05 和 8.00 MiB；128 MiB 立即组分别为 128.43 和 143.94 MiB。设备侧总量还可能受其他引擎活动影响，现有计数无法给额外字节指定来源。如果关心这个 kernel 的缓存复用，优先对照限定来源的 L2 命中和缺失，再用 DRAM 字节检验量级。[Nsight Compute 对共享单元指标的说明](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#range-and-precision)
 
-计数来自 Nsight Compute 2024.1.1，两轮独立采集均启用 cache control。耗时另用 CUDA event 测，预热一轮后轮换配置七轮取中位数。每个样本开始前读取一块独立的 128 MiB 数组以置换旧数据，这段操作在 event 之外；计时流里包含 sweep 本身的读入、校验和运算与写出。各配置均逐线程和 CPU 的模 2³² 校验和比较。以上 DRAM 指这台 Ada 的设备显存；型号和默认时钟策略都属于测量条件。[CUDA 实验源码](../../../../../examples/hardware/global_access/access.cu) · [计数与七轮计时](../../../../../examples/hardware/global_access/observations.csv)
+计数来自 Nsight Compute 2024.1.1，两轮独立采集均启用 cache control。耗时另用 CUDA event 测，预热一轮后轮换配置七轮取中位数。每个样本开始前读取一块独立的 128 MiB 数组以置换旧数据，这段操作在 event 之外；计时流里包含 sweep 本身的读入、校验和运算与写出。各配置均逐线程和 CPU 的模 2³² 校验和比较。以上 DRAM 指这台 Ada 的设备显存；型号和默认时钟策略都属于测量条件。[CUDA 实验源码](../../../../../examples/hardware/gpu/global_access/access.cu) · [计数与七轮计时](../../../../../examples/hardware/gpu/global_access/observations.csv)
 
 ## 私有 L1 与共享 L2
 

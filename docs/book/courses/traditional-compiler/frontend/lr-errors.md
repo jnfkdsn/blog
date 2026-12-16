@@ -54,7 +54,7 @@ S → error ; E ;
 
 E 沿用减法和乘法的文法。第二条是恢复规则。`error` 是分析器发现失败后才能注入的特殊符号，词法器永远不会从文件里读到它。我们只给第一条语句准备了这一次恢复机会。
 
-把 `i-*i;i;` 交给[实验程序](../../../../../examples/traditional/first/lr.py)。加了新产生式以后，状态重新编号。下面摘出[实际轨迹](../../../../../examples/traditional/first/results/lr.txt)中的几个时刻。
+把 `i-*i;i;` 交给[实验程序](../../../../../examples/traditional/experiments/parsing/lr.py)。加了新产生式以后，状态重新编号。下面摘出[实际轨迹](../../../../../examples/traditional/results/lr.txt)中的几个时刻。
 
 | 符号栈 | 状态栈 | 剩余输入 | 发生了什么 |
 |---|---|---|---|
@@ -79,10 +79,10 @@ E 沿用减法和乘法的文法。第二条是恢复规则。`error` 是分析�
 (- i (* i i))
 ```
 
-若换成 `i-i-i`，`expr(41)` 会先返回，状态 6 也会先归约。两者都得到 `(- (- i i) i)`。[对照程序](../../../../../examples/traditional/first/test_frontend.py)枚举了零到六个二元运算符的所有排列，共 $1+2+\cdots+2^6=127$ 棵树。它为不同位置的 i 分别填入 a、b、c 等名字，以便看出操作数是否被调换。再从 LR 的移入和归约动作重建树，再逐层与 Pratt 的结果比较。比较的是每个节点上的运算符和两个孩子的次序。单独代入一组数试算，容易碰上不同的树算出来恰好相同。
+若换成 `i-i-i`，`expr(41)` 会先返回，状态 6 也会先归约。两者都得到 `(- (- i i) i)`。[对照程序](../../../../../examples/traditional/tests/test_frontend.py)枚举了零到六个二元运算符的所有排列，共 $1+2+\cdots+2^6=127$ 棵树。它为不同位置的 i 分别填入 a、b、c 等名字，以便看出操作数是否被调换。再从 LR 的移入和归约动作重建树，再逐层与 Pratt 的结果比较。比较的是每个节点上的运算符和两个孩子的次序。单独代入一组数试算，容易碰上不同的树算出来恰好相同。
 
 ```bash
-python3 -m unittest test_frontend.Tables
+python3 -m unittest tests.test_frontend.Tables
 ```
 
 这项比较只覆盖共同子集。完整的小语言用递归下降读声明与语句，用 Pratt 循环读表达式。LR 实验让我们能独立解释左递归、状态和前看，不要求给文件中的每条规则都重写一遍。
@@ -90,10 +90,10 @@ python3 -m unittest test_frontend.Tables
 ## 从语法树上的名字回到声明 {#回到-shadow}
 
 ```bash
-python3 frontend.py shadow.toy --ast
-python3 frontend.py shadow.toy
+python3 -m toycc programs/shadow.toy --ast
+python3 -m toycc programs/shadow.toy
 ```
 
-第一条命令在[语法树](../../../../../examples/traditional/first/results/shadow.txt)上留下了两个 `id x`，一个属于调用的实参，一个属于返回。第二条命令交出的[树](../../../../../examples/traditional/first/results/frontend.txt)里，这两次读取已经分别写成 `read 2` 和 `read 1`。
+第一条命令在[语法树](../../../../../examples/traditional/results/shadow.txt)上留下了两个 `id x`，一个属于调用的实参，一个属于返回。第二条命令交出的[树](../../../../../examples/traditional/results/frontend.txt)里，这两次读取已经分别写成 `read 2` 和 `read 1`。
 
 这两个编号指的是声明。语法树已经把调用放在内层块里，把 `return` 放在块外。离开内层块，为什么同样写作 `x`，指向的声明却换了？下一章，我们沿着这棵树[为每一次使用找到对应的声明](./names-and-types.md)，再检查每个表达式的类型。

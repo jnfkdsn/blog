@@ -20,7 +20,7 @@ fn plan(x: i32, y: i32) -> bool {
 }
 ```
 
-[这份程序](../../../../../examples/traditional/first/backend.toy)有两条计算链。quick 等着做分支条件，n 还得再经过一次比较才得到 positive。若希望后面的比较尽早有机会开始，先算 n 似乎更好。但 `y + 1` 可能溢出，允许把它提前吗？
+[这份程序](../../../../../examples/traditional/programs/backend.toy)有两条计算链。quick 等着做分支条件，n 还得再经过一次比较才得到 positive。若希望后面的比较尽早有机会开始，先算 n 似乎更好。但 `y + 1` 可能溢出，允许把它提前吗？
 
 ## 把必须遵守的次序画出来
 
@@ -45,7 +45,7 @@ R = outside(3) ──→ Q = R < 7     数据依赖
 
 必须先于 N 的是调用 R。纯比较 Q 仍然可以留到 N 之后。把调用和比较当成一个不可分割的点，就看不出这种自由。
 
-再回到 `a[i] = outside(7)`。取址与调用都把结果送给最后的写入。若图里只有两条指向写入的边，两种执行次序都会被接受。源语言还要求下标越界时调用不能发生，得再加一条 `addr → call`。在[两份实际结果](../../../../../examples/traditional/first/results/backend-failures.txt)里，恰好能看见这两种相反的先后。
+再回到 `a[i] = outside(7)`。取址与调用都把结果送给最后的写入。若图里只有两条指向写入的边，两种执行次序都会被接受。源语言还要求下标越界时调用不能发生，得再加一条 `addr → call`。在[两份实际结果](../../../../../examples/traditional/results/backend-failures.txt)里，恰好能看见这两种相反的先后。
 
 ## 让一部分操作排成一列
 
@@ -57,7 +57,7 @@ addr → load → add → call → store
 
 这个链保留了集合中任意两个操作的原有相对次序。传递性让我们只用连接相邻成员。对外部可见的操作仍按原序执行，而一条纯比较只要输入齐备就能移动。代价也很具体。即便已经知道两次读取地址分离，调度器仍然不会把后一次读取移到前面。
 
-下面是 [schedule](../../../../../examples/traditional/first/machine.py) 建图的关键几行。`producer` 只记录本块已经看到的定义。来自形参、φ 或其他块的输入在进入本块时已经可用。
+下面是 [schedule](../../../../../examples/traditional/toycc/backend/x86/machine.py) 建图的关键几行。`producer` 只记录本块已经看到的定义。来自形参、φ 或其他块的输入在进入本块时已经可用。
 
 ```python
 deps = {producer[x] for x in reads(inst) if x in producer}
@@ -93,8 +93,8 @@ for i in reversed(range(len(body))):
 
 ```sh
 mkdir -p runs
-python3 x86.py backend.toy --no-schedule --report runs/original.txt -o runs/original.s
-python3 x86.py backend.toy --report runs/ordered.txt -o runs/ordered.s
+python3 -m toycc --emit asm programs/backend.toy --no-schedule --report runs/original.txt -o runs/original.s
+python3 -m toycc --emit asm programs/backend.toy --report runs/ordered.txt -o runs/ordered.s
 diff -u runs/original.txt runs/ordered.txt
 ```
 
@@ -102,7 +102,7 @@ diff -u runs/original.txt runs/ordered.txt
 
 ## 晚做一次比较，多留一个值
 
-`plan` 的两种次序都只在最挤的时刻需要两个位置。换到[第 14 章的 unused](../../../../../examples/traditional/first/scalar.toy)，先把优化关掉。只看前几行。
+`plan` 的两种次序都只在最挤的时刻需要两个位置。换到[第 14 章的 unused](../../../../../examples/traditional/programs/scalar.toy)，先把优化关掉。只看前几行。
 
 ```text
 var y: i32 = x + 0
@@ -122,7 +122,7 @@ return 9
 
 原先必须跨过调用的有 x、a 的起点和长度。现在还要加上 y。虽然 `x + 0` 一定等于 x，这一轮没有做化简，分配器拿到的是两个名字。调用还会把自己的返回值写到一个位置，即使没人用它，也不能覆盖刚才留下的值。这就是这里的压力峰值从 4 增到 5 的原因。
 
-下表取自[同一份编译记录](../../../../../examples/traditional/first/results/backend-choices.txt)。固定用两个寄存器做线性扫描。其中只有一个适合保留跨调用的值。
+下表取自[同一份编译记录](../../../../../examples/traditional/results/backend-choices.txt)。固定用两个寄存器做线性扫描。其中只有一个适合保留跨调用的值。
 
 | 中端优化 | 调度 | 最多占用 | 跨调用 | 栈槽 |
 |---|---|---:|---:|---:|
@@ -130,6 +130,6 @@ return 9
 | 关 | 开 | 5 | 4 | 3 |
 | 开 | 开 | 4 | 3 | 2 |
 
-最后一行，优化器已经删掉了无人使用的比较，也不再计算 y。仍可能失败的加一和取址还在。试着运行 `python3 backend_demo.py` 核对记录，在 `unused` 下按顺序找 `lt`、`call` 和 `across call`。
+最后一行，优化器已经删掉了无人使用的比较，也不再计算 y。仍可能失败的加一和取址还在。试着运行 `python3 -m experiments.backend.backend_demo` 核对记录，在 `unused` 下按顺序找 `lt`、`call` 和 `across call`。
 
 这种由同时需要的值造成的位置需求，称为**寄存器压力**。在第 21 章会从[读点与写点](./conflicts.md)正式算出它。至于多用一个槽是否就得把栈帧加大八个字节，先留个预测，等[栈帧布局](./frame.md)时再验证。

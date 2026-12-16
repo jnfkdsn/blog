@@ -35,7 +35,7 @@ fn finish(x: i32, keep: bool, y: i32) -> i32 {
 
 第二个实参有些麻烦。若把它用作 `if` 的条件，可以沿真边或假边直接离开。现在 `finish` 要的是一个布尔值，而且无论它是真还是假，之后都要去算第三个实参。于是先留出两个写值的块 B1、B2，再给后续计算留一个合流块 B3。最后才轮到给 `&&` 的右边分配 B4。
 
-把[实际生成的指令](../../../../../examples/traditional/first/results/call-order.txt)按阅读顺序排开。
+把[实际生成的指令](../../../../../examples/traditional/results/call-order.txt)按阅读顺序排开。
 
 ```text
 A:   call t0 1
@@ -56,7 +56,7 @@ B3:  call t3 3
 
 找一下 `call t3 3`。把它移到 B4，就会在 c 为假时漏算第三个实参。把它放到 A 的分支之前，c 为真时会先记录 3 再记录 2。放到两路重新会合的 B3，既不会漏掉它，又能让它排在第二个实参之后。也可以在 B1、B2 各放一份，这里让两条路共用一份代码。
 
-[翻译器](../../../../../examples/traditional/first/lower.py)在处理调用时看不到这些块的编号，也不用专门识别实参里的 `&&`。下面就是 `calc` 处理用户函数调用的部分。`args[0]` 是函数名。
+[翻译器](../../../../../examples/traditional/toycc/ir/lower.py)在处理调用时看不到这些块的编号，也不用专门识别实参里的 `&&`。下面就是 `calc` 处理用户函数调用的部分。`args[0]` 是函数名。
 
 ```python
 actuals = []
@@ -76,7 +76,7 @@ return b, t
 | `c && probe()` | B3 | `t0, t2` |
 | `outside(3)` | B3 | `t0, t2, t3` |
 
-这张表只填了一遍。编译 `pick` 并没有调用 `probe`，也没有拿到具体的真假值。翻译器只需留下一个函数名和一条接收结果的指令，因而遇到[相互递归](../../../../../examples/traditional/first/parity.toy)也无需反复展开函数体。
+这张表只填了一遍。编译 `pick` 并没有调用 `probe`，也没有拿到具体的真假值。翻译器只需留下一个函数名和一条接收结果的指令，因而遇到[相互递归](../../../../../examples/traditional/programs/parity.toy)也无需反复展开函数体。
 
 ## 调用栈怎样隔开两个同名临时量 {#两个-t0-可以同时活着}
 
@@ -99,7 +99,7 @@ A:   call t0 2
 
 `probe` 交回的只有布尔值。它自己的 `t0` 随这次调用一起结束。`pick` 的 `t0` 还在，等一会儿要作为 `finish` 的第一个实参。若把两张表合成一张，`finish` 收到的就会是 2，最后加出 5。
 
-[块执行器](../../../../../examples/traditional/first/paths.py)借用了 Python 自己的函数调用。执行 `invoke` 时，它按实参顺序建一张新表，键从 `v0` 重新编号，递归调用 `run`。当内层 `run` 返回时，外层的循环仍停在原来那条 `invoke` 上。它取出返回值，填入目标临时量，再去取下一条指令。这就是这里保存返回位置的办法。等到生成机器代码时，还要回答哪些数据能留在寄存器里、哪些需要另找地方保存。
+[块执行器](../../../../../examples/traditional/toycc/ir/paths.py)借用了 Python 自己的函数调用。执行 `invoke` 时，它按实参顺序建一张新表，键从 `v0` 重新编号，递归调用 `run`。当内层 `run` 返回时，外层的循环仍停在原来那条 `invoke` 上。它取出返回值，填入目标临时量，再去取下一条指令。这就是这里保存返回位置的办法。等到生成机器代码时，还要回答哪些数据能留在寄存器里、哪些需要另找地方保存。
 
 这里有三种关系，各自适合回答不同的问题。
 
@@ -109,12 +109,12 @@ A:   call t0 2
 
 ## 实参求值失败，哪些调用还没发生 {#出错时-哪一步还没发生}
 
-在[实验目录](../../../../../examples/traditional/first/README.md)用[这份文件](../../../../../examples/traditional/first/calls.toy)运行。
+在[实验目录](../../../../../examples/traditional/README.md)用[这份文件](../../../../../examples/traditional/programs/calls.toy)运行。
 
 ```sh
-python3 frontend.py calls.toy --cfg
-python3 frontend.py calls.toy --entry pick --run false
-python3 frontend.py calls.toy --entry pick --run true
+python3 -m toycc programs/calls.toy --cfg
+python3 -m toycc programs/calls.toy --entry pick --run false
+python3 -m toycc programs/calls.toy --entry pick --run true
 ```
 
 ```text
@@ -124,11 +124,11 @@ pick(true)  result=4  calls=[1, 2, 3, 4]
 
 `calls` 是宿主收到的整数序列。第一行也执行了 `finish`。它的第二个参数是假，直接返回 x，所以日志里没有第四个数。
 
-只改 `probe` 的返回表达式，换成 `outside(2) + 2147483647 > 0`。当 c 为真时，2 已经记下，接着加法溢出。`probe` 没能交回布尔值，B4 里的 `br` 也就没有机会执行。第三个实参和 `finish` 都还没开始，日志停在 `[1, 2]`。当 c 为假时，执行根本不进入 B4，仍旧得到 1 和 `[1, 3]`。[对照测试](../../../../../examples/traditional/first/test_semantics.py)让树和图分别走了这四种情况。
+只改 `probe` 的返回表达式，换成 `outside(2) + 2147483647 > 0`。当 c 为真时，2 已经记下，接着加法溢出。`probe` 没能交回布尔值，B4 里的 `br` 也就没有机会执行。第三个实参和 `finish` 都还没开始，日志停在 `[1, 2]`。当 c 为假时，执行根本不进入 B4，仍旧得到 1 和 `[1, 3]`。[对照测试](../../../../../examples/traditional/tests/test_semantics.py)让树和图分别走了这四种情况。
 
 ## 从表达式到函数体，翻译器各层交回什么 {#翻译一个函数要交接什么}
 
-再回到 [lower.py](../../../../../examples/traditional/first/lower.py)。如果从文件头往下读，先遇到的都是局部函数的定义。真正开始构图的是接近末尾的一行 `end = sequence(code, new())`。沿着刚才的 `return finish(…)` 往里走，能看见翻译器自己的一串调用。这里缩进一层表示进入一次递归调用，右侧写它交回的结果。
+再回到 [lower.py](../../../../../examples/traditional/toycc/ir/lower.py)。如果从文件头往下读，先遇到的都是局部函数的定义。真正开始构图的是接近末尾的一行 `end = sequence(code, new())`。沿着刚才的 `return finish(…)` 往里走，能看见翻译器自己的一串调用。这里缩进一层表示进入一次递归调用，右侧写它交回的结果。
 
 ```text
 sequence  函数体，起点 A                     → None

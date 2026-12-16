@@ -62,7 +62,7 @@ title: 专家 GEMM 的尾波与提交间隔
 两行组  (0,0) (1,0) | (0,1) (1,1) | (0,2) (1,2)
 ```
 
-要单独观察这项交换，我们在同一台 32 MiB L2 的 Ada 上固定 12 份 A，每面板 1.125 MiB。24 个 CTA 各扫面板的一部分，按上述顺序发出相同的 global.cg 读取，每个 worker 对乘积求和并和主机参考核对。这个探针保留面板流量，省去了 GEMM 中的矩阵指令、shared 分块和每块 D 的写回。两种高度走同一个 kernel，设备可以自行安排各 CTA 的进度。[面板遍历探针](../../../../../examples/hardware/device_scheduling/panel_order.cu)
+要单独观察这项交换，我们在同一台 32 MiB L2 的 Ada 上固定 12 份 A，每面板 1.125 MiB。24 个 CTA 各扫面板的一部分，按上述顺序发出相同的 global.cg 读取，每个 worker 对乘积求和并和主机参考核对。这个探针保留面板流量，省去了 GEMM 中的矩阵指令、shared 分块和每块 D 的写回。两种高度走同一个 kernel，设备可以自行安排各 CTA 的进度。[面板遍历探针](../../../../../examples/hardware/gpu/device_scheduling/panel_order.cu)
 
 | B 面板数 | 条带高度 | L2 读 sector | 其中未命中 | 独立计时中位数 |
 |---:|---:|---:|---:|---:|
@@ -102,7 +102,7 @@ GPU 同一 stream          [乘法] → [加法]             end event
 
 Hopper 及支持目标还有另一种依赖。若第二个 kernel 的开头能做独立准备，Programmatic Dependent Launch 允许前驱各 block 到达触发点或已经退出后，后继有机会先运行这部分；后继执行到读取前驱产物之前调用 `cudaGridDependencySynchronize()` 等待前驱完成。依赖被推迟到第一次真正需要数据之处，有可用执行资源时才有重叠机会。本例的 Graph 对照保持原依赖，计时只涉及 Ada。[Programmatic Dependent Launch](https://docs.nvidia.com/cuda/cuda-programming-guide/04-special-topics/programmatic-dependent-launch.html)
 
-给一次新测量做判断：若 GPU 上一个 kernel 始终在运行，最后只有一个很长的输出块，而主机早已排好下一个操作，优先检查怎样把这块分开。反过来，若各块一起结束，下一次 launch 还没入队，先核对主机与设备时间线以及图重放能省几次提交。若两条时间线都有空隙，分别改变一处，否则一次总体加速解释不了哪段工作消失了。[可独立运行的 CUDA 实验](../../../../../examples/hardware/device_scheduling/experts.cu)
+给一次新测量做判断：若 GPU 上一个 kernel 始终在运行，最后只有一个很长的输出块，而主机早已排好下一个操作，优先检查怎样把这块分开。反过来，若各块一起结束，下一次 launch 还没入队，先核对主机与设备时间线以及图重放能省几次提交。若两条时间线都有空隙，分别改变一处，否则一次总体加速解释不了哪段工作消失了。[可独立运行的 CUDA 实验](../../../../../examples/hardware/gpu/device_scheduling/experts.cu)
 
 ## 换一组条件
 

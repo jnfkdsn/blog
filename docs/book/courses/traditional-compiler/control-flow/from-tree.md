@@ -27,7 +27,7 @@ fn choose(c: bool, x: i32) -> i32 {
 }
 ```
 
-在[源文件](../../../../../examples/traditional/first/branches.toy)中，这就是第一个函数。运行 `python3 frontend.py branches.toy` 可以看到[绑定结果](../../../../../examples/traditional/first/results/frontend.txt)。条件 c 指向声明 0，函数体里的三处 x 都指向声明 1。把表达式旁边的类型也标出来，翻译器看到的是这样一棵树。
+在[源文件](../../../../../examples/traditional/programs/branches.toy)中，这就是第一个函数。运行 `python3 -m toycc programs/branches.toy` 可以看到[绑定结果](../../../../../examples/traditional/results/frontend.txt)。条件 c 指向声明 0，函数体里的三处 x 都指向声明 1。把表达式旁边的类型也标出来，翻译器看到的是这样一棵树。
 
 ```text
 函数体
@@ -106,7 +106,7 @@ else:
 
 `return` 在当前块发出 `ret`，交回 `None`。两侧都结束时，外层的 `sequence` 也停止生成指令。即使下面还写着一句 `outside(99)`，它也不会出现在图里。语法树先前已经整棵检查过，所以这里省掉的语句里若有一个未声明的名字，前端依然会报错。
 
-再看只有一句 `if c { return 7 }` 的函数。从源文件出发，[第 5 章的检查器](../frontend/fallthrough.md)会在右花括号处报告缺失返回，翻译器根本收不到这棵树。为了看看图上会留下什么，可以像 [lower.py 末尾](../../../../../examples/traditional/first/lower.py)那样手工构造一棵只做了名字和类型检查的树。
+再看只有一句 `if c { return 7 }` 的函数。从源文件出发，[第 5 章的检查器](../frontend/fallthrough.md)会在右花括号处报告缺失返回，翻译器根本收不到这棵树。为了看看图上会留下什么，可以像 [lower.py 末尾](../../../../../examples/traditional/toycc/ir/lower.py)那样手工构造一棵只做了名字和类型检查的树。
 
 ```python
 partial = tree.bind([(2, "if", "c", [(2, "return", 7)])])
@@ -205,7 +205,7 @@ B8 的真侧发出 `jump B3`，这就是 `break`。另一侧执行 `outside(i)` 
 
 取 x 为 10。i 变成 1 时记录 1，变成 2 时回到循环头，变成 3 时记录 3，变成 4 时跳出。于是返回 4，日志为 `[1, 3]`。换成 x 为 0，第一次比较就去 B3。连循环体都没进过，必须返回初值 0。
 
-再把 i 为 2 的那一轮放进[树解释器的 `execute`](../../../../../examples/traditional/first/tree.py)。内层 `if` 交回 `"continue"`，外层 `if` 继续上传这个信号，直到最近的 `while` 接住它，重新判断条件。第 4 轮传的是 `"break"`，这一次 `while` 让执行走到循环之外。翻译器已经把这两种去处写进跳转，运行块表时就不再需要逐层上传信号。
+再把 i 为 2 的那一轮放进[树解释器的 `execute`](../../../../../examples/traditional/toycc/frontend/tree.py)。内层 `if` 交回 `"continue"`，外层 `if` 继续上传这个信号，直到最近的 `while` 接住它，重新判断条件。第 4 轮传的是 `"break"`，这一次 `while` 让执行走到循环之外。翻译器已经把这两种去处写进跳转，运行块表时就不再需要逐层上传信号。
 
 两份 Python 程序都写到了 `None`，含义刚好容易弄反。
 
@@ -218,14 +218,14 @@ B8 的真侧发出 `jump B3`，这就是 `break`。另一侧执行 `outside(i)` 
 
 ## 用树解释器核对控制流图 {#核对翻译的结果}
 
-把 [tree.py](../../../../../examples/traditional/first/tree.py)、[lower.py](../../../../../examples/traditional/first/lower.py)、[paths.py](../../../../../examples/traditional/first/paths.py) 和 [test_lower.py](../../../../../examples/traditional/first/test_lower.py) 放在同一目录，用 Python 3.9 或更新版本运行。
+把 [tree.py](../../../../../examples/traditional/toycc/frontend/tree.py)、[lower.py](../../../../../examples/traditional/toycc/ir/lower.py)、[paths.py](../../../../../examples/traditional/toycc/ir/paths.py) 和 [test_lower.py](../../../../../examples/traditional/tests/test_lower.py) 保留在实验包的原位置。进入 `examples/traditional`，用 Python 3.9 或更新版本运行。
 
 ```sh
-python3 lower.py
-python3 -m unittest -v test_lower
+python3 -m experiments.control_flow.lowering
+python3 -m unittest -v tests.test_lower
 ```
 
-[完整输出](../../../../../examples/traditional/first/results/lower.txt)按块的创建顺序打印。运行时只跟着跳转走。`lower.py` 的 `show` 把同一棵检查过的树交给两条路径。
+[完整输出](../../../../../examples/traditional/results/lower.txt)按块的创建顺序打印。运行时只跟着跳转走。[随文实验](../../../../../examples/traditional/experiments/control_flow/lowering.py)的 `show` 把同一棵检查过的树交给两条路径。
 
 ```text
 绑定后的语法树

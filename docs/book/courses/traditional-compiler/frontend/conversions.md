@@ -23,7 +23,7 @@ int main(void) {
 
 C11 的 `true` 则展开为整数常量 1，先得到整数 2，转成 `_Bool` 时非零值变为 1。C11 的 `if` 也允许标量条件，`x > 0` 这个比较表达式本身具有 `int` 类型。具体规则见 [C11 草案 6.3.1.2、6.5.8 和 7.18](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf)。
 
-中间表示还有自己的类型。把 `int compare(int y) { return y > 10; }` 交给 Clang 14，在 x86-64 上用 `-std=c11 -O0 -S -emit-llvm` 编译[对照程序](../../../../../examples/traditional/first/condition.c)，末尾是
+中间表示还有自己的类型。把 `int compare(int y) { return y > 10; }` 交给 Clang 14，在 x86-64 上用 `-std=c11 -O0 -S -emit-llvm` 编译[对照程序](../../../../../examples/traditional/comparisons/clang/condition.c)，末尾是
 
 ```llvm
 %4 = icmp sgt i32 %3, 10
@@ -38,7 +38,7 @@ ret i32 %5
 
 ## C++ 怎样筛选可行的重载候选 {#一个名字对应两份签名}
 
-下面换到 C++17。为看清规则，只取普通的非模板重载和内建算术类型。[对照文件](../../../../../examples/traditional/first/overload.cpp)让两个函数返回不同的数字。
+下面换到 C++17。为看清规则，只取普通的非模板重载和内建算术类型。[对照文件](../../../../../examples/traditional/comparisons/clang/overload.cpp)让两个函数返回不同的数字。
 
 ```cpp
 constexpr int pick(short, double) { return 1; }
@@ -64,14 +64,14 @@ constexpr short s = 1;
 
 在这个例子里，C++ 比较的是**各个位置**。要凭这些转换胜过对方，必须每一项都不差，且至少一项更好。A 输在第二项，B 输在第一项。谁也没有胜过谁，调用有歧义。这种可以出现不可比情形的次序称为偏序。数字可以记住每一档的先后，却没有提供不同参数之间相互抵消的依据。
 
-在[实验目录](../../../../../examples/traditional/first/README.md)运行
+在[实验目录](../../../../../examples/traditional/README.md)运行
 
 ```bash
-clang++-14 -std=c++17 -fsyntax-only overload.cpp
-clang++-14 -std=c++17 -fsyntax-only -DAMBIGUOUS overload.cpp
+clang++-14 -std=c++17 -fsyntax-only comparisons/clang/overload.cpp
+clang++-14 -std=c++17 -fsyntax-only -DAMBIGUOUS comparisons/clang/overload.cpp
 ```
 
-第一条由两句 `static_assert` 检查无歧义的选择。第二条多编译一行 `pick(s, s)`。[诊断](../../../../../examples/traditional/first/results/ambiguous.txt)把两处函数定义都列出来。改用 `pick(s, 1.0)` 确实能消掉错误，但这一步还替调用者决定了该运行第一份函数。编译器缺少依据时，把选择留给调用者有实际含义。
+第一条由两句 `static_assert` 检查无歧义的选择。第二条多编译一行 `pick(s, s)`。[诊断](../../../../../examples/traditional/results/ambiguous.txt)把两处函数定义都列出来。改用 `pick(s, 1.0)` 确实能消掉错误，但这一步还替调用者决定了该运行第一份函数。编译器缺少依据时，把选择留给调用者有实际含义。
 
 ## 把选中的函数和隐式转换记回语法树 {#检查结束以后该保存什么}
 

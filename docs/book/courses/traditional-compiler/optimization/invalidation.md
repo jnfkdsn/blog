@@ -44,14 +44,14 @@ J   v = x + 1            X   s = x + 1
 
 合并后的 J 多了一条经 F 进入的路径。T 只出现在其中一条路上，J 的直接支配者已经变成 A。
 
-在 [`merge`](../../../../../examples/traditional/first/opt_demo.py) 里，第一次故意保留了合并之前的缓存。第二次用同一个输入重做合并，唯一的变化是在请求支配信息前调用 `invalidate_cfg()`。
+在 [`merge`](../../../../../examples/traditional/experiments/optimization/opt_demo.py) 里，第一次故意保留了合并之前的缓存。第二次用同一个输入重做合并，唯一的变化是在请求支配信息前调用 `invalidate_cfg()`。
 
 | CSE 读到的事实 | 进入 J 时继承谁的表 | J 的新指令 |
 |---|---|---|
 | 旧的 `idom(J) = T` | T，里面有 `x+1 → u` | `ret u` |
 | 重新计算的 `idom(J) = A` | A，里面没有这项 | `v = x+1`，`ret v` |
 
-第一次的 [`u unavailable at J:0`](../../../../../examples/traditional/first/results/opt-faults.txt) 是一个结构错误。即使测试者只送进去 `c=true`，独立重算支配关系的[检查器](../construction/verify.md)也会拒绝这份程序。反过来，如果检查器也问同一份旧缓存，两个组件就可能一起相信错误的结论。
+第一次的 [`u unavailable at J:0`](../../../../../examples/traditional/results/opt-faults.txt) 是一个结构错误。即使测试者只送进去 `c=true`，独立重算支配关系的[检查器](../construction/verify.md)也会拒绝这份程序。反过来，如果检查器也问同一份旧缓存，两个组件就可能一起相信错误的结论。
 
 这里有两个值得分别记录的时间点。**F 改跳到 J 时，缓存开始过期。CSE 删除加法时，IR 才第一次变得不合法。** 只看最终报错，很容易把修复写进 CSE，给这一个形状的图加特判。下一位使用支配树的优化仍会犯错。
 
@@ -66,12 +66,12 @@ J   v = x + 1            X   s = x + 1
 | 在原有块之间移动一次比较 | 只依赖块和边的支配树 | 指令位置、相关活跃区间 |
 | 被调用函数增加一次存储 | 调用者自身的 CFG | 依赖该函数的写入摘要 |
 
-教学[驱动程序](../../../../../examples/traditional/first/optimizer.py)只在同一函数内缓存支配分析。它在 `prune` 之后无条件清空这份缓存。即使这一轮没有删边，也只是多算一次。真正复用发生在同一轮里的 CSE 和 LICM 之间。两者之间的块内存储优化不改边，所以后者可以继续用前者查过的支配集合。
+教学[驱动程序](../../../../../examples/traditional/toycc/transforms/optimizer.py)只在同一函数内缓存支配分析。它在 `prune` 之后无条件清空这份缓存。即使这一轮没有删边，也只是多算一次。真正复用发生在同一轮里的 CSE 和 LICM 之间。两者之间的块内存储优化不改边，所以后者可以继续用前者查过的支配集合。
 
 另一种办法是让变换同时维护受影响的分析结果。工程上要权衡局部更新的复杂度与全量重算的成本。[LLVM 的新 Pass Manager](https://llvm.org/docs/NewPassManager.html#using-analyses)允许变换通过 `PreservedAnalyses` 声明哪些结果仍然成立，分析管理器据此处理缓存。宣称保留一项分析，也就承担了说明它为什么仍然有效的责任。
 
 ```sh
-python3 opt_demo.py faults
+python3 -m experiments.optimization.opt_demo faults
 ```
 
 读到第一处 `caught`，先从图上找出一条不经过 T 的路径，再看修复后的 J。后面还有两段故意制造的错误。这一次，支配树、类型和使用次序都查不出问题。

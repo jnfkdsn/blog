@@ -12,7 +12,7 @@ BLOG = HERE.parents[2]
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--opt', type=Path, default=BLOG.parent / 'artifacts/builds/triton-3.8.0-opt/bin/triton-opt')
-    ap.add_argument('--out', type=Path, default=BLOG / 'examples/triton/results/shared_allocation')
+    ap.add_argument('--out', type=Path, default=BLOG / 'examples/triton/runs/shared_allocation')
     ap.add_argument('--alignment', type=int, default=8192)
     ap.add_argument('--input-dir', type=Path, default=HERE,
                     help='Read a copied input set for local exercises.')

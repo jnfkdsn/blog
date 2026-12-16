@@ -6,8 +6,9 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / 'load_store'))
-from observe import compile_case, WORKSPACE
+WORKSPACE = HERE.parents[3]
+sys.path.insert(0, str(HERE.parent))
+from labtools.memory import compile_case
 
 
 def main():

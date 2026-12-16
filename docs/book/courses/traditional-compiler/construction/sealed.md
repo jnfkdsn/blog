@@ -28,7 +28,7 @@ pageClass: compact-tables
 
 在 `carry` 中，H 的比较和分支早就写完，来自 J 的边却还没出现。反过来，T、F 都发出了跳转，J 的前驱就到齐了，J 里的递增指令还可以等一会儿再写。
 
-[`Reader.read`](../../../../../examples/traditional/first/sealed.py) 的核心分支可以缩成下面几行，省略了类型与错误处理。只有前驱承诺不再增加，才能相信“现在只有一个前驱”这个判断。
+[`Reader.read`](../../../../../examples/traditional/toycc/transforms/sealed.py) 的核心分支可以缩成下面几行，省略了类型与错误处理。只有前驱承诺不再增加，才能相信“现在只有一个前驱”这个判断。
 
 ```python
 if v in latest[b]:
@@ -51,7 +51,7 @@ return result
 
 ## 循环头的两个名字
 
-运行 `python3 ssa_demo.py sealed`。在[生成记录](../../../../../examples/traditional/first/results/sealed.txt)里先只找 `v4` 和 `v1`，分别是 i 和 n。这里按实际查询的顺序取名，编号和上一种构造法不同。
+运行 `python3 -m experiments.ssa.ssa_demo sealed`。在[生成记录](../../../../../examples/traditional/results/sealed.txt)里先只找 `v4` 和 `v1`，分别是 i 和 n。这里按实际查询的顺序取名，编号和上一种构造法不同。
 
 1. A 把 i 初始化为 `v4.1`。刚写 H 时只有来自 A 的边。H 尚未封闭，比较要读 i 和 n，先留出两个结果 `v4.2`、`v1.1`，连从未赋值的形参 n 也暂时得到一条 φ。
 2. T、F 写完，J 封闭。J 要计算 `i + 1`，查询两侧得到的都是 `v4.2`。先把这次合流记作 `v4.3`。递增后新 i 叫 `v4.4`。
@@ -87,10 +87,10 @@ H   v1.1 = φ [v1, A], [v1.1, J]
 在第一条命令的两份输出里分别找出这三条 φ。也可以把 `carry.toy` 换成自己写的程序。想看两个版本分别如何执行，再给出与函数相配的实参。第二行中 `0:2` 是一个从第 0 格开始、长度为 2 的视图。
 
 ```sh
-python3 ssa_cli.py carry.toy
-python3 ssa_cli.py carry.toy --memory 3,-1 --run 0:2 2
+python3 -m toycc --emit ssa programs/carry.toy
+python3 -m toycc --emit ssa programs/carry.toy --memory 3,-1 --run 0:2 2
 ```
 
-[命令行入口](../../../../../examples/traditional/first/ssa_cli.py)先核对语法树与普通 CFG，再比较两份 SSA。对这次调用，四份结果都应为 13。也可以试试把最后一个参数 2 换成 3，让同一程序在第三次求地址时失败。
+[命令行入口](../../../../../examples/traditional/toycc/cli.py)先核对语法树与普通 CFG，再比较两份 SSA。对这次调用，四份结果都应为 13。也可以试试把最后一个参数 2 换成 3，让同一程序在第三次求地址时失败。
 
-[随文程序](../../../../../examples/traditional/first/test_ssa.py)让同一个普通 CFG 以不同次序逐块送到构造器，驱动程序利用已知图判断何时发出封闭通知。`Reader` 只用已经交来的入边和通知查值。这里模拟的是前驱陆续到达的过程，仍然复用第 6 章的翻译器和既有的类型信息。构造完成后两份结果都经过同一个验证器，那里会另算支配关系。这个实验能比较两种算法保留了什么行为，不能据此推断哪一种编译起来更快。
+[随文程序](../../../../../examples/traditional/tests/test_ssa.py)让同一个普通 CFG 以不同次序逐块送到构造器，驱动程序利用已知图判断何时发出封闭通知。`Reader` 只用已经交来的入边和通知查值。这里模拟的是前驱陆续到达的过程，仍然复用第 6 章的翻译器和既有的类型信息。构造完成后两份结果都经过同一个验证器，那里会另算支配关系。这个实验能比较两种算法保留了什么行为，不能据此推断哪一种编译起来更快。

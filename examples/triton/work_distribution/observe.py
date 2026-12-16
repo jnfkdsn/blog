@@ -1,10 +1,12 @@
 """Task ordering, persistent traversal and split-K using one tiled GEMM body."""
-import argparse,json,statistics,os,importlib.util
+import argparse,json,statistics,os
 from pathlib import Path
+import sys
 import triton
 import triton.language as tl
 HERE=Path(__file__).resolve().parent
-spec=importlib.util.spec_from_file_location('resources',HERE.parent/'register_pressure/observe.py');resources=importlib.util.module_from_spec(spec);spec.loader.exec_module(resources)
+sys.path.insert(0, str(HERE.parent))
+from labtools import resources
 
 @triton.jit
 def tile_coords(task, GM:tl.constexpr, GN:tl.constexpr, GROUP:tl.constexpr):
@@ -65,7 +67,7 @@ def snapshot(kernel,path):
 
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,default=HERE.parent/'results/work_distribution');ap.add_argument('--bench',action='store_true');ap.add_argument('--group',type=int,default=4);args=ap.parse_args();args.out.mkdir(parents=True,exist_ok=True)
+    ap=argparse.ArgumentParser();ap.add_argument('--out',type=Path,default=HERE.parent/'runs/work_distribution');ap.add_argument('--bench',action='store_true');ap.add_argument('--group',type=int,default=4);args=ap.parse_args();args.out.mkdir(parents=True,exist_ok=True)
     assert triton.__version__=='3.8.0';os.environ.setdefault('TRITON_CACHE_DIR',str(HERE.parent/'.cache/work_distribution'))
     import torch
     from triton.testing import do_bench_cudagraph

@@ -1,12 +1,14 @@
 """Automatic warp specialization: partitions, cross-partition storage and completion."""
-import argparse,importlib.util,json,os,re
+import argparse,json,os,re
 from pathlib import Path
+import sys
 import triton
 import triton.language as tl
 from triton.compiler import ASTSource
 from triton.backends.compiler import GPUTarget
 HERE=Path(__file__).resolve().parent
-spec=importlib.util.spec_from_file_location('helpers',HERE.parent/'software_pipeline/observe.py');h=importlib.util.module_from_spec(spec);spec.loader.exec_module(h)
+sys.path.insert(0, str(HERE.parent))
+from labtools import pipeline as h
 @triton.jit
 def gemm(a,b,c,K:tl.constexpr,WS:tl.constexpr):
     ad=tl.make_tensor_descriptor(a,[64,K],[K,1],[64,32])
@@ -19,7 +21,7 @@ def gemm(a,b,c,K:tl.constexpr,WS:tl.constexpr):
     tl.store(c+pos,acc)
 
 def main():
- p=argparse.ArgumentParser();p.add_argument('--triton-opt',required=True,type=Path);p.add_argument('--out',type=Path,default=HERE.parent/'results/warp_specialization');p.add_argument('--stages',type=int,default=3);p.add_argument('--k',type=int,default=256);a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True);os.environ.setdefault('TRITON_CACHE_DIR',str(HERE.parent/'.cache/warp_specialization'));r={'triton':triton.__version__,'commit':'c01b6774b1865984607d89d89d3a10833de92037','K':a.k,'stages':a.stages,'cases':{},'device_validation':False}
+ p=argparse.ArgumentParser();p.add_argument('--triton-opt',required=True,type=Path);p.add_argument('--out',type=Path,default=HERE.parent/'runs/warp_specialization');p.add_argument('--stages',type=int,default=3);p.add_argument('--k',type=int,default=256);a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True);os.environ.setdefault('TRITON_CACHE_DIR',str(HERE.parent/'.cache/warp_specialization'));r={'triton':triton.__version__,'commit':'c01b6774b1865984607d89d89d3a10833de92037','K':a.k,'stages':a.stages,'cases':{},'device_validation':False}
  for cap in [100]:
   for ws in [False,True]:
    name=f'sm{cap}_{"ws" if ws else "ordinary"}';d=a.out/name;d.mkdir(exist_ok=True)

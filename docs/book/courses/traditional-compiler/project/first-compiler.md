@@ -14,7 +14,7 @@ pageClass: compact-tables
 
 ## 先把源程序当成裁判
 
-这是[完整的源文件](../../../../../examples/traditional/first/mark.toy)。`mark` 先记住 a 的第一个数，然后从 1 数到 n。第一次超过记住的数，就把当前计数写进 b，提前退出。`outside` 记录它收到的整数，原样交回。
+这是[完整的源文件](../../../../../examples/traditional/programs/mark.toy)。`mark` 先记住 a 的第一个数，然后从 1 数到 n。第一次超过记住的数，就把当前计数写进 b，提前退出。`outside` 记录它收到的整数，原样交回。
 
 ```text
 fn mark(a: [i32], b: [i32], n: i32) -> i32 {
@@ -39,14 +39,14 @@ fn mark(a: [i32], b: [i32], n: i32) -> i32 {
 
 ## 从源文件到树解释器和块执行器 {#文件走过哪些程序}
 
-在 [`examples/traditional/first`](../../../../../examples/traditional/first/README.md) 目录运行下面的命令，只需 Python 3.9 或更新版本。没有安装环境也可以看[各阶段的完整输出](../../../../../examples/traditional/first/results/mark.txt)。
+在 [`examples/traditional`](../../../../../examples/traditional/README.md) 目录运行下面的命令，只需 Python 3.9 或更新版本。没有安装环境也可以看[各阶段的完整输出](../../../../../examples/traditional/results/mark.txt)。
 
 ```sh
-python3 frontend.py mark.toy --tokens
-python3 frontend.py mark.toy --ast
-python3 frontend.py mark.toy
-python3 frontend.py mark.toy --cfg
-python3 frontend.py mark.toy --memory 1,99 --run 0:1 0:1 3
+python3 -m toycc programs/mark.toy --tokens
+python3 -m toycc programs/mark.toy --ast
+python3 -m toycc programs/mark.toy
+python3 -m toycc programs/mark.toy --cfg
+python3 -m toycc programs/mark.toy --memory 1,99 --run 0:1 0:1 3
 ```
 
 前四条命令在编译的不同位置停下。最后一条让同一棵检查过的树走两条路。
@@ -64,15 +64,15 @@ mark.toy
              └── paths.run  按块里的指令执行
 ```
 
-[`frontend.py`](../../../../../examples/traditional/first/frontend.py) 负责把这些程序接起来。`--run` 让两条路各拿到一份独立的初始存储，每一份内部仍保留 a、b 的共享关系。它检查返回值或错误、已经发生的外部调用和最终数组，全部相同才打印一行结果。
+[命令行入口](../../../../../examples/traditional/toycc/cli.py)负责把这些程序接起来。`--run` 让两条路各拿到一份独立的初始存储，每一份内部仍保留 a、b 的共享关系。它检查返回值或错误、已经发生的外部调用和最终数组，全部相同才打印一行结果。
 
-这里的源文件用[递归下降和 Pratt 分析](../../../../../examples/traditional/first/syntax.py)读入。第 4 章的 LR 分析器用小文法研究另一种构树方法。第 7 章的 SSA 来自手工读图、[手写 MLIR](../../../../../examples/traditional/first/merge.mlir) 和[用 Clang 编译的 C 程序](../../../../../examples/traditional/first/functions.c)。它们都没有插在图里的两条执行路径上。
+这里的源文件用[递归下降和 Pratt 分析](../../../../../examples/traditional/toycc/frontend/syntax.py)读入。第 4 章的 LR 分析器用小文法研究另一种构树方法。第 7 章的 SSA 来自手工读图、[手写 MLIR](../../../../../examples/traditional/comparisons/mlir/merge.mlir) 和[用 Clang 编译的 C 程序](../../../../../examples/traditional/comparisons/clang/functions.c)。它们都没有插在图里的两条执行路径上。
 
 ## 跟住最后一条减法的两个操作数 {#跟住最后一条减法}
 
 读编译器不必从每个文件第一行开始。先圈住 `return i - a[0]` 里的 i 和 a，看它们每走一步多了什么信息。
 
-**记号和语法树。** [词法器](../../../../../examples/traditional/first/automata.py)在源码的 `[220, 221)` 处读到一个名为 i 的标识符。这里从 0 开始数，按随文文件的换行计算。下一步，`--ast` 打印出的末尾是
+**记号和语法树。** [词法器](../../../../../examples/traditional/toycc/frontend/automata.py)在源码的 `[220, 221)` 处读到一个名为 i 的标识符。这里从 0 开始数，按随文文件的换行计算。下一步，`--ast` 打印出的末尾是
 
 ```text
 return [213,228)
@@ -85,7 +85,7 @@ return [213,228)
 
 凭这几行可以排除一种猜测。方括号属于 a，右操作数是整个 `a[0]`。如果这一步就分错了组，往后研究循环没有用。
 
-**名字和类型。** 形参 a、b、n 的声明号是 0、1、2，`old` 是 3，i 是 4。默认的树打印只保留操作和参数。运行 `python3 checkpoint.py`，[脚本](../../../../../examples/traditional/first/checkpoint.py)把返回表达式各节点的 `ty` 和 `span` 也印了出来。
+**名字和类型。** 形参 a、b、n 的声明号是 0、1、2，`old` 是 3，i 是 4。默认的树打印只保留操作和参数。运行 `python3 -m experiments.checkpoint`，[脚本](../../../../../examples/traditional/experiments/checkpoint.py)把返回表达式各节点的 `ty` 和 `span` 也印了出来。
 
 ```text
 - : i32  (220, 228)
@@ -98,7 +98,7 @@ return [213,228)
 
 同一个源码范围 `[224, 228)` 现在对应两次操作。`addr` 找到一个能存整数的位置，`load` 读出其中的整数。两边最终都是 `i32`，才可以做这次减法。左边的 `read 4` 读哪一条声明已经确定，它在循环里最后一次被写成几，仍得看执行。
 
-**普通控制流图。** [翻译器](../../../../../examples/traditional/first/lower.py)给 4 号声明安排了 `v4`。下面是 `--cfg` 输出的六个块，按读图顺序排列。在块表里已经找不到 `[220, 221)` 了。这一版没有给指令保存源码位置。
+**普通控制流图。** [翻译器](../../../../../examples/traditional/toycc/ir/lower.py)给 4 号声明安排了 `v4`。下面是 `--cfg` 输出的六个块，按读图顺序排列。在块表里已经找不到 `[220, 221)` 了。这一版没有给指令保存源码位置。
 
 ```text
 A:   addr t0 v0 0
@@ -149,9 +149,9 @@ B3:  out = φ [head, B1], [inc, B4]
 
 - `head` 版在 B1 顶上加一条 `set head v4`，在出口始终用它作左操作数。它忽略了 `break` 这条边上更新过的 i。
 - `saved` 版把右操作数从 `t8` 换成 `v3`，以为 a 的第 0 格仍然等于最初读出的 `old`。脚本保留了那条 `load`，只是丢掉了它的结果。
-- `both` 版两处都改。三份副本的终结指令和跳转目标都能通过[块表检查](../../../../../examples/traditional/first/lower.py)。
+- `both` 版两处都改。三份副本的终结指令和跳转目标都能通过[块表检查](../../../../../examples/traditional/toycc/ir/lower.py)。
 
-[实际执行记录](../../../../../examples/traditional/first/results/checkpoint.txt)中，四份图都经过 `A → B1 → B2 → B5 → B1 → B2 → B4 → B3`。四次都记录了 2，数组也都变成 `[2, 99]`。沿这条路把减法的输入填回去，差别才显出来。
+[实际执行记录](../../../../../examples/traditional/results/checkpoint.txt)中，四份图都经过 `A → B1 → B2 → B5 → B1 → B2 → B4 → B3`。四次都记录了 2，数组也都变成 `[2, 99]`。沿这条路把减法的输入填回去，差别才显出来。
 
 | 版本 | 减法 | 返回 | 与源程序对照 |
 |---|---|---:|---|
@@ -168,8 +168,8 @@ B3:  out = φ [head, B1], [inc, B4]
 把 b 移到第 1 格，a 留在原地。第一次进入循环前已取出 `old`，后面的分支都不读 b 的内容，执行路径不会变。改变的只有写入落点。
 
 ```sh
-python3 frontend.py mark.toy --memory 1,99 --run 0:1 1:1 3
-python3 checkpoint.py
+python3 -m toycc programs/mark.toy --memory 1,99 --run 0:1 1:1 3
+python3 -m experiments.checkpoint
 ```
 
 这次原图算 `2 - 1`，双错版算 `1 - 1`。下面的三项依次是返回结果、外部调用和宿主数组。
@@ -188,7 +188,7 @@ both  (0, [2], [1, 2]) DIFF
 
 ## 两个执行器都同意，也可能是前端错了
 
-刚才只改了图，所以树还能提供一份独立的执行结果。现在保留第二组输入，故意让[绑定器](../../../../../examples/traditional/first/tree.py)交出的树里出现一处错误。把返回式左边的 `read 4` 换成 `read 3`。i 和 `old` 都是 `i32`，类型仍然说得通。
+刚才只改了图，所以树还能提供一份独立的执行结果。现在保留第二组输入，故意让[绑定器](../../../../../examples/traditional/toycc/frontend/tree.py)交出的树里出现一处错误。把返回式左边的 `read 4` 换成 `read 3`。i 和 `old` 都是 `i32`，类型仍然说得通。
 
 看 `checkpoint.py` 最后一组输出。两个执行器都返回 0，都记录 2，也都留下 `[1, 2]`。它们忠实地执行了同一棵错误的树。源程序本应返回 1。
 
@@ -196,7 +196,7 @@ both  (0, [2], [1, 2]) DIFF
 
 ## 独立实践，给数组元素增加复合赋值 {#自己给编译器增加一种赋值}
 
-到这里，`.toy` 文件已经能编译成可解释执行的普通 CFG。本次实践在普通图处停下。若你在写自己的编译器，可以先用[独立工程的标量图](../../../labs/graph.md#cfg)接数据流和 SSA，随后回到这里处理数组。[后续项目](../../../labs/traditional.md)会把两部分接起来，最后生成机器代码。[跨课实验](../../../../../examples/traditional/first/check_mlir.py)只把五个标量函数的绑定树另外交给 MLIR 构造器，不能用它编译这里的 `mark`。
+到这里，`.toy` 文件已经能编译成可解释执行的普通 CFG。本次实践在普通图处停下。若你在写自己的编译器，可以先用[独立工程的标量图](../../../labs/graph.md#cfg)接数据流和 SSA，随后回到这里处理数组。[后续项目](../../../labs/traditional.md)会把两部分接起来，最后生成机器代码。[跨课实验](../../../../../examples/mlir/ir-construction/check_mlir.py)只把五个标量函数的绑定树另外交给 MLIR 构造器，不能用它编译这里的 `mark`。
 
 这次请在实验目录的**独立副本**中增加一种语句，先只允许数组元素作左侧。
 
@@ -214,4 +214,4 @@ a[outside(i)] += outside(2)
 2. 自己写出正常执行、下标越界、右侧改动同一格、加法溢出时的预期。至少有一组输入能区分两种看似合理的求值顺序。运行 `--run`，比较结果或错误、调用顺序和最终数组。
 3. 把其中一次失败缩成回归测试。用 `python3 -m unittest discover -v` 复查旧程序。如词法表发生变化，也要说明旧测试里哪些期待确实应当更新。
 
-原版编译器与[随文测试](../../../../../examples/traditional/first/test_checkpoint.py)只覆盖前面的示范。做完扩展，再看 B3 的两条入边。从六个块里手工找到最后一次赋值还算容易。要让几百个块、好几条回边也能得到同样的答案，下一步就要让程序自己[沿边传播这些信息](../construction/reaching.md)。不用先做完扩展，原版的六个块就足够继续。
+原版编译器与[随文测试](../../../../../examples/traditional/tests/test_checkpoint.py)只覆盖前面的示范。做完扩展，再看 B3 的两条入边。从六个块里手工找到最后一次赋值还算容易。要让几百个块、好几条回边也能得到同样的答案，下一步就要让程序自己[沿边传播这些信息](../construction/reaching.md)。不用先做完扩展，原版的六个块就足够继续。

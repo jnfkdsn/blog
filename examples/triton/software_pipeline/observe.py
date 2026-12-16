@@ -1,12 +1,15 @@
 """GEMM loop: inspect scheduling, buffer construction, expansion and execution."""
-import argparse,json,os,re,subprocess
+import argparse,json,os,re
 from pathlib import Path
+import sys
 import triton
 import triton.language as tl
 from triton.compiler import ASTSource
 from triton.backends.compiler import GPUTarget
-from triton._C.libtriton import ir,nvidia
 HERE=Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from labtools.pipeline import clean, native
+
 @triton.jit
 def tiles(a,b,c,tiles_count,BN:tl.constexpr):
     i=tl.arange(0,32);j=tl.arange(0,BN);r=tl.arange(0,32)
@@ -17,17 +20,9 @@ def tiles(a,b,c,tiles_count,BN:tl.constexpr):
         bv=tl.load(b+k[:,None]*BN+j[None,:])
         acc=tl.dot(av,bv,acc)
     tl.store(c+i[:,None]*BN+j[None,:],acc)
-def clean(source,dest):
-    ctx=ir.context();ir.load_dialects(ctx);nvidia.load_dialects(ctx)
-    mod=ir.parse_mlir_module(str(source.resolve()),ctx);mod.context=ctx;dest.write_text(mod.str_nodebug())
-def native(opt,src,dest,flags):
-    p=subprocess.run([str(opt.resolve()),str(src.resolve()),*flags,'--verify-each'],capture_output=True,text=True)
-    dest.with_suffix('.log.txt').write_text(p.stderr)
-    if p.returncode:raise RuntimeError(p.stderr)
-    dest.write_text(p.stdout)
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--triton-opt',required=True,type=Path)
-    ap.add_argument('--out',type=Path,default=HERE.parent/'results/software_pipeline')
+    ap.add_argument('--out',type=Path,default=HERE.parent/'runs/software_pipeline')
     ap.add_argument('--check',action='store_true');ap.add_argument('--stages',nargs='+',type=int,default=[1,2,3,4]);ap.add_argument('--bn',type=int,default=32);ap.add_argument('--alignment',type=int,choices=[1,16],default=16)
     args=ap.parse_args();assert triton.__version__=='3.8.0' and args.bn in [32,64]
     args.out.mkdir(parents=True,exist_ok=True);os.environ.setdefault('TRITON_CACHE_DIR',str(HERE.parent/'.cache/software_pipeline'))

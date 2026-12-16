@@ -72,7 +72,7 @@ Call
 
 对任意一串文法符号 $\alpha$，分开记录它能否推导出空串（nullable），以及它能够生成的非空串以哪些终结符开头（FIRST）。这里把空串单独记，FIRST 里不放 $\varepsilon$。对一个非终结符 $A$，再记录它在推导过程中可能直接跟着哪些终结符（FOLLOW）。若它能出现在末尾，记入输入结束标记 `$`。
 
-下面假定已经去掉不能生成任何终结符串的符号及相关规则，再去掉从开始符号到不了的部分。这个前提对 FOLLOW 尤其重要。假如一条永远用不到的规则写着 `U → A a`，光看右侧就把 `a` 算进 FOLLOW(A)，可能给真正用到 A 的地方平添一个冲突。[随文程序](../../../../../examples/traditional/first/grammar.py)直接处理交给它的规则，不会替我们清理文法。
+下面假定已经去掉不能生成任何终结符串的符号及相关规则，再去掉从开始符号到不了的部分。这个前提对 FOLLOW 尤其重要。假如一条永远用不到的规则写着 `U → A a`，光看右侧就把 `a` 算进 FOLLOW(A)，可能给真正用到 A 的地方平添一个冲突。[随文程序](../../../../../examples/traditional/experiments/parsing/grammar.py)直接处理交给它的规则，不会替我们清理文法。
 
 ### 从左端看 FIRST
 
@@ -130,4 +130,4 @@ A → id | ε
 
 这份文法只生成 `id` 和 `id id`，每个串都只有一种分析。把它改写成 `S → id B`、`B → id | ε`，读完第一个名字再决定是否需要第二个，冲突就消失了。**一张预测表发生冲突，说明这份文法在这个决定上提供的信息不够。** 至于是否存在两棵树，还得拿出同一个完整输入来证明。
 
-[grammar.py](../../../../../examples/traditional/first/grammar.py) 逐轮算出[两份文法的集合和表项](../../../../../examples/traditional/first/results/grammar.txt)。更一般的预测分析可读 [Cornell 的 LL 分析讲义](https://www.cs.cornell.edu/courses/cs4120/2023sp/notes/topdown/)。下一篇把待办栈交给[递归函数](./descent.md)，让每次返回都带回一小段已经建好的树。
+[grammar.py](../../../../../examples/traditional/experiments/parsing/grammar.py) 逐轮算出[两份文法的集合和表项](../../../../../examples/traditional/results/grammar.txt)。更一般的预测分析可读 [Cornell 的 LL 分析讲义](https://www.cs.cornell.edu/courses/cs4120/2023sp/notes/topdown/)。下一篇把待办栈交给[递归函数](./descent.md)，让每次返回都带回一小段已经建好的树。

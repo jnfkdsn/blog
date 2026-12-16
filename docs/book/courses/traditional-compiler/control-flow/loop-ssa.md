@@ -62,7 +62,7 @@ B:  next = add x, 1
 X:  return x
 ```
 
-两条 φ 根据**同一次进入 H 的边**取值。从 A 来，就一起收到 `(0, x0)`。从 B 来，就一起收到 `(step, next)`。改用块参数，[手写的 MLIR](../../../../../examples/traditional/first/merge.mlir) 中这三处正好能对上。
+两条 φ 根据**同一次进入 H 的边**取值。从 A 来，就一起收到 `(0, x0)`。从 B 来，就一起收到 `(step, next)`。改用块参数，[手写的 MLIR](../../../../../examples/traditional/comparisons/mlir/merge.mlir) 中这三处正好能对上。
 
 ```mlir
   cf.br ^H(%zero, %x0 : i32, i32)
@@ -107,7 +107,7 @@ $$
 
 第一次来时 $k=0$，两个初值使它成立。假定本次成立且条件为真，B 产生的 `step` 是 $k+1$，`next` 是 $x_0+k+1$。把这两个数送回 H，就证明了下一次仍然成立。换成传 x，第二个数仍是 $x_0+k$。错误出现在这一步，头一次进入和零次迭代都看不出来。
 
-两份 MLIR 都能通过验证。旧的 x 支配 B，类型又恰好是 `i32`。[实验程序](../../../../../examples/traditional/first/verify.py)分别把它们翻译成 LLVM IR，编成 x86-64 代码后执行。[结果](../../../../../examples/traditional/first/results/merge.txt)如下。
+两份 MLIR 都能通过验证。旧的 x 支配 B，类型又恰好是 `i32`。[实验程序](../../../../../examples/traditional/comparisons/mlir/verify.py)分别把它们翻译成 LLVM IR，编成 x86-64 代码后执行。[结果](../../../../../examples/traditional/results/merge.txt)如下。
 
 ```text
 n=0: correct=10, stale=10
@@ -115,13 +115,13 @@ n=1: correct=11, stale=10
 n=2: correct=12, stale=10
 ```
 
-[错误版本的汇编](../../../../../examples/traditional/first/results/stale.txt)中，循环体只剩一条 `addl $1, %ecx`，递增的是计数器。这里用的是没有溢出检查的 MLIR 整数加法，`next` 无人读取，也没有别的可见效果。即使用 `llc -O0` 生成代码也没有为它留下加法指令。若按小语言的规定在溢出时报告错误，结果无人使用这一点不足以删掉检查。
+[错误版本的汇编](../../../../../examples/traditional/results/stale.txt)中，循环体只剩一条 `addl $1, %ecx`，递增的是计数器。这里用的是没有溢出检查的 MLIR 整数加法，`next` 无人读取，也没有别的可见效果。即使用 `llc -O0` 生成代码也没有为它留下加法指令。若按小语言的规定在溢出时报告错误，结果无人使用这一点不足以删掉检查。
 
 ## break 怎样改变循环出口的值 {#如果从循环体直接离开}
 
 刚才把 x 送到出口的办法有个前提，**每次退出都经过 H 的条件判断**。再看[第 6 章的 `scan`](./from-tree.md#嵌套的循环体把出口交给谁)。它在本轮先给 i 加一，遇到 `continue` 就回去测试，遇到 `break` 就直接去出口。
 
-在[这次实际生成的普通图](../../../../../examples/traditional/first/results/lower.txt)中，把 B1 每次判断时的 i 叫作 `head`，把 B2 中刚加过一的结果叫作 `inc`。下面只摘出与它们有关的边，手工标上值。
+在[这次实际生成的普通图](../../../../../examples/traditional/results/lower.txt)中，把 B1 每次判断时的 i 叫作 `head`，把 B2 中刚加过一的结果叫作 `inc`。下面只摘出与它们有关的边，手工标上值。
 
 ```text
 A   → B1     初值 0
@@ -148,9 +148,9 @@ B3:  out  = φ [head, B1], [inc, B9]
 
 ## mem2reg 会为哪些变量插入循环 φ {#从-c-程序里认出真正的循环-φ}
 
-[同一份 C 源文件](../../../../../examples/traditional/first/functions.c)中有 `repeat`。在 [Clang 14 的输出](../../../../../examples/traditional/first/results/original.ll)中，入口有三条 `alloca`，分别为 n、x、i 留出 `%n.addr`、`%x.addr`、`%i` 三个栈槽。形参和局部变量都用到了存储。它们只在函数内直接读写，LLVM 的 `mem2reg` 能把这些存取换成对 SSA 值的引用。
+[同一份 C 源文件](../../../../../examples/traditional/comparisons/clang/functions.c)中有 `repeat`。在 [Clang 14 的输出](../../../../../examples/traditional/results/original.ll)中，入口有三条 `alloca`，分别为 n、x、i 留出 `%n.addr`、`%x.addr`、`%i` 三个栈槽。形参和局部变量都用到了存储。它们只在函数内直接读写，LLVM 的 `mem2reg` 能把这些存取换成对 SSA 值的引用。
 
-三个槽都消失，循环头会出现几条 φ？先在原图里数一数每个槽有哪些写入，再运行 [`opt-14 -passes=mem2reg`](../../../../../examples/traditional/first/README.md)。下面是[输出](../../../../../examples/traditional/first/results/promoted.ll)中的 `@repeat`，省略了块尾注释和循环元数据。
+三个槽都消失，循环头会出现几条 φ？先在原图里数一数每个槽有哪些写入，再运行 [`opt-14 -passes=mem2reg`](../../../../../examples/traditional/README.md)。下面是[输出](../../../../../examples/traditional/results/promoted.ll)中的 `@repeat`，省略了块尾注释和循环元数据。
 
 ```llvm
 entry:

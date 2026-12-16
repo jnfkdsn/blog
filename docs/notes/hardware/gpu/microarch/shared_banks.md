@@ -86,4 +86,4 @@ title: 转置中的 shared bank 与宽访存
 
 </details>
 
-[转置与单指令探针源码](../../../../../examples/hardware/microarch/banks.cu)。两张表均来自 Ada 的 sm_89 目标，CUDA 12.4 与 Nsight Compute 2024.1；两组实验分别隔离完整转置和单条 load。
+[转置与单指令探针源码](../../../../../examples/hardware/gpu/microarch/banks.cu)。两张表均来自 Ada 的 sm_89 目标，CUDA 12.4 与 Nsight Compute 2024.1；两组实验分别隔离完整转置和单条 load。

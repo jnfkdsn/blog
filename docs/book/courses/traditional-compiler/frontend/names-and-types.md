@@ -30,7 +30,7 @@ fn shadow(c: bool, x: i32) -> i32 {
 
 ## 在语法树上认出声明与使用
 
-把[解析器生成的树](../../../../../examples/traditional/first/results/shadow.txt)画得紧凑一些，把表示丢弃结果的节点和调用合在一起，名字和类型并排写。每个节点表示一种语法成分，缩进表示它的子节点。`If` 有一个条件和一个语句块，`Call` 有被调函数和实参。最右边保留了这些节点来自源码的哪一行。
+把[解析器生成的树](../../../../../examples/traditional/results/shadow.txt)画得紧凑一些，把表示丢弃结果的节点和调用合在一起，名字和类型并排写。每个节点表示一种语法成分，缩进表示它的子节点。`If` 有一个条件和一个语句块，`Call` 有被调函数和实参。最右边保留了这些节点来自源码的哪一行。
 
 ```text
 Function shadow   1
@@ -155,10 +155,10 @@ Gt                bool  第 4–12 列
 
 换成赋值版，三行里的编号依次是 1、1、1。名字已经查完了，解释器每次调用只要准备一份新的表，存本次各个变量的内容。重复调用时，变量里的数会变，树上的编号不用跟着变。
 
-[可直接运行的 tree.py](../../../../../examples/traditional/first/tree.py) 把两个过程分开。`bind` 在还不知道 c 取值时就会检查条件里的整个块。`run` 拿到实参后才决定是否执行这一块。`python3 tree.py` 的[输出](../../../../../examples/traditional/first/results/tree.txt)中，`read` 和 `write` 后面的整数就是声明编号。即便只打算用 `false` 调用，块里写错一个名字，`bind` 依然会拒绝这棵树。这组手写树只提供行号。从源文件开始时，解析器还把子表达式的起止位置交给同一个 `bind`。例如[这个文件](../../../../../examples/traditional/first/type-error.toy)里，两个 c 只有后一个用错了类型。
+[可直接运行的 tree.py](../../../../../examples/traditional/toycc/frontend/tree.py) 把两个过程分开。`bind` 在还不知道 c 取值时就会检查条件里的整个块。`run` 拿到实参后才决定是否执行这一块。`python3 -m experiments.control_flow.binding` 的[输出](../../../../../examples/traditional/results/tree.txt)中，`read` 和 `write` 后面的整数就是声明编号。即便只打算用 `false` 调用，块里写错一个名字，`bind` 依然会拒绝这棵树。这组手写树只提供行号。从源文件开始时，解析器还把子表达式的起止位置交给同一个 `bind`。例如[这个文件](../../../../../examples/traditional/programs/type-error.toy)里，两个 c 只有后一个用错了类型。
 
 ```bash
-python3 frontend.py type-error.toy
+python3 -m toycc programs/type-error.toy
 ```
 
 ```text
@@ -167,18 +167,18 @@ python3 frontend.py type-error.toy
                    ^
 ```
 
-[诊断](../../../../../examples/traditional/first/results/type-error.txt)只划出传进调用的实参。再对 [shadow](../../../../../examples/traditional/first/shadow.toy) 和 [update](../../../../../examples/traditional/first/update.toy) 依次运行下面两条命令，能从[两个结果](../../../../../examples/traditional/first/results/frontend.txt)看出符号表的决定怎样影响执行。
+[诊断](../../../../../examples/traditional/results/type-error.txt)只划出传进调用的实参。再对 [shadow](../../../../../examples/traditional/programs/shadow.toy) 和 [update](../../../../../examples/traditional/programs/update.toy) 依次运行下面两条命令，能从[两个结果](../../../../../examples/traditional/results/frontend.txt)看出符号表的决定怎样影响执行。
 
 ```bash
-python3 frontend.py shadow.toy --run true 10
-python3 frontend.py update.toy --run true 10
+python3 -m toycc programs/shadow.toy --run true 10
+python3 -m toycc programs/update.toy --run true 10
 ```
 
-Clang 也能把名字之间的关系展示出来。对[先前的 C 文件](../../../../../examples/traditional/first/functions.c)运行
+Clang 也能把名字之间的关系展示出来。对[先前的 C 文件](../../../../../examples/traditional/comparisons/clang/functions.c)运行
 
 ```bash
 clang-14 -std=c11 -fsyntax-only \
-  -Xclang -ast-dump functions.c
+  -Xclang -ast-dump comparisons/clang/functions.c
 ```
 
 在 `shadow` 里查两处引用 x 的 `DeclRefExpr`。传入 `outside` 的一处指向 `Var`，返回处则指向 `ParmVar`。跟着输出中的编号能找到对应的局部声明和形参。编号仅在这一次输出中用于对照。树的读法见 [Clang AST 介绍](https://clang.llvm.org/docs/IntroductionToTheClangAST.html)。
