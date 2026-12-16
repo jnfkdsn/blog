@@ -1,0 +1,57 @@
+{
+  "machine": {
+    "entry": "start",
+    "params": [
+      ["n", "i32"]
+    ],
+    "blocks": {
+      "start": [
+        [
+          "parallel",
+          ["a", 2],
+          ["b", 5],
+          ["k", "n"]
+        ],
+        ["jump", "head"]
+      ],
+      "head": [
+        ["jl", 0, "k", "step", "end"]
+      ],
+      "step": [
+        ["sub", "k", "k", 1],
+        [
+          "parallel",
+          ["a", "b"],
+          ["b", "a"]
+        ],
+        ["jump", "head"]
+      ],
+      "end": [
+        ["sub", "diff", "a", "b"],
+        ["ret", "diff"]
+      ]
+    }
+  },
+  "tests": [
+    {
+      "args": [0],
+      "result": -3,
+      "calls": []
+    },
+    {
+      "args": [1],
+      "result": 3,
+      "calls": []
+    },
+    {
+      "args": [2],
+      "result": -3,
+      "calls": []
+    },
+    {
+      "args": [5],
+      "result": 3,
+      "calls": []
+    }
+  ]
+}

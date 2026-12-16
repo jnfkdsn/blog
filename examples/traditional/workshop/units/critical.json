@@ -1,0 +1,25 @@
+{
+  "ir": {
+    "entry": "start",
+    "params": [["x", "i32"], ["limit", "i32"]],
+    "blocks": {
+      "start": [["jump", "head"]],
+      "head": [
+        ["call", "log", "v"],
+        ["add", "next", "v", 1],
+        ["lt", "again", "next", "limit"],
+        ["br", "again", "head", "exit"]
+      ],
+      "exit": [["ret", "v"]]
+    },
+    "phis": {
+      "head": [["x", "v", {"start": "x", "head": "next"}]]
+    }
+  },
+  "tests": [
+    {"args": [3, 4], "result": 3, "calls": [3]},
+    {"args": [1, 4], "result": 3, "calls": [1, 2, 3]},
+    {"args": [-3, 0], "result": -1, "calls": [-3, -2, -1]},
+    {"args": [2147483647, 0], "result": "overflow", "calls": [2147483647]}
+  ]
+}

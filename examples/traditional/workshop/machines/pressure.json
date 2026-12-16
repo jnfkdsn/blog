@@ -1,0 +1,39 @@
+{
+  "machine": {
+    "entry": "start",
+    "params": [
+      ["x", "i32"]
+    ],
+    "blocks": {
+      "start": [
+        ["add", "a", "x", 1],
+        ["sub", "b", "x", 1],
+        ["call", "event", "x"],
+        ["add", "s", "a", "b"],
+        ["ret", "s"]
+      ]
+    }
+  },
+  "tests": [
+    {
+      "args": [1],
+      "result": 2,
+      "calls": [1]
+    },
+    {
+      "args": [0],
+      "result": 0,
+      "calls": [0]
+    },
+    {
+      "args": [2147483647],
+      "result": "overflow",
+      "calls": []
+    },
+    {
+      "args": [2147483646],
+      "result": "overflow",
+      "calls": [2147483646]
+    }
+  ]
+}

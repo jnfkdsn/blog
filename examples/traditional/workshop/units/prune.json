@@ -1,0 +1,58 @@
+{
+  "ir": {
+    "entry": "start",
+    "params": [
+      ["x", "i32"]
+    ],
+    "blocks": {
+      "start": [
+        ["lt", "yes", 0, 1],
+        ["br", "yes", "take", "join"]
+      ],
+      "take": [
+        ["call", "v", "x"],
+        ["add", "unused", "x", 1],
+        ["set", "waste", 7],
+        ["jump", "join"]
+      ],
+      "join": [
+        ["ret", "answer"]
+      ]
+    },
+    "phis": {
+      "join": [
+        [
+          "answer",
+          "answer",
+          {
+            "start": "x",
+            "take": "v"
+          }
+        ]
+      ]
+    }
+  },
+  "tests": [
+    {
+      "args": [0],
+      "result": 0,
+      "calls": [0]
+    },
+    {
+      "args": [7],
+      "result": 7,
+      "calls": [7]
+    },
+    {
+      "args": [-5],
+      "result": -5,
+      "calls": [-5]
+    },
+    {
+      "args": [2147483647],
+      "result": "overflow",
+      "calls": [2147483647]
+    }
+  ],
+  "goal": "prune"
+}

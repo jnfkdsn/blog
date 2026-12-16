@@ -1,0 +1,40 @@
+{
+  "machine": {
+    "entry": "start",
+    "params": [
+      ["c", "bool"],
+      ["x", "i32"]
+    ],
+    "blocks": {
+      "start": [
+        ["br", "c", "use", "other"]
+      ],
+      "other": [
+        ["add", "y", 4, 2],
+        ["call", "z", "y"],
+        ["ret", "z"]
+      ],
+      "use": [
+        ["add", "k", "x", 1],
+        ["ret", "k"]
+      ]
+    }
+  },
+  "tests": [
+    {
+      "args": [true, 2],
+      "result": 3,
+      "calls": []
+    },
+    {
+      "args": [true, 2147483647],
+      "result": "overflow",
+      "calls": []
+    },
+    {
+      "args": [false, 2147483647],
+      "result": 6,
+      "calls": [6]
+    }
+  ]
+}

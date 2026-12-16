@@ -1,0 +1,93 @@
+{
+  "ir": {
+    "entry": "start",
+    "params": [
+      ["a", "view"],
+      ["b", "view"],
+      ["i", "i32"]
+    ],
+    "blocks": {
+      "start": [
+        ["call", "k", "i"],
+        ["addr", "p", "a", "k"],
+        ["load", "old", "p"],
+        ["addr", "q", "b", 0],
+        ["load", "y", "q"],
+        ["call", "v", "y"],
+        ["add", "r", "old", "v"],
+        ["store", "p", "r"],
+        ["ret", "r"]
+      ]
+    },
+    "phis": {}
+  },
+  "tests": [
+    {
+      "args": [
+        [0, 2],
+        [0, 1],
+        1
+      ],
+      "result": 12,
+      "calls": [1, 5],
+      "memory": [5, 7],
+      "after": [5, 12]
+    },
+    {
+      "args": [
+        [0, 2],
+        [1, 1],
+        1
+      ],
+      "result": 14,
+      "calls": [1, 7],
+      "memory": [5, 7],
+      "after": [5, 14]
+    },
+    {
+      "args": [
+        [0, 1],
+        [0, 1],
+        -1
+      ],
+      "result": "bounds",
+      "calls": [-1],
+      "memory": [7],
+      "after": [7]
+    },
+    {
+      "args": [
+        [0, 1],
+        [0, 1],
+        1
+      ],
+      "result": "bounds",
+      "calls": [1],
+      "memory": [7],
+      "after": [7]
+    },
+    {
+      "args": [
+        [0, 1],
+        [1, 0],
+        0
+      ],
+      "result": "bounds",
+      "calls": [0],
+      "memory": [2],
+      "after": [2]
+    },
+    {
+      "args": [
+        [0, 1],
+        [1, 1],
+        0
+      ],
+      "result": "overflow",
+      "calls": [0, 2],
+      "memory": [2147483647, 2],
+      "after": [2147483647, 2]
+    }
+  ],
+  "source": "fn f(a: [i32], b: [i32], i: i32) -> i32 { a[outside(i)] = a[i] + outside(b[0]) return a[i] }"
+}

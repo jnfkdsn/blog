@@ -11,12 +11,12 @@
     ]
   },
   "workshop": {
-    "title": "独立工程 · 从源码到 SSA",
+    "title": "独立工程 · 从源码到目标文件",
     "include": [
       "traditional/workshop"
     ],
     "command": "python3 check.py --list",
-    "expect": "列出前端四组验收用例。要直接做数据流或 SSA，在同一目录运行 python3 bridge.py --case count --trace，按 BRIDGE.md 接入自己的程序。"
+    "expect": "列出前端四组验收用例。做数据流或 SSA，运行 python3 bridge.py --case count --trace。进入优化或后端，运行 python3 finish.py --case critical --trace。"
   },
   "semantics": {
     "title": "编程语言与程序语义",

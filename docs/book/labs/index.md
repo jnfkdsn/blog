@@ -20,7 +20,7 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [看源程序](../../../examples/traditional/programs/shadow.toy)。分支里把 7 交给外部函数，为什么最后还能返回 10？先跑树解释器和基本块执行器。要读实现，可以跟着[源码路线](../../../examples/traditional/README.md)从驱动走到分配器。要自己接手，到[教学编译器项目](./traditional.md)接着做 SSA、优化和后端。
 
-想自己实现分析，直接去[从自己的控制流图到 SSA](./graph.md)。独立包附七张小图，不需要先写完前端。下方下载的是随文参考工程。
+想自己实现分析，直接去[从自己的控制流图到 SSA](./graph.md)。独立包附七张小图。做优化或后端，直接取[SSA、机器指令与独立宿主](./delivery.md)。下方下载的是随文参考工程。
 
 <LabEntry name="traditional" />
 

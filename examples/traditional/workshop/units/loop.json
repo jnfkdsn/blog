@@ -1,0 +1,70 @@
+{
+  "ir": {
+    "entry": "pre",
+    "params": [
+      ["x", "i32"],
+      ["n", "i32"]
+    ],
+    "blocks": {
+      "pre": [
+        ["set", "zero", 0],
+        ["jump", "head"]
+      ],
+      "head": [
+        ["lt", "more", "i", "n"],
+        ["br", "more", "body", "exit"]
+      ],
+      "body": [
+        ["lt", "small", "x", 8],
+        ["add", "risk", "x", 1],
+        ["br", "small", "log", "tick"]
+      ],
+      "log": [
+        ["call", "event", "risk"],
+        ["jump", "tick"]
+      ],
+      "tick": [
+        ["add", "next", "i", 1],
+        ["jump", "head"]
+      ],
+      "exit": [
+        ["ret", "i"]
+      ]
+    },
+    "phis": {
+      "head": [
+        [
+          "i",
+          "i",
+          {
+            "pre": "zero",
+            "tick": "next"
+          }
+        ]
+      ]
+    }
+  },
+  "tests": [
+    {
+      "args": [3, 2],
+      "result": 2,
+      "calls": [4, 4]
+    },
+    {
+      "args": [2147483647, 0],
+      "result": 0,
+      "calls": []
+    },
+    {
+      "args": [2147483647, 1],
+      "result": "overflow",
+      "calls": []
+    },
+    {
+      "args": [9, 3],
+      "result": 3,
+      "calls": []
+    }
+  ],
+  "goal": "hoist"
+}

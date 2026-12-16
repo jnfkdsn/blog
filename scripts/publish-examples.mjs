@@ -20,6 +20,7 @@ function copySelected(from, to) {
     const dst = join(to, entry.name.endsWith('.md') ? `${entry.name}.txt` : entry.name)
     if (entry.isDirectory()) copySelected(src, dst)
     else if (entry.isFile() && (extensions.has(extname(entry.name)) ||
+      (src === join(root, 'examples/traditional/workshop/host/caller.s')) ||
       (from === join(root, 'examples/traditional/runtime') && ['hand.s', 'outside.s', 'probe.s'].includes(entry.name)))) {
       mkdirSync(dirname(dst), { recursive: true })
       if (extname(entry.name) === '.md') {

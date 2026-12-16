@@ -1,6 +1,6 @@
 # 从源文件到控制流、SSA、优化和机器代码
 
-[项目路线与三次实践](https://jnfkdsn.github.io/blog/book/labs/traditional.html) · [独立工程，从源码到 SSA](https://jnfkdsn.github.io/blog/book/labs/graph.html)
+[项目路线与三次实践](https://jnfkdsn.github.io/blog/book/labs/traditional.html) · [独立工程，从源码到目标文件](https://jnfkdsn.github.io/blog/book/labs/graph.html)
 
 [项目首页与源码路线](./README.md)
 

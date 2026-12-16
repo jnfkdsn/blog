@@ -1,0 +1,41 @@
+{
+  "ir": {
+    "entry": "start",
+    "params": [
+      ["c", "bool"],
+      ["x", "i32"]
+    ],
+    "blocks": {
+      "start": [
+        ["br", "c", "body", "done"]
+      ],
+      "body": [
+        ["call", "first", 3],
+        ["add", "t", "x", 1],
+        ["call", "second", "t"],
+        ["jump", "done"]
+      ],
+      "done": [
+        ["ret", "x"]
+      ]
+    },
+    "phis": {}
+  },
+  "tests": [
+    {
+      "args": [false, 2147483647],
+      "result": 2147483647,
+      "calls": []
+    },
+    {
+      "args": [true, 3],
+      "result": 3,
+      "calls": [3, 4]
+    },
+    {
+      "args": [true, 2147483647],
+      "result": "overflow",
+      "calls": [3]
+    }
+  ]
+}

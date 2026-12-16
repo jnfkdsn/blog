@@ -75,6 +75,7 @@ def check_lab_index():
     # groups.py examples have different dependencies and teach different things.
     expected = {(lab["include"][0], lab["command"]) for lab in LABS.values()}
     expected.update({
+        ("traditional/workshop", "python3 finish.py --case critical --trace"),
         ("traditional/workshop", "python3 bridge.py --case count --trace"),
         ("language-models/generation", "python3 copying.py"),
         ("language-models/checkpoint", "python3 groups.py"),
@@ -137,6 +138,12 @@ def workshop(folder, output):
     starter = {"starter/main.py", "fixtures/cases.py", "fixtures/__init__.py", "check.py", "README.md",
                "BRIDGE.md", "bridge.py", "checker/__init__.py", "checker/graph.py", "checker/verify.py"}
     names = {"branch", "shadow", "count", "nested", "cascade", "self", "swap"}
+    starter.update({"REWRITE.md", "MACHINE.md", "finish.py", "host/host.c", "host/caller.s"})
+    starter.update(f"checker/{x}.py" for x in ("ir", "observe", "locations", "native"))
+    cases = {"alias", "critical", "effects", "loop", "ordered", "prune", "swap", "update"}
+    machines = {"rotation", "holes", "pressure"}
+    starter.update(f"units/{x}.json" for x in cases)
+    starter.update(f"machines/{x}.json" for x in machines)
     starter.update(f"graphs/{name}.json" for name in names)
     require({f.relative_to(folder).as_posix() for f in folder.rglob("*") if f.is_file()} == starter,
             "unexpected file or missing fixture in starter")
@@ -150,6 +157,12 @@ def workshop(folder, output):
     trace = run(folder, "python3", "bridge.py", "--case", "count", "--trace")
     require("body -> head -> body" in trace and "[3, 2, 1]" in trace, trace)
 
+    later = run(folder, "python3", "finish.py")
+    require({s.split(":")[0] for s in later.splitlines() if s and not s.startswith(" ")}
+            == cases | machines, "missing later-stage inputs")
+    require("across call: ['a', 'b']" in later, "missing call constraint")
+    require("head -> head -> head -> exit" in run(folder, "python3", "finish.py",
+            "--case", "critical", "--trace"), "critical backedge")
     # Execute the manual's two single-block replies. In particular, the SSA
     # operand is the incoming name x, not the type string i32 or the new value.
     manual = (folder / "BRIDGE.md").read_text(encoding="utf-8")

@@ -1,0 +1,64 @@
+{
+  "ir": {
+    "entry": "start",
+    "params": [
+      ["a", "view"],
+      ["b", "view"]
+    ],
+    "blocks": {
+      "start": [
+        ["addr", "p", "a", 0],
+        ["store", "p", 9],
+        ["addr", "q", "b", 0],
+        ["call", "v", 7],
+        ["store", "q", "v"],
+        ["load", "after", "p"],
+        ["ret", "after"]
+      ]
+    },
+    "phis": {}
+  },
+  "tests": [
+    {
+      "args": [
+        [0, 1],
+        [1, 0]
+      ],
+      "result": "bounds",
+      "calls": [],
+      "memory": [1],
+      "after": [9]
+    },
+    {
+      "args": [
+        [0, 1],
+        [0, 1]
+      ],
+      "result": 7,
+      "calls": [7],
+      "memory": [1],
+      "after": [7]
+    },
+    {
+      "args": [
+        [0, 1],
+        [1, 1]
+      ],
+      "result": 9,
+      "calls": [7],
+      "memory": [1, 2],
+      "after": [9, 7]
+    },
+    {
+      "args": [
+        [0, 0],
+        [0, 1]
+      ],
+      "result": "bounds",
+      "calls": [],
+      "memory": [4],
+      "after": [4]
+    }
+  ],
+  "source": "fn f(a: [i32], b: [i32]) -> i32 { a[0] = 9 b[0] = outside(7) return a[0] }"
+}

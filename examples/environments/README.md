@@ -21,7 +21,7 @@ python3 examples/environments/check.py --profile triton
 | 实验包 | 第一步 | 何时需要增加环境 |
 |---|---|---|
 | `traditional` 传统编译原理 | `py39` · Python 3.9+ | 打印汇编仍用标准库。链接与执行用 `native`，比较加载和向量化用 `clang14`，块参数对照用 LLVM 20 的三个工具和 Clang |
-| `workshop` 独立工程 | `py39` · Python 3.9+ | 验收工具和示例图只需标准库，另行选择自己实现的语言 |
+| `workshop` 独立工程 | `py39` · Python 3.9+ | 图、优化、分配检查用标准库。第 11 项执行生成代码，另查 `native` |
 | `semantics` 程序语义 | `py310` · Python 3.10+ | 运行求值、代换与测试都用标准库 |
 | `mlir` 多层 IR | `mlir` · mlir-opt 20.1.8 | 读名字绑定只需 Python。构建 C++ 工具、对照 CPU 行为用 `mlir-build` |
 | `principles` 编译通用原理 | `torch-cpu` · FX 图 | CPU Inductor 需要 C++ 编译器，比较 TVM 时再加 `tvm` |

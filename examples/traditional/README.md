@@ -50,7 +50,7 @@ print(ir.phis)
 
 ## 各自从哪里开始
 
-- **自己实现编译器**时，只下载独立包，把 `starter/main.py` 复制到自己的项目里，或用另一种语言实现同一接口。验收器在独立包内运行，`--` 后面传自己的程序。保留自己的版本历史。独立包含第 1–6 项的标量任务，参考包与独立包可以分别解压。
+- **自己实现编译器**时，只下载独立包，把 `starter/main.py` 复制到自己的项目里，或用另一种语言实现同一接口。验收器在独立包内运行，`--` 后面传自己的程序。保留自己的版本历史。独立包贯穿第 1–11 项，支持标量、位置和一维视图，参考包与独立包可以分别解压。
 - **只看一个算法**可以从[文法与分析表](./experiments/parsing/lr.py)、[手写树转普通图](./experiments/control_flow/lowering.py)、[数据流与 SSA](./experiments/ssa/ssa_demo.py)、[优化](./experiments/optimization/opt_demo.py)或[后端](./experiments/backend/backend_demo.py)开始。用 `python3 -m experiments.parsing.lr` 运行第一项。各实验共用 `toycc`，可以沿导入找到实际算法。
 - **比较外部工具**可用 [Clang](./comparisons/clang/functions.c)、[LLVM 的两次读取](./comparisons/llvm/check_loads.py)、[循环变换](./comparisons/loop_optimization/README.md)和[块参数](./comparisons/mlir/verify.py)。从相同的输入和可观察结果比较，工具版本见手册。跨课的树到 MLIR 构造随 MLIR 包提供。
 - **复验修改**先运行 `python3 -m unittest tests.test_driver`。完整测试用 `python3 -m unittest discover`。原生执行另需 Linux x86-64、GCC 和 binutils。[原生对照](./toycc/native.py)使用 [运行时](./runtime/runtime.c) 与[调用约定探针](./runtime/probe.s)，只在可信代码上执行。历史记录在 `results/`，自己的输出放在 `runs/`。

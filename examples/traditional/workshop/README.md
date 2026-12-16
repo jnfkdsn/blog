@@ -1,4 +1,8 @@
-# 独立工程　第 1–6 项，从源码到 SSA
+# 独立工程　从源码到目标文件
+
+第 1–4 项见下文 · [第 4–6 项，CFG 与 SSA](./BRIDGE.md) · [第 7–8 项，优化与存储](./REWRITE.md) · [第 9–11 项，独立交付](./MACHINE.md)
+
+从前端开始只需 Python 3.9+ 标准库。只做优化可运行 `python3 finish.py --case alias --trace`，只做寄存器分配可运行 `python3 finish.py --case pressure`。独立包保存固定输入、观察、验收工具和宿主。实现由你选择。最后一步会执行自己的汇编，需要 Linux x86-64、GCC 与 binutils。
 
 **保留自己的工程。** `starter/main.py` 是空入口。可以把它复制到另一目录，在那里维护源码、提交与测试。从这里运行 `python3 check.py -- python3 /path/to/my-compiler/main.py`，后续换成 `bridge.py` 仍能调用同一入口。`fixtures/` 保存前端用例，`graphs/` 给出可直接接手的图，`checker/` 保存验收器共用的图检查与执行逻辑。这些文件都可以保持原样。
 
@@ -66,4 +70,4 @@ atom     = id | num | "(" expr ")" | "outside" "(" expr ")"
 
 保留这 18 个回归用例。`run` 只交运行记录。现在让 `cfg` 交出能反复使用的图，从[分支到循环，再到数据流和 SSA](./BRIDGE.md)。用另一份源文件和一张自己改过的图再试一次。
 
-一维数组视图、重叠存储与越界另接[第一项阶段实践](https://jnfkdsn.github.io/blog/book/courses/traditional-compiler/project/first-compiler.html)。先学标量 SSA 可以暂缓这条线。完整编译器要把存储操作接回去，核对最终内存和错误前已经发生的效果。两组检查都不会替你完成这一步。
+一维数组视图、重叠存储与越界另接[第一项阶段实践](https://jnfkdsn.github.io/blog/book/courses/traditional-compiler/project/first-compiler.html)。先学标量 SSA 可以暂缓这条线。完整编译器要把存储操作接回去，核对最终内存和错误前已经发生的效果。从[存储输入](./REWRITE.md)接入自己的程序，先查普通赋值。复合赋值的测试由自己设计。

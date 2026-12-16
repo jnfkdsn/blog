@@ -1,0 +1,75 @@
+{
+  "ir": {
+    "entry": "start",
+    "params": [
+      ["n", "i32"]
+    ],
+    "blocks": {
+      "start": [
+        ["jump", "head"]
+      ],
+      "head": [
+        ["lt", "more", 0, "k"],
+        ["br", "more", "step", "end"]
+      ],
+      "step": [
+        ["sub", "next", "k", 1],
+        ["jump", "head"]
+      ],
+      "end": [
+        ["sub", "delta", "a", "b"],
+        ["ret", "delta"]
+      ]
+    },
+    "phis": {
+      "head": [
+        [
+          "a",
+          "a",
+          {
+            "start": 2,
+            "step": "b"
+          }
+        ],
+        [
+          "b",
+          "b",
+          {
+            "start": 5,
+            "step": "a"
+          }
+        ],
+        [
+          "k",
+          "k",
+          {
+            "start": "n",
+            "step": "next"
+          }
+        ]
+      ]
+    }
+  },
+  "tests": [
+    {
+      "args": [0],
+      "result": -3,
+      "calls": []
+    },
+    {
+      "args": [1],
+      "result": 3,
+      "calls": []
+    },
+    {
+      "args": [2],
+      "result": -3,
+      "calls": []
+    },
+    {
+      "args": [5],
+      "result": 3,
+      "calls": []
+    }
+  ]
+}

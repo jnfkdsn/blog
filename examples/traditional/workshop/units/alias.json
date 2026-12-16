@@ -1,0 +1,78 @@
+{
+  "ir": {
+    "entry": "start",
+    "params": [
+      ["a", "view"],
+      ["b", "view"]
+    ],
+    "blocks": {
+      "start": [
+        ["addr", "p", "a", 0],
+        ["load", "old", "p"],
+        ["load", "same", "p"],
+        ["addr", "q", "b", 0],
+        ["call", "v", "old"],
+        ["add", "fresh", "v", 1],
+        ["store", "q", "fresh"],
+        ["load", "new", "p"],
+        ["sub", "diff", "new", "same"],
+        ["ret", "diff"]
+      ]
+    },
+    "phis": {}
+  },
+  "tests": [
+    {
+      "args": [
+        [0, 1],
+        [1, 1]
+      ],
+      "result": 0,
+      "calls": [3],
+      "memory": [3, 9],
+      "after": [3, 4]
+    },
+    {
+      "args": [
+        [0, 1],
+        [0, 1]
+      ],
+      "result": 1,
+      "calls": [3],
+      "memory": [3, 9],
+      "after": [4, 9]
+    },
+    {
+      "args": [
+        [1, 1],
+        [1, 0]
+      ],
+      "result": "bounds",
+      "calls": [],
+      "memory": [3, 9],
+      "after": [3, 9]
+    },
+    {
+      "args": [
+        [0, 0],
+        [0, 0]
+      ],
+      "result": "bounds",
+      "calls": [],
+      "memory": [],
+      "after": []
+    },
+    {
+      "args": [
+        [1, 1],
+        [0, 1]
+      ],
+      "result": "overflow",
+      "calls": [2147483647],
+      "memory": [4, 2147483647],
+      "after": [4, 2147483647]
+    }
+  ],
+  "source": "fn f(a: [i32], b: [i32]) -> i32 { var old: i32 = a[0] var same: i32 = a[0] b[0] = outside(old) + 1 return a[0] - same }",
+  "goal": "reuse"
+}

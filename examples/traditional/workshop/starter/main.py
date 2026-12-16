@@ -5,7 +5,8 @@ import sys
 
 def compile_request(request):
     # scan/parse/bind/run take source; cfg exports a graph; flow/ssa take graph.
-    raise NotImplementedError(f"{request['stage']}: start with README.md or BRIDGE.md")
+    # storage takes source, opt/select take ir, alloc/emit take machine.
+    raise NotImplementedError(f"{request['stage']}: see README.md for the four manuals")
 
 
 if __name__ == "__main__":
