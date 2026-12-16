@@ -93,6 +93,30 @@ test('language-model concepts can be found at the section that explains them', (
   }
 })
 
+test('inference queries lead to the teaching section, including common Chinese names', () => {
+  const course = buildDirectory(md, docs, readBook(docs)).filter(c => c.slug === 'inference-systems')
+  const find = q => filterDirectory(course, q).flatMap(([, cs]) => cs.flatMap(c => c.matches))
+  for (const [lesson, terms] of Object.entries({
+    'first-token': ['流式输出缓冲'],
+    scores: ['条件对数概率', '并行计分'],
+    progress: ['Prefill', 'KV 长度'], replay: ['末位重算', '重新分词'],
+    batch: ['批内行号', '分段因果注意力'], routing: ['输出索引', '跨请求串读'],
+    positions: ['RoPE', '位置错位'], projection: ['显存峰值', '按需投影'],
+    turns: ['迭代级调度', '选择性组批', '请求表'],
+    delivery: ['请求取消', '重复交付', '事件记录'],
+    latency: ['首词延迟', 'TTFT', '流式输出', 'ITL', 'TPOT'],
+    vllm: ['分块 Prefill', '累计返回']
+  })) {
+    for (const term of terms) {
+      const hit = find(term).find(m => m.link.endsWith('/requests/' + lesson + '.html'))
+      assert(hit?.sections.some(s => s.id && s.text.includes(term)), term)
+    }
+  }
+  for (const [term, lesson] of Object.entries({
+    位置编号: 'positions', 请求取消: 'delivery', 输出索引: 'routing', 词表投影: 'projection'
+  })) assert(find(term)[0]?.link.endsWith('/requests/' + lesson + '.html'), term)
+})
+
 test('course footers follow the numbered chapters across directories and stop at the end', () => {
   const plans = ['mlir', 'triton'].map(name => 'notes/compile/' + name + '/chapter_plan.md')
   const nav = buildReadingOrder(md, docs, plans)
@@ -160,7 +184,7 @@ test('chapter numbers stay distinct from article order and supplementary materia
   }
   order('inference-systems', [
     'first-token', 'scores', 'progress', 'replay', 'batch', 'routing', 'positions',
-    'projection', 'turns', 'latency', 'vllm'
+    'projection', 'turns', 'delivery', 'latency', 'vllm'
   ].map(n => 'requests/' + n))
   const lm = order('language-models',
     ['probability', 'bpe', 'teacher-forcing', 'packing', 'embeddings', 'tying'].map(n => 'text/' + n)

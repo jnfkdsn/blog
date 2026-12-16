@@ -87,7 +87,7 @@
     ],
     "exclude": ["inference-systems/workshop"],
     "command": "python3 run.py request",
-    "expect": "第四轮选出 13，此时已知 8 项，历史只有 7 格。再运行 python3 run.py request --stop 198，第二轮就会结束。"
+    "expect": "第四轮选出 13，此时序列包含 8 个 token，KV Cache 只覆盖前 7 个位置。再运行 python3 run.py request --stop 198，第二轮就会结束。"
   },
   "inference-rows": {
     "title": "独立实践 · 混批取行",

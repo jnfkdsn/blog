@@ -3,12 +3,12 @@ import {computed,ref} from 'vue'
 import data from '../../../../../examples/inference-systems/results/mixed.json'
 const order=ref('AB'), mode=ref('both')
 const current=computed(()=>data[order.value+'-'+mode.value])
-const modes={both:'计分并续写',next:'只续写',score:'只计分，留历史',short:'只计分，省末项'}
+const modes={both:'计分并续写',next:'只续写',score:'只计分，保留 KV',short:'只计分，省去末项'}
 function purpose(i){
   const p=current.value.plan
   const use=Object.keys(p.next).filter(k=>p.next[k]===i).map(k=>k+' 续写')
   if(p.score.some(x=>x[2]===i)) use.push('给 B1 计分')
-  return use.join('、')||'只写历史'
+  return use.join('、')||'只更新 KV'
 }
 </script>
 <template>

@@ -6034,41 +6034,42 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p id="topic-inference-systems-1" class="outline-topic"><span>自回归生成与推理引擎</span><a href="#course-inference-systems">回到课首 ↑</a></p>
 
 <details id="chapter-inference-systems-1" class="outline-chapter" data-keys="">
-<summary><span>1</span><strong>从模型调用到用户收到第一个 token</strong><small>正文</small></summary>
+<summary><span>1</span><strong>自回归生成与推理请求</strong><small>正文</small></summary>
 <p class="chapter-points">文本、编号和请求参数 · 计分与生成需要的输出行 · 模型、执行器和引擎的职责 · 采样结果与可见文字之间的距离</p>
 
-- 正文　[从一条生成请求到第一段可见文字](../../book/courses/inference-systems/requests/first-token.md)
-- 正文　[续写和计分各需要哪一行分数](../../book/courses/inference-systems/requests/scores.md)
+- 正文　[从生成请求到第一段可见输出](../../book/courses/inference-systems/requests/first-token.md)
+- 正文　[自回归生成与序列计分](../../book/courses/inference-systems/requests/scores.md)
 
 </details>
 
-<details id="chapter-inference-systems-2" class="outline-chapter" data-keys="decode">
-<summary><span>2</span><strong>生成请求的进度与 KV Cache</strong><small>正文</small></summary>
+<details id="chapter-inference-systems-2" class="outline-chapter" data-keys="prefill、decode">
+<summary><span>2</span><strong>增量推理与 KV Cache</strong><small>正文</small></summary>
 <p class="chapter-points">提示长度和待输入的编号 · 已算、已选与已返回的位置 · 只保留 KV 时缺少的末行分数 · 连续计算与从头重算的对照</p>
 
-- 正文　[已知八个编号，为什么只有七格历史](../../book/courses/inference-systems/requests/progress.md)
-- 正文　[只留下 KV Cache，怎样恢复下一项分数](../../book/courses/inference-systems/requests/replay.md)
+- 正文　[Prefill、Decode 与 KV Cache 的更新](../../book/courses/inference-systems/requests/progress.md)
+- 正文　[前缀复用与末位重计算](../../book/courses/inference-systems/requests/replay.md)
 
 </details>
 
-<details id="chapter-inference-systems-3" class="outline-chapter" data-keys="prefill">
-<summary><span>3</span><strong>混合批次中 Prefill 与 Decode 的计算形状</strong><small>正文</small></summary>
-<p class="chapter-points">请求位置到紧凑行号 · 查询偏移和各自的历史长度 · 投影共享与分段因果掩码 · 取分行与请求的逆映射</p>
+<details id="chapter-inference-systems-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>变长批处理与模型执行</strong><small>正文</small></summary>
+<p class="chapter-points">变长分段与因果掩码 · 输出索引与请求归属 · RoPE 位置编号与跨轮缓存 · 按需词表投影与峰值显存</p>
 
-- 正文　[Prefill 和 Decode 怎样共用一次前向](../../book/courses/inference-systems/requests/batch.md)
-- 正文　[从混批结果取回续写和提示分数](../../book/courses/inference-systems/requests/routing.md)
-- 正文　[跨轮读取 KV，查出一次被掩盖的位置错误](../../book/courses/inference-systems/requests/positions.md)
-- 正文　[只返回四行 logits，为什么仍然占了一千多 MiB](../../book/courses/inference-systems/requests/projection.md)
+- 正文　[Prefill 与 Decode 的混合批处理](../../book/courses/inference-systems/requests/batch.md)
+- 正文　[混合批次的输出索引与请求归属](../../book/courses/inference-systems/requests/routing.md)
+- 正文　[RoPE 位置编号与 KV Cache 的跨轮一致性](../../book/courses/inference-systems/requests/positions.md)
+- 正文　[按需词表投影与峰值显存优化](../../book/courses/inference-systems/requests/projection.md)
 
 </details>
 
 <details id="chapter-inference-systems-4" class="outline-chapter" data-keys="">
-<summary><span>4</span><strong>请求的排队、调度与流式返回</strong><small>正文</small></summary>
-<p class="chapter-points">两轮之间加入和退出的请求 · 等待执行和等待发送 · 首 token 延迟 TTFT 与逐词间隔 ITL · 取消传到哪里才停止写入</p>
+<summary><span>4</span><strong>请求调度与流式返回</strong><small>正文</small></summary>
+<p class="chapter-points">连续批处理与选择性组批 · 推理引擎的请求表和输出队列 · 取消与缓存释放 · TTFT、ITL 与流式交付 · vLLM 的同步执行记录</p>
 
-- 正文　[请求如何进出批次，取消时还有谁在读历史](../../book/courses/inference-systems/requests/turns.md)
-- 正文　[用户等了多久，流式记录能告诉我们什么](../../book/courses/inference-systems/requests/latency.md)
-- 正文　[用 vLLM 的真实记录还原一次混批](../../book/courses/inference-systems/requests/vllm.md)
+- 正文　[连续批处理与迭代级调度](../../book/courses/inference-systems/requests/turns.md)
+- 正文　[请求取消、输出交付与资源回收](../../book/courses/inference-systems/requests/delivery.md)
+- 正文　[流式推理的延迟指标与测量方法](../../book/courses/inference-systems/requests/latency.md)
+- 正文　[vLLM 的混批执行与请求生命周期](../../book/courses/inference-systems/requests/vllm.md)
 
 </details>
 

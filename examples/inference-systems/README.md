@@ -16,11 +16,15 @@ python3 run.py check
 python3 comparisons/read.py
 ```
 
-第一、二章回读[真实权重结果](./results/qwen.json)，按所选停止和分组规则再走一遍。默认第四轮选出 13，已知八项，历史七格。第二条在第二轮选择换行时停止，第三条让已选和已交付暂时不同。`request` 只重放这条确定的序列，不能用它给新提示做预测。
+第一、二章回读[真实权重结果](./results/qwen.json)，按所选停止和分组规则再走一遍。默认第四轮选出 13，此时已知 8 个 token，KV Cache 只覆盖前 7 个位置。第二条在第二轮选择换行时停止，第三条让已选和已交付暂时不同。`request` 只重放这条确定的序列，不能用它给新提示做预测。
 
 第三章把[一轮输入](./cases/three.json)交给 [plan_rows](./engine/rows.py)。试试把 B 的要求在 `both`、`next`、`score`、`short` 之间切换。后两者只计分，前者保留 B 的整段计算，后者不计算末项。`--reverse` 单独改变顺序。`rows` 只构造行表、可见掩码和需投影的来源行，尚未执行模型。
 
-第四章的 `check` 读取三份[事件记录](./results/cancel.json)重建交付。`comparisons/read.py` 则沿[另一份真实的离线 GPU 记录](./results/vllm.json)逐轮核对累计编号、下轮输入及结束，关注 `score` 的 `heads [1, 3]`。两份记录的时钟与模型不同。
+第四章的 `check` 读取三份[事件记录](./results/cancel.json)，从原始请求、规定的轮次和已提交的结果重建输入与交付。运行 `python3 -m unittest checks.test_events` 可以单独检查错误记录，无需模型或 PyTorch。
+
+[检查器](./checks/events.py)只针对这里的同步执行规则。它核对请求到达、轮次、输入位置和编号、计分与续写的来源行、每次提交和发送的时间、片段的顺序、取消与最后一次使用。正的对数概率显然不合法，但只凭事件无法判定一个有限的负值是否来自正确的模型。数值和 KV 由下面的独立前向验证。新设计若允许异步提交或改变发送策略，需要同时说明哪些依赖仍成立。
+
+[`comparisons/read.py`](./comparisons/read.py) 则按[离线 GPU 记录](./results/vllm.json)逐轮核对这八个请求的输入、词表投影、累计编号和分数。留意 `score` 的 `heads [1, 3]`。在这次同步运行中，达到长度上限的请求在最后一轮返回结果前释放缓存。主动取消的请求在取消调用和返回之间释放缓存。用 `python3 -m unittest checks.test_vllm` 可以检验交换两条事件的顺序、删去输出或损坏提示分数会有什么后果。无需安装 vLLM。
 
 ## 用两层模型执行后两章
 

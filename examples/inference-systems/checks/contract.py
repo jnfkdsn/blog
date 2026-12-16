@@ -8,6 +8,8 @@ def validate(case, plan):
     order, requests = case["order"], case["requests"]
     if set(plan) != {"rows", "next", "score"}:
         raise ValueError("expected rows, next, score")
+    if len(plan["rows"]) != sum(len(requests[n]["input"]) for n in order):
+        raise ValueError("wrong number of input rows")
     addresses = {}
     i = 0
     for name in order:
@@ -19,8 +21,6 @@ def validate(case, plan):
                 raise ValueError(f"row {i} should be {name} position {pos}, token {token}")
             addresses[name, pos] = i
             i += 1
-    if i != len(plan["rows"]):
-        raise ValueError("extra input")
     want = {r for r in order if requests[r]["next"]}
     if set(plan["next"]) != want:
         raise ValueError("wrong recipients")
@@ -34,6 +34,8 @@ def validate(case, plan):
     if len(tasks) != len(plan["score"]):
         raise ValueError("missing or duplicate scores")
     for (r, target), item in zip(tasks, plan["score"]):
+        if (r, target - 1) not in addresses:
+            raise ValueError(f"{r} target {target} has no prediction row")
         if item != [r, target, addresses[r, target - 1]] or any(
             type(x) is not int for x in item[1:]
         ):
