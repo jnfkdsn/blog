@@ -18,7 +18,7 @@ def execute(term, *, start=0, budget=1500, record=False):
             run.trace.append((mode, focus, tuple(f[0] for f in stack),
                               dict(run.store), tuple(run.events)))
         if mode == "eval":
-            if scalar(term):
+            if scalar(term) or term == UNIT:
                 mode = "return"
                 continue
             if term == FAIL:

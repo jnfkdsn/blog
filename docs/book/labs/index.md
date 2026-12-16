@@ -30,6 +30,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 处理异常时还能读到哪次写入？从含 `examples` 的目录运行 `python3 examples/programming-languages/semantics/effects.py --trace rescue`，逐帧对照[栈展开](../courses/programming-languages/effects/frames.md)。只有显式控制栈解释器输出这条轨迹。再按[第 3–4 章实验](../../../examples/programming-languages/semantics/README.md)改变一处绑定，对照两种解释器的结束状态、结果、存储和外部事件。
 
+类型检查通过后，程序还能在加法处卡住吗？运行 `python3 examples/programming-languages/semantics/types_lab.py refs`，对照[值限制](../courses/programming-languages/inference/value-restriction.md)两种设置和两份求值记录。把最后一个参数换成 `heap`，逐步核对[分配、写入与存储类型](../courses/programming-languages/safety/state-safety.md)。[第 5–7 章实验](../../../examples/programming-languages/semantics/README.md)还给出了合一记录和一道语言扩展题。
+
 <LabEntry name="semantics" />
 
 ### MLIR 与多层中间表示 {#mlir}

@@ -72,7 +72,7 @@ def evaluate(e, *, start=0, budget=180):
         if remaining <= 0:
             raise Limit()
         remaining -= 1
-        if scalar(t):
+        if scalar(t) or t == UNIT:
             return t
         if t == FAIL:
             raise Failed()

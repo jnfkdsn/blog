@@ -584,22 +584,38 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-programming-languages-3" class="outline-topic"><span>类型系统与类型安全</span></p>
 
 <details id="chapter-programming-languages-5" class="outline-chapter" data-keys="">
-<summary><span>5</span><strong>类型判断与静态类型检查</strong><small>可参阅</small></summary>
-<p class="chapter-points">从语法归纳得到带标注的类型判断 · 类型环境与影子绑定 · 函数与积类型的引入和消去 · 自底向上推导与按期望类型检查 · 尚未标注时缺少的条件</p>
+<summary><span>5</span><strong>类型判断与静态类型检查</strong><small>正文</small></summary>
+<p class="chapter-points">类型环境与判断 · 函数与积类型的引入和消去 · 遮蔽 · 语法制导检查器的可靠性与完备性 · 双向类型检查中的综合和检查</p>
 
-参阅　[条件与调用的类型判断](../../book/courses/programming-languages/evaluation.md#类型判断能提前说出什么)
+- 正文　[类型环境与类型判断](../../book/courses/programming-languages/checking/judgments.md)
+- 正文　[函数与积类型的引入和消去](../../book/courses/programming-languages/checking/functions.md)
+- 正文　[从类型规则到语法制导的检查器](../../book/courses/programming-languages/checking/algorithm.md)
+- 正文　[双向类型检查中的综合与检查](../../book/courses/programming-languages/checking/bidirectional.md)
 
 </details>
 
 <details id="chapter-programming-languages-6" class="outline-chapter" data-keys="类型推断、值限制">
-<summary><span>6</span><strong>类型推断、合一与多态泛化</strong><small>规划中</small></summary>
-<p class="chapter-points">从语法产生类型约束 · 合一、代换复合与出现检查 · let 多态的泛化与实例化 · 可变引用的反例与值限制</p>
+<summary><span>6</span><strong>类型推断、合一与多态泛化</strong><small>正文</small></summary>
+<p class="chapter-points">从语法产生类型约束 · 合一、代换复合与出现检查 · let 多态的泛化与实例化 · 算法 W、环境更新与主类型 · 可变引用的反例与值限制</p>
+
+- 正文　[无标注函数的类型约束](../../book/courses/programming-languages/inference/constraints.md)
+- 正文　[类型代换、合一与最一般解](../../book/courses/programming-languages/inference/unification.md)
+- 正文　[let 多态、类型方案与实例化](../../book/courses/programming-languages/inference/schemes.md)
+- 正文　[算法 W 与类型环境的更新](../../book/courses/programming-languages/inference/algorithm-w.md)
+- 正文　[多态引用与值限制](../../book/courses/programming-languages/inference/value-restriction.md)
 
 </details>
 
 <details id="chapter-programming-languages-7" class="outline-chapter" data-keys="类型安全">
-<summary><span>7</span><strong>类型安全的证明</strong><small>规划中</small></summary>
-<p class="chapter-points">典范形式和代换引理 · 对闭项证明进展与保持 · 从一个错误的类型规则构造反例 · 加入引用后的存储类型与扩展引理 · 一般递归如何改变终止性</p>
+<summary><span>7</span><strong>类型安全的证明</strong><small>正文</small></summary>
+<p class="chapter-points">典范形式与进展 · 弱化与闭值代换引理 · 保持与多步类型安全 · 错误的应用规则 · 存储相容性和分配时的扩展 · 一般递归与终止性</p>
+
+- 正文　[典范形式与进展定理](../../book/courses/programming-languages/safety/progress.md)
+- 正文　[类型环境的弱化与代换引理](../../book/courses/programming-languages/safety/substitution.md)
+- 正文　[保持定理与多步类型安全](../../book/courses/programming-languages/safety/preservation.md)
+- 正文　[位置、存储类型与相容性](../../book/courses/programming-languages/safety/store-typing.md)
+- 正文　[分配、存储扩展与带状态的保持定理](../../book/courses/programming-languages/safety/state-safety.md)
+- 正文　[一般递归、终止与类型安全的边界](../../book/courses/programming-languages/safety/recursion.md)
 
 </details>
 

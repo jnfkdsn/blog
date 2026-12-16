@@ -1,0 +1,204 @@
+{
+  "twice": [
+    {
+      "images": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "candidate": "(a -> (b -> d))"
+    },
+    {
+      "images": [
+        "(b -> c)",
+        "b",
+        "c",
+        "d"
+      ],
+      "candidate": "((b -> c) -> (b -> d))"
+    },
+    {
+      "images": [
+        "(c -> c)",
+        "c",
+        "c",
+        "d"
+      ],
+      "candidate": "((c -> c) -> (c -> d))"
+    },
+    {
+      "images": [
+        "(d -> d)",
+        "d",
+        "d",
+        "d"
+      ],
+      "candidate": "((d -> d) -> (d -> d))"
+    }
+  ],
+  "heap": [
+    {
+      "rule": "start",
+      "term": "((λp:Ref Ref Int. ((p := ref(7)) ; !(!(p)))) ref(ref(2)))",
+      "result": "Int",
+      "cells": []
+    },
+    {
+      "rule": "alloc",
+      "term": "((λp:Ref Ref Int. ((p := ref(7)) ; !(!(p)))) ref(ℓ0))",
+      "result": "Int",
+      "cells": [
+        [
+          "ℓ0",
+          "2",
+          "Int"
+        ]
+      ]
+    },
+    {
+      "rule": "alloc",
+      "term": "((λp:Ref Ref Int. ((p := ref(7)) ; !(!(p)))) ℓ1)",
+      "result": "Int",
+      "cells": [
+        [
+          "ℓ0",
+          "2",
+          "Int"
+        ],
+        [
+          "ℓ1",
+          "ℓ0",
+          "Ref Int"
+        ]
+      ]
+    },
+    {
+      "rule": "β",
+      "term": "((ℓ1 := ref(7)) ; !(!(ℓ1)))",
+      "result": "Int",
+      "cells": [
+        [
+          "ℓ0",
+          "2",
+          "Int"
+        ],
+        [
+          "ℓ1",
+          "ℓ0",
+          "Ref Int"
+        ]
+      ]
+    },
+    {
+      "rule": "alloc",
+      "term": "((ℓ1 := ℓ2) ; !(!(ℓ1)))",
+      "result": "Int",
+      "cells": [
+        [
+          "ℓ0",
+          "2",
+          "Int"
+        ],
+        [
+          "ℓ1",
+          "ℓ0",
+          "Ref Int"
+        ],
+        [
+          "ℓ2",
+          "7",
+          "Int"
+        ]
+      ]
+    },
+    {
+      "rule": "write",
+      "term": "(() ; !(!(ℓ1)))",
+      "result": "Int",
+      "cells": [
+        [
+          "ℓ0",
+          "2",
+          "Int"
+        ],
+        [
+          "ℓ1",
+          "ℓ2",
+          "Ref Int"
+        ],
+        [
+          "ℓ2",
+          "7",
+          "Int"
+        ]
+      ]
+    },
+    {
+      "rule": "seq",
+      "term": "!(!(ℓ1))",
+      "result": "Int",
+      "cells": [
+        [
+          "ℓ0",
+          "2",
+          "Int"
+        ],
+        [
+          "ℓ1",
+          "ℓ2",
+          "Ref Int"
+        ],
+        [
+          "ℓ2",
+          "7",
+          "Int"
+        ]
+      ]
+    },
+    {
+      "rule": "read",
+      "term": "!(ℓ2)",
+      "result": "Int",
+      "cells": [
+        [
+          "ℓ0",
+          "2",
+          "Int"
+        ],
+        [
+          "ℓ1",
+          "ℓ2",
+          "Ref Int"
+        ],
+        [
+          "ℓ2",
+          "7",
+          "Int"
+        ]
+      ]
+    },
+    {
+      "rule": "read",
+      "term": "7",
+      "result": "Int",
+      "cells": [
+        [
+          "ℓ0",
+          "2",
+          "Int"
+        ],
+        [
+          "ℓ1",
+          "ℓ2",
+          "Ref Int"
+        ],
+        [
+          "ℓ2",
+          "7",
+          "Int"
+        ]
+      ]
+    }
+  ]
+}

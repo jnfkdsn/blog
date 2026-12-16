@@ -259,9 +259,12 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'operational/agreement', 'functions/binding', 'functions/application', 'functions/closures',
     'functions/readback', 'functions/recursion',
     'storage/locations', 'storage/sequence', 'storage/sharing', 'storage/fresh',
-    'effects/exceptions', 'effects/frames', 'effects/speculation', 'effects/commute'])
+    'effects/exceptions', 'effects/frames', 'effects/speculation', 'effects/commute',
+    'checking/judgments', 'checking/functions', 'checking/algorithm', 'checking/bidirectional',
+    'inference/constraints', 'inference/unification', 'inference/schemes', 'inference/algorithm-w', 'inference/value-restriction',
+    'safety/progress', 'safety/substitution', 'safety/preservation', 'safety/store-typing', 'safety/state-safety', 'safety/recursion'])
   assert.match(semantics[0].entry.text, /^导读/)
-  assert.equal(semantics.at(-1).entry.text.startsWith('第 4 章 · 4'), true)
+  assert.equal(semantics.at(-1).entry.text.startsWith('第 7 章 · 6'), true)
 })
 
 test('the directory and collapsed chapters only contain published articles', () => {
@@ -293,9 +296,9 @@ test('the directory and collapsed chapters only contain published articles', () 
   assert.equal(five.items[2].link, lesson.entry.link)
   assert.equal(catalog.find(c => c.slug === 'workloads').selection, true)
   const semantics = catalog.find(c => c.slug === 'programming-languages')
-  assert.equal(semantics.chapters, 4)
-  assert.equal(semantics.articles, 18)
-  assert.equal(semantics.scope, '第 1–4 章')
+  assert.equal(semantics.chapters, 7)
+  assert.equal(semantics.articles, 33)
+  assert.equal(semantics.scope, '第 1–7 章')
 })
 
 test('two paths use one pair of articles and have distinct return destinations', () => {
