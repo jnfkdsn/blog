@@ -1,0 +1,12 @@
+list width=1 targets=31 min sum=14.38619175 mean=0.46407070
+list width=2 targets=31 min sum=10.56710675 mean=0.34087441
+encode width=1 targets=25 min sum=10.56710675 mean=0.42268427
+Meanings of fixed inputs differ even when the optimal totals coincide.
+character token ('下', '雨') optimum p(了) 3/4 p(止) 1/4
+  fitted p(了)=0.7500047 mean=0.3410740
+character message ('下', '雨') optimum p(了) 9/13 p(止) 4/13
+  fitted p(了)=0.6923040 mean=0.3507196
+BPE token ('下雨',) optimum p(了) 3/4 p(止) 1/4
+  fitted p(了)=0.7478580 mean=0.4228902
+BPE message ('下雨',) optimum p(了) 2/3 p(止) 1/3
+  fitted p(了)=0.6665994 mean=0.4476308

@@ -1,0 +1,16 @@
+tokenizers 0.22.2 transformers 5.5.3 torch 2.9.0+cu126 CPU
+[('雨', '天'), ('下', '雨')] matched 363
+[('下', '雨'), ('雨', '天')] matched 363
+[[7, 0, 1, 3, 6]] [[0, 1, 3, 6, -100]] 0.245207279920578
+[[7, -100, 1, 3, 6]] [[-100, 1, 3, 6, -100]] 0.231049045920372
+[[7, 0, -100, 3, 6]] [[0, -100, 3, 6, -100]] 0.19178801774978638
+[[7, 0, 1, -100, 6]] [[0, 1, -100, 6, -100]] 0.231049045920372
+[[7, 0, 1, 3, -100]] [[0, 1, 3, -100, -100]] 0.326943039894104
+once / twice 0.5944377183914185 2.594437599182129
+explicit divisor 4 0.1732867807149887 all ignored: nan
+packed vs separate max abs logits 0.0
+packed vs separate max abs loss 0.0
+packed vs separate max abs wte.grad 2.9802322387695312e-08
+without restart B max logit difference 0.11315413564443588
+without isolate B max logit difference 0.02227529138326645
+ending substitution: first three logits / third loss 0.0 0.005018472671508789

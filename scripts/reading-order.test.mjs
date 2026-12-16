@@ -27,6 +27,7 @@ test('directory links to published sections and ranks introductory lessons above
   const catalog = buildDirectory(md, docs, library)
   const find = q => filterDirectory(catalog, q).flatMap(([, courses]) => courses.flatMap(c => c.matches))
   for (const [query, file] of Object.entries({
+    BPE: 'bpe', 教师强制: 'teacher-forcing', 权重绑定: 'tying',
     迭代支配边界: 'placement', 封闭基本块: 'sealed', 工作队列: 'fixed-point', 临界边: 'copies',
     死存储消除: 'stores', 分析失效: 'invalidation', 标量收尾: 'vectorization',
     pratt: 'binding-power', LALR: 'lookahead', 确定赋值: 'fallthrough', 支配关系: 'dominance',
@@ -52,6 +53,24 @@ test('directory links to published sections and ranks introductory lessons above
   assert.equal(find('只交回 y').length, 0) // a Python comment, not an outline entry
   assert(!('sections' in library.catalog[0].lessons[0]))
   assert.deepEqual(filterDirectory(catalog, '  ').flatMap(([, c]) => c.map(x => x.slug)), catalog.map(x => x.slug))
+})
+
+test('language-model concepts can be found at the section that explains them', () => {
+  const catalog = buildDirectory(md, docs, readBook(docs)).filter(c => c.slug === 'language-models')
+  for (const [lesson, queries] of Object.entries({
+    probability: ['加一平滑', '终止', '链式分解'],
+    bpe: ['合并优先级', '预切分', '边缘概率'],
+    'teacher-forcing': ['教师强制', '因果遮挡', '交叉熵', '标签移位'],
+    packing: ['文档边界', '位置编号', '有效目标', '损失权重'],
+    embeddings: ['经验条件熵', '词表投影', 'softmax'],
+    tying: ['权重绑定', '中心差分', '梯度下降'],
+  })) {
+    for (const query of queries) {
+      const hits = filterDirectory(catalog, query).flatMap(([, courses]) => courses.flatMap(c => c.matches))
+      const hit = hits.find(m => m.link.endsWith('/' + lesson + '.html'))
+      assert(hit?.sections.some(s => s.id && s.text.includes(query)), query)
+    }
+  }
 })
 
 test('course footers follow the numbered chapters across directories and stop at the end', () => {
@@ -119,6 +138,10 @@ test('chapter numbers stay distinct from article order and supplementary materia
     }
     return articles.slice(1)
   }
+  const lm = order('language-models',
+    ['probability', 'bpe', 'teacher-forcing', 'packing', 'embeddings', 'tying'].map(n => 'text/' + n))
+  assert.deepEqual(lm.map(p => p.entry.text.split('　')[0]),
+    ['第 1 章', '第 2 章', '第 3 章 · 1', '第 3 章 · 2', '第 4 章 · 1', '第 4 章 · 2'])
   const core = order('traditional-compiler', ['frontend/source-to-function',
     'frontend/tokens', 'frontend/automata', 'frontend/scanner',
     'frontend/prediction', 'frontend/descent', 'frontend/binding-power', 'frontend/diagnostics',
@@ -164,6 +187,10 @@ test('the directory and collapsed chapters only contain published articles', () 
   const { catalog, pages, sidebar } = readBook(docs)
   const dir = 'book/courses/traditional-compiler/'
   const core = catalog.find(c => c.slug === 'traditional-compiler')
+  const lm = catalog.find(c => c.slug === 'language-models')
+  assert.equal(lm.articles, 6)
+  assert.equal(lm.scope, '第 1–4 章')
+  assert.equal(lm.chapters, 4)
   assert.equal(core.articles, 56)
   assert.equal(core.chapters, 17)
   assert.equal(core.scope, '第 1–17 章')

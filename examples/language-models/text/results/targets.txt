@@ -1,0 +1,11 @@
+labels [7, 0, 1, 3, 6] target rows [0, 1, 3, 6, -100]
+losses [0.287682072451781, 0.4054651081081644, 0.287682072451781, -0.0] mean 0.2452073132529316
+shifted twice [1, 3, 6, -100, -100]
+per target / per report 0.4951051289713894 0.5198603854199589
+isolate / ignore / targets / count / delta False False [0, 1, 6, 4, 1, 5, 6, -100] 7 0.2
+isolate / ignore / targets / count / delta False True [0, 1, 6, -100, 1, 5, 6, -100] 6 0.2
+isolate / ignore / targets / count / delta True False [0, 1, 6, 4, 1, 5, 6, -100] 7 0.0
+isolate / ignore / targets / count / delta True True [0, 1, 6, -100, 1, 5, 6, -100] 6 0.0
+two starts [0, 1, 6, -100, 4, 1, 5, 6, -100]
+mean position at 大 4.5 0.5
+right / left pad [0, 1, 6, -100, -100] [-100, 0, 1, 6, -100]

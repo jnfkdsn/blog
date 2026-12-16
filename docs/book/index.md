@@ -45,7 +45,7 @@ import BookIcon from '../.vitepress/theme/BookIcon.vue'
 
 ## 从模型到系统
 
-熟悉向量和矩阵运算，就可以从一次生成开始。
+从[语言建模与文本表示](./courses/language-models/index.md)看一段文字怎样教会模型做预测。手上已经有权重，也可以直接从一次生成开始。
 
 1. [模型的一次前向](./courses/workloads/decoder/forward.md)　从输入的编号算到输出的分数，看看注意力读了哪些位置。
 2. [从连续生成到并发请求](./infra/paths/requests.md)　引入第二位用户，算一算两条请求各需要多少缓存。
