@@ -5,7 +5,7 @@
 
 [按课下载实验包](https://jnfkdsn.github.io/blog/book/labs/) · [教学编译器项目](https://jnfkdsn.github.io/blog/book/labs/traditional.html) · [编译产物对读](../docs/book/labs/artifacts.md) · [返回教材](../README.md)
 
-想做一项实验，先选下表中的问题。**进入链接指向的目录再运行命令**。第一项实验的依赖尽量少，其余步骤有各自的工具版本。网站提供按课解压的 ZIP，已经带上所需的同仓库文件。每次解压到新目录，保留 `examples/` 下的相对位置。
+想做一项实验，先选下表中的问题。**进入第二列第一个链接指向的目录，再运行命令。** 第一项实验的依赖尽量少，其余步骤有各自的工具版本。网站提供按课解压的 ZIP，已经带上所需的同仓库文件。每次解压到新目录，保留 `examples/` 下的相对位置。
 
 ## 从普通电脑开始
 
@@ -13,7 +13,7 @@
 |---|---|---|
 | 作用域里的同名变量 | [传统编译器](./traditional/) | `python3 -m toycc programs/shadow.toy --run true 10` |
 | 自己的前端要接收哪些输入 | [独立工程](./traditional/workshop/) | `python3 check.py --list` |
-| 每次进入循环头从哪里读值 | [独立工程第 4–6 项](./traditional/workshop/BRIDGE.md) | `python3 bridge.py --case count --trace` |
+| 每次进入循环头从哪里读值 | [独立工程](./traditional/workshop/) · [第 4–6 项手册](./traditional/workshop/BRIDGE.md) | `python3 bridge.py --case count --trace` |
 | 函数返回后还能读到哪个 x | [程序语义](./programming-languages/semantics/) | `python3 examples.py --check` |
 | 一句话的前缀概率和结束概率 | [文本建模](./language-models/text/) | `python3 reports.py` |
 | 在哪一层引入了异步搬运 | [Triton GEMM](./triton/gemm_pipeline/) | `python3 compare.py` |
@@ -30,8 +30,8 @@
 |---|---|---|
 | 图上的值和使用位置 | [FX 对照](./compilation-principles/graphs/) · [四张图](./compilation-principles/graphs/results/uses.txt) | `python3 uses.py` |
 | 解码与完整前缀重算 | [工作负载](./workloads/decoder/) · [逐步结果](./workloads/decoder/results/trace.json) | `python3 generate.py` |
-| 训练与生成 | [Transformer](./language-models/transformer/) · [小模型](./language-models/generation/) | 在 generation 运行 `python3 copying.py` |
-| 分组查询和真实权重 | [模型核对](./language-models/checkpoint/) · [分组](./language-models/checkpoint/results/groups.txt) | `python3 -m experiments.optimization.groups` 不下载权重 |
+| 训练与生成 | [小模型生成](./language-models/generation/) · [Transformer](./language-models/transformer/) | `python3 copying.py` |
+| 分组查询注意力（GQA） | [模型核对](./language-models/checkpoint/) · [分组与梯度](./language-models/checkpoint/results/groups.txt) | `python3 groups.py` 无需下载模型权重 |
 | 两种控制流表示 | [MLIR 20.1.8](./mlir/ir-construction/) · [转换结果](./mlir/ir-construction/results/choose-cf.mlir) | `mlir-opt results/choose.mlir --convert-scf-to-cf` |
 | 更新一个元素与填满张量 | [MLIR 缓冲化](./mlir/bufferization/) · [输出](./mlir/bufferization/results/storage.mlir) | `mlir-opt storage.mlir --one-shot-bufferize=bufferize-function-boundaries` |
 | 向量循环的运行时检查 | [Clang 14](./traditional/comparisons/loop_optimization/) · [生成的循环](./traditional/comparisons/loop_optimization/results/add1.ll) | 按手册编译两个版本并运行 `check.c` |

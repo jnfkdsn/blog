@@ -275,14 +275,16 @@ python3 -m toycc --emit ssa programs/failures.toy --entry sum --opt --run 214748
 
 `optimizer.py` 以整份模块为单位运行。`optimize(functions, original, order=..., budget=..., trace=...)` 接受 `read_module` 的函数表与按函数名索引的 SSA，返回独立副本和轮数、是否收敛、各轮改动过的函数。`trace` 传空列表可取回每道工序后的模块副本。默认顺序是 `constants prune cse forward dse licm dce`，每一步都跑 `ssa_ir.verify`。`summaries=False` 可观察没有过程间写入摘要时的保守处理。输入应当是经过前端检查、签名匹配的程序。
 
-| 命令（接在 `python3` 后） | 可复核的现象 |
+在 `examples/traditional` 下运行。想追踪一次优化怎样改变 SSA，可以从 [opt_demo.py](./experiments/optimization/opt_demo.py) 进入。想看四路分组在哪一次迭代退回逐项执行，打开 [groups.py](./experiments/optimization/groups.py)。
+
+| 命令 | 可复核的现象 |
 |---|---|
-| `opt_demo.py propagation` | `scalar.py` 如何同时求值和标边。`?` 是等待，`*` 是无法限定在单一常量。另有剪枝、公共子表达式和死代码清理快照 |
-| `opt_demo.py memory` | `memory_opt.py` 的块内转发和覆盖。`readOnly` 比较有无摘要，`expanded` 是手工展开的对照 |
-| `opt_demo.py cost` | `loop_opt.py` 单独外提前后的块和指令计数。只统计正常返回的这个函数，不计 φ |
-| `groups.py` | 独立模拟 `motion.toy` 中 `fill` 的四路分组、后备、收尾和溢出重放。真实 Clang 向量循环另见[第 16 章 C 实验](./comparisons/loop_optimization/README.md) |
-| `opt_demo.py ordering` | 改变 pass 次序，比较 `decide` 两次简化的先后 |
-| `opt_demo.py faults` | 只在诊断实验的副本上故意使用过期支配树、调换可能失败的求值与调用 |
+| `python3 -m experiments.optimization.opt_demo propagation` | [常量传播](./toycc/transforms/scalar.py)如何同时求值和标边。`?` 是等待，`*` 是无法限定在单一常量。另有剪枝、公共子表达式和死代码清理快照 |
+| `python3 -m experiments.optimization.opt_demo memory` | [块内转发与覆盖](./toycc/transforms/memory_opt.py)。`readOnly` 比较有无摘要，`expanded` 是手工展开的对照 |
+| `python3 -m experiments.optimization.opt_demo cost` | 比较[循环外提](./toycc/transforms/loop_opt.py)前后的块和指令计数。只统计正常返回的这个函数，不计 φ |
+| `python3 -m experiments.optimization.groups` | 模拟 [motion.toy](./programs/motion.toy) 中 `fill` 的四路分组、后备、收尾和溢出重放。真实 Clang 向量循环另见[第 16 章 C 实验](./comparisons/loop_optimization/README.md) |
+| `python3 -m experiments.optimization.opt_demo ordering` | 改变 pass 次序，比较 `decide` 两次简化的先后 |
+| `python3 -m experiments.optimization.opt_demo faults` | 只在诊断实验的副本上故意使用过期支配树、调换可能失败的求值与调用 |
 
 ```sh
 python3 -m experiments.optimization.opt_demo --check

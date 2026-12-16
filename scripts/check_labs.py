@@ -44,7 +44,47 @@ def verify_archive(key, lab, tmp):
     return Path(tmp) / key / "examples" / lab["include"][0]
 
 
+def check_lab_index():
+    # Check the linked working directory together with the command. The two
+    # groups.py examples have different dependencies and teach different things.
+    expected = {(lab["include"][0], lab["command"]) for lab in LABS.values()}
+    expected.update({
+        ("traditional/workshop", "python3 bridge.py --case count --trace"),
+        ("language-models/generation", "python3 copying.py"),
+        ("language-models/checkpoint", "python3 groups.py"),
+        ("mlir/bufferization", "mlir-opt storage.mlir --one-shot-bufferize=bufferize-function-boundaries"),
+    })
+    index = (ROOT / "examples/README.md").read_text(encoding="utf-8")
+    rows = set()
+    for line in index.splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = line.strip("|").split("|")
+        cmd = re.search(r"`((?:python3|mlir-opt) [^`]+)`", cells[-1])
+        if cmd:
+            link = re.search(r"\]\(\./([^)]+)\)", cells[1])
+            require(link and link[1].endswith("/"), f"Missing working directory: {line}")
+            rows.add((link[1].rstrip("/"), cmd[1]))
+    require(rows == expected,
+            f"examples/README.md: missing {expected - rows}, unexpected {rows - expected}")
+
+
+def check_optimization_table(folder):
+    guide = (folder / "GUIDE.md").read_text(encoding="utf-8")
+    commands = re.findall(r"^\|\s*`([^`]+)`\s*\|", guide, re.M)
+    for name in ("propagation", "memory", "cost", "ordering", "faults", "groups"):
+        entry = "groups" if name == "groups" else f"opt_demo {name}"
+        cmd = f"python3 -m experiments.optimization.{entry}"
+        require(cmd in commands, f"GUIDE.md: missing table command {cmd}")
+        output = run(folder, *shlex.split(cmd))
+        if name == "groups":
+            require("('group', 0)" in output and "('replay', 0)" in output and "overflow" in output, cmd)
+        else:
+            require(output == (folder / f"results/opt-{name}.txt").read_text(encoding="utf-8"), cmd)
+
+
 def traditional(folder, native):
+    check_optimization_table(folder)
     for name in ("hand.s", "outside.s", "probe.s", "native_host.c", "runtime.c"):
         require((folder / "runtime" / name).is_file(), "Missing runtime input: " + name)
     # Two changes of binding and one change of aliasing.
@@ -123,6 +163,7 @@ def main():
     options.add_argument("--tvm", action="store_true", help="include TVM 0.20.0 with LLVM")
     options.add_argument("--native", action="store_true", help="assemble and load trusted output on Linux x86-64")
     args = options.parse_args()
+    check_lab_index()
     expected = {
         "traditional": ["result=10  calls=[7]"],
         "workshop": [f'"stage": "{name}"' for name in ("scan", "parse", "bind", "run")],
@@ -174,8 +215,10 @@ def main():
                 result = run(b, "mlir-opt", "storage.mlir", "--one-shot-bufferize=bufferize-function-boundaries")
                 require(result.strip() == (b / "results/storage.mlir").read_text().strip(), "bufferization")
             elif key == "language-models" and args.torch:
-                for name in ("generation/copying.py", "generation/rotary.py", "checkpoint/groups.py",
-                             "checkpoint/merge.py"):
+                gqa = run(folder.parent / "checkpoint", "python3", "groups.py")
+                require("H,G 4 2 index [0, 0, 1, 1]" in gqa and "K per query" in gqa
+                        and "V per query" in gqa and "K storage bytes" in gqa, "GQA output differs")
+                for name in ("generation/copying.py", "generation/rotary.py", "checkpoint/merge.py"):
                     path = folder.parent / name
                     run(path.parent, "python3", path.name)
             elif key == "workloads":
