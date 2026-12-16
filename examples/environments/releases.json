@@ -8,7 +8,7 @@
     "principles": ["torch-cpu", "native", "tvm"],
     "workloads": ["torch-cpu"],
     "language-models": ["py312", "torch-cpu", "hf-text", "hf-qwen"],
-    "inference": ["py310", "torch-cpu", "hf-qwen", "torch-gpu", "vllm-sync", "qwen3-gpu"],
+    "inference": ["py310", "torch-cpu", "hf-qwen", "torch-gpu", "vllm-sync", "qwen3-gpu", "pages-gpu"],
     "inference-rows": ["py310"],
     "gemm": ["py39", "triton", "torch-gpu"],
     "hardware": ["py39", "cuda"],
@@ -69,6 +69,13 @@
       "packages": {"safetensors": "0.7.0", "huggingface-hub": "1.14.0"},
       "model": "https://huggingface.co/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
       "recorded_device": "RTX 4060 Laptop GPU, sm_89, WSL2, driver 566.26"
+    },
+    "pages-gpu": {
+      "label": "分页与共享 · FlashInfer 0.5.2",
+      "extends": "vllm-sync",
+      "packages": {"flashinfer-python": "0.5.2", "apache-tvm-ffi": "0.1.16", "ninja": "1.13.0", "safetensors": "0.7.0", "huggingface-hub": "0.36.2"},
+      "model": "https://huggingface.co/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "recorded_device": "RTX 4060 Laptop GPU, sm_89, WSL2, driver 566.26, nvcc 12.4.131"
     },
     "vllm-sync": {
       "label": "同步 GPU 对照 · vLLM 0.11.2",

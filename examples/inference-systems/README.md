@@ -1,4 +1,4 @@
-# 大模型推理原理 · 请求执行与推理性能模型
+# 大模型推理原理 · 请求执行、推理性能与分页共享
 
 [课程首页](https://jnfkdsn.github.io/blog/book/courses/inference-systems/) · [环境矩阵](../environments/README.md) · [独立取行包](https://jnfkdsn.github.io/blog/book/labs/#inference-rows)
 
@@ -141,3 +141,59 @@ python3 precision.py "$Q3" runs/precision.txt
 [对照程序](./precision.py)不测耗时。打开[保留的结果](./results/precision.txt)，先找 `last` 与 `chunk32`，再找两组 `mix` 与 `split`。同一行中，`layer0_changed_elements` 记录按输入次序拼回后第一层各处逐元素不相等的数量。`q_input` 是归一化后的投影输入，`q_projection` 是线性层输出，`q` 是按头归一化后、旋转之前的查询。`attention` 取自输出投影的输入。
 
 `max_tv` 在需要投影的行中取最大总变差距离。`suffix_kv` 按组记录本轮新增 KV 的整体和逐层相对二范数差，以合批或整段为分母。检查前用 NaN 覆盖本轮写入区。比较 `bf16-flash` 和 `bf16-math` 时更换注意力实现。`fp32-math` 仍用数学实现，每次使用时将同一份权重转换为 FP32，另需容纳临时转换的权重。三个设置都在各自内部比较两种安排，FP32 不能恢复检查点中原本不存在的有效位。
+
+## 第 8–12 章　分页存储与跨请求共享
+
+### 用 Python 检查地址、归约和回收
+
+```sh
+python3 pages.py
+python3 page_query.py
+python3 pages.py --trace AAABCDCBCB --lead 0
+python3 -m unittest checks.test_pages
+```
+
+[pages.py](./pages.py) 使用[页管理器](./engine/pages.py)移动中间页，抹掉旧内容再读。接着用包内[三条设备路径](./results/paged.txt)与[前缀和分支记录](./results/prefix.txt)重算时间和实际送入的行数。最后两项实验使用给定参数模拟缓存替换和在途复制。A、B、C、D 的未命中开销与传输耗时是为了手算设置的，`--trace` 只接受四个字母，`--lead` 的单位是毫秒。
+
+[page_query.py](./page_query.py) 把[第一个头的记录](./results/head.json)交给[分块归约](./engine/reduction.py)。看最后两行。交换完整的两页，33 项全部可见时输出是否变化？保持查询不动，改成只取前 17 个位置，此时两次看到了哪些键？也可以换掉某个键或值，在副本上用 `--file runs/edited.json` 读回。
+
+[六项检查](./checks/test_pages.py)包含整页尾长、页号排列、写入顺序、读者未结束、迟到的完成通知与空段归约。它们不要求固定的设备速度。
+
+### 在设备上重新采集
+
+仍用第 6 章下载的 `Q3` 和同一份权重。计算程序在新进程中直接使用 FlashInfer。为了使用已核对的版本组合，切回前文第 4 章的 `vllm-sync` Python 3.12 环境，在该环境里补充以下依赖。这里不启动 vLLM 服务，也不需要 Qwen2.5 的权重。如果已有第 6 章的环境，请将它单独保留，两边的 Transformers 版本不同。
+
+```sh
+python3 -m pip install flashinfer-python==0.5.2 apache-tvm-ffi==0.1.16 ninja==1.13.0 safetensors==0.7.0 huggingface-hub==0.36.2
+python3 ../environments/check.py --profile pages-gpu
+nvcc --version
+```
+
+参考机使用 Linux x86_64、CUDA Toolkit 12.4.131 和 PyTorch 2.9.0+cu126，GPU 为 RTX 4060 Laptop，sm_89。第一轮可能需要编译扩展，需有兼容的 CUDA 头文件、nvcc、C++ 编译器和可写缓存。指向本机安装的 Toolkit，按设备设置编译目标。下面示例让工具自行检测可见的 GPU。在参考机上还可以指定 `FLASHINFER_CUDA_ARCH_LIST=8.9`。页长 16，BF16，FlashInfer 使用 `fa2`，连续对照要求支持 PyTorch 的 Flash SDPA。
+
+```sh
+export Q3="$HOME/models/qwen3-17-course"
+export CUDA_HOME=/usr/local/cuda
+export MAX_JOBS=2
+mkdir -p runs
+python3 page_query.py --capture "$Q3" --file runs/head.json
+python3 page_device.py "$Q3" runs/small.txt --case short --case d1x128
+python3 prefix_device.py "$Q3" runs/prefix.txt
+```
+
+[设备执行器](./engine/device_pages.py)让同一个 [Forward](./engine/qwen3.py) 在不同的 KV 实现间切换。`Store` 持有各层缓冲区，`Batch` 构造本轮读写坐标。`direct=False` 先收集再执行 SDPA，`direct=True` 把页表交给 FlashInfer。`append` 输入各请求已知的完整编号序列，只计算尚未进入页表的部分。调用者保证已有前缀相同，函数不会重新分词或校对前缀。完成后才提交各条新表。要换读取实现，可以保持 `write`、输入行顺序和预留不变，先核对下一个输入的输出，再比较时间。
+
+[采集程序](./page_device.py)先在相同历史上比对本轮 logits 和新增 KV，随后轮换顺序计时，另测迁页后相同后继输入的输出。`layer_ms` 是首层独立调用，`forward_ms` 是完整前向的 CUDA Event 样本，`plan_wall_ms` 仅是已有索引下的计划主机时间。`move_exact` 比较直接分页迁移前后，`followup_tv` 比较直接分页与连续对照。两种缓存同时驻留并另留空间，未通过预检的配置只记录跳过原因。采样程序要求输出路径尚不存在。
+
+[前缀程序](./prefix_device.py)使用真实公告和两条城市名分支。`cases` 的冷、热对照从准备模型输入计时到同步完成，未计分词与查找。`records` 保存两种写入顺序和写完城市名时的页号。注入错误只覆盖较早写入者的一个位置。实际分支按照相同切分独立运行的结果用作对照。
+
+完整设备扫描和本地复算可接着运行以下两条命令。`--results` 从同一目录取 `paged.txt` 和 `prefix.txt`。显存不足可以给第一条追加若干 `--case`，例如 `--case d4x1024`。
+
+```sh
+python3 page_device.py "$Q3" runs/paged.txt
+python3 pages.py --results runs
+```
+
+要单独验证四条 4096 项历史的容量，运行 `python3 page_capacity.py "$Q3" runs/pool.txt`。它只建一份分页历史，每次每条追加 256 项，最后两轮分别计算 4097、4098 项时的末行。对照[单路径记录](./results/pool.txt)中的剩余页数与 `peak_increment`。峰值从创建页池之前起算，既有权重和工作区已扣除。这个单独的进程没有测量延迟。
+
+这里由程序给定本轮的成员、输入和追加顺序。没有网络、持续到达的请求队列或跨机器缓存。读回已保存的样本与在自己机器上采集结果可以分别进行。

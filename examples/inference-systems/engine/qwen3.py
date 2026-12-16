@@ -54,7 +54,8 @@ def attend(group, layer, start, end, query, key, value):
 class Forward:
     """Build descriptors outside timing. Flatten linear layers across groups."""
 
-    def __init__(self, segments, projection="last"):
+    def __init__(self, segments, projection="last", *, paged=None):
+        self.paged = paged
         self.segments = segments
         self.sizes = [len(g.ids) * (end - start) for g, start, end in segments]
         self.ids = torch.cat(
@@ -89,16 +90,20 @@ class Forward:
             k = a.k_norm(a.k_proj(z).view(shape))
             v = a.v_proj(z).view(shape)
             q, k = apply_rotary_pos_emb(q, k, cos[0], sin[0], unsqueeze_dim=1)
-            parts = [
-                attend(g, i, start, end, qi, ki, vi)
-                for (g, start, end), qi, ki, vi in zip(
-                    self.segments,
-                    q.split(self.sizes),
-                    k.split(self.sizes),
-                    v.split(self.sizes),
-                )
-            ]
-            x = x + a.o_proj(torch.cat(parts) if len(parts) > 1 else parts[0])
+            if self.paged is None:
+                parts = [
+                    attend(g, i, start, end, qi, ki, vi)
+                    for (g, start, end), qi, ki, vi in zip(
+                        self.segments,
+                        q.split(self.sizes),
+                        k.split(self.sizes),
+                        v.split(self.sizes),
+                    )
+                ]
+                y = torch.cat(parts) if len(parts) > 1 else parts[0]
+            else:
+                y = self.paged(i, q, k, v)
+            x = x + a.o_proj(y)
             x = x + block.mlp(block.post_attention_layernorm(x))
         if self.project == "none":
             return

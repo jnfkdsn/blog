@@ -8,6 +8,8 @@
 
 第 5–7 章的 GPU 测量用 `qwen3-gpu`，在 `hf-text` 的库版本上增加检查点依赖。先用 `python3 examples/environments/check.py --profile qwen3-gpu` 检查版本。需要支持 BF16 和 PyTorch Flash SDPA 的 NVIDIA GPU，详见[测量说明](https://github.com/jnfkdsn/blog/tree/main/examples/inference-systems)。只读取采样记录时使用标准库。
 
+第 8–12 章的 `pages-gpu` 在 `vllm-sync` 环境中增加 FlashInfer 与编译工具，仍使用第 6 章的 Qwen3 权重。`python3 examples/environments/check.py --profile pages-gpu` 核对 Python 包。请另查 CUDA 工具链、GPU 能力和可用显存。`page_query.py` 离线重算与 `pages.py` 轨迹实验只需 Python 标准库。
+
 ## 2026-12-17 从源码到目标文件
 
 独立工程 `workshop` 增加一维存储与第 7–11 项。首项仍用 Python 3.9+。原生核对采用 Linux x86-64 下的 GCC 11.4.0、binutils 2.38 和独立编译的宿主。可运行 `python3 check.py --profile native` 检查工具。无需安装参考编译器。
@@ -27,6 +29,7 @@
 | 文本与 Llama 框架对照 | [Transformers 5.5.3](https://github.com/huggingface/transformers/tree/v5.5.3) · [PyTorch 2.9.0+cu126](https://github.com/pytorch/pytorch/tree/0fabc3ba44823f257e70ce397d989c8de5e362c1) · Tokenizers 0.22.2 | CPU 上重放两项 eager 对照。环境提示部分可选 C++ 扩展跳过加载，这两项不检验这些扩展 |
 | Qwen 真实参数 | [Transformers 4.49.0](https://github.com/huggingface/transformers/tree/v4.49.0) · PyTorch 2.7.1+cpu · [Qwen2.5-0.5B 基座 060db64](https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987) | 七份文件的 SHA-256，结构、逐层输出、完整 KV 和续写。检查点不在 ZIP 中 |
 | Qwen3 单轮推理 | [Qwen3-1.7B 70d244c](https://huggingface.co/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e) · Transformers 5.5.3、PyTorch 2.9.0+cu126、Safetensors 0.7.0 | BF16 连续 KV，核对分组前向、SDPA 分派、整轮事件计时和固定图重放。样本随实验包提供，权重单独下载 |
+| Qwen3 分页与共享 | 同一份 Qwen3-1.7B · FlashInfer 0.5.2、PyTorch 2.9.0+cu126、Transformers 4.57.3、nvcc 12.4.131 | 单独沿用 `vllm-sync` 依赖，比较连续存储、显式收集、直接分页，检查迁页、前缀复用与写时复制。CPU 复算不需要软件包 |
 | Triton | [v3.8.0](https://github.com/triton-lang/triton/tree/c01b6774b1865984607d89d89d3a10833de92037) · [专用 LLVM 提交](https://github.com/llvm/llvm-project/tree/5f07f818b51b786b0a87b4e514882600ecba112f) | 重做两组 GEMM 离线编译与原生 Pass 快照。`triton-opt` 报告 LLVM 23.0.0git，构建时仍须按哈希配对 |
 | GPU 和 Inductor | [PyTorch 2.14.1+cu126](https://github.com/pytorch/pytorch/tree/5c4886908584029761b579af026dcfb627c84070) · Triton 3.8.0 · RTX 4060 Laptop GPU，sm_89，WSL2，驱动 566.26 | GEMM 五种配置，各六组形状、两个种子，60 次数值和保护区检查通过。Inductor 复读两份生成代码，历史计时保留 |
 | 硬件实验 | 系统 nvcc 12.4.131。Triton 包内 `ptxas` 12.9.86、`ptxas-blackwell` 13.3.33 | 五份 `sm_100a` 输入用后者离线汇编通过。未在 Blackwell 设备上运行。NPU 部分复算事件顺序 |

@@ -127,6 +127,13 @@ test('inference queries lead to the teaching section, including common Chinese n
       assert(hit?.sections.some(s => s.id && s.text.includes(term)), term)
     }
   }
+  for (const [lesson, term] of Object.entries({
+    allocation: '外部碎片', table: '物理页', visible: '因果掩码', merge: '归约',
+    device: 'FlashInfer', identity: '前缀缓存', fork: '共享尾页', policy: '驱逐', lifetime: '取消'
+  })) {
+    const hit = find(term).find(m => m.link.endsWith('/pages/' + lesson + '.html'))
+    assert(hit?.sections.some(s => s.id && s.text.includes(term)), term)
+  }
 })
 
 test('course footers follow the numbered chapters across directories and stop at the end', () => {
@@ -199,7 +206,9 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'projection', 'turns', 'delivery', 'latency', 'vllm'
   ].map(n => 'requests/' + n).concat(
     ['work', 'traffic', 'batching', 'roofline', 'forward', 'timing', 'mixing', 'state', 'memory', 'admission']
-      .map(n => 'performance/' + n)))
+      .map(n => 'performance/' + n),
+    ['allocation', 'table', 'visible', 'merge', 'device', 'latency', 'identity', 'reuse',
+     'fork', 'corruption', 'policy', 'tiers', 'lifetime'].map(n => 'pages/' + n)))
   const lm = order('language-models',
     ['probability', 'bpe', 'teacher-forcing', 'packing', 'embeddings', 'tying'].map(n => 'text/' + n)
       .concat(['paths', 'lookup', 'scores', 'heads', 'position', 'residual', 'ffn', 'decoder',

@@ -292,10 +292,12 @@ def main():
                 require("heads [1, 3]" in run(folder, "python3", "comparisons/read.py"), key)
                 require("total 4840177664" in run(folder, "python3", "costs.py"), key)
                 require("d4x4096" in run(folder, "python3", "timings.py"), key)
+                require("moved 0 to 4" in run(folder, "python3", "pages.py"), key)
+                require("vs one block" in run(folder, "python3", "page_query.py"), key)
                 if args.torch:
                     run(folder, "python3", "-m", "unittest", "discover", "-s", "checks")
                 else:
-                    run(folder, "python3", "-m", "unittest", "checks.test_costs")
+                    run(folder, "python3", "-m", "unittest", "checks.test_costs", "checks.test_pages")
             elif key == "inference-rows":
                 root = folder.parent
                 require({x.relative_to(root).as_posix() for x in root.rglob("*") if x.is_file()}

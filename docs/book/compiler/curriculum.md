@@ -6125,34 +6125,52 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p id="topic-inference-systems-3" class="outline-topic"><span>分页存储与跨请求共享</span><a href="#course-inference-systems">回到课首 ↑</a></p>
 
 <details id="chapter-inference-systems-8" class="outline-chapter" data-keys="kv 缓存">
-<summary><span>8</span><strong>连续分配与分页 KV Cache</strong><small>规划中</small></summary>
+<summary><span>8</span><strong>连续分配与分页 KV Cache</strong><small>正文</small></summary>
 <p class="chapter-points">预留空间和外部碎片 · 逻辑块、物理块与槽位 · 尾页浪费与块表开销 · 变长请求的分配和释放</p>
+
+- 正文　[连续分配的外部碎片与 KV 页池](../../book/courses/inference-systems/pages/allocation.md)
+- 正文　[从逻辑位置查找物理页与页内槽](../../book/courses/inference-systems/pages/table.md)
 
 </details>
 
 <details id="chapter-inference-systems-9" class="outline-chapter" data-keys="">
-<summary><span>9</span><strong>PagedAttention 的分页寻址与计算</strong><small>规划中</small></summary>
+<summary><span>9</span><strong>PagedAttention 的分页寻址与计算</strong><small>正文</small></summary>
 <p class="chapter-points"><b>分页寻址</b>　逻辑位置到物理地址 · 跨块读取与尾页掩码</p>
 <p class="chapter-points"><b>分块注意力的等价性</b>　局部最大值与分母 · 跨块归约与数值稳定 · 页次序和位置语义</p>
 <p class="chapter-points"><b>GPU 分页执行</b>　先拼接 KV 与按页直接读取 · 页表转换和临时空间</p>
 
+- 正文　[变长批次的页表、尾页与因果掩码](../../book/courses/inference-systems/pages/visible.md)
+- 正文　[跨页 softmax 的稳定归约](../../book/courses/inference-systems/pages/merge.md)
+- 正文　[FlashInfer 如何按页表读取 KV](../../book/courses/inference-systems/pages/device.md)
+- 正文　[收集 KV 与直接按页读取的实测代价](../../book/courses/inference-systems/pages/latency.md)
+
 </details>
 
 <details id="chapter-inference-systems-10" class="outline-chapter" data-keys="radixattention">
-<summary><span>10</span><strong>前缀缓存的匹配与复用</strong><small>规划中</small></summary>
+<summary><span>10</span><strong>前缀缓存的匹配与复用</strong><small>正文</small></summary>
 <p class="chapter-points">模型、适配器和输入身份 · 前缀依赖与整页命中 · 已有 KV 为何仍可能重算末位 · 多模态输入的等价条件</p>
+
+- 正文　[前缀缓存的复用条件与索引](../../book/courses/inference-systems/pages/identity.md)
+- 正文　[整页命中后，哪些输入仍需重算](../../book/courses/inference-systems/pages/reuse.md)
 
 </details>
 
 <details id="chapter-inference-systems-11" class="outline-chapter" data-keys="">
-<summary><span>11</span><strong>分支生成与写时复制</strong><small>规划中</small></summary>
+<summary><span>11</span><strong>分支生成与写时复制</strong><small>正文</small></summary>
 <p class="chapter-points">分叉点和未满页 · 引用计数与最后一次读取 · 共享页的追加冲突 · 提前结束和在途写入</p>
+
+- 正文　[分支生成时，谁能写入共享尾页](../../book/courses/inference-systems/pages/fork.md)
+- 正文　[用下一步预测检查分支的 KV 是否被覆盖](../../book/courses/inference-systems/pages/corruption.md)
 
 </details>
 
 <details id="chapter-inference-systems-12" class="outline-chapter" data-keys="">
-<summary><span>12</span><strong>缓存准入、驱逐与多级存储</strong><small>规划中</small></summary>
+<summary><span>12</span><strong>缓存准入、驱逐与多级存储</strong><small>正文</small></summary>
 <p class="chapter-points">活跃引用和可驱逐集合 · 冷热前缀与准入收益 · 主存、远程取回和异步预取 · 传输、解压与重算的临界点</p>
+
+- 正文　[前缀缓存的准入与驱逐策略](../../book/courses/inference-systems/pages/policy.md)
+- 正文　[从主存取回 KV，还是重新计算前缀](../../book/courses/inference-systems/pages/tiers.md)
+- 正文　[请求取消后，KV 页何时可以重新分配](../../book/courses/inference-systems/pages/lifetime.md)
 
 </details>
 

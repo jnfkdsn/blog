@@ -70,6 +70,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [推理性能模型](../courses/inference-systems/performance/work.md)沿用同一个包。从六行记录复算 FLOPs，读取 Qwen3 的 GPU 实测，改变批量、历史长度和页长。只重算表格时无需下载权重。
 
+[分页存储与跨请求共享](../courses/inference-systems/pages/allocation.md)可以先用 `python3 page_query.py` 复算真实查询，再用 `python3 pages.py` 迁移物理页、比较前缀和缓存策略。选做 GPU 实验会在同一份 Qwen3 权重上切换连续、收集与直接分页三条路径。
+
 <LabEntry name="inference" />
 
 ### 自己写混批取行程序 {#inference-rows}

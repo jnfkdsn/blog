@@ -16,6 +16,8 @@
 
 从一轮执行估算机器能承担的工作，见[批量与解码成本](../courses/inference-systems/performance/batching.md)。用[同批任务的 GPU 对照](../courses/inference-systems/performance/mixing.md)和[整页准入](../courses/inference-systems/performance/admission.md)检查吞吐与容量的区别。
 
+多条请求还可以共享同一段历史。从[页表与跨页读取](../courses/inference-systems/pages/table.md)到[前缀匹配](../courses/inference-systems/pages/identity.md)，再用[真实分支的下一步预测](../courses/inference-systems/pages/corruption.md)检查共享是否安全。
+
 也可以直接读[从连续生成到并发请求](./paths/requests.md)。只需要会读向量和矩阵运算。用两层小模型算出一个新 token，再跟着第二条请求进来，区分真正保存的内容和提前分配的空间。无需先学编译器，也不要求先训练出自己的模型。
 
 ## 换一条入口
