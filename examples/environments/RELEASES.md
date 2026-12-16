@@ -4,7 +4,9 @@
 
 ## 2026-12-17 推理引擎与混批取行
 
-`inference` 和 `inference-rows` 的入口均使用 Python 3.10+ 标准库。两层模型和真实 Qwen 沿用 `torch-cpu` 与 `hf-qwen`，另用 `torch-gpu` 核对随机 BF16 矩阵的投影峰值。为兼容本机已装的 PyTorch 2.9.0+cu126，单独用 [vLLM 0.11.2](https://github.com/vllm-project/vllm/tree/v0.11.2) 验证 V1 同步执行和取消。可用 `--profile vllm-sync` 核对主要依赖。复采只在配套引擎中进行，不能直接和词表投影或 CPU 校验共用一套 PyTorch。具体命令见[参考手册](https://github.com/jnfkdsn/blog/tree/main/examples/inference-systems)。
+`inference` 和 `inference-rows` 的入口均使用 Python 3.10+ 标准库。两层模型和 Qwen2.5-0.5B 沿用 `torch-cpu` 与 `hf-qwen`，另用 `torch-gpu` 核对随机 BF16 矩阵的投影峰值。为兼容本机已装的 PyTorch 2.9.0+cu126，单独用 [vLLM 0.11.2](https://github.com/vllm-project/vllm/tree/v0.11.2) 验证 V1 同步执行和取消。可用 `--profile vllm-sync` 核对主要依赖。复采只在配套引擎中进行，不能直接和词表投影或 CPU 校验共用一套 PyTorch。具体命令见[参考手册](https://github.com/jnfkdsn/blog/tree/main/examples/inference-systems)。
+
+第 5–7 章的 GPU 测量用 `qwen3-gpu`，在 `hf-text` 的库版本上增加检查点依赖。先用 `python3 examples/environments/check.py --profile qwen3-gpu` 检查版本。需要支持 BF16 和 PyTorch Flash SDPA 的 NVIDIA GPU，详见[测量说明](https://github.com/jnfkdsn/blog/tree/main/examples/inference-systems)。只读取采样记录时使用标准库。
 
 ## 2026-12-17 从源码到目标文件
 
@@ -24,6 +26,7 @@
 | FX、解码、训练 | [PyTorch 2.7.1+cpu](https://github.com/pytorch/pytorch/tree/e2d141dbde55c2a4370fac5165b0561b6af4798b) · NumPy 1.26.4 | 对照重复使用位置、增量解码、训练更新、分组梯度和 CPU 编译。旧结果保留原版本 |
 | 文本与 Llama 框架对照 | [Transformers 5.5.3](https://github.com/huggingface/transformers/tree/v5.5.3) · [PyTorch 2.9.0+cu126](https://github.com/pytorch/pytorch/tree/0fabc3ba44823f257e70ce397d989c8de5e362c1) · Tokenizers 0.22.2 | CPU 上重放两项 eager 对照。环境提示部分可选 C++ 扩展跳过加载，这两项不检验这些扩展 |
 | Qwen 真实参数 | [Transformers 4.49.0](https://github.com/huggingface/transformers/tree/v4.49.0) · PyTorch 2.7.1+cpu · [Qwen2.5-0.5B 基座 060db64](https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987) | 七份文件的 SHA-256，结构、逐层输出、完整 KV 和续写。检查点不在 ZIP 中 |
+| Qwen3 单轮推理 | [Qwen3-1.7B 70d244c](https://huggingface.co/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e) · Transformers 5.5.3、PyTorch 2.9.0+cu126、Safetensors 0.7.0 | BF16 连续 KV，核对分组前向、SDPA 分派、整轮事件计时和固定图重放。样本随实验包提供，权重单独下载 |
 | Triton | [v3.8.0](https://github.com/triton-lang/triton/tree/c01b6774b1865984607d89d89d3a10833de92037) · [专用 LLVM 提交](https://github.com/llvm/llvm-project/tree/5f07f818b51b786b0a87b4e514882600ecba112f) | 重做两组 GEMM 离线编译与原生 Pass 快照。`triton-opt` 报告 LLVM 23.0.0git，构建时仍须按哈希配对 |
 | GPU 和 Inductor | [PyTorch 2.14.1+cu126](https://github.com/pytorch/pytorch/tree/5c4886908584029761b579af026dcfb627c84070) · Triton 3.8.0 · RTX 4060 Laptop GPU，sm_89，WSL2，驱动 566.26 | GEMM 五种配置，各六组形状、两个种子，60 次数值和保护区检查通过。Inductor 复读两份生成代码，历史计时保留 |
 | 硬件实验 | 系统 nvcc 12.4.131。Triton 包内 `ptxas` 12.9.86、`ptxas-blackwell` 13.3.33 | 五份 `sm_100a` 输入用后者离线汇编通过。未在 Blackwell 设备上运行。NPU 部分复算事件顺序 |

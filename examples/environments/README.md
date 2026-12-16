@@ -27,7 +27,7 @@ python3 examples/environments/check.py --profile triton
 | `principles` 编译通用原理 | `torch-cpu` · FX 图 | CPU Inductor 需要 C++ 编译器，比较 TVM 时再加 `tvm` |
 | `workloads` 工作负载 | `torch-cpu` · 增量解码 | 全前缀重算与 KV 对照使用同一组随机权重 |
 | `language-models` 语言模型 | `py312` · Python 3.12 标准库 | 训练与分组用 `torch-cpu`。框架对照分 `hf-text` 和 `hf-qwen`，只有后者的权重实验需要下载检查点 |
-| `inference` 推理原理 | `py310` · 回读请求 | 两层模型用 `torch-cpu`，真实权重用 `hf-qwen`。选做投影显存实验用 `torch-gpu`，复采外部引擎用另一环境 `vllm-sync` |
+| `inference` 推理原理 | `py310` · 回读请求 | 两层模型用 `torch-cpu`，Qwen2.5 用 `hf-qwen`。投影显存用 `torch-gpu`，外部引擎用 `vllm-sync`，Qwen3 完整前向用 `qwen3-gpu` |
 | `inference-rows` 混批取行 | `py310` · 标准库 | 接回参考工程时再选择模型 |
 | `tvm` 张量编译 | `tvm` · TVM 0.20.0 和 LLVM 14 | 第 2 章加入 `torch-cpu`，第 6、7 章还需要本机 C++ 工具链 |
 | `gemm` Triton 流水 | `py39` · 读取已保存的 IR | `triton` 离线编译，原生 Pass 另需同版 triton-opt，`torch-gpu` 用于设备计算 |

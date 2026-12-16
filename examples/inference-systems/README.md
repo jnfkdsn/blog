@@ -1,4 +1,4 @@
-# 大模型推理原理 · 从单请求到混批返回
+# 大模型推理原理 · 请求执行与推理性能模型
 
 [课程首页](https://jnfkdsn.github.io/blog/book/courses/inference-systems/) · [环境矩阵](../environments/README.md) · [独立取行包](https://jnfkdsn.github.io/blog/book/labs/#inference-rows)
 
@@ -26,7 +26,7 @@ python3 comparisons/read.py
 
 [`comparisons/read.py`](./comparisons/read.py) 则按[离线 GPU 记录](./results/vllm.json)逐轮核对这八个请求的输入、词表投影、累计编号和分数。留意 `score` 的 `heads [1, 3]`。在这次同步运行中，达到长度上限的请求在最后一轮返回结果前释放缓存。主动取消的请求在取消调用和返回之间释放缓存。用 `python3 -m unittest checks.test_vllm` 可以检验交换两条事件的顺序、删去输出或损坏提示分数会有什么后果。无需安装 vLLM。
 
-## 用两层模型执行后两章
+## 用两层模型执行第 3–4 章
 
 选用 [torch-cpu](../environments/README.md) 环境。程序从同包 `shared/models` 加载定义，固定种子 17，单线程双精度。无需外部权重。
 
@@ -68,7 +68,7 @@ python3 qwen.py "$MODEL" > runs/qwen.json
 
 [主程序](./qwen.py)先核验七个文件，再分别运行逐请求完整前向和[混批执行器](./engine/qwen.py)。可在模型路径后追加 `--planner python3 "$MY_PLAN"`。`calls` 与 `early` 对照不同上限，`reference_scores` 给提示及参考续文计分，`replay` 检验重算末位。`batches` 中 AB 和 BA 都先为「北京」计分，第二次才读入「北京。」。错位对照只改第一次 B 的旋转位置。`tv` 是第二次末行分布与整段参照的总变差距离。正常计算逐层核对 KV 和各行 logits，绝对容差 0.001，相对容差 0.00001。这里只使用短序列的完整注意力，配置关闭滑窗。4.49.0 的 eager 路径可能打印滑窗提示。
 
-## 选做两项 GPU 对照
+## 第 1–4 章的两项 GPU 对照
 
 **投影显存。** 用 [torch-gpu](../environments/README.md) 和支持 BF16 的 NVIDIA GPU。运行 `python3 projection.py --lengths 128` 先看最小的一组。默认运行 `python3 projection.py`，比较长度 128、512、1024。它只使用随机矩阵，显存紧张时单独运行短输入。[每行一个 JSON 的测量结果](./results/projection.txt)分别给出当前分配和新增峰值的字节数。不要用这些数推断完整模型吞吐。
 
@@ -85,3 +85,59 @@ python3 comparisons/read.py runs/device.json
 ```
 
 沿用上面已下载的模型与 `MODEL` 变量。[脚本](./comparisons/trace_vllm.py)在独立进程内临时观察调度、输入张量、词表投影和回收。只写新文件。关闭前缀复用、异步调度与图捕获，固定 128 MiB KV 预算，另记初始化日志里实际选择的注意力后端。`at_ns` 是进程的单调时钟，读取张量引入同步。本次只核对顺序和取值，既没有客户端，也未测量生产时延。包内只附记录和采集程序，不含外部引擎、模型或驱动。
+
+## 第 5–7 章　运算量、单轮耗时与显存预算
+
+### 不用 GPU 复算整批工作
+
+```sh
+python3 costs.py
+python3 costs.py 3:1 0:2 --model mini --project 3
+python3 costs.py 4096:1 4096:1 4096:1 4096:1 --page 16 --pool-mib 1792
+python3 timings.py
+python3 -m unittest checks.test_costs
+```
+
+[costs.py](./costs.py) 默认从 [vLLM 记录](./results/vllm.json)还原 A 和 B，读到六行、20 对、两行词表投影。自己给出 `已有长度:本轮新增` 时，默认采用 Qwen3-1.7B，每条请求投影一次。可以改用 `--model mini` 或 `--model q25`，用 `--project` 改变这一轮的投影行数。每层每头的分数数量与全模型矩阵 FLOPs 分列，逻辑字节按矩阵权重和旧 KV 各读一遍估计。页数按每请求独占、旧页刚好覆盖有效历史计算。上面的第三条还差四页。把页长换成 1 会发生什么？
+
+[timings.py](./timings.py) 读取[普通前向](./results/qwen3.txt)和[图重放](./results/graph.txt)的原始数据。每行一份 JSON，时间单位为 ms，内存单位为字节。普通前向先记录设备和短请求对照，随后每种形状正序、倒序各一行，`spec` 的每项是请求数、历史长度、新增长度。`ops` 是另一次带追踪的操作，内外层调用可能嵌套。汇总程序合并同一形状的有效样本，分位数用 `inclusive` 线性插值。峰值增量取各轮 `peak - live` 的最大值。未通过预检的组没有计时样本。图重放记录中，普通前向和图重放各自使用同一份记录内的 `d1x128` 中位数校准预测。输出的偏差带正负号，正值表示高估。
+
+### 在本机重测连续 KV 前向
+
+需要支持 BF16 与 PyTorch Flash SDPA 的 NVIDIA GPU。参考机为 RTX 4060 Laptop，WSL2、驱动 566.26。即使只测长度为 128 的历史，仍需约 4 GiB 或更多空闲显存。模型文件约 4.1 GB，另留主机内存。使用独立 Python 3.12 环境，按需下载公开权重。这里用的 [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e) 与前面 Qwen2.5 的分词器和权重不通用。
+
+```sh
+python3 -m pip install torch==2.9.0+cu126 --index-url https://download.pytorch.org/whl/cu126
+python3 -m pip install transformers==5.5.3 tokenizers==0.22.2 numpy==2.2.6 safetensors==0.7.0 huggingface-hub==1.14.0
+python3 ../environments/check.py --profile qwen3-gpu
+export Q3="$HOME/models/qwen3-17-course"
+hf download Qwen/Qwen3-1.7B \
+  config.json generation_config.json tokenizer.json tokenizer_config.json \
+  model.safetensors.index.json model-00001-of-00002.safetensors model-00002-of-00002.safetensors \
+  --revision 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e --local-dir "$Q3"
+mkdir -p runs
+python3 measure.py "$Q3" runs/short.txt --case d1x128
+python3 timings.py runs/short.txt
+```
+
+[measure.py](./measure.py) 核对[七份文件的散列](./cases/qwen3.txt)后离线加载。参考机有可选 C++ 扩展跳过加载的提示，实验用 PyTorch 的 SDPA Flash 路径。无法使用这一后端时程序会报错。先读 `comparison`，它用三个短请求比较[连续执行器](./engine/qwen3.py)和 Transformers 按请求整段重算的分布与逐层 KV。阈值是本实验对粗大偏差的报警线，检查具体数值和最高分编号后再解释时间。
+
+```sh
+python3 measure.py "$Q3" runs/sweep.txt
+python3 replay_graph.py "$Q3" runs/graph.txt
+python3 timings.py runs/sweep.txt runs/graph.txt
+```
+
+`--case` 可重复指定。`d4x1024` 是四条旧长度 1024 的解码。`two` 与 `skew` 固定总长，前者只拆组，后者改变长度。`mix4` 和 `split4` 处理相同输入。`last`、`all` 和 `chunk32` 对照投影与分块。`--chunk` 只影响计时前的历史准备。默认 `--reserve 512` 为本次前向在 KV 之外留下 512 MiB。显存紧张时调大预留、减少输入和准备分块，计算条件未满足时保留跳过记录。预检不能保证申请一定成功。
+
+[图重放](./replay_graph.py)另起进程，固定六种输入，每对交换先后次序，默认每组 16 对，预留 768 MiB。启动和捕获都在计时外。新版程序在首次重放前用 NaN 填满输出与本轮 KV 写入区，再与普通前向逐元素比较。随包的原始计时记录早于这项补强，重放后的相等检查已经执行，额外的覆盖检查单独运行。两份程序都只创建新记录，复跑请换文件名。程序不推进真实请求队列，不采样回传，也没有用图重放时间代替服务吞吐。
+
+### 单独比较分块、合批前后的数值
+
+```sh
+python3 precision.py "$Q3" runs/precision.txt
+```
+
+[对照程序](./precision.py)不测耗时。打开[保留的结果](./results/precision.txt)，先找 `last` 与 `chunk32`，再找两组 `mix` 与 `split`。同一行中，`layer0_changed_elements` 记录按输入次序拼回后第一层各处逐元素不相等的数量。`q_input` 是归一化后的投影输入，`q_projection` 是线性层输出，`q` 是按头归一化后、旋转之前的查询。`attention` 取自输出投影的输入。
+
+`max_tv` 在需要投影的行中取最大总变差距离。`suffix_kv` 按组记录本轮新增 KV 的整体和逐层相对二范数差，以合批或整段为分母。检查前用 NaN 覆盖本轮写入区。比较 `bf16-flash` 和 `bf16-math` 时更换注意力实现。`fp32-math` 仍用数学实现，每次使用时将同一份权重转换为 FP32，另需容纳临时转换的权重。三个设置都在各自内部比较两种安排，FP32 不能恢复检查点中原本不存在的有效位。

@@ -1,0 +1,12 @@
+.perf {margin:26px 0; font-size:14px; line-height:1.55; font-variant-numeric:tabular-nums; color:var(--vp-c-text-1)}
+.perf .sheet{padding:17px;border-radius:12px;background:var(--vp-c-bg-soft);border:1px solid var(--vp-c-divider)}
+.perf .opts,.perf .line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:9px 0}
+.perf .opts:first-child{margin-top:0}
+.perf .line{justify-content:space-between}
+.perf button{padding:6px 10px;border:1px solid var(--vp-c-divider);background:var(--vp-c-bg);color:inherit;border-radius:6px;line-height:1.5}
+.perf button[aria-pressed="true"]{color:var(--vp-c-brand-1);background:var(--vp-c-brand-soft);border-color:var(--vp-c-brand-2);font-weight:600}
+.perf button:focus-visible,.perf input:focus-visible{outline:2px solid var(--vp-c-brand-2);outline-offset:2px}
+.perf input[type="range"]{accent-color:var(--vp-c-brand-1);width:100%;min-height:22px}
+.perf output{color:var(--vp-c-brand-1);font-weight:650}
+.perf figcaption,.perf .note{display:block;font-size:13px;color:var(--vp-c-text-2);margin-top:9px}
+@media(max-width:520px){.perf{font-size:13px}.perf .sheet{padding:11px}.perf button{padding:6px 8px}.perf figcaption,.perf .note{font-size:12px}}

@@ -8,7 +8,7 @@
     "principles": ["torch-cpu", "native", "tvm"],
     "workloads": ["torch-cpu"],
     "language-models": ["py312", "torch-cpu", "hf-text", "hf-qwen"],
-    "inference": ["py310", "torch-cpu", "hf-qwen", "torch-gpu", "vllm-sync"],
+    "inference": ["py310", "torch-cpu", "hf-qwen", "torch-gpu", "vllm-sync", "qwen3-gpu"],
     "inference-rows": ["py310"],
     "gemm": ["py39", "triton", "torch-gpu"],
     "hardware": ["py39", "cuda"],
@@ -62,6 +62,13 @@
       "packages": {"transformers": "4.49.0", "tokenizers": "0.21.4", "huggingface-hub": "0.30.2", "safetensors": "0.5.3"},
       "source": "https://github.com/huggingface/transformers/tree/v4.49.0",
       "model": "https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987"
+    },
+    "qwen3-gpu": {
+      "label": "连续 KV 与 CUDA Graph · Qwen3-1.7B",
+      "extends": "hf-text",
+      "packages": {"safetensors": "0.7.0", "huggingface-hub": "1.14.0"},
+      "model": "https://huggingface.co/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "recorded_device": "RTX 4060 Laptop GPU, sm_89, WSL2, driver 566.26"
     },
     "vllm-sync": {
       "label": "同步 GPU 对照 · vLLM 0.11.2",

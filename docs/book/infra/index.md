@@ -14,6 +14,8 @@
 
 [大模型推理原理](../courses/inference-systems/index.md)从一次真实续写进入引擎。看[三行输入怎样分给两个请求](../courses/inference-systems/requests/batch.md)，再从[客户端的等待](../courses/inference-systems/requests/latency.md)和[vLLM 的 GPU 记录](../courses/inference-systems/requests/vllm.md)找回每一轮做过的工作。
 
+从一轮执行估算机器能承担的工作，见[批量与解码成本](../courses/inference-systems/performance/batching.md)。用[同批任务的 GPU 对照](../courses/inference-systems/performance/mixing.md)和[整页准入](../courses/inference-systems/performance/admission.md)检查吞吐与容量的区别。
+
 也可以直接读[从连续生成到并发请求](./paths/requests.md)。只需要会读向量和矩阵运算。用两层小模型算出一个新 token，再跟着第二条请求进来，区分真正保存的内容和提前分配的空间。无需先学编译器，也不要求先训练出自己的模型。
 
 ## 换一条入口

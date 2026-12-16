@@ -115,6 +115,18 @@ test('inference queries lead to the teaching section, including common Chinese n
   for (const [term, lesson] of Object.entries({
     位置编号: 'positions', 请求取消: 'delivery', 输出索引: 'routing', 词表投影: 'projection'
   })) assert(find(term)[0]?.link.endsWith('/requests/' + lesson + '.html'), term)
+  for (const [lesson, terms] of Object.entries({
+    work: ['FLOPs', '有效配对'], traffic: ['中间激活', '激活参数'],
+    batching: ['批内填充', '权重读量'], roofline: ['算术强度', '机器平衡点'],
+    forward: ['整段重算', 'CUDA Event'], timing: ['CUDA Graph', '样本波动'],
+    mixing: ['分块预填充'], state: ['MLA', 'GQA'], memory: ['权重共享', '分配器'],
+    admission: ['尾页', '可驻留请求数']
+  })) {
+    for (const term of terms) {
+      const hit = find(term).find(m => m.link.endsWith('/performance/' + lesson + '.html'))
+      assert(hit?.sections.some(s => s.id && s.text.includes(term)), term)
+    }
+  }
 })
 
 test('course footers follow the numbered chapters across directories and stop at the end', () => {
@@ -185,7 +197,9 @@ test('chapter numbers stay distinct from article order and supplementary materia
   order('inference-systems', [
     'first-token', 'scores', 'progress', 'replay', 'batch', 'routing', 'positions',
     'projection', 'turns', 'delivery', 'latency', 'vllm'
-  ].map(n => 'requests/' + n))
+  ].map(n => 'requests/' + n).concat(
+    ['work', 'traffic', 'batching', 'roofline', 'forward', 'timing', 'mixing', 'state', 'memory', 'admission']
+      .map(n => 'performance/' + n)))
   const lm = order('language-models',
     ['probability', 'bpe', 'teacher-forcing', 'packing', 'embeddings', 'tying'].map(n => 'text/' + n)
       .concat(['paths', 'lookup', 'scores', 'heads', 'position', 'residual', 'ffn', 'decoder',

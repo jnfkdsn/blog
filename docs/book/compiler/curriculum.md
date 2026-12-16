@@ -6092,20 +6092,33 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p id="topic-inference-systems-2" class="outline-topic"><span>推理性能模型</span><a href="#course-inference-systems">回到课首 ↑</a></p>
 
 <details id="chapter-inference-systems-5" class="outline-chapter" data-keys="">
-<summary><span>5</span><strong>Transformer 的计算量与显存流量</strong><small>规划中</small></summary>
+<summary><span>5</span><strong>Transformer 的计算量与显存流量</strong><small>正文</small></summary>
 <p class="chapter-points">稠密层的参数量与 FLOPs · 因果注意力的三角区域 · 权重、激活与 KV 的读写量 · MoE 的激活参数和驻留参数</p>
+
+- 正文　[Transformer 前向的矩阵计算量](../../book/courses/inference-systems/performance/work.md)
+- 正文　[权重、激活与 KV Cache 的显存流量](../../book/courses/inference-systems/performance/traffic.md)
 
 </details>
 
 <details id="chapter-inference-systems-6" class="outline-chapter" data-keys="">
-<summary><span>6</span><strong>批量、上下文长度与 Roofline 模型</strong><small>规划中</small></summary>
+<summary><span>6</span><strong>批量、上下文长度与 Roofline 模型</strong><small>正文</small></summary>
 <p class="chapter-points">批内权重复用 · 历史 KV 流量随长度增长 · 算术强度与机器平衡点 · 理论下界与实测偏差</p>
+
+- 正文　[批量和上下文长度怎样影响解码成本](../../book/courses/inference-systems/performance/batching.md)
+- 正文　[用 Roofline 估计推理时间下界](../../book/courses/inference-systems/performance/roofline.md)
+- 正文　[Qwen3 连续 KV 前向的验证与计时方法](../../book/courses/inference-systems/performance/forward.md)
+- 正文　[解码延迟实测与 CUDA Graph 对照](../../book/courses/inference-systems/performance/timing.md)
+- 正文　[Prefill 与 Decode 混批的收益怎样测](../../book/courses/inference-systems/performance/mixing.md)
 
 </details>
 
 <details id="chapter-inference-systems-7" class="outline-chapter" data-keys="kv cache">
-<summary><span>7</span><strong>KV Cache 的容量与并发上限</strong><small>规划中</small></summary>
+<summary><span>7</span><strong>KV Cache 的容量与并发上限</strong><small>正文</small></summary>
 <p class="chapter-points">逐层每位置字节数 · MHA、GQA 与 MLA 的状态差异 · 权重、工作区与保留空间 · 长度分布与可驻留请求数</p>
+
+- 正文　[MHA、GQA 与 MLA 的 KV Cache 容量](../../book/courses/inference-systems/performance/state.md)
+- 正文　[从模型加载到 KV Cache 的显存预算](../../book/courses/inference-systems/performance/memory.md)
+- 正文　[KV Cache 的整页分配与请求准入](../../book/courses/inference-systems/performance/admission.md)
 
 </details>
 

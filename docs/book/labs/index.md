@@ -68,6 +68,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [对着四次前向读请求](../courses/inference-systems/requests/progress.md)。先用标准库读取真实记录，改变停止条件。继续运行两层模型，检查计分、续写和取消。按[手册](../../../examples/inference-systems/README.md)选择真实权重、GPU 显存实验或 vLLM 记录。
 
+[推理性能模型](../courses/inference-systems/performance/work.md)沿用同一个包。从六行记录复算 FLOPs，读取 Qwen3 的 GPU 实测，改变批量、历史长度和页长。只重算表格时无需下载权重。
+
 <LabEntry name="inference" />
 
 ### 自己写混批取行程序 {#inference-rows}

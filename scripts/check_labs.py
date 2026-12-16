@@ -290,8 +290,12 @@ def main():
                 require("已知 6 KV 5" in run(folder, "python3", "run.py", "request", "--stop", "198"), key)
                 require("cancel" in run(folder, "python3", "run.py", "check"), key)
                 require("heads [1, 3]" in run(folder, "python3", "comparisons/read.py"), key)
+                require("total 4840177664" in run(folder, "python3", "costs.py"), key)
+                require("d4x4096" in run(folder, "python3", "timings.py"), key)
                 if args.torch:
                     run(folder, "python3", "-m", "unittest", "discover", "-s", "checks")
+                else:
+                    run(folder, "python3", "-m", "unittest", "checks.test_costs")
             elif key == "inference-rows":
                 root = folder.parent
                 require({x.relative_to(root).as_posix() for x in root.rglob("*") if x.is_file()}
