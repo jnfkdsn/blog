@@ -1,0 +1,94 @@
+{
+  "edition": "2026-12-16",
+  "labs": {
+    "traditional": ["py39", "native", "clang14", "mlir"],
+    "workshop": ["py39"],
+    "semantics": ["py310"],
+    "mlir": ["mlir", "mlir-build"],
+    "principles": ["torch-cpu", "native", "tvm"],
+    "workloads": ["torch-cpu"],
+    "language-models": ["py312", "torch-cpu", "hf-text", "hf-qwen"],
+    "gemm": ["py39", "triton", "torch-gpu"],
+    "hardware": ["py39", "cuda"],
+    "tvm": ["tvm", "torch-cpu"],
+    "inductor": ["py39", "torch-gpu"]
+  },
+  "profiles": {
+    "py39": {"label": "Python 3.9+ 标准库", "minimum": "3.9"},
+    "py310": {"label": "Python 3.10+ 标准库", "minimum": "3.10"},
+    "py312": {"label": "Python 3.12 标准库", "python": "3.12"},
+    "native": {
+      "label": "Linux x86-64 · GCC 与 binutils",
+      "platform": "Linux x86_64",
+      "tools": {"gcc": "11.4.0", "g++": "11.4.0", "ld": "2.38", "objdump": "2.38", "readelf": "2.38"}
+    },
+    "clang14": {
+      "label": "Clang 与 opt 14.0.0",
+      "tools": {"clang-14": "14.0.0", "opt-14": "14.0.0"}
+    },
+    "mlir": {
+      "label": "mlir-opt 20.1.8",
+      "tools": {"mlir-opt": "20.1.8"},
+      "source": "https://github.com/llvm/llvm-project/tree/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/mlir",
+      "tag": "llvmorg-20.1.8"
+    },
+    "mlir-build": {
+      "label": "MLIR 20.1.8 · C++17 与 CPU 执行",
+      "extends": "mlir",
+      "minimum": "3.10",
+      "platform": "Linux x86_64",
+      "tools": {"mlir-translate": "20.1.8", "llc": "20.1.8", "cmake": "3.22.1", "ninja": "1.10.1", "cc": "11.4.0", "c++": "11.4.0"},
+      "llvm_files": ["lib/cmake/mlir/MLIRConfig.cmake", "lib/libmlir_c_runner_utils.so"]
+    },
+    "torch-cpu": {
+      "label": "Python 3.12 · PyTorch 2.7.1 CPU",
+      "python": "3.12",
+      "packages": {"torch": "2.7.1+cpu", "numpy": "1.26.4"},
+      "source": "https://github.com/pytorch/pytorch/tree/e2d141dbde55c2a4370fac5165b0561b6af4798b",
+      "index": "https://download.pytorch.org/whl/cpu"
+    },
+    "hf-text": {
+      "label": "文本与 Llama · Transformers 5.5.3",
+      "python": "3.12",
+      "packages": {"torch": "2.9.0+cu126", "transformers": "5.5.3", "tokenizers": "0.22.2", "numpy": "2.2.6"},
+      "source": "https://github.com/huggingface/transformers/tree/v5.5.3",
+      "torch_source": "https://github.com/pytorch/pytorch/tree/0fabc3ba44823f257e70ce397d989c8de5e362c1"
+    },
+    "hf-qwen": {
+      "label": "Qwen2.5-0.5B · Transformers 4.49.0",
+      "extends": "torch-cpu",
+      "packages": {"transformers": "4.49.0", "tokenizers": "0.21.4", "huggingface-hub": "0.30.2", "safetensors": "0.5.3"},
+      "source": "https://github.com/huggingface/transformers/tree/v4.49.0",
+      "model": "https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987"
+    },
+    "tvm": {
+      "label": "TVM 0.20.0 · LLVM 14 · NumPy 1.26.4",
+      "python": "3.12",
+      "packages": {"numpy": "1.26.4"},
+      "runtime": {"version": "0.20.0", "llvm": "14.0.0", "commit": "1c60502cfba5ca4ed948e07bf6c064426418187d"},
+      "source": "https://github.com/apache/tvm/tree/1c60502cfba5ca4ed948e07bf6c064426418187d",
+      "tag": "v0.20.0"
+    },
+    "triton": {
+      "label": "Triton 3.8.0 · 离线编译 sm_89",
+      "python": "3.12",
+      "packages": {"triton": "3.8.0"},
+      "tag": "v3.8.0",
+      "source": "https://github.com/triton-lang/triton/tree/c01b6774b1865984607d89d89d3a10833de92037",
+      "llvm": "5f07f818b51b786b0a87b4e514882600ecba112f",
+      "assemblers": {"ptxas": "12.9.86", "ptxas-blackwell": "13.3.33"}
+    },
+    "torch-gpu": {
+      "label": "PyTorch 2.14.1+cu126 · Triton 3.8.0",
+      "extends": "triton",
+      "packages": {"torch": "2.14.1+cu126"},
+      "source": "https://github.com/pytorch/pytorch/tree/5c4886908584029761b579af026dcfb627c84070",
+      "index": "https://download.pytorch.org/whl/cu126",
+      "recorded_device": "RTX 4060 Laptop GPU, sm_89, WSL2, driver 566.26"
+    },
+    "cuda": {
+      "label": "CUDA C++ · 本机 nvcc 12.4.131",
+      "tools": {"nvcc": "12.4.131"}
+    }
+  }
+}

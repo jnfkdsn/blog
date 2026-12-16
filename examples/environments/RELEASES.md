@@ -1,0 +1,68 @@
+# 教材实验的参考版本与变更
+
+[按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
+
+## 2026-12-16 首次合并记录
+
+日期标识这份环境清单。下载包随教材发布，每个包的 `README.md` 列出自己采用的清单日期。要重现过去的实验，保留整份 ZIP 或记下 blog 的 Git 提交，再查看当时同目录的清单。上游版本号只确定编译器或依赖库，无法确定教材里的输入、代码与选项。
+
+### 已有结果用哪一版重做
+
+| 实验 | 参考版本与来源 | 验证到哪里 |
+|---|---|---|
+| 传统编译与程序语义 | CPython 3.12.4。原生部分用 Linux x86-64、GCC 11.4.0、binutils 2.38。工业对照用 [Clang 与 opt 14.0.0](https://github.com/llvm/llvm-project/tree/llvmorg-14.0.0) | 解释器和原生执行分别核对。重新生成两次加载的 LLVM 对照，另用 MLIR 工具验证块参数 |
+| MLIR | [llvmorg-20.1.8](https://github.com/llvm/llvm-project/tree/87f0227cb60147a26a1eeb4fb06e3b505e9c7261) · C++17、CMake 3.22.1、Ninja 1.10.1 | 构建教学工具，重做 1–8 章 CPU 对照，生成记录与 `results/` 一致。另查缓冲化 |
+| TVM | [v0.20.0](https://github.com/apache/tvm/tree/1c60502cfba5ca4ed948e07bf6c064426418187d) · LLVM 14.0.0、NumPy 1.26.4、Cython 3.0.12 | 用现有源码构建复跑 13 个脚本，包含导入、调度、导出、加载与调优。搜索顺序和计时允许变化 |
+| FX、解码、训练 | [PyTorch 2.7.1+cpu](https://github.com/pytorch/pytorch/tree/e2d141dbde55c2a4370fac5165b0561b6af4798b) · NumPy 1.26.4 | 对照重复使用位置、增量解码、训练更新、分组梯度和 CPU 编译。旧结果保留原版本 |
+| 文本与 Llama 框架对照 | [Transformers 5.5.3](https://github.com/huggingface/transformers/tree/v5.5.3) · [PyTorch 2.9.0+cu126](https://github.com/pytorch/pytorch/tree/0fabc3ba44823f257e70ce397d989c8de5e362c1) · Tokenizers 0.22.2 | CPU 上重放两项 eager 对照。环境提示部分可选 C++ 扩展跳过加载，这两项不检验这些扩展 |
+| Qwen 真实参数 | [Transformers 4.49.0](https://github.com/huggingface/transformers/tree/v4.49.0) · PyTorch 2.7.1+cpu · [Qwen2.5-0.5B 基座 060db64](https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987) | 七份文件的 SHA-256，结构、逐层输出、完整 KV 和续写。检查点不在 ZIP 中 |
+| Triton | [v3.8.0](https://github.com/triton-lang/triton/tree/c01b6774b1865984607d89d89d3a10833de92037) · [专用 LLVM 提交](https://github.com/llvm/llvm-project/tree/5f07f818b51b786b0a87b4e514882600ecba112f) | 重做两组 GEMM 离线编译与原生 Pass 快照。`triton-opt` 报告 LLVM 23.0.0git，构建时仍须按哈希配对 |
+| GPU 和 Inductor | [PyTorch 2.14.1+cu126](https://github.com/pytorch/pytorch/tree/5c4886908584029761b579af026dcfb627c84070) · Triton 3.8.0 · RTX 4060 Laptop GPU，sm_89，WSL2，驱动 566.26 | GEMM 五种配置，各六组形状、两个种子，60 次数值和保护区检查通过。Inductor 复读两份生成代码，历史计时保留 |
+| 硬件实验 | 系统 nvcc 12.4.131。Triton 包内 `ptxas` 12.9.86、`ptxas-blackwell` 13.3.33 | 五份 `sm_100a` 输入用后者离线汇编通过。未在 Blackwell 设备上运行。NPU 部分复算事件顺序 |
+
+**工具版本分别对什么生效？** TVM 的 LLVM 由构建配置确定。MLIR 的头文件、库和命令应来自同一棵构建树。重建 Triton 原生工具要看该版本的 [llvm-info.json](https://github.com/triton-lang/triton/blob/c01b6774b1865984607d89d89d3a10833de92037/cmake/llvm-info.json)。同样，`torch.version.cuda` 说明 PyTorch 面向的 CUDA 版本，`nvcc --version` 说明本机编译器，实际生成 cubin 所用的汇编器仍要单独核对。
+
+### 新版本试跑
+
+[PyTorch 2.15.0](https://github.com/pytorch/pytorch/releases/tag/v2.15.0) 在本次查询的 [Linux CPU 构建](https://download.pytorch.org/whl/cpu/torch/)中提供 Python 3.12 的 x86-64 包。[cu126 构建](https://download.pytorch.org/whl/cu126/torch/)同一条件下的最高稳定版是 2.14.1。想试新 CPU 包，可在空的 Python 3.12 环境安装 `torch==2.15.0+cpu`，沿用 NumPy 1.26.4。`--profile torch-cpu` 此时会报告版本差异。
+
+用这份 CPU 包跑通 FX 的 `uses.py`、`observe.py --inductor`、工作负载 `generate.py` 及语言模型的 `windows.py`、`attention.py`、`copying.py`、`rotary.py`、`groups.py`、`merge.py`。修复了完整仓库里一次导入冲突。旧的训练脚本把整个 `examples/` 放到 Python 搜索路径中，PyTorch 初始化优化器时会误认相邻的 `triton/` 是可导入的库。现在三个调用方只引入共享模型所在的目录。
+
+[Triton 3.9.0](https://github.com/triton-lang/triton/releases/tag/v3.9.0) 做了范围更小的对照。分别在 3.8.0 和 3.9.0 环境中，从 `examples/triton` 运行下列片段。它直接调用已有的编译函数，独立于固定在 3.8.0 的 `observe.py`，不写参考目录。
+
+```sh
+python - <<'PY'
+import re
+import triton
+from gemm_pipeline.kernel import CONFIGS, compile_kernel
+
+for name in ("tile32x64_s1", "tile32x64_s3"):
+    k = compile_kernel((64, 128, 128), CONFIGS[name])
+    ir, ptx = k.asm["ttgir"], k.asm["ptx"]
+    print(triton.__version__, name, k.metadata.shared,
+          ir.count("ttg.async_copy_global_to_local "),
+          len(re.findall(r"cp\.async\.c[ag]\.shared\.global", ptx)))
+    print(next(line for line in ir.splitlines() if "module attributes" in line))
+PY
+```
+
+两版的一级与三级流水分别使用 6144 和 12288 字节共享内存，TTGIR 异步拷贝分别有 0 和 6 处，PTX 中分别有 0 和 9 处。三级流水的 TTIR 在同一路径下逐字一致，3.9.0 的 TTGIR 模块属性多了 `ttng.two-ctas = false`，LLVM IR 与 PTX 文本也有变化。几个数字一致，仍需重新验证原生 Pass、其他内核、数值与设备表现，才能切换整门课。
+
+### 其他项目的发行版和源码读本
+
+下表记录 2026-12-16 查阅上游正式发行页时可取得的版本。右列便于另开环境做迁移试验。这些发行版没有作为一套环境安装，也不参与实验包的起步检查。
+
+| 项目 | 已使用的材料 | 可另行评估的发行版 |
+|---|---|---|
+| LLVM / MLIR | 独立工具链 20.1.8，另保留 LLVM 14 和 Triton 指定提交 | [23.1.8](https://github.com/llvm/llvm-project/releases/tag/llvmorg-23.1.8) |
+| Apache TVM | 0.20.0 的 Python 绑定和原生库 | [0.27.0.post1](https://github.com/apache/tvm/releases/tag/v0.27.0.post1) |
+| Transformers | Qwen 4.49.0 与文本、Llama 5.5.3 各有实测 | [5.27.1](https://github.com/huggingface/transformers/releases/tag/v5.27.1) |
+| TileLang | 论文与模型对照，尚无本教材运行基线 | [0.1.16](https://github.com/tile-ai/tilelang/releases/tag/v0.1.16) |
+| vLLM | [v0.11.0](https://github.com/vllm-project/vllm/tree/v0.11.0) 与 [v0.19.0](https://github.com/vllm-project/vllm/tree/v0.19.0) 的源码片段 | [0.35.0](https://github.com/vllm-project/vllm/releases/tag/v0.35.0) |
+| SGLang | [v0.5.5](https://github.com/sgl-project/sglang/tree/v0.5.5) 的源码片段 | [1.0.0](https://github.com/sgl-project/sglang/releases/tag/v1.0.0) |
+
+需要精确定位一段代码时，也可以直接用提交号。例如 [DeepInfer 的这份实现](https://github.com/deepseek-ai/DeepInfer/tree/5393484725695547dbe5e84f28688ea5b11ea762)固定于 `5393484`。三套推理引擎的源码对照只支持相应分支下的实现判断，不能据此比较设备性能。
+
+### 如何选择
+
+想对照既有产物，选表中的参考组合。开发新实验时，先在独立环境试近期稳定版。若结果改变，找到第一处差异，分别核对输入、语义、编译路径和测量条件。将公开示例、需要对读的结果及版本清单一起更新。只改一门课的环境，不必联动其余不相关的工具链。

@@ -7,8 +7,9 @@ import torch
 from torch.nn import functional as F
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from shared.models.mini_decoder import MiniDecoder
+# Adding all of examples/ would also expose triton/ as a Python namespace.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared" / "models"))
+from mini_decoder import MiniDecoder
 VOCAB = "垫始止甲乙"
 TRAIN, HELD = ("甲甲", "乙乙"), ("甲乙", "乙甲")
 ALL = TRAIN + HELD

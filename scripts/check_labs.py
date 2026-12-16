@@ -9,7 +9,7 @@ import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
-from package_labs import LABS, PUBLIC, ROOT, published_files
+from package_labs import ENV, LABS, PUBLIC, ROOT, published_files
 
 
 def require(value, message):
@@ -29,6 +29,12 @@ def verify_archive(key, lab, tmp):
     with ZipFile(PUBLIC / "labs" / (key + ".zip")) as archive:
         names = [key + "/README.md"] + [key + "/examples/" + f for f in published_files(lab)]
         require(archive.namelist() == names, f"{key}: archive manifest differs")
+        intro = archive.read(names[0]).decode("utf-8")
+        first = ENV["labs"][key][0]
+        require(ENV["profiles"][first]["label"] in intro and f"--lab {key}`" in intro, key)
+        for filename in ("README.md", "RELEASES.md", "check.py", "releases.json", "tvm.txt"):
+            require(f"{key}/examples/environments/{filename}" in names,
+                    f"{key}: missing environment file {filename}")
         for name in names[1:]:
             relative = Path(name).relative_to(key)
             require(not set(relative.parts).intersection({"runs", "__pycache__", "node_modules"})
@@ -45,6 +51,26 @@ def verify_archive(key, lab, tmp):
 
 
 def check_lab_index():
+    profiles = ENV["profiles"]
+    for key, ids in ENV["labs"].items():
+        require(ids and set(ids) <= set(profiles), f"{key}: unknown or missing profile")
+    for name in profiles:
+        seen = set()
+        while name:
+            require(name in profiles and name not in seen, f"Bad profile inheritance: {name}")
+            seen.add(name)
+            name = profiles[name].get("extends")
+    triton = json.loads((ROOT / "examples/triton/baseline.json").read_text())
+    ref = profiles["triton"]
+    require(ref["source"].endswith("/" + triton["source_commit"]) and
+            ref["llvm"] == triton["llvm_dependency"] and
+            ref["packages"]["triton"] == triton["version"], "Triton baseline differs")
+    for name, version in {**ref["packages"], **profiles["torch-gpu"]["packages"]}.items():
+        req = ROOT / "examples/pytorch-compiler/inductor/requirements.txt"
+        require(f"{name}=={version}" in req.read_text().splitlines(), f"Inductor {name} differs")
+    model = profiles["hf-qwen"]["model"].rsplit("/", 1)[-1]
+    require(model in (ROOT / "examples/language-models/checkpoint/common.py").read_text(),
+            "Qwen revision differs")
     # Check the linked working directory together with the command. The two
     # groups.py examples have different dependencies and teach different things.
     expected = {(lab["include"][0], lab["command"]) for lab in LABS.values()}
@@ -164,6 +190,11 @@ def main():
     options.add_argument("--native", action="store_true", help="assemble and load trusted output on Linux x86-64")
     args = options.parse_args()
     check_lab_index()
+    if args.torch:
+        # In a full checkout, putting examples/ on sys.path exposes the triton/
+        # directory as a namespace package even in a CPU-only installation.
+        full = ROOT / "examples" / "language-models/generation"
+        require("step 20 NLL" in run(full, "python3", "copying.py"), "training in full tree")
     expected = {
         "traditional": ["result=10  calls=[7]"],
         "workshop": [f'"stage": "{name}"' for name in ("scan", "parse", "bind", "run")],
@@ -183,6 +214,11 @@ def main():
     for key, lab in LABS.items():
         with TemporaryDirectory() as tmp:
             folder = verify_archive(key, lab, tmp)
+            root = Path(tmp) / key
+            require(key + " · " + ENV["labs"][key][0] + " " in
+                    run(root, "python3", "examples/environments/check.py", "--list"), key)
+            if key in expected and ENV["labs"][key][0] == "py39":
+                run(root, "python3", "examples/environments/check.py", "--lab", key)
             if key == "mlir":
                 check_mlir_inputs(folder)
                 run(folder, "python3", "-c", "import unit, check_mlir")

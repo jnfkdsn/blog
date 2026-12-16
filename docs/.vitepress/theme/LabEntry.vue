@@ -2,9 +2,14 @@
 import { ref, computed } from 'vue'
 import { withBase } from 'vitepress'
 import labs from '../../../scripts/labs.json'
+import releases from '../../../examples/environments/releases.json'
 
 const props = defineProps<{ name: keyof typeof labs }>()
 const lab = computed(() => labs[props.name])
+const environment = computed(() => {
+  const key = releases.labs[props.name][0] as keyof typeof releases.profiles
+  return releases.profiles[key].label
+})
 const folder = computed(() => 'examples/' + lab.value.include[0])
 const commands = computed(() => 'cd ' + folder.value + '\n' + lab.value.command)
 // Keep flags like --run intact on narrow screens. Copy the original command.
@@ -24,7 +29,7 @@ async function copy() {
 <template>
   <section class="lab-entry" :aria-label="lab.title + '实验包'">
     <div class="lab-row">
-      <span class="lab-env">{{ lab.environment }}</span>
+      <span class="lab-env">{{ environment }}</span>
       <a :href="'https://github.com/jnfkdsn/blog/tree/main/' + folder" target="_blank" rel="noreferrer">源码与手册</a>
       <a class="lab-zip" :href="withBase('/examples/labs/' + name + '.zip')" download
          :aria-label="'下载' + lab.title + '实验包 ZIP'">下载 ZIP</a>

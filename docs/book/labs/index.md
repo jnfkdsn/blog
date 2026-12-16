@@ -12,6 +12,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 **每组命令都从含 `examples` 的目录运行。** 可以解压实验包，也可以克隆[完整仓库](https://github.com/jnfkdsn/blog)。每组标明了起步所需的环境。程序和参考记录随包提供，工具链与外部模型需另行准备。
 
+先查[环境矩阵](https://github.com/jnfkdsn/blog/tree/main/examples/environments)和[版本记录](https://github.com/jnfkdsn/blog/blob/main/examples/environments/RELEASES.md)。下载包内也有这两份说明。比如只想对读 GEMM 的编译产物，在解压目录运行 `python3 examples/environments/check.py --lab gemm` 即可检查起步条件。准备修改内核并重新编译时，再查 `--profile triton`。
+
 ## 语言与编译器
 
 ### 传统编译原理 {#traditional}

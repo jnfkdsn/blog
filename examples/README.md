@@ -1,5 +1,9 @@
 # 实验目录
 
+[实验环境矩阵](./environments/README.md) · [项目版本和升级记录](./environments/RELEASES.md) · [版本清单](./environments/releases.json)
+
+只想先试一项，可以从仓库根或解压目录运行 `python3 examples/environments/check.py --list`。例如 `--lab gemm` 只检查对读流水产物需要的 Python。换成 `--profile triton`，才检查重新编译用的 Triton。每个 ZIP 都附带同一版说明和检查程序。
+
 完整项目可以从 [Toy Compiler 的源码路线](./traditional/README.md)和 [MLIR 的构造实验](./mlir/ir-construction/README.md)开始。准备自己写编译器，另取[空白工程与验收工具](./traditional/workshop/README.md)。按领域查阅时，可先看 [Triton](./triton/README.md)、[硬件](./hardware/README.md)、[Inductor](./pytorch-compiler/inductor/README.md)或 [TVM](./tvm/README.md) 的实验索引。跨课程使用的[模型](./shared/models/mini_decoder.py)随相应下载包提供。
 
 

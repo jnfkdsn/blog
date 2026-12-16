@@ -6,8 +6,9 @@ import sys
 import torch
 
 # Share the definition and weights convention with the operator course.
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from shared.models.mini_decoder import MiniDecoder
+# Adding all of examples/ would also expose triton/ as a Python namespace.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shared" / "models"))
+from mini_decoder import MiniDecoder
 
 
 def compare(actual, expected):

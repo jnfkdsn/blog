@@ -43,7 +43,7 @@ for (const course of [
   'language-models/generation', 'language-models/checkpoint', 'shared',
   'compilation-principles/graphs', 'traditional', 'programming-languages/semantics',
   'mlir/ir-construction', 'mlir/bufferization', 'tvm', 'pytorch-compiler/inductor',
-  'triton', 'hardware',
+  'triton', 'hardware', 'environments',
 ]) {
   copySelected(join(root, 'examples', course), join(output, course))
 }
