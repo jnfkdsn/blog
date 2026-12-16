@@ -10,10 +10,17 @@ from terms import FAIL, LOOP, add, app, choice, fun, let, names, rec, show, subs
 ROOT = Path(__file__).resolve().parent
 x, y, f, n = map(var, ("x", "y", "f", "n"))
 sample = add(choice(True, add(1, 2), LOOP), add(3, 4))
-shadow = let("x", 2, let("f", fun("y", add(x, y)), let("x", 10, app(f, 1))))
+
+
+def with_shadowing(body):
+    return let("x", 2, let("f", fun("y", add(x, y)), let("x", 10, body)))
+
+
+shadow = with_shadowing(app(f, 1))
 maker = fun("x", fun("y", add(x, y)))
 returned = app(maker, 2)
-lexical = let("x", 2, let("f", fun("y", add(x, y)), let("x", 10, app(f, x))))
+lexical = with_shadowing(app(f, x))
+nested = with_shadowing(fun("z", app(f, add(x, var("z")))))
 sum_to = rec("s", "n", choice(zero(n), 0, add(n, app(var("s"), add(n, -1)))))
 spin = rec("s", "n", app(var("s"), n))
 omega_fn = fun("x", app(x, x))
@@ -27,6 +34,8 @@ cases = {
     "argument": lexical,
     "returned": returned,
     "apply": app(returned, 5),
+    "nested": nested,
+    "nested-apply": app(nested, 1),
     "ignore": app(fun("x", 7), LOOP),
     "omega": app(omega_fn, omega_fn),
     "recursive": app(sum_to, 3),

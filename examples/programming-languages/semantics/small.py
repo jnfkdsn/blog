@@ -32,7 +32,11 @@ def focus(e):
 
 
 def contract(e):
-    """No step is represented by None. False and 0 are different, valid results."""
+    """Try a root computation only. None means no such rule applies here.
+
+    split handles strict failure propagation and evaluation under a context.
+    False and 0 are both valid results.
+    """
     if e == LOOP:
         return LOOP
     if not isinstance(e, tuple):
@@ -44,7 +48,7 @@ def contract(e):
         return args[1] if args[0] else args[2]
     if tag == "zero" and type(args[0]) is int:
         return args[0] == 0
-    if tag == "app" and function(args[0]):
+    if tag == "app" and function(args[0]) and value(args[1]):
         fn, v = args
         mapping = {fn[-2]: v}
         if fn[0] == "rec":

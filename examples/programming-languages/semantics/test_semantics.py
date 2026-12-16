@@ -4,8 +4,8 @@ from itertools import product
 import unittest
 
 from big import Closure, evaluate, outcome, readback
-from examples import cases, lexical, returned, shadow, sum_to
-from small import fill, split, step, trace
+from examples import cases, lexical, nested, returned, shadow, sum_to
+from small import contract, fill, split, step, trace
 from terms import FAIL, LOOP, add, app, choice, fun, let, names, rec, show, subst, value, var
 
 
@@ -77,6 +77,17 @@ class Semantics(unittest.TestCase):
         self.assertEqual(trace(add(1, 2), 0)[0], "limit")
         self.assertEqual(trace(add(1, 2), 1)[0], "value")
 
+    def test_beta_requires_a_value(self):
+        ignore = fun("x", 7)
+        for fn in (ignore, rec("f", "x", 7)):
+            for arg in (LOOP, FAIL, add(1, 2), var("free")):
+                self.assertIsNone(contract(app(fn, arg)))
+            for arg in (0, False, fun("z", var("z"))):
+                self.assertEqual(contract(app(fn, arg)), 7)
+        self.assertEqual(step(app(ignore, LOOP)), app(ignore, LOOP))
+        self.assertEqual(step(app(ignore, FAIL)), FAIL)
+        self.assertEqual(step(app(ignore, add(1, 2))), app(ignore, 3))
+
     def test_capture_under_repeated_binders(self):
         x, y = var("x"), var("y")
         inner = fun("y", add(x, y))
@@ -100,6 +111,20 @@ class Semantics(unittest.TestCase):
         self.check_both(app(fun("u", 7), FAIL), "error")
         self.check_both(app(fun("u", 7), LOOP), "limit")
         self.check_both(app(4, 3), "stuck")
+
+    def test_nested_readback(self):
+        inner = fun("y", add(2, var("y")))
+        closed = fun("z", app(inner, add(10, var("z"))))
+        outer = evaluate(nested)
+        self.assertEqual(outer.env["x"], 10)
+        self.assertEqual(outer.env["f"].env["x"], 2)
+        self.assertEqual(readback(outer.env["f"]), inner)
+        self.assertEqual(readback(outer), closed)
+        self.assertEqual(names(readback(outer)), set())
+        self.check_both(nested, "value", closed)
+        for arg in (-3, 0, 1, 10):
+            self.check_both(app(nested, arg), "value", 12 + arg)
+            self.check_both(app(closed, arg), "value", 12 + arg)
 
     def test_dynamic_return(self):
         # Looking at an intermediate function must not close over the old x.

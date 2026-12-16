@@ -326,7 +326,8 @@ objdump -d runs/demo
 ```sh
 python3 native.py backend.toy --entry swap --run 31 12 1
 python3 native.py backend.toy --entry edge --memory 41 --run 0:1 0 2147483646
-python3 native.py mark.toy --entry mark --memory 0 --run 0:1 0:1 1
+python3 native.py mark.toy --entry mark --memory 0,0 --run 0:1 1:1 1
+python3 native.py mark.toy --entry mark --memory 0,0 --run 0:1 0:1 1
 python3 backend_demo.py
 python3 -m unittest test_backend
 python3 test_backend.py

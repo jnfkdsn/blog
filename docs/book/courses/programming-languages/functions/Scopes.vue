@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import rows from '../../../../../examples/programming-languages/semantics/scopes.json'
-const input = ref('1')
+const input = ref('x')
 const mode = ref('lexical')
 const lexical = computed(()=>mode.value==='lexical')
 const row = computed(()=>rows[mode.value+'-'+input.value])
