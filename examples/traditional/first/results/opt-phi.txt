@@ -1,0 +1,8 @@
+7 correct verified 8 [] A->B1->B2->B3->B5
+B3 ('set', 't2.1', False) ('jump', 'B5')
+7 wrong verified 8 [] A->B1->B2->B3->B5
+B3 ('set', 't2.1', False) ('jump', 'B5')
+outside(7) correct verified 8 [7] A->B1->B2->B3->B5
+B3 ('lt', 't3.1', 'v1.3', 5) ('br', 't3.1', 'B4', 'B5')
+outside(7) wrong verified 99 [7, 99] A->B1->B2->B3->B4
+B3 ('lt', 't3.1', 1, 5) ('br', 't3.1', 'B4', 'B5')

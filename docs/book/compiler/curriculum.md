@@ -844,40 +844,48 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-traditional-compiler-15" class="outline-chapter" data-keys="存储转发、死存储消除、dse、调用摘要">
+<details id="chapter-traditional-compiler-15" class="outline-chapter" data-keys="存储转发、死存储消除、dse、调用摘要、memoryssa">
 <summary><span>15</span><strong>从地址关系到内存优化</strong><small>正文</small></summary>
 <p class="chapter-points"><b>读与写的关系</b>　重复读取与存储转发 · 部分覆盖、别名与数组参数重叠</p>
 <p class="chapter-points"><b>最后一次可见写入</b>　死存储消除 · 调用者、提前退出和未知调用可能读到的值</p>
 <p class="chapter-points"><b>越过函数边界</b>　调用摘要与内联分别提供什么 · 跨过程常量的边界</p>
+<p class="chapter-points"><b>跨块内存优化</b>　MemoryPhi 合流 · 结合别名信息追查可能影响读取的写入</p>
 
 - 正文　[重复读取、存储转发与别名](../../book/courses/traditional-compiler/optimization/forwarding.md)
 - 正文　[死存储消除与写入的可见性](../../book/courses/traditional-compiler/optimization/stores.md)
 - 正文　[调用摘要、内联与跨过程常量](../../book/courses/traditional-compiler/optimization/summaries.md)
+- 正文　[跨基本块的内存优化与 MemorySSA](../../book/courses/traditional-compiler/optimization/memory-ssa.md)
 
 </details>
 
-<details id="chapter-traditional-compiler-16" class="outline-chapter" data-keys="自然循环、licm、循环不变量外提、循环交换、标量收尾">
+<details id="chapter-traditional-compiler-16" class="outline-chapter" data-keys="自然循环、licm、循环不变量外提、循环交换、标量收尾、依赖距离、循环分块">
 <summary><span>16</span><strong>从循环依赖到向量化</strong><small>正文</small></summary>
 <p class="chapter-points"><b>循环结构与外提</b>　循环头、回边、前置块与归纳变量 · 零次迭代与可能失败的运算</p>
-<p class="chapter-points"><b>改变迭代顺序</b>　从下标推依赖方向 · 交换与分块 · 无法静态消歧时生成两个版本</p>
+<p class="chapter-points"><b>改变迭代顺序</b>　从下标推依赖方向和距离 · 交换与分块的合法性</p>
+<p class="chapter-points"><b>分块与数据复用</b>　部分和的寿命 · 尾块、容量与搬运量</p>
 <p class="chapter-points"><b>从标量到向量</b>　展开、向量主体与标量收尾 · 运行时别名检查 · 浮点归约何时破坏原承诺</p>
 
 - 正文　[自然循环与循环不变量外提](../../book/courses/traditional-compiler/optimization/licm.md)
 - 正文　[从下标等式到循环依赖、交换与分块](../../book/courses/traditional-compiler/optimization/dependences.md)
+- 正文　[循环分块与数据复用](../../book/courses/traditional-compiler/optimization/tiling.md)
 - 正文　[循环向量化、运行时检查与标量收尾](../../book/courses/traditional-compiler/optimization/vectorization.md)
 
 参阅　[循环优化](../../notes/compile/traditional/loop_optimization.md)
 
 </details>
 
-<details id="chapter-traditional-compiler-17" class="outline-chapter" data-keys="分析失效、过期的支配树、编译预算、错误编译、差分测试">
+<details id="chapter-traditional-compiler-17" class="outline-chapter" data-keys="分析失效、过期的支配树、编译预算、错误编译、差分测试、用例缩减、优化收益">
 <summary><span>17</span><strong>优化次序与错误定位</strong><small>正文</small></summary>
-<p class="chapter-points"><b>优化如何组合</b>　从漏掉的优化反查所需事实 · 分析失效与过期的支配树 · 迭代与编译预算 · 局部规则和整段代价</p>
-<p class="chapter-points"><b>定位错误编译</b>　用解释器对照返回与写入 · 越界和溢出前的事件 · 缩减到首次分歧 · 静态规模、动态次数与机器性能</p>
+<p class="chapter-points"><b>组合优化</b>　优化次序与不动点 · 编译预算 · 分析失效与过期的支配树</p>
+<p class="chapter-points"><b>定位与缩减</b>　差分测试 · 越界和溢出前的事件 · 定位首次分歧 · 缩减失败用例、修复与回归</p>
+<p class="chapter-points"><b>收益与代价</b>　静态规模、动态次数与机器运行时间 · 编译成本的摊销</p>
 
 - 正文　[优化次序、不动点与编译预算](../../book/courses/traditional-compiler/optimization/ordering.md)
 - 正文　[分析失效与过期的支配树](../../book/courses/traditional-compiler/optimization/invalidation.md)
-- 正文　[错误编译的定位、缩减与执行对照](../../book/courses/traditional-compiler/optimization/diagnosis.md)
+- 正文　[错误编译的定位与差分测试](../../book/courses/traditional-compiler/optimization/diagnosis.md)
+- 正文　[从一次错译缩减到可复现的反例](../../book/courses/traditional-compiler/optimization/reduction.md)
+- 正文　[优化究竟节省了什么](../../book/courses/traditional-compiler/optimization/cost.md)
+- 阶段实践二　[给编译器增加一项优化](../../book/courses/traditional-compiler/project/optimizer.md)
 
 </details>
 

@@ -1,4 +1,4 @@
-"""Reproduce the chapter 14–17 snapshots and two deliberately invalid optimizations."""
+"""Reproduce the chapter 14–17 snapshots and deliberately faulty variants."""
 import argparse
 from contextlib import redirect_stdout
 from copy import deepcopy
@@ -43,6 +43,30 @@ def propagation():
                 print(name, r, step)
                 last = module[name]
                 dump(last)
+
+
+def phi_case(effect, wrong):
+    """Change the surviving input after propagation but before editing the CFG."""
+    text = (ROOT / "scalar.toy").read_text()
+    if effect:
+        text = text.replace("x = 7", "x = outside(7)")
+    fn = read_module(text)[1]["route"]
+    ir = construct.construct(fn)
+    scalar.constants(ir, fn.params)
+    if wrong:
+        ir.phis["B3"]["v1.1"]["B2"] = 1
+    scalar.prune(ir, fn.params)
+    verify(fn, ir)
+    return ir, run({"route": ir}, "route")
+
+
+def phi():
+    for effect in (False, True):
+        for wrong in (False, True):
+            ir, (result, log, path) = phi_case(effect, wrong)
+            print("outside(7)" if effect else "7", "wrong" if wrong else "correct",
+                  "verified", result, log, "->".join(path))
+            print("B3", *ir.graph["B3"])
 
 
 def memory():
@@ -139,7 +163,7 @@ def faults():
             print(name, tag, result, "calls", log, "memory", cells if name == "write" else None)
 
 
-LESSONS = dict(propagation=propagation, memory=memory, cost=cost, ordering=ordering, faults=faults)
+LESSONS = dict(propagation=propagation, phi=phi, memory=memory, cost=cost, ordering=ordering, faults=faults)
 
 
 def transcript(lesson):

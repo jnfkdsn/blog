@@ -275,4 +275,21 @@ python3 test_optimizer.py
 python3 -m unittest discover
 ```
 
-`--check` 逐字核对 `results/opt-*.txt`，显式加 `--write` 才会重写这些记录。`test_optimizer.py` 另用树和普通图对照每个 pass 的输出，比较类型、正常结果或错误类别、外部记录和宿主内存，并把分组模型与逐项执行对照。只选可终止的有限输入。未限定的自写循环、递归和错误的实验变换可能一直运行，不能从超时推断语义相同。
+`--check` 逐字核对 `opt_demo.py` 生成的六份记录，显式加 `--write` 才会重写这些记录。`test_optimizer.py` 另用树和普通图对照每个 pass 的输出，比较类型、正常结果或错误类别、外部记录和宿主内存，并把分组模型与逐项执行对照。只选可终止的有限输入。未限定的自写循环、递归和错误的实验变换可能一直运行，不能从超时推断语义相同。
+
+### 反例、跨块分析和循环调度
+
+```sh
+python3 opt_demo.py phi
+opt-14 -passes='print<memoryssa>' -disable-output memory-join.ll
+opt-14 -passes=gvn -S memory-join.ll -o -
+python3 distance.py
+python3 tile_reuse.py
+python3 reduce_bug.py
+python3 -m unittest test_revision
+python3 try_pass.py
+```
+
+`phi` 把错误接线分别放进已经折叠和仍需取值的程序里。两条 LLVM 14 命令分别从同一个输入起步，参照 `results/opt-memoryssa.txt` 和 `results/opt-gvn.ll`。`distance.py` 与标量解释器比较整块内存，`tile_reuse.py` 在给定的两层存储模型中计数，两者都不测机器时延。
+
+`reduce_bug.py` 在进程内暂时替换一条安全判断，缩减 `stamp.toy` 并用恢复后的规则复验。参考输出见 `results/opt-reduce.txt`。阶段实践二的 `try_pass.py` 留了空变换。首次运行两种构造都应报告 `False`，表示检查器能工作且 SSA 没有改变。

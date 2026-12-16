@@ -1,0 +1,9 @@
+fn stamp(a: [i32], i: i32) -> i32 {
+    var size: i32 = 2 + 3
+    outside(size)
+    a[0] = 1
+    var probe: i32 = a[i]
+    a[0] = 2
+    outside(a[0])
+    return 0
+}

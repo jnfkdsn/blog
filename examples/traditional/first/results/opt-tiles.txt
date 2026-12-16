@@ -1,0 +1,5 @@
+1 1 2 keep [105, 105, 0, 35] total 245 peak 5 MAC 105 C[4,6] 166
+2 3 2 keep [45, 63, 0, 35] total 143 peak 16 MAC 105 C[4,6] 166
+2 4 2 keep [30, 63, 0, 35] total 128 peak 20 MAC 105 C[4,6] 166
+2 3 1 keep [45, 63, 0, 35] total 143 peak 11 MAC 105 C[4,6] 166
+2 3 2 spill [45, 63, 35, 70] total 213 peak 16 MAC 105 C[4,6] 166

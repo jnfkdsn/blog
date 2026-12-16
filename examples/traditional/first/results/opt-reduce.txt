@@ -1,0 +1,55 @@
+tree = cfg = input ('bounds', [5], [1])
+1 constants ('bounds', [5], [1])
+1 prune ('bounds', [5], [1])
+1 cse ('bounds', [5], [1])
+1 forward ('bounds', [5], [1])
+1 dse ('bounds', [5], [1])
+1 licm ('bounds', [5], [1])
+1 dce ('bounds', [5], [1])
+2 constants ('bounds', [5], [1])
+2 prune ('bounds', [5], [1])
+2 cse ('bounds', [5], [1])
+2 forward ('bounds', [5], [1])
+2 dse ('bounds', [5], [9])
+last good
+A
+  call t1.1 5
+  addr t2.1 v0 0
+  store t2.1 1
+  addr t3.1 v0 v1
+  store t2.1 2
+  call t8.1 2
+  ret 0
+first bad
+A
+  call t1.1 5
+  addr t2.1 v0 0
+  addr t3.1 v0 v1
+  store t2.1 2
+  call t8.1 2
+  ret 0
+try removing var size: i32 = 2 + 3 -> invalid
+try removing outside(size) -> reproduced
+try removing var size: i32 = 2 + 3 -> reproduced
+try removing a[0] = 1 -> no difference
+try removing var probe: i32 = a[i] -> no difference
+try removing a[0] = 2 -> no difference
+try removing outside(a[0]) -> reproduced
+try removing a[0] = 1 -> no difference
+try removing var probe: i32 = a[i] -> no difference
+try removing a[0] = 2 -> no difference
+try removing return 0 -> invalid
+fn stamp(a: [i32], i: i32) -> i32 {
+    a[0] = 1
+    var probe: i32 = a[i]
+    a[0] = 2
+    return 0
+}
+original i 0 broken first None final (0, [5, 2], [2])
+original i 0 fixed first None final (0, [5, 2], [2])
+original i 1 broken first (2, 'dse') final ('bounds', [5], [9])
+original i 1 fixed first None final ('bounds', [5], [1])
+reduced i 0 broken first None final (0, [], [2])
+reduced i 0 fixed first None final (0, [], [2])
+reduced i 1 broken first (2, 'dse') final ('bounds', [], [9])
+reduced i 1 fixed first None final ('bounds', [], [1])

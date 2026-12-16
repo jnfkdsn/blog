@@ -83,3 +83,5 @@ python3 opt_demo.py memory
 ```
 
 对照 `readOnly opaque`、`readOnly after` 和 `expanded after`。三次结果里，留意第一格的读取消失在哪里，以及哪一条指令仍然负责把 7 送到宿主。
+
+现在已经能把一个可靠的答案带过一次调用。若两条控制流在下一次读取前汇合，只有其中一条路可能改过这格内存，[编译器还有办法只在那条路上重新读吗](./memory-ssa.md)？

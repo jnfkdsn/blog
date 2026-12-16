@@ -40,7 +40,24 @@ z = set b
 
 这是局部**死代码消除**（DCE）最小的一套算法。把“没有用户”且“单独拿掉这次求值也安全”的定义放进队列。每删一条，就取消它对每个输入的使用。某个输入失去最后一个用户时，再检查它是否也满足这两个条件。
 
-[`dce`](../../../../../examples/traditional/first/scalar.py) 选择数使用它的**指令数**。`sub r x x` 是 x 的一个用户，删除时也只扣一次。若数的是操作数出现的次数，就得加二、减二。还得把分支条件、返回、存储和每条 φ 的实参都算进去。尤其不能因为 `store` 没有结果名字，就忽略它对地址和值的使用。
+[`dce`](../../../../../examples/traditional/first/scalar.py) 按**使用这个值的指令数**计数。`sub r x x` 是 x 的一个用户，删除时也只扣一次。若数的是操作数出现的次数，就得加二、减二。还得把分支条件、返回、存储和每条 φ 的实参都算进去。尤其不能因为 `store` 没有结果名字，就忽略它对地址和值的使用。
+
+把上面四条指令放进实现里，`counts` 记每个名字的用户数，`removable` 只收录可安全删除的定义，值是它用到的名字集合。初始时 `removable["z"] = {"b"}`，`counts["b"] = 1`。工作队列里只有 z。
+
+```python
+    dead = {v for v in removable if counts[v] == 0}
+    work = deque(sorted(dead))
+    while work:
+        v = work.popleft()
+        del ir.types[v]
+        for x in removable[v]:
+            counts[x] -= 1
+            if counts[x] == 0 and x in removable:
+                dead.add(x)
+                work.append(x)
+```
+
+弹出 z 时，b 的计数从 1 降为 0，队列就会收到 b。这样沿输入回溯，只访问刚失去用户的那部分程序。`dead` 留住已经决定删除的名字，最后统一过滤普通指令和 φ，避免边遍历指令表边移动其中的位置。
 
 ## 碰到哪一步应该停
 
