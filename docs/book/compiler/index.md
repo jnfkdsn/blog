@@ -16,7 +16,7 @@
 
 从[一次过程调用](../courses/traditional-compiler/backend/calls.md)接着走，把 SSA 变成机器操作，给活值选择位置，再把[生成的目标文件交给宿主](../courses/traditional-compiler/backend/load.md)。如果函数算错了，可以[沿调用现场查回第一次错误翻译](../courses/traditional-compiler/backend/diagnose.md)。
 
-想把“算出了同样的结果”说得更严谨，读[程序语义与求值](../courses/programming-languages/evaluation.md)。再看[循环优化](../../notes/compile/traditional/loop_optimization.md)如何处理可能重叠的内存。
+想把“算出了同样的结果”说得更严谨，可以进入[编程语言与程序语义](../courses/programming-languages/index.md)，从[求值推导](../courses/programming-languages/operational/judgments.md)走到[代换与环境的对应](../courses/programming-languages/functions/readback.md)。再看[循环优化](../../notes/compile/traditional/loop_optimization.md)如何处理可能重叠的内存。
 
 ## 深入一个系统
 

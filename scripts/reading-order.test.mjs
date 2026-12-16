@@ -37,8 +37,8 @@ test('directory links to published sections and ranks introductory lessons above
     别名: 'views', 短路: 'expressions', OpBuilder: 'building-ir', GEP: 'address',
     'scf.for': 'loop-carried-values', iter_args: 'loop-carried-values', 'kv cache': 'cache',
     'Definite Assignment': 'fallthrough', 'SSA 支配': 'dominance', 'CFG': 'expressions',
-    SSA: 'ssa', 闭包: 'evaluation', 'LL（1）': 'prediction', '使用者': 'values',
-    语法分析: 'prediction', 大步语义: 'evaluation', 栈机: 'expressions', '移入/归约': 'lookahead',
+    SSA: 'ssa', 闭包: 'closures', 自由变量: 'binding', 按值调用: 'application', 递归绑定: 'recursion', 'LL（1）': 'prediction', '使用者': 'values',
+    语法分析: 'prediction', 大步语义: 'judgments', 小步语义: 'steps', 求值上下文: 'steps', 卡住: 'outcomes', 栈机: 'expressions', '移入/归约': 'lookahead',
     'kv_cache': 'cache', BlockArgument: 'ir-model',
   })) {
     const hits = find(query)
@@ -219,7 +219,12 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'loop-carried-values', 'symbols', 'from-tree', 'structured', 'source-to-cpu'].map(n => 'representation/' + n))
   assert(!pages.has('notes/compile/mlir/core/effects.md'))
   order('compilation-principles', ['contract', 'values'])
-  assert.match(order('programming-languages', ['evaluation'])[0].entry.text, /^导读/)
+  const semantics = order('programming-languages', [
+    'evaluation', 'operational/judgments', 'operational/steps', 'operational/outcomes',
+    'operational/agreement', 'functions/binding', 'functions/application', 'functions/closures',
+    'functions/readback', 'functions/recursion'])
+  assert.match(semantics[0].entry.text, /^导读/)
+  assert.equal(semantics.at(-1).entry.text.startsWith('第 2 章 · 5'), true)
 })
 
 test('the directory and collapsed chapters only contain published articles', () => {
@@ -250,7 +255,10 @@ test('the directory and collapsed chapters only contain published articles', () 
   assert.equal(lesson.part, '第 5 章 · 3')
   assert.equal(five.items[2].link, lesson.entry.link)
   assert.equal(catalog.find(c => c.slug === 'workloads').selection, true)
-  assert.equal(catalog.find(c => c.slug === 'programming-languages').chapters, 0)
+  const semantics = catalog.find(c => c.slug === 'programming-languages')
+  assert.equal(semantics.chapters, 2)
+  assert.equal(semantics.articles, 10)
+  assert.equal(semantics.scope, '第 1–2 章')
 })
 
 test('two paths use one pair of articles and have distinct return destinations', () => {

@@ -1,0 +1,88 @@
+{
+  "sum": {
+    "state": "value",
+    "frames": [
+      {
+        "term": "((if true then (1 + 2) else loop) + (3 + 4))",
+        "context": "(□ + (3 + 4))",
+        "focus": "(if true then (1 + 2) else loop)",
+        "result": "(1 + 2)"
+      },
+      {
+        "term": "((1 + 2) + (3 + 4))",
+        "context": "(□ + (3 + 4))",
+        "focus": "(1 + 2)",
+        "result": "3"
+      },
+      {
+        "term": "(3 + (3 + 4))",
+        "context": "(3 + □)",
+        "focus": "(3 + 4)",
+        "result": "7"
+      },
+      {
+        "term": "(3 + 7)",
+        "context": "□",
+        "focus": "(3 + 7)",
+        "result": "10"
+      },
+      {
+        "term": "10",
+        "context": "□",
+        "focus": "10",
+        "result": null
+      }
+    ]
+  },
+  "stuck": {
+    "state": "stuck",
+    "frames": [
+      {
+        "term": "((1 + true) + (3 + 4))",
+        "context": "(□ + (3 + 4))",
+        "focus": "(1 + true)",
+        "result": null
+      }
+    ]
+  },
+  "error": {
+    "state": "error",
+    "frames": [
+      {
+        "term": "(1 + (2 + fail))",
+        "context": "(1 + □)",
+        "focus": "(2 + fail)",
+        "result": "fail"
+      },
+      {
+        "term": "(1 + fail)",
+        "context": "□",
+        "focus": "(1 + fail)",
+        "result": "fail"
+      },
+      {
+        "term": "fail",
+        "context": "□",
+        "focus": "fail",
+        "result": null
+      }
+    ]
+  },
+  "loop": {
+    "state": "cycle",
+    "frames": [
+      {
+        "term": "((if false then (1 + 2) else loop) + (3 + 4))",
+        "context": "(□ + (3 + 4))",
+        "focus": "(if false then (1 + 2) else loop)",
+        "result": "loop"
+      },
+      {
+        "term": "(loop + (3 + 4))",
+        "context": "(□ + (3 + 4))",
+        "focus": "loop",
+        "result": "loop"
+      }
+    ]
+  }
+}

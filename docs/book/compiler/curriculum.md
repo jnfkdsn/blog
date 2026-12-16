@@ -541,19 +541,27 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <p id="topic-programming-languages-1" class="outline-topic"><span>表达式、函数与操作语义</span></p>
 
-<details id="chapter-programming-languages-1" class="outline-chapter" data-keys="操作语义、大步语义、小步语义">
-<summary><span>1</span><strong>表达式求值与大步、小步语义</strong><small>导读</small></summary>
+<details id="chapter-programming-languages-1" class="outline-chapter" data-keys="求值上下文、推导树、发散、操作语义、大步语义、小步语义">
+<summary><span>1</span><strong>表达式求值与大步、小步语义</strong><small>正文</small></summary>
 <p class="chapter-points">语法树和数学对象 · 求值判断与推导树 · 大步和小步语义 · 终止、出错与发散 · 用求值上下文区分卡住与无限归约 · 对纯片段的终止结果证明两种语义一致</p>
 
 - 导读　[程序语义与求值](../../book/courses/programming-languages/evaluation.md)
+- 正文　[大步语义与求值推导树](../../book/courses/programming-languages/operational/judgments.md)
+- 正文　[小步语义与求值上下文](../../book/courses/programming-languages/operational/steps.md)
+- 正文　[值、错误、卡住与发散](../../book/courses/programming-languages/operational/outcomes.md)
+- 正文　[大步与小步为什么得到同一个值](../../book/courses/programming-languages/operational/agreement.md)
 
 </details>
 
-<details id="chapter-programming-languages-2" class="outline-chapter" data-keys="闭包、词法作用域">
-<summary><span>2</span><strong>名字绑定、环境与闭包</strong><small>可参阅</small></summary>
+<details id="chapter-programming-languages-2" class="outline-chapter" data-keys="避免捕获、自由变量、按值调用、递归绑定、闭包、词法作用域">
+<summary><span>2</span><strong>名字绑定、环境与闭包</strong><small>正文</small></summary>
 <p class="chapter-points">作用域与遮蔽 · 自由变量和代换 · 函数、环境与闭包 · 递归定义 · 避免变量捕获的代换与闭包求值的对照</p>
 
-参阅　[词法环境和闭包](../../book/courses/programming-languages/evaluation.md#走进另一个函数)
+- 正文　[名字绑定、自由变量与避免捕获的代换](../../book/courses/programming-languages/functions/binding.md)
+- 正文　[函数应用与按值调用](../../book/courses/programming-languages/functions/application.md)
+- 正文　[词法作用域、环境与闭包](../../book/courses/programming-languages/functions/closures.md)
+- 正文　[代换与环境的对应关系](../../book/courses/programming-languages/functions/readback.md)
+- 正文　[递归绑定与无限归约](../../book/courses/programming-languages/functions/recursion.md)
 
 </details>
 

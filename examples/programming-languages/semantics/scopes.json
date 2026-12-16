@@ -1,0 +1,30 @@
+{
+  "lexical-1": {
+    "defined": 2,
+    "caller": 10,
+    "x": 2,
+    "y": 1,
+    "result": 3
+  },
+  "dynamic-1": {
+    "defined": 2,
+    "caller": 10,
+    "x": 10,
+    "y": 1,
+    "result": 11
+  },
+  "lexical-x": {
+    "defined": 2,
+    "caller": 10,
+    "x": 2,
+    "y": 10,
+    "result": 12
+  },
+  "dynamic-x": {
+    "defined": 2,
+    "caller": 10,
+    "x": 10,
+    "y": 10,
+    "result": 20
+  }
+}
