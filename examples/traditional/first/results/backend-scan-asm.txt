@@ -1,0 +1,480 @@
+.text
+.hidden toy_error
+
+.globl toy_fn_plus
+.type toy_fn_plus, @function
+toy_fn_plus:
+    pushq %rbp
+    movq %rsp, %rbp
+    pushq %rbx
+    subq $8, %rsp
+    movq %rdi, %r10
+    movq %rsi, %rbx
+.L.plus.A:
+    movl %r10d, %eax
+    addl %ebx, %eax
+    jo .L.plus.overflow
+    movq %rax, %r10
+    movl %r10d, %eax
+    jmp .L.plus.done
+.L.plus.overflow:
+    movl $2, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.plus.done
+.L.plus.done:
+    addq $8, %rsp
+    popq %rbx
+    popq %rbp
+    ret
+.size toy_fn_plus, .-toy_fn_plus
+
+.globl toy_fn_bridge
+.type toy_fn_bridge, @function
+toy_fn_bridge:
+    pushq %rbp
+    movq %rsp, %rbp
+    pushq %rbx
+    subq $8, %rsp
+    movq %rdi, %r10
+.L.bridge.A:
+    movl %r10d, %eax
+    addl $1, %eax
+    jo .L.bridge.overflow
+    movq %rax, %rbx
+    movq $7, %rdi
+    call outside
+    movq %rax, %r10
+    movl %ebx, %eax
+    addl %r10d, %eax
+    jo .L.bridge.overflow
+    movq %rax, %r10
+    movl %r10d, %eax
+    jmp .L.bridge.done
+.L.bridge.overflow:
+    movl $2, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.bridge.done
+.L.bridge.done:
+    addq $8, %rsp
+    popq %rbx
+    popq %rbp
+    ret
+.size toy_fn_bridge, .-toy_fn_bridge
+
+.globl toy_fn_descend
+.type toy_fn_descend, @function
+toy_fn_descend:
+    pushq %rbp
+    movq %rsp, %rbp
+    pushq %rbx
+    subq $8, %rsp
+    movq %rdi, %rbx
+.L.descend.A:
+    movl %ebx, %eax
+    cmpl $1, %eax
+    jl .L.descend.B1
+    jmp .L.descend.B2
+.L.descend.B1:
+    movq $0, %rdi
+    call outside
+    movq %rax, %r10
+    movl %r10d, %eax
+    jmp .L.descend.done
+.L.descend.B2:
+    movl %ebx, %eax
+    subl $1, %eax
+    jo .L.descend.overflow
+    movq %rax, %r10
+    movq %r10, %rdi
+    call toy_fn_descend
+    cmpl $0, toy_error(%rip)
+    jne .L.descend.done
+    movq %rax, %r10
+    movl %ebx, %eax
+    addl %r10d, %eax
+    jo .L.descend.overflow
+    movq %rax, %r10
+    movl %r10d, %eax
+    jmp .L.descend.done
+.L.descend.overflow:
+    movl $2, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.descend.done
+.L.descend.done:
+    addq $8, %rsp
+    popq %rbx
+    popq %rbp
+    ret
+.size toy_fn_descend, .-toy_fn_descend
+
+.globl toy_fn_choose
+.type toy_fn_choose, @function
+toy_fn_choose:
+    pushq %rbp
+    movq %rsp, %rbp
+    pushq %rbx
+    subq $8, %rsp
+    movq %rdi, %r10
+    movq %rsi, %rbx
+.L.choose.A:
+    movl %r10d, %eax
+    testl %eax, %eax
+    jne .L.choose.B1
+    jmp .L.choose.B2
+.L.choose.B1:
+    movq $7, %rdi
+    call outside
+    movq %rax, %r10
+    jmp .L.choose.B3
+.L.choose.B2:
+    movq %rbx, %r10
+    jmp .L.choose.B3
+.L.choose.B3:
+    movl %r10d, %eax
+    addl %ebx, %eax
+    jo .L.choose.overflow
+    movq %rax, %r10
+    movl %r10d, %eax
+    jmp .L.choose.done
+.L.choose.overflow:
+    movl $2, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.choose.done
+.L.choose.done:
+    addq $8, %rsp
+    popq %rbx
+    popq %rbp
+    ret
+.size toy_fn_choose, .-toy_fn_choose
+
+.globl toy_fn_swap
+.type toy_fn_swap, @function
+toy_fn_swap:
+    pushq %rbp
+    movq %rsp, %rbp
+    pushq %rbx
+    subq $24, %rsp
+    movq %rdi, %r10
+    movq %rsi, %rbx
+    movq %rdx, -32(%rbp)
+.L.swap.A:
+    movq %r10, -16(%rbp)
+    movq %rbx, -24(%rbp)
+    movq -32(%rbp), %rbx
+    jmp .L.swap.B1
+.L.swap.B1:
+    movl $0, %eax
+    cmpl %ebx, %eax
+    jl .L.swap.B2
+    jmp .L.swap.B3
+.L.swap.B2:
+    movl %ebx, %eax
+    subl $1, %eax
+    jo .L.swap.overflow
+    movq %rax, %r10
+    movq %r10, %rbx
+    movq -16(%rbp), %r11
+    movq -24(%rbp), %rax
+    movq %rax, -16(%rbp)
+    movq %r11, -24(%rbp)
+    jmp .L.swap.B1
+.L.swap.B3:
+    movl -16(%rbp), %eax
+    subl -24(%rbp), %eax
+    jo .L.swap.overflow
+    movq %rax, %r10
+    movl %r10d, %eax
+    jmp .L.swap.done
+.L.swap.overflow:
+    movl $2, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.swap.done
+.L.swap.done:
+    addq $24, %rsp
+    popq %rbx
+    popq %rbp
+    ret
+.size toy_fn_swap, .-toy_fn_swap
+
+.globl toy_fn_pressure
+.type toy_fn_pressure, @function
+toy_fn_pressure:
+    pushq %rbp
+    movq %rsp, %rbp
+    pushq %rbx
+    subq $8, %rsp
+    movq %rdi, %r10
+    movq %rsi, %rbx
+    movq %rdx, -16(%rbp)
+.L.pressure.A:
+    movl %r10d, %eax
+    addl %ebx, %eax
+    jo .L.pressure.overflow
+    movq %rax, %r10
+    movl %r10d, %eax
+    subl -16(%rbp), %eax
+    jo .L.pressure.overflow
+    movq %rax, %r10
+    movl %r10d, %eax
+    jmp .L.pressure.done
+.L.pressure.overflow:
+    movl $2, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.pressure.done
+.L.pressure.done:
+    addq $8, %rsp
+    popq %rbx
+    popq %rbp
+    ret
+.size toy_fn_pressure, .-toy_fn_pressure
+
+.globl toy_fn_plan
+.type toy_fn_plan, @function
+toy_fn_plan:
+    pushq %rbp
+    movq %rsp, %rbp
+    pushq %rbx
+    subq $8, %rsp
+    movq %rdi, %r10
+    movq %rsi, %rbx
+.L.plan.A:
+    movl %ebx, %eax
+    addl $1, %eax
+    jo .L.plan.overflow
+    movq %rax, %rbx
+    movl %r10d, %eax
+    cmpl $7, %eax
+    setl %al
+    movzbl %al, %eax
+    movq %rax, %r10
+    movl $0, %eax
+    cmpl %ebx, %eax
+    setl %al
+    movzbl %al, %eax
+    movq %rax, %rbx
+    movl %r10d, %eax
+    testl %eax, %eax
+    jne .L.plan.B1
+    jmp .L.plan.B2
+.L.plan.B1:
+    movl %ebx, %eax
+    jmp .L.plan.done
+.L.plan.B2:
+    movl $0, %eax
+    jmp .L.plan.done
+.L.plan.overflow:
+    movl $2, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.plan.done
+.L.plan.done:
+    addq $8, %rsp
+    popq %rbx
+    popq %rbp
+    ret
+.size toy_fn_plan, .-toy_fn_plan
+
+.globl toy_fn_edge
+.type toy_fn_edge, @function
+toy_fn_edge:
+    pushq %rbp
+    movq %rsp, %rbp
+    pushq %rbx
+    subq $24, %rsp
+    movq %rdi, -16(%rbp)
+    movq %rsi, -24(%rbp)
+    movq %rdx, -32(%rbp)
+    movq %rcx, %r10
+.L.edge.A:
+    movl -32(%rbp), %eax
+    cmpl -24(%rbp), %eax
+    jae .L.edge.bounds
+    movq -16(%rbp), %r11
+    leaq (%r11,%rax,4), %rax
+    movq %rax, %rbx
+    movq %r10, %rdi
+    call toy_fn_bridge
+    cmpl $0, toy_error(%rip)
+    jne .L.edge.done
+    movq %rax, %r10
+    movq %rbx, %r11
+    movl %r10d, %eax
+    movl %eax, (%r11)
+    movl -32(%rbp), %eax
+    cmpl -24(%rbp), %eax
+    jae .L.edge.bounds
+    movq -16(%rbp), %r11
+    leaq (%r11,%rax,4), %rax
+    movq %rax, %r10
+    movq %r10, %r11
+    movl (%r11), %eax
+    movq %rax, %r10
+    movl %r10d, %eax
+    jmp .L.edge.done
+.L.edge.bounds:
+    movl $1, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.edge.done
+.L.edge.done:
+    addq $24, %rsp
+    popq %rbx
+    popq %rbp
+    ret
+.size toy_fn_edge, .-toy_fn_edge
+
+.globl toy_fn_six
+.type toy_fn_six, @function
+toy_fn_six:
+    pushq %rbp
+    movq %rsp, %rbp
+    pushq %rbx
+    subq $40, %rsp
+    movq %rdi, -16(%rbp)
+    movq %rsi, -24(%rbp)
+    movq %rdx, %rbx
+    movq %rcx, %r10
+    movq %r8, -32(%rbp)
+    movq %r9, -40(%rbp)
+.L.six.A:
+    movl -32(%rbp), %eax
+    cmpl %r10d, %eax
+    jae .L.six.bounds
+    movq %rbx, %r11
+    leaq (%r11,%rax,4), %rax
+    movq %rax, %r10
+    movl -32(%rbp), %eax
+    cmpl -24(%rbp), %eax
+    jae .L.six.bounds
+    movq -16(%rbp), %r11
+    leaq (%r11,%rax,4), %rax
+    movq %rax, %rbx
+    movq %rbx, %r11
+    movl (%r11), %eax
+    movq %rax, %rbx
+    movl %ebx, %eax
+    addl -40(%rbp), %eax
+    jo .L.six.overflow
+    movq %rax, %rbx
+    movq %r10, %r11
+    movl %ebx, %eax
+    movl %eax, (%r11)
+    movl -32(%rbp), %eax
+    cmpl -24(%rbp), %eax
+    jae .L.six.bounds
+    movq -16(%rbp), %r11
+    leaq (%r11,%rax,4), %rax
+    movq %rax, %r10
+    movq %r10, %r11
+    movl (%r11), %eax
+    movq %rax, %r10
+    movl %r10d, %eax
+    jmp .L.six.done
+.L.six.bounds:
+    movl $1, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.six.done
+.L.six.overflow:
+    movl $2, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.six.done
+.L.six.done:
+    addq $40, %rsp
+    popq %rbx
+    popq %rbp
+    ret
+.size toy_fn_six, .-toy_fn_six
+
+.globl toy_fn_send
+.type toy_fn_send, @function
+toy_fn_send:
+    pushq %rbp
+    movq %rsp, %rbp
+    pushq %rbx
+    subq $40, %rsp
+    movq %rdi, %r10
+    movq %rsi, %rbx
+    movq %rdx, -16(%rbp)
+    movq %rcx, -24(%rbp)
+    movq %r8, -32(%rbp)
+    movq %r9, -40(%rbp)
+.L.send.A:
+    movq -16(%rbp), %rdi
+    movq -24(%rbp), %rsi
+    movq %r10, %rdx
+    movq %rbx, %rcx
+    movq -32(%rbp), %r8
+    movq -40(%rbp), %r9
+    call toy_fn_six
+    cmpl $0, toy_error(%rip)
+    jne .L.send.done
+    movq %rax, %r10
+    movl %r10d, %eax
+    jmp .L.send.done
+.L.send.done:
+    addq $40, %rsp
+    popq %rbx
+    popq %rbp
+    ret
+.size toy_fn_send, .-toy_fn_send
+
+.globl toy_fn_hold
+.type toy_fn_hold, @function
+toy_fn_hold:
+    pushq %rbp
+    movq %rsp, %rbp
+    pushq %rbx
+    subq $40, %rsp
+    movq %rdi, %rbx
+.L.hold.A:
+    movl %ebx, %eax
+    addl $1, %eax
+    jo .L.hold.overflow
+    movq %rax, -16(%rbp)
+    movl %ebx, %eax
+    addl $2, %eax
+    jo .L.hold.overflow
+    movq %rax, -24(%rbp)
+    movl %ebx, %eax
+    addl $3, %eax
+    jo .L.hold.overflow
+    movq %rax, -32(%rbp)
+    movl %ebx, %eax
+    addl $4, %eax
+    jo .L.hold.overflow
+    movq %rax, -40(%rbp)
+    movq $7, %rdi
+    call outside
+    movq %rax, %r10
+    movl %r10d, %eax
+    addl %ebx, %eax
+    jo .L.hold.overflow
+    movq %rax, %r10
+    movl %r10d, %eax
+    addl -16(%rbp), %eax
+    jo .L.hold.overflow
+    movq %rax, %r10
+    movl %r10d, %eax
+    addl -24(%rbp), %eax
+    jo .L.hold.overflow
+    movq %rax, %r10
+    movl %r10d, %eax
+    addl -32(%rbp), %eax
+    jo .L.hold.overflow
+    movq %rax, %r10
+    movl %r10d, %eax
+    addl -40(%rbp), %eax
+    jo .L.hold.overflow
+    movq %rax, %r10
+    movl %r10d, %eax
+    jmp .L.hold.done
+.L.hold.overflow:
+    movl $2, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.hold.done
+.L.hold.done:
+    addq $40, %rsp
+    popq %rbx
+    popq %rbp
+    ret
+.size toy_fn_hold, .-toy_fn_hold
+
+.section .note.GNU-stack,"",@progbits

@@ -18,7 +18,8 @@ function copySelected(from, to) {
     // Standalone experiment READMEs are downloadable text, outside site routing.
     const dst = join(to, entry.name.endsWith('.md') ? `${entry.name}.txt` : entry.name)
     if (entry.isDirectory()) copySelected(src, dst)
-    else if (entry.isFile() && extensions.has(extname(entry.name))) {
+    else if (entry.isFile() && (extensions.has(extname(entry.name)) ||
+      (from === join(root, 'examples/traditional/first') && ['hand.s', 'outside.s', 'probe.s'].includes(entry.name)))) {
       mkdirSync(dirname(dst), { recursive: true })
       if (extname(entry.name) === '.md') {
         // A plain-text download may have no charset header. Only the display

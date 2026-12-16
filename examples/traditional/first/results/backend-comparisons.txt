@@ -1,0 +1,13 @@
+idf raw stack 1396
+idf raw scan 1396
+idf raw color 1396
+idf opt stack 1396
+idf opt scan 1396
+idf opt color 1396
+sealed raw stack 1396
+sealed raw scan 1396
+sealed raw color 1396
+sealed opt stack 1396
+sealed opt scan 1396
+sealed opt color 1396
+modules 13 native comparisons 16752

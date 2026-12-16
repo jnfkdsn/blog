@@ -14,6 +14,8 @@
 
 有了一份能运行的 SSA，再让[优化器](../courses/traditional-compiler/optimization/constants.md)改写它。一次删边要怎样[修复 φ](../courses/traditional-compiler/optimization/prune.md)？把比较移出循环[能少做多少次运算](../courses/traditional-compiler/optimization/cost.md)？也可以去 [MLIR](../courses/mlir/index.md) 从一棵树构造两种控制流。
 
+从[一次过程调用](../courses/traditional-compiler/backend/calls.md)接着走，把 SSA 变成机器操作，给活值选择位置，再把[生成的目标文件交给宿主](../courses/traditional-compiler/backend/load.md)。如果函数算错了，可以[沿调用现场查回第一次错误翻译](../courses/traditional-compiler/backend/diagnose.md)。
+
 想把“算出了同样的结果”说得更严谨，读[程序语义与求值](../courses/programming-languages/evaluation.md)。再看[循环优化](../../notes/compile/traditional/loop_optimization.md)如何处理可能重叠的内存。
 
 ## 深入一个系统

@@ -1,4 +1,4 @@
-# 从源文件到控制流、SSA 与优化
+# 从源文件到控制流、SSA、优化和机器代码
 
 下面的命令都从 `blog/examples/traditional/first/` 运行。从源文件到树与普通控制流图只需 Python 3.9+ 标准库，本次使用 Python 3.12.4。对照 C 和运行 MLIR 的部分另列工具。如果只想读代码，`results/` 中已经留了对应的文本输出。
 
@@ -293,3 +293,43 @@ python3 try_pass.py
 `phi` 把错误接线分别放进已经折叠和仍需取值的程序里。两条 LLVM 14 命令分别从同一个输入起步，参照 `results/opt-memoryssa.txt` 和 `results/opt-gvn.ll`。`distance.py` 与标量解释器比较整块内存，`tile_reuse.py` 在给定的两层存储模型中计数，两者都不测机器时延。
 
 `reduce_bug.py` 在进程内暂时替换一条安全判断，缩减 `stamp.toy` 并用恢复后的规则复验。参考输出见 `results/opt-reduce.txt`。阶段实践二的 `try_pass.py` 留了空变换。首次运行两种构造都应报告 `False`，表示检查器能工作且 SSA 没有改变。
+
+## 第 18–23 章　从同一份 SSA 到 x86-64 与 ELF
+
+目标为 Linux x86-64 System V，实验使用 Python 3.12.4、GCC 11.4、GNU Binutils 2.38。`x86.py` 从课程自己的 SSA 生成 GNU 汇编。GCC 编译 C 文件、调用汇编器和链接器。原生实验只运行自己信任且会终止的短程序，要求本机允许执行生成的代码。
+
+### 手写版与编译器版
+
+```sh
+mkdir -p runs
+gcc -DHAND_ONLY native_host.c runtime.c hand.s outside.s -o runs/hand
+./runs/hand
+python3 x86.py backend.toy --report runs/scan.txt -o runs/module.s
+gcc -c runs/module.s -o runs/module.o
+gcc -c native_host.c -o runs/host.o
+gcc -c runtime.c -o runs/runtime.o
+gcc -no-pie runs/host.o runs/module.o runs/runtime.o hand.s probe.s outside.s -o runs/demo
+./runs/demo
+readelf -Ws runs/module.o
+readelf -Wr runs/module.o
+objdump -dr runs/module.o
+readelf -Wl runs/demo
+objdump -d runs/demo
+```
+
+用 `--method sealed` 换 SSA 构造，默认 idf。`--opt` 打开第 14–17 章优化。`--no-schedule` 保持块内次序。`--alloc stack` 给每个虚拟值独立栈槽，`--alloc scan` 为默认线性扫描，`--alloc color` 用干涉图着色。`--regs 0` 到 `--regs 6` 调节可分配池，默认 2。`machine.py` 先选择与调度，插入边上复制。`allocate.py` 重新求活跃集合，再决定和核对位置。`x86.py` 安排栈帧，发射移动和检查。`cover.py` 是独立的树覆盖代价实验，运行 `python3 cover.py` 即可。
+
+### 调用边界
+
+导出名为 `toy_fn_` 加源函数名，后端接受 ASCII 标识符。整数和布尔跨边界用 32 位整数，布尔限制 0 或 1。借用视图展开为有效的 `int *` 和以元素计的非负 32 位有符号长度。展开后至多六个整数类实参。调用者为所有视图保持足够的有效存储，重叠允许。源语言整数运算带溢出检查。宿主进入前调用 `reset_host()`，返回后先读 `error_code()`，0 成功、1 越界、2 溢出。失败时忽略函数返回值。调用和写入不会回滚。运行时限单线程、不可重入，每次顶层调用最多记录 4096 个事件，超出时测试宿主终止。递归深度受本机栈限制。
+
+```sh
+python3 native.py backend.toy --entry swap --run 31 12 1
+python3 native.py backend.toy --entry edge --memory 41 --run 0:1 0 2147483646
+python3 native.py mark.toy --entry mark --memory 0 --run 0:1 0:1 1
+python3 backend_demo.py
+python3 -m unittest test_backend
+python3 test_backend.py
+```
+
+`native.py` 在临时目录构建共享对象，与树和普通图比较返回或错误、外部记录和宿主内存。`backend_demo.py` 校验现有报告，重新链接并打印本机的 ELF 信息，验证一次缺失符号和一次寄存器误用。地址可能随工具链变化。显式加 `--write` 才替换相关 `results/backend-*.txt` 记录。`test_backend.py` 单独运行时执行整组原生差分实验，输出对应 `results/backend-comparisons.txt`。在其他架构上可先读保存的结果，或只跑 `python3 -m unittest test_backend.Mechanics`。

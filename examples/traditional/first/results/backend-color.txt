@@ -1,0 +1,181 @@
+plus params ('v0', 'v1')
+A
+  add t0.1 v0 v1
+  ret t0.1
+v0 [0,2) -> %rbx
+v1 [0,2) -> %r10
+t0.1 [2,4) -> %r10
+save ['%rbx'] slots 0 pad 8
+bridge params ('v0',)
+A
+  add t0.1 v0 1
+  call t1.1 7
+  add t2.1 t0.1 t1.1
+  ret t2.1
+v0 [0,2) -> %r10
+t0.1 [2,6) -> %rbx across call
+t1.1 [4,6) -> %r10
+t2.1 [6,8) -> %r10
+save ['%rbx'] slots 0 pad 8
+descend params ('v0',)
+A
+  jl v0 1 B1 B2
+B1
+  call t1.1 0
+  ret t1.1
+B2
+  sub t2.1 v0 1
+  invoke t3.1 descend t2.1
+  add t4.1 v0 t3.1
+  ret t4.1
+v0 [0,12) -> %rbx across call
+t1.1 [4,6) -> %r10
+t2.1 [8,10) -> %r10
+t3.1 [10,12) -> %r10
+t4.1 [12,14) -> %r10
+save ['%rbx'] slots 0 pad 8
+choose params ('v0', 'v1')
+A
+  br v0 B1 B2
+B1
+  call t0.1 7
+  parallel ('v2.1', 't0.1')
+  jump B3
+B2
+  parallel ('v2.1', 'v1')
+  jump B3
+B3
+  add t1.1 v2.1 v1
+  ret t1.1
+v0 [0,2) -> %r10
+v1 [0,14) -> %rbx across call
+t0.1 [4,6) -> %r10
+v2.1 [6,14) -> %r10
+t1.1 [14,16) -> %r10
+save ['%rbx'] slots 0 pad 8
+swap params ('v0', 'v1', 'v2')
+A
+  parallel ('v0.1', 'v0') ('v1.1', 'v1') ('v2.1', 'v2')
+  jump B1
+B1
+  jl 0 v2.1 B2 B3
+B2
+  sub t1.1 v2.1 1
+  parallel ('v0.1', 'v1.1') ('v1.1', 'v0.1') ('v2.1', 't1.1')
+  jump B1
+B3
+  sub t2.1 v0.1 v1.1
+  ret t2.1
+v0 [0,2) -> %rbx
+v1 [0,2) -> %r10
+v2 [0,2) -> -24(%rbp)
+v0.1 [2,14) -> %rbx
+v1.1 [2,14) -> -16(%rbp)
+v2.1 [2,13) -> %r10
+t1.1 [8,10) -> %r10
+t2.1 [14,16) -> %r10
+save ['%rbx'] slots 2 pad 8
+pressure params ('v0', 'v1', 'v2')
+A
+  add t0.1 v0 v1
+  sub t1.1 t0.1 v2
+  ret t1.1
+v0 [0,2) -> %rbx
+v1 [0,2) -> %r10
+v2 [0,4) -> -16(%rbp)
+t0.1 [2,4) -> %r10
+t1.1 [4,6) -> %r10
+save ['%rbx'] slots 1 pad 0
+plan params ('v0', 'v1')
+A
+  add t1.1 v1 1
+  lt t0.1 v0 7
+  lt t2.1 0 t1.1
+  br t0.1 B1 B2
+B1
+  ret t2.1
+B2
+  ret False
+v0 [0,4) -> %rbx
+v1 [0,2) -> %r10
+t1.1 [2,6) -> %r10
+t0.1 [4,8) -> %rbx
+t2.1 [6,10) -> %r10
+save ['%rbx'] slots 0 pad 8
+edge params ('v0', 'v0.len', 'v1', 'v2')
+A
+  addr t0.1 v0 v0.len v1
+  invoke t1.1 bridge v2
+  store t0.1 t1.1
+  addr t2.1 v0 v0.len v1
+  load t3.1 t2.1
+  ret t3.1
+v0 [0,8) -> -16(%rbp) across call
+v0.len [0,8) -> -24(%rbp) across call
+v1 [0,8) -> -32(%rbp) across call
+v2 [0,4) -> %r10
+t0.1 [2,6) -> %rbx across call
+t1.1 [4,6) -> %r10
+t2.1 [8,10) -> %r10
+t3.1 [10,12) -> %r10
+save ['%rbx'] slots 3 pad 0
+six params ('v0', 'v0.len', 'v1', 'v1.len', 'v2', 'v3')
+A
+  addr t0.1 v1 v1.len v2
+  addr t1.1 v0 v0.len v2
+  load t2.1 t1.1
+  add t3.1 t2.1 v3
+  store t0.1 t3.1
+  addr t4.1 v0 v0.len v2
+  load t5.1 t4.1
+  ret t5.1
+v0 [0,12) -> -16(%rbp)
+v0.len [0,12) -> -24(%rbp)
+v1 [0,2) -> %rbx
+v1.len [0,2) -> %r10
+v2 [0,12) -> -32(%rbp)
+v3 [0,8) -> -40(%rbp)
+t0.1 [2,10) -> %rbx
+t1.1 [4,6) -> %r10
+t2.1 [6,8) -> %r10
+t3.1 [8,10) -> %r10
+t4.1 [12,14) -> %r10
+t5.1 [14,16) -> %r10
+save ['%rbx'] slots 4 pad 8
+send params ('v0', 'v0.len', 'v1', 'v1.len', 'v2', 'v3')
+A
+  invoke t0.1 six v1 v1.len v0 v0.len v2 v3
+  ret t0.1
+v0 [0,2) -> %rbx
+v0.len [0,2) -> %r10
+v1 [0,2) -> -16(%rbp)
+v1.len [0,2) -> -24(%rbp)
+v2 [0,2) -> -32(%rbp)
+v3 [0,2) -> -40(%rbp)
+t0.1 [2,4) -> %r10
+save ['%rbx'] slots 4 pad 8
+hold params ('v0',)
+A
+  add t0.1 v0 1
+  add t1.1 v0 2
+  add t2.1 v0 3
+  add t3.1 v0 4
+  call t4.1 7
+  add t5.1 t4.1 v0
+  add t6.1 t5.1 t0.1
+  add t7.1 t6.1 t1.1
+  add t8.1 t7.1 t2.1
+  add t9.1 t8.1 t3.1
+  ret t9.1
+v0 [0,12) -> -40(%rbp) across call
+t0.1 [2,14) -> %rbx across call
+t1.1 [4,16) -> -16(%rbp) across call
+t2.1 [6,18) -> -24(%rbp) across call
+t3.1 [8,20) -> -32(%rbp) across call
+t4.1 [10,12) -> %r10
+t5.1 [12,14) -> %r10
+t6.1 [14,16) -> %r10
+t7.1 [16,18) -> %r10
+t8.1 [18,20) -> %r10
+t9.1 [20,22) -> %r10
+save ['%rbx'] slots 4 pad 8

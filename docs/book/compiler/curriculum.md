@@ -891,39 +891,63 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <p id="topic-traditional-compiler-5" class="outline-topic"><span>函数、机器与程序交付</span><a href="#course-traditional-compiler">回到课首 ↑</a></p>
 
-<details id="chapter-traditional-compiler-18" class="outline-chapter" data-keys="">
-<summary><span>18</span><strong>过程调用与运行环境</strong><small>规划中</small></summary>
+<details id="chapter-traditional-compiler-18" class="outline-chapter" data-keys="调用约定、活动记录、栈对齐、system v">
+<summary><span>18</span><strong>过程调用与运行环境</strong><small>正文</small></summary>
 <p class="chapter-points">参数求值、按值与传引用 · 调用栈、递归、局部对象与逃逸 · 选定机器和调用约定 · 参数、返回、保留位置与调用破坏集 · 栈对齐与嵌套调用 · 手写一个可由 C 调用的函数</p>
 
+- 正文　[一次函数调用需要保存什么](../../book/courses/traditional-compiler/backend/calls.md)
+- 正文　[System V AMD64 调用约定](../../book/courses/traditional-compiler/backend/abi.md)
+- 正文　[手写一个能由 C 调用的函数](../../book/courses/traditional-compiler/backend/hand.md)
+
 </details>
 
-<details id="chapter-traditional-compiler-19" class="outline-chapter" data-keys="">
-<summary><span>19</span><strong>指令选择与局部调度</strong><small>规划中</small></summary>
+<details id="chapter-traditional-compiler-19" class="outline-chapter" data-keys="指令选择、树覆盖、局部调度">
+<summary><span>19</span><strong>指令选择与局部调度</strong><small>正文</small></summary>
 <p class="chapter-points">小目标的机器操作、寻址与立即数 · 以结果位置为状态做树覆盖动态规划 · 两处共享的子表达式使哪一步失去最优性 · 目标约束、真实依赖、错误检查的先后与寄存器压力 · 用全栈槽版本作参照</p>
 
+- 正文　[从 SSA 到机器操作](../../book/courses/traditional-compiler/backend/selection.md)
+- 正文　[指令树覆盖的动态规划](../../book/courses/traditional-compiler/backend/cover.md)
+- 正文　[基本块内的指令调度](../../book/courses/traditional-compiler/backend/schedule.md)
+
 </details>
 
-<details id="chapter-traditional-compiler-20" class="outline-chapter" data-keys="并行复制">
-<summary><span>20</span><strong>退出 SSA 与并行复制</strong><small>规划中</small></summary>
+<details id="chapter-traditional-compiler-20" class="outline-chapter" data-keys="并行复制、退出 ssa、拆分临界边、复制环">
+<summary><span>20</span><strong>退出 SSA 与并行复制</strong><small>正文</small></summary>
 <p class="chapter-points">将 φ 列表改写为每条入边上的同时赋值 · 源块末尾与目标块开头各会破坏谁 · 拆临界边与新增块 · 回边上两个循环变量交换时谁先读取 · 虚拟位置上的复制和合并机会 · 区分放在哪条边与怎样打破复制环</p>
 
+- 正文　[从 φ 表生成边上的复制](../../book/courses/traditional-compiler/backend/edges.md)
+- 正文　[并行复制的顺序化算法](../../book/courses/traditional-compiler/backend/parallel.md)
+
 </details>
 
-<details id="chapter-traditional-compiler-21" class="outline-chapter" data-keys="寄存器分配">
-<summary><span>21</span><strong>寄存器分配与溢出</strong><small>规划中</small></summary>
+<details id="chapter-traditional-compiler-21" class="outline-chapter" data-keys="寄存器分配、线性扫描、干涉图、活跃空洞、图着色">
+<summary><span>21</span><strong>寄存器分配与溢出</strong><small>正文</small></summary>
 <p class="chapter-points">由活跃集合求干涉，处理固定寄存器和跨调用的值 · 线性扫描中的区间空洞、拆分、溢出和重装 · 图着色、合并与代价 · 三个同时活跃的值只有两个位置 · 重写后重新验证约束</p>
 
+- 正文　[活跃点、干涉与调用约束](../../book/courses/traditional-compiler/backend/conflicts.md)
+- 正文　[线性扫描与溢出选择](../../book/courses/traditional-compiler/backend/scan.md)
+- 正文　[图着色、活跃空洞与复制合并](../../book/courses/traditional-compiler/backend/color.md)
+
 </details>
 
-<details id="chapter-traditional-compiler-22" class="outline-chapter" data-keys="">
-<summary><span>22</span><strong>栈帧与最终指令</strong><small>规划中</small></summary>
+<details id="chapter-traditional-compiler-22" class="outline-chapter" data-keys="栈帧布局、栈槽交换、错误传播">
+<summary><span>22</span><strong>栈帧与最终指令</strong><small>正文</small></summary>
 <p class="chapter-points">由实际保存集和溢出槽确定帧布局 · 序言、尾声与多出口 · 物理位置的复制环、交换和临时空间 · 内存到内存复制受限时的补救 · 用不同寄存器初值检查调用者可见状态</p>
 
+- 正文　[栈帧布局与寄存器保存](../../book/courses/traditional-compiler/backend/frame.md)
+- 正文　[把并行复制写成合法的机器指令](../../book/courses/traditional-compiler/backend/moves.md)
+- 正文　[从地址检查到跨函数错误返回](../../book/courses/traditional-compiler/backend/errors.md)
+
 </details>
 
-<details id="chapter-traditional-compiler-23" class="outline-chapter" data-keys="">
-<summary><span>23</span><strong>从目标文件到宿主调用</strong><small>规划中</small></summary>
+<details id="chapter-traditional-compiler-23" class="outline-chapter" data-keys="重定位、宿主调用、elf、后端调试">
+<summary><span>23</span><strong>从目标文件到宿主调用</strong><small>正文</small></summary>
 <p class="chapter-points">汇编、节、符号、重定位、链接与装载 · 分开编译调用者和被调用者 · 生成函数再调用外部函数 · 缺失符号与调用约定错误 · JIT、解释执行与静态交付 · 从一次错误返回查到第一次错误翻译</p>
+
+- 正文　[目标文件、符号与重定位](../../book/courses/traditional-compiler/backend/object.md)
+- 正文　[从可执行文件到宿主调用](../../book/courses/traditional-compiler/backend/load.md)
+- 正文　[从错误返回值追到第一次错误翻译](../../book/courses/traditional-compiler/backend/diagnose.md)
+- 阶段实践三　[把自己编译的函数交给另一份程序](../../book/courses/traditional-compiler/project/delivery.md)
 
 </details>
 

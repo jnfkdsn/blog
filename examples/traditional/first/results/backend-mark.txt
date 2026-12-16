@@ -1,0 +1,44 @@
+mark params ('v0', 'v0.len', 'v1', 'v1.len', 'v2')
+A
+  addr t0.1 v0 v0.len 0
+  load t1.1 t0.1
+  parallel ('v4.1', 0)
+  jump B1
+B1
+  jl v4.1 v2 B2 E_B1_B3
+B2
+  add t3.1 v4.1 1
+  jl t1.1 t3.1 B4 B5
+B3
+  addr t7.1 v0 v0.len 0
+  load t8.1 t7.1
+  sub t9.1 v4.2 t8.1
+  ret t9.1
+B4
+  addr t5.1 v1 v1.len 0
+  call t6.1 t3.1
+  store t5.1 t6.1
+  parallel ('v4.2', 't3.1')
+  jump B3
+B5
+  parallel ('v4.1', 't3.1')
+  jump B1
+E_B1_B3
+  parallel ('v4.2', 'v4.1')
+  jump B3
+v0 [0,41) -> -32(%rbp) across call
+v0.len [0,41) -> -40(%rbp) across call
+v1 [0,37) -> -48(%rbp)
+v1.len [0,37) -> -56(%rbp)
+v2 [0,37) -> -64(%rbp)
+t0.1 [2,4) -> %rbx
+t1.1 [4,37) -> -16(%rbp)
+v4.1 [6,38) -> -72(%rbp)
+t3.1 [12,34) -> -24(%rbp) across call
+v4.2 [15,41) -> -80(%rbp)
+t7.1 [16,18) -> %r10
+t8.1 [18,20) -> %r10
+t9.1 [20,22) -> %r10
+t5.1 [24,28) -> %rbx across call
+t6.1 [26,28) -> %r10
+save ['%rbx'] slots 9 pad 0

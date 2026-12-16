@@ -31,6 +31,8 @@ test('directory links to published sections and ranks introductory lessons above
     迭代支配边界: 'placement', 封闭基本块: 'sealed', 工作队列: 'fixed-point', 临界边: 'copies',
     死存储消除: 'stores', 分析失效: 'invalidation', 标量收尾: 'vectorization',
     依赖距离: 'dependences', 数据复用: 'tiling', 用例缩减: 'reduction', 优化收益: 'cost',
+    栈对齐: 'abi', 树覆盖: 'cover', 复制环: 'parallel', 线性扫描: 'scan',
+    活跃空洞: 'color', 栈帧布局: 'frame', 重定位: 'object', 后端调试: 'diagnose',
     pratt: 'binding-power', LALR: 'lookahead', 确定赋值: 'fallthrough', 支配关系: 'dominance',
     别名: 'views', 短路: 'expressions', OpBuilder: 'building-ir', GEP: 'address',
     'scf.for': 'loop-carried-values', iter_args: 'loop-carried-values', 'kv cache': 'generation',
@@ -172,7 +174,14 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'optimization/forwarding', 'optimization/stores', 'optimization/summaries', 'optimization/memory-ssa',
     'optimization/licm', 'optimization/dependences', 'optimization/tiling', 'optimization/vectorization',
     'optimization/ordering', 'optimization/invalidation', 'optimization/diagnosis',
-    'optimization/reduction', 'optimization/cost', 'project/optimizer'])
+    'optimization/reduction', 'optimization/cost', 'project/optimizer',
+    'backend/calls', 'backend/abi', 'backend/hand',
+    'backend/selection', 'backend/cover', 'backend/schedule',
+    'backend/edges', 'backend/parallel',
+    'backend/conflicts', 'backend/scan', 'backend/color',
+    'backend/frame', 'backend/moves', 'backend/errors',
+    'backend/object', 'backend/load', 'backend/diagnose',
+    'project/delivery'])
   assert.deepEqual(core.map(p => p.entry.text.split('　')[0]),
     ['第 1 章', '第 2 章 · 1', '第 2 章 · 2', '第 2 章 · 3',
      '第 3 章 · 1', '第 3 章 · 2', '第 3 章 · 3', '第 3 章 · 4',
@@ -188,7 +197,14 @@ test('chapter numbers stay distinct from article order and supplementary materia
      '第 14 章 · 1', '第 14 章 · 2', '第 14 章 · 3', '第 14 章 · 4', '第 14 章 · 5',
      '第 15 章 · 1', '第 15 章 · 2', '第 15 章 · 3', '第 15 章 · 4',
      '第 16 章 · 1', '第 16 章 · 2', '第 16 章 · 3', '第 16 章 · 4',
-     '第 17 章 · 1', '第 17 章 · 2', '第 17 章 · 3', '第 17 章 · 4', '第 17 章 · 5', '阶段实践二'])
+     '第 17 章 · 1', '第 17 章 · 2', '第 17 章 · 3', '第 17 章 · 4', '第 17 章 · 5', '阶段实践二',
+     '第 18 章 · 1', '第 18 章 · 2', '第 18 章 · 3',
+     '第 19 章 · 1', '第 19 章 · 2', '第 19 章 · 3',
+     '第 20 章 · 1', '第 20 章 · 2',
+     '第 21 章 · 1', '第 21 章 · 2', '第 21 章 · 3',
+     '第 22 章 · 1', '第 22 章 · 2', '第 22 章 · 3',
+     '第 23 章 · 1', '第 23 章 · 2', '第 23 章 · 3',
+     '阶段实践三'])
   order('mlir', ['representations', 'ir-model', 'building-ir', 'values-ssa', 'region-results',
     'loop-carried-values', 'symbols', 'from-tree', 'structured', 'source-to-cpu'].map(n => 'representation/' + n))
   assert(!pages.has('notes/compile/mlir/core/effects.md'))
@@ -204,13 +220,15 @@ test('the directory and collapsed chapters only contain published articles', () 
   assert.equal(lm.articles, 19)
   assert.equal(lm.scope, '第 1–10 章')
   assert.equal(lm.chapters, 10)
-  assert.equal(core.articles, 61)
-  assert.equal(core.chapters, 17)
-  assert.equal(core.scope, '第 1–17 章')
+  assert.equal(core.articles, 79)
+  assert.equal(core.chapters, 23)
+  assert.equal(core.scope, '第 1–23 章')
   assert.equal(pages.get(dir + 'storage/loads.md').chapter, '数组、地址与可变存储')
   assert.equal(pages.get(dir + 'control-flow/loop-ssa.md').chapter, '沿路径读懂 SSA')
   assert.equal(pages.get(dir + 'project/first-compiler.md').chapter, undefined)
   assert.equal(pages.get(dir + 'project/optimizer.md').chapter, undefined)
+  assert.equal(pages.get(dir + 'project/delivery.md').chapter, undefined)
+  assert.equal(pages.get(dir + 'backend/diagnose.md').chapter, '从目标文件到宿主调用')
   assert.equal(pages.get(dir + 'optimization/cost.md').chapter, '优化次序与错误定位')
   assert.equal(catalog.find(c => c.slug === 'workloads').scope, '第 4–5 章选讲')
   assert.equal(core.first.link, pages.get(dir + 'index.md').next.link)

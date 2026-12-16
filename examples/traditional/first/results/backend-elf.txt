@@ -1,0 +1,84 @@
+Missing outside: link failed as expected
+hand result=13 calls 7
+bridge result=13 calls 7
+swap result=-19 calls
+bounds error=1 calls
+overflow error=2 calls 7
+edge result=13 calls 7
+cell=13
+preserved registers OK
+
+Symbols in module.o
+     1: 0000000000000000     0 NOTYPE  GLOBAL HIDDEN   UND toy_error
+     3: 0000000000000033    74 FUNC    GLOBAL DEFAULT    1 toy_fn_bridge
+     4: 0000000000000000     0 NOTYPE  GLOBAL DEFAULT  UND outside
+Relocations in module.o
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000020  0000000100000002 R_X86_64_PC32          0000000000000000 toy_error - 8
+0000000000000052  0000000400000004 R_X86_64_PLT32         0000000000000000 outside - 4
+000000000000006a  0000000100000002 R_X86_64_PC32          0000000000000000 toy_error - 8
+Object
+0000000000000033 <toy_fn_bridge>:
+  33:	55                   	push   %rbp
+  34:	48 89 e5             	mov    %rsp,%rbp
+  37:	53                   	push   %rbx
+  38:	48 83 ec 08          	sub    $0x8,%rsp
+  3c:	49 89 fa             	mov    %rdi,%r10
+  3f:	44 89 d0             	mov    %r10d,%eax
+  42:	83 c0 01             	add    $0x1,%eax
+  45:	70 21                	jo     68 <toy_fn_bridge+0x35>
+  47:	48 89 c3             	mov    %rax,%rbx
+  4a:	48 c7 c7 07 00 00 00 	mov    $0x7,%rdi
+  51:	e8 00 00 00 00       	call   56 <toy_fn_bridge+0x23>
+			52: R_X86_64_PLT32	outside-0x4
+  56:	49 89 c2             	mov    %rax,%r10
+  59:	89 d8                	mov    %ebx,%eax
+  5b:	44 01 d0             	add    %r10d,%eax
+  5e:	70 08                	jo     68 <toy_fn_bridge+0x35>
+  60:	49 89 c2             	mov    %rax,%r10
+  63:	44 89 d0             	mov    %r10d,%eax
+  66:	eb 0e                	jmp    76 <toy_fn_bridge+0x43>
+  68:	c7 05 00 00 00 00 02 	movl   $0x2,0x0(%rip)        # 72 <toy_fn_bridge+0x3f>
+  6f:	00 00 00
+			6a: R_X86_64_PC32	toy_error-0x8
+  72:	31 c0                	xor    %eax,%eax
+  74:	eb 00                	jmp    76 <toy_fn_bridge+0x43>
+  76:	48 83 c4 08          	add    $0x8,%rsp
+  7a:	5b                   	pop    %rbx
+  7b:	5d                   	pop    %rbp
+  7c:	c3                   	ret
+
+Executable
+0000000000401554 <toy_fn_bridge>:
+  401554:	55                   	push   %rbp
+  401555:	48 89 e5             	mov    %rsp,%rbp
+  401558:	53                   	push   %rbx
+  401559:	48 83 ec 08          	sub    $0x8,%rsp
+  40155d:	49 89 fa             	mov    %rdi,%r10
+  401560:	44 89 d0             	mov    %r10d,%eax
+  401563:	83 c0 01             	add    $0x1,%eax
+  401566:	70 21                	jo     401589 <toy_fn_bridge+0x35>
+  401568:	48 89 c3             	mov    %rax,%rbx
+  40156b:	48 c7 c7 07 00 00 00 	mov    $0x7,%rdi
+  401572:	e8 7b 05 00 00       	call   401af2 <outside>
+  401577:	49 89 c2             	mov    %rax,%r10
+  40157a:	89 d8                	mov    %ebx,%eax
+  40157c:	44 01 d0             	add    %r10d,%eax
+  40157f:	70 08                	jo     401589 <toy_fn_bridge+0x35>
+  401581:	49 89 c2             	mov    %rax,%r10
+  401584:	44 89 d0             	mov    %r10d,%eax
+  401587:	eb 0e                	jmp    401597 <toy_fn_bridge+0x43>
+  401589:	c7 05 ed 2a 00 00 02 	movl   $0x2,0x2aed(%rip)        # 404080 <toy_error>
+  401590:	00 00 00
+  401593:	31 c0                	xor    %eax,%eax
+  401595:	eb 00                	jmp    401597 <toy_fn_bridge+0x43>
+  401597:	48 83 c4 08          	add    $0x8,%rsp
+  40159b:	5b                   	pop    %rbx
+  40159c:	5d                   	pop    %rbp
+  40159d:	c3                   	ret
+
+Loadable segments
+  LOAD           0x000000 0x0000000000400000 0x0000000000400000 0x0005f8 0x0005f8 R   0x1000
+  LOAD           0x001000 0x0000000000401000 0x0000000000401000 0x000b51 0x000b51 R E 0x1000
+  LOAD           0x002000 0x0000000000402000 0x0000000000402000 0x00039c 0x00039c R   0x1000
+  LOAD           0x002e10 0x0000000000403e10 0x0000000000403e10 0x000240 0x004298 RW  0x1000
