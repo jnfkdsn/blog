@@ -152,4 +152,4 @@ AOTInductor 生成内核以及传参、分配输出等包装代码，再编译�
 2. B<=4直接返回z、B>4返回relu(z)，为什么不能把只保留前一条路径的图用于声明范围2到8？
 3. 导出包装拒绝B=9，能否推出任意裸底层函数也会检查相同范围？部署入口需要承担什么责任？
 
-实验见 [labs 的 export](https://github.com/jnfkdsn/aicompiler/tree/main/pytorch-compiler)。对应机制可核对 [torch.export](https://docs.pytorch.org/docs/2.7/export.html)、[AOTInductor 官方说明](https://docs.pytorch.org/docs/2.7/torch.compiler_aot_inductor.html) 和 [固定版本打包入口](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_inductor/__init__.py)。
+复查导出结果时，可以给同一个导出模块各传一次满足约束和违反约束的输入，比较调用在哪一步停止。对应机制可核对 [torch.export](https://docs.pytorch.org/docs/2.7/export.html)、[AOTInductor 官方说明](https://docs.pytorch.org/docs/2.7/torch.compiler_aot_inductor.html) 和 [固定版本打包入口](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_inductor/__init__.py)。

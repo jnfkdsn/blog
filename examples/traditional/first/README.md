@@ -69,6 +69,17 @@ python3 trace_data.py
 
 在副本里试着加入 `>=`，输入与观察位置见第 3 章《递归下降分析中的错误诊断与恢复》。改动前先记录三组输入的记号、树和诊断。改动后确认只有连续拼写可以形成新记号，旧的 `>` 和 `=` 仍能单独识别，优先级与原比较相同。可以先只跑 `--tokens` 和 `--ast`。保持原始测试和这次实验的结果分开。
 
+## 同一个条件在 C 和 LLVM IR 中的类型
+
+[condition.c](./condition.c) 复核[隐式转换](../../../docs/book/courses/traditional-compiler/frontend/conversions.md)中的 C11 对照。编译时检查表达式类型，运行时检查两种输入。最后看 `compare` 怎样把 `icmp` 的 `i1` 结果扩展成返回值 `i32`。
+
+```sh
+mkdir -p runs
+gcc -std=c11 -pedantic-errors condition.c -o runs/condition
+./runs/condition
+clang-14 -std=c11 -O0 -S -emit-llvm condition.c -o runs/condition.ll
+```
+
 ## 在声明和路径上解释执行
 
 ```sh
@@ -265,7 +276,7 @@ python3 ssa_cli.py failures.toy --entry sum --opt --run 2147483647
 | `opt_demo.py propagation` | `scalar.py` 如何同时求值和标边。`?` 是等待，`*` 是无法限定在单一常量。另有剪枝、公共子表达式和死代码清理快照 |
 | `opt_demo.py memory` | `memory_opt.py` 的块内转发和覆盖。`readOnly` 比较有无摘要，`expanded` 是手工展开的对照 |
 | `opt_demo.py cost` | `loop_opt.py` 单独外提前后的块和指令计数。只统计正常返回的这个函数，不计 φ |
-| `groups.py` | 独立模拟 `motion.toy` 中 `fill` 的四路分组、后备、收尾和溢出重放。真实 Clang 向量循环另见 `../loop_optimization` |
+| `groups.py` | 独立模拟 `motion.toy` 中 `fill` 的四路分组、后备、收尾和溢出重放。真实 Clang 向量循环另见[第 16 章 C 实验](../loop_optimization/README.md) |
 | `opt_demo.py ordering` | 改变 pass 次序，比较 `decide` 两次简化的先后 |
 | `opt_demo.py faults` | 只在诊断实验的副本上故意使用过期支配树、调换可能失败的求值与调用 |
 

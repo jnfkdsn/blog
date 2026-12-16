@@ -7,7 +7,7 @@ updated: 2026-11-29
 
 # 实验与参考结果
 
-本页保存程序与实验结果的入口。七个阶段的正文分别链接需要观察的材料；新实验放在 `pre_grad/` 和 `stages/`，按编译阶段查找正文见[主题索引](./coverage.md)。历史阶段讲解保存在[旧版归档](./archive/index.md)，U0 至 U2 的目录、参考产物和学习者实现保留在原位。
+本页按编译阶段收录程序与结果。[主题索引](./coverage.md)可查对应的优化。`pre_grad/` 和 `stages/` 按阶段安排实验，`u0/`、`u1/`、`u2/` 分别提供带宽基准、物化与融合、归约代码生成的对照。
 
 <a id="pre-grad-results"></a>
 
@@ -218,7 +218,7 @@ python examples/pytorch-compiler/inductor/u1/check_u1_exercise.py \
 
 ## U2：行最大值的三种计算安排
 
-同一个 `x.amax(dim=1)` 在 RTX 4060 Laptop GPU 上生成了以下几种程序。[U2 正文](./06_kernel_codegen.md)按数据从哪一行读入、部分最大值保存在哪里、由谁写出结果来阅读它们。
+同一个 `x.amax(dim=1)` 在 RTX 4060 Laptop GPU 上生成了以下几种程序。[归约代码生成一章](./06_kernel_codegen.md)按数据从哪一行读入、部分最大值保存在哪里、由谁写出结果来阅读它们。
 
 | 输入与改变的条件 | 实际产物 |
 |---|---|

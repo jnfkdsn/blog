@@ -1,8 +1,0 @@
-X [5, 1, 7, 2] D [-4, 6, -5] expected ['-3', '7', '-4']
-states (2, 2) (-5, 1) local means 1 -5 global mean -1
-states (1, 1) (-10, 2) local means 1 -5 global mean -3
-write forward ['-3', '11', '-8']
-write backward ['-3', '7', '-4']
-rows 625 forward errors 610 backward errors 0 carry errors 0 splits 2500
-f32 differences [16777216.0, -16777216.0, 1.0] sequential sum 1.0 endpoint difference 0.0
-last result: by terms 0.6666666269302368 by endpoints 1.0

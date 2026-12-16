@@ -243,8 +243,6 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 - 正文　[计算图中的值与使用](../../book/courses/compilation-principles/values.md)
 
-参阅　[图上的值和它的使用者](../../notes/compile/ai-basics/graph_ir_basics.md)
-
 </details>
 
 <p id="topic-compilation-principles-2" class="outline-topic"><span>张量约束与静态分析</span></p>
@@ -308,7 +306,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <details id="course-tensor-algebra" class="outline-course" data-keys="张量计算、坐标、广播、收缩、重索引">
 <summary>张量代数与计算语义 <small>· 9 章</small></summary>
 
-张量与坐标、重索引、归约、线性与多线性代数、对偶与伴随、收缩、间接访问和组合语义　[进入现有材料](../../notes/compile/ai-basics/index.md)
+张量与坐标、重索引、归约、线性与多线性代数、对偶与伴随、收缩、间接访问和组合语义
 
 <p id="topic-tensor-algebra-1" class="outline-topic"><span>坐标映射与归约</span></p>
 
@@ -319,18 +317,14 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 </details>
 
 <details id="chapter-tensor-algebra-2" class="outline-chapter" data-keys="">
-<summary><span>2</span><strong>重索引与广播</strong><small>可参阅</small></summary>
+<summary><span>2</span><strong>重索引与广播</strong><small>规划中</small></summary>
 <p class="chapter-points">由输出坐标反推输入 · 映射复合 · 转置、切片、拼接和重塑 · 长度一与空轴的广播</p>
-
-参阅　[形状、坐标与广播](../../notes/compile/ai-basics/metadata_inference.md)
 
 </details>
 
 <details id="chapter-tensor-algebra-3" class="outline-chapter" data-keys="归约">
-<summary><span>3</span><strong>归约与贡献集合</strong><small>可参阅</small></summary>
+<summary><span>3</span><strong>归约与贡献集合</strong><small>规划中</small></summary>
 <p class="chapter-points">从一个来源到一组贡献 · 初值与单位元 · 空集合和空归约 · 保持顺序的分段合并 · 何时允许改变次序 · 合并重复索引时的计数 · 用非交换的合并操作区分换括号和换顺序</p>
-
-参阅　[一次归约何时完成](../../notes/compile/ai-basics/reduction.md)
 
 </details>
 
@@ -365,10 +359,8 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-tensor-algebra-4" class="outline-topic"><span>间接访问与代数结构</span></p>
 
 <details id="chapter-tensor-algebra-8" class="outline-chapter" data-keys="">
-<summary><span>8</span><strong>邻域、间接访问与重复索引</strong><small>可参阅</small></summary>
+<summary><span>8</span><strong>邻域、间接访问与重复索引</strong><small>规划中</small></summary>
 <p class="chapter-points">卷积的边界与步长 · gather、scatter 和重复索引 · 沿原像累加 · 从复合运算求输入需求</p>
-
-参阅　[一段差分程序的两种读法](../../notes/compile/ai-basics/differences.md)
 
 </details>
 
@@ -878,8 +870,6 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 - 正文　[循环分块与数据复用](../../book/courses/traditional-compiler/optimization/tiling.md)
 - 正文　[循环向量化、运行时检查与标量收尾](../../book/courses/traditional-compiler/optimization/vectorization.md)
 
-参阅　[循环优化](../../notes/compile/traditional/loop_optimization.md)
-
 </details>
 
 <details id="chapter-traditional-compiler-17" class="outline-chapter" data-keys="分析失效、过期的支配树、编译预算、错误编译、差分测试、用例缩减、优化收益">
@@ -1212,10 +1202,8 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 </details>
 
 <details id="chapter-compiler-verification-5" class="outline-chapter" data-keys="翻译验证、alive2">
-<summary><span>5</span><strong>用翻译验证检查一次改写</strong><small>可参阅</small></summary>
+<summary><span>5</span><strong>用翻译验证检查一次改写</strong><small>规划中</small></summary>
 <p class="chapter-points">按具体输入程序构造精化条件 · 表达未定义行为和溢出 · 用 Alive2 一类工具读反例 · 区分快照检查、有限展开与一般证明</p>
-
-参阅　[消去一次加法](../../notes/compile/ai-basics/graph_rewrite_pass.md)
 
 </details>
 
@@ -2044,7 +2032,7 @@ LLVM IR、分析维护、循环和自动向量化、跨过程优化。用 Clang 
 <summary><span>8</span><strong>依赖和循环版本化</strong><small>可参阅</small></summary>
 <p class="chapter-points">同址方程、GCD 与 Banerjee 检验的适用条件 · 无法排除的别名 · 运行时检查与双版本 · 检查成本与失败路径</p>
 
-参阅　[循环优化](../../notes/compile/traditional/loop_optimization.md)
+参阅　[循环向量化与运行时检查](../../book/courses/traditional-compiler/optimization/vectorization.md)
 
 </details>
 
@@ -2725,10 +2713,8 @@ LLVM IR、分析维护、循环和自动向量化、跨过程优化。用 Clang 
 </details>
 
 <details id="chapter-graph-compiler-2" class="outline-chapter" data-keys="">
-<summary><span>2</span><strong>代数改写与规范化</strong><small>可参阅</small></summary>
+<summary><span>2</span><strong>代数改写与规范化</strong><small>规划中</small></summary>
 <p class="chapter-points">常量传播与分解 · 公共子表达式与死代码 · 两条规则相遇 · 次序敏感性</p>
-
-参阅　[消去一次加法](../../notes/compile/ai-basics/graph_rewrite_pass.md)
 
 </details>
 
@@ -3537,7 +3523,7 @@ Jaxpr、抽象求值与函数变换、StableHLO、XLA 高层优化与目标执�
 <summary><span>2</span><strong>视图与地址集合</strong><small>可参阅</small></summary>
 <p class="chapter-points">切片和转置 · 广播的零步长 · 视图复合 · 重叠与可写性</p>
 
-参阅　[视图、地址与旧值](../../notes/compile/ai-basics/storage.md)
+参阅　[视图、地址与旧值](../../book/courses/traditional-compiler/storage/views.md)
 
 </details>
 
@@ -5785,10 +5771,8 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p id="topic-distributed-programs-1" class="outline-topic"><span>分片、复制与部分结果</span></p>
 
 <details id="chapter-distributed-programs-1" class="outline-chapter" data-keys="">
-<summary><span>1</span><strong>全局值与局部片段</strong><small>可参阅</small></summary>
+<summary><span>1</span><strong>全局值与局部片段</strong><small>规划中</small></summary>
 <p class="chapter-points">设备网格和坐标 · 切分、复制和部分和 · 全局索引到本地下标 · 不均匀分片</p>
-
-参阅　[把一行分到两台设备](../../notes/compile/ai-basics/sharding.md)
 
 </details>
 

@@ -22,7 +22,7 @@ AI 编译器接收一段描述模型或算子的程序，为它选择实现，�
 
 一次构建产生三次数值调用，另一次只调用一个计算函数，两份程序却交出了相同结果。接着读[编译器究竟能改变什么](../../book/courses/compilation-principles/contract.md)。当调用者还要取出中间的一张表，原来的实现还合用吗？[计算图中的值与使用](../../book/courses/compilation-principles/values.md)再把视线放到程序内部，看加法用了两次同一个值，编译器需要做几次计算。
 
-想自己构造编译器，从[传统编译原理的前端与控制流](../../book/courses/traditional-compiler/index.md#从源码读到-ssa)开始。能沿分支和循环回边说出每次传来哪个值，就可以进入 [MLIR 的前八章](../../book/courses/mlir/representation/representations.md)。研究移动一段计算的条件时，再回到[循环优化中的依赖与合法性](./traditional/loop_optimization.md)。
+想自己构造编译器，从[传统编译原理的前端与控制流](../../book/courses/traditional-compiler/index.md#从源码读到-ssa)开始。能沿分支和循环回边说出每次传来哪个值，就可以进入 [MLIR 的前八章](../../book/courses/mlir/representation/representations.md)。研究移动一段计算的条件时，再回到[循环不变量外提](../../book/courses/traditional-compiler/optimization/licm.md)。
 
 还可以沿第一次调用中的某个细节继续读。
 
@@ -39,17 +39,17 @@ AI 编译器接收一段描述模型或算子的程序，为它选择实现，�
 
 **AI 编译通用原理**从[程序要交付的结果](../../book/courses/compilation-principles/contract.md)讲到[谁在使用一个值](../../book/courses/compilation-principles/values.md)。需要核对两套实际系统各自的选择，可以对读[同一层交给 TVM 和 PyTorch](./compiler_comparison.md#三种返回方式对照)。
 
-想深究程序规定了哪些依赖，可以选读[张量计算专题选读](./ai-basics/index.md)中的[坐标与广播](./ai-basics/metadata_inference.md)、[归约与初始化](./ai-basics/reduction.md)和[中间值的保存与重算](./ai-basics/graph_ir_basics.md)。若改变数字的表示，[量化](../inference/quantization/index.md)会进一步讨论误差、参数和执行方式。
+把一次使用细化到元素，试着从[迭代坐标](./mlir/dialects/linalg/iteration_maps.md)推出对应的输入下标。要判断两个下标会不会读到同一处，还要看[视图与存储](../../book/courses/traditional-compiler/storage/views.md)。若改变数字的表示，[量化](../inference/quantization/index.md)会进一步讨论误差、参数和执行方式。
 
 ## 语言与编译理论
 
-[程序语义与求值](../../book/courses/programming-languages/evaluation.md)从求一个表达式的值，逐步讲到函数究竟能看见哪一次声明、读到哪一次写入。想追究一个看似简单的等式究竟在哪些条件下成立，可以对读[图改写](./ai-basics/graph_rewrite_pass.md)与[差分中的舍入反例](./ai-basics/differences.md)。
+[程序语义与求值](../../book/courses/programming-languages/evaluation.md)从求一个表达式的值，逐步讲到函数究竟能看见哪一次声明、读到哪一次写入。想追究一个看似简单的等式究竟在哪些条件下成立，可以对读[整数加零消除](./mlir/compiler/transforms/index.md)与[浮点求和的次序](../../book/courses/traditional-compiler/optimization/vectorization.md#向量归约为什么可能改变结果)。
 
-[传统编译原理](../../book/courses/traditional-compiler/index.md)从[词法与自动机](../../book/courses/traditional-compiler/frontend/tokens.md)、[两类语法分析](../../book/courses/traditional-compiler/frontend/prediction.md)和名字解析讲到[控制流](../../book/courses/traditional-compiler/control-flow/expressions.md)、[从树构造基本块](../../book/courses/traditional-compiler/control-flow/from-tree.md)和[沿路径读懂 SSA](../../book/courses/traditional-compiler/control-flow/ssa.md)。[循环优化](./traditional/loop_optimization.md)可单独选读。
+[传统编译原理](../../book/courses/traditional-compiler/index.md)从[词法与自动机](../../book/courses/traditional-compiler/frontend/tokens.md)、[两类语法分析](../../book/courses/traditional-compiler/frontend/prediction.md)和名字解析讲到[控制流](../../book/courses/traditional-compiler/control-flow/expressions.md)、[从树构造基本块](../../book/courses/traditional-compiler/control-flow/from-tree.md)和[沿路径读懂 SSA](../../book/courses/traditional-compiler/control-flow/ssa.md)。读到优化部分，可以从[数组下标推导循环依赖](../../book/courses/traditional-compiler/optimization/dependences.md)，再看[生成的向量循环](../../book/courses/traditional-compiler/optimization/vectorization.md)。
 
 ## 编译器构造与目标后端
 
-**[MLIR 与多层中间表示](../../book/courses/mlir/index.md)** 可以从一个函数开始，逐步学习怎样定义一门语言、构造分析与重写，再研究结构化计算如何变成可执行程序。[顺读目录](./mlir/chapter_plan.md)串起整门课。查机制可直接进入[方言定义](./mlir/compiler/ir_definition/index.md)、[分析](./mlir/compiler/analysis/index.md)、[转换](./mlir/compiler/conversion/index.md)、[缓冲化](./mlir/compiler/memory/index.md)或[结构化优化](./mlir/compiler/optimization/index.md)。
+**[MLIR 与多层中间表示](../../book/courses/mlir/index.md)** 可以从一个函数开始，逐步学习怎样定义一门语言、构造分析与重写，再研究结构化计算如何变成可执行程序。前八章按正式课顺序阅读，其他机制可以从[专题补读目录](./mlir/chapter_plan.md)按需查找。查机制可直接进入[方言定义](./mlir/compiler/ir_definition/index.md)、[分析](./mlir/compiler/analysis/index.md)、[转换](./mlir/compiler/conversion/index.md)、[缓冲化](./mlir/compiler/memory/index.md)或[结构化优化](./mlir/compiler/optimization/index.md)。
 
 目标决定哪些实现可以落地。可以沿 [LLVM 与 CPU 调用](./mlir/tutorials/pipelines/cpu.md)、[GPU 代码生成](./triton/codegen/index.md)或 [AscendNPU-IR 源码与案例](./npu-ir/index.md)分别读。昇腾的 [Store 与 InsertSlice](./npu-ir/insert_slice_transfer.md)展示一项逻辑更新如何引出冗余搬运。
 
@@ -67,7 +67,7 @@ AI 编译器接收一段描述模型或算子的程序，为它选择实现，�
 
 ## 执行系统与分布式编译
 
-从[一次运行时调用](./tvm/07_runtime.md)到[存储与复用](./pytorch-compiler/inductor/07_memory_runtime.md)，可以追踪谁在何时使用结果。跨设备时，[分片与归约](./ai-basics/sharding.md)说明通信从哪里来，[专家并行](./triton/irregular/10_expert_parallelism.md)与[设备通信](./triton/irregular/11_device_communication.md)继续讨论工作怎样分发。请求和跨次调用的状态见[模型与推理系统](../inference/index.md)。
+从[一次运行时调用](./tvm/07_runtime.md)到[存储与复用](./pytorch-compiler/inductor/07_memory_runtime.md)，可以追踪谁在何时使用结果。跨设备时，[专家并行](./triton/irregular/10_expert_parallelism.md)与[设备通信](./triton/irregular/11_device_communication.md)继续讨论工作怎样分发。请求和跨次调用的状态见[模型与推理系统](../inference/index.md)。
 
 ## 自动优化与软硬件协同
 

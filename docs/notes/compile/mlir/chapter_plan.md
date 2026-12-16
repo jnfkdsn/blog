@@ -139,7 +139,7 @@ updated: 2026-12-15
 
 第一轮到这里应能说明一个小计算如何变成可调用程序，并区分 verifier、转换、链接和数值检查。实践选择 11 实验中的一个小输入或布局变化，不要求实现完整 LLVM 后端。
 
-沿[编译器总目录](../index.md)读到这里，已经可以用一份能执行的程序进入[循环优化](../traditional/loop_optimization.md)。同一个位置的值在新顺序下仍来自原来的写入吗？希望继续顺读 MLIR，可以先用下一站的 Softmax 检验完整的执行过程。
+沿[编译器总目录](../index.md)读到这里，已经可以用一份能执行的程序进入[循环依赖与变换合法性](../../../book/courses/traditional-compiler/optimization/dependences.md)。同一个位置的值在新顺序下仍来自原来的写入吗？希望继续顺读 MLIR，可以先用下一站的 Softmax 检验完整的执行过程。
 
 ## 6. Math / Index 与 Softmax
 

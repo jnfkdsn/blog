@@ -23,7 +23,7 @@ int main(void) {
 
 C11 的 `true` 则展开为整数常量 1，先得到整数 2，转成 `_Bool` 时非零值变为 1。C11 的 `if` 也允许标量条件，`x > 0` 这个比较表达式本身具有 `int` 类型。具体规则见 [C11 草案 6.3.1.2、6.5.8 和 7.18](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf)。
 
-中间表示还有自己的类型。把 `int compare(int y) { return y > 10; }` 交给 Clang 14，在 x86-64 上用 `-std=c11 -O0 -S -emit-llvm` 编译[对照程序](../../../../../examples/ai-basics/condition.c)，末尾是
+中间表示还有自己的类型。把 `int compare(int y) { return y > 10; }` 交给 Clang 14，在 x86-64 上用 `-std=c11 -O0 -S -emit-llvm` 编译[对照程序](../../../../../examples/traditional/first/condition.c)，末尾是
 
 ```llvm
 %4 = icmp sgt i32 %3, 10

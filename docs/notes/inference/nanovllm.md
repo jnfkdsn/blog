@@ -8,7 +8,7 @@ status: draft
 # nano-vllm
 
 相关路线：[模型与推理系统](/notes/inference/) / [项目实战](/projects/)  
-相关基础：[LLM 架构基础](/notes/inference/model_architecture) / [量化笔记](/notes/inference/quantization/)
+相关基础：[两层因果解码器](../../book/courses/language-models/transformer/decoder.md) / [KV 缓存](../../book/courses/language-models/generation/cache.md) / [量化笔记](/notes/inference/quantization/)
 
 ## 1. 整体目录结构
 ```

@@ -17,14 +17,14 @@ updated: 2026-12-14
 | 想看清的事情 | 适合从这里开始 |
 |---|---|
 | 模板、对象和所有权怎样组成一个可扩展的编译器 | [C++ 工程基础](./cpp/index.md)与 [MLIR](./compile/mlir/index.md) |
-| 矩阵的一个元素何时能交给下一步 | [归约与初始化](./compile/ai-basics/reduction.md)和[不同机器上的同一个矩阵块](./hardware/npu/block_delivery.md) |
+| 矩阵的一个元素何时能交给下一步 | [矩阵乘法的归约初始化与更新](./compile/tvm/04_tensor_ir.md#_4-归约初始化与更新)和[不同机器上的同一个矩阵块](./hardware/npu/block_delivery.md) |
 | 线程为什么要等待，计算单元为何有时吃不满数据 | [GPU 架构](./hardware/gpu/index.md)或 [NPU 设计](./hardware/npu/index.md) |
 | 怎样亲手写出一份并行实现，检查它改变了哪些读写 | [CUDA](./kernels/cuda/index.md)、[Ascend C](./kernels/ascend-c/index.md)与[算子编译](./compile/triton/index.md) |
-| 推理请求如何触发计算，哪些数据需要保留 | [模型结构](./inference/model_architecture.md)与 [nano-vLLM](./inference/nanovllm.md) |
+| 推理请求如何触发计算，哪些数据需要保留 | [因果前缀与 KV 缓存](../book/courses/language-models/generation/cache.md)与 [nano-vLLM](./inference/nanovllm.md) |
 
 ## 沿一次注意力计算走一遍
 
-在[模型结构](./inference/model_architecture.md)里找到一次注意力计算，记下每行分数来自哪些位置。再看 [FlashAttention](./kernels/algorithms/flash_attention.md) 怎样逐块取得新的分数，旧结果为什么要重新缩放。
+先[算出一行注意力权重](../book/courses/language-models/transformer/scores.md)，记下这次查询能看到哪些位置。再看 [FlashAttention](./kernels/algorithms/flash_attention.md) 怎样逐块取得新的分数，旧结果为什么要重新缩放。
 
 接着选一个实现读。[在线更新的 MLIR 实现](./compile/mlir/tutorials/kernels/online_attention.md)适合看哪些状态要从一轮带到下一轮。[硬件上的数据交接](./hardware/npu/block_delivery.md)适合看这些量由谁持有、什么时候可以覆盖。回到推理系统，区分一次计算内部需要保留的统计量，和下一次生成仍要使用的 KV 缓存。
 

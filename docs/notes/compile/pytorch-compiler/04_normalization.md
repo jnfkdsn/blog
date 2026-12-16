@@ -194,4 +194,4 @@ ATen 图：mm → add → relu
 2. 输入 [-2,0,3] 先原地加1再乘2，为什么同时比较返回值和调用后的输入才能验证转换？
 3. 推理为何也可能经过AOT相关处理？分解和函数式化让后端更容易处理什么，又将哪些选择留给Inductor？
 
-实验见 [labs 的 normalize](https://github.com/jnfkdsn/aicompiler/tree/main/pytorch-compiler)。语义契约见 [functionalize 契约与实现](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_functorch/eager_transforms.py)；编译交接见 [compile_fx](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_inductor/compile_fx.py) 和 [AOT runtime wrappers](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_functorch/_aot_autograd/runtime_wrappers.py)。独立实验用于解释机制，不声称覆盖所有 view、mutation 和别名组合。
+核对规范化结果时，除了比较返回值，还要检查调用之后输入的内容和别名关系。语义契约见 [functionalize 契约与实现](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_functorch/eager_transforms.py)；编译交接见 [compile_fx](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_inductor/compile_fx.py) 和 [AOT runtime wrappers](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_functorch/_aot_autograd/runtime_wrappers.py)。独立实验用于解释机制，不声称覆盖所有 view、mutation 和别名组合。

@@ -19,8 +19,6 @@ title: 专题知识库
 
 ## 独立选读
 
-- [张量计算](./compile/ai-basics/index.md)　坐标、归约、中间值、存储和跨设备计算。
-- [循环优化](./compile/traditional/loop_optimization.md)　从访存依赖判断交换、外提和向量化何时成立。
 - [昇腾源码与优化案例](./compile/npu-ir/index.md)　沿一条操作找实现，或从一次多余搬运追到形成它的判断。
 - [系统对照](./compile/compiler_courses_coverage.md) · [MLIR 机制](./compile/mlir/coverage.md) · [Inductor 优化](./compile/pytorch-compiler/inductor/coverage.md) · [Triton 主题](./compile/triton/coverage.md)
 
@@ -30,7 +28,7 @@ title: 专题知识库
 - [TVM](./compile/tvm/)与 [PyTorch Compiler](./compile/pytorch-compiler/)：从同一个小模型观察两套独立的编译系统。
 - [Triton 与 Triton-Ascend](./compile/triton/)：块级编程模型与目标编译路径。
 - [CUDA](./kernels/cuda/)与 [Ascend C](./kernels/ascend-c/)：两类硬件上的算子表达、数据搬运与执行。
-- [模型执行基础](./inference/model_architecture)、[量化](./inference/quantization/)与 [nano-vLLM](./inference/nanovllm)：从模型计算走向推理系统。
+- [模型前向](../book/courses/workloads/decoder/forward.md)、[量化](./inference/quantization/)与 [nano-vLLM](./inference/nanovllm)：从模型计算走向推理系统。
 
 ## 论文阅读
 
@@ -38,4 +36,4 @@ title: 专题知识库
 
 ## 实践与项目
 
-[工程实践](../posts/index.md)收录完整实现与测量记录，[项目实战](../projects/index.md)列出可以复查的实验和源码。需要与旧文比较时，可查 [Inductor 旧版资料](./compile/pytorch-compiler/inductor/archive/index.md)。
+[工程实践](../posts/index.md)收录完整实现与测量记录，[项目实战](../projects/index.md)列出可以复查的实验和源码。

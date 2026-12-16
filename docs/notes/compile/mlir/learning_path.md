@@ -45,7 +45,7 @@ next:
 
 ## 基础阶段的完成边界
 
-能读懂包含分支、循环和存储更新的短程序，并分清某次验证到底查了什么，就可以读[加零消除](./compiler/transforms/index.md)。想亲手创建一个函数，可以先做[第三章的构造实验](../../../book/courses/mlir/representation/building-ir.md)。有过生成程序的经验，可以直接试[一段新程序](../../../book/courses/mlir/representation/from-tree.md#留一段没见过的程序)。想预习具体修改，可以先从[张量图上的两条边](../ai-basics/graph_rewrite_pass.md)看一次替换。
+能读懂包含分支、循环和存储更新的短程序，并分清某次验证到底查了什么，就可以读[加零消除](./compiler/transforms/index.md)。想亲手创建一个函数，可以先做[第三章的构造实验](../../../book/courses/mlir/representation/building-ir.md)。有过生成程序的经验，可以直接试[一段新程序](../../../book/courses/mlir/representation/from-tree.md#留一段没见过的程序)。
 
 ## 定义与转换的衔接
 

@@ -163,4 +163,4 @@ AOTAutograd 把需要的计算分成前向和反向两份图。前向额外返�
 2. Y=[[0.5,7.5],[1.5,0]]、损失为平方均值时，bias的梯度为何是[1,3.75]？
 3. 保存Y和反向重算Y分别影响什么成本？只生成反向图为何不能代替实际梯度验证？
 
-实验见 [labs 的 training](https://github.com/jnfkdsn/aicompiler/tree/main/pytorch-compiler)。有限源码可从 [aot_autograd.py](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_functorch/aot_autograd.py) 的编译边界进入，按需读 [分区实现](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_functorch/partitioners.py) 与 [runtime wrappers](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_functorch/_aot_autograd/runtime_wrappers.py)。
+可以把两次前向需要的输入和反向实际读取的保存值分开列出，再对照梯度结果。有限源码可从 [aot_autograd.py](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_functorch/aot_autograd.py) 的编译边界进入，按需读 [分区实现](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_functorch/partitioners.py) 与 [runtime wrappers](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_functorch/_aot_autograd/runtime_wrappers.py)。

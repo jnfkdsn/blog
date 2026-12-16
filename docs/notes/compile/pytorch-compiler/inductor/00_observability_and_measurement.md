@@ -175,4 +175,4 @@ Dynamo 的 guards 记录了编译时的全局状态，其中包括 grad mode。�
 
 带宽表保留原作者在 WSL2 + NVIDIA GeForce RTX 4060 Laptop GPU（Driver `566.26`）、Python `3.12.4`、PyTorch `2.14.1+cu126`、Triton `3.8.0` 环境中的实测结果，原始数据已随本仓库保存为[带宽报告](../../../../../examples/pytorch-compiler/inductor/u0/results/bandwidth/u0_report.json)。当前复现入口是 [u0/measure.py](../../../../../examples/pytorch-compiler/inductor/u0/measure.py)。长度 4096 的模型观察示例另有[运行记录](../../../../../examples/pytorch-compiler/inductor/u0/results/chain/run_info.json)，用于核对 FX、IR 与生成代码。
 
-沿编译顺序阅读，下一步是[① Pre-grad 与高层算子改写](./archive/pre_grad.md)。
+沿编译顺序阅读，下一步是[Pre-grad 的高层图改写](./01_pre_grad.md)。

@@ -202,7 +202,7 @@ const vitePressConfig = defineConfig({
 const overviewScopes = new Set(['notes', 'notes/compile', 'notes/hardware', 'notes/kernels'])
 const scopes = [
   'notes', 'notes/cpp', 'notes/compile',
-  'notes/compile/ai-basics', 'notes/compile/mlir',
+  'notes/compile/mlir',
   'notes/compile/tvm', 'notes/compile/pytorch-compiler',
   'notes/compile/triton', 'notes/compile/npu-ir',
   'notes/hardware', 'notes/hardware/gpu', 'notes/hardware/npu',
@@ -241,7 +241,6 @@ const systems = { text: '编译系统', items: [
   course('PyTorch 与 Inductor', 'pytorch-compiler/'), course('Triton', 'triton/'),
 ] }
 const topics = { text: '专题选读', items: [
-  course('张量计算', 'ai-basics/'), course('循环优化', 'traditional/loop_optimization'),
   course('昇腾源码与案例', 'npu-ir/'), course('TVM 与 PyTorch 主题对照', 'compiler_courses_coverage'),
 ] }
 const book = library.shelf
@@ -262,12 +261,6 @@ const start = { text: '导读', items: [
 Object.assign(config.themeConfig!.sidebar!, {
   ...library.sidebar,
   '/notes/compile/': [start, library.list, systems, topics, book],
-  '/notes/compile/traditional/': [group('独立选读', 'traditional', ['loop_optimization']), library.list, book],
-  '/notes/compile/ai-basics/': [
-    group('张量计算', 'ai-basics', ['index', 'pipeline', 'metadata_inference', 'reduction']),
-    group('计算图与存储', 'ai-basics', ['graph_ir_basics', 'storage', 'graph_rewrite_pass']),
-    group('执行与算法', 'ai-basics', ['lowering_runtime', 'sharding', 'differences']), book,
-  ],
   '/notes/compile/npu-ir/': [
     group('昇腾源码与案例', 'npu-ir', ['index', 'insert_slice_transfer', 'source_path', 'hfusion']), book,
   ],

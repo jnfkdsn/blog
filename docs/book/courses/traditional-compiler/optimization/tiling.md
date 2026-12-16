@@ -14,9 +14,9 @@ pageClass: compact-tables
 
 ## 六个部分和能换来多少复用
 
-沿用[矩阵乘法实验](../../../../notes/compile/traditional/loop_optimization.md#矩阵乘法中的循环分块与复用)的数字。A 是 5×3，B 是 3×7，输出 C 是 5×7。三个数组互不重叠，C 从零开始累加。每个输出需要三项乘积，共 105 次乘加。先只盯住左上角两行三列。
+[矩阵乘法实验](../../../../../examples/traditional/loop_optimization/check.c)中的 `check_tiles` 比较了两种分块。A 是 5×3，B 是 3×7，输出 C 是 5×7。三个数组互不重叠，C 从零开始累加。每个输出需要三项乘积，共 105 次乘加。先只盯住左上角两行三列。
 
-![固定 k 时 A 的两个元素与 B 的三个元素分别贡献给六个部分和](../../../../notes/compile/traditional/images/outer-product.svg)
+![固定 k 时 A 的两个元素与 B 的三个元素分别贡献给六个部分和](./outer-product.svg)
 
 当 k 为 0，取 A 的两个元素和 B 的三个元素，就能更新六个输出。横着看，A 的每个元素被三个输出共用。竖着看，B 的每个元素被两个输出共用。换到下一个 k，输入会换一批，放在手边的六个部分和却能接着用。
 

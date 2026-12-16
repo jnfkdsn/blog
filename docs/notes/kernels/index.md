@@ -75,7 +75,7 @@ CUDA execution / memory hierarchy
 ## 和推理系统的连接
 
 - [Flash Attention 原理与实现](/notes/kernels/algorithms/flash_attention)：把 softmax、矩阵乘和 IO-aware 思路放进 attention。
-- [LLM 架构基础](/notes/inference/model_architecture)：理解 RMSNorm、RoPE、KV cache 等算子出现的位置。
+- [Transformer 与现代语言模型](../../book/courses/language-models/index.md)　把归一化、旋转位置嵌入与 KV 缓存放回一次完整的前向计算。
 - [量化笔记](/notes/inference/quantization/)：把 GEMM、反量化和内存带宽问题连起来。
 
 ## 复盘问题

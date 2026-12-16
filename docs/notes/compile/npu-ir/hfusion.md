@@ -247,7 +247,7 @@ test/Conversion/LinalgToHFusion/linalg-to-hfusion.mlir
 - [`arith.addf`，`tensor<6x6xf32>`](https://github.com/Ascend/AscendNPU-IR/blob/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/test/Conversion/ArithToHFusion/arith-to-hfusion.mlir#L3-L9) 的预期是 `linalg.elemwise_binary`，取 `#linalg.binary_fn<add>`。
 - [`arith.maximumf`，`tensor<512xf16>`](https://github.com/Ascend/AscendNPU-IR/blob/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/test/Conversion/ArithToHFusion/arith-to-hfusion.mlir#L399-L405) 的预期是 `hfusion.elemwise_binary`，取 `#hfusion.binary_fn<maxf>`。
 
-两种写法都引入了 `tensor.empty`，具体的 `fun` 则由各自方言定义。这个版本的 [HFusion `BinaryFn` 枚举](https://github.com/Ascend/AscendNPU-IR/blob/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/include/bishengir/Dialect/HFusion/IR/HFusionEnums.td#L62-L87)有 `maxf`，没有 `addf`。这一步把单个操作变成结构化形式，单看这一步还无法断定融合会省掉读写。若中间结果仍有外部使用者，合并以后也可能需要把它写回。可以对照[同一张矩阵的两种去向](../ai-basics/graph_ir_basics.md)，再结合目标上的片上空间和搬运成本判断收益。
+两种写法都引入了 `tensor.empty`，具体的 `fun` 则由各自方言定义。这个版本的 [HFusion `BinaryFn` 枚举](https://github.com/Ascend/AscendNPU-IR/blob/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/include/bishengir/Dialect/HFusion/IR/HFusionEnums.td#L62-L87)有 `maxf`，没有 `addf`。这一步把单个操作变成结构化形式，单看这一步还无法断定融合会省掉读写。若中间结果仍有外部使用者，合并以后也可能需要把它写回。可以对照[TVM 中返回中间值前后的三份调用程序](../tvm/03_graph_optimization.md#_4-如果调用者也要取走一个值)，再结合目标上的片上空间和搬运成本判断收益。
 
 ## 规范化和 Pipeline
 

@@ -1,8 +1,0 @@
-Python 3.12.4 PyTorch 2.7.1+cpu
-broadcast shape and indices 64 cases including zero lengths
-square [[-3, -5], [5, -2]] restored axis [[-3, 0], [0, -2]]
-G [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]] gradient of b [5.0, 7.0, 9.0]
-strides (3, 1) reshape shares start True
-strides (1, 2) reshape shares start False
-view element bytes, span, storage (8, 16, 24)
-copy element bytes, span, storage (8, 8, 8)

@@ -67,4 +67,4 @@ updated: 2026-12-15
 
 [进入第 7 章](./07_memory_runtime.md)
 
-查具体产物可读[实验与参考结果](./reference_results.md)。需要对照早期讲法时，可查[旧版资料](./archive/index.md)。
+查具体产物可读[实验与参考结果](./reference_results.md)。

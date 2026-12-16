@@ -29,7 +29,7 @@
 
 ## 完整课程配套实验
 
-新正文中的实验集中在 `course/`，每个文件对应明确的观察任务。它们可以独立运行，不要求按脚本文件名逐个执行。
+下面列出一组可独立运行的观察和三项源码实验。源码实验使用独立副本，按[修改指南](../../docs/notes/compile/triton/guides/local_changes.md)准备工具链和检查输入。
 
 | 学习位置 | 文件 | 输入、动作与结果 |
 |---|---|---|
@@ -42,7 +42,10 @@
 | 单 Pass | [validate_course.py](./course/validate_course.py) | 两组真实 IR 的前后打印和结构检查 |
 | 算法贯通 | [kernels.py](./course/kernels.py)、[observe.py](./course/observe.py) | Softmax、GEMM、在线 Attention 的编译及数值 |
 | 性能选择 | [bench.py](./course/bench.py) | 多配置交替计时、资源与有用带宽 |
-| 局部实现 | [prepare_source.py](./course/prepare_source.py)、[check_exercises.py](./course/check_exercises.py) | T1 源码副本、T2/T3 独立检查；使用方法见[修改指南](../../docs/notes/compile/triton/guides/local_changes.md) |
+| T1 指针偏移合并 | [准备源码](./course/prepare_source.py)、[检查 IR](./course/validate_course.py) | 同时检查偏移值、地址链与返回关系 |
+| T2 访存宽度 | [准备源码](./load_store/prepare_t2.py)、[检查 lowering](./load_store/check_t2.py) | 对照不同连续性与对齐条件下的实际访存宽度 |
+| T3 归约通信 | [准备源码](./reduction/prepare_t3.py)、[检查 lowering](./reduction/check_t3.py) | 对照不同布局下的 lane 交换与跨 warp 通信 |
+| 可选的 Python 推演 | [练习](./course/exercises/analysis_rules.py)、[检查函数](./course/check_exercises.py) | 只核对连续性与 XOR 距离。T2、T3 的编译器修改由上面两个原生实验检验。 |
 
 以下命令从 blog 根目录运行，Python 环境中已安装固定版本 Triton/PyTorch：
 

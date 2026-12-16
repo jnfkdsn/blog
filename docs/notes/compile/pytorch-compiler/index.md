@@ -81,7 +81,7 @@ Inductor 核心编译部分
 
 学完本系列，应能从一段 PyTorch 程序追踪到 FX 图、Inductor 的计算表示和生成代码，解释一次融合或存储安排，并完成一项图改写。
 
-熟悉 PyTorch 张量操作以及 IR、Pass 基本概念的读者可以从第1章开始，通用概念可结合[张量计算专题选读](../ai-basics/index.md)查阅。正文以矩阵乘法加偏置和 ReLU 为主要模型，也用逐元素运算解释融合，用 Softmax 解释归约。
+熟悉 PyTorch 张量操作以及 IR、Pass 基本概念的读者可以从第 1 章开始。对图上的定义、使用和先后关系还不熟悉，可以先读[计算图中的值与使用](../../../book/courses/compilation-principles/values.md)。正文以矩阵乘法加偏置和 ReLU 为主要模型，也用逐元素运算解释融合，用 Softmax 解释归约。
 
 正文包含理解过程所需的代码、图和结果；labs 提供可运行的参考工程。实践时可以先观察图和生成代码，再修改其中一项规则，检查数值结果、输入更新和输出存储关系。
 
@@ -99,4 +99,4 @@ CPU 实验已覆盖实际 Inductor 推理、动态 batch、非连续输入、逐
 | 运行与部署 | 理解缓存、wrapper、导出契约与AOT产物 | 服务集成、设备资源与部署兼容性 |
 | 训练 | 推导并观察前向/反向和保存值 | 优化器编译、重算策略、分布式训练 |
 
-可复现实验、练习和精确环境见 [PyTorch Compiler labs](https://github.com/jnfkdsn/aicompiler/tree/main/pytorch-compiler)。与其他系统的关系从 [AI Compiler 总入口](/notes/compile/)继续。
+继续做实验可从 [Inductor 的公开程序与参考结果](../../../../examples/pytorch-compiler/inductor/README.md)进入。它有自己的输入和环境说明。前八篇引用的 CPU 观察记录以各篇列出的输入、版本与结果为准。与其他系统的关系从 [AI Compiler 总入口](/notes/compile/)继续。

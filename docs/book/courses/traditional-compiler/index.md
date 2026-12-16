@@ -211,12 +211,12 @@ updated: 2026-12-16
 
 ## 独立选读
 
-[循环优化](../../../notes/compile/traditional/loop_optimization.md)从两段可能重叠的内存出发，研究编译器怎样证明变换合法，又为何为同一段 C 源码生成了两份循环。
+读到第 16 章，可以在[循环优化实验](../../../../examples/traditional/loop_optimization/README.md)中改变两段数组的重叠关系，再查 Clang 为同一个函数生成的两条循环各在什么条件下执行。
 
 读过第 19 章，可以接着看 [Triton 的矩阵指令选择](../../../notes/compile/triton/codegen/matrix.md)。一条矩阵指令要求不同线程分别持有特定的输入片段。这时“操作数已经备好”又多了一层含义。具体到一块 GPU，可以沿 [SM80 的供数、乘加与写回](../../../notes/hardware/gpu/tensor_core/sm80_fragment.md) 跟一个元素走完全程。
 
 ## 在其他程序里认出这些关系
 
-[一段差分程序](../../../notes/compile/ai-basics/differences.md)里的旧值如果要传到下一轮，就需要一条跨迭代的依赖。[MLIR 的循环](../mlir/representation/loop-carried-values.md)把传入和传出写在循环上，[控制流方言](../../../notes/compile/mlir/dialects/cf.md)把它们写在通往基本块的边上。两种表示保留的结构不同，沿着一份具体输入就能对照它们如何传递同一个数。
+[循环里的累加器](./control-flow/loop-ssa.md)把这一轮算出的和传给下一轮。[MLIR 的循环](../mlir/representation/loop-carried-values.md)把传入和传出写在循环上，[控制流方言](../../../notes/compile/mlir/dialects/cf.md)把它们写在通往基本块的边上。两种表示保留的结构不同，沿着一份具体输入就能对照它们如何传递同一个数。
 
 [查看全课的专题和后续章节](../../compiler/curriculum.md#course-traditional-compiler) · [编译器专题资料](../../../notes/compile/index.md)

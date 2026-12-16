@@ -1,8 +1,8 @@
 # Inductor 配套实验与参考结果
 
-本目录保存已完成的观察实验、练习和参考结果。现行[Inductor 课程](../../../docs/notes/compile/pytorch-compiler/inductor/index.md)按七个阶段组织，第一章使用 `pre_grad/`，第 ②—⑦ 章使用新增的 `stages/` 并复用 U1/U2；原阶段正文保存在[归档](../../../docs/notes/compile/pytorch-compiler/inductor/archive/index.md)。下方按实验用途连接现行正文。
+[Inductor 课程](../../../docs/notes/compile/pytorch-compiler/inductor/index.md)按七个编译阶段组织。`pre_grad/` 对应第一章，`stages/` 对应第二至七章。想从实际产物看一次优化，可以先读[实验与参考结果](../../../docs/notes/compile/pytorch-compiler/inductor/reference_results.md)，按问题查找 `u0/` 的观测基准、`u1/` 的物化与融合或 `u2/` 的行归约。
 
-## 新版第一章：Pre-grad
+## 第一章　Pre-grad
 
 [章节正文](../../../docs/notes/compile/pytorch-compiler/inductor/01_pre_grad.md)按阶段流程、Normalization Pass、分支批量化、split/cat、高效 Conv–BN安排阅读与任务。输入模型、规则观察脚本、GPU 对照脚本和结果都在 [pre_grad](pre_grad/README.md)。先按正文阅读并运行对应案例，再改变一个条件核对图与数值；完整环境与输出说明见该目录的 README。
 
@@ -10,7 +10,7 @@
 
 [stages/README.md](stages/README.md)按章节列出脚本、案例和观察文件。CPU 的 `graphs.py` 对照 AOT/Post-grad 规则；`gpu.py` 观察 Attention、padding、视图、模板、峰值和运行存储；`codegen.py` 观察索引与真实调优候选；`cache.py` 比较不同进程的缓存。
 
-每节先读原理，预测改写，再运行正文指定的小组。选定产物已存入 [stages/results/manifest.json](stages/results/manifest.json) 对应的目录，源码、数值、资源和测量记录可直接打开。原有 U1/U2 案例继续提供物化、融合和归约对照。
+每节先读原理，预测改写，再运行正文指定的小组。选定产物已存入 [stages/results/manifest.json](stages/results/manifest.json) 对应的目录，源码、数值、资源和测量记录可直接打开。
 
 第 ②—⑦ 章各补充了一条具体源码判断路径；本轮局部实现集中在 AOT 保存策略和归约候选生成，使用 [stages/practice.py](stages/practice.py) 与 [练习文件](stages/exercises/local_policies.py)。其他章节沿正文推演判断并对照结果，更多改输入和旧 U1/U2 任务按需要选择。
 
@@ -66,7 +66,7 @@ python examples/pytorch-compiler/inductor/u1/observe.py observable stencil_obser
 
 省略案例名会运行当前注册的全部案例。每次生成独立的 `u1/runs/<时间与运行标识>/`，其中 `report.json` 汇总节点、kernel、数值检查后取得的耗时和有效带宽；每个案例的子目录保存 FX、IR 和生成代码。报告内的 `dir`、`output_code` 路径以该报告所在目录为基准。
 
-已有的一组完整参考结果保存在 [u1/results/report.json](u1/results/report.json)。它记录一次历史运行，U1 正文中的性能数字引用这一报告；自己的复测结果按运行目录单独保存。
+已有的一组完整参考结果保存在 [u1/results/report.json](u1/results/report.json)。这份报告记录一次运行的输入、代码与测量条件。复测结果按运行目录单独保存。
 
 ## 独立练习
 
@@ -93,7 +93,7 @@ python examples/pytorch-compiler/inductor/u1/check_u1_exercise.py \
 
 ## U2：跟踪一个输出行
 
-[U2 正文与练习](../../../docs/notes/compile/pytorch-compiler/inductor/06_kernel_codegen.md)中的程序都是 `x.amax(dim=1)`。从[短行](u2/results/short/output_code.py)读到[长行](u2/results/long/output_code.py)，再对照[实际启动配置](u2/results/report.json)。对少量超长行，沿[拆分后的 IR](u2/results/split/ir_pre_fusion.txt)追踪两层归约交接的张量。
+[归约代码生成一章](../../../docs/notes/compile/pytorch-compiler/inductor/06_kernel_codegen.md)中的行最大值实验固定计算 `x.amax(dim=1)`。从[短行](u2/results/short/output_code.py)读到[长行](u2/results/long/output_code.py)，再对照[实际启动配置](u2/results/report.json)。对少量超长行，沿[拆分后的 IR](u2/results/split/ir_pre_fusion.txt)追踪两层归约交接的张量。
 
 在 blog 根目录运行以下命令可复现同形状对照：
 

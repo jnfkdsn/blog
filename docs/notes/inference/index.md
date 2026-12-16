@@ -15,7 +15,7 @@ updated: 2026-11-24
 | 入口 | 当前内容 | 阅读作用 |
 |---|---|---|
 | [两层解码器](../../book/courses/workloads/index.md) | 从分词后的编号到采样和下一次调用 | 用同一前缀核对整段与缓存计算 |
-| [LLM 架构基础](./model_architecture) | RMSNorm、RoPE、KV cache 等计算片段 | 按机制查阅，和小模型中的绝对位置嵌入对照 |
+| [Transformer 与现代语言模型](../../book/courses/language-models/index.md) | [RoPE](../../book/courses/language-models/transformer/position.md)、[RMSNorm](../../book/courses/language-models/transformer/residual.md) 与 [KV 缓存](../../book/courses/language-models/generation/cache.md) | 对照两层解码器的绝对位置嵌入，沿因果依赖检查哪些结果可以保留 |
 | [FlashAttention](/notes/kernels/algorithms/flash_attention) | Attention 的分块、在线计算与访存 | 连接模型计算和算子实现 |
 | [nano-vLLM 源码笔记](./nanovllm) | 目录、入口和 Engine 片段 | 从入口代码开始追踪请求处理 |
 | [低比特量化](./quantization/) | 格式、粒度、执行、训练、算法与评测 | 在模型执行基础上理解低精度带来的变化 |

@@ -17,7 +17,7 @@ pageClass: compact-tables book-catalog
 | Transformer 与现代语言模型 | 从预测下一个词到完整模型和真实权重。再按需深入压缩历史、递推状态、专家与跨层共享 |
 | 深度学习框架原理与 PyTorch 实现 | 沿一次真实调用追张量与存储、算子分派、梯度和参数更新 |
 
-可以先用[两层解码器](../courses/workloads/decoder/forward.md)跟一次前向，再看[追加一个位置](./paths/requests.md)时复用了哪些结果。张量坐标与广播可查[张量计算专题](../../notes/compile/ai-basics/index.md)，图中一个值如何被多处使用见[计算图中的值与使用](../courses/compilation-principles/values.md)。
+可以先用[两层解码器](../courses/workloads/decoder/forward.md)跟一次前向，再看[追加一个位置](./paths/requests.md)时复用了哪些结果。想知道一项计算的结果可以被哪些操作共用，接着读[计算图中的值与使用](../courses/compilation-principles/values.md)。
 
 <!-- infra 基础与模型 -->
 <details>

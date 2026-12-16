@@ -247,6 +247,6 @@ y[i,j] = exp(x[i,j] - m[i]) / sum_k(exp(x[i,k] - m[i]))
 2. observable变体融合后为什么还要两个输出buffer？减少了一次读取与删除一个输出存储有什么不同？
 3. MemoryDep中的索引和范围怎样帮助判断候选？若消费者改读相邻位置，为什么需要重新检查？
 
-实验见 [labs 的 inductor](https://github.com/jnfkdsn/aicompiler/tree/main/pytorch-compiler)。有限源码范围为 [lowering.py](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_inductor/lowering.py) 中具体操作的转换、[ir.py](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_inductor/ir.py) 的计算与存储表示，以及 [graph.py](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_inductor/graph.py) 向 scheduler 的交接。
+可另看一组公开的[融合前 IR](../../../../examples/pytorch-compiler/inductor/u0/results/chain/ir_pre_fusion.txt)和[融合后 IR](../../../../examples/pytorch-compiler/inductor/u0/results/chain/ir_post_fusion.txt)，对照计算节点与中间存储的变化。有限源码范围为 [lowering.py](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_inductor/lowering.py) 中具体操作的转换、[ir.py](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_inductor/ir.py) 的计算与存储表示，以及 [graph.py](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_inductor/graph.py) 向 scheduler 的交接。
 
-逐元素两种变体的实际记录来自 [design_probe](https://github.com/jnfkdsn/aicompiler/blob/main/pytorch-compiler/design_probe.py)。调度入口可查 [scheduler.py](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_inductor/scheduler.py) 的 fuse_nodes_once、can_fuse 与后端交接。第六章继续追同一输出到目标代码、wrapper与执行，并实现一次有限FX改写。
+本文两种逐元素变体来自本地 CPU 对照，输入与观察范围以上文为准。调度入口可查 [scheduler.py](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_inductor/scheduler.py) 的 fuse_nodes_once、can_fuse 与后端交接。第六章继续追同一输出到目标代码、wrapper与执行，并实现一次有限FX改写。

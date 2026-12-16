@@ -217,7 +217,7 @@ if x.sum() > 0:
 2. 处理 add 节点时，为什么不需要先算出 matmul 的元素？FakeTensor 能提供什么、不能提供什么？
 3. 两次输入 shape 相同但元素和异号，根据 x.sum() 的 Python 分支为什么不能仅靠 shape 选择同一条路径？
 
-[配套实验](https://github.com/jnfkdsn/aicompiler/tree/main/pytorch-compiler)的 `capture` 观察后端入口和复用；`shapes` 展开下一章的条件变化。元数据机制可核对 [FakeTensor 官方说明](https://docs.pytorch.org/docs/2.7/torch.compiler_fake_tensor.html)，FX 结构可核对 [FX 文档](https://docs.pytorch.org/docs/2.7/fx.html)。
+可以给上文的 backend 加一个计数器，用同一个编译后的函数连续处理两份形状相同、内容不同的输入，观察后端被调用几次。元数据机制可核对 [FakeTensor 官方说明](https://docs.pytorch.org/docs/2.7/torch.compiler_fake_tensor.html)，FX 结构可核对 [FX 文档](https://docs.pytorch.org/docs/2.7/fx.html)。
 
 ## 图片来源与许可
 

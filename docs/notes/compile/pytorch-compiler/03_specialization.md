@@ -181,4 +181,4 @@ TORCH_LOGS="guards,recompiles,graph_breaks" python model.py
 2. 如果 B>4 才执行ReLU，动态循环是否足以让 B=2 与 B=5 使用同一张不含条件的图？
 3. 一个含两个图段的程序能否长期不重编译？shape 不变但 stride 变化时，又应检查哪类条件？
 
-实验与日志见 [PyTorch Compiler labs](https://github.com/jnfkdsn/aicompiler/tree/main/pytorch-compiler) 的 `shapes`。语义确认可查 [动态形状文档](https://docs.pytorch.org/docs/2.7/torch.compiler_dynamic_shapes.html)、[Dynamo guards 实现](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_dynamo/guards.py) 与 [符号形状实现](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/fx/experimental/symbolic_shapes.py)。
+对同一组形状变化，可以在启动 Python 前设置 `TORCH_LOGS="guards,recompiles"`，把再次编译的原因与前一个版本的 guard 逐项对照。语义确认可查 [动态形状文档](https://docs.pytorch.org/docs/2.7/torch.compiler_dynamic_shapes.html)、[Dynamo guards 实现](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/_dynamo/guards.py) 与 [符号形状实现](https://github.com/pytorch/pytorch/blob/v2.7.1/torch/fx/experimental/symbolic_shapes.py)。

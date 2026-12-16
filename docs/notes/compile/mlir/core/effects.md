@@ -49,7 +49,7 @@ module {
 
 假设 `%t` 原来是 `[2,3,5,7]`，`%v` 是 9。调用者应当拿到原来的四个数和更新后的 `[9,3,5,7]`。直接覆盖同一份存储再返回两次，就会丢掉原来的 2。**能否覆盖旧值，和为新结果准备空间时要不要复制旧内容，是两个问题。**
 
-在[两种更新](../../../../../examples/ai-basics/storage.mlir)中，`@one` 做上面的单格更新，`@all` 用 `linalg.fill` 把新结果的四格全部填成 9。两者都返回旧值和新值。用 LLVM 20.1.8 的 One-Shot Bufferize 查看[转换结果](../../../../../examples/ai-basics/results/storage.mlir)。两者都出现了 `memref.alloc`。`@one` 还出现了 `memref.copy`，把原来四个数复制过来再改第 0 格，后三格便有了正确内容。`@all` 会把新存储的每格都写好，不需要那次复制。
+在[两种更新](../../../../../examples/mlir/bufferization/storage.mlir)中，`@one` 做上面的单格更新，`@all` 用 `linalg.fill` 把新结果的四格全部填成 9。两者都返回旧值和新值。用 LLVM 20.1.8 的 One-Shot Bufferize 查看[转换结果](../../../../../examples/mlir/bufferization/results/storage.mlir)。两者都出现了 `memref.alloc`。`@one` 还出现了 `memref.copy`，把原来四个数复制过来再改第 0 格，后三格便有了正确内容。`@all` 会把新存储的每格都写好，不需要那次复制。
 
 这个版本为局部更新复制了四格，语义上只有后三格的旧内容是新结果必需的。换成允许覆盖原值的程序，还要核对可写性、其他使用者与别名，才能决定是否复用原存储。
 

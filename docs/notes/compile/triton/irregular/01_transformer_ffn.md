@@ -192,7 +192,7 @@ python examples/triton/irregular/model.py
 
 ## 7. 理解与推演
 
-模型的更多结构关系可接着看[模型架构笔记](../../../inference/model_architecture.md)。本组接下来聚焦 FFN 如何变成条件计算的专家层。
+想看门控分支怎样逐位置改变残差流，可以对读[前馈网络与 SwiGLU](../../../../book/courses/language-models/transformer/ffn.md)。本组接下来聚焦 FFN 如何变成条件计算的专家层。
 
 1. 有三条序列，每条已有 100 个 token，本轮各新增一个。单层 FFN 的 T 是多少？这一层 Attention 每个 query 可读取多少个 key？
 2. 将一批 token 的行顺序打乱，分别执行同一个 SwiGLU 后再恢复行顺序，结果怎样变化？如果在 Attention 前同样打乱行，却保持位置和 mask 不变，会发生什么？
