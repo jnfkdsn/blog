@@ -1,4 +1,4 @@
-"""Execute the ordinary control-flow graphs in Chapters 6–8. Python 3.9+."""
+"""Execute the ordinary CFGs of Chapters 6–8 and optional SSA phi tables. Python 3.9+."""
 
 CHOOSE = {
     "A": [("br", "c", "T", "F")],
@@ -37,7 +37,7 @@ REPEAT = {
 }
 
 
-def run(graph, *, functions=None, **values):
+def run(graph, *, functions=None, phis=None, function_phis=None, **values):
     events, path = [], []
     block = "A"
 
@@ -45,6 +45,11 @@ def run(graph, *, functions=None, **values):
         return values[arg] if isinstance(arg, str) else arg
 
     while True:
+        if phis and phis[block]:
+            pred = path[-1]
+            # All right-hand sides see the same state, including on a backedge.
+            chosen = {dst: read(args[pred]) for dst, args in phis[block].items()}
+            values.update(chosen)
         path.append(block)
         for op, *args in graph[block]:
             if op == "ret":
@@ -76,7 +81,10 @@ def run(graph, *, functions=None, **values):
                 values[dest] = v
             elif op == "invoke":
                 actuals = {f"v{i}": read(a) for i, a in enumerate(args[2:])}
-                result, calls, _ = run(functions[args[1]], functions=functions, **actuals)
+                callee = args[1]
+                result, calls, _ = run(functions[callee], functions=functions,
+                                       phis=(function_phis or {}).get(callee),
+                                       function_phis=function_phis, **actuals)
                 events.extend(calls)
                 if result in ("overflow", "bounds"):
                     return result, events, path

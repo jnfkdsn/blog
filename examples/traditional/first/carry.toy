@@ -1,0 +1,13 @@
+fn carry(a: [i32], n: i32) -> i32 {
+    var x: i32 = 10
+    var y: i32 = 0
+    var i: i32 = 0
+    while i < n {
+        if a[i] > 0 {
+            x = x + a[i]
+            y = i
+        }
+        i = i + 1
+    }
+    return x
+}

@@ -10,7 +10,7 @@
 
 ## 自己构造编译器
 
-能读懂函数、赋值、条件和循环，就可以从[传统编译原理](../courses/traditional-compiler/index.md)开始。两个函数都把 7 交给外部，为什么最后返回了两个不同的数？一路读到 SSA，可以继续看[数组视图与别名](../courses/traditional-compiler/storage/views.md)，再到[项目实践](../courses/traditional-compiler/project/first-compiler.md)查一次错译。也可以去 [MLIR](../courses/mlir/index.md) 从一棵树构造两种控制流。
+能读懂函数、赋值、条件和循环，就可以从[传统编译原理](../courses/traditional-compiler/index.md)开始。两个函数都把 7 交给外部，为什么最后返回了两个不同的数？一路读到 SSA，可以继续看[数组视图与别名](../courses/traditional-compiler/storage/views.md)，再到[项目实践](../courses/traditional-compiler/project/first-compiler.md)查一次错译。想让编译器自己构造 SSA，就从这次实践的[最后一条减法](../courses/traditional-compiler/construction/reaching.md)继续，算出支配关系，给变量改名，再[检查结果](../courses/traditional-compiler/construction/verify.md)。也可以去 [MLIR](../courses/mlir/index.md) 从一棵树构造两种控制流。
 
 想把“算出了同样的结果”说得更严谨，读[程序语义与求值](../courses/programming-languages/evaluation.md)。再看[循环优化](../../notes/compile/traditional/loop_optimization.md)如何处理可能重叠的内存。
 

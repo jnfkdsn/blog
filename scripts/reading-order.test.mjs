@@ -27,6 +27,7 @@ test('directory links to published sections and ranks introductory lessons above
   const catalog = buildDirectory(md, docs, library)
   const find = q => filterDirectory(catalog, q).flatMap(([, courses]) => courses.flatMap(c => c.matches))
   for (const [query, file] of Object.entries({
+    迭代支配边界: 'placement', 封闭基本块: 'sealed', 工作队列: 'fixed-point', 临界边: 'copies',
     pratt: 'binding-power', LALR: 'lookahead', 确定赋值: 'fallthrough', 支配关系: 'dominance',
     别名: 'views', 短路: 'expressions', OpBuilder: 'building-ir', GEP: 'address',
     'scf.for': 'loop-carried-values', iter_args: 'loop-carried-values', 'kv cache': 'generation',
@@ -125,14 +126,24 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'frontend/places', 'frontend/conversions', 'frontend/fallthrough',
     'control-flow/expressions', 'control-flow/from-tree', 'control-flow/calls', 'control-flow/ssa',
     'control-flow/dominance', 'control-flow/loop-ssa',
-    'storage/views', 'storage/address', 'storage/store', 'storage/loads', 'project/first-compiler'])
+    'storage/views', 'storage/address', 'storage/store', 'storage/loads', 'project/first-compiler',
+    'construction/reaching', 'construction/liveness', 'construction/fixed-point',
+    'construction/dominators', 'construction/frontier',
+    'construction/placement', 'construction/rename', 'construction/verify',
+    'construction/edge-live', 'construction/copies',
+    'construction/sealed', 'construction/promotion'])
   assert.deepEqual(core.map(p => p.entry.text.split('　')[0]),
     ['第 1 章', '第 2 章 · 1', '第 2 章 · 2', '第 2 章 · 3',
      '第 3 章 · 1', '第 3 章 · 2', '第 3 章 · 3', '第 3 章 · 4',
      '第 4 章 · 1', '第 4 章 · 2', '第 4 章 · 3', '第 4 章 · 4', '第 4 章 · 5',
      '第 5 章 · 1', '第 5 章 · 2', '第 5 章 · 3', '第 5 章 · 4', '第 5 章 · 5', '第 5 章 · 6',
      '第 6 章 · 1', '第 6 章 · 2', '第 6 章 · 3', '第 7 章 · 1', '第 7 章 · 2', '第 7 章 · 3',
-     '第 8 章 · 1', '第 8 章 · 2', '第 8 章 · 3', '第 8 章 · 4', '阶段实践一'])
+     '第 8 章 · 1', '第 8 章 · 2', '第 8 章 · 3', '第 8 章 · 4', '阶段实践一',
+     '第 9 章 · 1', '第 9 章 · 2', '第 9 章 · 3',
+     '第 10 章 · 1', '第 10 章 · 2',
+     '第 11 章 · 1', '第 11 章 · 2', '第 11 章 · 3',
+     '第 12 章 · 1', '第 12 章 · 2',
+     '第 13 章 · 1', '第 13 章 · 2'])
   order('mlir', ['representations', 'ir-model', 'building-ir', 'values-ssa', 'region-results',
     'loop-carried-values', 'symbols', 'from-tree', 'structured', 'source-to-cpu'].map(n => 'representation/' + n))
   assert(!pages.has('notes/compile/mlir/core/effects.md'))
@@ -144,9 +155,9 @@ test('the directory and collapsed chapters only contain published articles', () 
   const { catalog, pages, sidebar } = readBook(docs)
   const dir = 'book/courses/traditional-compiler/'
   const core = catalog.find(c => c.slug === 'traditional-compiler')
-  assert.equal(core.articles, 30)
-  assert.equal(core.chapters, 8)
-  assert.equal(core.scope, '第 1–8 章')
+  assert.equal(core.articles, 42)
+  assert.equal(core.chapters, 13)
+  assert.equal(core.scope, '第 1–13 章')
   assert.equal(pages.get(dir + 'storage/loads.md').chapter, '数组、地址与可变存储')
   assert.equal(pages.get(dir + 'control-flow/loop-ssa.md').chapter, '沿路径读懂 SSA')
   assert.equal(pages.get(dir + 'project/first-compiler.md').chapter, undefined)

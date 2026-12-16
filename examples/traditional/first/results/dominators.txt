@@ -1,0 +1,15 @@
+mark block Dom parent DF
+A {A} None {}
+B1 {A, B1} A {B1}
+B2 {A, B1, B2} B1 {B1, B3}
+B3 {A, B1, B3} B1 {}
+B4 {A, B1, B2, B4} B2 {B3}
+B5 {A, B1, B2, B5} B2 {B1}
+carry block Dom parent DF
+A {A} None {}
+B1 {A, B1} A {B1}
+B2 {A, B1, B2} B1 {B1}
+B3 {A, B1, B3} B1 {}
+B4 {A, B1, B2, B4} B2 {B6}
+B5 {A, B1, B2, B5} B2 {B6}
+B6 {A, B1, B2, B6} B2 {B1}

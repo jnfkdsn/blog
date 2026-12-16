@@ -194,3 +194,54 @@ python3 check_mlir.py "$bin"
 `check_mlir.py` 从 `shadow.toy`、`update.toy` 和 `branches.toy` 读取五个固定函数。分别将绑定结果交给普通控制流图和第 8 章的 CF、SCF 两个构造器。每个函数取两种条件与从 −12 到 12 的整数，比较显式预期、树、普通图、两份 CPU 程序的结果与调用序列。未使用超出这两份构造器能力的操作，也不以 MLIR 的加法代替小语言的溢出检查。输出的两个模块位于本目录 `runs/frontend-cf.mlir` 和 `runs/frontend-scf.mlir`，编译出的二进制留在 MLIR 实验的 `runs/`。本次文本见本目录 `results/frontend-cf.mlir`、`results/frontend-scf.mlir` 和 `results/mlir-check.txt`。
 
 这几组程序刻意从不同表示开始。这里检查的是给定输入下的结果、调用或诊断。有限次比较不能证明任意输入上的等价性。
+
+## 第 9–13 章　同一份源码的两种 SSA
+
+继续在本目录执行，所需的 Python 版本与原前端相同。可以换成自己写的 `.toy` 文件。`--run` 的实参约定沿用 `frontend.py`，不填 `--run` 就查看 IR。多函数程序执行时用 `--entry` 选择入口。示例中的 `0:2` 从第 0 格开始取两格，共享内存的两个视图可以重叠。
+
+```sh
+python3 frontend.py carry.toy --cfg
+python3 ssa_cli.py carry.toy --method idf
+python3 ssa_cli.py carry.toy --method sealed
+python3 ssa_cli.py carry.toy --memory 3,-1 --run 0:2 2
+python3 ssa_cli.py mark.toy --memory 0,99 --run 0:1 1:1 1
+python3 ssa_cli.py mark.toy --memory 0,99 --run 0:1 0:1 1
+python3 ssa_cli.py parity.toy --entry score --run 3
+```
+
+打印的 `idf` 由 `construct.py` 按裁剪过的迭代支配边界放置 φ，再用栈改名。`sealed` 由 `sealed.py` 按需查找。二者共用 `ssa_ir.py` 的类型、表示与检查器。输入为前端生成的普通 CFG，入口独立，前驱名能唯一标识一条入边。早期 `paths.py` 中手写的 `inc` 等缩写不在这套输入指令中。只处理入口可达块，越界和溢出直接终止当前执行，分析沿正常后继传播。解释器仍逐条执行这些检查。`--run` 先比较树和普通图，再用相同初始输入核对两份 SSA 的返回值或错误、外部调用序列和最终存储。路径列只显示所选函数，不展开被调函数。供小程序使用，没有通用的循环或递归终止判断。
+
+```sh
+python3 ssa_demo.py flow
+python3 ssa_demo.py dominators
+python3 ssa_demo.py construction
+python3 ssa_demo.py edge-live
+python3 ssa_demo.py sealed
+python3 ssa_demo.py --check
+python3 -m unittest discover -v
+```
+
+前五条输出分别见 `results/` 下同名的 `.txt`，`--check` 重新生成并逐一比较，不改文件。`flow` 中的 forward、reverse 表示初始队列次序，到达定义只显示 i，活跃性显示所有名字。`construction` 统计源变量 x、y、i 的候选，另列改名记录、指令和四次改动。`test_flow.py` 枚举四块图，用删块后的可达性和末次写入位置独立检查算法，另用赋值点作标记，直接检查生成的 φ 是否保留相应定义。`test_ssa.py` 从前端重新构造两种形式，另外反转块的交付顺序再做一次按需构造。保留一份故意抄错入边实参的程序，以便区分结构检查与执行对照。
+
+### 块参数对照
+
+复用上文手写的 `merge.mlir`。需要 LLVM/MLIR 20.1.8 含测试 pass 的构建。`test-print-liveness` 放在函数上，关闭并发避免交错打印。下式清理输出中的退格和行末空格，可与 `results/mlir-live.txt` 比较。
+
+```sh
+"$bin/mlir-opt" merge.mlir --mlir-disable-threading \
+  '--pass-pipeline=builtin.module(func.func(test-print-liveness))' -o /dev/null 2>&1 |
+  sed -e 's/ \x08//g;s/ *$//'
+```
+
+### 三个栈槽实验
+
+这一步独立使用 Clang 和 LLVM 14.0.0。在 x86-64 Linux 上生成 `results/slots-before.ll` 与 `results/slots-after.ll`。复跑写到 `runs/` 时，第二个文件首行会随输入路径改变。
+
+```bash
+mkdir -p runs
+clang-14 -S -emit-llvm -O0 -Xclang -disable-O0-optnone \
+  -fno-discard-value-names slots.c -o runs/slots-before.ll
+opt-14 -S -passes=mem2reg -verify-each runs/slots-before.ll -o runs/slots-after.ll
+diff -u results/slots-before.ll runs/slots-before.ll
+diff -u <(tail -n +2 results/slots-after.ll) <(tail -n +2 runs/slots-after.ll)
+```

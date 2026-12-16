@@ -1,0 +1,89 @@
+return x
+prune False for x, y, i only
+  B1 {v2, v3, v4}
+  B6 {v2, v3}
+prune True for x, y, i only
+  B1 {v2, v4}
+  B6 {v2}
+return x + y
+prune False for x, y, i only
+  B1 {v2, v3, v4}
+  B6 {v2, v3}
+prune True for x, y, i only
+  B1 {v2, v3, v4}
+  B6 {v2, v3}
+A push v2 v2.3
+A push v3 v3.1
+A push v4 v4.2
+A edge B1 v2.1 v2.3
+A edge B1 v4.1 v4.2
+B1 push v2 v2.1
+B1 push v4 v4.1
+B1 push t0 t0.1
+B2 push t1 t1.1
+B2 push t2 t2.1
+B2 push t3 t3.1
+B4 push t4 t4.1
+B4 push t5 t5.1
+B4 push t6 t6.1
+B4 push v2 v2.4
+B4 push v3 v3.2
+B4 edge B6 v2.2 v2.4
+B4 pop v3 v3.2
+B4 pop v2 v2.4
+B4 pop t6 t6.1
+B4 pop t5 t5.1
+B4 pop t4 t4.1
+B5 edge B6 v2.2 v2.1
+B6 push v2 v2.2
+B6 push t7 t7.1
+B6 push v4 v4.3
+B6 edge B1 v2.1 v2.2
+B6 edge B1 v4.1 v4.3
+B6 pop v4 v4.3
+B6 pop t7 t7.1
+B6 pop v2 v2.2
+B2 pop t3 t3.1
+B2 pop t2 t2.1
+B2 pop t1 t1.1
+B1 pop t0 t0.1
+B1 pop v4 v4.1
+B1 pop v2 v2.1
+A pop v4 v4.2
+A pop v3 v3.1
+A pop v2 v2.3
+A
+  set v2.3 10
+  set v3.1 0
+  set v4.2 0
+  jump B1
+B1
+  v2.1 = phi [v2.3, A] [v2.2, B6]
+  v4.1 = phi [v4.2, A] [v4.3, B6]
+  lt t0.1 v4.1 v1
+  br t0.1 B2 B3
+B2
+  addr t1.1 v0 v4.1
+  load t2.1 t1.1
+  lt t3.1 0 t2.1
+  br t3.1 B4 B5
+B3
+  ret v2.1
+B4
+  addr t4.1 v0 v4.1
+  load t5.1 t4.1
+  add t6.1 v2.1 t5.1
+  set v2.4 t6.1
+  set v3.2 v4.1
+  jump B6
+B5
+  jump B6
+B6
+  v2.2 = phi [v2.4, B4] [v2.1, B5]
+  add t7.1 v4.1 1
+  set v4.3 t7.1
+  jump B1
+v2.4 rejected: v2.4 unavailable at B5:0
+t0.1 rejected: phi type mismatch at B6
+v2.3 passes: 10 [] ['A', 'B1', 'B2', 'B4', 'B6', 'B1', 'B2', 'B5', 'B6', 'B1', 'B3']
+v2.1 passes: 13 [] ['A', 'B1', 'B2', 'B4', 'B6', 'B1', 'B2', 'B5', 'B6', 'B1', 'B3']

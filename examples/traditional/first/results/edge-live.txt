@@ -1,0 +1,62 @@
+A
+  addr t0.1 v0 0
+  load t1.1 t0.1
+  set v3.1 t1.1
+  set v4.3 0
+  jump B1
+B1
+  v4.1 = phi [v4.3, A] [v4.4, B5]
+  lt t2.1 v4.1 v2
+  br t2.1 B2 B3
+B2
+  add t3.1 v4.1 1
+  set v4.4 t3.1
+  lt t4.1 v3.1 v4.4
+  br t4.1 B4 B5
+B3
+  v4.2 = phi [v4.1, B1] [v4.4, B4]
+  addr t7.1 v0 0
+  load t8.1 t7.1
+  sub t9.1 v4.2 t8.1
+  ret t9.1
+B4
+  addr t5.1 v1 0
+  call t6.1 v4.4
+  store t5.1 t6.1
+  jump B3
+B5
+  jump B1
+A in {v0, v1, v2} out {v0, v1, v2, v3.1, v4.3}
+B1 in {v0, v1, v2, v3.1} out {v0, v1, v2, v3.1, v4.1}
+B2 in {v0, v1, v2, v3.1, v4.1} out {v0, v1, v2, v3.1, v4.4}
+B3 in {v0} out {}
+B4 in {v0, v1, v4.4} out {v0, v4.4}
+B5 in {v0, v1, v2, v3.1, v4.4} out {v0, v1, v2, v3.1, v4.4}
+A -> B1 {v0, v1, v2, v3.1, v4.3}
+B1 -> B2 {v0, v1, v2, v3.1, v4.1}
+B1 -> B3 {v0, v4.1}
+B2 -> B4 {v0, v1, v4.4}
+B2 -> B5 {v0, v1, v2, v3.1, v4.4}
+B4 -> B3 {v0, v4.4}
+B5 -> B1 {v0, v1, v2, v3.1, v4.4}
+A
+  jump H
+H
+  x = phi [v0, A] [y, T]
+  y = phi [v1, A] [x, T]
+  i = phi [0, A] [next, T]
+  lt more i n
+  br more T X
+T
+  add next i 1
+  jump H
+X
+  mul t x 10
+  add r t y
+  ret r
+swap 0 25
+swap 1 52
+swap 2 25
+copy at AJ [2, 5, 8]
+copy at A [2, 2, 8]
+copy at J [2, 5, 7]

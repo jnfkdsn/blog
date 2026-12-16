@@ -1,0 +1,105 @@
+Testing : choose
+// ---- Liveness -----
+// - Block: 0
+// --- LiveIn:
+// --- LiveOut: arg1@0
+// --- BeginLivenessIntervals
+// --- EndLivenessIntervals
+// --- BeginCurrentlyLive
+//     cf.cond_br %arg0, ^bb1, ^bb2 [arg0@0 arg1@0]
+// --- EndCurrentlyLive
+// - Block: 1
+// --- LiveIn: arg1@0
+// --- LiveOut:
+// --- BeginLivenessIntervals
+// val_2 :
+//     %c1_i32 = arith.constant 1 : i32
+//     %0 = arith.addi %arg1, %c1_i32 : i32
+// val_3 :
+//     %0 = arith.addi %arg1, %c1_i32 : i32
+//     cf.br ^bb3(%0 : i32)
+// --- EndLivenessIntervals
+// --- BeginCurrentlyLive
+//     %c1_i32 = arith.constant 1 : i32 [arg1@0 val_2]
+//     %0 = arith.addi %arg1, %c1_i32 : i32 [arg1@0 val_2 val_3]
+//     cf.br ^bb3(%0 : i32) [val_3]
+// --- EndCurrentlyLive
+// - Block: 2
+// --- LiveIn: arg1@0
+// --- LiveOut:
+// --- BeginLivenessIntervals
+// --- EndLivenessIntervals
+// --- BeginCurrentlyLive
+//     cf.br ^bb3(%arg1 : i32) [arg1@0]
+// --- EndCurrentlyLive
+// - Block: 3
+// --- LiveIn:
+// --- LiveOut:
+// --- BeginLivenessIntervals
+// --- EndLivenessIntervals
+// --- BeginCurrentlyLive
+//     func.return %1 : i32 [arg0@3]
+// --- EndCurrentlyLive
+// -------------------
+Testing : repeat
+// ---- Liveness -----
+// - Block: 0
+// --- LiveIn:
+// --- LiveOut: arg0@0 val_3
+// --- BeginLivenessIntervals
+// val_2 :
+//     %c0_i32 = arith.constant 0 : i32
+//     %c1_i32 = arith.constant 1 : i32
+//     cf.br ^bb1(%c0_i32, %arg1 : i32, i32)
+// val_3 :
+//     %c1_i32 = arith.constant 1 : i32
+//     cf.br ^bb1(%c0_i32, %arg1 : i32, i32)
+//     %2 = arith.cmpi slt, %0, %arg0 : i32
+//     cf.cond_br %2, ^bb2, ^bb3
+//     %3 = arith.addi %1, %c1_i32 : i32
+//     %4 = arith.addi %0, %c1_i32 : i32
+//     cf.br ^bb1(%4, %3 : i32, i32)
+// --- EndLivenessIntervals
+// --- BeginCurrentlyLive
+//     %c0_i32 = arith.constant 0 : i32 [arg0@0 arg1@0 val_2]
+//     %c1_i32 = arith.constant 1 : i32 [arg0@0 arg1@0 val_2 val_3]
+//     cf.br ^bb1(%c0_i32, %arg1 : i32, i32) [arg0@0 arg1@0 val_2 val_3]
+// --- EndCurrentlyLive
+// - Block: 1
+// --- LiveIn: arg0@0 val_3
+// --- LiveOut: arg0@0 val_3 arg0@1 arg1@1
+// --- BeginLivenessIntervals
+// val_6 :
+//     %2 = arith.cmpi slt, %0, %arg0 : i32
+//     cf.cond_br %2, ^bb2, ^bb3
+// --- EndLivenessIntervals
+// --- BeginCurrentlyLive
+//     %2 = arith.cmpi slt, %0, %arg0 : i32 [arg0@0 val_3 arg0@1 arg1@1 val_6]
+//     cf.cond_br %2, ^bb2, ^bb3 [arg0@0 val_3 arg0@1 arg1@1 val_6]
+// --- EndCurrentlyLive
+// - Block: 2
+// --- LiveIn: arg0@0 val_3 arg0@1 arg1@1
+// --- LiveOut: arg0@0 val_3
+// --- BeginLivenessIntervals
+// val_7 :
+//     %3 = arith.addi %1, %c1_i32 : i32
+//     %4 = arith.addi %0, %c1_i32 : i32
+//     cf.br ^bb1(%4, %3 : i32, i32)
+// val_8 :
+//     %4 = arith.addi %0, %c1_i32 : i32
+//     cf.br ^bb1(%4, %3 : i32, i32)
+// --- EndLivenessIntervals
+// --- BeginCurrentlyLive
+//     %3 = arith.addi %1, %c1_i32 : i32 [arg0@0 val_3 arg0@1 arg1@1 val_7]
+//     %4 = arith.addi %0, %c1_i32 : i32 [arg0@0 val_3 arg0@1 val_7 val_8]
+//     cf.br ^bb1(%4, %3 : i32, i32) [arg0@0 val_3 val_7 val_8]
+// --- EndCurrentlyLive
+// - Block: 3
+// --- LiveIn: arg1@1
+// --- LiveOut:
+// --- BeginLivenessIntervals
+// --- EndLivenessIntervals
+// --- BeginCurrentlyLive
+//     func.return %1 : i32 [arg1@1]
+// --- EndCurrentlyLive
+// -------------------

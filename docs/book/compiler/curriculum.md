@@ -768,41 +768,58 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-traditional-compiler-3" class="outline-topic"><span>由路径事实构造 SSA</span><a href="#course-traditional-compiler">回到课首 ↑</a></p>
 
 <details id="chapter-traditional-compiler-9" class="outline-chapter" data-keys="活跃性、到达定义、工作队列">
-<summary><span>9</span><strong>数据流方程与迭代求解</strong><small>规划中</small></summary>
+<summary><span>9</span><strong>数据流方程与迭代求解</strong><small>正文</small></summary>
 <p class="chapter-points"><b>定义沿路径到达</b>　从 mark 的一次读取反查所有可能的定义 · 每个块生成的定义与覆盖的旧定义（gen、kill） · 合成块传递函数 · 入口、空块与不可达块</p>
 <p class="chapter-points"><b>逆向求活跃变量</b>　先于本块首次赋值的读取 · use 与 def 的区别 · 沿后继求活出和活入 · 回边使哪一项重新入队</p>
 <p class="chapter-points"><b>求解与证明</b>　有一路可能与每路必然 · 并、交与边界初值 · 由单调性和有限高度证明迭代终止 · 用不同队列次序重算</p>
 
+- 正文　[到达定义与块传递函数](../../book/courses/traditional-compiler/construction/reaching.md)
+- 正文　[活跃变量与逆向数据流](../../book/courses/traditional-compiler/construction/liveness.md)
+- 正文　[工作队列与不动点](../../book/courses/traditional-compiler/construction/fixed-point.md)
+
 </details>
 
 <details id="chapter-traditional-compiler-10" class="outline-chapter" data-keys="支配边界、支配树">
-<summary><span>10</span><strong>支配树与支配边界</strong><small>可参阅</small></summary>
+<summary><span>10</span><strong>支配树与支配边界</strong><small>正文</small></summary>
 <p class="chapter-points"><b>从路径到树</b>　可达块的支配集合与直接支配 · 沿树查询与块内指令次序 · 删除一个块后验证支配关系</p>
 <p class="chapter-points"><b>从树到边界</b>　沿合流点的前驱回溯 · 循环头为何可能属于自己的边界 · 自然循环和多入口循环</p>
+
+- 正文　[从路径交集到支配树](../../book/courses/traditional-compiler/construction/dominators.md)
+- 正文　[支配边界与循环回边](../../book/courses/traditional-compiler/construction/frontier.md)
 
 参阅　[支配的直觉](../../book/courses/traditional-compiler/control-flow/dominance.md#dominator)
 
 </details>
 
 <details id="chapter-traditional-compiler-11" class="outline-chapter" data-keys="ssa 构造、裁剪 ssa、迭代支配边界">
-<summary><span>11</span><strong>基于支配边界的 SSA 构造</strong><small>规划中</small></summary>
+<summary><span>11</span><strong>基于支配边界的 SSA 构造</strong><small>正文</small></summary>
 <p class="chapter-points"><b>放置 φ</b>　按声明身份收集定义块 · 迭代支配边界 · 合流产生新定义时为何再查一次</p>
-<p class="chapter-points"><b>重命名与验证</b>　沿支配树压栈与恢复 · 填写后继参数 · 作用域、未初始化路径与 SSA 验证器</p>
 <p class="chapter-points"><b>裁剪</b>　用第 9 章的原变量活入集合省去无用的 φ · 增加一个使用者后重新构造</p>
+<p class="chapter-points"><b>重命名与验证</b>　沿支配树压栈与恢复 · 填写后继参数 · 作用域、未初始化路径与 SSA 验证器</p>
+
+- 正文　[迭代支配边界与 φ 的放置](../../book/courses/traditional-compiler/construction/placement.md)
+- 正文　[沿支配树重命名](../../book/courses/traditional-compiler/construction/rename.md)
+- 正文　[SSA 验证器与一处合法的错译](../../book/courses/traditional-compiler/construction/verify.md)
 
 </details>
 
 <details id="chapter-traditional-compiler-12" class="outline-chapter" data-keys="沿边活跃性">
-<summary><span>12</span><strong>φ 的沿边使用与 SSA 活跃性</strong><small>规划中</small></summary>
+<summary><span>12</span><strong>φ 的沿边使用与 SSA 活跃性</strong><small>正文</small></summary>
 <p class="chapter-points"><b>把使用放在边上</b>　原变量活入与改名后的值活跃 · 为什么同一 φ 的两个输入分别在不同入边上使用 · 块头定义与沿边使用的传递方程</p>
 <p class="chapter-points"><b>在循环上核对</b>　循环回传与临界边 · 对照显式跳转实参与块参数 · 为退出 SSA 的并行复制标出位置</p>
+
+- 正文　[φ 的沿边使用与 SSA 活跃性](../../book/courses/traditional-compiler/construction/edge-live.md)
+- 正文　[临界边与并行复制](../../book/courses/traditional-compiler/construction/copies.md)
 
 </details>
 
 <details id="chapter-traditional-compiler-13" class="outline-chapter" data-keys="封闭基本块">
-<summary><span>13</span><strong>按需构造 SSA 与局部变量提升</strong><small>可参阅</small></summary>
+<summary><span>13</span><strong>按需构造 SSA 与局部变量提升</strong><small>正文</small></summary>
 <p class="chapter-points"><b>按需构造</b>　已知前驱时递归查定义并缓存 · 未接好的回边、临时 φ 与封闭基本块 · 平凡 φ 消解与使用者更新 · 对照先建 CFG 再改名</p>
 <p class="chapter-points"><b>从内存提升</b>　辨认可提升的栈槽 · 将读写替换成 SSA 使用与定义 · 地址逃逸、不可提升对象与仍留在内存的数组</p>
+
+- 正文　[按需构造 SSA 与封闭基本块](../../book/courses/traditional-compiler/construction/sealed.md)
+- 正文　[从栈槽到 SSA 值的局部变量提升](../../book/courses/traditional-compiler/construction/promotion.md)
 
 参阅　[局部变量提升](../../book/courses/traditional-compiler/control-flow/loop-ssa.md#mem2reg)
 

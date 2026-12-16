@@ -1,0 +1,92 @@
+reaching forward 10 visits
+  A {} -> {A:4} queue B1 B2 B3 B4 B5
+  B1 {} -> {A:4} queue B2 B3 B4 B5
+  B2 {} -> {B2:2} queue B3 B4 B5
+  B3 {} -> {A:4} queue B4 B5
+  B4 {} -> {B2:2} queue B5 B3
+  B5 {} -> {B2:2} queue B3 B1
+  B3 {A:4} -> {A:4, B2:2} queue B1
+  B1 {A:4} -> {A:4, B2:2} queue B2 B3
+  B2 {B2:2} -> {B2:2} queue B3
+  B3 {A:4, B2:2} -> {A:4, B2:2} queue
+reaching reverse 20 visits
+  B5 {} -> {} queue B4 B3 B2 B1 A
+  B4 {} -> {} queue B3 B2 B1 A
+  B3 {} -> {} queue B2 B1 A
+  B2 {} -> {B2:2} queue B1 A B4 B5
+  B1 {} -> {} queue A B4 B5 B2 B3
+  A {} -> {A:4} queue B4 B5 B2 B3 B1
+  B4 {} -> {B2:2} queue B5 B2 B3 B1
+  B5 {} -> {B2:2} queue B2 B3 B1
+  B2 {B2:2} -> {B2:2} queue B3 B1 B4 B5
+  B3 {} -> {B2:2} queue B1 B4 B5
+  B1 {} -> {A:4, B2:2} queue B4 B5 B2 B3
+  B4 {B2:2} -> {B2:2} queue B5 B2 B3
+  B5 {B2:2} -> {B2:2} queue B2 B3 B1
+  B2 {B2:2} -> {B2:2} queue B3 B1 B4 B5
+  B3 {B2:2} -> {A:4, B2:2} queue B1 B4 B5
+  B1 {A:4, B2:2} -> {A:4, B2:2} queue B4 B5
+  B4 {B2:2} -> {B2:2} queue B5 B3
+  B5 {B2:2} -> {B2:2} queue B3 B1
+  B3 {A:4, B2:2} -> {A:4, B2:2} queue B1
+  B1 {A:4, B2:2} -> {A:4, B2:2} queue
+liveness forward 16 visits
+  A {} -> {v0} queue B1 B2 B3 B4 B5
+  B1 {} -> {v2, v4} queue B2 B3 B4 B5 A
+  B2 {} -> {v3, v4} queue B3 B4 B5 A B1
+  B3 {} -> {v0, v4} queue B4 B5 A B1
+  B4 {} -> {v0, v1, v4} queue B5 A B1 B2
+  B5 {} -> {v2, v4} queue A B1 B2
+  A {v0} -> {v0, v2} queue B1 B2
+  B1 {v2, v4} -> {v0, v2, v3, v4} queue B2 A B5
+  B2 {v3, v4} -> {v0, v1, v2, v3, v4} queue A B5 B1
+  A {v0, v2} -> {v0, v2} queue B5 B1
+  B5 {v2, v4} -> {v0, v2, v3, v4} queue B1 B2
+  B1 {v0, v2, v3, v4} -> {v0, v1, v2, v3, v4} queue B2 A B5
+  B2 {v0, v1, v2, v3, v4} -> {v0, v1, v2, v3, v4} queue A B5
+  A {v0, v2} -> {v0, v1, v2} queue B5
+  B5 {v0, v2, v3, v4} -> {v0, v1, v2, v3, v4} queue B2
+  B2 {v0, v1, v2, v3, v4} -> {v0, v1, v2, v3, v4} queue
+liveness reverse 10 visits
+  B5 {} -> {} queue B4 B3 B2 B1 A
+  B4 {} -> {v1, v4} queue B3 B2 B1 A
+  B3 {} -> {v0, v4} queue B2 B1 A B4
+  B2 {} -> {v1, v3, v4} queue B1 A B4
+  B1 {} -> {v0, v1, v2, v3, v4} queue A B4 B5
+  A {} -> {v0, v1, v2} queue B4 B5
+  B4 {v1, v4} -> {v0, v1, v4} queue B5 B2
+  B5 {} -> {v0, v1, v2, v3, v4} queue B2
+  B2 {v1, v3, v4} -> {v0, v1, v2, v3, v4} queue B1
+  B1 {v0, v1, v2, v3, v4} -> {v0, v1, v2, v3, v4} queue
+available forward 8 visits
+  A {add v4 1, lt v3 v4, lt v4 v2, sub v4 t8} -> {} queue B1 B2 B3 B4 B5
+  B1 {add v4 1, lt v3 v4, lt v4 v2, sub v4 t8} -> {lt v4 v2} queue B2 B3 B4 B5
+  B2 {add v4 1, lt v3 v4, lt v4 v2, sub v4 t8} -> {lt v3 v4} queue B3 B4 B5
+  B3 {add v4 1, lt v3 v4, lt v4 v2, sub v4 t8} -> {lt v4 v2, sub v4 t8} queue B4 B5
+  B4 {add v4 1, lt v3 v4, lt v4 v2, sub v4 t8} -> {lt v3 v4} queue B5 B3
+  B5 {add v4 1, lt v3 v4, lt v4 v2, sub v4 t8} -> {lt v3 v4} queue B3 B1
+  B3 {lt v4 v2, sub v4 t8} -> {sub v4 t8} queue B1
+  B1 {lt v4 v2} -> {lt v4 v2} queue
+available reverse 11 visits
+  B5 {add v4 1, lt v3 v4, lt v4 v2, sub v4 t8} -> {add v4 1, lt v3 v4, lt v4 v2, sub v4 t8} queue B4 B3 B2 B1 A
+  B4 {add v4 1, lt v3 v4, lt v4 v2, sub v4 t8} -> {add v4 1, lt v3 v4, lt v4 v2, sub v4 t8} queue B3 B2 B1 A
+  B3 {add v4 1, lt v3 v4, lt v4 v2, sub v4 t8} -> {add v4 1, lt v3 v4, lt v4 v2, sub v4 t8} queue B2 B1 A
+  B2 {add v4 1, lt v3 v4, lt v4 v2, sub v4 t8} -> {lt v3 v4} queue B1 A B4 B5
+  B1 {add v4 1, lt v3 v4, lt v4 v2, sub v4 t8} -> {add v4 1, lt v3 v4, lt v4 v2, sub v4 t8} queue A B4 B5
+  A {add v4 1, lt v3 v4, lt v4 v2, sub v4 t8} -> {} queue B4 B5 B1
+  B4 {add v4 1, lt v3 v4, lt v4 v2, sub v4 t8} -> {lt v3 v4} queue B5 B1 B3
+  B5 {add v4 1, lt v3 v4, lt v4 v2, sub v4 t8} -> {lt v3 v4} queue B1 B3
+  B1 {add v4 1, lt v3 v4, lt v4 v2, sub v4 t8} -> {lt v4 v2} queue B3 B2
+  B3 {add v4 1, lt v3 v4, lt v4 v2, sub v4 t8} -> {sub v4 t8} queue B2
+  B2 {lt v3 v4} -> {lt v3 v4} queue
+block RD-in(i) RD-out(i) LIVE-in LIVE-out
+A {} {A:4} {v0, v1, v2} {v0, v1, v2, v3, v4}
+B1 {A:4, B2:2} {A:4, B2:2} {v0, v1, v2, v3, v4} {v0, v1, v2, v3, v4}
+B2 {A:4, B2:2} {B2:2} {v0, v1, v2, v3, v4} {v0, v1, v2, v3, v4}
+B3 {A:4, B2:2} {A:4, B2:2} {v0, v4} {}
+B4 {B2:2} {B2:2} {v0, v1, v4} {v0, v4}
+B5 {B2:2} {B2:2} {v0, v1, v2, v3, v4} {v0, v1, v2, v3, v4}
+2 0 A->B1->B3 ret -2 calls [] memory [2, 99]
+2 1 A->B1->B2->B5->B1->B3 ret -1 calls [] memory [2, 99]
+0 1 A->B1->B2->B4->B3 ret 1 calls [1] memory [0, 1]
+2 2 A->B1->B2->B5->B1->B2->B5->B1->B3 ret 0 calls [] memory [2, 99]
