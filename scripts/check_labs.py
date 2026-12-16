@@ -254,6 +254,7 @@ def main():
                         "reference package includes unrelated projects")
                 run(folder, "python3", "-m", "unittest", "tests.test_driver")
             elif key == "semantics":
+                run(folder, "python3", "effects.py", "--check")
                 run(folder, "python3", "-m", "unittest", "discover")
             elif key == "workshop":
                 workshop(folder, output)

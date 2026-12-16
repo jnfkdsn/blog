@@ -560,16 +560,24 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-programming-languages-2" class="outline-topic"><span>可变存储与程序效果</span></p>
 
 <details id="chapter-programming-languages-3" class="outline-chapter" data-keys="">
-<summary><span>3</span><strong>存储、引用与求值次序</strong><small>可参阅</small></summary>
-<p class="chapter-points">名字、位置与存储 · 引用与别名 · 分配、写入和例外 · 同一表达式求两次的后果</p>
+<summary><span>3</span><strong>存储、引用与求值次序</strong><small>正文</small></summary>
+<p class="chapter-points">引用值与可变名字 · 状态传递和赋值 · 分配时刻与共享 · 新鲜位置与重命名证明</p>
 
-参阅　[存储、赋值与求值顺序](../../book/courses/programming-languages/evaluation.md#加入赋值后-表里应该放什么)
+- 正文　[引用、别名与闭包里的位置](../../book/courses/programming-languages/storage/locations.md)
+- 正文　[存储传递与从左到右的求值](../../book/courses/programming-languages/storage/sequence.md)
+- 正文　[函数调用、共享状态与重复求值](../../book/courses/programming-languages/storage/sharing.md)
+- 正文　[新鲜位置与存储的重命名](../../book/courses/programming-languages/storage/fresh.md)
 
 </details>
 
 <details id="chapter-programming-languages-4" class="outline-chapter" data-keys="">
-<summary><span>4</span><strong>异常、控制与可观察效果</strong><small>规划中</small></summary>
-<p class="chapter-points">正常结果与异常传播 · 处理程序的上下文 · 发散与提前求值 · 重排两个带效果的操作何时能被外界观察</p>
+<summary><span>4</span><strong>异常、控制与可观察效果</strong><small>正文</small></summary>
+<p class="chapter-points">正常返回和异常抛出 · 处理范围与栈展开 · 提前求值与发散 · 从读写依赖证明交换条件</p>
+
+- 正文　[异常传播与处理后的存储](../../book/courses/programming-languages/effects/exceptions.md)
+- 正文　[求值上下文、控制栈与异常处理范围](../../book/courses/programming-languages/effects/frames.md)
+- 正文　[提前求值、失败与发散](../../book/courses/programming-languages/effects/speculation.md)
+- 正文　[两个计算何时可以交换次序](../../book/courses/programming-languages/effects/commute.md)
 
 </details>
 

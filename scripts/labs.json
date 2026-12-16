@@ -24,7 +24,7 @@
       "programming-languages/semantics"
     ],
     "command": "python3 examples.py --check",
-    "expect": "在 shadow 里，词法作用域下的结果是 3。换成动态作用域后结果变为 11。"
+    "expect": "在 shadow 里，词法作用域下的结果是 3。换成动态作用域后结果变为 11。第 3–4 章用 python3 effects.py --trace rescue 观察异常怎样退出等待中的计算。"
   },
   "mlir": {
     "title": "MLIR 与多层中间表示",

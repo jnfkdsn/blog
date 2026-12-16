@@ -1,4 +1,8 @@
-# 表达式、函数与操作语义
+# 编程语言与程序语义
+
+前两章用纯表达式和函数。第 3–4 章从可变存储与程序效果开始，另有两种带存储的实现。
+
+## 第 1–2 章　表达式、函数与操作语义
 
 在 blog 仓库的 examples/programming-languages/semantics 目录使用 Python 3.10 以上运行，只依赖标准库。文件可以从已发布仓库整体取得。使用命令行逐步观察时，先执行 python3 进入交互环境，或将文章的 Python 片段另存为同目录下的脚本。
 
@@ -28,3 +32,45 @@ print(show(readback(evaluate(returned))))
 ```
 
 闭包中保留普通值。课程导读中的赋值、引用、调用日志和机器整数溢出均不在本专题的执行范围内。
+
+## 第 3–4 章　可变存储与程序效果
+
+```sh
+python3 effects.py --check
+python3 effects.py --trace share
+python3 effects.py --trace rescue
+python3 -m unittest tests.test_effects
+```
+
+[全部输入](./effects.py)由第 1–2 章的构造器和 [新增构造器](./core/effects.py)组成。每次求值从空环境、空存储开始。`evaluate` 按大步规则递归求值，[execute](./core/frames.py)逐步维护求值、返回和抛出三种状态。它们共享语法、闭包和值的表示，不相互调用。先用手推结果作对照，两个实现也可能误读同一条规定。
+
+| 自己想查什么 | 输入名与观察 |
+|---|---|
+| 闭包记住哪格 | `share` 和 `copy` 的 read 使用相同的名字。观察存储何时增加一格，`target` 再让目标表达式自己产生写入 |
+| 什么时候可以重复求值 | `one`、`two` 改变 make 的调用次数。`cycle` 用一格保存能读回自身的函数 |
+| 抛出以后还有谁在等 | `rescue` 的三行 throw 对照 `escape`、`late`。`scope` 改变主体里的同名变量，`nested` 再抛一次 |
+| 跳过一次计算有何影响 | `guard` 和 `early` 采用检查加法。`prefix` 和 `lost` 把一次输出放到循环两侧 |
+| 两次写能否交换 | `writes-a-r` 中 a 为 1 时两引用共享一格，r 为 1 时交换写入顺序 |
+
+`--trace` 每行记录一步开始时的状态。`eval` 后写正在处理的运算，`return` 或 `throw` 后写传出的值。`frames` 从外到内，最右侧是栈顶。`left` 表示还在等二元运算的左值，`right` 表示已保留左值，`seq` 表示等第一段完成后继续，`catch` 是处理帧。`cells` 按分配顺序展示全部格子，`events` 只列出已经发生的外部输出。若要检查存储里的完整闭包，在 Python 中取 `r = execute(t, record=True)`。每条 `r.trace` 的第 4 项保留当时的存储快照，`r.store` 保留结束时的存储。闭包的 `.env` 是定义环境。轨迹只记录帧名，检查求值时的当前环境要在 `execute` 里观察 `rho`。
+
+`value`、`raised`、`error`、`stuck` 分别表示值、未处理的显式异常、不可恢复的失败和缺少规则。`limit` 只表示本次没有继续计算。两套预算单位不同。递归实现遇到 `loop` 直接报告耗尽，显式栈仍会执行到上限。只在相同观察点比较有限前缀。`--check` 核对[文字记录](./results/effects.txt)与[图中数据](./results/effects.json)。输出用 `closure` 省略环境，不能用两个相同的占位词证明闭包等价。
+
+### 独立实验　失败以后看见哪个位置
+
+不修改包里的构造器或答案。在自己的目录写一份能被两个解释器分别执行的新程序。先让处理式看到失败前的写入，再只改变一处绑定，使处理式读到原值。两份程序里要有相同的一次外部输出。不要在处理式里直接写预期的整数。
+
+先画出分配、形成闭包、第一次写入、抛出和进入处理式五个时刻。标出每次实际能找到的位置与内容。再准备两次尽量相似的运行，令其中一次把编号从 41 开始，检查自己的判断有没有依赖具体位置编号。
+
+```python
+from core.effects import evaluate
+from core.frames import execute
+
+# t 由自己的程序提供
+a = evaluate(t)
+b = execute(t, start=41, record=True)
+print(a.status, a.value, a.store, a.events)
+print(b.status, b.value, b.store, b.events)
+```
+
+提交两份程序、预期、对应表和第一次不同的状态。另在一个本地副本中故意把处理式改成读取旧存储。用原测试抓出它，再缩小输入。若修改前后的返回值恰好一样，换一次写入的目标，检查原来观察的到底是哪一格。最后说清实验能否区分外部输出回滚和内部写入回滚。

@@ -1,0 +1,49 @@
+{
+  "share": {
+    "old": [
+      2,
+      10
+    ],
+    "new": [
+      7,
+      10
+    ],
+    "target": 0,
+    "value": 17
+  },
+  "copy": {
+    "old": [
+      2,
+      2,
+      10
+    ],
+    "new": [
+      2,
+      7,
+      10
+    ],
+    "target": 1,
+    "value": 12
+  },
+  "rescue": {
+    "frames": [
+      [
+        "catch",
+        "emit",
+        "left"
+      ],
+      [
+        "catch",
+        "emit"
+      ],
+      [
+        "catch"
+      ]
+    ],
+    "value": 9,
+    "events": [
+      7
+    ],
+    "cell": 7
+  }
+}
