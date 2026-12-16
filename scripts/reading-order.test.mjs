@@ -64,6 +64,13 @@ test('language-model concepts can be found at the section that explains them', (
     packing: ['文档边界', '位置编号', '有效目标', '损失权重'],
     embeddings: ['经验条件熵', '词表投影', 'softmax'],
     tying: ['权重绑定', '中心差分', '梯度下降'],
+    paths: ['因果卷积', '感受野', '因果解码器'], lookup: ['查询', '加权平均', '分数的梯度', '查表'],
+    scores: ['方差', '分数差', '因果掩码', '全掩码'], heads: ['合头', '输出投影'],
+    position: ['RoPE', '相对偏置', '部分旋转'], residual: ['RMSNorm', 'Pre-LN'],
+    ffn: ['SwiGLU', '注意力输出门', '零值候选'], decoder: ['参数形状', '残差更新'],
+    retrieval: ['直接读取', '相对偏好', '替换'], llama: ['Llama', '通道配对', '词表分数'],
+    prediction: ['末端归一化', '输入端'], encoder: ['遮盖预测', '双向'],
+    cross: ['交叉注意力', '改动源句', '完整结构'],
   })) {
     for (const query of queries) {
       const hits = filterDirectory(catalog, query).flatMap(([, courses]) => courses.flatMap(c => c.matches))
@@ -139,9 +146,13 @@ test('chapter numbers stay distinct from article order and supplementary materia
     return articles.slice(1)
   }
   const lm = order('language-models',
-    ['probability', 'bpe', 'teacher-forcing', 'packing', 'embeddings', 'tying'].map(n => 'text/' + n))
+    ['probability', 'bpe', 'teacher-forcing', 'packing', 'embeddings', 'tying'].map(n => 'text/' + n)
+      .concat(['paths', 'lookup', 'scores', 'heads', 'position', 'residual', 'ffn', 'decoder',
+        'prediction', 'retrieval', 'llama', 'encoder', 'cross'].map(n => 'transformer/' + n)))
   assert.deepEqual(lm.map(p => p.entry.text.split('　')[0]),
-    ['第 1 章', '第 2 章', '第 3 章 · 1', '第 3 章 · 2', '第 4 章 · 1', '第 4 章 · 2'])
+    ['第 1 章', '第 2 章', '第 3 章 · 1', '第 3 章 · 2', '第 4 章 · 1', '第 4 章 · 2',
+     '第 5 章 · 1', '第 5 章 · 2', '第 6 章 · 1', '第 6 章 · 2', '第 7 章',
+     '第 8 章 · 1', '第 8 章 · 2', '第 9 章 · 1', '第 9 章 · 2', '第 9 章 · 3', '第 9 章 · 4', '第 10 章 · 1', '第 10 章 · 2'])
   const core = order('traditional-compiler', ['frontend/source-to-function',
     'frontend/tokens', 'frontend/automata', 'frontend/scanner',
     'frontend/prediction', 'frontend/descent', 'frontend/binding-power', 'frontend/diagnostics',
@@ -188,9 +199,9 @@ test('the directory and collapsed chapters only contain published articles', () 
   const dir = 'book/courses/traditional-compiler/'
   const core = catalog.find(c => c.slug === 'traditional-compiler')
   const lm = catalog.find(c => c.slug === 'language-models')
-  assert.equal(lm.articles, 6)
-  assert.equal(lm.scope, '第 1–4 章')
-  assert.equal(lm.chapters, 4)
+  assert.equal(lm.articles, 19)
+  assert.equal(lm.scope, '第 1–10 章')
+  assert.equal(lm.chapters, 10)
   assert.equal(core.articles, 56)
   assert.equal(core.chapters, 17)
   assert.equal(core.scope, '第 1–17 章')

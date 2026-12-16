@@ -4,7 +4,7 @@
 
 ## 从一句话怎样变成训练数据开始
 
-[Transformer 与现代语言模型](../courses/language-models/index.md)从八条短报讲起。先给一句话算概率，再看它怎样变成一组预测题。最后训练两个小网络，观察多看一个字能给预测带来多大的变化。
+[Transformer 与现代语言模型](../courses/language-models/index.md)从八条短报讲起。先给一句话算概率，再看它怎样变成一组预测题。接着从[前文怎样抵达当前位置](../courses/language-models/transformer/paths.md)进入 Transformer，沿[两层解码器](../courses/language-models/transformer/decoder.md)追到生成，再看[翻译中的交叉注意力](../courses/language-models/transformer/cross.md)。
 
 ## 从已有权重出发
 

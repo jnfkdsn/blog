@@ -1,0 +1,33 @@
+manual lookup 486 min color margin 0.33333333333333326
+unadjusted 3D scaled lookup 0.5267819031669226
+first layer, columns 8 any head selects record 399 no head 87
+first layer, columns 3 any head selects record 450 no head 36
+trained color predictions correct 486
+问甲 answer 红 p 0.9996553765080756
+layer 1 correct column [0.9382549, 0.0495535, 0.8912022] top columns [0, 6, 0]
+layer 2 correct column [0.0005864, 0.2513242, 0.028862] top columns [6, 1, 7]
+问乙 answer 蓝 p 0.9995097068270545
+layer 1 correct column [0.1189322, 0.0032358, 0.1712793] top columns [7, 6, 2]
+layer 2 correct column [5.56e-05, 0.4730603, 0.2100532] top columns [6, 1, 7]
+问丙 answer 绿 p 0.999515068023979
+layer 1 correct column [0.0739803, 0.0001245, 0.9992487] top columns [7, 7, 2]
+layer 2 correct column [0.2732404, 0.1472869, 0.0871194] top columns [2, 7, 7]
+first attention, coordinate 0 [-0.9298844047724475, 0.39526355228311616, -0.3112869019775333] sum -0.8459077544668646
+first FFN, coordinate 0, channel 0 gate/up/down 1.473605916217048 -2.50780411701198 0.4270968176463904 term -1.284147265071403 sum -1.884282907019406
+layer 1 weights [[0.011579569164348377, 0.009303451493869382], [0.16799451289460254, 0.13497296659042846]] ratio [1.2446530378514757, 1.244653037851476]
+layer 2 weights [[0.0031745288227340057, 0.0037921903346330352], [0.06998290294512965, 0.021376326599782607]] ratio [0.8371227556122127, 3.2738507534704944]
+乙蓝 -> 乙绿 replace record answer 蓝 p 0.829037
+乙蓝 -> 乙红 replace record answer 红 p 0.999196
+record new answer 125 / 972 among first-layer misses 62 / 174
+乙蓝 -> 乙绿 replace question answer 绿 p 0.996696
+乙蓝 -> 乙红 replace question answer 蓝 p 0.995096
+question new answer 817 / 972 among first-layer misses 123 / 174
+乙蓝 -> 乙绿 replace both answer 绿 p 0.999453
+乙蓝 -> 乙红 replace both answer 红 p 0.999684
+two-row exception ['乙红', '丙蓝', '甲蓝', '·', '·', '·', '·', '问乙'] new color 蓝
+two-row exception ['乙红', '甲蓝', '丙绿', '·', '·', '·', '·', '问乙'] new color 蓝
+two-row exception ['乙红', '丙蓝', '甲绿', '·', '·', '·', '·', '问乙'] new color 蓝
+both new answer 969 / 972 among first-layer misses 174 / 174
+乙蓝 -> 乙绿 replace all answer 绿 p 0.99943
+乙蓝 -> 乙红 replace all answer 红 p 0.999678
+all new answer 972 / 972 among first-layer misses 174 / 174

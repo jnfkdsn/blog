@@ -1,0 +1,27 @@
+.lm-fig {
+  --teal:var(--vp-c-brand-1); --faint:var(--vp-c-brand-soft); --ink:var(--vp-c-text-1);
+  --quiet:var(--vp-c-text-2); --edge:var(--vp-c-divider); --panel:var(--vp-c-bg);
+  --blue:#455ea1; --wash:#e6edfc; --amber:#a15318;
+  margin:1.5em 0; padding:clamp(10px,2.3vw,18px); border-radius:14px;
+  background:var(--vp-c-bg-soft); border:1px solid var(--edge);
+  font-size:15px; line-height:1.65; font-variant-numeric:tabular-nums;
+}
+.dark .lm-fig {--blue:#b9c8ff; --wash:#26355b; --amber:#f2b679}
+.lm-fig .choices {display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin:.5em 0 .75em}
+.lm-fig button {min-height:36px; padding:4px 10px; border:1px solid var(--edge);
+  background:var(--panel); color:var(--ink); border-radius:7px; line-height:1.45; font-size:14px}
+.lm-fig button[aria-pressed=true]{background:var(--faint);color:var(--teal);border-color:currentColor;font-weight:600}
+.lm-fig button:hover {border-color:var(--teal)}
+.lm-fig input,.lm-fig button,.lm-fig label {cursor:pointer}
+.lm-fig button:focus-visible,.lm-fig input:focus-visible {outline:2px solid var(--teal);outline-offset:2px}
+.lm-fig input {appearance:auto;accent-color:var(--teal)}
+.lm-fig input[type=range]{flex:1;min-width:65px;max-width:240px}
+.lm-fig label {display:flex;gap:.5em;align-items:center;min-height:36px}
+.lm-fig .answer {color:var(--teal);font-weight:600;margin-top:.85em}
+.lm-fig figcaption {display:block; margin:.65em 0 0;color:var(--quiet);font-size:13px;text-align:left}
+.lm-fig .band{padding:10px;border-radius:8px;background:var(--panel)}
+.lm-fig .band+.band{margin-top:6px}
+.lm-fig .linebar {display:block;height:8px;border-radius:6px;background:var(--faint);overflow:hidden}
+.lm-fig .linebar i {display:block;height:100%;border-radius:inherit;background:var(--teal)}
+.lm-fig svg {max-width:100%;display:block;margin:auto}
+@media(max-width:450px){.lm-fig{font-size:14px}.lm-fig button{font-size:13px;padding:4px 8px}}

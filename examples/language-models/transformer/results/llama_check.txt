@@ -1,0 +1,7 @@
+transformers 5.5.3 torch 2.9.0+cu126 eager CPU torch.float32 [486, 9, 17]
+first layer max errors: normalized input 2.384185791015625e-07 Q before 4.76837158203125e-07 Q after 4.6797637939453125 attention 0.9158850908279419
+correct colors 465
+convert False embedding 0.0 block1 4.909353256225586 logits 12.507722854614258
+first layer max errors: normalized input 2.384185791015625e-07 Q before 4.76837158203125e-07 Q after 4.76837158203125e-07 attention 4.172325134277344e-07
+correct colors 486
+convert True embedding 0.0 block1 3.337860107421875e-06 logits 1.239776611328125e-05

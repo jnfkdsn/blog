@@ -1,0 +1,22 @@
+gaps [1, 1, 1] ancestors of 7 [4, 5, 6, 7]
+gaps [1, 2, 4] ancestors of 7 [0, 1, 2, 3, 4, 5, 6, 7]
+distinct answer maps 27 minimum bits 5
+other records 1 match 0.9
+other records 3 match 0.75
+other records 7 match 0.5625
+other records 15 match 0.375
+lookup [[0.6666666666666666, 0.16666666666666666, 0.16666666666666666]] result [[0.6666666666666666, 0.16666666666666666]]
+two color histories, mean 2.0 2.0
+width 4 variance raw, scaled, self 3.94433 0.98608 8.24727
+width 64 variance raw, scaled, self 64.06854 1.00107 127.9102
+width 256 variance raw, scaled, self 261.98653 1.02338 517.89027
+gap 1 p 0.731058579 slope 0.196611933
+gap 4 p 0.982013790 slope 0.017662706
+gap 16 p 0.999999887 slope 0.000000113
+weights [[1.0, 0.0, 0.0], [0.25, 0.75, 0.0], [0.0625, 0.1875, 0.75]] causal [2.0, 8.0, 69.5]
+all masked [nan, nan, nan] SDPA 0.0 our row 0.0
+zero value score 0 6.400000000000001
+heads [[[0.75, 0.25]], [[0.25, 0.75]]] [4.0, 8.0]
+mixed [6.0, 8.0]
+shuffled keys only [8.0, 4.0]
+causal means [[1.0, 2.0, 1.3333333333333333], [3.0, 2.0, 1.3333333333333333]] twice [1.4444444444444444, 2.1111111111111107]
