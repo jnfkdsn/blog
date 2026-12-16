@@ -16,6 +16,13 @@ class Machine:
     params: tuple
     blocks: dict
 
+    def layout(self):
+        """Execution falls through the prologue into A. Preserve other blocks' order."""
+        yield "A", self.blocks["A"]
+        for name, code in self.blocks.items():
+            if name != "A":
+                yield name, code
+
 
 def targets(inst):
     if inst[0] == "jump":

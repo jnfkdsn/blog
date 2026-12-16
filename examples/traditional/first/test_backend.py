@@ -1,6 +1,6 @@
 """Regression checks for chapters 18–23. Run this file directly for the full matrix."""
 from collections import defaultdict
-from itertools import product
+from itertools import permutations, product
 from pathlib import Path
 import ctypes as ct
 import platform
@@ -15,7 +15,8 @@ from machine import select, serialize
 import native
 from opt_demo import build
 from test_optimizer import cases, MAX
-from x86 import compile_text, frame_for
+from x86 import compile_text, emit, frame_for, listing
+from ssa_ir import run, verify
 
 ROOT = Path(__file__).resolve().parent
 SOURCE = (ROOT / "backend.toy").read_text()
@@ -71,7 +72,28 @@ def matrix():
     print("modules", len(groups), "native comparisons", total)
 
 
+def layouts():
+    f, module = build("backend")
+    fn, ir = f["plan"], module["plan"]
+    for order in permutations(ir.graph):
+        ir.graph = {k: ir.graph[k] for k in order}
+        verify(fn, ir)
+        machine = select(fn, ir)
+        yield fn, module, machine
+
+
 class Mechanics(unittest.TestCase):
+    def test_layout(self):
+        for _, module, machine in layouts():
+            self.assertEqual(run(module, "plan", 0, 0)[0], True)
+            facts, home = allocate(machine)
+            self.assertEqual(facts.points[1][0], "A.0.in")
+            self.assertEqual(listing("plan", machine, facts, home).splitlines()[1], "A")
+            self.assertEqual([b for b, _ in machine.layout()],
+                             ["A"] + [k for k in machine.blocks if k != "A"])
+            labels = [s for s in emit("plan", machine, home).splitlines() if s.startswith(".L.")]
+            self.assertEqual(labels[0], ".L.plan.A:")
+
     def test_patterns(self):
         a, b, c = (("slot", n) for n in "abc")
         t = ("add", a, ("mul", b, ("lit", 4)))
@@ -131,6 +153,25 @@ class Mechanics(unittest.TestCase):
 
 @unittest.skipUnless(SUPPORTED, "requires GNU/Linux x86-64 and gcc")
 class Execution(unittest.TestCase):
+    def test_entry_fallthrough(self):
+        for fn, module, machine in layouts():
+            for mode in ("stack", "scan", "color"):
+                _, home = allocate(machine, mode)
+                asm = emit("plan", machine, home)
+                lib = native.load('.text\n.hidden toy_error\n' + asm +
+                                  '\n.section .note.GNU-stack,"",@progbits\n')
+                for args, answer in [((0, 0), True), ((7, 0), False),
+                                     ((0, -1), False), ((7, MAX), "overflow")]:
+                    self.assertEqual(run(module, "plan", *args)[:2], (answer, []))
+                    self.assertEqual(native.invoke(lib, fn, "plan", args, None), (answer, [], None))
+
+    def test_ordered_call(self):
+        text = SOURCE.replace("quick: bool = x < 7", "quick: bool = outside(3) < 7")
+        for reorder in (False, True):
+            calls = [("plan", (0, MAX), None), ("plan", (0, 0), None)]
+            self.assertEqual(list(native.check(text, calls, reorder=reorder)),
+                             [("overflow", [3], None), (True, [3], None)])
+
     def test_samples(self):
         calls = [(name, args, cells) for k,name,args,cells in more() if k == "backend"]
         for mode, n in [("stack", 0), ("scan", 1), ("scan", 2), ("color", 2), ("scan", 6)]:

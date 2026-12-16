@@ -39,7 +39,7 @@ def analyze(machine):
     # write their location. All parameters are copied on entry, including dead ones.
     points = [("entry", set(machine.params))]
     across = set()
-    for b, code in blocks.items():
+    for b, code in machine.layout():
         reverse, live = [], exit_set(code)
         for i in reversed(range(len(code))):
             inst = code[i]

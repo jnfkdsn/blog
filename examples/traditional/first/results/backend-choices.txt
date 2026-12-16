@@ -1,0 +1,737 @@
+plan opt=False schedule=False
+peak=2 across=0 slots=0 pad=8 sub=8
+plan params ('v0', 'v1')
+A
+  lt t0.1 v0 7
+  add t1.1 v1 1
+  lt t2.1 0 t1.1
+  br t0.1 B1 B2
+B1
+  ret t2.1
+B2
+  ret False
+v0 [0,2) -> %r10
+v1 [0,4) -> %rbx
+t0.1 [2,8) -> %r10
+t1.1 [4,6) -> %rbx
+t2.1 [6,10) -> %rbx
+save ['%rbx'] slots 0 pad 8
+
+.globl toy_fn_plan
+.type toy_fn_plan, @function
+toy_fn_plan:
+    pushq %rbp
+    movq %rsp, %rbp
+    pushq %rbx
+    subq $8, %rsp
+    movq %rdi, %r10
+    movq %rsi, %rbx
+.L.plan.A:
+    movl %r10d, %eax
+    cmpl $7, %eax
+    setl %al
+    movzbl %al, %eax
+    movq %rax, %r10
+    movl %ebx, %eax
+    addl $1, %eax
+    jo .L.plan.overflow
+    movq %rax, %rbx
+    movl $0, %eax
+    cmpl %ebx, %eax
+    setl %al
+    movzbl %al, %eax
+    movq %rax, %rbx
+    movl %r10d, %eax
+    testl %eax, %eax
+    jne .L.plan.B1
+    jmp .L.plan.B2
+.L.plan.B1:
+    movl %ebx, %eax
+    jmp .L.plan.done
+.L.plan.B2:
+    movl $0, %eax
+    jmp .L.plan.done
+.L.plan.overflow:
+    movl $2, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.plan.done
+.L.plan.done:
+    addq $8, %rsp
+    popq %rbx
+    popq %rbp
+    ret
+.size toy_fn_plan, .-toy_fn_plan
+
+
+plan opt=False schedule=True
+peak=2 across=0 slots=0 pad=8 sub=8
+plan params ('v0', 'v1')
+A
+  add t1.1 v1 1
+  lt t0.1 v0 7
+  lt t2.1 0 t1.1
+  br t0.1 B1 B2
+B1
+  ret t2.1
+B2
+  ret False
+v0 [0,4) -> %r10
+v1 [0,2) -> %rbx
+t1.1 [2,6) -> %rbx
+t0.1 [4,8) -> %r10
+t2.1 [6,10) -> %rbx
+save ['%rbx'] slots 0 pad 8
+
+.globl toy_fn_plan
+.type toy_fn_plan, @function
+toy_fn_plan:
+    pushq %rbp
+    movq %rsp, %rbp
+    pushq %rbx
+    subq $8, %rsp
+    movq %rdi, %r10
+    movq %rsi, %rbx
+.L.plan.A:
+    movl %ebx, %eax
+    addl $1, %eax
+    jo .L.plan.overflow
+    movq %rax, %rbx
+    movl %r10d, %eax
+    cmpl $7, %eax
+    setl %al
+    movzbl %al, %eax
+    movq %rax, %r10
+    movl $0, %eax
+    cmpl %ebx, %eax
+    setl %al
+    movzbl %al, %eax
+    movq %rax, %rbx
+    movl %r10d, %eax
+    testl %eax, %eax
+    jne .L.plan.B1
+    jmp .L.plan.B2
+.L.plan.B1:
+    movl %ebx, %eax
+    jmp .L.plan.done
+.L.plan.B2:
+    movl $0, %eax
+    jmp .L.plan.done
+.L.plan.overflow:
+    movl $2, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.plan.done
+.L.plan.done:
+    addq $8, %rsp
+    popq %rbx
+    popq %rbp
+    ret
+.size toy_fn_plan, .-toy_fn_plan
+
+
+unused opt=False schedule=False
+peak=4 across=3 slots=2 pad=8 sub=24
+unused params ('v0', 'v0.len', 'v1')
+A
+  add t0.1 v1 0
+  lt t1.1 t0.1 4
+  call t2.1 3
+  add t3.1 v1 1
+  addr t4.1 v0 v0.len 0
+  load t5.1 t4.1
+  ret 9
+v0 [0,10) -> -16(%rbp) across call
+v0.len [0,10) -> -24(%rbp) across call
+v1 [0,8) -> %rbx across call
+t0.1 [2,4) -> %r10
+t1.1 [4,5) -> %r10
+t2.1 [6,7) -> %r10
+t3.1 [8,9) -> %r10
+t4.1 [10,12) -> %r10
+t5.1 [12,13) -> %r10
+save ['%rbx'] slots 2 pad 8
+
+.globl toy_fn_unused
+.type toy_fn_unused, @function
+toy_fn_unused:
+    pushq %rbp
+    movq %rsp, %rbp
+    pushq %rbx
+    subq $24, %rsp
+    movq %rdi, -16(%rbp)
+    movq %rsi, -24(%rbp)
+    movq %rdx, %rbx
+.L.unused.A:
+    movl %ebx, %eax
+    addl $0, %eax
+    jo .L.unused.overflow
+    movq %rax, %r10
+    movl %r10d, %eax
+    cmpl $4, %eax
+    setl %al
+    movzbl %al, %eax
+    movq %rax, %r10
+    movq $3, %rdi
+    call outside
+    movq %rax, %r10
+    movl %ebx, %eax
+    addl $1, %eax
+    jo .L.unused.overflow
+    movq %rax, %r10
+    movl $0, %eax
+    cmpl -24(%rbp), %eax
+    jae .L.unused.bounds
+    movq -16(%rbp), %r11
+    leaq (%r11,%rax,4), %rax
+    movq %rax, %r10
+    movq %r10, %r11
+    movl (%r11), %eax
+    movq %rax, %r10
+    movl $9, %eax
+    jmp .L.unused.done
+.L.unused.bounds:
+    movl $1, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.unused.done
+.L.unused.overflow:
+    movl $2, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.unused.done
+.L.unused.done:
+    addq $24, %rsp
+    popq %rbx
+    popq %rbp
+    ret
+.size toy_fn_unused, .-toy_fn_unused
+
+
+unused opt=False schedule=True
+peak=5 across=4 slots=3 pad=0 sub=24
+unused params ('v0', 'v0.len', 'v1')
+A
+  add t0.1 v1 0
+  call t2.1 3
+  add t3.1 v1 1
+  addr t4.1 v0 v0.len 0
+  lt t1.1 t0.1 4
+  load t5.1 t4.1
+  ret 9
+v0 [0,8) -> -24(%rbp) across call
+v0.len [0,8) -> -32(%rbp) across call
+v1 [0,6) -> %rbx across call
+t0.1 [2,10) -> -16(%rbp) across call
+t2.1 [4,5) -> %r10
+t3.1 [6,7) -> %r10
+t4.1 [8,12) -> %r10
+t1.1 [10,11) -> %rbx
+t5.1 [12,13) -> %r10
+save ['%rbx'] slots 3 pad 0
+
+.globl toy_fn_unused
+.type toy_fn_unused, @function
+toy_fn_unused:
+    pushq %rbp
+    movq %rsp, %rbp
+    pushq %rbx
+    subq $24, %rsp
+    movq %rdi, -24(%rbp)
+    movq %rsi, -32(%rbp)
+    movq %rdx, %rbx
+.L.unused.A:
+    movl %ebx, %eax
+    addl $0, %eax
+    jo .L.unused.overflow
+    movq %rax, -16(%rbp)
+    movq $3, %rdi
+    call outside
+    movq %rax, %r10
+    movl %ebx, %eax
+    addl $1, %eax
+    jo .L.unused.overflow
+    movq %rax, %r10
+    movl $0, %eax
+    cmpl -32(%rbp), %eax
+    jae .L.unused.bounds
+    movq -24(%rbp), %r11
+    leaq (%r11,%rax,4), %rax
+    movq %rax, %r10
+    movl -16(%rbp), %eax
+    cmpl $4, %eax
+    setl %al
+    movzbl %al, %eax
+    movq %rax, %rbx
+    movq %r10, %r11
+    movl (%r11), %eax
+    movq %rax, %r10
+    movl $9, %eax
+    jmp .L.unused.done
+.L.unused.bounds:
+    movl $1, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.unused.done
+.L.unused.overflow:
+    movl $2, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.unused.done
+.L.unused.done:
+    addq $24, %rsp
+    popq %rbx
+    popq %rbp
+    ret
+.size toy_fn_unused, .-toy_fn_unused
+
+
+unused opt=True schedule=True
+peak=4 across=3 slots=2 pad=8 sub=24
+unused params ('v0', 'v0.len', 'v1')
+A
+  call t2.1 3
+  add t3.1 v1 1
+  addr t4.1 v0 v0.len 0
+  ret 9
+v0 [0,6) -> -16(%rbp) across call
+v0.len [0,6) -> -24(%rbp) across call
+v1 [0,4) -> %rbx across call
+t2.1 [2,3) -> %r10
+t3.1 [4,5) -> %r10
+t4.1 [6,7) -> %r10
+save ['%rbx'] slots 2 pad 8
+
+.globl toy_fn_unused
+.type toy_fn_unused, @function
+toy_fn_unused:
+    pushq %rbp
+    movq %rsp, %rbp
+    pushq %rbx
+    subq $24, %rsp
+    movq %rdi, -16(%rbp)
+    movq %rsi, -24(%rbp)
+    movq %rdx, %rbx
+.L.unused.A:
+    movq $3, %rdi
+    call outside
+    movq %rax, %r10
+    movl %ebx, %eax
+    addl $1, %eax
+    jo .L.unused.overflow
+    movq %rax, %r10
+    movl $0, %eax
+    cmpl -24(%rbp), %eax
+    jae .L.unused.bounds
+    movq -16(%rbp), %r11
+    leaq (%r11,%rax,4), %rax
+    movq %rax, %r10
+    movl $9, %eax
+    jmp .L.unused.done
+.L.unused.bounds:
+    movl $1, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.unused.done
+.L.unused.overflow:
+    movl $2, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.unused.done
+.L.unused.done:
+    addq $24, %rsp
+    popq %rbx
+    popq %rbp
+    ret
+.size toy_fn_unused, .-toy_fn_unused
+
+
+edge opt=False schedule=True
+peak=5 across=4 slots=3 pad=0 sub=24
+edge params ('v0', 'v0.len', 'v1', 'v2')
+A
+  addr t0.1 v0 v0.len v1
+  invoke t1.1 bridge v2
+  store t0.1 t1.1
+  addr t2.1 v0 v0.len v1
+  load t3.1 t2.1
+  ret t3.1
+v0 [0,8) -> -16(%rbp) across call
+v0.len [0,8) -> -24(%rbp) across call
+v1 [0,8) -> -32(%rbp) across call
+v2 [0,4) -> %r10
+t0.1 [2,6) -> %rbx across call
+t1.1 [4,6) -> %r10
+t2.1 [8,10) -> %r10
+t3.1 [10,12) -> %r10
+save ['%rbx'] slots 3 pad 0
+
+.globl toy_fn_edge
+.type toy_fn_edge, @function
+toy_fn_edge:
+    pushq %rbp
+    movq %rsp, %rbp
+    pushq %rbx
+    subq $24, %rsp
+    movq %rdi, -16(%rbp)
+    movq %rsi, -24(%rbp)
+    movq %rdx, -32(%rbp)
+    movq %rcx, %r10
+.L.edge.A:
+    movl -32(%rbp), %eax
+    cmpl -24(%rbp), %eax
+    jae .L.edge.bounds
+    movq -16(%rbp), %r11
+    leaq (%r11,%rax,4), %rax
+    movq %rax, %rbx
+    movq %r10, %rdi
+    call toy_fn_bridge
+    cmpl $0, toy_error(%rip)
+    jne .L.edge.done
+    movq %rax, %r10
+    movq %rbx, %r11
+    movl %r10d, %eax
+    movl %eax, (%r11)
+    movl -32(%rbp), %eax
+    cmpl -24(%rbp), %eax
+    jae .L.edge.bounds
+    movq -16(%rbp), %r11
+    leaq (%r11,%rax,4), %rax
+    movq %rax, %r10
+    movq %r10, %r11
+    movl (%r11), %eax
+    movq %rax, %r10
+    movl %r10d, %eax
+    jmp .L.edge.done
+.L.edge.bounds:
+    movl $1, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.edge.done
+.L.edge.done:
+    addq $24, %rsp
+    popq %rbx
+    popq %rbp
+    ret
+.size toy_fn_edge, .-toy_fn_edge
+
+
+edge opt=True schedule=True
+peak=4 across=1 slots=2 pad=8 sub=24
+edge params ('v0', 'v0.len', 'v1', 'v2')
+A
+  addr t0.1 v0 v0.len v1
+  invoke t1.1 bridge v2
+  store t0.1 t1.1
+  ret t1.1
+v0 [0,2) -> %r10
+v0.len [0,2) -> %rbx
+v1 [0,2) -> -16(%rbp)
+v2 [0,4) -> -24(%rbp)
+t0.1 [2,6) -> %rbx across call
+t1.1 [4,8) -> %r10
+save ['%rbx'] slots 2 pad 8
+
+.globl toy_fn_edge
+.type toy_fn_edge, @function
+toy_fn_edge:
+    pushq %rbp
+    movq %rsp, %rbp
+    pushq %rbx
+    subq $24, %rsp
+    movq %rdi, %r10
+    movq %rsi, %rbx
+    movq %rdx, -16(%rbp)
+    movq %rcx, -24(%rbp)
+.L.edge.A:
+    movl -16(%rbp), %eax
+    cmpl %ebx, %eax
+    jae .L.edge.bounds
+    movq %r10, %r11
+    leaq (%r11,%rax,4), %rax
+    movq %rax, %rbx
+    movq -24(%rbp), %rdi
+    call toy_fn_bridge
+    cmpl $0, toy_error(%rip)
+    jne .L.edge.done
+    movq %rax, %r10
+    movq %rbx, %r11
+    movl %r10d, %eax
+    movl %eax, (%r11)
+    movl %r10d, %eax
+    jmp .L.edge.done
+.L.edge.bounds:
+    movl $1, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.edge.done
+.L.edge.done:
+    addq $24, %rsp
+    popq %rbx
+    popq %rbp
+    ret
+.size toy_fn_edge, .-toy_fn_edge
+
+
+mark opt=False schedule=True
+peak=7 across=4 slots=9 pad=0 sub=72
+mark params ('v0', 'v0.len', 'v1', 'v1.len', 'v2')
+A
+  addr t0.1 v0 v0.len 0
+  load t1.1 t0.1
+  parallel ('v4.1', 0)
+  jump B1
+B1
+  jl v4.1 v2 B2 E_B1_B3
+B2
+  add t3.1 v4.1 1
+  jl t1.1 t3.1 B4 B5
+B3
+  addr t7.1 v0 v0.len 0
+  load t8.1 t7.1
+  sub t9.1 v4.2 t8.1
+  ret t9.1
+B4
+  addr t5.1 v1 v1.len 0
+  call t6.1 t3.1
+  store t5.1 t6.1
+  parallel ('v4.2', 't3.1')
+  jump B3
+B5
+  parallel ('v4.1', 't3.1')
+  jump B1
+E_B1_B3
+  parallel ('v4.2', 'v4.1')
+  jump B3
+v0 [0,41) -> -32(%rbp) across call
+v0.len [0,41) -> -40(%rbp) across call
+v1 [0,37) -> -48(%rbp)
+v1.len [0,37) -> -56(%rbp)
+v2 [0,37) -> -64(%rbp)
+t0.1 [2,4) -> %rbx
+t1.1 [4,37) -> -16(%rbp)
+v4.1 [6,38) -> -72(%rbp)
+t3.1 [12,34) -> -24(%rbp) across call
+v4.2 [15,41) -> -80(%rbp)
+t7.1 [16,18) -> %r10
+t8.1 [18,20) -> %r10
+t9.1 [20,22) -> %r10
+t5.1 [24,28) -> %rbx across call
+t6.1 [26,28) -> %r10
+save ['%rbx'] slots 9 pad 0
+
+.globl toy_fn_mark
+.type toy_fn_mark, @function
+toy_fn_mark:
+    pushq %rbp
+    movq %rsp, %rbp
+    pushq %rbx
+    subq $72, %rsp
+    movq %rdi, -32(%rbp)
+    movq %rsi, -40(%rbp)
+    movq %rdx, -48(%rbp)
+    movq %rcx, -56(%rbp)
+    movq %r8, -64(%rbp)
+.L.mark.A:
+    movl $0, %eax
+    cmpl -40(%rbp), %eax
+    jae .L.mark.bounds
+    movq -32(%rbp), %r11
+    leaq (%r11,%rax,4), %rax
+    movq %rax, %rbx
+    movq %rbx, %r11
+    movl (%r11), %eax
+    movq %rax, -16(%rbp)
+    movq $0, -72(%rbp)
+    jmp .L.mark.B1
+.L.mark.B1:
+    movl -72(%rbp), %eax
+    cmpl -64(%rbp), %eax
+    jl .L.mark.B2
+    jmp .L.mark.E_B1_B3
+.L.mark.B2:
+    movl -72(%rbp), %eax
+    addl $1, %eax
+    jo .L.mark.overflow
+    movq %rax, -24(%rbp)
+    movl -16(%rbp), %eax
+    cmpl -24(%rbp), %eax
+    jl .L.mark.B4
+    jmp .L.mark.B5
+.L.mark.B3:
+    movl $0, %eax
+    cmpl -40(%rbp), %eax
+    jae .L.mark.bounds
+    movq -32(%rbp), %r11
+    leaq (%r11,%rax,4), %rax
+    movq %rax, %r10
+    movq %r10, %r11
+    movl (%r11), %eax
+    movq %rax, %r10
+    movl -80(%rbp), %eax
+    subl %r10d, %eax
+    jo .L.mark.overflow
+    movq %rax, %r10
+    movl %r10d, %eax
+    jmp .L.mark.done
+.L.mark.B4:
+    movl $0, %eax
+    cmpl -56(%rbp), %eax
+    jae .L.mark.bounds
+    movq -48(%rbp), %r11
+    leaq (%r11,%rax,4), %rax
+    movq %rax, %rbx
+    movq -24(%rbp), %rdi
+    call outside
+    movq %rax, %r10
+    movq %rbx, %r11
+    movl %r10d, %eax
+    movl %eax, (%r11)
+    movq -24(%rbp), %rax
+    movq %rax, -80(%rbp)
+    jmp .L.mark.B3
+.L.mark.B5:
+    movq -24(%rbp), %rax
+    movq %rax, -72(%rbp)
+    jmp .L.mark.B1
+.L.mark.E_B1_B3:
+    movq -72(%rbp), %rax
+    movq %rax, -80(%rbp)
+    jmp .L.mark.B3
+.L.mark.bounds:
+    movl $1, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.mark.done
+.L.mark.overflow:
+    movl $2, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.mark.done
+.L.mark.done:
+    addq $72, %rsp
+    popq %rbx
+    popq %rbp
+    ret
+.size toy_fn_mark, .-toy_fn_mark
+
+
+mark opt=True schedule=True
+peak=6 across=3 slots=8 pad=8 sub=72
+mark params ('v0', 'v0.len', 'v1', 'v1.len', 'v2')
+A
+  addr t0.1 v0 v0.len 0
+  load t1.1 t0.1
+  parallel ('v4.1', 0)
+  jump B1
+B1
+  jl v4.1 v2 B2 E_B1_B3
+B2
+  add t3.1 v4.1 1
+  jl t1.1 t3.1 B4 B5
+B3
+  load t8.1 t0.1
+  sub t9.1 v4.2 t8.1
+  ret t9.1
+B4
+  addr t5.1 v1 v1.len 0
+  call t6.1 t3.1
+  store t5.1 t6.1
+  parallel ('v4.2', 't3.1')
+  jump B3
+B5
+  parallel ('v4.1', 't3.1')
+  jump B1
+E_B1_B3
+  parallel ('v4.2', 'v4.1')
+  jump B3
+v0 [0,2) -> %r10
+v0.len [0,2) -> %rbx
+v1 [0,35) -> -40(%rbp)
+v1.len [0,35) -> -48(%rbp)
+v2 [0,35) -> -56(%rbp)
+t0.1 [2,39) -> -16(%rbp) across call
+t1.1 [4,35) -> -24(%rbp)
+v4.1 [6,36) -> -64(%rbp)
+t3.1 [12,32) -> -32(%rbp) across call
+v4.2 [15,39) -> -72(%rbp)
+t8.1 [16,18) -> %r10
+t9.1 [18,20) -> %r10
+t5.1 [22,26) -> %rbx across call
+t6.1 [24,26) -> %r10
+save ['%rbx'] slots 8 pad 8
+
+.globl toy_fn_mark
+.type toy_fn_mark, @function
+toy_fn_mark:
+    pushq %rbp
+    movq %rsp, %rbp
+    pushq %rbx
+    subq $72, %rsp
+    movq %rdi, %r10
+    movq %rsi, %rbx
+    movq %rdx, -40(%rbp)
+    movq %rcx, -48(%rbp)
+    movq %r8, -56(%rbp)
+.L.mark.A:
+    movl $0, %eax
+    cmpl %ebx, %eax
+    jae .L.mark.bounds
+    movq %r10, %r11
+    leaq (%r11,%rax,4), %rax
+    movq %rax, -16(%rbp)
+    movq -16(%rbp), %r11
+    movl (%r11), %eax
+    movq %rax, -24(%rbp)
+    movq $0, -64(%rbp)
+    jmp .L.mark.B1
+.L.mark.B1:
+    movl -64(%rbp), %eax
+    cmpl -56(%rbp), %eax
+    jl .L.mark.B2
+    jmp .L.mark.E_B1_B3
+.L.mark.B2:
+    movl -64(%rbp), %eax
+    addl $1, %eax
+    jo .L.mark.overflow
+    movq %rax, -32(%rbp)
+    movl -24(%rbp), %eax
+    cmpl -32(%rbp), %eax
+    jl .L.mark.B4
+    jmp .L.mark.B5
+.L.mark.B3:
+    movq -16(%rbp), %r11
+    movl (%r11), %eax
+    movq %rax, %r10
+    movl -72(%rbp), %eax
+    subl %r10d, %eax
+    jo .L.mark.overflow
+    movq %rax, %r10
+    movl %r10d, %eax
+    jmp .L.mark.done
+.L.mark.B4:
+    movl $0, %eax
+    cmpl -48(%rbp), %eax
+    jae .L.mark.bounds
+    movq -40(%rbp), %r11
+    leaq (%r11,%rax,4), %rax
+    movq %rax, %rbx
+    movq -32(%rbp), %rdi
+    call outside
+    movq %rax, %r10
+    movq %rbx, %r11
+    movl %r10d, %eax
+    movl %eax, (%r11)
+    movq -32(%rbp), %rax
+    movq %rax, -72(%rbp)
+    jmp .L.mark.B3
+.L.mark.B5:
+    movq -32(%rbp), %rax
+    movq %rax, -64(%rbp)
+    jmp .L.mark.B1
+.L.mark.E_B1_B3:
+    movq -64(%rbp), %rax
+    movq %rax, -72(%rbp)
+    jmp .L.mark.B3
+.L.mark.bounds:
+    movl $1, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.mark.done
+.L.mark.overflow:
+    movl $2, toy_error(%rip)
+    xorl %eax, %eax
+    jmp .L.mark.done
+.L.mark.done:
+    addq $72, %rsp
+    popq %rbx
+    popq %rbp
+    ret
+.size toy_fn_mark, .-toy_fn_mark

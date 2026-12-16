@@ -333,3 +333,5 @@ python3 test_backend.py
 ```
 
 `native.py` 在临时目录构建共享对象，与树和普通图比较返回或错误、外部记录和宿主内存。`backend_demo.py` 校验现有报告，重新链接并打印本机的 ELF 信息，验证一次缺失符号和一次寄存器误用。地址可能随工具链变化。显式加 `--write` 才替换相关 `results/backend-*.txt` 记录。`test_backend.py` 单独运行时执行整组原生差分实验，输出对应 `results/backend-comparisons.txt`。在其他架构上可先读保存的结果，或只跑 `python3 -m unittest test_backend.Mechanics`。
+
+在 `results/backend-choices.txt` 中比较 `plan`、`unused`、`edge` 和 `mark`。每组先列最大占用数、跨调用的名字数、槽数、对齐填充和序言另扣的字节，再列位置表与汇编。运行 `python3 backend_demo.py` 可重新计算并核对。第 22 章的入口实验运行 `python3 -m unittest test_backend.Execution.test_entry_fallthrough`，用 `plan` 的六种块序、三种分配和四组输入检查 SSA 与本机结果。

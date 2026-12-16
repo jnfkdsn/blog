@@ -89,7 +89,7 @@ def emit(name, machine, home):
         put(f"subq ${frame.space}, %rsp")
     for v, r in zip(machine.params, ARG):
         move(loc(v), r)
-    for b, code in machine.blocks.items():
+    for b, code in machine.layout():
         lines.append(label(b) + ":")
         for op, *a in code:
             if op in ("add", "sub", "mul"):
@@ -171,7 +171,7 @@ def emit(name, machine, home):
 def listing(name, machine, facts, home):
     frame = frame_for(home)
     lines = [f"{name} params {machine.params}"]
-    for b, code in machine.blocks.items():
+    for b, code in machine.layout():
         lines.append(b)
         for inst in code:
             lines.append("  " + " ".join(map(str, inst)))

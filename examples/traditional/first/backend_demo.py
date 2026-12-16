@@ -10,7 +10,8 @@ from allocate import allocate
 from machine import select
 from opt_demo import build
 from ssa_ir import read_module
-from x86 import compile_text
+from optimizer import optimize
+from x86 import compile_text, emit, frame_for, listing
 
 ROOT = Path(__file__).resolve().parent
 TEXT = (ROOT/"backend.toy").read_text()
@@ -37,7 +38,30 @@ def observations():
         for v, neighbors in facts.conflicts.items():
             rows.append(v + " : " + " ".join(sorted(neighbors)))
     out["points"] = "\n".join(rows) + "\n"
+    out["choices"] = choices()
     return out
+
+
+def choices():
+    """Print the same intermediate and physical decisions that the emitter consumes."""
+    rows = []
+    for source, name in [("backend", "plan"), ("scalar", "unused"),
+                         ("backend", "edge"), ("mark", "mark")]:
+        fn, raw = build(source)
+        optimized, _ = optimize(fn, raw)
+        for opt, reorder in [(False, False), (False, True), (True, True)]:
+            if (not reorder and name in ("edge", "mark")) or (opt and name == "plan"):
+                continue
+            ir = optimized if opt else raw
+            m = select(fn[name], ir[name], reorder=reorder)
+            facts, home = allocate(m, mode="scan", registers=2)
+            frame = frame_for(home)
+            peak = max(len(group) for _, group in facts.points)
+            rows.extend([f"{name} opt={opt} schedule={reorder}",
+                         f"peak={peak} across={len(facts.across)} slots={frame.slots} "
+                         f"pad={frame.pad} sub={frame.space}",
+                         listing(name, m, facts, home), emit(name, m, home), ""])
+    return "\n".join(rows).rstrip() + "\n"
 
 
 def link(directory, asm):

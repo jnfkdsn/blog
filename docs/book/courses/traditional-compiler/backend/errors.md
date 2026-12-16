@@ -88,4 +88,19 @@ python3 native.py backend.toy --entry edge --memory 41 --run 0:1 0 5
 
 [运行器](../../../../../examples/traditional/first/native.py)每次从同一份初始缓冲区开始。`0:1` 表示从下标 0 开始、长度为 1 的视图。它把两种 SSA、开关优化与三种位置安排生成的机器函数逐一交给同样的输入。早期的 [write 和 sum](../optimization/diagnosis.md) 也纳入了[整组对照](../../../../../examples/traditional/first/test_backend.py)。
 
+## 哪一次读取可以完全省去
+
+打开优化，再看[同一份 edge 的两种结果](../../../../../examples/traditional/first/results/backend-choices.txt)。成功路径只剩下四个机器操作。
+
+```text
+addr   t0.1 v0 v0.len v1
+invoke t1.1 bridge v2
+store  t0.1 t1.1
+ret    t1.1
+```
+
+调用可能失败，所以仍要在调用前检查下标，在调用成功后才写入。可是只要走到了 `store`，写入的就是 `t1.1`。紧跟着读取同一位置，中间没有别的写入，便可直接返回它。四个原本跨调用的量只剩下 `t0.1`。起点、长度与下标都在第一次取址后用完了。
+
+这时栈槽还有两个。回到位置表的第 0 点，四个参数分量要同时接收，却只有两个可分配寄存器。**跨调用只剩一个值，不能推出整个函数只需一个位置。**
+
 到这里，生成文件中已经有一条 `call toy_fn_bridge`。它只写了一个名字。处理器最终拿到的是哪几个字节，要到汇编和链接之后才能回答。

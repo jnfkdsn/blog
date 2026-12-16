@@ -55,6 +55,31 @@ $$
 
 前两行同样扣了八字节。`pressure` 在里面存了 c，`bridge` 却只为了对齐而把它留空。若像手写版那样不使用帧指针，就得重新计算起点，不能直接照抄这个公式。
 
+再算一次[调度改变了比较位置的 unused](./schedule.md)。两个版本都保存一个 `%rbx`。调度前有两个槽，`16 + 8` 字节，最后八个字节用于对齐。调度后多出的第三个槽正好占掉那八字节。两份[实际汇编](../../../../../examples/traditional/first/results/backend-choices.txt)里都有 `subq $24, %rsp`。要找多出来的工作，可以查哪一处把 y 存到了栈上、哪一次比较又取回它。只比较两条序言就漏掉了这件事。
+
+## 序言结束，下一条执行哪一块
+
+把 [plan](./schedule.md) 的块从 `A、B1、B2` 排成 `B2、A、B1`，保持每条指令和每个跳转目标原样。对 `plan(0,0)`，从 A 出发应进入 B1，返回真。若发射器写完序言就照收录顺序排块，最先落到的却是
+
+```text
+.L.plan.B2:
+    movl $0, %eax
+    jmp .L.plan.done
+.L.plan.A:
+    ...
+```
+
+这里没有一条指令说“执行 A”。处理器只会从参数搬运的末尾顺序执行到 B2，直接交回假。SSA 校验器可以接受这张图，因为它规定从 A 开始解释，根本没要求 A 放在块表的第一项。
+
+**逻辑入口**由程序表示规定，**物理排列**由后端决定。两块之间没有跳转时，机器才会自然落到后面那一块。这里连序言也有这样一条隐含的边。
+
+[Machine.layout](../../../../../examples/traditional/first/machine.py) 先给出 A，其他块保持相对顺序。区间的点编号、位置报告和汇编都采用这份排列。当前普通块末尾都有显式控制转移。将来若想省去一条跳到紧邻块的指令，就得在重新排块时再次核对这条边。也可以在序言末尾明确跳到 A，让入口位置不再受限。
+
+```sh
+python3 -m unittest test_backend.Mechanics.test_layout
+python3 -m unittest test_backend.Execution.test_entry_fallthrough
+```
+
 ## 从每个出口都能回到同一位调用者
 
 读[实际汇编](../../../../../examples/traditional/first/results/backend-scan-asm.txt)的 `toy_fn_swap`。正常出口把差放进 `%eax`，溢出出口先更新错误码。两条路都汇入同一个尾声。
