@@ -1,6 +1,8 @@
-# 独立工程第一段　从字符到能执行的图
+# 独立工程　第 1–6 项，从源码到 SSA
 
 [项目全程](https://jnfkdsn.github.io/blog/book/labs/traditional.html) · [第 2 章起的课程目录](https://jnfkdsn.github.io/blog/book/courses/traditional-compiler/)
+
+从零写前端，先读下面四项。已有前端或只想实现一个算法，直接打开[第 4–6 项，带着自己的图继续](./BRIDGE.md)。在本目录执行 `python3 bridge.py --case count --trace` 就能先看一次循环，不必实现词法和语法分析。两条路都用同一个空入口和同一套图。
 
 先拿纸算一遍 `cases.py` 里的 `INITIAL`。设形参 x 的初值为 10，条件为真。声明左侧的 x、初值里的 x 和下一行调用读的 x，分别在哪个时刻生效？到第四步，把这个判断交给你写的编译器检验。
 
@@ -59,4 +61,6 @@ atom     = id | num | "(" expr ")" | "outside" "(" expr ")"
 
 ## 接到下一段
 
-保持绑定树和 CFG 的实际接口不变，在同一工程里加 `while`、回边和可变数组。先把零次迭代与两次迭代都走通，再接[第一项阶段实践](https://jnfkdsn.github.io/blog/book/courses/traditional-compiler/project/first-compiler.html)。保留本目录的检查作为回归测试。通过这组小输入只能说明这一段行为相符，完整语言、后端和独立实践还要另外验证。
+保留这 18 个回归用例。`run` 只交运行记录。现在让 `cfg` 交出能反复使用的图，从[分支到循环，再到数据流和 SSA](./BRIDGE.md)。用另一份源文件和一张自己改过的图再试一次。
+
+一维数组视图、重叠存储与越界另接[第一项阶段实践](https://jnfkdsn.github.io/blog/book/courses/traditional-compiler/project/first-compiler.html)。先学标量 SSA 可以暂缓这条线。完整编译器要把存储操作接回去，核对最终内存和错误前已经发生的效果。两组检查都不会替你完成这一步。

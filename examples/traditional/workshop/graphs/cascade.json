@@ -1,0 +1,18 @@
+{
+  "graph": {
+    "entry": "start",
+    "params": [["c","bool"],["x","i32"]],
+    "blocks": {
+      "start": [["br","c","left","end"]],
+      "left": [["lt","p",0,"x"],["br","p","change","join"]],
+      "change": [["set","x",9],["add","x","x",1],["jump","join"]],
+      "join": [["call","event",1],["jump","end"]],
+      "end": [["ret","x"]]
+    }
+  },
+  "tests": [
+    {"args":[false,2],"result":2,"calls":[]},
+    {"args":[true,0],"result":0,"calls":[1]},
+    {"args":[true,2],"result":10,"calls":[1]}
+  ]
+}

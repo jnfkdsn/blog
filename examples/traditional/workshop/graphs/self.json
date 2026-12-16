@@ -1,0 +1,18 @@
+{
+  "repeat": true,
+  "graph": {
+    "entry": "init",
+    "params": [["c","bool"],["x","i32"]],
+    "blocks": {
+      "init": [["set","idle",3],["jump","again"]],
+      "again": [["call","sink","x"],["sub","x","x",1],["lt","p",0,"x"],["br","p","again","stop"]],
+      "stop": [["ret","x"]],
+      "ghost": [["set","x",88],["jump","again"]]
+    }
+  },
+  "tests": [
+    {"args":[true,3],"result":0,"calls":[3,2,1]},
+    {"args":[false,0],"result":-1,"calls":[0]},
+    {"args":[false,-2147483648],"result":"overflow","calls":[-2147483648]}
+  ]
+}

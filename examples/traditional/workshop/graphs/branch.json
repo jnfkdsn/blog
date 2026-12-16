@@ -1,0 +1,17 @@
+{
+  "source": "fn f(c: bool, x: i32) -> i32 { if c { x = 7 outside(x) } return x }",
+  "graph": {
+    "entry": "start",
+    "params": [["c","bool"],["x","i32"]],
+    "blocks": {
+      "start": [["br","c","take","done"]],
+      "take": [["set","x",7],["call","event","x"],["jump","done"]],
+      "done": [["ret","x"]]
+    }
+  },
+  "tests": [
+    {"args":[true,10],"result":7,"calls":[7]},
+    {"args":[false,10],"result":10,"calls":[]},
+    {"args":[false,-4],"result":-4,"calls":[]}
+  ]
+}

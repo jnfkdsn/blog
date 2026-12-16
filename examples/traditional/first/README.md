@@ -1,6 +1,6 @@
 # 从源文件到控制流、SSA、优化和机器代码
 
-[项目路线与三次实践](https://jnfkdsn.github.io/blog/book/labs/traditional.html) · [独立前端起步包](https://jnfkdsn.github.io/blog/book/labs/traditional.html#workshop)
+[项目路线与三次实践](https://jnfkdsn.github.io/blog/book/labs/traditional.html) · [独立工程，从源码到 SSA](https://jnfkdsn.github.io/blog/book/labs/graph.html)
 
 下面的命令都从 `blog/examples/traditional/first/` 运行。从源文件到树与普通控制流图只需 Python 3.9+ 标准库，本次使用 Python 3.12.4。对照 C 和运行 MLIR 的部分另列工具。如果只想读代码，`results/` 中已经留了对应的文本输出。
 

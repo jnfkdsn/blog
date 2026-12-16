@@ -1,0 +1,18 @@
+{
+  "repeat": true,
+  "graph": {
+    "entry": "init",
+    "params": [["c","bool"],["x","i32"]],
+    "blocks": {
+      "init": [["set","a",2],["set","b",5],["jump","loop"]],
+      "loop": [["lt","p",0,"x"],["br","p","step","end"]],
+      "step": [["set","old","a"],["set","a","b"],["set","b","old"],["sub","x","x",1],["jump","loop"]],
+      "end": [["sub","delta","a","b"],["ret","delta"]]
+    }
+  },
+  "tests": [
+    {"args":[true,0],"result":-3,"calls":[]},
+    {"args":[false,1],"result":3,"calls":[]},
+    {"args":[false,2],"result":-3,"calls":[]}
+  ]
+}

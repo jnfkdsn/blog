@@ -24,6 +24,7 @@ export function readBook(docs) {
   const labs = { text: '实验中心', items: [
     item('book/labs/index.md', '按课程选实验'),
     item('book/labs/traditional.md', '教学编译器项目'),
+    item('book/labs/graph.md', '从自己的控制流图到 SSA'),
     item('book/labs/artifacts.md', '编译产物对读'),
   ] }
   const hasLabs = existsSync(join(docs, 'book/labs/index.md'))

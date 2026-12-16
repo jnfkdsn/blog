@@ -4,7 +4,8 @@ import sys
 
 
 def compile_request(request):
-    raise NotImplementedError("Implement one stage first. See README.md and python3 check.py --list.")
+    # scan/parse/bind/run take source; cfg exports a graph; flow/ssa take graph.
+    raise NotImplementedError(f"{request['stage']}: start with README.md or BRIDGE.md")
 
 
 if __name__ == "__main__":

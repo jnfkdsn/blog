@@ -59,6 +59,42 @@ def traditional(folder, native):
         run(folder, "python3", "check_swap.py")
 
 
+def workshop(folder, output):
+    starter = {"main.py", "cases.py", "check.py", "README.md",
+               "BRIDGE.md", "bridge.py", "graph.py", "verify.py"}
+    names = {"branch", "shadow", "count", "nested", "cascade", "self", "swap"}
+    starter.update(f"graphs/{name}.json" for name in names)
+    require({f.relative_to(folder).as_posix() for f in folder.rglob("*") if f.is_file()} == starter,
+            "unexpected file or missing fixture in starter")
+    require(output.count('  {"stage":') == 18, "missing front-end case")
+    for script in ("print('false')", "print('not JSON')"):
+        proc = subprocess.run([sys.executable, "-B", "check.py", "--case", "line", "--",
+                               sys.executable, "-c", script], cwd=folder, capture_output=True)
+        require(proc.returncode == 1 and b"FAIL line" in proc.stderr, "checker accepted invalid data")
+    report = run(folder, "python3", "bridge.py")
+    require({line.split(":")[0] for line in report.splitlines()} == names, report)
+    trace = run(folder, "python3", "bridge.py", "--case", "count", "--trace")
+    require("body -> head -> body" in trace and "[3, 2, 1]" in trace, trace)
+
+    # Execute the manual's two single-block replies. In particular, the SSA
+    # operand is the incoming name x, not the type string i32 or the new value.
+    manual = (folder / "BRIDGE.md").read_text(encoding="utf-8")
+    replies = [json.loads(s) for s in re.findall(r"```json\n(.*?)\n```", manual, re.S)]
+    require(len(replies) == 2, "keep the introductory flow and SSA examples executable")
+    case = {"graph": {"entry": "in", "params": [["x", "i32"]],
+                      "blocks": {"in": [["add", "x", "x", 1], ["ret", "x"]]}},
+            "tests": [{"args": [2], "result": 3, "calls": []}]}
+    (folder / "one.json").write_text(json.dumps(case), encoding="utf-8")
+    for stage, reply in zip(("flow", "ssa"), replies):
+        run(folder, "python3", "bridge.py", "--stage", stage, "--input", "one.json",
+            "--", sys.executable, "-c", f"print({json.dumps(reply)!r})")
+    replies[1]["blocks"]["in"][-1][1] = "x"
+    proc = subprocess.run([sys.executable, "-B", "bridge.py", "--stage", "ssa", "--input",
+                           "one.json", "--", sys.executable, "-c", f"print({json.dumps(replies[1])!r})"],
+                          cwd=folder, capture_output=True, timeout=15)
+    require(proc.returncode == 1 and b"in:2" in proc.stderr, "stale SSA operand slipped through")
+
+
 def main():
     options = argparse.ArgumentParser(description=__doc__)
     options.add_argument("--torch", action="store_true", help="include PyTorch CPU labs")
@@ -94,12 +130,7 @@ def main():
                 traditional(folder, args.native)
                 require((folder / "../../mlir/first/unit.py").is_file(), "missing MLIR")
             elif key == "workshop":
-                require({f.name for f in folder.iterdir()} == {"main.py", "cases.py", "check.py", "README.md"},
-                        "unexpected file in starter")
-                for script in ("print('false')", "print('not JSON')"):
-                    proc = subprocess.run([sys.executable, "-B", "check.py", "--case", "line", "--",
-                                           sys.executable, "-c", script], cwd=folder, capture_output=True)
-                    require(proc.returncode == 1 and b"FAIL line" in proc.stderr, "checker accepted invalid data")
+                workshop(folder, output)
             elif key == "mlir":
                 require((folder / "../../traditional/first/tree.py").is_file(), "missing AST")
                 require(output.strip() == (folder / "results/choose-cf.mlir").read_text().strip(), key)

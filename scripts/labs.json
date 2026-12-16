@@ -7,11 +7,11 @@
     "expect": "返回 10，外部调用留下 7。把 shadow.toy 换成 update.toy，调用不变，返回值变为 7。"
   },
   "workshop": {
-    "title": "独立工程 · 前端起步",
+    "title": "独立工程 · 从源码到 SSA",
     "include": ["traditional/workshop"],
     "environment": "Python 3.9+ 标准库",
     "command": "python3 check.py --list",
-    "expect": "列出四组验收用例。第一次运行只查看任务，写好自己的实现后再逐组检查。"
+    "expect": "列出前端四组验收用例。要直接做数据流或 SSA，在同一目录运行 python3 bridge.py --case count --trace，按 BRIDGE.md 接入自己的程序。"
   },
   "semantics": {
     "title": "编程语言与程序语义",

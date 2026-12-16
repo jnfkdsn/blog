@@ -1,0 +1,17 @@
+{
+  "source": "fn f(c: bool, x: i32) -> i32 { if c { var x: i32 = x + 1 outside(x) } return x }",
+  "graph": {
+    "entry": "start",
+    "params": [["c","bool"],["x","i32"]],
+    "blocks": {
+      "start": [["br","c","local","end"]],
+      "local": [["add","inner","x",1],["call","log","inner"],["jump","end"]],
+      "end": [["ret","x"]]
+    }
+  },
+  "tests": [
+    {"args":[true,10],"result":10,"calls":[11]},
+    {"args":[false,2147483647],"result":2147483647,"calls":[]},
+    {"args":[true,2147483647],"result":"overflow","calls":[]}
+  ]
+}

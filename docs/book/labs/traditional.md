@@ -1,5 +1,5 @@
 ---
-description: 沿一台教学编译器走完第 1–23 章。用独立前端、三次阶段实践和一组寄存器分配实验检验自己的实现。
+description: 沿一台教学编译器走完第 1–23 章。从自己的前端走到 SSA，也能单独实现分析、优化或后端，在三次阶段实践中保留可复查的证据。
 outline: [2, 3]
 ---
 <script setup>
@@ -10,7 +10,9 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [传统编译原理](../courses/traditional-compiler/index.md)从一次真实的 C 函数调用开始。到第 23 章，调用方仍然可以用 C 写，交给它的目标文件已由你自己的编译器生成。中间每次换表示，都可以带上同一份源程序，检查外部看见的行为。
 
-想从头做，先拿下面的独立包。想先看一台编译器怎样工作，直接跳到[参考工程](#reference)。有自己的前端以后，也可以只读后面的实验来设计测试。
+**从头写一遍**，先下载下面的独立包。第 1–6 项提供了标量子集的输入和自动检查。第 7–11 项沿用自己的实现或随文工程，分别按优化和后端的实践要求验收。每走完一段，保留让下一个阶段能直接使用的文件。
+
+**只做一项**，可以从[一张图](./graph.md)、[一条待实现的优化](../courses/traditional-compiler/project/optimizer.md)或[一次位置分配](#swap)开始。想先运行现成编译器，直接跳到[参考工程](#reference)。
 
 ## 独立工程从哪里起步 {#workshop}
 
@@ -30,13 +32,13 @@ fn f(c: bool, x: i32) -> i32 {
 
 <LabEntry name="workshop" />
 
-独立包只含[接口约定](../../../examples/traditional/workshop/README.md)、[公开用例](../../../examples/traditional/workshop/cases.py)、[检查器](../../../examples/traditional/workshop/check.py)和[空入口](../../../examples/traditional/workshop/main.py)。检查器每次把一个 JSON 请求交给你的程序。写好记号扫描后，在 `examples/traditional/workshop` 运行
+包中的[前端手册](../../../examples/traditional/workshop/README.md)列出各步文法和输出。打开[公开用例](../../../examples/traditional/workshop/cases.py)，在[空入口](../../../examples/traditional/workshop/main.py)接入自己的实现。[检查器](../../../examples/traditional/workshop/check.py)每次把一个 JSON 请求交给你的程序。写好记号扫描后，在 `examples/traditional/workshop` 运行
 
 ```sh
 python3 check.py --stage scan -- python3 main.py
 ```
 
-把 `scan` 换成 `parse`、`bind`、`run` 即可分组检查。使用 C++ 等语言时，替换 `--` 后的命令即可。独立包覆盖前端的一个小子集。后面三项实践各有独立任务，需要保留实现、自己设计的输入和运行记录。
+把 `scan` 换成 `parse`、`bind`、`run` 即可分组检查。使用 C++ 等语言时，替换 `--` 后的命令即可。包里的另一份[图与 SSA 手册](../../../examples/traditional/workshop/BRIDGE.md)从循环开始。尚未写前端，也可以用 `python3 bridge.py --case count --trace` 观察一张图怎样接收四组输入。
 
 ## 从源文件到图　构造前端
 
@@ -46,17 +48,20 @@ python3 check.py --stage scan -- python3 main.py
 
 **3　绑定和类型，第 5 章。** 在树上记录每次读写对应的声明。回看开头那份程序，尤其注意新声明的初始化式。给一个条件类型错误的程序，确认它在运行前就被拒绝。[声明查找](../courses/traditional-compiler/frontend/names-and-types.md)会决定后面到底有几个变量。
 
-**4　普通控制流图，第 6–8 章。** 让一份绑定树能直接执行，也能[翻译成基本块](../courses/traditional-compiler/control-flow/from-tree.md)。用 `run` 分别核对返回值或错误，以及错误前已经发生的调用。另存实际的图，逐边说明一次执行走过哪里。检查器看不到内部结构。
+**4　普通控制流图，第 6–8 章。** 让一份绑定树能直接执行，也能[翻译成基本块](../courses/traditional-compiler/control-flow/from-tree.md)。用 `run` 核对两次执行的返回值或错误，以及错误前已经发生的调用。接下来分别处理循环与存储。
 
-从这里开始，给自己的语言补上循环、数组视图和带副作用的调用，保留原来的回归用例。也可以在参考工程的独立副本里练习扩展。[实践一](../courses/traditional-compiler/project/first-compiler.md)要给数组元素增加复合赋值，能否只求一次地址是这次验收的关键。
+- **循环。** 给自己的前端加上比较、循环和回边。让 [`cfg` 交出实际的图](./graph.md#cfg)，用不同实参反复执行。把保存的图交给第 5 项。
+- **存储。** 加入一维数组视图、重叠参数与越界检查。用调用顺序和最终内存检查求值顺序。[实践一](../courses/traditional-compiler/project/first-compiler.md)要给数组元素增加复合赋值，能否只求一次地址是这次验收的关键。单学标量 SSA 时可以稍后再做，全程实现要在内存优化之前接回这部分。
 
-## 从图到优化　保存程序行为
+## 从图到 SSA　追踪每一次写入
 
-**5　数据流和支配，第 9–10 章。** 给普通图写一个可复用的[工作队列求解器](../courses/traditional-compiler/construction/fixed-point.md)，保存循环回边第二次送来的事实。分别检查到达定义和活跃性需要向哪个方向传播，再为可达块求支配树与支配边界。
+**5　数据流和支配，第 9–10 章。** 给普通图写一个可复用的[工作队列求解器](../courses/traditional-compiler/construction/fixed-point.md)，保存循环回边第二次送来的事实。分别检查到达定义和活跃性需要向哪个方向传播，再为可达块求支配树与支配边界。[用七张图或自己的图逐项核对](./graph.md#flow)。
 
-**6　SSA，第 11–13 章。** 让每次使用找到唯一的定义。先走通一种构造算法，再用带回边的图检验定义和[沿边使用](../courses/traditional-compiler/construction/edge-live.md)。拿下面两份程序做比较。若一个合流处只剩一个可能的值，你的实现如何表示它？
+**6　SSA，第 11–13 章。** 让每次使用找到唯一的定义。先走通一种构造算法，再用带回边的图检验定义和[沿边使用](../courses/traditional-compiler/construction/edge-live.md)。把[自己的 SSA 和普通图一起核对](./graph.md#ssa)。保留一处只改出口读取的对照，解释合流处哪些 φ 必须保留，哪些可以省掉。
 
-**7　标量优化，第 14 章。** 让已知分支排除一条边，修正合流处的输入，再尝试[删除无用计算](../courses/traditional-compiler/optimization/dead.md)。把一个没人读取结果的表达式换成可能溢出的运算，检查自己保留了哪些行为。
+## 改写与验证　保存程序行为 {#scalar}
+
+**7　标量优化，第 14 章。** 从第 6 项留下的 SSA，或用 [scalar.toy](../../../examples/traditional/first/scalar.toy) 生成的图开始。先让已知分支排除一条边，修正合流处的输入，再尝试[删除无用计算](../courses/traditional-compiler/optimization/dead.md)。把一个没人读取结果的表达式换成可能溢出的运算，检查自己保留了哪些行为。每改一次图就保存一份执行结果，定位第一次分歧。这里可以合法地删指令或改边，第 6 项要求逐条对应的检查器已经不适用。
 
 **8　内存或循环优化，第 15–17 章。** 选一条变换规则，列出依赖的事实、改写会使哪些事实失效。用[可能重叠的地址](#alias)或一次也不进入的循环试着推翻这条规则。保存能触发变化的输入，也保存必须拒绝变换的输入。
 
@@ -64,9 +69,9 @@ python3 check.py --stage scan -- python3 main.py
 
 ## 从优化到交付　把函数交给别人
 
-**9　指令选择和退出 SSA，第 18–20 章。** 把 SSA 值映射到机器操作，再把 φ 拆成各条入边上的复制。用一个交换环检验[并行复制](../courses/traditional-compiler/backend/parallel.md)，确认第一个写入不会破坏第二个读取。
+**9　指令选择和退出 SSA，第 18–20 章。** 先手写一个能被 C 调用的函数，再把 SSA 值映射到机器操作，把 φ 拆成各条入边上的复制。用一个交换环检验[并行复制](../courses/traditional-compiler/backend/parallel.md)，确认第一个写入不会破坏第二个读取。留下虚拟位置的读写和调用限制。可以先把所有值放在栈上，走通一次第 11 项，给寄存器分配留一份对照。
 
-**10　分配位置，第 21 章。** 输出每个活跃值的位置和溢出决定。选一个调用后仍需使用的值，再选一个跨回边的值，沿两条路径检查它们。下面的[分配实验](#swap)演示怎样把寄存器预算和算法的影响分开。
+**10　分配位置，第 21 章。** 拿自己的机器块或[参考工程的指令选择结果](../../../examples/traditional/first/machine.py)，输出每个活跃值的位置和溢出决定。选一个调用后仍需使用的值，再选一个跨回边的值，沿两条路径检查它们。下面的[分配实验](#swap)演示怎样把寄存器预算和算法的影响分开。
 
 **11　机器代码和接口，第 22–23 章。** 生成可汇编的函数，检查栈帧、符号、重定位和外部调用。把目标文件交给一份独立编译的宿主，分别走完正常返回和错误返回。宿主能否只凭你的接口说明正确调用它？
 
@@ -123,7 +128,7 @@ python3 x86.py backend.toy --alloc color --regs 3 --report runs/color3.txt -o ru
 | 线性扫描 | 3 | 1 | 4 |
 | 图着色 | 3 | 0 | 3 |
 
-前两行只改变预算，后两行只改变算法。即使没有溢出槽，第三行仍要用临时位置完成交换。若只数槽，很容易漏掉这笔代价。
+前两行只改变预算，后两行更换了分配器。即使没有溢出槽，第三行仍要用临时位置完成交换。若只数槽，很容易漏掉这笔代价。[两种实现](../../../examples/traditional/first/allocate.py)同时改变了活跃范围的表示、处理次序和选择策略。想单独研究活跃区间里的空洞，先固定指令、块序和预算，在同一个分配器中改变怎样处理空洞，再找一份让差异消失的输入。
 
 在 Linux x86-64 上装好 GCC，可用 `python3 check_swap.py` 检查这三份汇编。它先用相同参数重新生成文本，确认相符后才编译并加载原文件。只在可信副本中运行。输入 31 和 12，循环 0、1、2 次的结果依次应为 19、−19、19。
 

@@ -10,6 +10,7 @@
 |---|---|---|
 | 作用域里的同名变量 | [传统编译器](./traditional/first/) | `python3 frontend.py shadow.toy --run true 10` |
 | 自己的前端要接收哪些输入 | [独立工程](./traditional/workshop/) | `python3 check.py --list` |
+| 每次进入循环头从哪里读值 | [独立工程第 4–6 项](./traditional/workshop/BRIDGE.md) | `python3 bridge.py --case count --trace` |
 | 函数返回后还能读到哪个 x | [程序语义](./programming-languages/semantics/) | `python3 examples.py --check` |
 | 一句话的前缀概率和结束概率 | [文本建模](./language-models/text/) | `python3 reports.py` |
 | 在哪一层引入了异步搬运 | [Triton GEMM](./triton/gemm_pipeline/) | `python3 compare.py` |
@@ -41,7 +42,7 @@
 
 ## 从复现到自己的实验
 
-[教学编译器项目](../docs/book/labs/traditional.md)列出 11 个实现目标。独立包先支持前端四组输入。想从某个实现环节起步，可以直接选择[扩展前端](../docs/book/courses/traditional-compiler/project/first-compiler.md)、[写一项优化](../docs/book/courses/traditional-compiler/project/optimizer.md)或[交付目标文件](../docs/book/courses/traditional-compiler/project/delivery.md)。
+[教学编译器项目](../docs/book/labs/traditional.md)列出 11 个实现目标。独立包覆盖第 1–6 项的标量子集。保留前端四组输入，再[把自己导出的图交给分析和 SSA](./traditional/workshop/BRIDGE.md)，也可以只拿教学图做其中一项。另有三次阶段实践，分别[扩展前端](../docs/book/courses/traditional-compiler/project/first-compiler.md)、[写一项优化](../docs/book/courses/traditional-compiler/project/optimizer.md)和[交付目标文件](../docs/book/courses/traditional-compiler/project/delivery.md)。
 
 做比较时，先固定输入和必须保留的行为。比如给两个数组参数传入同一块存储，先写出预期的调用次序、返回值和最终数组，再开关一次优化。用 `runs/` 保存新发现，`results/` 保留原始对照。若要讨论性能，再固定设备、形状与测量窗口，保留多次采样和可能改变结论的输入。
 

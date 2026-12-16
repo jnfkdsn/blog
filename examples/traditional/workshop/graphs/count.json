@@ -1,0 +1,20 @@
+{
+  "repeat": true,
+  "source": "fn f(c: bool, x: i32) -> i32 { while 0 < x { outside(x) x = x - 1 } return x }",
+  "graph": {
+    "entry": "start",
+    "params": [["c","bool"],["x","i32"]],
+    "blocks": {
+      "start": [["jump","head"]],
+      "head": [["lt","p",0,"x"],["br","p","body","exit"]],
+      "body": [["call","seen","x"],["sub","x","x",1],["jump","head"]],
+      "exit": [["ret","x"]]
+    }
+  },
+  "tests": [
+    {"args":[false,0],"result":0,"calls":[]},
+    {"args":[true,1],"result":0,"calls":[1]},
+    {"args":[false,3],"result":0,"calls":[3,2,1]},
+    {"args":[true,-2],"result":-2,"calls":[]}
+  ]
+}
