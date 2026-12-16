@@ -1,5 +1,6 @@
 // Publish the course's source and selected results, never local runs or caches.
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { dirname, extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -34,7 +35,7 @@ function copySelected(from, to) {
   }
 }
 
-for (const course of ['workloads/decoder', 'language-models/text', 'language-models/transformer', 'language-models/generation', 'language-models/checkpoint', 'compiler_comparison', 'traditional/first', 'programming-languages/semantics', 'mlir/first', 'mlir/bufferization', 'traditional/loop_optimization', 'tvm', 'pytorch-compiler/inductor', 'triton', 'hardware/tensor_core', 'hardware/global_access', 'hardware/async_pipeline', 'hardware/microarch', 'hardware/device_scheduling', 'hardware/npu']) {
+for (const course of ['workloads/decoder', 'language-models/text', 'language-models/transformer', 'language-models/generation', 'language-models/checkpoint', 'compiler_comparison', 'traditional/first', 'traditional/workshop', 'programming-languages/semantics', 'mlir/first', 'mlir/bufferization', 'traditional/loop_optimization', 'tvm', 'pytorch-compiler/inductor', 'triton', 'hardware']) {
   const source = join(root, 'examples', course)
   const target = join(root, 'docs/public/examples', course)
   // Each target is generated exclusively by this script.
@@ -42,3 +43,6 @@ for (const course of ['workloads/decoder', 'language-models/text', 'language-mod
   copySelected(source, target)
 }
 console.log(`Published ${count} example and reference files to docs/public/examples`)
+// Package only the files selected above. Keep downloads out of the source tree.
+rmSync(join(root, 'docs/public/examples/labs'), { recursive: true, force: true })
+execFileSync('python3', [join(root, 'scripts/package_labs.py')], { stdio: 'inherit' })

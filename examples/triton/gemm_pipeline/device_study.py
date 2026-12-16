@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import statistics
 import subprocess
 import time
@@ -31,7 +32,7 @@ def device(torch):
             "capability": list(torch.cuda.get_device_capability()),
             "torch": torch.__version__, "triton": observe.triton.__version__,
             "nvidia_smi": subprocess.check_output([
-                "/usr/lib/wsl/lib/nvidia-smi",
+                shutil.which("nvidia-smi") or "/usr/lib/wsl/lib/nvidia-smi",
                 "--query-gpu=name,driver_version,pstate,clocks.sm,clocks.mem,temperature.gpu,utilization.gpu",
                 "--format=csv,noheader"], text=True).strip()}
 
@@ -189,7 +190,7 @@ def main():
         return
     report = {"shape": SHAPE, "device": device(torch), "checks": check(torch, kernels),
               "source_sha256": hashlib.sha256((HERE / "observe.py").read_bytes()).hexdigest(),
-              "commit": "c01b6774b1865984607d89d89d3a10833de92037",
+              "reference_commit": "c01b6774b1865984607d89d89d3a10833de92037",
               "inputs": "contiguous FP16 integers in [-2, 2]; FP32 output; BK=32; no epilogue"}
     if args.mode == "compile":
         report["compiled"] = compile_report(kernels, root)

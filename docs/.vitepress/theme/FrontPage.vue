@@ -34,6 +34,11 @@ const topics = [
     </div>
     <div class="book-width">
       <ResumeLink />
+      <a class="lab-shortcut" :href="withBase('/book/labs/')">
+        <BookIcon name="code" /><strong>实验中心</strong>
+        <span>下载课程实验包，动手复现书中的程序与编译结果</span>
+        <BookIcon name="arrow" />
+      </a>
       <section class="shelf-block">
         <div class="shelf-title">
           <h2>精选课程</h2>
@@ -110,6 +115,24 @@ const topics = [
   --plate-text: #35605e;
 }
 .dark .system-plate { color: #82c6b5; --plate-text: #b0d9cf; }
+.lab-shortcut {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+  padding: 16px 22px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-bg-alt);
+}
+.lab-shortcut:hover { border-color: var(--edge-hover); }
+.lab-shortcut span { color: var(--vp-c-text-2); font-size: 15px; }
+@media (max-width: 639px) {
+  .lab-shortcut { grid-template-columns: auto 1fr auto; gap: 4px 10px; padding: 14px 16px; }
+  .lab-shortcut span { grid-area: 2 / 1 / 3 / -1; font-size: 14px; }
+}
 .shelf-block { padding-top: 38px; }
 .shelf-title, .cover-details { display:flex; align-items:center; }
 .shelf-title { justify-content:space-between; margin-bottom: 20px; }

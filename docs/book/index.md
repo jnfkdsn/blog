@@ -76,7 +76,7 @@ import BookIcon from '../.vitepress/theme/BookIcon.vue'
 
 ## 想系统读一门课
 
-从[课程目录](./courses/index.md)进入，按课程自己的顺序读下去。已经知道要找哪项机制，可以去[专题知识库](../notes/index.md)查源码、指令和案例。
+从[课程目录](./courses/index.md)进入，按课程自己的顺序读下去。要复现书中的结果，可以在[实验中心](./labs/index.md)下载包含配套输入与参考记录的实验包。已经知道要找哪项机制，可以去[专题知识库](../notes/index.md)查源码、指令和案例。
 
 </section>
 </div>

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -318,4 +318,20 @@ test('published aliases cannot overwrite an article or point outside the book', 
   const aliases = { 'notes/a.md': 'book/b.md' }
   writeAliases(root, aliases)
   assert.throws(() => writeAliases(root, aliases), /冲突/)
+})
+
+test('lab downloads stay separate from the reading order and have one manifest', () => {
+  const labs = JSON.parse(readFileSync(join(docs, '../scripts/labs.json'), 'utf8'))
+  const { catalog, sidebar, pages } = readBook(docs)
+  const sources = sidebar['/book/labs/'][0].items.map(entry => {
+    const file = entry.link.replace(/^\//, '').replace(/\/$/, '/index.md').replace(/\.html$/, '.md')
+    assert(!pages.has(file))
+    return readFileSync(join(docs, file), 'utf8')
+  })
+  const names = sources.flatMap(source => [...source.matchAll(/<LabEntry name="([^"]+)"/g)].map(m => m[1]))
+  assert.deepEqual([...new Set(names)].sort(), Object.keys(labs).sort())
+  for (const { slug } of catalog) {
+    assert(sidebar['/book/courses/' + slug + '/'].some(
+      group => group.items.some(link => link.link === '/book/labs/')))
+  }
 })

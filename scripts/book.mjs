@@ -21,6 +21,14 @@ export function readBook(docs) {
   const shelf = { text: '教材', items: [
     item('book/courses/index.md', '课程目录'), item('book/index.md', '学习路线'),
   ] }
+  const labs = { text: '实验中心', items: [
+    item('book/labs/index.md', '按课程选实验'),
+    item('book/labs/traditional.md', '教学编译器项目'),
+    item('book/labs/artifacts.md', '编译产物对读'),
+  ] }
+  const hasLabs = existsSync(join(docs, 'book/labs/index.md'))
+  if (hasLabs) shelf.items.push(item('book/labs/index.md', '实验中心'))
+  const common = shelf.items.slice()
   for (const slug of dirs('book/courses')) {
     const folder = 'book/courses/' + slug + '/'
     const index = folder + 'index.md'
@@ -111,7 +119,7 @@ export function readBook(docs) {
 
   // A route selects lessons across courses and ends back in its own discussion.
   const programs = []
-  for (const slug of dirs('book').filter(d => d !== 'courses')) {
+  for (const slug of dirs('book').filter(d => d !== 'courses' && d !== 'labs')) {
     const folder = 'book/' + slug + '/'
     const name = title(folder, read(folder + 'index.md'))
     const home = item(folder + 'index.md', name)
@@ -153,7 +161,8 @@ export function readBook(docs) {
   const list = { text: '按课程阅读', items: catalog.map(({ text, link }) => ({ text, link })) }
   // Never repeat a direction's home in the same sidebar or imply that all
   // courses in the library are prerequisites for every direction.
-  sidebar['/book/'] = [{ ...shelf, items: shelf.items.slice(0, 2) }, ...programs, list]
+  sidebar['/book/'] = [{ ...shelf, items: common }, ...programs, list]
+  if (hasLabs) sidebar['/book/labs/'] = [labs, list, ...programs]
   for (const program of programs) {
     const home = program.items[0].link
     sidebar[home] = [program, { ...shelf, items: shelf.items.filter(link => link.link !== home) }]

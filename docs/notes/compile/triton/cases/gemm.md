@@ -370,12 +370,10 @@ barrier 比例此时还下降了。这符合“更多活跃周期耗在另一种
 
 ## 7. 实验与局部修改
 
-[实验 README](../../../../../examples/triton/gemm_pipeline/README.md)说明产物与运行方式。从工作区根目录执行：
+从[实验中心](../../../../book/labs/index.md#gemm)下载实验包，进入 `examples/triton/gemm_pipeline`。先用 `python3 compare.py` 定位两份 TTGIR 中的异步搬运。重新编译、重放中间变换与运行设备各需要什么，见[实验手册](../../../../../examples/triton/gemm_pipeline/README.md)。若已有匹配的 GPU 环境，可以运行数值检查和计时。
 
 ```bash
-python blog/examples/triton/gemm_pipeline/observe.py \
-  --triton-opt artifacts/builds/triton-3.8.0-opt/bin/triton-opt --check --bench \
-  --out blog/examples/triton/runs/gemm-pipeline
+python3 observe.py --check --bench --out ../runs/gemm-checked
 ```
 
 五个配置各覆盖六种形状、两个随机种子，共 60 组矩阵；四个性能配置另检查完整测量形状。输入选用小整数 FP16，与 FP64 参考精确比较，同时核对输出保护区。

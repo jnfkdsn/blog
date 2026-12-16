@@ -1,0 +1,42 @@
+# 实验源码与编译输入。语言统计的取舍和阅读入口见 docs/book/labs/artifacts.md。
+# 教材作者维护的实验源码和可读输入。只撤销 examples/ 路径导致的文档排除。
+examples/**/*.py    -linguist-documentation
+examples/**/*.c     -linguist-documentation
+examples/**/*.cpp   -linguist-documentation
+examples/**/*.cu    -linguist-documentation
+examples/**/*.s     -linguist-documentation
+examples/**/*.mlir  -linguist-documentation
+examples/**/*.ll    -linguist-documentation
+examples/triton/global_scratch/input.ttgir -linguist-documentation linguist-language=MLIR
+
+# 一次实验的批量输出默认保留原有排除。此项也覆盖嵌套在各子实验里的 results/。
+examples/**/results/** linguist-documentation
+
+# 传统编译。局部变量提升、读取消除和循环变换。
+examples/traditional/first/results/original.ll    -linguist-documentation
+examples/traditional/first/results/promoted.ll    -linguist-documentation
+examples/traditional/first/results/loads-before.ll -linguist-documentation
+examples/traditional/first/results/loads-after.ll  -linguist-documentation
+examples/traditional/loop_optimization/results/add1.ll -linguist-documentation
+examples/traditional/loop_optimization/results/bias.ll -linguist-documentation
+
+# MLIR。通用形式、分支改写、同一源程序的两条翻译路径与缓冲化。
+examples/mlir/first/results/objects-generic.mlir -linguist-documentation
+examples/mlir/first/results/choose.mlir          -linguist-documentation
+examples/mlir/first/results/choose-cf.mlir       -linguist-documentation
+examples/mlir/first/results/source-cf.mlir       -linguist-documentation
+examples/mlir/first/results/source-scf.mlir      -linguist-documentation
+examples/mlir/first/results/source-cf.ll         -linguist-documentation
+examples/mlir/first/results/source-scf.ll        -linguist-documentation
+examples/mlir/bufferization/results/storage.mlir -linguist-documentation
+
+# Triton。32×64 计算块的两种流水配置共享同一份 TTIR，只计一个输入。
+examples/triton/results/gemm_pipeline/tile32x64_s1/kernel.ttir  -linguist-documentation linguist-language=MLIR
+examples/triton/results/gemm_pipeline/tile32x64_s1/kernel.ttgir -linguist-documentation linguist-language=MLIR
+examples/triton/results/gemm_pipeline/tile32x64_s3/kernel.ttgir -linguist-documentation linguist-language=MLIR
+examples/triton/results/gemm_pipeline/tile32x64_s1/kernel.llir  -linguist-documentation linguist-language=LLVM
+examples/triton/results/gemm_pipeline/tile32x64_s3/kernel.llir  -linguist-documentation linguist-language=LLVM
+
+# Inductor。三次 mm 和一次 bmm 的调用点。沿用 Linguist 的自动生成代码检测。
+examples/pytorch-compiler/inductor/pre_grad/results/gpu/batch_small/before/output_code.py -linguist-documentation
+examples/pytorch-compiler/inductor/pre_grad/results/gpu/batch_small/after/output_code.py  -linguist-documentation

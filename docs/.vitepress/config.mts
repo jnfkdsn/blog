@@ -148,7 +148,8 @@ const vitePressConfig = defineConfig({
     nav: [
       { text: '首页', link: '/', activeMatch: '^/(?:index(?:\\.html)?)?$' },
       { text: '课程目录', link: '/book/courses/', activeMatch: '^/book/courses/' },
-      { text: '学习路线', link: '/book/', activeMatch: '^/book/(?!courses/)' },
+      { text: '学习路线', link: '/book/', activeMatch: '^/book/(?!(courses|labs)/)' },
+      { text: '实验中心', link: '/book/labs/', activeMatch: '^/book/labs/' },
       { text: '专题知识库', link: '/notes/', activeMatch: '^/notes/(?!papers/)' },
       { text: '论文', link: '/notes/papers/', activeMatch: '^/notes/papers/' },
       { text: '实践', link: '/posts/', activeMatch: '^/posts/' },
@@ -193,7 +194,7 @@ const vitePressConfig = defineConfig({
     returnToTopLabel: '回到顶部',
     outline: { label: '本页目录', level: [2, 3] },
     docFooter: { prev: '上一篇', next: '下一篇' },
-    socialLinks: [{ icon: 'github', link: 'https://github.com/jnfkdsn' }],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/jnfkdsn/blog' }],
   },
 })
 

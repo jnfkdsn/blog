@@ -1,0 +1,59 @@
+# 实验目录
+
+[按课下载实验包](https://jnfkdsn.github.io/blog/book/labs/) · [教学编译器项目](https://jnfkdsn.github.io/blog/book/labs/traditional.html) · [编译产物对读](../docs/book/labs/artifacts.md) · [返回教材](../README.md)
+
+想做一项实验，先选下表中的问题。**进入链接指向的目录再运行命令**。第一项实验的依赖尽量少，其余步骤有各自的工具版本。网站提供按课解压的 ZIP，已经带上所需的同仓库文件。每次解压到新目录，保留 `examples/` 下的相对位置。
+
+## 从普通电脑开始
+
+| 先观察什么 | 工作目录和手册 | 第一次运行 |
+|---|---|---|
+| 作用域里的同名变量 | [传统编译器](./traditional/first/) | `python3 frontend.py shadow.toy --run true 10` |
+| 自己的前端要接收哪些输入 | [独立工程](./traditional/workshop/) | `python3 check.py --list` |
+| 函数返回后还能读到哪个 x | [程序语义](./programming-languages/semantics/) | `python3 examples.py --check` |
+| 一句话的前缀概率和结束概率 | [文本建模](./language-models/text/) | `python3 reports.py` |
+| 在哪一层引入了异步搬运 | [Triton GEMM](./triton/gemm_pipeline/) | `python3 compare.py` |
+| 三次矩阵库调用怎样变成一次 | [Inductor](./pytorch-compiler/inductor/) | `python3 calls.py` |
+| 下一块数据过早到达会怎样 | [硬件模型](./hardware/) | `python3 async_pipeline/slot_model.py` |
+
+用 Python 3.12 标准库可以运行整张表。前端的空入口需要自己实现。GEMM 和 Inductor 两条命令只读取已有编译产物。硬件模型给出可检查的事件顺序，实际芯片上的计时和硬件计数另见对应专题。
+
+## CPU 上的模型与编译
+
+下表按所需环境分开。PyTorch 初始实验使用 2.7.1+cpu，参考解释器为 Python 3.12。可在独立的虚拟环境里用 `python3 -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu` 安装 CPU 版。需要接入 Hugging Face、不同版本 PyTorch 或 GPU 时，请按各手册另建环境。
+
+| 实验 | 目录与参考记录 | 起点 |
+|---|---|---|
+| 图上的值和使用位置 | [FX 对照](./compiler_comparison/) · [四张图](./compiler_comparison/results/uses.txt) | `python3 uses.py` |
+| 解码与完整前缀重算 | [工作负载](./workloads/decoder/) · [逐步结果](./workloads/decoder/results/trace.json) | `python3 generate.py` |
+| 训练与生成 | [Transformer](./language-models/transformer/) · [小模型](./language-models/generation/) | 在 generation 运行 `python3 copying.py` |
+| 分组查询和真实权重 | [模型核对](./language-models/checkpoint/) · [分组](./language-models/checkpoint/results/groups.txt) | `python3 groups.py` 不下载权重 |
+| 两种控制流表示 | [MLIR 20.1.8](./mlir/first/) · [转换结果](./mlir/first/results/choose-cf.mlir) | `mlir-opt results/choose.mlir --convert-scf-to-cf` |
+| 更新一个元素与填满张量 | [MLIR 缓冲化](./mlir/bufferization/) · [输出](./mlir/bufferization/results/storage.mlir) | `mlir-opt storage.mlir --one-shot-bufferize=bufferize-function-boundaries` |
+| 向量循环的运行时检查 | [Clang 14](./traditional/loop_optimization/) · [生成的循环](./traditional/loop_optimization/results/add1.ll) | 按手册编译两个版本并运行 `check.c` |
+| 张量程序与虚拟机 | [TVM 0.20.0](./tvm/) · [首次构建](./tvm/results/first_build.txt) | 用支持 LLVM 的 TVM 运行 `python3 first_build.py` |
+
+### 单独取文件时的依赖
+
+- [工作负载](./workloads/decoder/generate.py)和[两字任务](./language-models/generation/copying.py)读取同一份 [MiniDecoder](./triton/irregular/model.py)。这里需要 PyTorch，不需要安装 Triton。位置编码和分组实验还会用到 [Transformer 实现](./language-models/transformer/decoder.py)和[配套权重](./language-models/transformer/results/state.json)。
+- [MLIR 第八章](./mlir/first/unit.py)使用[传统编译器](./traditional/first/)的树。反向的[五函数对照](./traditional/first/check_mlir.py)使用 MLIR 的生成器和已构建工具。两门课的包都保留这两部分。
+- [GEMM 编译脚本](./triton/gemm_pipeline/observe.py)还会载入[变换辅助程序](./triton/software_pipeline/observe.py)和[寄存器查询](./triton/register_pressure/observe.py)。其他 Triton 实验按[专题手册](./triton/README.md)取用。完整的 [Inductor 实验](./pytorch-compiler/inductor/)另有 CUDA 环境。
+
+## 从复现到自己的实验
+
+[教学编译器项目](../docs/book/labs/traditional.md)列出 11 个实现目标。独立包先支持前端四组输入。想从某个实现环节起步，可以直接选择[扩展前端](../docs/book/courses/traditional-compiler/project/first-compiler.md)、[写一项优化](../docs/book/courses/traditional-compiler/project/optimizer.md)或[交付目标文件](../docs/book/courses/traditional-compiler/project/delivery.md)。
+
+做比较时，先固定输入和必须保留的行为。比如给两个数组参数传入同一块存储，先写出预期的调用次序、返回值和最终数组，再开关一次优化。用 `runs/` 保存新发现，`results/` 保留原始对照。若要讨论性能，再固定设备、形状与测量窗口，保留多次采样和可能改变结论的输入。
+
+## 检查发布包
+
+以下命令从**仓库根目录**运行。打包使用 Node.js 和 Python 标准库，不会安装额外的实验环境。
+
+```sh
+node scripts/publish-examples.mjs
+python3 -B scripts/check_labs.py
+```
+
+检查器把每个包解压到各自的临时目录，核对内容，运行标准库实验。可按环境给第二条命令加 `--torch`、`--mlir` 或 `--tvm`。在 Linux x86-64 上用 `--native` 时会用 GCC 编译和加载本地生成的汇编，只在可信的检出中运行。日志中的 `archive only` 表示只检查了文件。
+
+[打包清单](../scripts/labs.json)同时给出首条命令和共享依赖。单元 README 维护完整复现步骤。修改实验文件后请重新打包。发布包由构建生成，无需提交 ZIP。

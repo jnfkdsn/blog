@@ -1,0 +1,85 @@
+---
+description: 从教材下载独立的课程实验包。运行教学编译器、解码器与编译系统，对照 IR、执行记录和设备测量。
+outline: [2, 3]
+---
+<script setup>
+import LabEntry from '../../.vitepress/theme/LabEntry.vue'
+</script>
+
+# 实验中心
+
+从下面选一门课复现实验。想自己写编译器，可以单独下载[独立工程](./traditional.md#workshop)。手边没有工具链，也能[对读编译产物](./artifacts.md)，找到优化发生的位置。
+
+**每组命令都从含 `examples` 的目录运行。** 可以解压实验包，也可以克隆[完整仓库](https://github.com/jnfkdsn/blog)。每组标明了起步所需的环境。程序和参考记录随包提供，工具链与外部模型需另行准备。
+
+## 语言与编译器
+
+### 传统编译原理 {#traditional}
+
+[看源程序](../../../examples/traditional/first/shadow.toy)。分支里把 7 交给外部函数，为什么最后还能返回 10？先跑树解释器和基本块执行器，再到[教学编译器项目](./traditional.md)接着做 SSA、优化和后端。
+
+<LabEntry name="traditional" />
+
+### 编程语言与程序语义 {#semantics}
+
+函数定义时有一个 x，调用时又有另一个 x。沿[求值记录](../../../examples/programming-languages/semantics/traces.txt)找到产生 3 的那次代换。换成[闭包解释器](../../../examples/programming-languages/semantics/big.py)，同一个 x 被保存在什么地方？
+
+<LabEntry name="semantics" />
+
+### MLIR 与多层中间表示 {#mlir}
+
+回到[选择分支](../courses/mlir/representation/region-results.md)。先看[结构化的选择](../../../examples/mlir/first/results/choose.mlir)，再看[展开后的控制流](../../../examples/mlir/first/results/choose-cf.mlir)。两条路径都能把结果交到出口，交接的位置有何变化？
+
+<LabEntry name="mlir" />
+
+第八章还可以把[同一棵树交给两条生成路径](../courses/mlir/representation/source-to-cpu.md)。包内包含传统编译器前端。重新构建 C++ 工具需完整的 MLIR 开发环境。
+
+## 模型与执行
+
+### AI 编译通用原理 {#principles}
+
+计算图上的两条边，可能都指向同一个加法。打开[值与使用](../courses/compilation-principles/values.md)，对照只返回一项与同时返回两项的程序，分别数一数读了 t 的节点和参数位置。
+
+<LabEntry name="principles" />
+
+### AI 模型与工作负载分析 {#workloads}
+
+[跟踪同一条请求](../courses/workloads/decoder/generation.md)。程序先复用缓存，再把整个前缀从头算一遍。比较两种算法在新增位置的分数和每一层留下的键值。
+
+<LabEntry name="workloads" />
+
+### Transformer 与现代语言模型 {#language-models}
+
+[从八条短报开始](../courses/language-models/index.md)。把「以下雨开头」和「恰好写出下雨」分开统计，找出决定后一个概率的结束符。
+
+<LabEntry name="language-models" />
+
+继续做模型实验时，保留整个解压目录。[两字任务](../../../examples/language-models/generation/README.md)和上面的工作负载共用一份小模型定义，训练输入和权重各自独立。用 PyTorch 在 CPU 上运行 `examples/language-models/checkpoint/groups.py`，还能检查[查询头如何共享键值](../../../examples/language-models/checkpoint/results/groups.txt)。到 [Qwen 权重对照](../../../examples/language-models/checkpoint/README.md)再按需下载模型。
+
+## 编译系统与硬件专题
+
+### TVM 与 Relax {#tvm}
+
+用同一份可执行程序计算两次，第二次只改偏置。[第一次执行](../../notes/compile/tvm/01_execution.md)带你把[记录](../../../examples/tvm/results/first_build.txt)里的函数和每一步调用对上。
+
+<LabEntry name="tvm" />
+
+### Inductor 与分支批量化 {#inductor}
+
+把三次矩阵乘放到一批里，函数还会分别调用三次矩阵库吗？打开 [Pre-grad 图改写](../../notes/compile/pytorch-compiler/inductor/01_pre_grad.md)与[调用点对照](./artifacts.md#inductor)，追到生成的 Python 代码。
+
+<LabEntry name="inductor" />
+
+### Triton 与 GEMM 软件流水 {#gemm}
+
+同一块矩阵，调高流水级数后，数据搬运从哪一层开始变化？先读[两份现成的 IR](./artifacts.md#gemm)，再按[手册](../../../examples/triton/gemm_pipeline/README.md)做离线编译。要比较耗时，继续到[完整 GEMM](../../notes/compile/triton/cases/gemm.md)的设备测量。
+
+<LabEntry name="gemm" />
+
+### GPU 与 NPU 的缓冲复用 {#hardware}
+
+[GPU 的最后一次读取](../../notes/hardware/gpu/async_pipeline/slot_lifetime.md)和 [NPU 上的事件依赖](../../notes/hardware/npu/ascend_mechanisms/events.md)都要防止下一块数据提前覆盖上一块。在同一目录运行 `python3 npu/event_order.py`，还可以枚举允许的事件次序。
+
+<LabEntry name="hardware" />
+
+两个 Python 程序给出的是推演。实际执行矩阵指令和采集硬件计数需要对应架构的设备，见[硬件专题](../../notes/hardware/index.md)。

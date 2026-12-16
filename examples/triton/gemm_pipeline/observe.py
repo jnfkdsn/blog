@@ -97,18 +97,23 @@ def snapshot(kernel, dest, opt=None, stages=3):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--triton-opt', required=True, type=Path)
-    ap.add_argument('--out', type=Path, default=HERE.parent / 'results/gemm_pipeline')
+    ap.add_argument('--triton-opt', type=Path, help='optional native pass snapshots')
+    ap.add_argument('--out', type=Path, default=HERE.parent / 'runs/gemm-pipeline')
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--bench', action='store_true')
     ap.add_argument('--configs', nargs='+', choices=list(CONFIGS), default=list(CONFIGS))
     args = ap.parse_args()
     if args.bench and not args.check:
         ap.error('--bench requires --check')
-    assert triton.__version__ == '3.8.0'
+    if triton.__version__ != '3.8.0':
+        ap.error('requires Triton 3.8.0')
+    if args.triton_opt and not args.triton_opt.is_file():
+        ap.error('pass the path to triton-opt, or omit it for the normal backend output')
+    if args.out.resolve().is_relative_to((HERE.parent / 'results').resolve()):
+        ap.error('choose a new output directory outside results/')
     args.out.mkdir(parents=True, exist_ok=True)
     os.environ.setdefault('TRITON_CACHE_DIR', str(HERE.parent / '.cache/gemm_pipeline'))
-    report = {'triton': triton.__version__, 'commit': 'c01b6774b1865984607d89d89d3a10833de92037',
+    report = {'triton': triton.__version__, 'reference_commit': 'c01b6774b1865984607d89d89d3a10833de92037',
               'target': 'sm_89', 'gpu': args.check, 'cases': {}, 'bench': None}
     if args.check:
         import torch

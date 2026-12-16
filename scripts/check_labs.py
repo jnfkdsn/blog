@@ -1,0 +1,126 @@
+"""Test the downloaded labs in isolation after node scripts/publish-examples.mjs."""
+import argparse
+import json
+from pathlib import Path
+import re
+import shlex
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+from package_labs import LABS, PUBLIC, ROOT, published_files
+
+
+def require(value, message):
+    if not value:
+        raise ValueError(message)
+
+
+def run(folder, *cmd):
+    if cmd[0] == "python3":
+        cmd = (sys.executable, "-B", *cmd[1:])
+    job = subprocess.run(cmd, cwd=folder, check=True, stdout=subprocess.PIPE,
+                         encoding="utf-8", timeout=120)
+    return job.stdout
+
+
+def verify_archive(key, lab, tmp):
+    with ZipFile(PUBLIC / "labs" / (key + ".zip")) as archive:
+        names = [key + "/README.md"] + [key + "/examples/" + f for f in published_files(lab)]
+        require(archive.namelist() == names, f"{key}: archive manifest differs")
+        for name in names[1:]:
+            relative = Path(name).relative_to(key)
+            require(not set(relative.parts).intersection({"runs", "__pycache__", "node_modules"})
+                    and not any(p.startswith(".") for p in relative.parts), name)
+            require(archive.read(name) == (ROOT / relative).read_bytes(), f"{name}: bytes differ")
+        archive.extractall(tmp)
+    return Path(tmp) / key / "examples" / lab["include"][0]
+
+
+def traditional(folder, native):
+    # Two changes of binding and one change of aliasing.
+    update = run(folder, "python3", "frontend.py", "update.toy", "--run", "true", "10")
+    require("result=7  calls=[7]" in update, update)
+    for start, value, memory in [(1, 1, "[0, 1]"), (0, 0, "[1, 99]")]:
+        out = run(folder, "python3", "ssa_cli.py", "mark.toy", "--opt", "--memory", "0,99",
+                  "--run", "0:1", f"{start}:1", "1")
+        require(out.count(f"{value} calls [1] memory {memory}") == 5, out)
+    (folder / "runs").mkdir()
+    for mode, regs, slots, moves in [("scan", 2, 3, 5), ("scan", 3, 1, 4), ("color", 3, 0, 3)]:
+        tag = f"runs/{mode}{regs}"
+        run(folder, "python3", "x86.py", "backend.toy", "--alloc", mode, "--regs", str(regs),
+            "--report", tag + ".txt", "-o", tag + ".s")
+        table = (folder / (tag + ".txt")).read_text().split("swap params")[1]
+        backedge = (folder / (tag + ".s")).read_text().split(".L.swap.B2:")[1].split("jmp .L.swap.B1")[0]
+        require(int(re.search(r"save .*? slots (\d+)", table)[1]) == slots
+                and backedge.count("movq ") - 1 == moves, tag)
+    if native:
+        run(folder, "python3", "check_swap.py")
+
+
+def main():
+    options = argparse.ArgumentParser(description=__doc__)
+    options.add_argument("--torch", action="store_true", help="include PyTorch CPU labs")
+    options.add_argument("--mlir", action="store_true", help="include mlir-opt 20.1.8")
+    options.add_argument("--tvm", action="store_true", help="include TVM 0.20.0 with LLVM")
+    options.add_argument("--native", action="store_true", help="assemble and load trusted output on Linux x86-64")
+    args = options.parse_args()
+    expected = {
+        "traditional": ["result=10  calls=[7]"],
+        "workshop": [f'"stage": "{name}"' for name in ("scan", "parse", "bind", "run")],
+        "semantics": ["dynamic shadow: 11", "big: value 3"],
+        "language-models": ["prefix / finished 1/2 1/8"],
+        "hardware": ["y[3] before / after early overwrite = 16 24"],
+        "gemm": ["TTGIR copies=0 ", "TTGIR copies=6 ", "PTX=9", "TTIR identical"],
+        "inductor": ["before/output_code.py:57", "after/output_code.py:194"],
+    }
+    if args.torch:
+        expected.update(principles=["['add', 'output']", "['add[0]', 'add[1]', 'return[1]']"],
+                        workloads=['"kv_bytes": 1536'])
+    if args.tvm:
+        expected["tvm"] = ["bias [0.5, -0.5]", "bias [0.5, 4.0]"]
+    if args.mlir:
+        expected["mlir"] = ["@choose_scf", "cf.cond_br"]
+    for key, lab in LABS.items():
+        with TemporaryDirectory() as tmp:
+            folder = verify_archive(key, lab, tmp)
+            if key not in expected:
+                print(key, "archive only")
+                continue
+            output = run(folder, *shlex.split(lab["command"]))
+            require(all(s in output for s in expected[key]), key + ": " + output[:300])
+            if key == "traditional":
+                traditional(folder, args.native)
+                require((folder / "../../mlir/first/unit.py").is_file(), "missing MLIR")
+            elif key == "workshop":
+                require({f.name for f in folder.iterdir()} == {"main.py", "cases.py", "check.py", "README.md"},
+                        "unexpected file in starter")
+                for script in ("print('false')", "print('not JSON')"):
+                    proc = subprocess.run([sys.executable, "-B", "check.py", "--case", "line", "--",
+                                           sys.executable, "-c", script], cwd=folder, capture_output=True)
+                    require(proc.returncode == 1 and b"FAIL line" in proc.stderr, "checker accepted invalid data")
+            elif key == "mlir":
+                require((folder / "../../traditional/first/tree.py").is_file(), "missing AST")
+                require(output.strip() == (folder / "results/choose-cf.mlir").read_text().strip(), key)
+                b = folder.parent / "bufferization"
+                result = run(b, "mlir-opt", "storage.mlir", "--one-shot-bufferize=bufferize-function-boundaries")
+                require(result.strip() == (b / "results/storage.mlir").read_text().strip(), "bufferization")
+            elif key == "language-models" and args.torch:
+                for name in ("generation/copying.py", "generation/rotary.py", "checkpoint/groups.py",
+                             "checkpoint/merge.py"):
+                    path = folder.parent / name
+                    run(path.parent, "python3", path.name)
+            elif key == "workloads":
+                require([row["kv_bytes"] for row in json.loads(output)["trace"]]
+                        == [1536, 2048, 2560, 3072], "wrong KV sizes")
+            elif key == "inductor":
+                require(output.count("extern_kernels.mm") == 3 and output.count("extern_kernels.bmm") == 1, key)
+            elif key == "hardware":
+                require("2 True 21 0" in run(folder, "python3", "npu/event_order.py"), key)
+                run(folder, "python3", "tensor_core/mma_tile.py")
+            print(key, "archive + replay OK")
+
+
+if __name__ == "__main__":
+    main()

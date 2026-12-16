@@ -75,6 +75,11 @@
   .VPNavBar .DocSearch-Button { min-width: 0; }
   .VPNavBar .DocSearch-Button-Keys { display:none; }
 }
+@media (min-width: 768px) and (max-width: 859px) {
+  .VPNavBar .DocSearch-Button .DocSearch-Button-Placeholder { display: none; }
+  .VPNavBar .VPNavBarMenuLink { padding-inline: 7px; }
+  .VPNavBar .VPNavBarMenuLink.active::after { inset-inline: 7px; }
+}
 @media (max-width: 959px) {
   .VPNavBar .content-body .menu { margin-inline: auto; }
 }

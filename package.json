@@ -5,7 +5,7 @@
   "scripts": {
     "predev": "node scripts/publish-examples.mjs",
     "dev": "vitepress dev docs",
-    "prebuild": "node scripts/publish-examples.mjs",
+    "prebuild": "node scripts/publish-examples.mjs && python3 -B scripts/check_labs.py",
     "build": "vitepress build docs",
     "preview": "vitepress preview docs"
   },

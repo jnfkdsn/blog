@@ -1,6 +1,8 @@
 # 完整 GEMM 的设备对照（2026-12-03）
 
-来源：[device_study.py](../../../gemm_pipeline/device_study.py) 和 [collect_counters.py](../../../gemm_pipeline/collect_counters.py)。固定 Triton 3.8.0，commit `c01b6774b1865984607d89d89d3a10833de92037`；RTX 4060 Laptop / sm_89，24 SM，driver 566.26，PyTorch 2.14.1+cu126，Nsight Compute 2024.1.1。
+采集使用 [device_study.py](https://github.com/jnfkdsn/blog/blob/631140065d8382cd59f2be007b1b3a2cd666931d/examples/triton/gemm_pipeline/device_study.py) 和 [collect_counters.py](https://github.com/jnfkdsn/blog/blob/631140065d8382cd59f2be007b1b3a2cd666931d/examples/triton/gemm_pipeline/collect_counters.py)。固定 Triton 3.8.0，commit `c01b6774b1865984607d89d89d3a10833de92037`；RTX 4060 Laptop / sm_89，24 SM，driver 566.26，PyTorch 2.14.1+cu126，Nsight Compute 2024.1.1。
+
+`compile.json` 中的 `source_sha256` 对应[采集时的 observe.py](https://github.com/jnfkdsn/blog/blob/631140065d8382cd59f2be007b1b3a2cd666931d/examples/triton/gemm_pipeline/observe.py)。新版保留了同一内核，改动了命令行、报告字段与默认输出位置，整份脚本的哈希因此不同。
 
 与旧 `../report.json` 分开保存。复现命令见[实验 README](../../../gemm_pipeline/README.md)，新运行默认进入忽略的 `runs/` 目录。
 

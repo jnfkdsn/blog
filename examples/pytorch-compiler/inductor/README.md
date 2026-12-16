@@ -2,6 +2,8 @@
 
 [Inductor 课程](../../../docs/notes/compile/pytorch-compiler/inductor/index.md)按七个编译阶段组织。`pre_grad/` 对应第一章，`stages/` 对应第二至七章。想从实际产物看一次优化，可以先读[实验与参考结果](../../../docs/notes/compile/pytorch-compiler/inductor/reference_results.md)，按问题查找 `u0/` 的观测基准、`u1/` 的物化与融合或 `u2/` 的行归约。
 
+在 `examples/pytorch-compiler/inductor` 运行 `python3 calls.py`，可以只用 Python 标准库解析 batch_small 的两份输出。先沿打印出的行号确认实参形状，再查看同目录的 `ir_post_fusion.txt`。脚本只统计给定包装程序中直接写出的调用点。重新生成这些文件需要下文的设备环境。
+
 ## 第一章　Pre-grad
 
 [章节正文](../../../docs/notes/compile/pytorch-compiler/inductor/01_pre_grad.md)按阶段流程、Normalization Pass、分支批量化、split/cat、高效 Conv–BN安排阅读与任务。输入模型、规则观察脚本、GPU 对照脚本和结果都在 [pre_grad](pre_grad/README.md)。先按正文阅读并运行对应案例，再改变一个条件核对图与数值；完整环境与输出说明见该目录的 README。

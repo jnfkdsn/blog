@@ -1,5 +1,7 @@
 # 从源文件到控制流、SSA、优化和机器代码
 
+[项目路线与三次实践](https://jnfkdsn.github.io/blog/book/labs/traditional.html) · [独立前端起步包](https://jnfkdsn.github.io/blog/book/labs/traditional.html#workshop)
+
 下面的命令都从 `blog/examples/traditional/first/` 运行。从源文件到树与普通控制流图只需 Python 3.9+ 标准库，本次使用 Python 3.12.4。对照 C 和运行 MLIR 的部分另列工具。如果只想读代码，`results/` 中已经留了对应的文本输出。
 
 ## 一次调用保留了什么
@@ -45,7 +47,7 @@ clang++-14 -std=c++17 -fsyntax-only overload.cpp
 clang++-14 -std=c++17 -fsyntax-only -DAMBIGUOUS overload.cpp
 ```
 
-分别对照 `results/parity.txt`、`results/assignment.txt` 和 `results/ambiguous.txt`。最后一条应报歧义。确定赋值使用直接给出的读写事件，重载使用 C++，两者都没有修改小语言。它仍要求局部声明带初值、形参与实参类型相同、条件为布尔值。加、减、乘超出有符号 32 位范围报溢出，保留此前的调用和写入。前缀负号直接接数字时按带符号字面量检查，其他取负按 0 减去操作数执行。尚无自动 SSA 构造或非终止保护。仅运行能终止的小输入，深递归受 Python 调用栈限制。CFG 的路径输出只列当前函数的块，调用日志包含各层的 `outside`。
+分别对照 `results/parity.txt`、`results/assignment.txt` 和 `results/ambiguous.txt`。最后一条应报歧义。确定赋值使用直接给出的读写事件，重载使用 C++，两者都没有修改小语言。它仍要求局部声明带初值、形参与实参类型相同、条件为布尔值。加、减、乘超出有符号 32 位范围报溢出，保留此前的调用和写入。前缀负号直接接数字时按带符号字面量检查，其他取负按 0 减去操作数执行。`frontend.py` 在普通图处停止。下一阶段用 `ssa_cli.py` 构造 SSA。前端没有非终止保护。仅运行能终止的小输入，深递归受 Python 调用栈限制。CFG 的路径输出只列当前函数的块，调用日志包含各层的 `outside`。
 
 下面两条均应以状态 1 退出。第一条仍打印部分树和两处错误，第二条能成功解析，在类型检查时才失败。核对 `results/errors.txt` 和 `results/type-error.txt`。
 
@@ -329,6 +331,20 @@ objdump -d runs/demo
 ```
 
 用 `--method sealed` 换 SSA 构造，默认 idf。`--opt` 打开第 14–17 章优化。`--no-schedule` 保持块内次序。`--alloc stack` 给每个虚拟值独立栈槽，`--alloc scan` 为默认线性扫描，`--alloc color` 用干涉图着色。`--regs 0` 到 `--regs 6` 调节可分配池，默认 2。`machine.py` 先选择与调度，插入边上复制。`allocate.py` 重新求活跃集合，再决定和核对位置。`x86.py` 安排栈帧，发射移动和检查。`cover.py` 是独立的树覆盖代价实验，运行 `python3 cover.py` 即可。
+
+### 比较交换循环
+
+[寄存器分配实验](https://jnfkdsn.github.io/blog/book/labs/traditional.html#swap)使用如下三种设置。先看 `swap` 的栈槽与回边复制，再检查生成的汇编能否保留一次或两次交换后的结果。前三个编译命令只需 Python。最后一条会编译并加载汇编，请在可信的 Linux x86-64 副本上安装 GCC 之后执行。
+
+```sh
+mkdir -p runs
+python3 x86.py backend.toy --alloc scan --regs 2 --report runs/scan2.txt -o runs/scan2.s
+python3 x86.py backend.toy --alloc scan --regs 3 --report runs/scan3.txt -o runs/scan3.s
+python3 x86.py backend.toy --alloc color --regs 3 --report runs/color3.txt -o runs/color3.s
+python3 check_swap.py
+```
+
+每份汇编的三组结果依次是 19、−19、19。保留第一次生成的汇编后若又修改了编译器，先选好要比较的版本。`check_swap.py` 遇到与当前生成结果不符的文本会停止。
 
 ### 调用边界
 

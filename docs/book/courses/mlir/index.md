@@ -8,6 +8,8 @@ description: 从一条操作读懂多层 IR，用 C++ 构造两种控制流，�
 
 读到 `%c = linalg.matmul …`，能认出这里在做矩阵乘法。若把它展开为循环，就能逐项追查谁读了哪个地址。想写一个只交换循环次序的变换，希望看见循环。想把小块矩阵乘法交给专用指令，又希望一眼认出那块计算。MLIR 允许我们把两者留在同一段程序里。
 
+[MLIR 实验包](../../labs/index.md#mlir)收录了前八章的输入、C++ 程序和第八章共用的传统编译器前端。还没有安装工具链，也可以先对照变换前后的文本。
+
 第一组章节先从读懂这种表示走到自己构造它。前四章需要知道什么是函数、分支和循环。还不熟悉控制流图，可以先读[从表达式到控制流图](../traditional-compiler/control-flow/expressions.md)。第八章接着[传统课的语法树](../traditional-compiler/control-flow/from-tree.md)来写生成器。
 
 <!-- chapters -->
