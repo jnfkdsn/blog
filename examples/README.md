@@ -21,6 +21,8 @@
 | 走回边时哪一个值会被覆盖 | [独立工程](./traditional/workshop/) · [后端手册](./traditional/workshop/MACHINE.md) | `python3 finish.py --case critical --trace` |
 | 函数返回后还能读到哪个 x | [程序语义](./programming-languages/semantics/) | `python3 examples.py --check` |
 | 一句话的前缀概率和结束概率 | [文本建模](./language-models/text/) | `python3 reports.py` |
+| 第四次选择后有多少格历史 | [大模型推理原理](./inference-systems/) | `python3 run.py request` |
+| 两个请求分别从哪一行取分 | [独立取行练习](./inference-systems/workshop/) | `python3 check.py --list` |
 | 在哪一层引入了异步搬运 | [Triton GEMM](./triton/gemm_pipeline/) | `python3 compare.py` |
 | 三次矩阵库调用怎样变成一次 | [Inductor](./pytorch-compiler/inductor/) | `python3 calls.py` |
 | 下一块数据过早到达会怎样 | [硬件模型](./hardware/) | `python3 gpu/async_pipeline/slot_model.py` |

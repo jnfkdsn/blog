@@ -14,7 +14,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <span id="全书目录"></span>
 
-全书分 8 部，61 门课，共 901 个规划章题。展开课程看专题，点章名查看知识点和阅读材料。想从已有文章开始，可以[按课程阅读](../courses/index.md)，也可以从[方向首页](./index.md)选路线。
+全书分 8 部，61 门课，共 920 个规划章题。展开课程看专题，点章名查看知识点和阅读材料。想从已有文章开始，可以[按课程阅读](../courses/index.md)，也可以从[方向首页](./index.md)选路线。
 
 <CurriculumFinder />
 
@@ -6017,35 +6017,50 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 </details>
 
 <details id="course-inference-systems" class="outline-course" data-keys="推理系统、LLM">
-<summary>大模型推理原理 <small>· 32 章</small></summary>
+<summary>大模型推理原理 <small>· 51 章</small></summary>
 
-增量生成、性能与容量、分页存储、前缀复用、连续批处理、搜索与投机解码
+多请求与性能模型、在线调度、混合状态恢复、跨轮依赖、约束生成与投机证明、推理预算　[进入课程](../courses/inference-systems/index.md)
 
-<nav class="topic-jumps" aria-label="大模型推理原理的专题"><a href="#topic-inference-systems-1">自回归生成与推理引擎</a><a href="#topic-inference-systems-2">推理性能模型</a><a href="#topic-inference-systems-3">KV 的存储、共享与恢复</a><a href="#topic-inference-systems-4">迭代调度与资源竞争</a><a href="#topic-inference-systems-5">生成策略与搜索</a><a href="#topic-inference-systems-6">投机解码的理论与算法</a><a href="#topic-inference-systems-7">推理原理的综合应用</a></nav>
+<nav class="topic-jumps" aria-label="大模型推理原理的专题"><a href="#topic-inference-systems-1">自回归生成与推理引擎</a><a href="#topic-inference-systems-2">推理性能模型</a><a href="#topic-inference-systems-3">分页存储与跨请求共享</a><a href="#topic-inference-systems-4">迭代调度与资源竞争</a><a href="#topic-inference-systems-5">长上下文的访问、压缩与状态恢复</a><a href="#topic-inference-systems-6">多批次在途时的状态与正确性</a><a href="#topic-inference-systems-7">采样、搜索与结构化生成</a><a href="#topic-inference-systems-8">投机解码的理论与算法</a><a href="#topic-inference-systems-9">推理时计算扩展与答案质量</a><a href="#topic-inference-systems-10">跨模型的推理分析</a></nav>
 
 <p id="topic-inference-systems-1" class="outline-topic"><span>自回归生成与推理引擎</span><a href="#course-inference-systems">回到课首 ↑</a></p>
 
 <details id="chapter-inference-systems-1" class="outline-chapter" data-keys="">
-<summary><span>1</span><strong>从提示词到首个 token 的完整前向</strong><small>规划中</small></summary>
-<p class="chapter-points">分词与位置编号 · 嵌入、注意力和前馈层 · 最后一行隐藏状态与词表投影 · 从 logits 到采样与首个返回值</p>
+<summary><span>1</span><strong>从模型调用到用户收到第一个 token</strong><small>正文</small></summary>
+<p class="chapter-points">文本、编号和请求参数 · 计分与生成需要的输出行 · 模型、执行器和引擎的职责 · 采样结果与可见文字之间的距离</p>
+
+- 正文　[从一条生成请求到第一段可见文字](../../book/courses/inference-systems/requests/first-token.md)
+- 正文　[续写和计分各需要哪一行分数](../../book/courses/inference-systems/requests/scores.md)
 
 </details>
 
 <details id="chapter-inference-systems-2" class="outline-chapter" data-keys="decode">
-<summary><span>2</span><strong>增量解码与 KV Cache</strong><small>规划中</small></summary>
-<p class="chapter-points">因果掩码与历史复用 · 追加位置的查询、键和值 · 已生成与已写入的位置差 · 缓存与全量重算的等价条件</p>
+<summary><span>2</span><strong>生成请求的进度与 KV Cache</strong><small>正文</small></summary>
+<p class="chapter-points">提示长度和待输入的编号 · 已算、已选与已返回的位置 · 只保留 KV 时缺少的末行分数 · 连续计算与从头重算的对照</p>
+
+- 正文　[已知八个编号，为什么只有七格历史](../../book/courses/inference-systems/requests/progress.md)
+- 正文　[只留下 KV Cache，怎样恢复下一项分数](../../book/courses/inference-systems/requests/replay.md)
 
 </details>
 
 <details id="chapter-inference-systems-3" class="outline-chapter" data-keys="prefill">
-<summary><span>3</span><strong>Prefill 与 Decode 的计算形状</strong><small>规划中</small></summary>
-<p class="chapter-points">查询长度和历史长度 · 全连接层的矩阵乘法 · 注意力可见区域与有效计算量 · 首轮与稳态的差异</p>
+<summary><span>3</span><strong>混合批次中 Prefill 与 Decode 的计算形状</strong><small>正文</small></summary>
+<p class="chapter-points">请求位置到紧凑行号 · 查询偏移和各自的历史长度 · 投影共享与分段因果掩码 · 取分行与请求的逆映射</p>
+
+- 正文　[Prefill 和 Decode 怎样共用一次前向](../../book/courses/inference-systems/requests/batch.md)
+- 正文　[从混批结果取回续写和提示分数](../../book/courses/inference-systems/requests/routing.md)
+- 正文　[跨轮读取 KV，查出一次被掩盖的位置错误](../../book/courses/inference-systems/requests/positions.md)
+- 正文　[只返回四行 logits，为什么仍然占了一千多 MiB](../../book/courses/inference-systems/requests/projection.md)
 
 </details>
 
 <details id="chapter-inference-systems-4" class="outline-chapter" data-keys="">
-<summary><span>4</span><strong>两条并发请求的调度与返回</strong><small>规划中</small></summary>
-<p class="chapter-points">请求队列、模型执行器和缓存池 · 批内行号与请求身份 · 两个时间步之间的进入和退出 · 首 token 延迟 TTFT 与逐词间隔 ITL</p>
+<summary><span>4</span><strong>请求的排队、调度与流式返回</strong><small>正文</small></summary>
+<p class="chapter-points">两轮之间加入和退出的请求 · 等待执行和等待发送 · 首 token 延迟 TTFT 与逐词间隔 ITL · 取消传到哪里才停止写入</p>
+
+- 正文　[请求如何进出批次，取消时还有谁在读历史](../../book/courses/inference-systems/requests/turns.md)
+- 正文　[用户等了多久，流式记录能告诉我们什么](../../book/courses/inference-systems/requests/latency.md)
+- 正文　[用 vLLM 的真实记录还原一次混批](../../book/courses/inference-systems/requests/vllm.md)
 
 </details>
 
@@ -6069,7 +6084,7 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 </details>
 
-<p id="topic-inference-systems-3" class="outline-topic"><span>KV 的存储、共享与恢复</span><a href="#course-inference-systems">回到课首 ↑</a></p>
+<p id="topic-inference-systems-3" class="outline-topic"><span>分页存储与跨请求共享</span><a href="#course-inference-systems">回到课首 ↑</a></p>
 
 <details id="chapter-inference-systems-8" class="outline-chapter" data-keys="kv 缓存">
 <summary><span>8</span><strong>连续分配与分页 KV Cache</strong><small>规划中</small></summary>
@@ -6081,6 +6096,7 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <summary><span>9</span><strong>PagedAttention 的分页寻址与计算</strong><small>规划中</small></summary>
 <p class="chapter-points"><b>分页寻址</b>　逻辑位置到物理地址 · 跨块读取与尾页掩码</p>
 <p class="chapter-points"><b>分块注意力的等价性</b>　局部最大值与分母 · 跨块归约与数值稳定 · 页次序和位置语义</p>
+<p class="chapter-points"><b>GPU 分页执行</b>　先拼接 KV 与按页直接读取 · 页表转换和临时空间</p>
 
 </details>
 
@@ -6097,138 +6113,260 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 </details>
 
 <details id="chapter-inference-systems-12" class="outline-chapter" data-keys="">
-<summary><span>12</span><strong>缓存驱逐、卸载与多级存储</strong><small>规划中</small></summary>
-<p class="chapter-points">冷热前缀与替换策略 · 主存和外部缓存 · 预取窗口与传输代价 · 取回和重算的临界点</p>
-
-</details>
-
-<details id="chapter-inference-systems-13" class="outline-chapter" data-keys="">
-<summary><span>13</span><strong>KV 量化与历史压缩的误差</strong><small>规划中</small></summary>
-<p class="chapter-points">键和值的误差传播 · 分组尺度与元数据 · 保留近期历史和丢弃位置 · 容量收益与长序列质量</p>
-
-</details>
-
-<details id="chapter-inference-systems-14" class="outline-chapter" data-keys="">
-<summary><span>14</span><strong>混合注意力与递推状态的恢复</strong><small>规划中</small></summary>
-<p class="chapter-points"><b>不同层需要不同的历史</b>　可寻址前缀和滑动窗口 · 递推状态与短卷积 · 未完成的压缩组</p>
-<p class="chapter-points"><b>共同恢复点的构造</b>　快照间的分支 · 跨层重放依赖 · 仅取最长命中长度为何会错</p>
+<summary><span>12</span><strong>缓存准入、驱逐与多级存储</strong><small>规划中</small></summary>
+<p class="chapter-points">活跃引用和可驱逐集合 · 冷热前缀与准入收益 · 主存、远程取回和异步预取 · 传输、解压与重算的临界点</p>
 
 </details>
 
 <p id="topic-inference-systems-4" class="outline-topic"><span>迭代调度与资源竞争</span><a href="#course-inference-systems">回到课首 ↑</a></p>
 
-<details id="chapter-inference-systems-15" class="outline-chapter" data-keys="连续批处理">
-<summary><span>15</span><strong>静态批处理与连续批处理</strong><small>规划中</small></summary>
+<details id="chapter-inference-systems-13" class="outline-chapter" data-keys="连续批处理">
+<summary><span>13</span><strong>静态批处理与连续批处理</strong><small>规划中</small></summary>
 <p class="chapter-points">固定批次的空槽 · 迭代级调度与成员替换 · 变长输入的紧凑排列 · 批次重排后的输出归属</p>
 
 </details>
 
-<details id="chapter-inference-systems-16" class="outline-chapter" data-keys="">
-<summary><span>16</span><strong>Token 预算与请求准入</strong><small>规划中</small></summary>
+<details id="chapter-inference-systems-14" class="outline-chapter" data-keys="">
+<summary><span>14</span><strong>Token 预算与请求准入</strong><small>规划中</small></summary>
 <p class="chapter-points">本轮新增计算位置 · 页预算和预留位置 · 未知输出长度与超额承诺 · 缓存命中后的预算扣减</p>
 
 </details>
 
-<details id="chapter-inference-systems-17" class="outline-chapter" data-keys="分块预填充">
-<summary><span>17</span><strong>分块预填充与混合批次</strong><small>规划中</small></summary>
+<details id="chapter-inference-systems-15" class="outline-chapter" data-keys="分块预填充">
+<summary><span>15</span><strong>分块预填充与混合批次</strong><small>规划中</small></summary>
 <p class="chapter-points">长提示对解码的阻塞 · Chunked Prefill 的位置和掩码 · 块长对吞吐与停顿的影响 · 混合批次的实际执行时间</p>
 
 </details>
 
-<details id="chapter-inference-systems-18" class="outline-chapter" data-keys="">
-<summary><span>18</span><strong>内存压力下的抢占与重计算</strong><small>规划中</small></summary>
-<p class="chapter-points">受害请求的选择 · 交换与重建的机会成本 · 暂停、取消与迟到结果 · 安全回收与恢复进度</p>
+<details id="chapter-inference-systems-16" class="outline-chapter" data-keys="">
+<summary><span>16</span><strong>内存压力下的抢占与重计算</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>暂停和恢复</b>　抢占对象与可释放的页 · 换出或重算的条件 · 暂停、取消与安全回收</p>
+<p class="chapter-points"><b>三条请求的完整推演</b>　从准入到最后一次释放 · 页表、批内行与用户输出 · 多一页改变哪次分配</p>
+<p class="chapter-points"><b>单机引擎验收</b>　真实模型与持续到达 · 抢占重算后的流式交付与页回收</p>
 
 </details>
 
-<details id="chapter-inference-systems-19" class="outline-chapter" data-keys="sglang">
-<summary><span>19</span><strong>前缀感知调度与公平性</strong><small>规划中</small></summary>
-<p class="chapter-points">先来先服务与最短剩余工作 · 缓存局部性和饥饿 · 虚拟服务量与老化 · 截止时间与长尾请求</p>
+<details id="chapter-inference-systems-17" class="outline-chapter" data-keys="">
+<summary><span>17</span><strong>未知输出长度下的在线调度</strong><small>规划中</small></summary>
+<p class="chapter-points">完成时间、流时间和停顿 · 离线最优与在线信息 · 已知长度、预测和非先知调度 · 对抗到达与重启代价</p>
+
+</details>
+
+<details id="chapter-inference-systems-18" class="outline-chapter" data-keys="sglang">
+<summary><span>18</span><strong>前缀局部性和租户公平性</strong><small>规划中</small></summary>
+<p class="chapter-points">剩余工作与优先级 · 虚拟服务量和空闲租户回归 · 持续积压下的服务差 · 老化、截止时间与饥饿</p>
+
+</details>
+
+<details id="chapter-inference-systems-19" class="outline-chapter" data-keys="">
+<summary><span>19</span><strong>MoE 预填充的按层调度</strong><small>规划中</small></summary>
+<p class="chapter-points">按 token 分块的专家访问集合 · 跨块重复读权重 · 按层组交错的激活寿命 · 首词、停顿和显存的联合限制</p>
 
 </details>
 
 <details id="chapter-inference-systems-20" class="outline-chapter" data-keys="">
-<summary><span>20</span><strong>从到达记录推演连续批次</strong><small>规划中</small></summary>
-<p class="chapter-points">请求、页与计算预算的联合状态 · 准入、执行、提交和撤销 · 改变容量后的调度分歧 · 吞吐、首词和逐词时延的共同变化</p>
+<summary><span>20</span><strong>从同一份到达记录比较调度策略</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>重新排程</b>　抢占与等待的逐轮重排 · 已知和未知的未来 · 首词、停顿、总流时间与吞吐 · 改变到达后的受益与代价</p>
+<p class="chapter-points"><b>实测与预测</b>　按执行形状校准轮时 · 未见负载的队列变化与策略排序</p>
 
 </details>
 
-<p id="topic-inference-systems-5" class="outline-topic"><span>生成策略与搜索</span><a href="#course-inference-systems">回到课首 ↑</a></p>
+<p id="topic-inference-systems-5" class="outline-topic"><span>长上下文的访问、压缩与状态恢复</span><a href="#course-inference-systems">回到课首 ↑</a></p>
 
 <details id="chapter-inference-systems-21" class="outline-chapter" data-keys="">
-<summary><span>21</span><strong>采样分布与随机数流</strong><small>规划中</small></summary>
-<p class="chapter-points">温度和截断顺序 · Top-k 与 Top-p 的重归一化 · 按请求推进随机数流 · 复现单条序列与检验整体分布</p>
+<summary><span>21</span><strong>KV 量化与注意力误差传播</strong><small>规划中</small></summary>
+<p class="chapter-points">键误差怎样改变相对分数 · 值误差的加权传播 · 分组尺度与近期高精度区 · 容量收益和长序列质量</p>
 
 </details>
 
 <details id="chapter-inference-systems-22" class="outline-chapter" data-keys="">
-<summary><span>22</span><strong>束搜索 Beam Search 与分支管理</strong><small>规划中</small></summary>
-<p class="chapter-points">累积对数概率 · 父节点选择与状态重排 · 长度偏置和停止条件 · 共享前缀的实际开销</p>
+<summary><span>22</span><strong>历史淘汰与按查询选择 KV 页</strong><small>规划中</small></summary>
+<p class="chapter-points">丢弃、保留与按需读 · 页内键的坐标界 · 选择代价和漏掉的概率质量 · 固定后续输入的误差比较</p>
 
 </details>
 
-<details id="chapter-inference-systems-23" class="outline-chapter" data-keys="结构化输出">
-<summary><span>23</span><strong>结构化生成与约束解码</strong><small>规划中</small></summary>
-<p class="chapter-points">从合法字符串到可行的词元 · 状态机与词表边界 · 掩码、空集与终止 · 局部重归一化和整句条件分布</p>
+<details id="chapter-inference-systems-23" class="outline-chapter" data-keys="mla">
+<summary><span>23</span><strong>MLA 的潜向量缓存与两阶段计算</strong><small>规划中</small></summary>
+<p class="chapter-points">低秩投影与位置分量 · 解压和权重吸收的等式 · 预填充和解码的不同中间量 · KV 字节与实际读放大</p>
 
 </details>
 
 <details id="chapter-inference-systems-24" class="outline-chapter" data-keys="">
-<summary><span>24</span><strong>推理时计算扩展与候选选择</strong><small>规划中</small></summary>
-<p class="chapter-points">多次采样与 Best-of-N · 树搜索与验证器 · 相关候选与边际收益 · 固定延迟下的质量曲线</p>
+<summary><span>24</span><strong>滑动窗口与跨层共享的重放范围</strong><small>规划中</small></summary>
+<p class="chapter-points">局部感受野怎样跨层扩张 · 已保存的中间表示 · 共享源层和截断边界 · 反向追踪仍需重放的行</p>
 
 </details>
 
-<p id="topic-inference-systems-6" class="outline-topic"><span>投机解码的理论与算法</span><a href="#course-inference-systems">回到课首 ↑</a></p>
+<details id="chapter-inference-systems-25" class="outline-chapter" data-keys="">
+<summary><span>25</span><strong>递推快照与未完成的压缩组</strong><small>规划中</small></summary>
+<p class="chapter-points">可寻址历史和递推状态 · 短卷积、部分组与边界索引 · 快照恢复所需的输入 · 错用更新状态的反例</p>
 
-<details id="chapter-inference-systems-25" class="outline-chapter" data-keys="投机解码">
-<summary><span>25</span><strong>投机采样的接受概率与正确性</strong><small>规划中</small></summary>
+</details>
+
+<details id="chapter-inference-systems-26" class="outline-chapter" data-keys="">
+<summary><span>26</span><strong>混合模型的共同恢复点</strong><small>规划中</small></summary>
+<p class="chapter-points">各层可继续的位置集合 · 页对齐与最长交集 · 候选缩短的终止性和最优性 · 直接命中和重放后恢复</p>
+
+</details>
+
+<details id="chapter-inference-systems-27" class="outline-chapter" data-keys="">
+<summary><span>27</span><strong>有限容量下的快照放置</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>从成本到最优算法</b>　匹配深度与区间代价 · 动态规划和最优位置回溯 · 单调凸包加速</p>
+<p class="chapter-points"><b>哪些假设会改变结果</b>　末位分数与可用起点 · 负载漂移、在线准入与驱逐 · 精确恢复与近似后缀重放</p>
+
+</details>
+
+<p id="topic-inference-systems-6" class="outline-topic"><span>多批次在途时的状态与正确性</span><a href="#course-inference-systems">回到课首 ↑</a></p>
+
+<details id="chapter-inference-systems-28" class="outline-chapter" data-keys="">
+<summary><span>28</span><strong>异步调度的依赖与占位输入</strong><small>规划中</small></summary>
+<p class="chapter-points">宿主准备与设备执行的偏序 · 已知形状和未知编号 · 依赖上一轮的掩码 · 最早可启动的工作</p>
+
+</details>
+
+<details id="chapter-inference-systems-29" class="outline-chapter" data-keys="">
+<summary><span>29</span><strong>取消、迟到写入与安全回收</strong><small>规划中</small></summary>
+<p class="chapter-points">请求世代和批次快照 · 逻辑撤销与物理排空 · 最后读者和晚到写入 · 错误复用的最短事件序列</p>
+
+</details>
+
+<details id="chapter-inference-systems-30" class="outline-chapter" data-keys="批次不变性">
+<summary><span>30</span><strong>批次不变性与随机采样的复现</strong><small>规划中</small></summary>
+<p class="chapter-points">固定输入和自由生成 · 行号、随机数流与归约次序 · 逐位一致、数值接近与同分布 · 训练端重算对照</p>
+
+</details>
+
+<details id="chapter-inference-systems-31" class="outline-chapter" data-keys="">
+<summary><span>31</span><strong>从一份执行记录验证推理状态</strong><small>规划中</small></summary>
+<p class="chapter-points">逐行重算与首个分歧 · 可见范围和写入历史 · 乱序、分叉和回退 · 仅看末词或缓存会遗漏什么</p>
+
+</details>
+
+<p id="topic-inference-systems-7" class="outline-topic"><span>采样、搜索与结构化生成</span><a href="#course-inference-systems">回到课首 ↑</a></p>
+
+<details id="chapter-inference-systems-32" class="outline-chapter" data-keys="">
+<summary><span>32</span><strong>采样分布与随机数流</strong><small>规划中</small></summary>
+<p class="chapter-points">温度与截断的次序 · Top-k、Top-p 和归一化 · 请求独立推进与分支随机源 · 有限样本的分布检验</p>
+
+</details>
+
+<details id="chapter-inference-systems-33" class="outline-chapter" data-keys="">
+<summary><span>33</span><strong>束搜索 Beam Search 与分支管理</strong><small>规划中</small></summary>
+<p class="chapter-points">累积对数概率与贪心反例 · 同一父节点的两个孩子与缓存重排 · 长度偏置和停止条件 · 共享前缀的实际开销</p>
+
+</details>
+
+<details id="chapter-inference-systems-34" class="outline-chapter" data-keys="结构化输出">
+<summary><span>34</span><strong>从合法字符串到可行的词元</strong><small>规划中</small></summary>
+<p class="chapter-points">字节、字符与词元边界 · 正则语言与自动机 · 词表树和后继集合 · EOS 与无合法后继</p>
+
+</details>
+
+<details id="chapter-inference-systems-35" class="outline-chapter" data-keys="">
+<summary><span>35</span><strong>上下文无关文法的增量解析</strong><small>规划中</small></summary>
+<p class="chapter-points">栈与可继续的前缀 · 跨词元产生式 · 公共前缀、回退和分支 · 掩码缓存和语法状态同步</p>
+
+</details>
+
+<details id="chapter-inference-systems-36" class="outline-chapter" data-keys="">
+<summary><span>36</span><strong>局部掩码与整句条件分布</strong><small>规划中</small></summary>
+<p class="chapter-points">合法后缀概率 · 条件转移的推导 · 局部重归一化的偏差 · 有界长度下的精确枚举</p>
+
+</details>
+
+<p id="topic-inference-systems-8" class="outline-topic"><span>投机解码的理论与算法</span><a href="#course-inference-systems">回到课首 ↑</a></p>
+
+<details id="chapter-inference-systems-37" class="outline-chapter" data-keys="投机解码">
+<summary><span>37</span><strong>投机采样的接受概率与正确性</strong><small>规划中</small></summary>
 <p class="chapter-points"><b>单步投机采样</b>　目标分布与提议分布 · 重合概率质量和接受概率 · 直接重抽的偏差与残差分布</p>
 <p class="chapter-points"><b>从单个词到整条序列</b>　支持集不交与分布相同 · 固定已提交前缀的条件分布 · 序列概率的链式证明</p>
 
 </details>
 
-<details id="chapter-inference-systems-26" class="outline-chapter" data-keys="">
-<summary><span>26</span><strong>多步投机解码与并行验证</strong><small>规划中</small></summary>
+<details id="chapter-inference-systems-38" class="outline-chapter" data-keys="">
+<summary><span>38</span><strong>多步投机解码与并行验证</strong><small>规划中</small></summary>
 <p class="chapter-points">候选序列与目标行的错位 · 首次拒绝和替代词 · 全接受后的额外采样 · EOS 与长度上限</p>
 
 </details>
 
-<details id="chapter-inference-systems-27" class="outline-chapter" data-keys="">
-<summary><span>27</span><strong>投机解码的状态提交与回退</strong><small>规划中</small></summary>
+<details id="chapter-inference-systems-39" class="outline-chapter" data-keys="">
+<summary><span>39</span><strong>投机解码的状态提交与回退</strong><small>规划中</small></summary>
 <p class="chapter-points">已计算、已验证和已交付的位置 · 无效 KV 的释放 · 混合模型的回退与重放 · 贪心比较与分布检验</p>
 
 </details>
 
-<details id="chapter-inference-systems-28" class="outline-chapter" data-keys="">
-<summary><span>28</span><strong>树形投机解码与验证掩码</strong><small>规划中</small></summary>
+<details id="chapter-inference-systems-40" class="outline-chapter" data-keys="">
+<summary><span>40</span><strong>树形投机解码与验证掩码</strong><small>规划中</small></summary>
 <p class="chapter-points">共享祖先和候选分支 · 树形注意力与位置编号 · 候选选择和校正规则 · 路径提交与旁支释放</p>
 
 </details>
 
-<details id="chapter-inference-systems-29" class="outline-chapter" data-keys="">
-<summary><span>29</span><strong>草稿模型、自投机与多 Token 预测</strong><small>规划中</small></summary>
-<p class="chapter-points">独立小模型的提议 · 层跳过与自投机 · Medusa 的多头候选与 EAGLE 的特征预测 · MTP 能提供哪些验证输入</p>
+<details id="chapter-inference-systems-41" class="outline-chapter" data-keys="">
+<summary><span>41</span><strong>独立草稿、自投机与异构词表</strong><small>规划中</small></summary>
+<p class="chapter-points">小模型的提议分布 · 早退与层跳过 · 不同分词下的字符串对齐 · 支持集、验证单位与保证范围</p>
 
 </details>
 
-<details id="chapter-inference-systems-30" class="outline-chapter" data-keys="">
-<summary><span>30</span><strong>投机解码的期望收益与动态预算</strong><small>规划中</small></summary>
-<p class="chapter-points"><b>投机解码的性能模型</b>　接受长度的尾概率和 · 草稿、验证和回退开销 · 加速失效的边界</p>
-<p class="chapter-points"><b>多请求的动态验证预算</b>　条件置信度与前缀收益 · 独立最优长度和共享预算 · 校准误差的代价</p>
+<details id="chapter-inference-systems-42" class="outline-chapter" data-keys="">
+<summary><span>42</span><strong>Medusa、EAGLE 与多词元预测</strong><small>规划中</small></summary>
+<p class="chapter-points">多头候选与组合 · 特征预测和条件信息 · MTP 的训练目标与实际草稿 · 候选分数和校正规则的区别</p>
 
 </details>
 
-<p id="topic-inference-systems-7" class="outline-topic"><span>推理原理的综合应用</span><a href="#course-inference-systems">回到课首 ↑</a></p>
+<details id="chapter-inference-systems-43" class="outline-chapter" data-keys="">
+<summary><span>43</span><strong>动态候选树的构造与剪枝</strong><small>规划中</small></summary>
+<p class="chapter-points">目标路径的覆盖长度 · 候选覆盖与投机接受 · 闭合的祖先集合 · 固定行预算的扩展策略 · 校准误差与树形验证开销</p>
 
-<details id="chapter-inference-systems-31" class="outline-chapter" data-keys="">
-<summary><span>31</span><strong>从模型配置预测推理瓶颈</strong><small>规划中</small></summary>
+</details>
+
+<details id="chapter-inference-systems-44" class="outline-chapter" data-keys="">
+<summary><span>44</span><strong>投机解码的有效进度与加速边界</strong><small>规划中</small></summary>
+<p class="chapter-points">从接受长度到实际提交数 · 尾概率和、补抽与提前结束 · 草稿、验证和回退耗时 · 并行资源与串行关键路径</p>
+
+</details>
+
+<details id="chapter-inference-systems-45" class="outline-chapter" data-keys="">
+<summary><span>45</span><strong>多请求的动态验证预算</strong><small>规划中</small></summary>
+<p class="chapter-points">条件通过率与边际收益 · 等行成本下的交换论证 · 变成本和分桶下的反例 · 新请求、同分与预算校准</p>
+
+</details>
+
+<p id="topic-inference-systems-9" class="outline-topic"><span>推理时计算扩展与答案质量</span><a href="#course-inference-systems">回到课首 ↑</a></p>
+
+<details id="chapter-inference-systems-46" class="outline-chapter" data-keys="best-of-n">
+<summary><span>46</span><strong>多次采样与 Best-of-N 的收益</strong><small>规划中</small></summary>
+<p class="chapter-points">至少一个正确答案的概率 · 相关候选与重复样本 · 知道答案和实际选中答案 · 边际收益</p>
+
+</details>
+
+<details id="chapter-inference-systems-47" class="outline-chapter" data-keys="">
+<summary><span>47</span><strong>验证器误排与树搜索</strong><small>规划中</small></summary>
+<p class="chapter-points">结果和过程分数 · 分支扩展与剪枝 · 共享历史的存储成本 · 长度偏差与验证器失准</p>
+
+</details>
+
+<details id="chapter-inference-systems-48" class="outline-chapter" data-keys="">
+<summary><span>48</span><strong>动态计算分配与停止决策</strong><small>规划中</small></summary>
+<p class="chapter-points">难度信息从哪里来 · 追加一次计算的条件价值 · 早停、超时与预算泄漏 · 留出集上的质量成本曲线</p>
+
+</details>
+
+<details id="chapter-inference-systems-49" class="outline-chapter" data-keys="">
+<summary><span>49</span><strong>多轮工具调用与暂停恢复</strong><small>规划中</small></summary>
+<p class="chapter-points">任务图和请求树 · 工具等待与缓存保留 · 恢复时重新分词和权限变化 · 分支取消与任务完成</p>
+
+</details>
+
+<p id="topic-inference-systems-10" class="outline-topic"><span>跨模型的推理分析</span><a href="#course-inference-systems">回到课首 ↑</a></p>
+
+<details id="chapter-inference-systems-50" class="outline-chapter" data-keys="">
+<summary><span>50</span><strong>从模型配置预测推理瓶颈</strong><small>规划中</small></summary>
 <p class="chapter-points">相同解码行数与不同历史长度 · 稠密、混合与专家模型的工作量 · 容量约束与单步时间估计 · 预测失效的第一项假设</p>
 
 </details>
 
-<details id="chapter-inference-systems-32" class="outline-chapter" data-keys="">
-<summary><span>32</span><strong>生成、嵌入与多模态推理的边界</strong><small>规划中</small></summary>
+<details id="chapter-inference-systems-51" class="outline-chapter" data-keys="">
+<summary><span>51</span><strong>生成、嵌入与多模态推理的边界</strong><small>规划中</small></summary>
 <p class="chapter-points">编码与批量嵌入的完成条件 · 图像编码与跨模态状态 · 固定迭代和逐词生成 · 跨任务的有效工作量与交付单位</p>
 
 </details>

@@ -1,0 +1,7 @@
+{
+  "order": ["A", "B"],
+  "requests": {
+    "A": {"past": 3, "input": [13], "score": [], "next": true},
+    "B": {"past": 0, "input": [4, 2], "score": [1], "next": true}
+  }
+}

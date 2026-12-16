@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-17 推理引擎与混批取行
+
+`inference` 和 `inference-rows` 的入口均使用 Python 3.10+ 标准库。两层模型和真实 Qwen 沿用 `torch-cpu` 与 `hf-qwen`，另用 `torch-gpu` 核对随机 BF16 矩阵的投影峰值。为兼容本机已装的 PyTorch 2.9.0+cu126，单独用 [vLLM 0.11.2](https://github.com/vllm-project/vllm/tree/v0.11.2) 验证 V1 同步执行和取消。可用 `--profile vllm-sync` 核对主要依赖。复采只在配套引擎中进行，不能直接和词表投影或 CPU 校验共用一套 PyTorch。具体命令见[参考手册](https://github.com/jnfkdsn/blog/tree/main/examples/inference-systems)。
+
 ## 2026-12-17 从源码到目标文件
 
 独立工程 `workshop` 增加一维存储与第 7–11 项。首项仍用 Python 3.9+。原生核对采用 Linux x86-64 下的 GCC 11.4.0、binutils 2.38 和独立编译的宿主。可运行 `python3 check.py --profile native` 检查工具。无需安装参考编译器。

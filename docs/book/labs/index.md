@@ -60,6 +60,18 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 继续做模型实验时，保留整个解压目录。[两字任务](../../../examples/language-models/generation/README.md)和上面的工作负载共用一份小模型定义，训练输入和权重各自独立。用 PyTorch 在 CPU 上运行 `examples/language-models/checkpoint/groups.py`，还能检查[查询头如何共享键值](../../../examples/language-models/checkpoint/results/groups.txt)。到 [Qwen 权重对照](../../../examples/language-models/checkpoint/README.md)再按需下载模型。
 
+### 大模型推理原理 {#inference}
+
+[对着四次前向读请求](../courses/inference-systems/requests/progress.md)。先用标准库读取真实记录，改变停止条件。继续运行两层模型，检查计分、续写和取消。按[手册](../../../examples/inference-systems/README.md)选择真实权重、GPU 显存实验或 vLLM 记录。
+
+<LabEntry name="inference" />
+
+### 自己写混批取行程序 {#inference-rows}
+
+[只拿一轮的输入](../../../examples/inference-systems/workshop/README.md)，交回每一行的请求身份、位置、预测目标和续写来源。独立包只含题目、输入、空入口和检查器。通过后可以把自己的程序接回上面的参考工程。
+
+<LabEntry name="inference-rows" />
+
 ## 编译系统与硬件专题
 
 ### TVM 与 Relax {#tvm}

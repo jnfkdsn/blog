@@ -1,0 +1,15 @@
+{
+  "requests": {
+    "A": {"prompt": [2, 5, 7], "arrival": 0, "limit": 4, "score": [], "first_draw": 0.42},
+    "B": {"prompt": [4, 2], "arrival": 3, "limit": 1, "score": [1]},
+    "C": {"prompt": [8], "arrival": 9, "limit": 2, "score": []}
+  },
+  "rounds": [
+    {"start": 0, "end": 5, "order": ["A"]},
+    {"start": 5, "end": 9, "order": ["A", "B"]},
+    {"start": 9, "end": 12, "order": ["C", "A"]},
+    {"start": 12, "end": 14, "order": ["A", "C"]}
+  ],
+  "delivery_delay": 1,
+  "cancel": {"name": "A", "time": 10}
+}

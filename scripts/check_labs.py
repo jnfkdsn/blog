@@ -213,6 +213,8 @@ def main():
         "workshop": [f'"stage": "{name}"' for name in ("scan", "parse", "bind", "run")],
         "semantics": ["dynamic shadow: 11", "big: value 3"],
         "language-models": ["prefix / finished 1/2 1/8"],
+        "inference": ["已知 8 KV 7", "选出 13"],
+        "inference-rows": ["three ", "cache ", "boundary ", "no-start "],
         "hardware": ["y[3] before / after early overwrite = 16 24"],
         "gemm": ["TTGIR copies=0 ", "TTGIR copies=6 ", "PTX=9", "TTIR identical"],
         "inductor": ["before/output_code.py:57", "after/output_code.py:194"],
@@ -273,6 +275,22 @@ def main():
             elif key == "workloads":
                 require([row["kv_bytes"] for row in json.loads(output)["trace"]]
                         == [1536, 2048, 2560, 3072], "wrong KV sizes")
+            elif key == "inference":
+                require(not (folder / "workshop").exists() and not (folder.parent / "triton").exists(), key)
+                require("已知 6 KV 5" in run(folder, "python3", "run.py", "request", "--stop", "198"), key)
+                require("cancel" in run(folder, "python3", "run.py", "check"), key)
+                require("heads [1, 3]" in run(folder, "python3", "comparisons/read.py"), key)
+                if args.torch:
+                    run(folder, "python3", "-m", "unittest", "discover", "-s", "checks")
+            elif key == "inference-rows":
+                root = folder.parent
+                require({x.relative_to(root).as_posix() for x in root.rglob("*") if x.is_file()}
+                        == {"workshop/"+f for f in ("README.md","starter.py","check.py","cases.json")},
+                        "planner reference leaked into starter")
+                require(not (root.parent / "shared").exists() and len(output.splitlines()) == 8, key)
+                bad = subprocess.run([sys.executable, "-B", "check.py", "--", sys.executable,
+                                      "-c", "print('{}')"], cwd=folder, capture_output=True)
+                require(bad.returncode == 1 and b"FAIL three" in bad.stderr, key)
             elif key == "inductor":
                 require(output.count("extern_kernels.mm") == 3 and output.count("extern_kernels.bmm") == 1, key)
             elif key == "hardware":

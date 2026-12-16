@@ -21,4 +21,6 @@
 
 这是一种假设的分配策略。随文小模型用拼接保存缓存，能核对内容量。块数是按这里给出的规则推算的。读引擎源码时，先找请求记录怎样指到正确的物理块，再看一轮开始前谁检查了剩余容量。可从 [nano-vLLM 的入口和引擎笔记](../../../notes/inference/nanovllm.md)开始，或先读[分块注意力](../../../notes/kernels/algorithms/flash_attention.md)，区分计算时的分块与跨调用保存的缓存块。
 
+要把这份手算带回真实程序，可以从[请求的已算长度](../../courses/inference-systems/requests/progress.md)继续，或直接在[混批取行图](../../courses/inference-systems/requests/routing.md)里交换两位用户。它沿用 A 抽到 13 的时刻，B 的提示在下一轮加入。这里的块分配仍是单独的容量推演。
+
 [换到编译与形状](../../compiler/paths/shapes.md#continue) · [返回 AI Infra](../index.md)

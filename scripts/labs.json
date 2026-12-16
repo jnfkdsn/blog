@@ -77,6 +77,24 @@
     "command": "python3 reports.py",
     "expect": "八条短报有四条以「下雨」开头，只有一条恰好在这里结束。两个概率分别是 1/2 和 1/8。"
   },
+  "inference": {
+    "title": "大模型推理原理",
+    "include": [
+      "inference-systems",
+      "shared/models/mini_decoder.py",
+      "language-models/checkpoint/common.py",
+      "language-models/checkpoint/reader.py"
+    ],
+    "exclude": ["inference-systems/workshop"],
+    "command": "python3 run.py request",
+    "expect": "第四轮选出 13，此时已知 8 项，历史只有 7 格。再运行 python3 run.py request --stop 198，第二轮就会结束。"
+  },
+  "inference-rows": {
+    "title": "独立实践 · 混批取行",
+    "include": ["inference-systems/workshop"],
+    "command": "python3 check.py --list",
+    "expect": "列出八组输入。先按 three 手算，再看 reverse 和 cache，分别检查换序和缺少预测行的情形。"
+  },
   "gemm": {
     "title": "Triton · GEMM 软件流水",
     "include": [

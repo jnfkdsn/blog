@@ -158,6 +158,10 @@ test('chapter numbers stay distinct from article order and supplementary materia
     }
     return articles.slice(1)
   }
+  order('inference-systems', [
+    'first-token', 'scores', 'progress', 'replay', 'batch', 'routing', 'positions',
+    'projection', 'turns', 'latency', 'vllm'
+  ].map(n => 'requests/' + n))
   const lm = order('language-models',
     ['probability', 'bpe', 'teacher-forcing', 'packing', 'embeddings', 'tying'].map(n => 'text/' + n)
       .concat(['paths', 'lookup', 'scores', 'heads', 'position', 'residual', 'ffn', 'decoder',

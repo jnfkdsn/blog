@@ -1,0 +1,1209 @@
+[
+  {
+    "event": "engine",
+    "at_ns": 101837701206101,
+    "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "args": {
+      "dtype": "bfloat16",
+      "max_model_len": 128,
+      "max_num_batched_tokens": 128,
+      "max_num_seqs": 4,
+      "enforce_eager": true,
+      "gpu_memory_utilization": 0.38,
+      "kv_cache_memory_bytes": 134217728,
+      "enable_prefix_caching": false,
+      "async_scheduling": false,
+      "disable_log_stats": true,
+      "seed": 17
+    },
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "torch": "2.9.0+cu126",
+    "vllm": "0.11.2"
+  },
+  {
+    "event": "add",
+    "at_ns": 101837701260634,
+    "name": "first",
+    "prompt": "法国的首都是",
+    "count": 3,
+    "score": false
+  },
+  {
+    "event": "plan",
+    "at_ns": 101837702010423,
+    "counts": {
+      "first": 4
+    }
+  },
+  {
+    "event": "packed",
+    "at_ns": 101837703106848,
+    "names": [
+      "first"
+    ],
+    "inputs": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "pos": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "starts": [
+      0,
+      4
+    ],
+    "take": [
+      3
+    ]
+  },
+  {
+    "event": "head",
+    "at_ns": 101837719431260,
+    "inputs": [
+      1,
+      896
+    ],
+    "outputs": [
+      1,
+      151936
+    ]
+  },
+  {
+    "event": "output",
+    "at_ns": 101841607431331,
+    "name": "first",
+    "prompt": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "ids": [
+      2130
+    ],
+    "text": "____",
+    "done": null,
+    "prompt_scores": [],
+    "scores": [
+      -1.2765772342681885
+    ]
+  },
+  {
+    "event": "plan",
+    "at_ns": 101841607544876,
+    "counts": {
+      "first": 1
+    }
+  },
+  {
+    "event": "packed",
+    "at_ns": 101841608816534,
+    "names": [
+      "first"
+    ],
+    "inputs": [
+      2130
+    ],
+    "pos": [
+      4
+    ],
+    "starts": [
+      0,
+      1
+    ],
+    "take": [
+      0
+    ]
+  },
+  {
+    "event": "head",
+    "at_ns": 101841635672883,
+    "inputs": [
+      1,
+      896
+    ],
+    "outputs": [
+      1,
+      151936
+    ]
+  },
+  {
+    "event": "output",
+    "at_ns": 101841688612149,
+    "name": "first",
+    "prompt": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "ids": [
+      2130,
+      198
+    ],
+    "text": "____\n",
+    "done": null,
+    "prompt_scores": [],
+    "scores": [
+      -1.2765772342681885,
+      -0.5169737935066223
+    ]
+  },
+  {
+    "event": "plan",
+    "at_ns": 101841688703582,
+    "counts": {
+      "first": 1
+    }
+  },
+  {
+    "event": "packed",
+    "at_ns": 101841689380534,
+    "names": [
+      "first"
+    ],
+    "inputs": [
+      198
+    ],
+    "pos": [
+      5
+    ],
+    "starts": [
+      0,
+      1
+    ],
+    "take": [
+      0
+    ]
+  },
+  {
+    "event": "head",
+    "at_ns": 101841697171776,
+    "inputs": [
+      1,
+      896
+    ],
+    "outputs": [
+      1,
+      151936
+    ]
+  },
+  {
+    "event": "free",
+    "at_ns": 101841755126408,
+    "name": "first"
+  },
+  {
+    "event": "output",
+    "at_ns": 101841755288225,
+    "name": "first",
+    "prompt": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "ids": [
+      2130,
+      198,
+      32
+    ],
+    "text": "____\nA",
+    "done": "length",
+    "prompt_scores": [],
+    "scores": [
+      -1.2765772342681885,
+      -0.5169737935066223,
+      -0.0028097457252442837
+    ]
+  },
+  {
+    "event": "add",
+    "at_ns": 101841755304626,
+    "name": "warm",
+    "prompt": "法国的首都是",
+    "count": 3,
+    "score": false
+  },
+  {
+    "event": "plan",
+    "at_ns": 101841755842354,
+    "counts": {
+      "warm": 4
+    }
+  },
+  {
+    "event": "packed",
+    "at_ns": 101841756450666,
+    "names": [
+      "warm"
+    ],
+    "inputs": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "pos": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "starts": [
+      0,
+      4
+    ],
+    "take": [
+      3
+    ]
+  },
+  {
+    "event": "head",
+    "at_ns": 101841763491427,
+    "inputs": [
+      1,
+      896
+    ],
+    "outputs": [
+      1,
+      151936
+    ]
+  },
+  {
+    "event": "output",
+    "at_ns": 101841823021422,
+    "name": "warm",
+    "prompt": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "ids": [
+      2130
+    ],
+    "text": "____",
+    "done": null,
+    "prompt_scores": [],
+    "scores": [
+      -1.2765772342681885
+    ]
+  },
+  {
+    "event": "plan",
+    "at_ns": 101841823085032,
+    "counts": {
+      "warm": 1
+    }
+  },
+  {
+    "event": "packed",
+    "at_ns": 101841823659570,
+    "names": [
+      "warm"
+    ],
+    "inputs": [
+      2130
+    ],
+    "pos": [
+      4
+    ],
+    "starts": [
+      0,
+      1
+    ],
+    "take": [
+      0
+    ]
+  },
+  {
+    "event": "head",
+    "at_ns": 101841831859406,
+    "inputs": [
+      1,
+      896
+    ],
+    "outputs": [
+      1,
+      151936
+    ]
+  },
+  {
+    "event": "output",
+    "at_ns": 101841847936787,
+    "name": "warm",
+    "prompt": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "ids": [
+      2130,
+      198
+    ],
+    "text": "____\n",
+    "done": null,
+    "prompt_scores": [],
+    "scores": [
+      -1.2765772342681885,
+      -0.5169737935066223
+    ]
+  },
+  {
+    "event": "plan",
+    "at_ns": 101841847989697,
+    "counts": {
+      "warm": 1
+    }
+  },
+  {
+    "event": "packed",
+    "at_ns": 101841848427296,
+    "names": [
+      "warm"
+    ],
+    "inputs": [
+      198
+    ],
+    "pos": [
+      5
+    ],
+    "starts": [
+      0,
+      1
+    ],
+    "take": [
+      0
+    ]
+  },
+  {
+    "event": "head",
+    "at_ns": 101841855199017,
+    "inputs": [
+      1,
+      896
+    ],
+    "outputs": [
+      1,
+      151936
+    ]
+  },
+  {
+    "event": "free",
+    "at_ns": 101841856956485,
+    "name": "warm"
+  },
+  {
+    "event": "output",
+    "at_ns": 101841857068647,
+    "name": "warm",
+    "prompt": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "ids": [
+      2130,
+      198,
+      32
+    ],
+    "text": "____\nA",
+    "done": "length",
+    "prompt_scores": [],
+    "scores": [
+      -1.2765772342681885,
+      -0.5169737935066223,
+      -0.0028097457252442837
+    ]
+  },
+  {
+    "event": "add",
+    "at_ns": 101841857083786,
+    "name": "score",
+    "prompt": "法国的首都是",
+    "count": 3,
+    "score": true
+  },
+  {
+    "event": "plan",
+    "at_ns": 101841857397400,
+    "counts": {
+      "score": 4
+    }
+  },
+  {
+    "event": "packed",
+    "at_ns": 101841857878551,
+    "names": [
+      "score"
+    ],
+    "inputs": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "pos": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "starts": [
+      0,
+      4
+    ],
+    "take": [
+      3
+    ]
+  },
+  {
+    "event": "head",
+    "at_ns": 101841865436451,
+    "inputs": [
+      1,
+      896
+    ],
+    "outputs": [
+      1,
+      151936
+    ]
+  },
+  {
+    "event": "head",
+    "at_ns": 101841867293016,
+    "inputs": [
+      3,
+      896
+    ],
+    "outputs": [
+      3,
+      151936
+    ]
+  },
+  {
+    "event": "output",
+    "at_ns": 101841984113667,
+    "name": "score",
+    "prompt": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "ids": [
+      2130
+    ],
+    "text": "____",
+    "done": null,
+    "prompt_scores": [
+      null,
+      -2.991631507873535,
+      -4.768558025360107,
+      -0.16372455656528473
+    ],
+    "scores": [
+      -1.2765772342681885
+    ]
+  },
+  {
+    "event": "plan",
+    "at_ns": 101841984180413,
+    "counts": {
+      "score": 1
+    }
+  },
+  {
+    "event": "packed",
+    "at_ns": 101841984643129,
+    "names": [
+      "score"
+    ],
+    "inputs": [
+      2130
+    ],
+    "pos": [
+      4
+    ],
+    "starts": [
+      0,
+      1
+    ],
+    "take": [
+      0
+    ]
+  },
+  {
+    "event": "head",
+    "at_ns": 101841992745521,
+    "inputs": [
+      1,
+      896
+    ],
+    "outputs": [
+      1,
+      151936
+    ]
+  },
+  {
+    "event": "output",
+    "at_ns": 101841995678083,
+    "name": "score",
+    "prompt": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "ids": [
+      2130,
+      198
+    ],
+    "text": "____\n",
+    "done": null,
+    "prompt_scores": [
+      null,
+      -2.991631507873535,
+      -4.768558025360107,
+      -0.16372455656528473
+    ],
+    "scores": [
+      -1.2765772342681885,
+      -0.5169737935066223
+    ]
+  },
+  {
+    "event": "plan",
+    "at_ns": 101841995728479,
+    "counts": {
+      "score": 1
+    }
+  },
+  {
+    "event": "packed",
+    "at_ns": 101841996171938,
+    "names": [
+      "score"
+    ],
+    "inputs": [
+      198
+    ],
+    "pos": [
+      5
+    ],
+    "starts": [
+      0,
+      1
+    ],
+    "take": [
+      0
+    ]
+  },
+  {
+    "event": "head",
+    "at_ns": 101842003225203,
+    "inputs": [
+      1,
+      896
+    ],
+    "outputs": [
+      1,
+      151936
+    ]
+  },
+  {
+    "event": "free",
+    "at_ns": 101842005003420,
+    "name": "score"
+  },
+  {
+    "event": "output",
+    "at_ns": 101842005095103,
+    "name": "score",
+    "prompt": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "ids": [
+      2130,
+      198,
+      32
+    ],
+    "text": "____\nA",
+    "done": "length",
+    "prompt_scores": [
+      null,
+      -2.991631507873535,
+      -4.768558025360107,
+      -0.16372455656528473
+    ],
+    "scores": [
+      -1.2765772342681885,
+      -0.5169737935066223,
+      -0.0028097457252442837
+    ]
+  },
+  {
+    "event": "add",
+    "at_ns": 101842005110473,
+    "name": "A",
+    "prompt": "法国的首都是",
+    "count": 4,
+    "score": false
+  },
+  {
+    "event": "plan",
+    "at_ns": 101842005406213,
+    "counts": {
+      "A": 4
+    }
+  },
+  {
+    "event": "packed",
+    "at_ns": 101842005895309,
+    "names": [
+      "A"
+    ],
+    "inputs": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "pos": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "starts": [
+      0,
+      4
+    ],
+    "take": [
+      3
+    ]
+  },
+  {
+    "event": "head",
+    "at_ns": 101842012778571,
+    "inputs": [
+      1,
+      896
+    ],
+    "outputs": [
+      1,
+      151936
+    ]
+  },
+  {
+    "event": "output",
+    "at_ns": 101842014755755,
+    "name": "A",
+    "prompt": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "ids": [
+      2130
+    ],
+    "text": "____",
+    "done": null,
+    "prompt_scores": [],
+    "scores": [
+      -1.2765772342681885
+    ]
+  },
+  {
+    "event": "add",
+    "at_ns": 101842014767006,
+    "name": "B",
+    "prompt": "中国的首都是北京。",
+    "count": 1,
+    "score": false
+  },
+  {
+    "event": "plan",
+    "at_ns": 101842015064730,
+    "counts": {
+      "A": 1,
+      "B": 5
+    }
+  },
+  {
+    "event": "packed",
+    "at_ns": 101842015463635,
+    "names": [
+      "A",
+      "B"
+    ],
+    "inputs": [
+      2130,
+      105538,
+      59975,
+      100132,
+      68990,
+      1773
+    ],
+    "pos": [
+      4,
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "starts": [
+      0,
+      1,
+      6
+    ],
+    "take": [
+      0,
+      5
+    ]
+  },
+  {
+    "event": "head",
+    "at_ns": 101842022460874,
+    "inputs": [
+      2,
+      896
+    ],
+    "outputs": [
+      2,
+      151936
+    ]
+  },
+  {
+    "event": "free",
+    "at_ns": 101842024202832,
+    "name": "B"
+  },
+  {
+    "event": "output",
+    "at_ns": 101842024288284,
+    "name": "A",
+    "prompt": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "ids": [
+      2130,
+      198
+    ],
+    "text": "____\n",
+    "done": null,
+    "prompt_scores": [],
+    "scores": [
+      -1.2765772342681885,
+      -0.5140163898468018
+    ]
+  },
+  {
+    "event": "output",
+    "at_ns": 101842024299275,
+    "name": "B",
+    "prompt": [
+      105538,
+      59975,
+      100132,
+      68990,
+      1773
+    ],
+    "ids": [
+      2130
+    ],
+    "text": "____",
+    "done": "length",
+    "prompt_scores": [],
+    "scores": [
+      -0.8926254510879517
+    ]
+  },
+  {
+    "event": "add",
+    "at_ns": 101842024306819,
+    "name": "C",
+    "prompt": "法国的首都是",
+    "count": 2,
+    "score": false
+  },
+  {
+    "event": "plan",
+    "at_ns": 101842024479616,
+    "counts": {
+      "A": 1,
+      "C": 4
+    }
+  },
+  {
+    "event": "packed",
+    "at_ns": 101842024915141,
+    "names": [
+      "A",
+      "C"
+    ],
+    "inputs": [
+      198,
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "pos": [
+      5,
+      0,
+      1,
+      2,
+      3
+    ],
+    "starts": [
+      0,
+      1,
+      5
+    ],
+    "take": [
+      0,
+      4
+    ]
+  },
+  {
+    "event": "head",
+    "at_ns": 101842032274034,
+    "inputs": [
+      2,
+      896
+    ],
+    "outputs": [
+      2,
+      151936
+    ]
+  },
+  {
+    "event": "output",
+    "at_ns": 101842034205481,
+    "name": "A",
+    "prompt": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "ids": [
+      2130,
+      198,
+      32
+    ],
+    "text": "____\nA",
+    "done": null,
+    "prompt_scores": [],
+    "scores": [
+      -1.2765772342681885,
+      -0.5140163898468018,
+      -0.0028110535349696875
+    ]
+  },
+  {
+    "event": "output",
+    "at_ns": 101842034217634,
+    "name": "C",
+    "prompt": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "ids": [
+      2130
+    ],
+    "text": "____",
+    "done": null,
+    "prompt_scores": [],
+    "scores": [
+      -1.2765772342681885
+    ]
+  },
+  {
+    "event": "plan",
+    "at_ns": 101842034252440,
+    "counts": {
+      "A": 1,
+      "C": 1
+    }
+  },
+  {
+    "event": "packed",
+    "at_ns": 101842034698906,
+    "names": [
+      "A",
+      "C"
+    ],
+    "inputs": [
+      32,
+      2130
+    ],
+    "pos": [
+      6,
+      4
+    ],
+    "starts": [
+      0,
+      1,
+      2
+    ],
+    "take": [
+      0,
+      1
+    ]
+  },
+  {
+    "event": "head",
+    "at_ns": 101842043329898,
+    "inputs": [
+      2,
+      896
+    ],
+    "outputs": [
+      2,
+      151936
+    ]
+  },
+  {
+    "event": "free",
+    "at_ns": 101842045822748,
+    "name": "A"
+  },
+  {
+    "event": "free",
+    "at_ns": 101842045837806,
+    "name": "C"
+  },
+  {
+    "event": "output",
+    "at_ns": 101842045931554,
+    "name": "A",
+    "prompt": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "ids": [
+      2130,
+      198,
+      32,
+      13
+    ],
+    "text": "____\nA.",
+    "done": "length",
+    "prompt_scores": [],
+    "scores": [
+      -1.2765772342681885,
+      -0.5140163898468018,
+      -0.0028110535349696875,
+      -0.00013612773909699172
+    ]
+  },
+  {
+    "event": "output",
+    "at_ns": 101842045942645,
+    "name": "C",
+    "prompt": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "ids": [
+      2130,
+      198
+    ],
+    "text": "____\n",
+    "done": "length",
+    "prompt_scores": [],
+    "scores": [
+      -1.2765772342681885,
+      -0.5140163898468018
+    ]
+  },
+  {
+    "event": "add",
+    "at_ns": 101842045952263,
+    "name": "cancel",
+    "prompt": "法国的首都是",
+    "count": 8,
+    "score": false
+  },
+  {
+    "event": "plan",
+    "at_ns": 101842046165106,
+    "counts": {
+      "cancel": 4
+    }
+  },
+  {
+    "event": "packed",
+    "at_ns": 101842046590051,
+    "names": [
+      "cancel"
+    ],
+    "inputs": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "pos": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "starts": [
+      0,
+      4
+    ],
+    "take": [
+      3
+    ]
+  },
+  {
+    "event": "head",
+    "at_ns": 101842053629078,
+    "inputs": [
+      1,
+      896
+    ],
+    "outputs": [
+      1,
+      151936
+    ]
+  },
+  {
+    "event": "output",
+    "at_ns": 101842055707464,
+    "name": "cancel",
+    "prompt": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "ids": [
+      2130
+    ],
+    "text": "____",
+    "done": null,
+    "prompt_scores": [],
+    "scores": [
+      -1.2765772342681885
+    ]
+  },
+  {
+    "event": "cancel",
+    "at_ns": 101842055718765
+  },
+  {
+    "event": "free",
+    "at_ns": 101842055748501,
+    "name": "cancel"
+  },
+  {
+    "event": "return",
+    "at_ns": 101842055754393,
+    "pending": false
+  },
+  {
+    "event": "add",
+    "at_ns": 101842055757128,
+    "name": "after",
+    "prompt": "法国的首都是",
+    "count": 1,
+    "score": false
+  },
+  {
+    "event": "plan",
+    "at_ns": 101842055947308,
+    "counts": {
+      "after": 4
+    }
+  },
+  {
+    "event": "packed",
+    "at_ns": 101842056349068,
+    "names": [
+      "after"
+    ],
+    "inputs": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "pos": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "starts": [
+      0,
+      4
+    ],
+    "take": [
+      3
+    ]
+  },
+  {
+    "event": "head",
+    "at_ns": 101842065151084,
+    "inputs": [
+      1,
+      896
+    ],
+    "outputs": [
+      1,
+      151936
+    ]
+  },
+  {
+    "event": "free",
+    "at_ns": 101842066855191,
+    "name": "after"
+  },
+  {
+    "event": "output",
+    "at_ns": 101842066938088,
+    "name": "after",
+    "prompt": [
+      104328,
+      9370,
+      59975,
+      100132
+    ],
+    "ids": [
+      2130
+    ],
+    "text": "____",
+    "done": "length",
+    "prompt_scores": [],
+    "scores": [
+      -1.2765772342681885
+    ]
+  }
+]
