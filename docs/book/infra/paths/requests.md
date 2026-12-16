@@ -3,7 +3,7 @@
 现在有一份模型权重，两位用户先后发来请求。为了知道第二条请求能否加入，先沿第一条请求数一数，哪些位置的键和值必须为下一步留下来。
 
 1. [Transformer 的一次前向](../../courses/workloads/decoder/forward.md)　看清一个新位置如何从旧位置读取信息。
-2. [从一段输入到连续生成](../../courses/workloads/decoder/generation.md)　把发给用户的编号和实际进入缓存的位置分开。
+2. [从预填充到逐步解码](../../courses/workloads/decoder/generation.md)　把发给用户的编号和实际进入缓存的位置分开。
 
 ## 第二条请求到达时 {#continue}
 

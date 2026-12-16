@@ -1,11 +1,14 @@
 ---
 description: 从两个同名的 x 追到 LLVM 的 φ，再用一次只改变调用记录的错误检验整条路径。
-title: 从源文件一直走到 CPU
-updated: 2026-12-15
+keywords: 差分测试、LLVM IR、调用记录、CF、SCF
+title: 从源文件到 CPU，怎样验证编译结果
+updated: 2026-12-16
 pageClass: compact-tables mlir-intro
 ---
 
-# 从源文件一直走到 CPU
+# 从源文件到 CPU，怎样验证编译结果
+
+<span id="从源文件一直走到-cpu"></span>
 
 把两份源文件里的一行并排放好。左边是 [shadow](../../../../../examples/mlir/first/shadow.toy)，右边是 [update](../../../../../examples/mlir/first/update.toy)。
 
@@ -17,7 +20,7 @@ var x: i32 = x + 1         x = x + 1
 
 这个独立判断很重要。假设前端把两处写入都绑定给了形参，后面所有生成器都有可能一致地算错 `shadow`。我们先跟踪这行差异，再让机器给出结果。
 
-## 四条路从哪一步分开
+## 同一棵语法树，怎样对照四种实现 {#四条路从哪一步分开}
 
 在 `blog/examples/mlir/first` 目录，用[传统编译原理的前端](../../../../../examples/traditional/first/frontend.py)读入本章的源文件。只运行下面几行需要 Python 3.9 或更高版本。
 
@@ -58,7 +61,7 @@ discard                     discard
 
 前两条路已经由 `--run` 对照过。第三条直接从树构造带块参数的 MLIR，第四条从树构造区域，再把区域展开。两份 MLIR 都没有先读取第二条路的普通 CFG。它保留的是可反复写入的局部量，正好可以独立检查另外两份实现怎样传递值。
 
-## 在出口寻找那个 1 号
+## 从源程序的变量追到 LLVM 的 φ {#在出口寻找那个-1-号}
 
 按[实验说明](../../../../../examples/mlir/first/README.md)把 `LLVM` 指向 LLVM/MLIR 20.1.8 的构建目录。下面的第一条会构建并运行本单元的整组实验。后面两条可以单独重放生成阶段。
 
@@ -84,7 +87,7 @@ runs/build/from_tree scf < runs/source.json
 
 将这些文件编译成可调用函数还有几步。[run.py](../../../../../examples/mlir/first/run.py) 插入一个接收两个 32 位整数的入口，先把第一个与零比较，再把得到的 `i1` 传给原函数。这样 Python 端只需按两个 32 位整数的约定调用。之后转到 LLVM 方言，翻译为 LLVM IR，用 `llc` 生成目标文件，最后与[记录调用的 C 代码](../../../../../examples/mlir/first/runtime.c)链接成动态库。每次调用前都先清空日志。
 
-## 有时返回值完全看不出问题
+## 返回值相同，调用记录却不同 {#有时返回值完全看不出问题}
 
 第三个源文件 [nested.toy](../../../../../examples/mlir/first/nested.toy) 在两条继续的路径上都返回 `outside(7)`。即使传错 x，最后这一步仍然得到 7。于是把调用参数也列在[观察结果](../../../../../examples/mlir/first/results/source.txt)里。
 
@@ -100,7 +103,7 @@ runs/build/from_tree scf < runs/source.json
 
 三份源文件各取两种条件和 −12 至 12，共 150 组。每次都将四条路径逐一与事先给出的预期核对。另有[传统课原版的五个函数](../../../../../examples/traditional/first/check_mlir.py)，其中 `shadow` 和 `update` 使用常量 7。它们有各自的预期，不能把两组同名函数当作同一份输入。
 
-## 让不同的错误在不同地方暴露
+## 把验证器诊断与执行结果放在一起 {#让不同的错误在不同地方暴露}
 
 [随文工程](../../../../../examples/mlir/first/README.md)把同一批已经绑定的树交给树解释器、普通控制流图执行器和两个 C++ 生成器。两份 MLIR 都先验证，再编译到 CPU 执行。这里用到了四种互相补充的观察。
 
@@ -132,7 +135,7 @@ runs/build/from_tree scf \
 
 </details>
 
-## 留一段没见过的程序
+## 独立实践，构造并运行一段新程序 {#留一段没见过的程序}
 
 ```text
 fn collect(c: bool, x: i32) -> i32 {

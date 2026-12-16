@@ -1,0 +1,7 @@
+fn watch(a: [i32], b: [i32], i: i32, c: bool) -> i32 {
+    var saved: i32 = a[i]
+    if c && saved > 0 {
+        b[outside(1)] = outside(6)
+    }
+    return a[i] - saved
+}

@@ -50,11 +50,13 @@ diff -ru results runs/results
 | 1 | `product.mlir` 和 `tile.mlir` 对逐元素操作分块，再把矩阵乘法移入内层循环。第 6 章继续运行生成物 | `results/tiled.mlir` |
 | 2 | `objects.mlir` 第一次解析、转为通用形式、再次打印。分别对照加法输入来源及同一操作的多个使用位置 | `results/objects-generic.mlir`、`objects-printed.mlir`、`slots.txt` |
 | 3 | `add.toy` 的加一与返回，位置和终结操作 | `results/add.mlir`、`locations.mlir`、`diagnostics.txt` |
-| 4–5 | `choose.cpp` 生成的两个函数、`choices.mlir` 的变体及 `regions.mlir` 的局部控制流 | `results/choose.mlir`、`choose-cf.mlir`、`choices-cf.mlir`、`regions-cf.mlir`、`paths.json` |
+| 4–5 | `choose.cpp` 生成的两个函数、`choices.mlir` 的变体及 `regions.mlir` 的局部控制流 | `results/choose.mlir`、`choose-cf.mlir`、`choices-cf.mlir`、`regions-cf.mlir`、`paths.json`、`same-target.txt` |
 | 6 | `loops.mlir` 中两种循环、把 `%next` 换成旧参数的变体、两个矩阵程序 | `results/loops.txt`、`loops-cf.mlir`、`old-cf.mlir`、`matrices.txt` |
 | 7 | `model.cpp` 查四个模块中的对象，沿嵌套路径比较目标，重命名 `names.mlir` 中的外层函数 | `results/model.txt`、`renamed.mlir` |
 | 8 | `from_tree.cpp` 读同一批绑定树，直接生成 CF 或 SCF。另改两条同类型边上的实参 | `results/trees-cf.mlir`、`trees-scf.mlir`、`trees-scf-cf.mlir`、`trees.txt`、`wrong-count.txt`、`wrong-nested.txt` |
 | 5 选读 | `regions.mlir` 的 `index_switch`，固定版本对宽标签的截断 | `results/switch.txt` |
+
+`same-target.txt` 截取 `choices.mlir` 的 `@same_target` 经 `mlir-opt` 转成 LLVM 方言和经 `mlir-translate` 导出为 LLVM IR 的两份结果。`run.py` 再用 `llc` 检查两条边都来自 `%entry` 的手写 LLVM IR。两项都传 `%a` 时接受，分别传 `%a`、`%b` 时预期拒绝。两次检查都不执行手写函数。
 
 `paths.json` 记录输入 10、0、−3、2147483646、−2147483647 与两种条件的组合。`calls` 按调用次序列实参，每次函数调用最多记录一个。`too_early` 故意多调用一次，`by_tag` 在标签为 4294967296 时有已知差异。脚本要求把这些反例也复现出来。另检查原输入传给外部函数的 `both` 和 25 组有符号比较。本文不覆盖小语言溢出时应当报告错误的完整翻译。
 

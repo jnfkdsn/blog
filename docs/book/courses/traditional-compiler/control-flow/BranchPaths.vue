@@ -30,6 +30,9 @@ const answer = computed(() => {
       <button v-for="(label, i) in labels" :key="label" type="button"
               :aria-pressed="variant === i" @click="variant = i">{{ label }}</button>
     </div>
+    <div :class="{ paired: ssa }">
+    <div>
+    <div v-if="ssa" class="legend">控制流 · 经过哪些块</div>
     <svg viewBox="0 0 370 292" role="img" :aria-label="labels[variant] + '，走过 ' + path + '。' + answer + '，返回 ' + result">
       <g class="on">
         <rect x="102" y="9" width="166" height="42" rx="9" />
@@ -57,6 +60,35 @@ const answer = computed(() => {
       </g>
       <text v-else x="185" y="226">两条路都已结束</text>
     </svg>
+    </div>
+    <div v-if="ssa">
+      <div class="legend">值的依赖 · 谁用到了谁</div>
+      <svg viewBox="0 0 370 292" role="img"
+           :aria-label="(condition ? 'x₀ 经加法产生 x₁，再传给 x₂' : 'x₀ 直接传给 x₂') + '，返回 ' + result">
+        <g class="on">
+          <rect x="102" y="9" width="166" height="42" rx="9" />
+          <text x="185" y="36">输入 x₀ = 10</text>
+        </g>
+        <g :class="{ on: condition }">
+          <path d="M145 51 V64 H90 V95 m-6 -7 6 8 6 -8"/>
+          <rect x="6" y="99" width="168" height="42" rx="9"/>
+          <text x="90" y="126">x₁ = x₀ + 1</text>
+          <path d="M90 141 V185 m-6 -7 6 8 6 -8"/>
+          <text x="132" y="171">经 T</text>
+        </g>
+        <g :class="{ on: !condition }">
+          <path d="M225 51 V64 H280 V185 m-6 -7 6 8 6 -8"/>
+          <text x="238" y="171">经 F</text>
+        </g>
+        <g class="on">
+          <rect x="54" y="189" width="262" height="43" rx="9"/>
+          <text x="185" y="217">{{ args ? '块参数' : 'φ' }}　x₂ = {{ result }}</text>
+          <path d="M185 232 V259 m-6 -7 6 8 6 -8"/>
+          <text x="185" y="284">返回 x₂</text>
+        </g>
+      </svg>
+    </div>
+    </div>
     <figcaption aria-live="polite">
       <strong>{{ path }}</strong>　{{ answer }}，返回 {{ result }}。
     </figcaption>
@@ -80,6 +112,10 @@ button { padding: 4px 9px; border-radius: 6px; border: 1px solid var(--vp-c-divi
 button[aria-pressed=true] { color:var(--active); background:var(--tint); font-weight:600; border-color:currentColor; }
 button:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset:2px; }
 svg { display:block; width:100%; max-width:405px; margin:auto; color:var(--vp-c-text-2); }
+.paired { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(256px,100%),1fr)); gap:12px; }
+.paired svg { max-width:360px; }
+.legend { font-size:14px; text-align:center; font-weight:600; }
+.paired text { font-size:19px; }
 text { fill:currentColor; text-anchor:middle; font-family:var(--vp-font-family-base); font-size:17px; }
 rect, path { stroke:currentColor; stroke-width:1.3; }
 rect { fill:var(--vp-c-bg); }

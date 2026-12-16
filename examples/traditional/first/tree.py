@@ -62,6 +62,10 @@ class Signature:
 HOST = Signature(("i32",), "i32")
 
 
+class BoundsError(Exception):
+    """An out-of-range source subscript, distinct from a Python indexing bug."""
+
+
 def bind(body, params=(("c", "bool"), ("x", "i32")), result_type="i32", signatures=None):
     # Declaration numbers are local to a function. The caller checks duplicate formals.
     types = [ty for _, ty in params]
@@ -75,6 +79,11 @@ def bind(body, params=(("c", "bool"), ("x", "i32")), result_type="i32", signatur
                 return scope[name]
         raise BindingError(line, span, f"unknown name {name}")
 
+    def place(e, line, span):
+        _, base, index = e
+        operands = expr(base, "[i32]", line), expr(index, "i32", line)
+        return Node("addr", operands, line, "place(i32)", span)
+
     def expr(e, expected, line):
         e, line, span = unpack(e, line)
         if type(e) is bool:
@@ -86,6 +95,8 @@ def bind(body, params=(("c", "bool"), ("x", "i32")), result_type="i32", signatur
         elif isinstance(e, str):
             d = lookup(e, line, span)
             actual, code = types[d], ("read", d)
+        elif e[0] == "element":
+            actual, code = "i32", ("load", place(e, line, span))
         elif e[0] == "call":
             name, where, site = unpack(e[1], line)
             if name not in signatures:
@@ -136,8 +147,15 @@ def bind(body, params=(("c", "bool"), ("x", "i32")), result_type="i32", signatur
                 scopes[-1][name] = d
                 code.append(Node("write", (d, init), line, span=span))
             elif op == "assign":
-                d = lookup(*unpack(args[0], line))
+                name, where, site = unpack(args[0], line)
+                d = lookup(name, where, site)
+                if types[d] == "[i32]":
+                    raise BindingError(where, site, "assign an element, not a view")
                 code.append(Node("write", (d, expr(args[1], types[d], line)), line, span=span))
+            elif op == "store":
+                target = place(*unpack(args[0], line))
+                rhs = expr(args[1], "i32", line)
+                code.append(Node("store", (target, rhs), line, span=span))
             elif op in ("if", "while"):
                 condition = expr(args[0], "bool", line)
                 arm = nested(args[1], depth + int(op == "while"))
@@ -177,10 +195,19 @@ def run(code, *args, functions=None):
         return _call(code, args, functions, events), events
     except OverflowError:
         return "overflow", events
+    except BoundsError:
+        return "bounds", events
 
 
 def _call(code, actuals, functions, events):
     values = dict(enumerate(actuals))
+
+    def locate(e):
+        view = value(e.args[0])
+        i = value(e.args[1])
+        if not 0 <= i < view.length:
+            raise BoundsError
+        return view.cells, view.start + i
 
     def value(e):
         op, args = e.op, e.args
@@ -188,6 +215,9 @@ def _call(code, actuals, functions, events):
             return args[0]
         if op == "read":
             return values[args[0]]
+        if op == "load":
+            cells, pos = locate(args[0])
+            return cells[pos]
         if op == "invoke":
             inputs = [value(arg) for arg in args[1:]]
             return _call(functions[args[0]], inputs, functions, events)
@@ -222,6 +252,9 @@ def _call(code, actuals, functions, events):
             op, args = stmt.op, stmt.args
             if op == "write":
                 values[args[0]] = value(args[1])
+            elif op == "store":
+                cells, pos = locate(args[0])
+                cells[pos] = value(args[1])
             elif op == "discard":
                 value(args[0])
             elif op == "return":

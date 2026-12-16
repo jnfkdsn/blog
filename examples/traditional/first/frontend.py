@@ -1,6 +1,8 @@
-"""Read a source file, inspect syntax or run the Chapter 5–6 subset."""
+"""Read a source file, inspect its representation or run the Chapters 5–8 language."""
 import argparse
 from bisect import bisect_right
+from copy import deepcopy
+from dataclasses import dataclass
 from pathlib import Path
 import unicodedata
 
@@ -57,7 +59,7 @@ class Source:
             value = int(digits) * (-1 if kind == "neg" else 1)
         elif kind == "neg":
             value = ("-", 0, self.expression(args[0]))
-        elif kind in POWER:
+        elif kind in POWER or kind == "element":
             value = (kind, self.expression(args[0]), self.expression(args[1]))
         elif kind == "call":
             value = ("call", self.locate(args[0], args[0].text), *map(self.expression, args[1:]))
@@ -71,6 +73,8 @@ class Source:
             k, args = stmt.kind, stmt.children
             if k in ("if", "while"):
                 parts = [self.expression(args[0]), *map(self.block, args[1:])]
+            elif k == "store":
+                parts = [self.expression(args[0]), self.expression(args[1])]
             elif k in ("var", "assign"):
                 parts = [self.locate(args[0], args[0].text), self.expression(args[-1])]
                 if k == "var":
@@ -132,17 +136,73 @@ def compile_text(text):
         return {}, [Diagnostic(*e.span, e.message)]
 
 
+@dataclass(frozen=True)
+class View:
+    """A borrowed, contiguous window. Host indices and lengths count elements."""
+    cells: list
+    start: int
+    length: int
+
+    def __post_init__(self):
+        if type(self.start) is not int or type(self.length) is not int or not (
+                0 <= self.start <= self.start + self.length <= len(self.cells)):
+            raise ValueError("视图超出宿主数组范围")
+
+
+def integer(arg):
+    unsigned = arg.removeprefix("-")
+    if not unsigned.isascii() or not unsigned.isdecimal():
+        raise ValueError(f"需要 i32 整数，收到 {arg!r}")
+    digits = unsigned.lstrip("0") or "0"
+    if len(digits) <= 10:
+        number = int(digits) * (-1 if arg[0] == "-" else 1)
+        if -(2**31) <= number < 2**31:
+            return number
+    raise ValueError("整数超出 i32 范围")
+
+
+def argument(ty, arg, cells):
+    if ty == "bool" and arg in ("true", "false"):
+        return arg == "true"
+    if ty == "i32":
+        return integer(arg)
+    if ty == "[i32]":
+        if cells is None:
+            raise ValueError("数组参数需要 --memory")
+        if arg.count(":") != 1:
+            raise ValueError("视图写作 起点:长度")
+        start, length = arg.split(":")
+        return View(cells, integer(start), integer(length))
+    raise ValueError(f"需要 {ty}，收到 {arg!r}")
+
+
+def compare(functions, graphs, name, inputs, cells):
+    # Copy a whole invocation at a time. Copying each view separately breaks aliases.
+    actuals, memory = deepcopy((inputs, cells))
+    result, calls = tree.run(functions[name], *actuals, functions=functions)
+    actuals, other = deepcopy((inputs, cells))
+    initial = {f"v{i}": arg for i, arg in enumerate(actuals)}
+    value, log, _ = paths.run(graphs[name], functions=graphs, **initial)
+    if type(value) is not type(result) or (value, log, other) != (result, calls, memory):
+        raise AssertionError((name, (value, log, other), (result, calls, memory)))
+    return result, calls, memory
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("path", type=Path)
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--tokens", action="store_true")
     mode.add_argument("--ast", action="store_true")
+    mode.add_argument("--cfg", action="store_true", help="print ordinary basic blocks")
     mode.add_argument("--run", nargs="*", metavar="ARG")
-    ap.add_argument("--entry", help="run a single function by name")
+    ap.add_argument("--entry", help="select one function for --cfg or --run")
+    ap.add_argument("--memory", help="shared i32 cells, e.g. 3,11,9,5 (view arguments: start:length)")
     args = ap.parse_args()
-    if args.entry is not None and args.run is None:
-        ap.error("--entry 需要与 --run 一起使用")
+    if args.entry is not None and args.run is None and not args.cfg:
+        ap.error("--entry 需要与 --run 或 --cfg 一起使用")
+    if args.memory is not None and args.run is None:
+        ap.error("--memory 需要与 --run 一起使用")
     try:
         text = args.path.read_bytes().decode("utf-8")
     except (UnicodeError, OSError) as e:
@@ -167,41 +227,38 @@ def main():
     except tree.BindingError as e:
         print(source.diagnostic(Diagnostic(*e.span, e.message)))
         return 1
-    if args.run is None:
+    if args.run is None and not args.cfg:
         for name, code in functions.items():
             print(name, code)
         return 0
     entries = [args.entry] if args.entry is not None else list(functions)
     if not entries or entries[0] not in functions:
         ap.error("没有可执行的入口函数")
-    inputs = []
-    for name in entries:
-        types = source.signatures[name].params
-        if len(args.run) != len(types):
-            ap.error(f"{name} 需要 {len(types)} 个实参，可用 --entry 选择单一入口")
-        values = []
-        for ty, arg in zip(types, args.run):
-            if ty == "bool" and arg in ("true", "false"):
-                values.append(arg == "true")
-            elif ty == "i32" and arg.removeprefix("-").isascii() and arg.removeprefix("-").isdecimal():
-                digits = arg.removeprefix("-").lstrip("0") or "0"
-                if len(digits) > 10:
-                    ap.error("整数超出 i32 范围")
-                number = int(digits) * (-1 if arg[0] == "-" else 1)
-                if not -(2**31) <= number < 2**31:
-                    ap.error("整数超出 i32 范围")
-                values.append(number)
-            else:
-                ap.error(f"{name} 的第 {len(values)+1} 个实参需要 {ty}")
-        inputs.append(values)
     graphs = {name: lower.lower(code) for name, code in functions.items()}
+    if args.cfg:
+        for name in entries:
+            print(name)
+            for label, block in graphs[name].items():
+                print(label + ":")
+                for inst in block:
+                    print("  ", *inst)
+        return 0
+    inputs = []
+    try:
+        cells = None
+        if args.memory is not None:
+            cells = [integer(s) for s in args.memory.split(",")] if args.memory else []
+        for name in entries:
+            types = source.signatures[name].params
+            if len(args.run) != len(types):
+                ap.error(f"{name} 需要 {len(types)} 个实参，可用 --entry 选择单一入口")
+            inputs.append([argument(ty, arg, cells) for ty, arg in zip(types, args.run)])
+    except ValueError as error:
+        ap.error(str(error))
     for name, values in zip(entries, inputs):
-        result, events = tree.run(functions[name], *values, functions=functions)
-        initial = {f"v{i}": arg for i, arg in enumerate(values)}
-        actual = paths.run(graphs[name], functions=graphs, **initial)[:2]
-        if actual != (result, events) or type(actual[0]) is not type(result):
-            raise AssertionError((name, actual, result, events))
-        print(f"{name}({', '.join(args.run)})  result={result}  calls={events}")
+        result, events, memory = compare(functions, graphs, name, values, cells)
+        final = "" if memory is None else f"  memory={memory}"
+        print(f"{name}({', '.join(args.run)})  result={result}  calls={events}{final}")
     return 0
 
 

@@ -5,7 +5,8 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { createMarkdownRenderer } from 'vitepress'
-import { readBook, writeAliases } from './book.mjs'
+import { buildDirectory, readBook, writeAliases } from './book.mjs'
+import { filterDirectory } from '../docs/.vitepress/theme/directory.mjs'
 import { tokenize } from './search.mjs'
 import { buildReadingOrder } from './reading-order.mjs'
 
@@ -15,8 +16,40 @@ const md = await createMarkdownRenderer(docs, { highlight: () => '' })
 test('Chinese phrases remain searchable alongside IR names and code', () => {
   const title = tokenize('把类型规则写成检查器')
   assert(tokenize('类型规则').every(t => title.includes(t)))
-  assert.deepEqual(tokenize('MLIR与C++、scf.if 和 φ'), ['MLIR', '与', 'C++', 'scf', 'if', '和', 'φ'])
+  assert.deepEqual(tokenize('MLIR与C++、scf.if 和 φ'), ['MLIR', '与', 'C++', 'scf.if', '和', 'φ'])
+  assert.deepEqual(tokenize('scf.for iter_args', 'title'), ['scf.for', 'scf', 'for', 'iter_args', 'iter', 'args'])
+  assert(!tokenize('scf.forall', 'text').includes('scf.for'))
   assert.deepEqual(tokenize('控制流图'), ['控制', '制流', '流图'])
+})
+
+test('directory links to published sections and ranks introductory lessons above mentions', () => {
+  const library = readBook(docs)
+  const catalog = buildDirectory(md, docs, library)
+  const find = q => filterDirectory(catalog, q).flatMap(([, courses]) => courses.flatMap(c => c.matches))
+  for (const [query, file] of Object.entries({
+    pratt: 'binding-power', LALR: 'lookahead', 确定赋值: 'fallthrough', 支配关系: 'dominance',
+    别名: 'views', 短路: 'expressions', OpBuilder: 'building-ir', GEP: 'address',
+    'scf.for': 'loop-carried-values', iter_args: 'loop-carried-values', 'kv cache': 'generation',
+    'Definite Assignment': 'fallthrough', 'SSA 支配': 'dominance', 'CFG': 'expressions',
+    SSA: 'ssa', 闭包: 'evaluation', 'LL（1）': 'prediction', '使用者': 'values',
+    语法分析: 'prediction', 大步语义: 'evaluation', 栈机: 'expressions', '移入/归约': 'lookahead',
+    'kv_cache': 'generation', BlockArgument: 'ir-model',
+  })) {
+    const hits = find(query)
+    assert(hits[0]?.link.endsWith('/' + file + '.html'), query)
+    assert.equal(new Set(hits.map(m => m.link)).size, hits.length)
+  }
+  assert.equal(find('LALR')[0].sections[0].id, '合并以后才有的冲突')
+  assert.equal(find('iter_args')[0].sections[0].id, '同一个数在程序中的四个位置')
+  assert(find('LR(1)')[0].sections.some(s => s.text.startsWith('LR(1)')))
+  assert(find('使用者').some(m => m.link.endsWith('/ir-model.html') && m.sections.length))
+  assert(find('抽象语法树')[0].link.endsWith('/source-to-function.html'))
+  assert(find('语法分析').some(m => m.link.endsWith('/handles.html')))
+  assert(find('左结合').some(m => m.link.endsWith('/binding-power.html')))
+  assert(!find('支配树').some(m => m.link.endsWith('/control-flow/dominance.html')))
+  assert.equal(find('只交回 y').length, 0) // a Python comment, not an outline entry
+  assert(!('sections' in library.catalog[0].lessons[0]))
+  assert.deepEqual(filterDirectory(catalog, '  ').flatMap(([, c]) => c.map(x => x.slug)), catalog.map(x => x.slug))
 })
 
 test('course footers follow the numbered chapters across directories and stop at the end', () => {
@@ -90,13 +123,16 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'frontend/handles', 'frontend/lr-table', 'frontend/viable-prefix', 'frontend/lookahead', 'frontend/lr-errors',
     'frontend/names-and-types', 'frontend/function-signatures', 'frontend/typing',
     'frontend/places', 'frontend/conversions', 'frontend/fallthrough',
-    'control-flow/expressions', 'control-flow/from-tree', 'control-flow/ssa'])
+    'control-flow/expressions', 'control-flow/from-tree', 'control-flow/calls', 'control-flow/ssa',
+    'control-flow/dominance', 'control-flow/loop-ssa',
+    'storage/views', 'storage/address', 'storage/store', 'storage/loads', 'project/first-compiler'])
   assert.deepEqual(core.map(p => p.entry.text.split('　')[0]),
     ['第 1 章', '第 2 章 · 1', '第 2 章 · 2', '第 2 章 · 3',
      '第 3 章 · 1', '第 3 章 · 2', '第 3 章 · 3', '第 3 章 · 4',
      '第 4 章 · 1', '第 4 章 · 2', '第 4 章 · 3', '第 4 章 · 4', '第 4 章 · 5',
      '第 5 章 · 1', '第 5 章 · 2', '第 5 章 · 3', '第 5 章 · 4', '第 5 章 · 5', '第 5 章 · 6',
-     '第 6 章 · 1', '第 6 章 · 2', '第 7 章'])
+     '第 6 章 · 1', '第 6 章 · 2', '第 6 章 · 3', '第 7 章 · 1', '第 7 章 · 2', '第 7 章 · 3',
+     '第 8 章 · 1', '第 8 章 · 2', '第 8 章 · 3', '第 8 章 · 4', '阶段实践一'])
   order('mlir', ['representations', 'ir-model', 'building-ir', 'values-ssa', 'region-results',
     'loop-carried-values', 'symbols', 'from-tree', 'structured', 'source-to-cpu'].map(n => 'representation/' + n))
   assert(!pages.has('notes/compile/mlir/core/effects.md'))
@@ -108,9 +144,12 @@ test('the directory and collapsed chapters only contain published articles', () 
   const { catalog, pages, sidebar } = readBook(docs)
   const dir = 'book/courses/traditional-compiler/'
   const core = catalog.find(c => c.slug === 'traditional-compiler')
-  assert.equal(core.articles, 22)
-  assert.equal(core.chapters, 7)
-  assert.equal(core.scope, '第 1–7 章')
+  assert.equal(core.articles, 30)
+  assert.equal(core.chapters, 8)
+  assert.equal(core.scope, '第 1–8 章')
+  assert.equal(pages.get(dir + 'storage/loads.md').chapter, '数组、地址与可变存储')
+  assert.equal(pages.get(dir + 'control-flow/loop-ssa.md').chapter, '沿路径读懂 SSA')
+  assert.equal(pages.get(dir + 'project/first-compiler.md').chapter, undefined)
   assert.equal(catalog.find(c => c.slug === 'workloads').scope, '第 4–5 章选讲')
   assert.equal(core.first.link, pages.get(dir + 'index.md').next.link)
   const five = sidebar['/' + dir].flatMap(g => g.items).find(i => i.text.startsWith('第 5 章'))

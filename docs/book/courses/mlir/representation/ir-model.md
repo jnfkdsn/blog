@@ -1,11 +1,14 @@
 ---
 description: 从加法的两个输入位置找到定义，再把程序换种格式打印。
-title: 从文本到对象
-updated: 2026-12-15
+keywords: Operation、Region、Block、Value、OpOperand、OpResult、BlockArgument、use-def
+title: MLIR 的对象模型与定义使用关系
+updated: 2026-12-16
 pageClass: compact-tables mlir-intro
 ---
 
-# 从文本到对象
+# MLIR 的对象模型与定义使用关系
+
+<span id="从文本到对象"></span>
 
 假设要给编译器写一个很小的功能，把程序里所有“给一个数加一”的地方标出来。看到下面这行，很容易认出它是一条整数加法。
 
@@ -15,7 +18,7 @@ pageClass: compact-tables mlir-intro
 
 可是，光看这一行就能断定它加的是 1 吗？如果 `%one` 是另一个函数传进来的参数，它可能恰好叫这个名字。如果是常量 1，打印出来也可能叫 `%0`。我们得去找第二个输入的**定义**。
 
-## 一条加法放在哪里
+## 沿操作、区域和块找到一条加法 {#一条加法放在哪里}
 
 把刚才选择的真侧单独做成一个函数。这个函数每次都返回输入加一的结果。
 
@@ -41,7 +44,7 @@ module {
 
 第一幅图的外框回答“这条加法放在哪里”。函数可以有多个块，块里还可以有带区域的操作。把第一章的循环接到这里，往里找加法仍然只需反复走过**操作拥有区域，区域容纳块，块排列操作**这三步。往外走也一样。从加法所在的块先找到区域，再找到拥有区域的操作，就知道这一次是在函数体内，还是在某个分支里。
 
-## 沿输入位置找到定义
+## 从操作数找到结果或块参数 {#沿输入位置找到定义}
 
 再看图里的箭头。现在停在加法上，沿着两个输入位置分别往回找。位置从 0 算起。
 
@@ -56,7 +59,7 @@ module {
 
 加法本身又定义了一个值 `%y`。返回操作把它放进自己的第 0 个输入位置。现在假设将 `return %y` 改成 `return %x`。三条操作仍按原顺序放在同一个块里。图中需要改的是通往 `func.return` 的那一根箭头。**程序可以保持完全一样的包含结构，却算出不同的结果。**
 
-## 一个值用两次
+## 同一个值用两次，算几个使用者 {#一个值用两次}
 
 来看第二个函数。这里故意让两个输入位置引用同一个值。
 
@@ -109,7 +112,7 @@ static void showSource(
 
 中间的 `users=2` 容易出乎意料。`getUses()` 逐项给出两个 `OpOperand`。`getUsers()` 沿同一批使用给出各自所属的操作，因而把同一条加法给了两次。按操作身份去重，才得到 `distinct=1`。看到一个 API 返回“使用者”，还得看它遍历的是哪些记录。
 
-## 为什么打印出来变了样
+## 通用打印格式里多了什么 {#为什么打印出来变了样}
 
 把[这两个函数](../../../../../examples/mlir/first/objects.mlir)交给 `mlir-opt`，让它用通用格式打印，再读回来。
 
@@ -167,7 +170,7 @@ module {
 
 再解析打印出来的程序，得到的是新的一批对象，不能拿两次解析的内存地址一一相等当作检查。查看[重新打印的文本](../../../../../examples/mlir/first/results/objects-printed.mlir)，两个函数的入口参数都叫 `%arg0`，在各自的函数里分别定义。用刚才的查询程序去检查，三份文本里加法的输入来源和使用次数完全相同。这验证了我们关心的那几条关系。还可以把 IR 保存成二进制的 [bytecode](https://mlir.llvm.org/docs/BytecodeFormat/)，换一种传输方式。
 
-## 回到那条加法
+## 沿定义查找加一操作 {#回到那条加法}
 
 现在已经能读懂[查询程序](../../../../../examples/mlir/first/inspect.cpp)标出加一的那部分了。遍历函数体找到整数加法，把两个输入都查一遍，因为常量 1 也可能写在左边。对于这里的标量 `i32`，某个输入直接来自值为 1 的 `arith.constant`，就找到了一处目标。在 `@add_one` 上运行，`[i32 one]` 标在第 1 个位置。交换加法的两个输入，它会跟着常量移到第 0 个位置。保留 `%one` 这个名字，只把存的数改成 2，标记就消失了。
 
@@ -175,7 +178,7 @@ module {
 
 读程序时从加法倒着找输入。自己构造程序则可以把这个过程反过来，先得到块参数和常量结果，再把这两个值交给新建的加法。
 
-[下一章 · 从类型到第一次构造](./building-ir.md)　[对象遍历指南](https://mlir.llvm.org/docs/Tutorials/UnderstandingTheIRStructure/)　[Value 与使用的实现](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/IR/Value.h)
+[下一章 · 用 OpBuilder 构造第一个 MLIR 函数](./building-ir.md)　[对象遍历指南](https://mlir.llvm.org/docs/Tutorials/UnderstandingTheIRStructure/)　[Value 与使用的实现](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/IR/Value.h)
 
 <style scoped>
 .ir-pair {display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:1.2rem auto}

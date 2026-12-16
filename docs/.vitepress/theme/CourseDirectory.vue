@@ -3,31 +3,11 @@ import { computed, ref } from 'vue'
 import { useData, withBase } from 'vitepress'
 import BookIcon from './BookIcon.vue'
 import ResumeLink from './ResumeLink.vue'
+import { filterDirectory } from './directory.mjs'
 
-interface Course {
-  slug: string
-  area: string
-  text: string
-  description: string
-  scope: string
-  articles: number
-  link: string
-  lessons: { text: string; link: string }[]
-}
 const { frontmatter } = useData()
 const query = ref('')
-const normalize = (text: string) => text.toLowerCase().replace(/\s+/g, '')
-const results = computed(() => {
-  const groups = new Map<string, (Course & { matches: Course['lessons'] })[]>()
-  const key = normalize(query.value)
-  for (const course of frontmatter.value.catalog as Course[]) {
-    const matches = key ? course.lessons.filter(lesson => normalize(lesson.text).includes(key)) : []
-    if (!matches.length && ![course.text, course.area, course.description].some(s => normalize(s).includes(key))) continue
-    if (!groups.has(course.area)) groups.set(course.area, [])
-    groups.get(course.area)!.push({ ...course, matches })
-  }
-  return Array.from(groups)
-})
+const results = computed(() => filterDirectory(frontmatter.value.catalog, query.value))
 const icons = {
   'programming-languages': 'code',
   'traditional-compiler': 'network',
@@ -46,10 +26,10 @@ const icons = {
       </div>
       <label class="lesson-filter">
         <BookIcon name="search" />
-        <input v-model="query" type="search" placeholder="筛选课程或文章" aria-label="筛选课程或文章" />
+        <input v-model="query" type="search" placeholder="查课程、文章或知识点" aria-label="查课程、文章或知识点" />
       </label>
     </div>
-    <p class="library-lead">这里列出已经可以阅读的篇目。章号沿用各课完整大纲，同一章可以分成多篇。</p>
+    <p class="library-lead">这里只列已成文的篇目，章号沿用各课大纲。输入知识点可直达相关小节，查找代码和例句请用顶部搜索。</p>
     <ResumeLink />
     <div aria-live="polite">
       <p v-if="!results.length" class="empty-result">
@@ -73,7 +53,12 @@ const icons = {
             </a>
             <ul v-if="course.matches.length" class="lesson-matches">
               <li v-for="lesson in course.matches" :key="lesson.link">
-                <a :href="withBase(lesson.link)">{{ lesson.text }}</a>
+                <a class="lesson-title" :href="withBase(lesson.link)">{{ lesson.text }}</a>
+                <a v-for="section in lesson.sections" :key="section.id" class="section-link"
+                  :href="withBase(lesson.link) + '#' + encodeURIComponent(section.id)">
+                  <span aria-hidden="true">↳</span> {{ section.text }}
+                </a>
+                <p v-if="lesson.hint" class="match-hint">{{ lesson.hint }}</p>
               </li>
             </ul>
           </article>
@@ -134,8 +119,13 @@ const icons = {
 .directory-row:hover h3, .directory-row:hover > svg { color: var(--vp-c-brand-1); }
 .subject-title p { font-size:15px; color: var(--vp-c-text-2); line-height:1.75; margin-top: 3px; }
 .subject-count { font-size: 14px; color: var(--muted-ink); }
-.lesson-matches { margin: -3px 0 15px 68px; }
+.lesson-matches { margin: -3px 0 15px 68px; overflow-wrap: anywhere; }
+.lesson-matches li + li { margin-top: 10px; }
 .lesson-matches a, .empty-result button { color: var(--vp-c-brand-1); font-size: 15px; display:block; padding-block: 5px; }
+.lesson-matches .lesson-title { font-weight: 600; }
+.lesson-matches .section-link { color: var(--vp-c-text-1); padding-left: 1.35em; text-indent: -1.35em; }
+.section-link span { color: var(--vp-c-brand-1); margin-right: 3px; }
+.lesson-matches .match-hint { color: var(--vp-c-text-2); font-size: 14px; }
 .lesson-matches a:hover, .empty-result button:hover { text-decoration: underline; }
 .empty-result { padding-block: 38px; }
 @media(max-width: 959px) {

@@ -1,7 +1,8 @@
 ---
 description: 从 Operation 的通用结构出发，区分包含、使用、执行和符号引用，再看隔离边界。
-title: 符号与隔离
-updated: 2026-12-15
+keywords: SymbolTable、IsolatedFromAbove、可见性、符号重命名
+title: 符号表、作用域与区域隔离
+updated: 2026-12-16
 pageClass: compact-tables mlir-intro
 ---
 
@@ -9,7 +10,9 @@ pageClass: compact-tables mlir-intro
 import OperationView from './OperationView.vue'
 </script>
 
-# 符号与隔离
+# 符号表、作用域与区域隔离
+
+<span id="符号与隔离"></span>
 
 第五章把一次提前返回写成了两种形式。其中有一行，条件为假时才执行。
 
@@ -21,7 +24,7 @@ import OperationView from './OperationView.vue'
 
 在回答这个问题之前，值得把前几章里沿着 IR 走过的几条路放到一起。它们各自能带我们走到哪里？
 
-## 同一份程序里的三种关系
+## 区分包含、使用和执行关系 {#同一份程序里的三种关系}
 
 先回到[有结果的选择](./region-results.md)。图中把条件和选择结果简写成 `%c` 和 `%r`。先看 `scf.if` 里面有什么，再看谁直接使用 `%x`。最后，只走一遍假侧。
 
@@ -51,7 +54,7 @@ x used by arith.addi inside scf.if
 
 还可以从 `return %r` 倒着走。沿使用关系到达定义 `%r` 的 `scf.if`，这一步十分直接。再想知道假侧交给它的值，得进入相应区域，找到最后的 `yield` 并读它的输入。**一次普通的“找定义”在这里已经走完了。** 接下来的推理用到了选择操作的语义。
 
-## 所有操作共有的结构
+## 一条 Operation 能告诉我们什么 {#所有操作共有的结构}
 
 把遇到的几条操作交给同一段遍历程序。下表截取自[逐项查询结果](../../../../../examples/mlir/first/results/model.txt)。数的是操作自己拥有的输入位置、结果、区域与块后继。数字只针对这里的实例。分支取第四章选较小值的版本，循环取第六章求和的版本，其余几行都取自 `@choose_scf`。
 
@@ -79,7 +82,7 @@ x used by arith.addi inside scf.if
 
 读到陌生方言，即便只认识这些公共结构，也能画出包含和使用关系，找到显式跳转。至于某个区域会执行零次、一次还是多次，哪一个输入能改写内存，得再查具体操作的定义或它向通用算法提供的接口。例如 [SCF 的定义](https://mlir.llvm.org/docs/Dialects/SCFDialect/)才告诉我们上章 `scf.condition` 在条件为假时把值送到了哪里。
 
-## 函数名指向什么
+## 从符号引用到直接调用与间接调用 {#函数名指向什么}
 
 现在回来看 `@outside`。`func.func` 给模块登记了一个名字和一个签名，函数的声明没有入口块。`func.call` 把这个名字作为**符号引用**保存起来。模块是这里的符号表（SymbolTable），负责从名字找到直接放在它里面的那项声明。调用的参数和结果得按顺序与签名相符。只有声明时，即使所有类型都对得上，我们也看不出调用有没有写日志。
 
@@ -114,7 +117,7 @@ module {
 
 至此有了第四种关系。模块里的三个函数在包含树上是并列的。按符号引用走，能从两个函数内部走到同一个定义。按调用关系画图，本例的两条调用边都通向 `@step`，其中一条还需要沿 SSA 值追踪。把函数值取出来却从不调用，仍会留下符号引用，却不会产生那次调用。
 
-## 为什么能在分支里用，却不能在函数里用
+## 区域隔离怎样限制对外层值的捕获 {#为什么能在分支里用-却不能在函数里用}
 
 前面看到，选择里的加法可以直接引用外面的 `%x`。这种从外层取用已有值的做法叫**捕获**。如果把一个常量放到模块开头，所有函数都能照样拿来用吗？
 
@@ -132,7 +135,7 @@ module {
 
 这条限制和 `@outside` 一点也不冲突。沿着 `@outside` 查找函数时没有跨边界接上一根 SSA 使用链。假设很多函数都能直接捕获同一个外部常量，两个编译线程各自改写自己的函数，也可能同时更新同一个外部值的使用列表。隔离减少了这种共享修改。涉及符号表的更新还需要另行协调。
 
-## 两个同名函数
+## 嵌套符号表里的两个同名函数 {#两个同名函数}
 
 给刚才的模块再放进一个带名字的模块 `@lib`，里面也定义 `@step`，这次把参数原样返回。下面是[完整输入](../../../../../examples/mlir/first/names.mlir)中新加的部分。
 
@@ -200,7 +203,7 @@ module {
 
 `private` 既能写在有函数体的定义上，也能写在 `@outside` 这样的声明上。是否有函数体、符号的引用范围和最终系统怎样找到机器代码，是三件要分别查的事。
 
-## 真的改一次名字
+## 给符号改名，哪些引用要跟着改 {#真的改一次名字}
 
 假设要把外层 `@step` 改名为 `@advance`。只改定义，原来的 `func.call` 和 `func.constant` 都失去了目标。全文替换，又会误改 `@lib` 里的另一项定义。我们已经有办法准确表达这次修改的范围了。
 
@@ -226,4 +229,4 @@ runs/build/model names.mlir --rename
 
 下一章回到源程序。里面也会出现两个同名的 x。前端已经判定每一次读取指的是哪条声明。接下来要解决的，是这条声明在**当前这条路径**上对应哪个值。
 
-[下一章 · 从一棵语法树构造 IR](./from-tree.md)　[函数与调用](https://mlir.llvm.org/docs/Dialects/Func/)　[符号表的规则](https://mlir.llvm.org/docs/SymbolsAndSymbolTables/)　[Operation 的实现](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/IR/Operation.h)　[重命名的实现](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/IR/SymbolTable.cpp#L223-L244)
+[下一章 · 从语法树生成带块参数的 SSA](./from-tree.md)　[函数与调用](https://mlir.llvm.org/docs/Dialects/Func/)　[符号表的规则](https://mlir.llvm.org/docs/SymbolsAndSymbolTables/)　[Operation 的实现](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/IR/Operation.h)　[重命名的实现](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/IR/SymbolTable.cpp#L223-L244)

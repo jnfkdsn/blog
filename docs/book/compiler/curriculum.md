@@ -1,1770 +1,6951 @@
 ---
 prev: false
 next: false
-pageClass: book-catalog
+pageClass: book-catalog compiler-outline
 ---
 
-<!-- 由课程大纲生成，更新见 ai-compiler-design/public_book.py -->
+<!-- 由课程分章生成，更新见 book-design/compiler/public_book.py -->
+
+<script setup>
+import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
+</script>
 
 # AI Compiler 全书目录
 
 <span id="全书目录"></span>
 
-AI Compiler 分 8 部，共 60 门课。展开课名可查阅专题和 862 个暂定章题。章号在每门课内重新起算。正文按课程次序连读。导读和选讲可以单独读，参阅材料只涉及章内的部分内容。没有链接的章题列出规划范围。
+全书分 8 部，61 门课，共 901 个规划章题。展开课程看专题，点章名查看知识点和阅读材料。想从已有文章开始，可以[按课程阅读](../courses/index.md)，也可以从[方向首页](./index.md)选路线。
 
-从[方向首页](./index.md)选路线，或[按课程阅读](../courses/index.md)。
+<CurriculumFinder />
+
+「正文」可顺序阅读。「导读」和「选讲」覆盖部分内容。「可参阅」链接到相关材料，本章尚未成文。「规划中」列出后续要讲的内容。
 
 ## 1　AI 编译与计算数学
 
-<details>
+<details id="course-orientation" class="outline-course" data-keys="AI 编译器入门、AI Compiler、全景、模型编译与算子编译、执行路径、技术全景">
 <summary>AI Compiler 导论与技术全景 <small>· 4 章</small></summary>
 
 从模型、图、循环和调用辨认系统分工，比较完整路径与局部证据，理解模型交付和运行时选择　[进入现有材料](../../notes/compile/stack.md)
 
-1. 从一行模型到一次执行
-2. 一段程序的几种面貌　参阅 [AI 编译器技术全景](../../notes/compile/stack.md)
-3. 模型、算子与系统　参阅 [TVM 与 PyTorch Compiler 的系统对照](../../notes/compile/compiler_comparison.md)
-4. 换一台机器运行
+<details id="chapter-orientation-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>从一行模型到一次执行</strong><small>规划中</small></summary>
+<p class="chapter-points">模型的一行算式 · 实际执行的两次调用 · 哪些准备工作能由下一批数据沿用</p>
 
 </details>
 
-<details>
+<details id="chapter-orientation-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>从源程序、计算图和循环到机器指令</strong><small>可参阅</small></summary>
+<p class="chapter-points">源程序与计算图 · 一项操作展开成循环 · 从循环到机器指令 · 沿结果反查编译产物</p>
+
+参阅　[AI 编译器技术全景](../../notes/compile/stack.md)
+
+</details>
+
+<details id="chapter-orientation-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>模型编译、算子编译与运行时的分工</strong><small>可参阅</small></summary>
+<p class="chapter-points">模型编译器决定什么 · 算子开发者能控制什么 · 目标后端和运行时怎样接手 · 两套实际工具链的分工</p>
+
+参阅　[TVM 与 PyTorch Compiler 的系统对照](../../notes/compile/compiler_comparison.md)
+
+</details>
+
+<details id="chapter-orientation-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>换一台机器运行</strong><small>规划中</small></summary>
+<p class="chapter-points">从 CPU 改到 GPU · 现成算子与专用代码 · 提前编译和即时编译 · 读一份陌生的执行记录</p>
+
+</details>
+
+</details>
+
+<details id="course-workloads" class="outline-course" data-keys="工作负载、模型结构、CNN、Transformer、Embedding、MoE、推荐、多模态、图神经网络、MoE 模型、生成模型">
 <summary>AI 模型与工作负载分析 <small>· 10 章</small></summary>
 
 预测与训练、卷积与 Transformer、完整生成路径、推荐与图计算、专家路由、多模态和迭代式生成　[进入课程](../courses/workloads/index.md)
 
-1. 一次预测
-2. 模型怎样学习
-3. 图像与卷积网络
-4. Transformer 的一次前向　选讲 · [Transformer 的一次前向](../../book/courses/workloads/decoder/forward.md)　参阅 [大模型中的 Transformer 层与 FFN](../../notes/compile/triton/irregular/01_transformer_ffn.md)
-5. 从一段输入到连续生成　选讲 · [从一段输入到连续生成](../../book/courses/workloads/decoder/generation.md)
-6. 推荐模型与表查找
-7. 专家模型与动态路由　参阅 [MoE 的路由、专家与条件计算](../../notes/compile/triton/irregular/02_moe_semantics.md) · [现代 MoE：专家粒度、共享计算与路由平衡](../../notes/compile/triton/irregular/09_modern_moe.md)
-8. 图上的聚合与更新
-9. 多模态输入
-10. 迭代式生成
+<p id="topic-workloads-1" class="outline-topic"><span>一次预测与一次参数更新</span></p>
+
+<details id="chapter-workloads-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>一次预测</strong><small>规划中</small></summary>
+<p class="chapter-points">从三个特征得到一个数 · 一行样本与一列参数 · 广播与激活值 · 从特征到类别分数 · 输入变化和批量变化</p>
 
 </details>
 
-<details>
+<details id="chapter-workloads-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>从损失到参数更新</strong><small>规划中</small></summary>
+<p class="chapter-points">损失与梯度 · 一步参数更新 · 梯度累积和动量 · 多个训练步之间保留的状态</p>
+
+</details>
+
+<p id="topic-workloads-2" class="outline-topic"><span>空间结构与共享权重</span></p>
+
+<details id="chapter-workloads-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>图像与卷积网络</strong><small>规划中</small></summary>
+<p class="chapter-points">滑动窗口和权重共享 · 通道、分组与空间尺寸 · 残差分支 · 一层卷积的工作量与数据复用</p>
+
+</details>
+
+<p id="topic-workloads-3" class="outline-topic"><span>序列中的全局依赖与跨调用状态</span></p>
+
+<details id="chapter-workloads-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>Transformer 的一次前向</strong><small>选讲</small></summary>
+<p class="chapter-points">从 token 到向量 · 注意力中的查询、键和值 · 多头、残差和归一化 · 前馈网络与整层开销</p>
+
+- 选讲　[Transformer 的一次前向](../../book/courses/workloads/decoder/forward.md)
+
+参阅　[大模型中的 Transformer 层与 FFN](../../notes/compile/triton/irregular/01_transformer_ffn.md)
+
+</details>
+
+<details id="chapter-workloads-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>从预填充到逐步解码</strong><small>选讲</small></summary>
+<p class="chapter-points">从请求到输入序列 · 沿一个完整解码器追到 logits · 采样与下一次输入 · 预填充和逐词解码 · 多层 KV 缓存的容量与增长</p>
+
+- 选讲　[从预填充到逐步解码](../../book/courses/workloads/decoder/generation.md)
+
+</details>
+
+<p id="topic-workloads-4" class="outline-topic"><span>表查找、专家路由与图聚合</span></p>
+
+<details id="chapter-workloads-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>推荐模型与表查找</strong><small>规划中</small></summary>
+<p class="chapter-points">稠密特征与类别特征 · Embedding 与分袋聚合 · 特征交互与评分 · 重复索引与稀疏更新</p>
+
+</details>
+
+<details id="chapter-workloads-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>专家模型与动态路由</strong><small>可参阅</small></summary>
+<p class="chapter-points">门控和选择 · 分桶、重排与还原 · 专家矩阵乘的形状分布 · 容量与负载不均</p>
+
+参阅　[MoE 的路由、专家与条件计算](../../notes/compile/triton/irregular/02_moe_semantics.md) · [现代 MoE：专家粒度、共享计算与路由平衡](../../notes/compile/triton/irregular/09_modern_moe.md)
+
+</details>
+
+<details id="chapter-workloads-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>图神经网络的消息传递与聚合</strong><small>规划中</small></summary>
+<p class="chapter-points">顶点与边的特征 · 变长邻接与消息函数 · 聚合顺序和重复边 · 采样改变每层所需的子图</p>
+
+</details>
+
+<p id="topic-workloads-5" class="outline-topic"><span>多模态输入与迭代生成</span></p>
+
+<details id="chapter-workloads-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>多模态输入</strong><small>规划中</small></summary>
+<p class="chapter-points">从图像块和音频片段到序列 · 不同模态怎样对齐 · 拼接、交叉注意力与掩码 · 追踪一个请求里形状变化的来源</p>
+
+</details>
+
+<details id="chapter-workloads-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>从噪声到样本的迭代生成</strong><small>规划中</small></summary>
+<p class="chapter-points">从噪声状态到下一步 · 同一去噪网络的重复调用 · 条件分支与批处理 · 区分跨步不变条件和必须更新的状态</p>
+
+</details>
+
+</details>
+
+<details id="course-tvm" class="outline-course" data-keys="TVM、Relax、TensorIR、计算块、FuseTIR">
 <summary>TVM 从模型到执行 <small>· 8 章</small></summary>
 
 由 Relax 与 TensorIR 到实现选择和执行，贯通融合、调度、外部实现、VM、源码改写及验证　[进入现有材料](../../notes/compile/tvm/index.md)
 
-1. 从张量模型到 TVM 执行程序　参阅 [从张量模型到 TVM 执行程序](../../notes/compile/tvm/01_execution.md)
-2. 模型导入、Relax 数据流与形状信息　参阅 [模型导入、Relax 数据流与形状信息](../../notes/compile/tvm/02_relax.md)
-3. 操作实现转换与图融合　参阅 [操作实现转换与图融合](../../notes/compile/tvm/03_graph_optimization.md)
-4. TensorIR 的循环、计算块与存储契约　参阅 [TensorIR 的循环、计算块与存储契约](../../notes/compile/tvm/04_tensor_ir.md)
-5. TensorIR 调度　参阅 [TensorIR 调度：程序变换、计算位置与存储](../../notes/compile/tvm/05_schedule.md)
-6. 自动调度、测量数据库与外部实现　参阅 [自动调度、测量数据库与外部实现](../../notes/compile/tvm/06_implementation_selection.md)
-7. 目标代码与 Relax VM　参阅 [TIR Lowering、目标代码与 Relax VM](../../notes/compile/tvm/07_runtime.md)
-8. 改写、调度修改与问题定位　参阅 [Relax 改写、调度修改与问题定位](../../notes/compile/tvm/08_investigation.md)
+<p id="topic-tvm-1" class="outline-topic"><span>一次执行与模型导入</span></p>
+
+<details id="chapter-tvm-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>从张量模型到 TVM 执行程序</strong><small>可参阅</small></summary>
+<p class="chapter-points">手算一层 · 把模型交给编译器 · IRModule 中的两种函数 · 编译时安排调用和运行时填入结果 · 同一程序换偏置 · 同一数据换程序</p>
+
+参阅　[从张量模型到 TVM 执行程序](../../notes/compile/tvm/01_execution.md)
 
 </details>
 
-<details>
+<details id="chapter-tvm-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>模型导入、Relax 数据流与形状信息</strong><small>可参阅</small></summary>
+<p class="chapter-points">一张图的两份输入说明 · 沿加法读 FX 导入器 · StructInfo · 区域结果 · 权重与签名 · 符号行数</p>
+
+参阅　[模型导入、Relax 数据流与形状信息](../../notes/compile/tvm/02_relax.md)
+
+</details>
+
+<p id="topic-tvm-2" class="outline-topic"><span>从 Relax 图融合到 TensorIR 计算块</span></p>
+
+<details id="chapter-tvm-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>操作实现转换与图融合</strong><small>可参阅</small></summary>
+<p class="chapter-points">LegalizeOps · 广播与分组条件 · 从矩阵乘的使用者看融合 · 结果也要交给调用者时 · FuseOps 与 FuseTIR 各自改变了什么</p>
+
+参阅　[操作实现转换与图融合](../../notes/compile/tvm/03_graph_optimization.md)
+
+</details>
+
+<details id="chapter-tvm-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>TensorIR 的循环、计算块与存储契约</strong><small>可参阅</small></summary>
+<p class="chapter-points">可单独运行的矩阵乘 · 计算块与实例 · 循环变量与计算坐标 · 归约初始化和更新 · 由一个点推到一片读写区域 · 读取共享与写入冲突</p>
+
+参阅　[TensorIR 的循环、计算块与存储契约](../../notes/compile/tvm/04_tensor_ir.md)
+
+</details>
+
+<p id="topic-tvm-3" class="outline-topic"><span>调度、测量与实现选择</span></p>
+
+<details id="chapter-tvm-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>TensorIR 的循环调度与缓存放置</strong><small>可参阅</small></summary>
+<p class="chapter-points">把访问顺序写成循环 · 同时推进八列的条件 · 缓存读入位置 · 写回位置 · 加法内联 · 让一行共用一个内积</p>
+
+参阅　[TensorIR 调度：程序变换、计算位置与存储](../../notes/compile/tvm/05_schedule.md)
+
+</details>
+
+<details id="chapter-tvm-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>自动调度、测量数据库与外部实现</strong><small>可参阅</small></summary>
+<p class="chapter-points"><b>调度搜索与测量数据库</b>　手写调度留下的选择 · 构造分块空间 · 有限预算下的搜索 · 记录匹配和应用 · 区分记录命中与实际生效</p>
+<p class="chapter-points"><b>调用外部实现</b>　只有函数名时怎样调用 · 在图上划出外部子图 · 对比搜索生成的实现、调用外部函数与交付整个子图</p>
+
+参阅　[自动调度、测量数据库与外部实现](../../notes/compile/tvm/06_implementation_selection.md)
+
+</details>
+
+<p id="topic-tvm-4" class="outline-topic"><span>目标代码、运行与诊断</span></p>
+
+<details id="chapter-tvm-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>目标代码与 Relax VM</strong><small>可参阅</small></summary>
+<p class="chapter-points">TIR 降低 · 从 LLVM 向量写入回查临时数组 · 准备输出参数 · VM 与存储寿命 · 导出与装载</p>
+
+参阅　[TIR Lowering、目标代码与 Relax VM](../../notes/compile/tvm/07_runtime.md)
+
+</details>
+
+<details id="chapter-tvm-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>改写、调度修改与问题定位</strong><small>可参阅</small></summary>
+<p class="chapter-points">删除重复计算 · 沿定义查找操作 · 规则次序 · 核对实际用到的调度 · 数值症状相同的两种错误 · 陌生程序的诊断 · 接入库实现</p>
+
+参阅　[Relax 改写、调度修改与问题定位](../../notes/compile/tvm/08_investigation.md)
+
+</details>
+
+</details>
+
+<details id="course-compilation-principles" class="outline-course" data-keys="AI 编译原理、计算图、Graph IR、中间值、实现选择、融合">
 <summary>AI 编译通用原理 <small>· 10 章</small></summary>
 
 可观察行为、图中共享、约束与静态分析、改写与融合、实现选择、存储及动态执行　[进入课程](../courses/compilation-principles/index.md)
 
-1. [编译器究竟能改变什么](../../book/courses/compilation-principles/contract.md)
-2. [计算图中的值与使用](../../book/courses/compilation-principles/values.md)　参阅 [图上的值和它的使用者](../../notes/compile/ai-basics/graph_ir_basics.md)
-3. 从张量操作推导约束
-4. 编译器如何获得可用的事实
-5. 改写规则与优化次序
-6. 图融合与中间结果
-7. 从操作到可执行的计算
-8. 从逻辑值到可写存储
-9. 决定留在编译时还是运行时
-10. 一段输出长度未知的程序
+<p id="topic-compilation-principles-1" class="outline-topic"><span>模型语义与计算图</span></p>
+
+<details id="chapter-compilation-principles-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>编译器究竟能改变什么</strong><small>正文</small></summary>
+<p class="chapter-points">程序承诺和实现自由 · 一个零丢掉的值 · 两套系统的返回策略 · 两个输出和一次调用 · 用中间表示推断覆盖条件 · 代价比较 · 并列最高分的位置信息</p>
+
+- 正文　[编译器究竟能改变什么](../../book/courses/compilation-principles/contract.md)
 
 </details>
 
-<details>
+<details id="chapter-compilation-principles-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>计算图中的值与使用</strong><small>正文</small></summary>
+<p class="chapter-points">表达式树与共享子图 · 操作、结果和使用位置 · 多个结果与外部返回 · 拓扑次序和同时存活的值 · 控制流与效果</p>
+
+- 正文　[计算图中的值与使用](../../book/courses/compilation-principles/values.md)
+
+参阅　[图上的值和它的使用者](../../notes/compile/ai-basics/graph_ir_basics.md)
+
+</details>
+
+<p id="topic-compilation-principles-2" class="outline-topic"><span>张量约束与静态分析</span></p>
+
+<details id="chapter-compilation-principles-3" class="outline-chapter" data-keys="形状传播">
+<summary><span>3</span><strong>从张量操作推导约束</strong><small>规划中</small></summary>
+<p class="chapter-points">一条边如何承载整张表 · 逐点、广播与归约 · 形状和类型传播 · 矛盾、未知与运行时检查 · 由数据决定的大小</p>
+
+</details>
+
+<details id="chapter-compilation-principles-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>取值范围、读写区域与保守分析</strong><small>规划中</small></summary>
+<p class="chapter-points">常量与取值范围 · 读写区域、共享和别名 · 路径汇合后的结论 · 保守分析为什么会放弃某种优化 · 沿一个分支引入反例，说明事实不足和性质不成立的差别</p>
+
+</details>
+
+<p id="topic-compilation-principles-3" class="outline-topic"><span>改写与融合</span></p>
+
+<details id="chapter-compilation-principles-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>改写规则与优化次序</strong><small>规划中</small></summary>
+<p class="chapter-points">常量折叠和分解 · 等值计算的合并 · 两个结果能否共用空间 · 规则相互影响 · 改写后重做哪些分析</p>
+
+</details>
+
+<details id="chapter-compilation-principles-6" class="outline-chapter" data-keys="图融合">
+<summary><span>6</span><strong>图融合与中间结果</strong><small>规划中</small></summary>
+<p class="chapter-points">两次计算之间传了什么 · 合成一个函数以后 · 一个值有两个使用者 · 调用者也要取回中间结果 · 估计收益时应该数什么 · 回到一份真实编译产物 · 分别核对融合区域、循环中的生产位置与真实分配</p>
+
+</details>
+
+<p id="topic-compilation-principles-4" class="outline-topic"><span>从算子实现到运行时</span></p>
+
+<details id="chapter-compilation-principles-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>库调用、循环生成与分块执行</strong><small>规划中</small></summary>
+<p class="chapter-points">库接口能实现的范围 · 从下标导出循环 · 归约初值和更新 · 分块、尾部与并行执行 · 目标不支持时的选择 · 把分块写在程序里、放入独立调度或交给后端推导时，还有哪些自由</p>
+
+</details>
+
+<details id="chapter-compilation-principles-8" class="outline-chapter" data-keys="物化">
+<summary><span>8</span><strong>从逻辑值到可写存储</strong><small>规划中</small></summary>
+<p class="chapter-points">从坐标到地址 · 视图、复制和可见写入 · 旧值的最后一次读取 · 相邻求和的正序与逆序覆盖 · 函数边界、所有权和释放</p>
+
+</details>
+
+<details id="chapter-compilation-principles-9" class="outline-chapter" data-keys="特化">
+<summary><span>9</span><strong>特化、运行时分派与程序复用</strong><small>规划中</small></summary>
+<p class="chapter-points">已知条件与特化 · 版本选择和检查 · 参数打包、分派与完成 · 新输入能否复用已有程序 · 区分调用返回、数据可读和允许覆盖三个时刻</p>
+
+</details>
+
+<p id="topic-compilation-principles-5" class="outline-topic"><span>综合应用与变式</span></p>
+
+<details id="chapter-compilation-principles-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>筛选与压缩怎样生成动态长度的输出</strong><small>规划中</small></summary>
+<p class="chapter-points">输出协议与稳定顺序 · 把掩码转成计数和位置 · 两种分配办法 · 检查空输入与全不选 · 只返回总和时哪些中间量能够消去 · 由前缀和证明有效位置互异、覆盖与顺序保持</p>
+
+</details>
+
+</details>
+
+<details id="course-tensor-algebra" class="outline-course" data-keys="张量计算、坐标、广播、收缩、重索引">
 <summary>张量代数与计算语义 <small>· 9 章</small></summary>
 
 张量与坐标、重索引、归约、线性与多线性代数、对偶与伴随、收缩、间接访问和组合语义　[进入现有材料](../../notes/compile/ai-basics/index.md)
 
-1. 坐标、轴与取值函数
-2. 重索引与广播　参阅 [形状、坐标与广播](../../notes/compile/ai-basics/metadata_inference.md)
-3. 归约与贡献集合　参阅 [一次归约何时完成](../../notes/compile/ai-basics/reduction.md)
-4. 线性映射与矩阵
-5. 对偶、内积与伴随
-6. 从双线性到张量积
-7. 指标、收缩与计算次序
-8. 邻域和间接取值　参阅 [一段差分程序的两种读法](../../notes/compile/ai-basics/differences.md)
-9. 改变运算所依赖的代数
+<p id="topic-tensor-algebra-1" class="outline-topic"><span>坐标映射与归约</span></p>
+
+<details id="chapter-tensor-algebra-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>坐标、轴与取值函数</strong><small>规划中</small></summary>
+<p class="chapter-points">有限集合和笛卡尔积 · 标量与单元素向量 · 空轴 · 轴的含义为何不能由形状决定</p>
 
 </details>
 
-<details>
+<details id="chapter-tensor-algebra-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>重索引与广播</strong><small>可参阅</small></summary>
+<p class="chapter-points">由输出坐标反推输入 · 映射复合 · 转置、切片、拼接和重塑 · 长度一与空轴的广播</p>
+
+参阅　[形状、坐标与广播](../../notes/compile/ai-basics/metadata_inference.md)
+
+</details>
+
+<details id="chapter-tensor-algebra-3" class="outline-chapter" data-keys="归约">
+<summary><span>3</span><strong>归约与贡献集合</strong><small>可参阅</small></summary>
+<p class="chapter-points">从一个来源到一组贡献 · 初值与单位元 · 空集合和空归约 · 保持顺序的分段合并 · 何时允许改变次序 · 合并重复索引时的计数 · 用非交换的合并操作区分换括号和换顺序</p>
+
+参阅　[一次归约何时完成](../../notes/compile/ai-basics/reduction.md)
+
+</details>
+
+<p id="topic-tensor-algebra-2" class="outline-topic"><span>线性映射与伴随</span></p>
+
+<details id="chapter-tensor-algebra-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>线性映射与矩阵</strong><small>规划中</small></summary>
+<p class="chapter-points">向量空间和基 · 从基向量的像推导矩阵 · 复合与矩阵乘法 · 换基与坐标约定</p>
+
+</details>
+
+<details id="chapter-tensor-algebra-5" class="outline-chapter" data-keys="伴随、对偶">
+<summary><span>5</span><strong>对偶映射、内积与伴随</strong><small>规划中</small></summary>
+<p class="chapter-points">用线性泛函描述一次观察 · 从对偶映射推到伴随 · 实内积空间中标准正交基下的转置 · 由内积恒等式推导广播的反向求和 · 用重复索引检验原像累加 · 在非正交基下核对转置与伴随的区别</p>
+
+</details>
+
+<p id="topic-tensor-algebra-3" class="outline-topic"><span>张量积与指标收缩</span></p>
+
+<details id="chapter-tensor-algebra-6" class="outline-chapter" data-keys="张量积">
+<summary><span>6</span><strong>从双线性到张量积</strong><small>规划中</small></summary>
+<p class="chapter-points">分别展开两个变量 · 由基向量对构造张量积 · 多线性映射 · 分量和维度 · 从双线性映射到张量积上的线性映射，说明存在性与唯一性</p>
+
+</details>
+
+<details id="chapter-tensor-algebra-7" class="outline-chapter" data-keys="einsum">
+<summary><span>7</span><strong>指标收缩与矩阵链的计算次序</strong><small>规划中</small></summary>
+<p class="chapter-points">配对与自由指标 · 外积、矩阵乘法和一般收缩 · einsum 如何约定求和 · 矩阵链的两种结合次序 · 比较乘法次数和中间规模 · 区分自由指标、求和指标和中间结果的尺寸</p>
+
+</details>
+
+<p id="topic-tensor-algebra-4" class="outline-topic"><span>间接访问与代数结构</span></p>
+
+<details id="chapter-tensor-algebra-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>邻域、间接访问与重复索引</strong><small>可参阅</small></summary>
+<p class="chapter-points">卷积的边界与步长 · gather、scatter 和重复索引 · 沿原像累加 · 从复合运算求输入需求</p>
+
+参阅　[一段差分程序的两种读法](../../notes/compile/ai-basics/differences.md)
+
+</details>
+
+<details id="chapter-tensor-algebra-9" class="outline-chapter" data-keys="半环">
+<summary><span>9</span><strong>半环上的张量运算</strong><small>规划中</small></summary>
+<p class="chapter-points">用同一组指标分别做普通乘加、布尔运算与最短路更新 · 半环的分配律和吸收元 · 何时能够跳过缺省项 · 有限精度下需要重审的等式</p>
+
+</details>
+
+</details>
+
+<details id="course-numerical-analysis" class="outline-course" data-keys="舍入、浮点语义、误差分析、数值稳定性、误差传播、ULP">
 <summary>浮点计算与数值分析 <small>· 8 章</small></summary>
 
 舍入、条件与稳定性、误差界、归约、数学近似、重写的数值约束和可复现性
 
-1. 浮点数能表示什么
-2. 问题的条件与算法的稳定性
-3. 从一次舍入到一段程序
-4. 求和、点积与归约树
-5. 并行求和与确定性
-6. 非线性函数的稳定计算
-7. 编译器允许改变的算术
-8. 数值结论怎样验证
+<p id="topic-numerical-analysis-1" class="outline-topic"><span>机器数与误差传播</span></p>
+
+<details id="chapter-numerical-analysis-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>浮点数能表示什么</strong><small>规划中</small></summary>
+<p class="chapter-points">编码、间距与舍入 · 次正规数、溢出和特殊值 · 一次基本运算的误差模型</p>
 
 </details>
 
-<details>
+<details id="chapter-numerical-analysis-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>问题的条件与算法的稳定性</strong><small>规划中</small></summary>
+<p class="chapter-points">向量和矩阵范数 · 条件数 · 前向与后向误差 · 消去现象</p>
+
+</details>
+
+<details id="chapter-numerical-analysis-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>从舍入误差推导点积的误差界</strong><small>规划中</small></summary>
+<p class="chapter-points">在明确的正规数与舍入假设下组合相对误差 · 逐步推一个点积的前向误差界 · 严重消去时改看绝对误差 · 下溢和溢出为何需要另算</p>
+
+</details>
+
+<p id="topic-numerical-analysis-2" class="outline-topic"><span>求和、归约与非线性函数</span></p>
+
+<details id="chapter-numerical-analysis-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>求和、点积与归约树</strong><small>规划中</small></summary>
+<p class="chapter-points">固定长度和输入，分别画出顺序、成对与融合乘加的舍入点 · 逐项误差传播 · 点积的乘积精度与累加精度 · 同一组数在不同树形下的舍入差异</p>
+
+</details>
+
+<details id="chapter-numerical-analysis-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>并行求和与确定性</strong><small>规划中</small></summary>
+<p class="chapter-points">从分区、树深和线程完成次序解释结果变化 · 补偿求和与宽累加的保证范围 · 固定归约树时的可复现性 · 改变设备数量后再检查</p>
+
+</details>
+
+<details id="chapter-numerical-analysis-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>非线性函数的稳定计算</strong><small>规划中</small></summary>
+<p class="chapter-points">近似与有效区间 · 指数和对数 · 稳定 Softmax 与在线更新 · 数学库和编译选项</p>
+
+</details>
+
+<p id="topic-numerical-analysis-3" class="outline-topic"><span>算术变换与数值检验</span></p>
+
+<details id="chapter-numerical-analysis-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>浮点语义允许哪些算术变换</strong><small>规划中</small></summary>
+<p class="chapter-points">有符号零、NaN 与例外行为 · 乘加收缩和重新结合 · 近似函数的有效域 · 从源程序的约定追到目标运算</p>
+
+</details>
+
+<details id="chapter-numerical-analysis-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>数值结论怎样验证</strong><small>规划中</small></summary>
+<p class="chapter-points">高精度参考 · ULP 与相对、绝对误差 · 极端输入 · 算子误差与最终模型指标</p>
+
+</details>
+
+</details>
+
+<details id="course-quantization" class="outline-course" data-keys="低精度、量化、Quantization、量化编译、混合精度、块缩放、校准">
 <summary>混合精度与量化编译 <small>· 12 章</small></summary>
 
 量化、校准、混合精度训练、尺度与累加、误差预算和精度分配。沿 PT2E 追一次真实的转换与执行
 
-1. 表示与量化器
-2. 校准与分布漂移
-3. 从推理校准到量化感知训练
-4. 低精度点积的完整推导
-5. 沿归约维变化的尺度　参阅 [低精度点积的缩放、截断与分段累加](../../notes/hardware/gpu/tensor_core/low_precision.md)
-6. 精度在计算图中传播
-7. 格式落到机器上
-8. 全模型精度分配
+<p id="topic-quantization-1" class="outline-topic"><span>量化表示、校准与训练</span></p>
 
-**误差预算从哪里来**
+<details id="chapter-quantization-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>表示与量化器</strong><small>规划中</small></summary>
+<p class="chapter-points">浮点、整数与块缩放 · 范围、分辨率和截断 · 尺度、零点和分组粒度</p>
 
-9. 给表达式分配精度
-10. 样本上的精度与全域误差
+</details>
 
-**量化决策进入真实后端**
+<details id="chapter-quantization-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>校准与分布漂移</strong><small>规划中</small></summary>
+<p class="chapter-points">对称和非对称范围 · 离群值、饱和与舍入 · 直方图阈值 · 校准集以外的误差</p>
 
-11. 从浮点图到可校准程序
-12. 低精度计算真的发生了吗
+</details>
+
+<details id="chapter-quantization-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>从推理校准到量化感知训练</strong><small>规划中</small></summary>
+<p class="chapter-points">权重、激活与动态尺度 · 模拟量化与梯度估计 · 学到的尺度如何交给推理图 · 训练算术与部署舍入的差异</p>
+
+</details>
+
+<p id="topic-quantization-2" class="outline-topic"><span>低精度点积与累加</span></p>
+
+<details id="chapter-quantization-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>低精度点积的完整推导</strong><small>规划中</small></summary>
+<p class="chapter-points">整数点积与零点修正 · 偏置尺度 · 累加位宽 · 重缩放与饱和</p>
+
+</details>
+
+<details id="chapter-quantization-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>沿归约维变化的尺度</strong><small>可参阅</small></summary>
+<p class="chapter-points">分组点积的尺度能否移到求和外 · 分段累加、重标定和溢出 · 块缩放元数据和尾组</p>
+
+参阅　[低精度点积的缩放、截断与分段累加](../../notes/hardware/gpu/tensor_core/low_precision.md)
+
+</details>
+
+<p id="topic-quantization-3" class="outline-topic"><span>计算图中的精度与实现选择</span></p>
+
+<details id="chapter-quantization-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>精度在计算图中传播</strong><small>规划中</small></summary>
+<p class="chapter-points">量化与反量化操作 · 转置和拼接后的参数轴 · 融合与精度边界 · 不支持算子的回退</p>
+
+</details>
+
+<details id="chapter-quantization-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>低精度数据的打包、转换与指令</strong><small>规划中</small></summary>
+<p class="chapter-points">打包与对齐 · 尺度元数据 · 乘法与累加指令 · 格式转换的时间和空间</p>
+
+</details>
+
+<details id="chapter-quantization-8" class="outline-chapter" data-keys="精度分配">
+<summary><span>8</span><strong>全模型精度分配</strong><small>规划中</small></summary>
+<p class="chapter-points">误差预算 · 各层敏感性 · 成本与硬件支持 · 统一精度、局部选择和联合搜索</p>
+
+</details>
+
+<p id="topic-quantization-4" class="outline-topic"><span>误差预算从哪里来</span></p>
+
+<details id="chapter-quantization-9" class="outline-chapter" data-keys="fptuner">
+<summary><span>9</span><strong>给表达式分配精度</strong><small>规划中</small></summary>
+<p class="chapter-points">为同一段多项式列出候选格式和转换 · 在有限输入域手推误差与成本 · 对读 FPTuner 的约束精度调优</p>
+
+</details>
+
+<details id="chapter-quantization-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>样本上的精度与全域误差</strong><small>规划中</small></summary>
+<p class="chapter-points">对照基于校准数据的分配、输入域误差界和训练后的指标 · 改变输入尾部与硬件支持 · 确定哪些约束仍然成立</p>
+
+</details>
+
+<p id="topic-quantization-5" class="outline-topic"><span>量化决策进入真实后端</span></p>
+
+<details id="chapter-quantization-11" class="outline-chapter" data-keys="pt2e、torchao">
+<summary><span>11</span><strong>PT2E 怎样插入观察点并校准模型</strong><small>规划中</small></summary>
+<p class="chapter-points">以 torchao 的 PT2E 路线为例 · 从模型导出得到图 · 量化器标注与观察位置 · 校准样本如何改变参数 · 残差处的尺度冲突</p>
+
+</details>
+
+<details id="chapter-quantization-12" class="outline-chapter" data-keys="">
+<summary><span>12</span><strong>低精度计算真的发生了吗</strong><small>规划中</small></summary>
+<p class="chapter-points">对照转换后的量化与反量化、后端识别的区域和实际算子 · 查权重打包、累加与写回 · 修改一条标注，定位第一次数值分叉或浮点回退</p>
+
+</details>
 
 </details>
 
 ## 2　语言与编译理论
 
-<details>
+<details id="course-programming-languages" class="outline-course" data-keys="PL、求值、类型系统、效果、程序等价、类型与效果、关系证明">
 <summary>编程语言与程序语义 <small>· 9 章</small></summary>
 
 小步与大步语义、名字和状态、类型推断与类型安全、程序等价与精化、效果和参数化　[进入课程](../courses/programming-languages/index.md)
 
-1. 表达式怎样求值　导读 · [程序语义与求值](../../book/courses/programming-languages/evaluation.md)
-2. 名字怎样绑定　参阅 [词法环境和闭包](../../book/courses/programming-languages/evaluation.md#走进另一个函数)
-3. 存储与求值次序　参阅 [存储、赋值与求值顺序](../../book/courses/programming-languages/evaluation.md#加入赋值后-表里应该放什么)
-4. 异常、控制和可见效果
-5. 类型判断　参阅 [条件与调用的类型判断](../../book/courses/programming-languages/evaluation.md#类型判断能提前说出什么)
-6. 类型推断与泛化
-7. 类型安全的证明
-8. 程序等价与精化
-9. 用关系证明两种实现等价
+<p id="topic-programming-languages-1" class="outline-topic"><span>表达式、函数与操作语义</span></p>
+
+<details id="chapter-programming-languages-1" class="outline-chapter" data-keys="操作语义、大步语义、小步语义">
+<summary><span>1</span><strong>表达式求值与大步、小步语义</strong><small>导读</small></summary>
+<p class="chapter-points">语法树和数学对象 · 求值判断与推导树 · 大步和小步语义 · 终止、出错与发散 · 用求值上下文区分卡住与无限归约 · 对纯片段的终止结果证明两种语义一致</p>
+
+- 导读　[程序语义与求值](../../book/courses/programming-languages/evaluation.md)
 
 </details>
 
-<details>
+<details id="chapter-programming-languages-2" class="outline-chapter" data-keys="闭包、词法作用域">
+<summary><span>2</span><strong>名字绑定、环境与闭包</strong><small>可参阅</small></summary>
+<p class="chapter-points">作用域与遮蔽 · 自由变量和代换 · 函数、环境与闭包 · 递归定义 · 避免变量捕获的代换与闭包求值的对照</p>
+
+参阅　[词法环境和闭包](../../book/courses/programming-languages/evaluation.md#走进另一个函数)
+
+</details>
+
+<p id="topic-programming-languages-2" class="outline-topic"><span>可变存储与程序效果</span></p>
+
+<details id="chapter-programming-languages-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>存储、引用与求值次序</strong><small>可参阅</small></summary>
+<p class="chapter-points">名字、位置与存储 · 引用与别名 · 分配、写入和例外 · 同一表达式求两次的后果</p>
+
+参阅　[存储、赋值与求值顺序](../../book/courses/programming-languages/evaluation.md#加入赋值后-表里应该放什么)
+
+</details>
+
+<details id="chapter-programming-languages-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>异常、控制与可观察效果</strong><small>规划中</small></summary>
+<p class="chapter-points">正常结果与异常传播 · 处理程序的上下文 · 发散与提前求值 · 重排两个带效果的操作何时能被外界观察</p>
+
+</details>
+
+<p id="topic-programming-languages-3" class="outline-topic"><span>类型系统与类型安全</span></p>
+
+<details id="chapter-programming-languages-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>类型判断与静态类型检查</strong><small>可参阅</small></summary>
+<p class="chapter-points">从语法归纳得到带标注的类型判断 · 类型环境与影子绑定 · 函数与积类型的引入和消去 · 自底向上推导与按期望类型检查 · 尚未标注时缺少的条件</p>
+
+参阅　[条件与调用的类型判断](../../book/courses/programming-languages/evaluation.md#类型判断能提前说出什么)
+
+</details>
+
+<details id="chapter-programming-languages-6" class="outline-chapter" data-keys="类型推断、值限制">
+<summary><span>6</span><strong>类型推断、合一与多态泛化</strong><small>规划中</small></summary>
+<p class="chapter-points">从语法产生类型约束 · 合一、代换复合与出现检查 · let 多态的泛化与实例化 · 可变引用的反例与值限制</p>
+
+</details>
+
+<details id="chapter-programming-languages-7" class="outline-chapter" data-keys="类型安全">
+<summary><span>7</span><strong>类型安全的证明</strong><small>规划中</small></summary>
+<p class="chapter-points">典范形式和代换引理 · 对闭项证明进展与保持 · 从一个错误的类型规则构造反例 · 加入引用后的存储类型与扩展引理 · 一般递归如何改变终止性</p>
+
+</details>
+
+<p id="topic-programming-languages-4" class="outline-topic"><span>程序等价与精化</span></p>
+
+<details id="chapter-programming-languages-8" class="outline-chapter" data-keys="上下文等价">
+<summary><span>8</span><strong>上下文等价与程序精化</strong><small>规划中</small></summary>
+<p class="chapter-points">上下文能观察什么 · 行为集合与包含 · 确定性和非确定性 · 一项代码移动的正确性</p>
+
+</details>
+
+<details id="chapter-programming-languages-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>用模拟关系证明两种实现等价</strong><small>规划中</small></summary>
+<p class="chapter-points">从相同输入和相关状态建立模拟关系 · 零步或多步对应与进度 · 从局部模拟到终止结果 · 单向精化与双向证明 · 隐藏状态与组合到上下文的条件</p>
+
+</details>
+
+</details>
+
+<details id="course-programming-models" class="outline-course" data-keys="DSL、分阶段、SPMD、Halide、Exo、分阶段计算、语言嵌入、语义保持">
 <summary>编程模型与专用语言设计 <small>· 7 章</small></summary>
 
 数组与数据流、并行抽象、宿主嵌入与分阶段求值、类型与效果、算法与调度、显式数据流、语言原型
 
-1. 数组、循环与数据流
-2. 并行程序的抽象　参阅 [DSL 与编程模型的设计](../../notes/compile/triton/design/programming_models.md)
-3. 语言嵌入与分阶段计算
-4. 类型如何表达程序的限制
-5. 算法与调度的分离
-6. 可组合的语言扩展
-7. 构造一门小语言
+<p id="topic-programming-models-1" class="outline-topic"><span>数组、数据流与并行程序</span></p>
+
+<details id="chapter-programming-models-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>数组、循环与数据流</strong><small>规划中</small></summary>
+<p class="chapter-points">数组表达式的整体含义 · 循环中的更新次序 · 节点和数据依赖 · 同一算法的表达成本</p>
 
 </details>
 
-<details>
+<details id="chapter-programming-models-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>并行程序的抽象</strong><small>可参阅</small></summary>
+<p class="chapter-points">SPMD 的实例和通信 · 块值与分块计算 · 显式线程和存储 · 参与范围及可移植性</p>
+
+参阅　[DSL 与编程模型的设计](../../notes/compile/triton/design/programming_models.md)
+
+</details>
+
+<p id="topic-programming-models-2" class="outline-topic"><span>语言嵌入与静态约束</span></p>
+
+<details id="chapter-programming-models-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>语言嵌入与分阶段计算</strong><small>规划中</small></summary>
+<p class="chapter-points">独立语法和宿主语言 · 立即执行和构造程序 · 编译期常量与运行期值 · 源位置和错误反馈</p>
+
+</details>
+
+<details id="chapter-programming-models-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>用类型表达形状、别名与并行约束</strong><small>规划中</small></summary>
+<p class="chapter-points">维度变量与约束 · 只读视图、可写区域和别名 · 并行参与条件 · 把拒绝、动态检查和放宽语义分别做成明确的语言选择</p>
+
+</details>
+
+<p id="topic-programming-models-3" class="outline-topic"><span>从调度接口到 DSL 实现</span></p>
+
+<details id="chapter-programming-models-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>算法与调度的分离</strong><small>规划中</small></summary>
+<p class="chapter-points">Halide 的生产与消费 · TensorIR 的计算块 · Triton 的块程序 · Exo 的变换前提 · 对照 TileLang 的显式搬运和 CuTe 的指令分工</p>
+
+</details>
+
+<details id="chapter-programming-models-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>可组合的语言扩展</strong><small>规划中</small></summary>
+<p class="chapter-points">自定义操作的形状规则、求值与副作用 · 变换组合时的作用域与卫生性 · 解释器和编译器共享哪些约定</p>
+
+</details>
+
+<details id="chapter-programming-models-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>为一门小语言实现解释器和 MLIR 前端</strong><small>规划中</small></summary>
+<p class="chapter-points">规定类型和求值 · 写解释器 · 生成 MLIR · 用反例检查缺失的语义 · 比较两个目标上的表达能力</p>
+
+</details>
+
+</details>
+
+<details id="course-traditional-compiler" class="outline-course" data-keys="传统编译器、编译原理、前端、语法、传统编译、垃圾回收">
 <summary>传统编译原理 <small>· 27 章</small></summary>
 
 由一门小语言走完前端、控制流、SSA 构造、优化、机器代码与链接，选读闭包、回收、异常和协程　[进入课程](../courses/traditional-compiler/index.md)
 
-**从文本到有类型的树**
+<nav class="topic-jumps" aria-label="传统编译原理的专题"><a href="#topic-traditional-compiler-1">从文本到有类型的树</a><a href="#topic-traditional-compiler-2">从结构化程序到控制流</a><a href="#topic-traditional-compiler-3">由路径事实构造 SSA</a><a href="#topic-traditional-compiler-4">一项优化如何成立</a><a href="#topic-traditional-compiler-5">函数、机器与程序交付</a><a href="#topic-traditional-compiler-6">高级语言实现选读</a></nav>
 
-1. [从源文件到可调用函数](../../book/courses/traditional-compiler/frontend/source-to-function.md)
-2. 词法分析与自动机　正文 · [从源文件到记号流](../../book/courses/traditional-compiler/frontend/tokens.md)　正文 · [从正则表达式构造自动机](../../book/courses/traditional-compiler/frontend/automata.md)　正文 · [最长匹配与回退](../../book/courses/traditional-compiler/frontend/scanner.md)
-3. 自顶向下分析　正文 · [文法与预测分析](../../book/courses/traditional-compiler/frontend/prediction.md)　正文 · [用递归下降构造语法树](../../book/courses/traditional-compiler/frontend/descent.md)　正文 · [表达式怎样长成一棵树](../../book/courses/traditional-compiler/frontend/binding-power.md)　正文 · [报错之后，从哪里继续读](../../book/courses/traditional-compiler/frontend/diagnostics.md)
-4. 自底向上分析　正文 · [从最右推导到移入与归约](../../book/courses/traditional-compiler/frontend/handles.md)　正文 · [亲手构造一张 LR 分析表](../../book/courses/traditional-compiler/frontend/lr-table.md)　正文 · [LR 自动机为什么认得可行前缀](../../book/courses/traditional-compiler/frontend/viable-prefix.md)　正文 · [一张表里的三种冲突](../../book/courses/traditional-compiler/frontend/lookahead.md)　正文 · [分析栈上的错误与恢复](../../book/courses/traditional-compiler/frontend/lr-errors.md)
-5. [名字解析与类型检查](../../book/courses/traditional-compiler/frontend/names-and-types.md)　正文 · [还没读到函数体，怎样检查调用](../../book/courses/traditional-compiler/frontend/function-signatures.md)　正文 · [把类型规则写成检查器](../../book/courses/traditional-compiler/frontend/typing.md)　正文 · [赋值左边需要一个位置](../../book/courses/traditional-compiler/frontend/places.md)　正文 · [转换与重载怎样一起决定调用](../../book/courses/traditional-compiler/frontend/conversions.md)　正文 · [哪些路径还会走到下一句](../../book/courses/traditional-compiler/frontend/fallthrough.md)
+<p id="topic-traditional-compiler-1" class="outline-topic"><span>从文本到有类型的树</span><a href="#course-traditional-compiler">回到课首 ↑</a></p>
 
-**从结构化程序到控制流**
+<details id="chapter-traditional-compiler-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>从源文件到可调用函数</strong><small>正文</small></summary>
+<p class="chapter-points">一次调用与一次编译 · 从文本、树和控制流看到目标文件与宿主 · 约定整数、求值次序、调用与错误 · 逐步解释一个函数，记录返回值和发生过的事件 · 在哪一层第一次看得出错了</p>
 
-6. 表达式与控制流翻译　正文 · [从表达式到控制流图](../../book/courses/traditional-compiler/control-flow/expressions.md)　正文 · [从语法树构造控制流图](../../book/courses/traditional-compiler/control-flow/from-tree.md)
-7. [沿路径读懂 SSA](../../book/courses/traditional-compiler/control-flow/ssa.md)
-8. 数组、地址与可变存储
-
-**由路径事实构造 SSA**
-
-9. 数据流方程与迭代求解
-10. 支配树与支配边界　参阅 [支配的直觉](../../book/courses/traditional-compiler/control-flow/ssa.md#dominator)
-11. 怎样构造 SSA
-12. 合流边上的活跃值
-13. 按需构造与局部变量提升　参阅 [局部变量提升](../../book/courses/traditional-compiler/control-flow/ssa.md#mem2reg)
-
-**一项优化如何成立**
-
-14. 从传播到删除
-15. 从地址关系到内存优化
-16. 从循环依赖到向量化　参阅 [循环优化](../../notes/compile/traditional/loop_optimization.md)
-17. 优化次序与错误定位
-
-**函数、机器与程序交付**
-
-18. 过程调用与运行环境
-19. 指令选择与局部调度
-20. 退出 SSA 与并行复制
-21. 寄存器分配与溢出
-22. 栈帧与最终指令
-23. 从目标文件到宿主调用
-
-**高级语言实现选读**
-
-24. 闭包转换和逃逸
-25. 对象存活与垃圾回收
-26. 异常与清理路径
-27. 协程与暂停后的状态
+- 正文　[从源文件到可调用函数](../../book/courses/traditional-compiler/frontend/source-to-function.md)
 
 </details>
 
-<details>
+<details id="chapter-traditional-compiler-2" class="outline-chapter" data-keys="词法">
+<summary><span>2</span><strong>词法分析与自动机</strong><small>正文</small></summary>
+<p class="chapter-points">输入字符、记号和源范围 · 从正则式构造 ε-NFA · 闭包与子集构造，证明一个状态集合代表哪些前缀 · DFA 等价状态与压缩 · 最长接受前缀、规则优先级与回退 · 从关键字前缀和无效字符定位错误</p>
+
+- 正文　[从源文件到记号流](../../book/courses/traditional-compiler/frontend/tokens.md)
+- 正文　[从正则表达式构造自动机](../../book/courses/traditional-compiler/frontend/automata.md)
+- 正文　[最长匹配与回退](../../book/courses/traditional-compiler/frontend/scanner.md)
+
+</details>
+
+<details id="chapter-traditional-compiler-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>自顶向下语法分析</strong><small>正文</small></summary>
+<p class="chapter-points">文法、歧义与语法树 · 可空、FIRST、FOLLOW 和预测表 · 递归下降处理声明与语句 · 表达式优先级、Pratt 与结合性 · 消左递归后为何要恢复左结合 · 用源范围构造 AST、恢复到下一条语句</p>
+
+- 正文　[文法与预测分析](../../book/courses/traditional-compiler/frontend/prediction.md)
+- 正文　[用递归下降构造语法树](../../book/courses/traditional-compiler/frontend/descent.md)
+- 正文　[表达式的优先级、结合性与 Pratt 分析](../../book/courses/traditional-compiler/frontend/binding-power.md)
+- 正文　[递归下降分析中的错误诊断与恢复](../../book/courses/traditional-compiler/frontend/diagnostics.md)
+
+</details>
+
+<details id="chapter-traditional-compiler-4" class="outline-chapter" data-keys="lr(1)">
+<summary><span>4</span><strong>自底向上语法分析</strong><small>正文</small></summary>
+<p class="chapter-points">从最右推导的逆过程到可行前缀 · 项目闭包、转移、有效项目的双向证明、状态栈与归约动作 · 手造 ACTION 与 GOTO · LR(0)、SLR、规范 LR(1) 与 LALR 的信息差别 · 判断冲突来自文法、前看还是状态合并 · 比较出错点与恢复</p>
+
+- 正文　[从最右推导到移入与归约](../../book/courses/traditional-compiler/frontend/handles.md)
+- 正文　[亲手构造一张 LR 分析表](../../book/courses/traditional-compiler/frontend/lr-table.md)
+- 正文　[LR 自动机为什么认得可行前缀](../../book/courses/traditional-compiler/frontend/viable-prefix.md)
+- 正文　[LR 分析表中的冲突从哪里来](../../book/courses/traditional-compiler/frontend/lookahead.md)
+- 正文　[LR 分析栈上的错误与恢复](../../book/courses/traditional-compiler/frontend/lr-errors.md)
+
+</details>
+
+<details id="chapter-traditional-compiler-5" class="outline-chapter" data-keys="名字解析">
+<summary><span>5</span><strong>名字解析与类型检查</strong><small>正文</small></summary>
+<p class="chapter-points">符号表、声明身份、遮蔽、块退出和递归签名 · 可赋值位置和读取值 · 自底向上推类型、按上下文检查参数和返回 · 严格布尔、隐式转换和重载候选 · 未初始化路径与缺失返回 · 有类型的树、解释执行和精确报错</p>
+
+- 正文　[从名字绑定到带类型的语法树](../../book/courses/traditional-compiler/frontend/names-and-types.md)
+- 正文　[还没读到函数体，怎样检查调用](../../book/courses/traditional-compiler/frontend/function-signatures.md)
+- 正文　[把类型规则写成检查器](../../book/courses/traditional-compiler/frontend/typing.md)
+- 正文　[赋值左边需要一个位置](../../book/courses/traditional-compiler/frontend/places.md)
+- 正文　[转换与重载怎样一起决定调用](../../book/courses/traditional-compiler/frontend/conversions.md)
+- 正文　[缺失返回与确定赋值分析](../../book/courses/traditional-compiler/frontend/fallthrough.md)
+
+</details>
+
+<p id="topic-traditional-compiler-2" class="outline-topic"><span>从结构化程序到控制流</span><a href="#course-traditional-compiler">回到课首 ↑</a></p>
+
+<details id="chapter-traditional-compiler-6" class="outline-chapter" data-keys="cfg">
+<summary><span>6</span><strong>表达式与控制流翻译</strong><small>正文</small></summary>
+<p class="chapter-points">栈式求值与三地址码 · 临时量和求值顺序 · 条件的值与跳转两种译法 · 短路与回填 · 基本块、终结指令、后继、可达性 · 循环、break、continue、提前返回及两侧都结束 · 多实参的求值和返回位置 · 函数内控制流、调用图与调用栈 · 写出并解释执行普通 CFG</p>
+
+- 正文　[从表达式到控制流图](../../book/courses/traditional-compiler/control-flow/expressions.md)
+- 正文　[从语法树构造控制流图](../../book/courses/traditional-compiler/control-flow/from-tree.md)
+- 正文　[函数调用怎样接回原来的基本块](../../book/courses/traditional-compiler/control-flow/calls.md)
+
+</details>
+
+<details id="chapter-traditional-compiler-7" class="outline-chapter" data-keys="ssa">
+<summary><span>7</span><strong>沿路径读懂 SSA</strong><small>正文</small></summary>
+<p class="chapter-points">普通图的到达定义和 SSA 的定义使用关系 · φ 的入边与块参数 · 图上路径、支配与结构正确的错译 · 多个合流点与提前返回 · 静态依赖环、动态取值、并行传值与 break 出口 · 读 LLVM 的两条循环 φ</p>
+
+- 正文　[从可变变量到静态单赋值](../../book/courses/traditional-compiler/control-flow/ssa.md)
+- 正文　[支配关系与 SSA 值的可用性](../../book/courses/traditional-compiler/control-flow/dominance.md)
+- 正文　[循环中的静态单赋值](../../book/courses/traditional-compiler/control-flow/loop-ssa.md)
+
+</details>
+
+<details id="chapter-traditional-compiler-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>数组、地址与可变存储</strong><small>正文</small></summary>
+<p class="chapter-points">变量的值和位置 · 数组参数的基址、长度与元素宽度 · 从多维下标到偏移、对齐与边界检查 · 同一地址可读到两个不同值 · 形参指向同一片数据时的读写顺序 · 地址被传走后哪些对象还可用 · 以读写位置关系解释保留、消除或转发读取</p>
+
+- 正文　[数组视图与别名](../../book/courses/traditional-compiler/storage/views.md)
+- 正文　[从下标到字节地址](../../book/courses/traditional-compiler/storage/address.md)
+- 正文　[翻译一次数组赋值](../../book/courses/traditional-compiler/storage/store.md)
+- 正文　[第二次读取何时可以省掉](../../book/courses/traditional-compiler/storage/loads.md)
+- 阶段实践一　[从源文件到可执行的控制流图](../../book/courses/traditional-compiler/project/first-compiler.md)
+
+</details>
+
+<p id="topic-traditional-compiler-3" class="outline-topic"><span>由路径事实构造 SSA</span><a href="#course-traditional-compiler">回到课首 ↑</a></p>
+
+<details id="chapter-traditional-compiler-9" class="outline-chapter" data-keys="活跃性、到达定义、工作队列">
+<summary><span>9</span><strong>数据流方程与迭代求解</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>定义沿路径到达</b>　从 mark 的一次读取反查所有可能的定义 · 每个块生成的定义与覆盖的旧定义（gen、kill） · 合成块传递函数 · 入口、空块与不可达块</p>
+<p class="chapter-points"><b>逆向求活跃变量</b>　先于本块首次赋值的读取 · use 与 def 的区别 · 沿后继求活出和活入 · 回边使哪一项重新入队</p>
+<p class="chapter-points"><b>求解与证明</b>　有一路可能与每路必然 · 并、交与边界初值 · 由单调性和有限高度证明迭代终止 · 用不同队列次序重算</p>
+
+</details>
+
+<details id="chapter-traditional-compiler-10" class="outline-chapter" data-keys="支配边界、支配树">
+<summary><span>10</span><strong>支配树与支配边界</strong><small>可参阅</small></summary>
+<p class="chapter-points"><b>从路径到树</b>　可达块的支配集合与直接支配 · 沿树查询与块内指令次序 · 删除一个块后验证支配关系</p>
+<p class="chapter-points"><b>从树到边界</b>　沿合流点的前驱回溯 · 循环头为何可能属于自己的边界 · 自然循环和多入口循环</p>
+
+参阅　[支配的直觉](../../book/courses/traditional-compiler/control-flow/dominance.md#dominator)
+
+</details>
+
+<details id="chapter-traditional-compiler-11" class="outline-chapter" data-keys="ssa 构造、裁剪 ssa、迭代支配边界">
+<summary><span>11</span><strong>基于支配边界的 SSA 构造</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>放置 φ</b>　按声明身份收集定义块 · 迭代支配边界 · 合流产生新定义时为何再查一次</p>
+<p class="chapter-points"><b>重命名与验证</b>　沿支配树压栈与恢复 · 填写后继参数 · 作用域、未初始化路径与 SSA 验证器</p>
+<p class="chapter-points"><b>裁剪</b>　用第 9 章的原变量活入集合省去无用的 φ · 增加一个使用者后重新构造</p>
+
+</details>
+
+<details id="chapter-traditional-compiler-12" class="outline-chapter" data-keys="沿边活跃性">
+<summary><span>12</span><strong>φ 的沿边使用与 SSA 活跃性</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>把使用放在边上</b>　原变量活入与改名后的值活跃 · 为什么同一 φ 的两个输入分别在不同入边上使用 · 块头定义与沿边使用的传递方程</p>
+<p class="chapter-points"><b>在循环上核对</b>　循环回传与临界边 · 对照显式跳转实参与块参数 · 为退出 SSA 的并行复制标出位置</p>
+
+</details>
+
+<details id="chapter-traditional-compiler-13" class="outline-chapter" data-keys="封闭基本块">
+<summary><span>13</span><strong>按需构造 SSA 与局部变量提升</strong><small>可参阅</small></summary>
+<p class="chapter-points"><b>按需构造</b>　已知前驱时递归查定义并缓存 · 未接好的回边、临时 φ 与封闭基本块 · 平凡 φ 消解与使用者更新 · 对照先建 CFG 再改名</p>
+<p class="chapter-points"><b>从内存提升</b>　辨认可提升的栈槽 · 将读写替换成 SSA 使用与定义 · 地址逃逸、不可提升对象与仍留在内存的数组</p>
+
+参阅　[局部变量提升](../../book/courses/traditional-compiler/control-flow/loop-ssa.md#mem2reg)
+
+</details>
+
+<p id="topic-traditional-compiler-4" class="outline-topic"><span>一项优化如何成立</span><a href="#course-traditional-compiler">回到课首 ↑</a></p>
+
+<details id="chapter-traditional-compiler-14" class="outline-chapter" data-keys="常量传播、公共子表达式消除、死代码消除">
+<summary><span>14</span><strong>常量传播、公共子表达式消除与死代码消除</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>常量折叠与传播</b>　折叠一次运算 · 检查目标整数的范围 · 沿使用关系传播</p>
+<p class="chapter-points"><b>条件成为常量</b>　值与可执行边怎样互相影响 · 区分暂时未知和已经证明不可行</p>
+<p class="chapter-points"><b>删除不可达块</b>　简化分支 · 按入边修复 φ 和使用关系 · 还有其他前驱的合流块</p>
+<p class="chapter-points"><b>公共子表达式</b>　沿支配树找可复用结果 · 合流处有等值结果却无可用定义</p>
+<p class="chapter-points"><b>死代码消除</b>　无使用者的结果与可观察效果 · 出错与不终止的计算 · 删除一条指令后重新检查其输入</p>
+<p class="chapter-points"><b>几种优化如何相互促进</b>　按顺序回看传播、删边和清理 · 规范化带来的下一次机会</p>
+
+</details>
+
+<details id="chapter-traditional-compiler-15" class="outline-chapter" data-keys="">
+<summary><span>15</span><strong>从地址关系到内存优化</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>读与写的关系</b>　重复读取与存储转发 · 部分覆盖、别名与数组参数重叠</p>
+<p class="chapter-points"><b>最后一次可见写入</b>　死存储消除 · 调用者、提前退出和未知调用可能读到的值</p>
+<p class="chapter-points"><b>越过函数边界</b>　调用摘要与内联分别提供什么 · 跨过程常量的边界</p>
+
+</details>
+
+<details id="chapter-traditional-compiler-16" class="outline-chapter" data-keys="">
+<summary><span>16</span><strong>从循环依赖到向量化</strong><small>可参阅</small></summary>
+<p class="chapter-points"><b>循环结构与外提</b>　循环头、回边、前置块与归纳变量 · 零次迭代与可能失败的运算</p>
+<p class="chapter-points"><b>改变迭代顺序</b>　从下标推依赖方向 · 交换与分块 · 无法静态消歧时生成两个版本</p>
+<p class="chapter-points"><b>从标量到向量</b>　展开、向量主体与标量收尾 · 运行时别名检查 · 浮点归约何时破坏原承诺</p>
+
+参阅　[循环优化](../../notes/compile/traditional/loop_optimization.md)
+
+</details>
+
+<details id="chapter-traditional-compiler-17" class="outline-chapter" data-keys="">
+<summary><span>17</span><strong>优化次序与错误定位</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>优化如何组合</b>　从漏掉的优化反查所需事实 · 分析缓存与失效 · 迭代与停止条件 · 局部规则和整段代价</p>
+<p class="chapter-points"><b>定位错误编译</b>　用解释器对照返回与写入 · 越界和溢出前的事件 · 缩减到首次分歧 · 静态指令数与实际开销</p>
+
+</details>
+
+<p id="topic-traditional-compiler-5" class="outline-topic"><span>函数、机器与程序交付</span><a href="#course-traditional-compiler">回到课首 ↑</a></p>
+
+<details id="chapter-traditional-compiler-18" class="outline-chapter" data-keys="">
+<summary><span>18</span><strong>过程调用与运行环境</strong><small>规划中</small></summary>
+<p class="chapter-points">参数求值、按值与传引用 · 调用栈、递归、局部对象与逃逸 · 选定机器和调用约定 · 参数、返回、保留位置与调用破坏集 · 栈对齐与嵌套调用 · 手写一个可由 C 调用的函数</p>
+
+</details>
+
+<details id="chapter-traditional-compiler-19" class="outline-chapter" data-keys="">
+<summary><span>19</span><strong>指令选择与局部调度</strong><small>规划中</small></summary>
+<p class="chapter-points">小目标的机器操作、寻址与立即数 · 以结果位置为状态做树覆盖动态规划 · 两处共享的子表达式使哪一步失去最优性 · 目标约束、真实依赖、错误检查的先后与寄存器压力 · 用全栈槽版本作参照</p>
+
+</details>
+
+<details id="chapter-traditional-compiler-20" class="outline-chapter" data-keys="并行复制">
+<summary><span>20</span><strong>退出 SSA 与并行复制</strong><small>规划中</small></summary>
+<p class="chapter-points">将 φ 列表改写为每条入边上的同时赋值 · 源块末尾与目标块开头各会破坏谁 · 拆临界边与新增块 · 回边上两个循环变量交换时谁先读取 · 虚拟位置上的复制和合并机会 · 区分放在哪条边与怎样打破复制环</p>
+
+</details>
+
+<details id="chapter-traditional-compiler-21" class="outline-chapter" data-keys="寄存器分配">
+<summary><span>21</span><strong>寄存器分配与溢出</strong><small>规划中</small></summary>
+<p class="chapter-points">由活跃集合求干涉，处理固定寄存器和跨调用的值 · 线性扫描中的区间空洞、拆分、溢出和重装 · 图着色、合并与代价 · 三个同时活跃的值只有两个位置 · 重写后重新验证约束</p>
+
+</details>
+
+<details id="chapter-traditional-compiler-22" class="outline-chapter" data-keys="">
+<summary><span>22</span><strong>栈帧与最终指令</strong><small>规划中</small></summary>
+<p class="chapter-points">由实际保存集和溢出槽确定帧布局 · 序言、尾声与多出口 · 物理位置的复制环、交换和临时空间 · 内存到内存复制受限时的补救 · 用不同寄存器初值检查调用者可见状态</p>
+
+</details>
+
+<details id="chapter-traditional-compiler-23" class="outline-chapter" data-keys="">
+<summary><span>23</span><strong>从目标文件到宿主调用</strong><small>规划中</small></summary>
+<p class="chapter-points">汇编、节、符号、重定位、链接与装载 · 分开编译调用者和被调用者 · 生成函数再调用外部函数 · 缺失符号与调用约定错误 · JIT、解释执行与静态交付 · 从一次错误返回查到第一次错误翻译</p>
+
+</details>
+
+<p id="topic-traditional-compiler-6" class="outline-topic"><span>高级语言实现选读</span><a href="#course-traditional-compiler">回到课首 ↑</a></p>
+
+<details id="chapter-traditional-compiler-24" class="outline-chapter" data-keys="闭包转换">
+<summary><span>24</span><strong>闭包转换和逃逸</strong><small>规划中</small></summary>
+<p class="chapter-points">自由变量与环境参数 · 捕获值和捕获位置 · 多个闭包共享一个可写对象 · 逃逸与栈、堆选择 · 异步任务比调用者活得更久时谁拥有环境 · 尾调用与环境寿命 · 对照直接调用和间接调用</p>
+
+</details>
+
+<details id="chapter-traditional-compiler-25" class="outline-chapter" data-keys="gc">
+<summary><span>25</span><strong>对象存活与垃圾回收</strong><small>规划中</small></summary>
+<p class="chapter-points">对象头、根集与可达性 · 标记清扫、复制与移动 · 安全点和精确栈映射 · 优化后仍要报告的栈和寄存器引用 · 分代回收与写屏障 · 移动后仍使用旧内部指针的反例</p>
+
+</details>
+
+<details id="chapter-traditional-compiler-26" class="outline-chapter" data-keys="异常处理">
+<summary><span>26</span><strong>异常与清理路径</strong><small>规划中</small></summary>
+<p class="chapter-points">正常与异常后继 · 局部处理、跨帧展开和清理 · 哪些资源已经初始化 · 每条退出路径恰好清理一次 · 对比显式状态返回与展开表</p>
+
+</details>
+
+<details id="chapter-traditional-compiler-27" class="outline-chapter" data-keys="协程">
+<summary><span>27</span><strong>协程与暂停后的状态</strong><small>规划中</small></summary>
+<p class="chapter-points">从两次暂停画恢复点 · 活跃变量、状态编号、协程帧和恢复入口 · 局部地址跨暂停点 · 取消与异常离开时的释放 · 对照递归调用与暂停恢复</p>
+
+</details>
+
+</details>
+
+<details id="course-program-analysis" class="outline-course" data-keys="数据流、活跃性、支配、别名分析、抽象解释、程序分析、抽象域、固定点、不动点、内存依赖、函数摘要">
 <summary>程序分析与优化 <small>· 27 章</small></summary>
 
 抽象解释与固定点、SSA 与全局优化、指针和内存依赖、跨过程分析、投机前提、可验证的分析原型
 
-**路径、方程与固定点**
+<nav class="topic-jumps" aria-label="程序分析与优化的专题"><a href="#topic-program-analysis-1">路径、方程与固定点</a><a href="#topic-program-analysis-2">抽象解释与数值域</a><a href="#topic-program-analysis-3">稀疏传播与全局优化</a><a href="#topic-program-analysis-4">指针、别名与内存依赖</a><a href="#topic-program-analysis-5">跨过程推理与静态信息的边界</a><a href="#topic-program-analysis-6">实现一项分析并研究它</a></nav>
 
-1. 从一次执行到一组状态
-2. 沿控制流传播
-3. 偏序与合流
-4. 不动点的存在与计算
-5. 路径答案和方程答案
+<p id="topic-program-analysis-1" class="outline-topic"><span>路径、方程与固定点</span><a href="#course-program-analysis">回到课首 ↑</a></p>
 
-**抽象解释与数值域**
-
-6. 抽象与具体化
-7. 局部可靠性怎样推出整体保证
-8. 区间、拓宽与收窄
-9. 同余与组合域
-10. 关系域与路径敏感性
-
-**稀疏传播与全局优化**
-
-11. 从程序点到 SSA 值　参阅 [数据流事实的传播与收敛](../../notes/compile/mlir/compiler/analysis/dataflow.md)
-12. 条件常量传播 SCCP
-13. 控制依赖与死代码
-14. 全局值编号 GVN
-15. 部分冗余消除 PRE
-16. 循环中的代码移动　参阅 [CSE、DCE 与 LICM 的合法性](../../notes/compile/mlir/compiler/analysis/legality.md)
-
-**指针、别名与内存依赖**
-
-17. 存储的抽象
-18. 包含约束与合一
-19. 敏感性与强更新
-20. 调用效果与内存版本　参阅 [别名、效果与内存依赖](../../notes/compile/mlir/compiler/analysis/alias_effects.md)
-21. 从依赖查询到实际改写　参阅 [One-Shot Bufferization 的决策](../../notes/compile/mlir/compiler/memory/one_shot.md) · [同一目标和坐标能保证什么](../../notes/compile/npu-ir/insert_slice_transfer.md#_5-1-相同的目标与坐标)
-
-**跨过程推理与静态信息的边界**
-
-22. 调用图和摘要
-23. 上下文与可实现路径
-24. 函数特化与反馈
-
-**实现一项分析并研究它**
-
-25. 三个求解器面对同一合流
-26. 事实怎样进入一次重写
-27. 从论文命题到可检验结果
+<details id="chapter-program-analysis-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>可达状态与收集语义</strong><small>规划中</small></summary>
+<p class="chapter-points">程序点、环境、可达状态与收集语义 · 空集合和未知输入 · 可能性质与必然性质如何量化</p>
 
 </details>
 
-<details>
+<details id="chapter-program-analysis-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>正向与反向数据流分析</strong><small>规划中</small></summary>
+<p class="chapter-points">到达定义、活跃变量、可用表达式 · 正反方向和边界条件 · 一个回边为何要求重复访问 · φ 的使用落在哪条边</p>
+
+</details>
+
+<details id="chapter-program-analysis-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>偏序与合流</strong><small>规划中</small></summary>
+<p class="chapter-points">按包含或信息量选定方向 · 上下界、格与乘积 · 不可达、尚未处理、可达但未知 · 验证一次合并是否保守</p>
+
+</details>
+
+<details id="chapter-program-analysis-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>不动点的存在与计算</strong><small>规划中</small></summary>
+<p class="chapter-points">单调映射与完备格 · 从底开始的迭代 · 有限高度下的终止及最小性证明 · 公平工作队列与强连通分量 · 区分不动点存在、迭代逼近与有限步停止的条件</p>
+
+</details>
+
+<details id="chapter-program-analysis-5" class="outline-chapter" data-keys="mop、mfp">
+<summary><span>5</span><strong>路径合流解与数据流方程解</strong><small>规划中</small></summary>
+<p class="chapter-points">沿路径连续传递再合流的 MOP · 逐块解方程的 MFP · 在明确的序约定下比较两解 · 分配律与不可达块的处理 · 非分配反例与不可行路径的区别 · 公平迭代中换序能改变什么</p>
+
+</details>
+
+<p id="topic-program-analysis-2" class="outline-topic"><span>抽象解释与数值域</span><a href="#course-program-analysis">回到课首 ↑</a></p>
+
+<details id="chapter-program-analysis-6" class="outline-chapter" data-keys="galois 连接">
+<summary><span>6</span><strong>抽象、具体化与 Galois 连接</strong><small>规划中</small></summary>
+<p class="chapter-points">从集合映到性质 · Galois 连接的两个方向 · 最佳抽象何时存在 · 由具体语义推一个抽象传递函数</p>
+
+</details>
+
+<details id="chapter-program-analysis-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>局部可靠性怎样推出整体保证</strong><small>规划中</small></summary>
+<p class="chapter-points">证明常量、加法和条件分支覆盖所有后继 · 用路径长度归纳 · 归纳不变式与精度损失 · 把机器整数当数学整数的反例</p>
+
+</details>
+
+<details id="chapter-program-analysis-8" class="outline-chapter" data-keys="区间分析、widening">
+<summary><span>8</span><strong>区间、拓宽与收窄</strong><small>规划中</small></summary>
+<p class="chapter-points">顺序与分支上的区间运算 · 无限上升链 · 循环头的 widening、阈值与 narrowing · 终止的代价和无法恢复的界</p>
+
+</details>
+
+<details id="chapter-program-analysis-9" class="outline-chapter" data-keys="同余分析">
+<summary><span>9</span><strong>同余与组合域</strong><small>规划中</small></summary>
+<p class="chapter-points">用余数描述步长 · 同余类合流、平移与常量乘 · 区间和同余互相削减不可能值 · 从元素下标转为字节地址</p>
+
+</details>
+
+<details id="chapter-program-analysis-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>关系域与路径敏感性</strong><small>规划中</small></summary>
+<p class="chapter-points">两个变量各自取值与二者之差 · 差分约束闭包 · 八边形域与凸多面体的表达能力 · 分裂状态、合并预算与精度</p>
+
+</details>
+
+<p id="topic-program-analysis-3" class="outline-topic"><span>稀疏传播与全局优化</span><a href="#course-program-analysis">回到课首 ↑</a></p>
+
+<details id="chapter-program-analysis-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>从稠密数据流到 SSA 稀疏传播</strong><small>可参阅</small></summary>
+<p class="chapter-points">稀疏依赖图 · 合流与可执行边 · 稠密求解与按使用者重访 · 稀疏传播仍可能丢失的路径关系</p>
+
+参阅　[数据流事实的传播与收敛](../../notes/compile/mlir/compiler/analysis/dataflow.md)
+
+</details>
+
+<details id="chapter-program-analysis-12" class="outline-chapter" data-keys="sccp">
+<summary><span>12</span><strong>条件常量传播 SCCP</strong><small>规划中</small></summary>
+<p class="chapter-points">可达边和值共同迭代 · 未知条件与常量分支 · 两个分支值相同和仅有一条可执行边的区别 · 映射到 MLIR 的区域结果 · 分开值与边的工作队列 · 循环中新到达的边怎样使常量失效</p>
+
+</details>
+
+<details id="chapter-program-analysis-13" class="outline-chapter" data-keys="adce">
+<summary><span>13</span><strong>控制依赖与激进死代码消除</strong><small>规划中</small></summary>
+<p class="chapter-points">后支配与多出口 · 从可观察效果反向标记 · ADCE、切片和分支保留 · 死结果与可能不终止的循环</p>
+
+</details>
+
+<details id="chapter-program-analysis-14" class="outline-chapter" data-keys="gvn">
+<summary><span>14</span><strong>全局值编号 GVN</strong><small>规划中</small></summary>
+<p class="chapter-points">表达式同余、支配与可用性 · 合流两侧值相同却没有可直接使用的支配定义 · 读取内存和浮点语义带来的限制</p>
+
+</details>
+
+<details id="chapter-program-analysis-15" class="outline-chapter" data-keys="pre">
+<summary><span>15</span><strong>部分冗余消除 PRE</strong><small>规划中</small></summary>
+<p class="chapter-points">可用与预期表达式 · 沿边插入和消除 · 延迟代码移动与临时值生存期 · 让一个原本不会发生的错误提前暴露</p>
+
+</details>
+
+<details id="chapter-program-analysis-16" class="outline-chapter" data-keys="">
+<summary><span>16</span><strong>循环中的代码移动</strong><small>可参阅</small></summary>
+<p class="chapter-points">不变表达式、必执行和可投机 · 零次循环 · 强度削弱及归纳变量替换 · 分析失效与重新构造</p>
+
+参阅　[CSE、DCE 与 LICM 的合法性](../../notes/compile/mlir/compiler/analysis/legality.md)
+
+</details>
+
+<p id="topic-program-analysis-4" class="outline-topic"><span>指针、别名与内存依赖</span><a href="#course-program-analysis">回到课首 ↑</a></p>
+
+<details id="chapter-program-analysis-17" class="outline-chapter" data-keys="">
+<summary><span>17</span><strong>存储对象与读写区域的抽象</strong><small>规划中</small></summary>
+<p class="chapter-points">分配点、字段、数组段与未知对象 · 地址、对象与读写区域 · 重叠、相等与包含 · 从 may-alias 到可消除一次读的条件</p>
+
+</details>
+
+<details id="chapter-program-analysis-18" class="outline-chapter" data-keys="指针分析、指向分析、andersen、steensgaard">
+<summary><span>18</span><strong>基于包含约束与合一的指针分析</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>从赋值到指向关系</b>　取址、复制与间接读写 · 一条新边如何触发旧约束</p>
+<p class="chapter-points"><b>两种近似</b>　Andersen 的包含约束与集合传播 · Steensgaard 的合一与等价类 · 在相同指针程序上比较求解成本和额外别名</p>
+
+</details>
+
+<details id="chapter-program-analysis-19" class="outline-chapter" data-keys="">
+<summary><span>19</span><strong>指针分析的敏感性与强更新</strong><small>规划中</small></summary>
+<p class="chapter-points">流、字段和调用上下文 · 单个抽象分配点可能代表多个对象 · 强弱更新合法性 · 逃逸如何限制栈上分配</p>
+
+</details>
+
+<details id="chapter-program-analysis-20" class="outline-chapter" data-keys="mod/ref、memoryssa">
+<summary><span>20</span><strong>调用效果与 MemorySSA</strong><small>可参阅</small></summary>
+<p class="chapter-points">Mod/Ref、别名查询与保守未知调用 · MemoryDef、MemoryUse、MemoryPhi · 沿支配关系查可能覆盖本次读的写</p>
+
+参阅　[别名、效果与内存依赖](../../notes/compile/mlir/compiler/analysis/alias_effects.md)
+
+</details>
+
+<details id="chapter-program-analysis-21" class="outline-chapter" data-keys="">
+<summary><span>21</span><strong>用内存依赖消除读写</strong><small>可参阅</small></summary>
+<p class="chapter-points">重复读取消除、存储转发和无用写入 · 部分覆盖、重叠切片与异步最后使用 · 从指针到张量旧值的语义差别</p>
+
+参阅　[One-Shot Bufferization 的决策](../../notes/compile/mlir/compiler/memory/one_shot.md) · [同一目标和坐标能保证什么](../../notes/compile/npu-ir/insert_slice_transfer.md#_5-1-相同的目标与坐标)
+
+</details>
+
+<p id="topic-program-analysis-5" class="outline-topic"><span>跨过程推理与静态信息的边界</span><a href="#course-program-analysis">回到课首 ↑</a></p>
+
+<details id="chapter-program-analysis-22" class="outline-chapter" data-keys="过程间分析、跨过程分析">
+<summary><span>22</span><strong>调用图和摘要</strong><small>规划中</small></summary>
+<p class="chapter-points">实参与形参、返回与副作用 · 间接调用的候选 · 递归分量中的联合求解 · 外部函数缺少定义时保留的事实</p>
+
+</details>
+
+<details id="chapter-program-analysis-23" class="outline-chapter" data-keys="ifds">
+<summary><span>23</span><strong>调用上下文、可实现路径与 IFDS</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>调用和返回配对</b>　跨调用点误接的反例 · 调用串、按输入摘要与上下文合并</p>
+<p class="chapter-points"><b>IFDS</b>　有限事实集上的分配函数 · 从单点作用到展开图 · 零事实、调用边与摘要边 · 可实现路径可达性 · 不满足前提的例子</p>
+
+</details>
+
+<details id="chapter-program-analysis-24" class="outline-chapter" data-keys="">
+<summary><span>24</span><strong>函数特化与反馈</strong><small>规划中</small></summary>
+<p class="chapter-points">内联与复制版本 · 守卫覆盖和通用回退 · 剖面只给热度，哪些前提必须检查 · 已发生可见写入后不能随意从入口重来</p>
+
+</details>
+
+<p id="topic-program-analysis-6" class="outline-topic"><span>实现一项分析并研究它</span><a href="#course-program-analysis">回到课首 ↑</a></p>
+
+<details id="chapter-program-analysis-25" class="outline-chapter" data-keys="">
+<summary><span>25</span><strong>同一合流点上的路径枚举、迭代与 SCCP</strong><small>规划中</small></summary>
+<p class="chapter-points">从 7 与 9 的共同性质推导低位 · 让一条边不可达 · 构造一个区间域无法保留变量关系的问题 · 对比路径枚举、工作队列和实际 SCCP · 比较正向合并事实与按某个使用点反查必要路径时访问的程序范围</p>
+
+</details>
+
+<details id="chapter-program-analysis-26" class="outline-chapter" data-keys="">
+<summary><span>26</span><strong>从低位分析到条件消除</strong><small>规划中</small></summary>
+<p class="chapter-points">定义允许删除低位检查的条件 · 未知操作和循环回边 · 插入改写、更新使用者、清除失效事实 · 保留一例刻意拒绝的程序</p>
+
+</details>
+
+<details id="chapter-program-analysis-27" class="outline-chapter" data-keys="">
+<summary><span>27</span><strong>从论文命题到可检验结果</strong><small>规划中</small></summary>
+<p class="chapter-points">固定语义，分别改变域和求解顺序 · 统计漏掉的合法机会、编译时间和内存 · 用小域穷举找不可靠规则 · 换一类程序检验精度提升能否迁移</p>
+
+</details>
+
+</details>
+
+<details id="course-compiler-verification" class="outline-course" data-keys="正确性、形式化验证、编译器测试、差分测试、程序精化、CompCert">
 <summary>编译正确性与验证 <small>· 12 章</small></summary>
 
 语义精化、归纳与模拟、SAT/SMT、翻译验证、张量规则与数值并发证明、编译器测试和缩减，结合 Alive2、TensorRight 和 NNSmith
 
-**把正确性写成可判断的命题**
+<p id="topic-compiler-verification-1" class="outline-topic"><span>把正确性写成可判断的命题</span></p>
 
-1. 规格与可观察行为
-2. 证明程序性质
-3. 逻辑与自动求解
-4. 从源状态到目标状态
-5. 逐次检查一次改写　参阅 [消去一次加法](../../notes/compile/ai-basics/graph_rewrite_pass.md)
+<details id="chapter-compiler-verification-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>规格与可观察行为</strong><small>规划中</small></summary>
+<p class="chapter-points">正确性与精化 · 输入域、别名和未定义行为 · 放宽浮点承诺的边界 · 如何陈述一个编译错误</p>
 
-**张量、数值和并行语义**
+</details>
 
-6. 形状多态的张量规则
-7. 浮点等价的边界
-8. 并行程序的观察者
-9. 编译器测试与失败缩减
+<details id="chapter-compiler-verification-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>最弱前置条件与循环不变式</strong><small>规划中</small></summary>
+<p class="chapter-points">断言与最弱前置条件 · 循环不变式 · 归纳与模拟关系 · 分离内存上的组合证明</p>
 
-**从失败程序到可证明的命题**
+</details>
 
-10. 自动找到一份失败输入
-11. 验证一次降低与一族改写
+<details id="chapter-compiler-verification-3" class="outline-chapter" data-keys="smt">
+<summary><span>3</span><strong>SAT、SMT 与验证条件</strong><small>规划中</small></summary>
+<p class="chapter-points">从命题可满足性到理论求解 · 位向量、数组与数学整数 · 验证条件 · 一个模型如何还原成程序输入 · 超时和未知</p>
 
-**把验证接回编译器**
+</details>
 
-12. 一次修正的保证范围
+<details id="chapter-compiler-verification-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>编译正确性的模拟证明</strong><small>规划中</small></summary>
+<p class="chapter-points">一条操作可能对应多步或零步 · 对应关系和进度 · 组合翻译阶段 · 用小语言理解 CompCert 一类编译器证明的目标与信任边界</p>
+
+</details>
+
+<details id="chapter-compiler-verification-5" class="outline-chapter" data-keys="翻译验证、alive2">
+<summary><span>5</span><strong>用翻译验证检查一次改写</strong><small>可参阅</small></summary>
+<p class="chapter-points">按具体输入程序构造精化条件 · 表达未定义行为和溢出 · 用 Alive2 一类工具读反例 · 区分快照检查、有限展开与一般证明</p>
+
+参阅　[消去一次加法](../../notes/compile/ai-basics/graph_rewrite_pass.md)
+
+</details>
+
+<p id="topic-compiler-verification-2" class="outline-topic"><span>张量、数值和并行语义</span></p>
+
+<details id="chapter-compiler-verification-6" class="outline-chapter" data-keys="张量程序验证、tensorright">
+<summary><span>6</span><strong>形状多态的张量规则</strong><small>规划中</small></summary>
+<p class="chapter-points">从索引域和覆盖推等值 · 空维和重复索引 · 输入输出别名 · 原地变换的隐藏读写 · 对照 TensorRight 的问题范围</p>
+
+</details>
+
+<details id="chapter-compiler-verification-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>浮点等价的边界</strong><small>规划中</small></summary>
+<p class="chapter-points">有符号零、NaN、结合次序与误差范围 · 逐位一致、误差证明与经验容差 · 无法共享规格时如何报告</p>
+
+</details>
+
+<details id="chapter-compiler-verification-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>并行程序的观察者</strong><small>规划中</small></summary>
+<p class="chapter-points">数据竞争、内存可见性和作用域 · 屏障参与与进展 · 无越界仍能算错的交错 · 将证明假设交给 并发语义与内存模型 复核</p>
+
+</details>
+
+<p id="topic-compiler-verification-3" class="outline-topic"><span>从失败程序到可证明的命题</span></p>
+
+<details id="chapter-compiler-verification-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>编译器测试与失败缩减</strong><small>规划中</small></summary>
+<p class="chapter-points">合法程序生成 · 差分与蜕变测试 · 参考实现和首次差异 · 缩减、回归与覆盖</p>
+
+</details>
+
+<details id="chapter-compiler-verification-10" class="outline-chapter" data-keys="nnsmith">
+<summary><span>10</span><strong>用 NNSmith 生成和缩减失败模型</strong><small>规划中</small></summary>
+<p class="chapter-points">沿 NNSmith 研究算子约束与有效模型生成 · 限定数值范围和参考实现 · 保留首次分歧并缩减计算图</p>
+
+</details>
+
+<details id="chapter-compiler-verification-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>Alive2 与 TensorRight 的验证范围</strong><small>规划中</small></summary>
+<p class="chapter-points">从失败中抽出可在 Alive2 检查的 LLVM IR 精化问题 · 独立写出 TensorRight 一类张量规则及索引前提 · 比较输入语言、量词和无法表达的条件</p>
+
+</details>
+
+<p id="topic-compiler-verification-4" class="outline-topic"><span>把验证接回编译器</span></p>
+
+<details id="chapter-compiler-verification-12" class="outline-chapter" data-keys="">
+<summary><span>12</span><strong>一次修正的保证范围</strong><small>规划中</small></summary>
+<p class="chapter-points">选择实现支持的整数优化 · 在真实工具中重现一次错误匹配或构造反例 · 追到缺失前提，收紧规则 · 对照原反例、边界值与应当仍能触发的输入 · 标明超时、未建模和证明范围</p>
+
+</details>
 
 </details>
 
 ## 3　编译器构造与目标后端
 
-<details>
+<details id="course-compiler-architecture" class="outline-course" data-keys="编译器架构、系统设计、IR 分层、端到端、后端扩展、动态编译、投机优化、分层编译、反优化、PGO、反馈驱动优化、代码布局、部分求值">
 <summary>AI 编译器架构与系统设计 <small>· 11 章</small></summary>
 
 从参考解释器、张量 IR 和分析驱动的优化到首个 CPU 目标，再研究版本、回退和多目标扩展。进阶研究 OSR、去优化与 PGO
 
-**组织编译系统**
+<p id="topic-compiler-architecture-1" class="outline-topic"><span>组织编译系统</span></p>
 
-1. 用户程序和系统边界
-2. 设计中间表示的层次
-3. 组织优化管线
-4. 编译与运行的分工
-
-**动态编译、投机与反馈**
-
-5. 从解释器到多个代码版本
-6. 投机优化与版本失效
-7. 在运行中切换代码
-8. 反馈驱动优化 PGO
-9. 两种系统中的恢复边界
-
-**多目标与系统原型**
-
-10. 为系统增加第二个目标
-11. 需求变化后重新检验系统
+<details id="chapter-compiler-architecture-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>用户程序和系统边界</strong><small>规划中</small></summary>
+<p class="chapter-points">规定数组、参数、收缩和逐点运算的含义 · 写参考解释器 · 接受合法输入并诊断维度不匹配 · 对照交互训练、离线部署和算子库对输入与失败的不同要求</p>
 
 </details>
 
-<details>
+<details id="chapter-compiler-architecture-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>设计中间表示的层次</strong><small>规划中</small></summary>
+<p class="chapter-points">把程序译为有类型的张量 IR · 在图里标出共享、使用者与全部返回值 · 降到循环后再找出相同信息 · 用解释结果检查翻译</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>组织优化管线</strong><small>规划中</small></summary>
+<p class="chapter-points">分析乘积的全部用途 · 把偏置加法放到归约完成后 · 检查第二个返回值能否保留 · 比较先融合与先选库对布局和后续选择的影响</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>编译与运行的分工</strong><small>规划中</small></summary>
+<p class="chapter-points">生成朴素 CPU 循环或调用已有实现 · 确定参数、分配、写入和返回约定 · 编译并调用单输出与双输出程序 · 对照解释器和关闭优化的结果 · 区分装载失败与运行失败</p>
+
+</details>
+
+<p id="topic-compiler-architecture-2" class="outline-topic"><span>动态编译、投机与反馈</span></p>
+
+<details id="chapter-compiler-architecture-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>从解释器到多个代码版本</strong><small>规划中</small></summary>
+<p class="chapter-points">给同一程序加入可变批量 · 由已知参数做部分求值 · 设计缓存键与可复用的编译产物 · 解释器的执行位置、跟踪编译与方法编译 · 热点阈值和分层编译</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>投机优化与版本失效</strong><small>规划中</small></summary>
+<p class="chapter-points">入口检查与依赖失效 · 形状、类型和对象身份假设 · 对交叠和未覆盖的输入决定复用、重编或转入通用 CPU 程序 · 重试前的写入与编译预算</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-7" class="outline-chapter" data-keys="osr、去优化">
+<summary><span>7</span><strong>栈上替换与去优化时的状态重建</strong><small>规划中</small></summary>
+<p class="chapter-points">循环回边上的栈上替换 OSR · 解释器槽到机器值的映射 · 优化后的变量与内联帧 · 安全点、去优化和重建 · 保证已经写入的结果不重复发生</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>反馈驱动优化 PGO</strong><small>规划中</small></summary>
+<p class="chapter-points">插桩与采样 · 分支频率、调用目标分布和剖面映射 · 间接调用提升与内联 · 热冷分离、代码布局和输入分布漂移</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>入口守卫失败与执行中途的恢复</strong><small>规划中</small></summary>
+<p class="chapter-points">构造一段带可见更新的循环，在不同位置让假设失效 · 对照一次张量程序的入口守卫失败 · 用相同请求序列比较首调用和累计成本</p>
+
+</details>
+
+<p id="topic-compiler-architecture-3" class="outline-topic"><span>多目标与系统原型</span></p>
+
+<details id="chapter-compiler-architecture-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>为系统增加第二个目标</strong><small>规划中</small></summary>
+<p class="chapter-points">给新目标规定类型、布局和片上容量限制 · 只接走它能处理的子图 · 交接数据并计算搬运与同步成本 · 不支持的输入仍由原 CPU 路径处理</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>需求变化后重新检验系统</strong><small>规划中</small></summary>
+<p class="chapter-points">换成带窗口的程序或收紧编译预算 · 检查哪些假设被打破，哪些组件可复用 · 比较一项跨层优化前后的编译和执行成本 · 给出能推翻设计判断的负载 · 把由宿主即时提交改为生成异步计划，检查哪些接口需要加入完成条件</p>
+
+</details>
+
+</details>
+
+<details id="course-compiler-engineering" class="outline-course" data-keys="源码、构建、调试、开源、补丁、回归、Issue、编译器工程、回归测试、增量构建、性能回归、失败缩减">
 <summary>编译器工程实践 <small>· 8 章</small></summary>
 
 可复现构建、生成文件与注册、调试和测试、回归归因、兼容性与真实补丁
 
-1. 还原一次构建　参阅 [源码与实验版本基线](../../notes/compile/triton/guides/version_baseline.md) · [构建 triton-opt 与运行单 Pass](../../notes/compile/triton/guides/source_build.md)
-2. 在源码里找到入口　参阅 [沿一个变化阅读 MLIR 源码](../../notes/compile/mlir/guides/source_reading.md)
-3. 生成代码与构建边界
-4. 最小修改与测试　参阅 [局部源码修改与正反例](../../notes/compile/triton/guides/local_changes.md) · [回归测试与证据层次](../../notes/compile/mlir/guides/regression_tests.md)
-5. 从失败现象到根因　参阅 [从失败 Pipeline 到最小复现](../../notes/compile/mlir/guides/debugging.md) · [观察产物、缩减输入与定位 Pass](../../notes/compile/triton/guides/debugging.md)
-6. 性能回归调查　参阅 [数值误差、边界输入与性能证据](../../notes/compile/mlir/guides/numerics_performance.md)
-7. 演进中的编译器接口
-8. 从 Issue 到可维护的补丁
+<p id="topic-compiler-engineering-1" class="outline-topic"><span>从构建到定位编译入口</span></p>
+
+<details id="chapter-compiler-engineering-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>还原一次构建</strong><small>可参阅</small></summary>
+<p class="chapter-points">输入、版本和目标 · 打印编译阶段 · 识别缓存命中 · 区分实际产物和预期路径</p>
+
+参阅　[源码与实验版本基线](../../notes/compile/triton/guides/version_baseline.md) · [构建 triton-opt 与运行单 Pass](../../notes/compile/triton/guides/source_build.md)
 
 </details>
 
-<details>
+<details id="chapter-compiler-engineering-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>在源码里找到入口</strong><small>可参阅</small></summary>
+<p class="chapter-points">宿主调用和驱动器 · 注册表和生成文件 · 搜索操作定义与实际调用者 · 断点与日志 · 对照生成式注册表与动态加载的扩展，跟到实际运行的版本</p>
+
+参阅　[沿一个变化阅读 MLIR 源码](../../notes/compile/mlir/guides/source_reading.md)
+
+</details>
+
+<details id="chapter-compiler-engineering-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>生成代码与构建边界</strong><small>规划中</small></summary>
+<p class="chapter-points">从定义到生成声明、对象文件和实际装载的插件 · 区分头文件、缓存和错误二进制造成的假象 · 在干净环境核对最小依赖</p>
+
+</details>
+
+<p id="topic-compiler-engineering-2" class="outline-topic"><span>从局部修改到可维护的补丁</span></p>
+
+<details id="chapter-compiler-engineering-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>最小修改与测试</strong><small>可参阅</small></summary>
+<p class="chapter-points">编译工具和依赖 · 改一条规则 · 正例、拒绝例与边界输入 · IR 测试和执行测试</p>
+
+参阅　[局部源码修改与正反例](../../notes/compile/triton/guides/local_changes.md) · [回归测试与证据层次](../../notes/compile/mlir/guides/regression_tests.md)
+
+</details>
+
+<details id="chapter-compiler-engineering-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>从失败现象到根因</strong><small>可参阅</small></summary>
+<p class="chapter-points">程序缩减 · 定位第一个错误阶段 · 区分生成错误与运行错误 · 跨版本回归</p>
+
+参阅　[从失败 Pipeline 到最小复现](../../notes/compile/mlir/guides/debugging.md) · [观察产物、缩减输入与定位 Pass](../../notes/compile/triton/guides/debugging.md)
+
+</details>
+
+<details id="chapter-compiler-engineering-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>性能回归调查</strong><small>可参阅</small></summary>
+<p class="chapter-points">确定可比较基线 · 生成程序差异 · 机器计数与测量误差 · 判断影响范围</p>
+
+参阅　[数值误差、边界输入与性能证据](../../notes/compile/mlir/guides/numerics_performance.md)
+
+</details>
+
+<details id="chapter-compiler-engineering-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>演进中的编译器接口</strong><small>规划中</small></summary>
+<p class="chapter-points">变更一个 IR 字段、序列化版本或调用约定 · 读旧程序、写新程序、拒绝不兼容组合 · 下游工具与回滚验证</p>
+
+</details>
+
+<details id="chapter-compiler-engineering-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>从 Issue 到可维护的补丁</strong><small>规划中</small></summary>
+<p class="chapter-points">复现历史问题 · 决定修复层次 · 兼容性和长期测试 · 评审意见与设计说明</p>
+
+</details>
+
+</details>
+
+<details id="course-mlir" class="outline-course" data-keys="MLIR、方言">
 <summary>MLIR 与多层中间表示 <small>· 64 章</small></summary>
 
 多层表示与编译器架构、从源程序构造 IR、方言设计、分析和重写、转换与缓冲化、结构化优化、CPU 与设备交付、工具开发　[进入课程](../courses/mlir/index.md)
 
-**读懂并构造一段 IR**
+<nav class="topic-jumps" aria-label="MLIR 与多层中间表示的专题"><a href="#topic-mlir-1">读懂并构造一段 IR</a><a href="#topic-mlir-2">修改 IR、组织规则与管线</a><a href="#topic-mlir-3">把一项新语义做成方言</a><a href="#topic-mlir-4">让分析决定一次变换</a><a href="#topic-mlir-5">跨方言转换</a><a href="#topic-mlir-6">张量、缓冲与一条可调用的基线</a><a href="#topic-mlir-7">结构化调度与依赖</a><a href="#topic-mlir-8">向量与设备程序</a><a href="#topic-mlir-9">开发调试与交付工具</a><a href="#topic-mlir-10">领域表示与研究方法</a><a href="#topic-mlir-11">独立贯通的算子实践</a></nav>
 
-1. [同一段程序的几种表示](../../book/courses/mlir/representation/representations.md)　参阅 [从张量计算到执行结果](../../notes/compile/mlir/tutorials/pipelines/overview.md)
-2. [从文本到对象](../../book/courses/mlir/representation/ir-model.md)　参阅 [Builtin：模块与公共基础](../../notes/compile/mlir/dialects/builtin.md) · [阅读、验证 IR 与定位源码](../../notes/compile/mlir/guides/inspecting_ir.md)
-3. [从类型到第一次构造](../../book/courses/mlir/representation/building-ir.md)　参阅 [类型、Attribute 与 Properties](../../notes/compile/mlir/core/types_attributes.md) · [C++ IR API：从读取对象到安全地修改 IR](../../notes/compile/mlir/compiler/transforms/ir_api.md)
-4. [SSA 与块参数](../../book/courses/mlir/representation/values-ssa.md)　参阅 [CF 与沿边传值](../../notes/compile/mlir/dialects/cf.md) · [Arith：标量计算与数值语义](../../notes/compile/mlir/dialects/arith.md)
-5. [区域怎样产生结果](../../book/courses/mlir/representation/region-results.md)　参阅 [多块区域与多路选择](../../notes/compile/mlir/dialects/scf/regions_switch.md)
-6. [循环携带的值](../../book/courses/mlir/representation/loop-carried-values.md)　参阅 [贯通教程：从算法读懂 MLIR](../../notes/compile/mlir/tutorials/reading_ir.md) · [SCF While：两区域循环协议](../../notes/compile/mlir/dialects/scf/while.md)
-7. [符号与隔离](../../book/courses/mlir/representation/symbols.md)　参阅 [Func：定义、调用与返回](../../notes/compile/mlir/dialects/func.md)
-8. [从一棵语法树构造 IR](../../book/courses/mlir/representation/from-tree.md)　正文 · [让提前返回穿过嵌套的区域](../../book/courses/mlir/representation/structured.md)　正文 · [从源文件一直走到 CPU](../../book/courses/mlir/representation/source-to-cpu.md)　参阅 [C++ IR API：从读取对象到安全地修改 IR](../../notes/compile/mlir/compiler/transforms/ir_api.md)
+<p id="topic-mlir-1" class="outline-topic"><span>读懂并构造一段 IR</span><a href="#course-mlir">回到课首 ↑</a></p>
 
-**修改 IR、组织规则与管线**
+<details id="chapter-mlir-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>MLIR 如何在同一段程序里保留多层表示</strong><small>正文</small></summary>
+<p class="chapter-points">外层已经有循环，为什么还留着矩阵乘法 · 统一的操作模型与多层表示 · 从条件赋值到一个模块，谁构造 IR，谁选 Pass，谁调用函数 · 从树、共享值与控制流看同一次选择 · 方言和抽象层次的区别</p>
 
-9. 第一次修改和测试　参阅 [C++ IR API：从读取对象到安全地修改 IR](../../notes/compile/mlir/compiler/transforms/ir_api.md) · [实现并测试一个小 Pass：从规则到编译器工具](../../notes/compile/mlir/tutorials/first_pass.md) · [回归测试与证据层次](../../notes/compile/mlir/guides/regression_tests.md) · [Pass 与 pipeline：组织一次 IR 变换](../../notes/compile/mlir/compiler/transforms/passes.md)
-10. 结构和作用域的维护　参阅 [C++ IR API：从读取对象到安全地修改 IR](../../notes/compile/mlir/compiler/transforms/ir_api.md) · [CFG 克隆、移动与符号维护](../../notes/compile/mlir/compiler/transforms/ir_maintenance.md) · [支配、活跃性与操作移动](../../notes/compile/mlir/compiler/analysis/dominance_liveness.md)
-11. 副作用与可推测执行　参阅 [内存、效果与优化边界](../../notes/compile/mlir/core/effects.md) · [效果的对象、资源与阶段](../../notes/compile/mlir/compiler/analysis/resources_effects.md)
-12. 模式与规范化　参阅 [PatternRewriter：把一次 IR 修改写成可应用的规则](../../notes/compile/mlir/compiler/transforms/rewriting.md) · [改写驱动：规则如何协作与收敛](../../notes/compile/mlir/compiler/transforms/rewrite_drivers.md)
-13. 声明式改写　参阅 [声明式改写：DRR、PDL 与 PDLL](../../notes/compile/mlir/compiler/transforms/declarative_patterns.md) · [自定义操作与 Dialect 接入](../../notes/compile/mlir/compiler/ir_definition/dialect_basics.md)
-14. Pass 管线与分析失效　参阅 [Pass 与 pipeline：组织一次 IR 变换](../../notes/compile/mlir/compiler/transforms/passes.md) · [分析结果的缓存与失效](../../notes/compile/mlir/compiler/analysis/caching.md) · [实现并测试一个小 Pass：从规则到编译器工具](../../notes/compile/mlir/tutorials/first_pass.md)
+- 正文　[MLIR 如何在同一段程序里保留多层表示](../../book/courses/mlir/representation/representations.md)
 
-**把一项新语义做成方言**
-
-15. 从语义到操作定义　参阅 [自定义操作与 Dialect 接入](../../notes/compile/mlir/compiler/ir_definition/dialect_basics.md) · [操作定义：语义、字段与验证](../../notes/compile/mlir/compiler/ir_definition/op_definition.md)
-16. 可变段与装配格式　参阅 [可变参数分组与操作属性存储](../../notes/compile/mlir/compiler/ir_definition/complex_ods.md) · [解析与打印：文本和 IR 对象的对应](../../notes/compile/mlir/compiler/ir_definition/assembly_format.md)
-17. 类型和属性的内部实现　参阅 [自定义 Attribute 与 Type：参数与结果契约](../../notes/compile/mlir/compiler/ir_definition/types_attributes.md) · [参数存储、类型身份与接口消费](../../notes/compile/mlir/compiler/ir_definition/storage_interfaces.md) · [类型、Attribute 与 Properties](../../notes/compile/mlir/core/types_attributes.md)
-18. 带 Region 的新操作　参阅 [Region 操作：执行协议、传值与验证](../../notes/compile/mlir/compiler/ir_definition/regions_assembly.md)
-19. 让通用算法读懂方言　参阅 [通用语义：Trait 与 Interface](../../notes/compile/mlir/compiler/ir_definition/traits_interfaces.md) · [区域、循环与调用的接口协议](../../notes/compile/mlir/compiler/ir_definition/region_interfaces.md)
-20. 从类型推断到动态形状　参阅 [结果类型推导与运行时形状](../../notes/compile/mlir/compiler/ir_definition/type_shape_inference.md) · [Shape 计算、约束与 Witness](../../notes/compile/mlir/dialects/extensions/shape.md)
-
-**让分析决定一次变换**
-
-21. 分析对象与查询　参阅 [支配、活跃性与操作移动](../../notes/compile/mlir/compiler/analysis/dominance_liveness.md) · [别名、效果与内存依赖](../../notes/compile/mlir/compiler/analysis/alias_effects.md)
-22. 构造数据流分析　参阅 [数据流事实的传播与收敛](../../notes/compile/mlir/compiler/analysis/dataflow.md)
-23. 从查询到 CSE、DCE 和 LICM　参阅 [CSE、DCE 与 LICM 的合法性](../../notes/compile/mlir/compiler/analysis/legality.md)
-24. 实现有条件的简化　参阅 [数据流事实的传播与收敛](../../notes/compile/mlir/compiler/analysis/dataflow.md) · [通用语义：Trait 与 Interface](../../notes/compile/mlir/compiler/ir_definition/traits_interfaces.md)
-
-**跨方言转换**
-
-25. 目标合法性与操作改写　参阅 [Dialect Conversion：操作转换与目标合法性](../../notes/compile/mlir/compiler/conversion/operation_conversion.md)
-26. 类型转换与签名　参阅 [类型转换与函数签名](../../notes/compile/mlir/compiler/conversion/type_conversion.md)
-27. 沿边界传递新表示　参阅 [调用与区域边界转换](../../notes/compile/mlir/compiler/conversion/boundaries.md)
-28. 混合表示与物化　参阅 [混合表示与边界衔接](../../notes/compile/mlir/compiler/conversion/materialization.md)
-29. 一个值拆成多项　参阅 [一个值到多个值的转换](../../notes/compile/mlir/compiler/conversion/one_to_many.md)
-30. 驱动器的搜索与回退　参阅 [复杂转换路径与框架行为](../../notes/compile/mlir/compiler/conversion/advanced.md)
-31. 合法程序也可能算错　参阅 [一个值到多个值的转换](../../notes/compile/mlir/compiler/conversion/one_to_many.md)
-
-**张量、缓冲与一条可调用的基线**
-
-32. 张量值与局部更新　参阅 [Tensor 值语义与形状](../../notes/compile/mlir/dialects/tensor/values_shapes.md) · [切片与张量更新](../../notes/compile/mlir/dialects/tensor/slices.md) · [形状变换与元素对应](../../notes/compile/mlir/dialects/tensor/reshape.md) · [从张量计算到执行结果](../../notes/compile/mlir/tutorials/pipelines/overview.md)
-33. 结构化计算的表示　参阅 [迭代空间与访问映射](../../notes/compile/mlir/dialects/linalg/iteration_maps.md) · [广播、归约与矩阵乘法](../../notes/compile/mlir/dialects/linalg/structured_computations.md) · [Destination-Passing Style 与结果构造](../../notes/compile/mlir/dialects/linalg/destination_style.md) · [从 PyTorch 矩阵乘法到 Linalg](../../notes/compile/mlir/tutorials/pipelines/frontend.md)
-34. MemRef 与视图　参阅 [存储对象与索引访问](../../notes/compile/mlir/dialects/memref/storage.md) · [布局、偏移与步长](../../notes/compile/mlir/dialects/memref/layout.md) · [Subview 与别名关系](../../notes/compile/mlir/dialects/memref/views.md)
-35. 缓冲化的选择　参阅 [Tensor 到 Buffer 的表示变化](../../notes/compile/mlir/compiler/memory/bufferization.md) · [One-Shot Bufferization 的决策](../../notes/compile/mlir/compiler/memory/one_shot.md)
-36. One-Shot 的分析与改写　参阅 [One-Shot Bufferization 的决策](../../notes/compile/mlir/compiler/memory/one_shot.md) · [自定义操作接入 Bufferization](../../notes/compile/mlir/compiler/memory/custom_operations.md)
-37. 跨函数生命周期　参阅 [函数边界、所有权与释放](../../notes/compile/mlir/compiler/memory/ownership.md)
-38. 从标量运算到显式循环　参阅 [结构化计算到显式循环](../../notes/compile/mlir/compiler/lowering/loops.md) · [Arith：标量计算与数值语义](../../notes/compile/mlir/dialects/arith.md) · [Index 运算与尺寸计算](../../notes/compile/mlir/dialects/math/index_arithmetic.md) · [标量数学、指数与数值实现](../../notes/compile/mlir/dialects/math/scalar_math.md) · [复数语义与标量展开](../../notes/compile/mlir/dialects/math/complex.md)
-39. 从 LLVM 方言到 LLVM IR　参阅 [LLVM 类型、指针与低层操作](../../notes/compile/mlir/dialects/llvm/operations.md) · [DataLayout 与 MemRef 描述符](../../notes/compile/mlir/dialects/llvm/data_layout.md) · [LLVM Dialect 与 LLVM IR](../../notes/compile/mlir/dialects/llvm/translation.md)
-40. 宿主如何调用生成程序　参阅 [类型降低、ABI 与函数边界](../../notes/compile/mlir/compiler/lowering/abi.md) · [Translation、JIT 与 AOT](../../notes/compile/mlir/compiler/lowering/execution.md) · [Linalg 到 CPU 的最小执行链](../../notes/compile/mlir/tutorials/pipelines/cpu.md) · [从张量计算到执行结果](../../notes/compile/mlir/tutorials/pipelines/overview.md)
-
-**结构化调度与依赖**
-
-41. Affine 子集　参阅 [Affine Map、维度与符号](../../notes/compile/mlir/dialects/affine/maps.md) · [Integer Set 与循环域](../../notes/compile/mlir/dialects/affine/domains.md) · [Affine 循环与依赖分析边界](../../notes/compile/mlir/dialects/affine/loops_analysis.md)
-42. 从结果切片反推计算　参阅 [迭代空间与访问映射](../../notes/compile/mlir/dialects/linalg/iteration_maps.md) · [切片与张量更新](../../notes/compile/mlir/dialects/tensor/slices.md)
-43. 分块与融合的实现　参阅 [Tiling 与边界处理](../../notes/compile/mlir/compiler/optimization/tiling.md) · [Fusion 与计算重排](../../notes/compile/mlir/compiler/optimization/fusion.md)
-44. 并行结果与调度合法性　参阅 [循环交换、并行化与归约次序](../../notes/compile/mlir/compiler/optimization/interchange.md) · [并行归约与张量结果组装](../../notes/compile/mlir/dialects/scf/parallel_results.md)
-45. Transform 方言与调度程序　参阅 [Transform Dialect 与显式调度](../../notes/compile/mlir/compiler/optimization/transform.md)
-
-**向量与设备程序**
-
-46. 向量的值与边界　参阅 [向量值与元素组织](../../notes/compile/mlir/dialects/vector/values.md) · [Transfer、Mask 与边界](../../notes/compile/mlir/dialects/vector/transfer_mask.md)
-47. 向量运算的目标选择　参阅 [向量化与目标降低](../../notes/compile/mlir/compiler/optimization/vectorization.md) · [归约、收缩与目标形态](../../notes/compile/mlir/dialects/vector/reduction_contract.md) · [调度选择与性能解释](../../notes/compile/mlir/compiler/optimization/performance.md)
-48. 并行工作怎样落到线程　参阅 [并行工作到执行层次](../../notes/compile/mlir/compiler/targets/parallel_mapping.md) · [Kernel 与执行层次](../../notes/compile/mlir/dialects/gpu/execution.md)
-49. 设备存储与数据搬运　参阅 [设备布局与数据搬运](../../notes/compile/mlir/compiler/targets/layout_transfer.md) · [地址空间与设备存储](../../notes/compile/mlir/dialects/gpu/memory_spaces.md)
-50. 同步与异步流水　参阅 [同步与异步操作](../../notes/compile/mlir/dialects/gpu/synchronization.md) · [同步、异步依赖与流水](../../notes/compile/mlir/compiler/targets/pipelining.md)
-51. 从设备模块到宿主启动　参阅 [Host 与 Device 编译及启动](../../notes/compile/mlir/compiler/targets/host_device.md)
-52. 换到显式存储的机器　参阅 [NPU 表示与执行约束](../../notes/compile/mlir/compiler/targets/npu_constraints.md) · [参数存储、类型身份与接口消费](../../notes/compile/mlir/compiler/ir_definition/storage_interfaces.md)
-
-**开发调试与交付工具**
-
-53. 从失败管线回到源码　参阅 [阅读、验证 IR 与定位源码](../../notes/compile/mlir/guides/inspecting_ir.md) · [从失败 Pipeline 到最小复现](../../notes/compile/mlir/guides/debugging.md) · [沿一个变化阅读 MLIR 源码](../../notes/compile/mlir/guides/source_reading.md) · [回归测试与证据层次](../../notes/compile/mlir/guides/regression_tests.md) · [数值误差、边界输入与性能证据](../../notes/compile/mlir/guides/numerics_performance.md)
-54. 跨语言工具和对象生命周期　参阅 [C API 与工具中的 IR 所有权](../../notes/compile/mlir/guides/c_api.md) · [Python 绑定中的构造、变换与生命周期](../../notes/compile/mlir/guides/python_bindings.md)
-55. 字节码与版本演进　参阅 [Bytecode 与方言版本升级](../../notes/compile/mlir/guides/bytecode.md)
-56. 插件与运行时定义　参阅 [插件注册与动态方言的边界](../../notes/compile/mlir/guides/plugins.md) · [IRDL 中的定义与约束求值](../../notes/compile/mlir/dialects/extensions/irdl.md)
-
-**领域表示与研究方法**
-
-57. 图操作与结构化计算　参阅 [StableHLO、TOSA 与后端可优化表示](../../notes/compile/mlir/dialects/extensions/graph_ir.md) · [从 PyTorch 矩阵乘法到 Linalg](../../notes/compile/mlir/tutorials/pipelines/frontend.md)
-58. 量化类型与整数实现　参阅 [量化类型与整数计算的边界](../../notes/compile/mlir/dialects/extensions/quantization.md)
-59. 稀疏表示与迭代生成　参阅 [稀疏编码与按存储坐标生成循环](../../notes/compile/mlir/dialects/extensions/sparse.md)
-60. 领域抽象的取舍　参阅 [区域、循环与调用的接口协议](../../notes/compile/mlir/compiler/ir_definition/region_interfaces.md) · [通用语义：Trait 与 Interface](../../notes/compile/mlir/compiler/ir_definition/traits_interfaces.md)
-61. 在何处失去了一次优化机会　参阅 [Fusion 与计算重排](../../notes/compile/mlir/compiler/optimization/fusion.md) · [调度选择与性能解释](../../notes/compile/mlir/compiler/optimization/performance.md)
-
-**独立贯通的算子实践**
-
-62. Softmax 中间结果的命运　参阅 [归约与 Softmax 的结构化表示](../../notes/compile/mlir/tutorials/kernels/reduction_softmax.md) · [Softmax 的存储与融合](../../notes/compile/mlir/tutorials/kernels/softmax_storage.md)
-63. 矩阵乘法从计算块到机器　参阅 [Matmul 的分块、累加与复用](../../notes/compile/mlir/tutorials/kernels/matmul.md)
-64. 注意力的两种实现　参阅 [Attention 的计算与中间存储](../../notes/compile/mlir/tutorials/kernels/attention.md) · [在线 Softmax 与分块 Attention](../../notes/compile/mlir/tutorials/kernels/online_attention.md)
+参阅　[从张量计算到执行结果](../../notes/compile/mlir/tutorials/pipelines/overview.md)
 
 </details>
 
-<details>
+<details id="chapter-mlir-2" class="outline-chapter" data-keys="operation">
+<summary><span>2</span><strong>MLIR 的对象模型与定义使用关系</strong><small>正文</small></summary>
+<p class="chapter-points">沿 Module、函数、Region、Block 找到一条 Operation · 从两个操作数槽回到同一个 Value · 结果与块参数、包含关系与使用关系 · 用通用形式拆开自定义语法，重新解析后怎样辨认同一段计算</p>
+
+- 正文　[MLIR 的对象模型与定义使用关系](../../book/courses/mlir/representation/ir-model.md)
+
+参阅　[Builtin：模块与公共基础](../../notes/compile/mlir/dialects/builtin.md) · [阅读、验证 IR 与定位源码](../../notes/compile/mlir/guides/inspecting_ir.md)
+
+</details>
+
+<details id="chapter-mlir-3" class="outline-chapter" data-keys="opbuilder">
+<summary><span>3</span><strong>用 OpBuilder 构造第一个 MLIR 函数</strong><small>正文</small></summary>
+<p class="chapter-points">函数签名和入口参数 · 同一 MLIRContext 里的类型、常量属性与源位置 · 用 Builder 设置插入点，创建记录源位置的加法和返回操作 · 将缺少终结操作的中间状态与最终验证失败分开</p>
+
+- 正文　[用 OpBuilder 构造第一个 MLIR 函数](../../book/courses/mlir/representation/building-ir.md)
+
+参阅　[类型、Attribute 与 Properties](../../notes/compile/mlir/core/types_attributes.md) · [C++ IR API：从读取对象到安全地修改 IR](../../notes/compile/mlir/compiler/transforms/ir_api.md)
+
+</details>
+
+<details id="chapter-mlir-4" class="outline-chapter" data-keys="blockargument">
+<summary><span>4</span><strong>SSA 与块参数</strong><small>正文</small></summary>
+<p class="chapter-points">两条可达路径给 x 不同的定义 · 比较谓词和条件边 · 后继实参与块参数逐项对应 · 原值仍可共用，新值需要汇合 · 只在左边定义的值为何不能在出口直接使用 · 支配与图区域的适用范围</p>
+
+- 正文　[SSA 与块参数](../../book/courses/mlir/representation/values-ssa.md)
+
+参阅　[CF 与沿边传值](../../notes/compile/mlir/dialects/cf.md) · [Arith：标量计算与数值语义](../../notes/compile/mlir/dialects/arith.md)
+
+</details>
+
+<details id="chapter-mlir-5" class="outline-chapter" data-keys="scf、scf.if">
+<summary><span>5</span><strong>scf.if 怎样从选中的区域取得结果</strong><small>正文</small></summary>
+<p class="chapter-points">同一选择从 cf 到 scf.if · 由父操作决定入口、捕获和退出 · yield 与函数返回 · select 两个输入何时已求值 · 多块 execute_region 与多路 index_switch 的出口</p>
+
+- 正文　[scf.if 怎样从选中的区域取得结果](../../book/courses/mlir/representation/region-results.md)
+
+参阅　[多块区域与多路选择](../../notes/compile/mlir/dialects/scf/regions_switch.md)
+
+</details>
+
+<details id="chapter-mlir-6" class="outline-chapter" data-keys="scf.for">
+<summary><span>6</span><strong>循环携带的值</strong><small>正文</small></summary>
+<p class="chapter-points">以正数之和推导前缀不变量 · scf.for 的初值、迭代参数、回传和结果 · 空输入与原样回传的错误循环 · 展开为 CFG 时的索引和值 · scf.while 两个区域可传递不同类型序列 · 从空张量到完整矩阵的覆盖不变量</p>
+
+- 正文　[循环携带的值](../../book/courses/mlir/representation/loop-carried-values.md)
+
+参阅　[贯通教程：从算法读懂 MLIR](../../notes/compile/mlir/tutorials/reading_ir.md) · [SCF While：两区域循环协议](../../notes/compile/mlir/dialects/scf/while.md)
+
+</details>
+
+<details id="chapter-mlir-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>符号表、作用域与区域隔离</strong><small>正文</small></summary>
+<p class="chapter-points">Operation 的直接输入、捕获、包含与执行 · 从函数签名读直接与间接调用 · SSA 引用、符号路径和可见性 · 嵌套符号表、查找起点与重命名 · 可以捕获外层值的区域和隔离操作 · 调用关系图为何不同于包含树</p>
+
+- 正文　[符号表、作用域与区域隔离](../../book/courses/mlir/representation/symbols.md)
+
+参阅　[Func：定义、调用与返回](../../notes/compile/mlir/dialects/func.md)
+
+</details>
+
+<details id="chapter-mlir-8" class="outline-chapter" data-keys="mlir 前端">
+<summary><span>8</span><strong>从语法树生成 MLIR 并验证结果</strong><small>正文</small></summary>
+<p class="chapter-points">把绑定好的声明映到当前值，退出作用域时移去局部绑定 · 每条路径交回可继续插入的块和环境 · 两侧继续、只有一侧继续、两侧都返回 · 何时传新块参数，何时恢复外层插入点 · 用延续生成嵌套选择、比较公共出口和静态膨胀 · 为一个计数循环造出初值、迭代参数、回边和出口 · 拒绝缺失返回，定位生成错误 · 源文件到 CPU 的四路对照 · 陌生函数的独立构造</p>
+
+- 正文　[从语法树生成带块参数的 SSA](../../book/courses/mlir/representation/from-tree.md)
+- 正文　[在嵌套的 scf.if 中处理提前返回](../../book/courses/mlir/representation/structured.md)
+- 正文　[从源文件到 CPU，怎样验证编译结果](../../book/courses/mlir/representation/source-to-cpu.md)
+
+参阅　[C++ IR API：从读取对象到安全地修改 IR](../../notes/compile/mlir/compiler/transforms/ir_api.md)
+
+</details>
+
+<p id="topic-mlir-2" class="outline-topic"><span>修改 IR、组织规则与管线</span><a href="#course-mlir">回到课首 ↑</a></p>
+
+<details id="chapter-mlir-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>修改 IR 与编写回归测试</strong><small>可参阅</small></summary>
+<p class="chapter-points">给定一个能运行的函数 Pass，先读输入和期望结果 · 遍历时辨认 use 和 user · 转接所有使用、删除旧操作、避免迭代器失效 · 写一项应变和一项不应变的回归，稍后补齐驱动器</p>
+
+参阅　[C++ IR API：从读取对象到安全地修改 IR](../../notes/compile/mlir/compiler/transforms/ir_api.md) · [实现并测试一个小 Pass：从规则到编译器工具](../../notes/compile/mlir/tutorials/first_pass.md) · [回归测试与证据层次](../../notes/compile/mlir/guides/regression_tests.md) · [Pass 与 pipeline：组织一次 IR 变换](../../notes/compile/mlir/compiler/transforms/passes.md)
+
+</details>
+
+<details id="chapter-mlir-10" class="outline-chapter" data-keys="irmapping">
+<summary><span>10</span><strong>IR 移动与克隆中的引用、支配和作用域</strong><small>可参阅</small></summary>
+<p class="chapter-points"><b>移动与支配</b>　操作换位置后哪些引用仍有效 · 插入成功而定义不能支配使用的反例 · 同步维护后继、边实参和块参数</p>
+<p class="chapter-points"><b>克隆与引用</b>　IRMapping 如何区分内部定义与外部捕获 · 克隆区域后逐项核对新旧引用 · 结构验证通过却引用了错误的外部值</p>
+<p class="chapter-points"><b>符号作用域</b>　符号改名与未知使用者 · 区分符号引用和 SSA 操作数</p>
+
+参阅　[C++ IR API：从读取对象到安全地修改 IR](../../notes/compile/mlir/compiler/transforms/ir_api.md) · [CFG 克隆、移动与符号维护](../../notes/compile/mlir/compiler/transforms/ir_maintenance.md) · [支配、活跃性与操作移动](../../notes/compile/mlir/compiler/analysis/dominance_liveness.md)
+
+</details>
+
+<details id="chapter-mlir-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>副作用与可推测执行</strong><small>可参阅</small></summary>
+<p class="chapter-points">同一地址的两次读取 · 效果的资源、作用对象和阶段 · 递归效果与未知操作 · 无人使用、重复求值和原本不执行的路径 · 为什么删除、复制、提前执行需要不同前提</p>
+
+参阅　[内存、效果与优化边界](../../notes/compile/mlir/core/effects.md) · [效果的对象、资源与阶段](../../notes/compile/mlir/compiler/analysis/resources_effects.md)
+
+</details>
+
+<details id="chapter-mlir-12" class="outline-chapter" data-keys="rewriting、patternrewriter">
+<summary><span>12</span><strong>改写模式、折叠与规范化</strong><small>可参阅</small></summary>
+<p class="chapter-points">把修改写成 RewritePattern · 匹配失败和修改通知 · fold 的结果与原地更新 · 两条规则如何互相使能或造成循环 · 遍历、贪心、收益和迭代上限对最终形态的影响</p>
+
+参阅　[PatternRewriter：把一次 IR 修改写成可应用的规则](../../notes/compile/mlir/compiler/transforms/rewriting.md) · [改写驱动：规则如何协作与收敛](../../notes/compile/mlir/compiler/transforms/rewrite_drivers.md)
+
+</details>
+
+<details id="chapter-mlir-13" class="outline-chapter" data-keys="pdll">
+<summary><span>13</span><strong>声明式改写的 DRR、PDL 与 PDLL</strong><small>可参阅</small></summary>
+<p class="chapter-points">先认出工具里定义好的 my.add 和模式中的 AddOp · 树形 DRR 如何成为生成代码 · PDL 的绑定和约束 · 从 PDLL 源码追到执行器 · 共享子表达式与多使用者令哪条匹配失败 · 哪部分判断仍需手写</p>
+
+参阅　[声明式改写：DRR、PDL 与 PDLL](../../notes/compile/mlir/compiler/transforms/declarative_patterns.md) · [自定义操作与 Dialect 接入](../../notes/compile/mlir/compiler/ir_definition/dialect_basics.md)
+
+</details>
+
+<details id="chapter-mlir-14" class="outline-chapter" data-keys="pass、mlir 架构、passmanager">
+<summary><span>14</span><strong>Pass 管线与分析失效</strong><small>可参阅</small></summary>
+<p class="chapter-points">从工具注册到 OperationPass、嵌套锚点和运行选项 · 跨函数访问与并行边界 · 调换规范化和小 Pass 的顺序 · 查询缓存、显式保留、重算与错误传播 · 框架、方言、算法与应用驱动怎样组成一套编译器</p>
+
+参阅　[Pass 与 pipeline：组织一次 IR 变换](../../notes/compile/mlir/compiler/transforms/passes.md) · [分析结果的缓存与失效](../../notes/compile/mlir/compiler/analysis/caching.md) · [实现并测试一个小 Pass：从规则到编译器工具](../../notes/compile/mlir/tutorials/first_pass.md)
+
+</details>
+
+<p id="topic-mlir-3" class="outline-topic"><span>把一项新语义做成方言</span><a href="#course-mlir">回到课首 ↑</a></p>
+
+<details id="chapter-mlir-15" class="outline-chapter" data-keys="dialect、ods">
+<summary><span>15</span><strong>从语义到操作定义</strong><small>可参阅</small></summary>
+<p class="chapter-points">区分一条 my.add 实例和它的定义 · 跟踪 ODS、生成声明与定义、编译链接和 Dialect 注册 · 比较带注册和缺注册的工具 · my.clamp 的操作数、静态边界、构造器、验证顺序与非法区间</p>
+
+参阅　[自定义操作与 Dialect 接入](../../notes/compile/mlir/compiler/ir_definition/dialect_basics.md) · [操作定义：语义、字段与验证](../../notes/compile/mlir/compiler/ir_definition/op_definition.md)
+
+</details>
+
+<details id="chapter-mlir-16" class="outline-chapter" data-keys="">
+<summary><span>16</span><strong>可变段与装配格式</strong><small>可参阅</small></summary>
+<p class="chapter-points">两组变长输入和一个可选初值 · 分段长度怎样参与存储和访问 · 固有属性、可丢弃属性与 Properties 的存储 · 自定义语法的歧义、可选组、解析诊断 · 用通用打印检查往返信息</p>
+
+参阅　[可变参数分组与操作属性存储](../../notes/compile/mlir/compiler/ir_definition/complex_ods.md) · [解析与打印：文本和 IR 对象的对应](../../notes/compile/mlir/compiler/ir_definition/assembly_format.md)
+
+</details>
+
+<details id="chapter-mlir-17" class="outline-chapter" data-keys="">
+<summary><span>17</span><strong>类型和属性的内部实现</strong><small>可参阅</small></summary>
+<p class="chapter-points">区间属于操作、属性还是类型 · 存储键的等价性与唯一化 · 数组参数、分配器与生命周期 · 递归类型的受限可变性 · 第二个消费者能否依赖范围保证</p>
+
+参阅　[自定义 Attribute 与 Type：参数与结果契约](../../notes/compile/mlir/compiler/ir_definition/types_attributes.md) · [参数存储、类型身份与接口消费](../../notes/compile/mlir/compiler/ir_definition/storage_interfaces.md) · [类型、Attribute 与 Properties](../../notes/compile/mlir/core/types_attributes.md)
+
+</details>
+
+<details id="chapter-mlir-18" class="outline-chapter" data-keys="">
+<summary><span>18</span><strong>带 Region 的新操作</strong><small>可参阅</small></summary>
+<p class="chapter-points">从执行一次的容器规定参数、捕获、yield 和结果 · 结构验证与跨区域验证 · 改为可能执行零次时谁提供默认结果 · 画出执行与跳过两组合法出口</p>
+
+参阅　[Region 操作：执行协议、传值与验证](../../notes/compile/mlir/compiler/ir_definition/regions_assembly.md)
+
+</details>
+
+<details id="chapter-mlir-19" class="outline-chapter" data-keys="regionbranchopinterface、trait、interface">
+<summary><span>19</span><strong>Trait 与 Interface 如何让通用算法读懂方言</strong><small>可参阅</small></summary>
+<p class="chapter-points"><b>操作对通用算法的承诺</b>　Trait、操作接口、类型接口与方言接口各约束谁 · 比较三种限幅操作的结果类型与 StaticBounds</p>
+<p class="chapter-points"><b>接口查询与外部模型</b>　注册时机 · 把同一项查询分别交给内建实现、外部模型与未提供接口的操作</p>
+<p class="chapter-points"><b>跨区域的控制和值</b>　RegionBranchOpInterface 向求解器提供哪些信息 · 缺少信息与错误承诺的不同后果</p>
+
+参阅　[通用语义：Trait 与 Interface](../../notes/compile/mlir/compiler/ir_definition/traits_interfaces.md) · [区域、循环与调用的接口协议](../../notes/compile/mlir/compiler/ir_definition/region_interfaces.md)
+
+</details>
+
+<details id="chapter-mlir-20" class="outline-chapter" data-keys="">
+<summary><span>20</span><strong>从类型推断到动态形状</strong><small>可参阅</small></summary>
+<p class="chapter-points">推断结果类型能确定哪些维度 · 为未知维度构造运行期的尺寸值 · 两个动态轴之间尚缺的等式 · Shape、约束、witness 及其使用位置 · 细化后修复已有使用</p>
+
+参阅　[结果类型推导与运行时形状](../../notes/compile/mlir/compiler/ir_definition/type_shape_inference.md) · [Shape 计算、约束与 Witness](../../notes/compile/mlir/dialects/extensions/shape.md)
+
+</details>
+
+<p id="topic-mlir-4" class="outline-topic"><span>让分析决定一次变换</span><a href="#course-mlir">回到课首 ↑</a></p>
+
+<details id="chapter-mlir-21" class="outline-chapter" data-keys="">
+<summary><span>21</span><strong>支配、活跃性与别名查询</strong><small>可参阅</small></summary>
+<p class="chapter-points">值的支配、活跃性与沿边使用 · 从函数内的值到跨过程调用 · 相同 SSA 地址上的内存内容可能变化 · 别名与 ModRef · 不能重用上一次读取时能否转发刚写入的值</p>
+
+参阅　[支配、活跃性与操作移动](../../notes/compile/mlir/compiler/analysis/dominance_liveness.md) · [别名、效果与内存依赖](../../notes/compile/mlir/compiler/analysis/alias_effects.md)
+
+</details>
+
+<details id="chapter-mlir-22" class="outline-chapter" data-keys="dataflowsolver">
+<summary><span>22</span><strong>用 DataFlowSolver 构造数据流分析</strong><small>可参阅</small></summary>
+<p class="chapter-points"><b>手算一个固定点</b>　从块的输入输出方程到稀疏 SSA 求解 · 用整除性区分入口、尚无贡献和无法证明 · 分析高度和收敛</p>
+<p class="chapter-points"><b>求解器怎样推进</b>　合流、传递、依赖登记与重新入队 · 可执行边、区域入口和回传 · 漏登记一条依赖时谁得不到更新</p>
+
+参阅　[数据流事实的传播与收敛](../../notes/compile/mlir/compiler/analysis/dataflow.md)
+
+</details>
+
+<details id="chapter-mlir-23" class="outline-chapter" data-keys="">
+<summary><span>23</span><strong>从查询到 CSE、DCE 和 LICM</strong><small>可参阅</small></summary>
+<p class="chapter-points">相同表达式、可用定义和期间的写入 · 哪个无用结果连同操作都能删除 · 零次循环与可能失败的计算 · 从手工结论回查具体实现采用了哪些判断</p>
+
+参阅　[CSE、DCE 与 LICM 的合法性](../../notes/compile/mlir/compiler/analysis/legality.md)
+
+</details>
+
+<details id="chapter-mlir-24" class="outline-chapter" data-keys="staticbounds">
+<summary><span>24</span><strong>用取值上界简化整数比较</strong><small>可参阅</small></summary>
+<p class="chapter-points">实现有符号 i32 的上界判断 · 接入常量、StaticBounds 和未知调用 · 区分不可达边与迟到的回边 · 观察 CFG 块参数与 SCF 区域结果 · 稳定后只替换有证明的比较，保留可见效果 · 废弃旧状态，再求解并比较执行结果 · 换成区间与张量形状，辨认能复用的求解过程和丢失的关系</p>
+
+参阅　[数据流事实的传播与收敛](../../notes/compile/mlir/compiler/analysis/dataflow.md) · [通用语义：Trait 与 Interface](../../notes/compile/mlir/compiler/ir_definition/traits_interfaces.md)
+
+</details>
+
+<p id="topic-mlir-5" class="outline-topic"><span>跨方言转换</span><a href="#course-mlir">回到课首 ↑</a></p>
+
+<details id="chapter-mlir-25" class="outline-chapter" data-keys="conversion、dialect conversion、方言转换">
+<summary><span>25</span><strong>目标合法性与操作改写</strong><small>可参阅</small></summary>
+<p class="chapter-points">为限幅选择合法目标和展开式 · 静态、动态与未知操作 · 部分、完整和分析转换的区别 · 原操作与 adaptor 各能提供什么 · 一条规则成功后仍有非法操作 · 合法化的范围与值的去向</p>
+
+参阅　[Dialect Conversion：操作转换与目标合法性](../../notes/compile/mlir/compiler/conversion/operation_conversion.md)
+
+</details>
+
+<details id="chapter-mlir-26" class="outline-chapter" data-keys="typeconverter">
+<summary><span>26</span><strong>类型转换与签名</strong><small>可参阅</small></summary>
+<p class="chapter-points">从带范围的类型到裸整数，保证还留在哪里 · TypeConverter 的规则顺序、失败和保留原类型 · 一项映射到零项、一项或多项 · 形参、返回列表和入口块的签名转换</p>
+
+参阅　[类型转换与函数签名](../../notes/compile/mlir/compiler/conversion/type_conversion.md)
+
+</details>
+
+<details id="chapter-mlir-27" class="outline-chapter" data-keys="">
+<summary><span>27</span><strong>跨越调用、分支与区域的类型转换</strong><small>可参阅</small></summary>
+<p class="chapter-points">沿定义、调用和 return 双向追踪 · 入口与普通块、跳转实参与后继参数 · 区域出口和父操作结果 · 只改一端的失败 · 从 index 到目标宽度的签名变化</p>
+
+参阅　[调用与区域边界转换](../../notes/compile/mlir/compiler/conversion/boundaries.md)
+
+</details>
+
+<details id="chapter-mlir-28" class="outline-chapter" data-keys="materialization">
+<summary><span>28</span><strong>混合表示与物化</strong><small>可参阅</small></summary>
+<p class="chapter-points">一个新生产者同时接旧、新消费者 · 从使用位置判断需要哪种表示 · 源物化与目标物化 · 临时转换、消解条件与残留转换的诊断 · 何时需要真正的计算</p>
+
+参阅　[混合表示与边界衔接](../../notes/compile/mlir/compiler/conversion/materialization.md)
+
+</details>
+
+<details id="chapter-mlir-29" class="outline-chapter" data-keys="">
+<summary><span>29</span><strong>一对多类型转换与分量传递</strong><small>可参阅</small></summary>
+<p class="chapter-points"><b>分量从哪里来</b>　把 pair 拆成两项时记录旧操作数对应的结果范围 · 用重复提取同一个分量检查次序</p>
+<p class="chapter-points"><b>使用者怎样接收分量</b>　跨调用和 cf.br 逐项传递 · 增加一个带分支的使用者，逐边更新协议</p>
+
+参阅　[一个值到多个值的转换](../../notes/compile/mlir/compiler/conversion/one_to_many.md)
+
+</details>
+
+<details id="chapter-mlir-30" class="outline-chapter" data-keys="">
+<summary><span>30</span><strong>方言转换驱动器的搜索与回退</strong><small>可参阅</small></summary>
+<p class="chapter-points">合法化图与中间操作 · 递归合法性怎样划定处理范围 · 对照两条候选规则的失败、回退与外部副作用 · 分析模式和调试日志 · 按版本核对可见性</p>
+
+参阅　[复杂转换路径与框架行为](../../notes/compile/mlir/compiler/conversion/advanced.md)
+
+</details>
+
+<details id="chapter-mlir-31" class="outline-chapter" data-keys="">
+<summary><span>31</span><strong>合法程序也可能算错</strong><small>可参阅</small></summary>
+<p class="chapter-points">对照一次转换和分步转换 · 在同类型分量之间引入顺序错误 · 加法掩盖互换，减法暴露符号 · 以调用方的观察检验签名、承诺和结果 · 为外部 ABI 留包装层</p>
+
+参阅　[一个值到多个值的转换](../../notes/compile/mlir/compiler/conversion/one_to_many.md)
+
+</details>
+
+<p id="topic-mlir-6" class="outline-topic"><span>张量、缓冲与一条可调用的基线</span><a href="#course-mlir">回到课首 ↑</a></p>
+
+<details id="chapter-mlir-32" class="outline-chapter" data-keys="">
+<summary><span>32</span><strong>张量值与局部更新</strong><small>可参阅</small></summary>
+<p class="chapter-points">动态维度与运行期形状 · 从切片坐标还原原坐标 · 提取、插入和拼接 · collapse 与 expand 保持的元素次序 · 同时保留旧值和新值时，单看形状分不出的差异</p>
+
+参阅　[Tensor 值语义与形状](../../notes/compile/mlir/dialects/tensor/values_shapes.md) · [切片与张量更新](../../notes/compile/mlir/dialects/tensor/slices.md) · [形状变换与元素对应](../../notes/compile/mlir/dialects/tensor/reshape.md) · [从张量计算到执行结果](../../notes/compile/mlir/tutorials/pipelines/overview.md)
+
+</details>
+
+<details id="chapter-mlir-33" class="outline-chapter" data-keys="linalg">
+<summary><span>33</span><strong>Linalg 的索引映射与结构化计算</strong><small>可参阅</small></summary>
+<p class="chapter-points">从 linalg.generic 的迭代域、索引映射走进标量区域 · 广播、归约、收缩和命名操作 · outs 只提供形状还是还要读初值 · K 为零时的输出 · 从导入的矩阵乘法辨认这些事实</p>
+
+参阅　[迭代空间与访问映射](../../notes/compile/mlir/dialects/linalg/iteration_maps.md) · [广播、归约与矩阵乘法](../../notes/compile/mlir/dialects/linalg/structured_computations.md) · [Destination-Passing Style 与结果构造](../../notes/compile/mlir/dialects/linalg/destination_style.md) · [从 PyTorch 矩阵乘法到 Linalg](../../notes/compile/mlir/tutorials/pipelines/frontend.md)
+
+</details>
+
+<details id="chapter-mlir-34" class="outline-chapter" data-keys="">
+<summary><span>34</span><strong>MemRef 与视图</strong><small>可参阅</small></summary>
+<p class="chapter-points">对象、分配、访问和地址空间 · 从 offset 与 stride 计算元素地址 · 嵌套 subview 的复合 · 同一存储上不同视图的重叠 · 改变布局对调用者的影响</p>
+
+参阅　[存储对象与索引访问](../../notes/compile/mlir/dialects/memref/storage.md) · [布局、偏移与步长](../../notes/compile/mlir/dialects/memref/layout.md) · [Subview 与别名关系](../../notes/compile/mlir/dialects/memref/views.md)
+
+</details>
+
+<details id="chapter-mlir-35" class="outline-chapter" data-keys="bufferization">
+<summary><span>35</span><strong>缓冲化中的复用、分配与复制</strong><small>可参阅</small></summary>
+<p class="chapter-points">值更新与对缓冲区写入 · 目的操作数只是候选 · 旧值的最后一次读取和写后读冲突 · 区分复用、新分配并覆盖、新分配并复制 · 同一条更新改变返回要求后重算 · 写入、旧读与别名的关系</p>
+
+参阅　[Tensor 到 Buffer 的表示变化](../../notes/compile/mlir/compiler/memory/bufferization.md) · [One-Shot Bufferization 的决策](../../notes/compile/mlir/compiler/memory/one_shot.md)
+
+</details>
+
+<details id="chapter-mlir-36" class="outline-chapter" data-keys="one-shot bufferize、bufferizableopinterface">
+<summary><span>36</span><strong>为自定义操作接入 One-Shot Bufferize</strong><small>可参阅</small></summary>
+<p class="chapter-points"><b>实现接口</b>　为 my.add_one 补 BufferizableOpInterface · 报告读写、可能别名与必然等价 · 检查输入的可写性</p>
+<p class="chapter-points"><b>回查决定</b>　分析次序如何影响决定 · 逐个核对冲突诊断、实际分配和复制 · 遇到未知操作怎么办</p>
+
+参阅　[One-Shot Bufferization 的决策](../../notes/compile/mlir/compiler/memory/one_shot.md) · [自定义操作接入 Bufferization](../../notes/compile/mlir/compiler/memory/custom_operations.md)
+
+</details>
+
+<details id="chapter-mlir-37" class="outline-chapter" data-keys="">
+<summary><span>37</span><strong>跨函数生命周期</strong><small>可参阅</small></summary>
+<p class="chapter-points">函数边界如何限制原地写入 · 参数借用、返回别名与所有权约定 · 分支合流携带释放责任 · 区分 One-Shot 和释放流程 · 将一次访问追到最后一个使用者及真正释放的位置</p>
+
+参阅　[函数边界、所有权与释放](../../notes/compile/mlir/compiler/memory/ownership.md)
+
+</details>
+
+<details id="chapter-mlir-38" class="outline-chapter" data-keys="">
+<summary><span>38</span><strong>从标量运算到显式循环</strong><small>可参阅</small></summary>
+<p class="chapter-points">由索引映射恢复标量读写和循环 · 结构化控制流变为 CFG · 独立研读整数谓词、浮点约定与数学库 · Index 宽度、向上整除和溢出 · 复数算术展开与类型降低</p>
+
+参阅　[结构化计算到显式循环](../../notes/compile/mlir/compiler/lowering/loops.md) · [Arith：标量计算与数值语义](../../notes/compile/mlir/dialects/arith.md) · [Index 运算与尺寸计算](../../notes/compile/mlir/dialects/math/index_arithmetic.md) · [标量数学、指数与数值实现](../../notes/compile/mlir/dialects/math/scalar_math.md) · [复数语义与标量展开](../../notes/compile/mlir/dialects/math/complex.md)
+
+</details>
+
+<details id="chapter-mlir-39" class="outline-chapter" data-keys="">
+<summary><span>39</span><strong>从 LLVM 方言到 LLVM IR</strong><small>可参阅</small></summary>
+<p class="chapter-points">从块参数读到 PHI · 指针、地址计算与 DataLayout · 展开 MemRef 描述符，复算一次带步长访问 · 转换与翻译注册分别支持哪些操作 · 尚有残留方言时怎样定位失败</p>
+
+参阅　[LLVM 类型、指针与低层操作](../../notes/compile/mlir/dialects/llvm/operations.md) · [DataLayout 与 MemRef 描述符](../../notes/compile/mlir/dialects/llvm/data_layout.md) · [LLVM Dialect 与 LLVM IR](../../notes/compile/mlir/dialects/llvm/translation.md)
+
+</details>
+
+<details id="chapter-mlir-40" class="outline-chapter" data-keys="memrefcopy">
+<summary><span>40</span><strong>宿主如何调用生成程序</strong><small>可参阅</small></summary>
+<p class="chapter-points">先读一个标量签名从 index 到 i64 的具体实例 · 对照包装函数、展开参数和返回描述符 · JIT 符号解析与 AOT 链接 · 用非连续视图、错误步长和缺失运行库查错 · 结果、输入和释放分别核对</p>
+
+参阅　[类型降低、ABI 与函数边界](../../notes/compile/mlir/compiler/lowering/abi.md) · [Translation、JIT 与 AOT](../../notes/compile/mlir/compiler/lowering/execution.md) · [Linalg 到 CPU 的最小执行链](../../notes/compile/mlir/tutorials/pipelines/cpu.md) · [从张量计算到执行结果](../../notes/compile/mlir/tutorials/pipelines/overview.md)
+
+</details>
+
+<p id="topic-mlir-7" class="outline-topic"><span>结构化调度与依赖</span><a href="#course-mlir">回到课首 ↑</a></p>
+
+<details id="chapter-mlir-41" class="outline-chapter" data-keys="">
+<summary><span>41</span><strong>Affine 的映射、整数集与依赖</strong><small>可参阅</small></summary>
+<p class="chapter-points">用 SSA 值绑定维度与符号 · 仿射映射、整数集、三角域和分段边界 · 从地址相同与先后次序推导访问依赖 · 对照固定版本的查询 · 数据相关的下标失去了哪些条件</p>
+
+参阅　[Affine Map、维度与符号](../../notes/compile/mlir/dialects/affine/maps.md) · [Integer Set 与循环域](../../notes/compile/mlir/dialects/affine/domains.md) · [Affine 循环与依赖分析边界](../../notes/compile/mlir/dialects/affine/loops_analysis.md)
+
+</details>
+
+<details id="chapter-mlir-42" class="outline-chapter" data-keys="">
+<summary><span>42</span><strong>从结果切片反推计算</strong><small>可参阅</small></summary>
+<p class="chapter-points">由消费者迭代点求读取的中间值，再按写映射取逆像 · 余块的上下界与投影隐藏的归约轴 · 步长、窗口和带空洞的集合 · 多个消费者需要的并集 · 矩形覆盖多做了哪些工作 · 需求集合成立的条件</p>
+
+参阅　[迭代空间与访问映射](../../notes/compile/mlir/dialects/linalg/iteration_maps.md) · [切片与张量更新](../../notes/compile/mlir/dialects/tensor/slices.md)
+
+</details>
+
+<details id="chapter-mlir-43" class="outline-chapter" data-keys="tilinginterface">
+<summary><span>43</span><strong>分块与融合的实现</strong><small>可参阅</small></summary>
+<p class="chapter-points">沿 TilingInterface 从结果片段生成循环、切片与局部结果 · 区分逐元素内联和把生产者移入局部循环 · 读实际上下界和回写 · 新增外部结果后重查使用次数、重复计算和中间存储</p>
+
+参阅　[Tiling 与边界处理](../../notes/compile/mlir/compiler/optimization/tiling.md) · [Fusion 与计算重排](../../notes/compile/mlir/compiler/optimization/fusion.md)
+
+</details>
+
+<details id="chapter-mlir-44" class="outline-chapter" data-keys="">
+<summary><span>44</span><strong>并行结果与调度合法性</strong><small>可参阅</small></summary>
+<p class="chapter-points">从波前递推检查交换与分块 · 覆盖相同却先读了旧值 · scf.parallel 的贡献、归约次序与私有化 · scf.forall 的共享输出和不重叠写入 · 缓存复用与临时空间怎样改变收益</p>
+
+参阅　[循环交换、并行化与归约次序](../../notes/compile/mlir/compiler/optimization/interchange.md) · [并行归约与张量结果组装](../../notes/compile/mlir/dialects/scf/parallel_results.md)
+
+</details>
+
+<details id="chapter-mlir-45" class="outline-chapter" data-keys="transform dialect">
+<summary><span>45</span><strong>Transform 方言与调度程序</strong><small>可参阅</small></summary>
+<p class="chapter-points">把匹配、分块和融合写成另一段 IR · 句柄指向哪些对象，变换后哪些引用失效 · 跟踪重写、组合变换和处理不同失败 · 增加一项可复用的变换并比较直接调用 Pass 的结果 · 同一条打印为何失效</p>
+
+参阅　[Transform Dialect 与显式调度](../../notes/compile/mlir/compiler/optimization/transform.md)
+
+</details>
+
+<p id="topic-mlir-8" class="outline-topic"><span>向量与设备程序</span><a href="#course-mlir">回到课首 ↑</a></p>
+
+<details id="chapter-mlir-46" class="outline-chapter" data-keys="">
+<summary><span>46</span><strong>向量的值与边界</strong><small>可参阅</small></summary>
+<p class="chapter-points">从局部形状读多维 Vector · transfer 的排列、广播、填充值和掩码 · 末次读写哪些元素有效 · 与标量余块、拆维和逐元素降低对照 · 保持未覆盖的输出</p>
+
+参阅　[向量值与元素组织](../../notes/compile/mlir/dialects/vector/values.md) · [Transfer、Mask 与边界](../../notes/compile/mlir/dialects/vector/transfer_mask.md)
+
+</details>
+
+<details id="chapter-mlir-47" class="outline-chapter" data-keys="">
+<summary><span>47</span><strong>向量运算的目标选择</strong><small>可参阅</small></summary>
+<p class="chapter-points">从结构化计算生成向量 · 收缩与归约分别保留什么 · 浮点重结合的前提 · 虚拟形状和指令形状为何不同 · 在一份 LLVM IR 与汇编中定位模式的命中或展开</p>
+
+参阅　[向量化与目标降低](../../notes/compile/mlir/compiler/optimization/vectorization.md) · [归约、收缩与目标形态](../../notes/compile/mlir/dialects/vector/reduction_contract.md) · [调度选择与性能解释](../../notes/compile/mlir/compiler/optimization/performance.md)
+
+</details>
+
+<details id="chapter-mlir-48" class="outline-chapter" data-keys="gpu.launch">
+<summary><span>48</span><strong>从并行循环到 GPU 线程</strong><small>可参阅</small></summary>
+<p class="chapter-points">先按十项工作和每组四个线程画出尾组 · 从 scf.parallel 和 forall 的映射分别进入 gpu.launch · 线程与工作组索引、边界谓词、空工作和资源限制 · 沿捕获值找启动参数</p>
+
+参阅　[并行工作到执行层次](../../notes/compile/mlir/compiler/targets/parallel_mapping.md) · [Kernel 与执行层次](../../notes/compile/mlir/dialects/gpu/execution.md)
+
+</details>
+
+<details id="chapter-mlir-49" class="outline-chapter" data-keys="">
+<summary><span>49</span><strong>设备存储与数据搬运</strong><small>可参阅</small></summary>
+<p class="chapter-points">从逻辑转置追到实际地址 · 线程分工与存储布局 · 全局、组内和私有存储的寿命与可见范围 · 分配不会自动搬运数据 · 沿零填充追踪共享槽的写者和读者</p>
+
+参阅　[设备布局与数据搬运](../../notes/compile/mlir/compiler/targets/layout_transfer.md) · [地址空间与设备存储](../../notes/compile/mlir/dialects/gpu/memory_spaces.md)
+
+</details>
+
+<details id="chapter-mlir-50" class="outline-chapter" data-keys="">
+<summary><span>50</span><strong>同步与异步流水</strong><small>可参阅</small></summary>
+<p class="chapter-points">拆开组内屏障、异步完成和主机等待 · 尾部无有效元素的线程仍需参加哪些同步 · 标出双缓冲的写入、最后读取和复用 · 增加一级流水对等待和资源的影响</p>
+
+参阅　[同步与异步操作](../../notes/compile/mlir/dialects/gpu/synchronization.md) · [同步、异步依赖与流水](../../notes/compile/mlir/compiler/targets/pipelining.md)
+
+</details>
+
+<details id="chapter-mlir-51" class="outline-chapter" data-keys="">
+<summary><span>51</span><strong>从设备模块到宿主启动</strong><small>可参阅</small></summary>
+<p class="chapter-points">抽离 kernel 后沿 gpu.launch_func 找到设备符号 · 设备模块的目标属性、序列化与对象 · 主机桩、参数打包和运行时调用 · 从缺少镜像或符号追到第一处失败 · 核对分组交换的设备入口、宿主引用和未解析的运行库符号</p>
+
+参阅　[Host 与 Device 编译及启动](../../notes/compile/mlir/compiler/targets/host_device.md)
+
+</details>
+
+<details id="chapter-mlir-52" class="outline-chapter" data-keys="">
+<summary><span>52</span><strong>显式管理片上存储的 NPU 目标</strong><small>可参阅</small></summary>
+<p class="chapter-points">以一块矩阵的搬入、计算、搬出为边界 · 容量、对齐、指令粒度与事件 · 哪些约束可用通用类型或接口保留 · 在哪里需要目标操作 · 向 NPU 后端交付还未完成的决策</p>
+
+参阅　[NPU 表示与执行约束](../../notes/compile/mlir/compiler/targets/npu_constraints.md) · [参数存储、类型身份与接口消费](../../notes/compile/mlir/compiler/ir_definition/storage_interfaces.md)
+
+</details>
+
+<p id="topic-mlir-9" class="outline-topic"><span>开发调试与交付工具</span><a href="#course-mlir">回到课首 ↑</a></p>
+
+<details id="chapter-mlir-53" class="outline-chapter" data-keys="">
+<summary><span>53</span><strong>从失败管线回到源码</strong><small>可参阅</small></summary>
+<p class="chapter-points">把诊断、崩溃、错算和性能回退分别变成可复现条件 · 逐 Pass 对照与失败缩减 · 从注册、生成定义找到实际调用点 · 用 FileCheck 查值之间的关系，再用数值参考判别错误</p>
+
+参阅　[阅读、验证 IR 与定位源码](../../notes/compile/mlir/guides/inspecting_ir.md) · [从失败 Pipeline 到最小复现](../../notes/compile/mlir/guides/debugging.md) · [沿一个变化阅读 MLIR 源码](../../notes/compile/mlir/guides/source_reading.md) · [回归测试与证据层次](../../notes/compile/mlir/guides/regression_tests.md) · [数值误差、边界输入与性能证据](../../notes/compile/mlir/guides/numerics_performance.md)
+
+</details>
+
+<details id="chapter-mlir-54" class="outline-chapter" data-keys="">
+<summary><span>54</span><strong>跨语言工具和对象生命周期</strong><small>可参阅</small></summary>
+<p class="chapter-points">从 C API 持有、借用和转移所有权 · Python 构造、遍历与运行管线 · 子对象脱离父对象或被替换后，哪些句柄仍有效 · 将脚本原型接入独立工具</p>
+
+参阅　[C API 与工具中的 IR 所有权](../../notes/compile/mlir/guides/c_api.md) · [Python 绑定中的构造、变换与生命周期](../../notes/compile/mlir/guides/python_bindings.md)
+
+</details>
+
+<details id="chapter-mlir-55" class="outline-chapter" data-keys="mlir bytecode">
+<summary><span>55</span><strong>字节码与版本演进</strong><small>可参阅</small></summary>
+<p class="chapter-points">文本和字节码各依赖什么 · 资源、方言版本与自定义读写 · 用旧制品喂给新读者 · 兼容升级必须恢复哪些语义，何时应拒绝加载</p>
+
+参阅　[Bytecode 与方言版本升级](../../notes/compile/mlir/guides/bytecode.md)
+
+</details>
+
+<details id="chapter-mlir-56" class="outline-chapter" data-keys="irdl">
+<summary><span>56</span><strong>插件与运行时定义</strong><small>可参阅</small></summary>
+<p class="chapter-points">未加载、已注册与已加载的区别 · Pass、方言和依赖由谁提供 · 同一输入在两个工具中的解析与验证 · IRDL 的约束能保证什么 · 缺少计算或效果语义时消费者如何处理</p>
+
+参阅　[插件注册与动态方言的边界](../../notes/compile/mlir/guides/plugins.md) · [IRDL 中的定义与约束求值](../../notes/compile/mlir/dialects/extensions/irdl.md)
+
+</details>
+
+<p id="topic-mlir-10" class="outline-topic"><span>领域表示与研究方法</span><a href="#course-mlir">回到课首 ↑</a></p>
+
+<details id="chapter-mlir-57" class="outline-chapter" data-keys="">
+<summary><span>57</span><strong>从 TOSA 到 Linalg 的语义边界</strong><small>可参阅</small></summary>
+<p class="chapter-points">从 TOSA 的张量操作读到 Linalg 的索引和标量区 · 从映射判断分块器需要哪些输入 · 追踪动态形状与数值约束 · 用 StableHLO 的语义规范比较交换边界 · 区分可解析、已注册和可合法化 · 回查导入链的项目依赖</p>
+
+参阅　[StableHLO、TOSA 与后端可优化表示](../../notes/compile/mlir/dialects/extensions/graph_ir.md) · [从 PyTorch 矩阵乘法到 Linalg](../../notes/compile/mlir/tutorials/pipelines/frontend.md)
+
+</details>
+
+<details id="chapter-mlir-58" class="outline-chapter" data-keys="">
+<summary><span>58</span><strong>量化类型与整数实现</strong><small>可参阅</small></summary>
+<p class="chapter-points">从存储整数还原表达值 · 尺度、零点和按轴参数 · 追一次重标度、舍入与饱和 · 用边界值检验展开后的路径 · 尺度和零点放在类型、操作或属性时，谁来维护它们</p>
+
+参阅　[量化类型与整数计算的边界](../../notes/compile/mlir/dialects/extensions/quantization.md)
+
+</details>
+
+<details id="chapter-mlir-59" class="outline-chapter" data-keys="">
+<summary><span>59</span><strong>稀疏表示与迭代生成</strong><small>可参阅</small></summary>
+<p class="chapter-points">从坐标和空行推导压缩数组 · 逻辑维与存储层级 · 由编码决定迭代和输出装配 · 空行、隐式零与非零默认值怎样改变算法 · 观察生成循环，单列运行库依赖与成本</p>
+
+参阅　[稀疏编码与按存储坐标生成循环](../../notes/compile/mlir/dialects/extensions/sparse.md)
+
+</details>
+
+<details id="chapter-mlir-60" class="outline-chapter" data-keys="动态窗口、mlir 编译器走读">
+<summary><span>60</span><strong>领域抽象的取舍</strong><small>可参阅</small></summary>
+<p class="chapter-points">为同一带区域的计算设计专用循环树和可扩展操作 · 对照哪些非法状态能直接排除 · 逐一接入控制流、效果与分块接口 · 更换消费者后比较新增的实现和证明责任 · 回到第 14 章的职责图，检查真实编译器的分工</p>
+
+参阅　[区域、循环与调用的接口协议](../../notes/compile/mlir/compiler/ir_definition/region_interfaces.md) · [通用语义：Trait 与 Interface](../../notes/compile/mlir/compiler/ir_definition/traits_interfaces.md)
+
+</details>
+
+<details id="chapter-mlir-61" class="outline-chapter" data-keys="">
+<summary><span>61</span><strong>在何处失去了一次优化机会</strong><small>可参阅</small></summary>
+<p class="chapter-points">固定程序、目的机器与观察方式 · 比较早降、保留结构以及显式调度 · 以外部使用者、未知操作和反向依赖分离拒绝原因 · 构造反例并消融 · 分开报告可证明范围、编译代价和生成代码 · 固定同一个转置读再比较布局方案，辨认改变输入语义的对照能证明什么</p>
+
+参阅　[Fusion 与计算重排](../../notes/compile/mlir/compiler/optimization/fusion.md) · [调度选择与性能解释](../../notes/compile/mlir/compiler/optimization/performance.md)
+
+</details>
+
+<p id="topic-mlir-11" class="outline-topic"><span>独立贯通的算子实践</span><a href="#course-mlir">回到课首 ↑</a></p>
+
+<details id="chapter-mlir-62" class="outline-chapter" data-keys="">
+<summary><span>62</span><strong>Softmax 中间结果的命运</strong><small>可参阅</small></summary>
+<p class="chapter-points">最大值与归约初值 · 指数结果由谁读、何时最后使用 · 全张量、按行存储和重算 · 让调用者额外索取一个中间结果 · 用数值与实际分配核对调度</p>
+
+参阅　[归约与 Softmax 的结构化表示](../../notes/compile/mlir/tutorials/kernels/reduction_softmax.md) · [Softmax 的存储与融合](../../notes/compile/mlir/tutorials/kernels/softmax_storage.md)
+
+</details>
+
+<details id="chapter-mlir-63" class="outline-chapter" data-keys="">
+<summary><span>63</span><strong>矩阵乘法从计算块到机器</strong><small>可参阅</small></summary>
+<p class="chapter-points">从一块输出回溯输入复用与完整归约 · 非零初值和 K 余块 · 对照分块和展开两份调度 · 追累加器到实际代码 · 用非整除尺寸和独立参考辨认漏项</p>
+
+参阅　[Matmul 的分块、累加与复用](../../notes/compile/mlir/tutorials/kernels/matmul.md)
+
+</details>
+
+<details id="chapter-mlir-64" class="outline-chapter" data-keys="">
+<summary><span>64</span><strong>Attention 的分数矩阵与在线归一化</strong><small>可参阅</small></summary>
+<p class="chapter-points">先从完整分数矩阵说明形状、掩码和寿命 · 用变大的块最大值推导旧状态重标度 · 把分母和向量累加器落到循环及存储 · 空块与全遮蔽行的约定 · 核对数值、空间和可见输出</p>
+
+参阅　[Attention 的计算与中间存储](../../notes/compile/mlir/tutorials/kernels/attention.md) · [在线 Softmax 与分块 Attention](../../notes/compile/mlir/tutorials/kernels/online_attention.md)
+
+</details>
+
+</details>
+
+<details id="course-llvm-middle-end" class="outline-course" data-keys="LLVM 中端、LLVM中端、LLVM IR、MemorySSA、向量化、ScalarEvolution、LCSSA、SLP、自动向量化、LTO、自动并行化">
 <summary>LLVM 中端与优化管线 <small>· 18 章</small></summary>
 
 LLVM IR、分析维护、循环和自动向量化、跨过程优化。用 Clang 到对象文件的完整调用检验一次中端改动
 
-**从表示到优化管线**
+<nav class="topic-jumps" aria-label="LLVM 中端与优化管线的专题"><a href="#topic-llvm-middle-end-1">从表示到优化管线</a><a href="#topic-llvm-middle-end-2">循环分析与自动向量化</a><a href="#topic-llvm-middle-end-3">过程与模块边界</a><a href="#topic-llvm-middle-end-4">从源语言承诺到机器程序</a></nav>
 
-1. LLVM IR 与观测工具
-2. 哪些改写会越过语义边界
-3. 中端管线与分析管理
-4. 从栈槽到标量
-5. 内存优化
-6. 维护内存分析
+<p id="topic-llvm-middle-end-1" class="outline-topic"><span>从表示到优化管线</span><a href="#course-llvm-middle-end">回到课首 ↑</a></p>
 
-**循环分析与自动向量化**
-
-7. 循环规范化和标量演化 ScalarEvolution
-8. 依赖和循环版本化　参阅 [循环优化](../../notes/compile/traditional/loop_optimization.md)
-9. 从不变量外提到循环重构
-10. 循环向量化
-11. SLP 与直线代码
-12. 从向量化到自动并行化
-13. 一次向量化决定的全程复核
-
-**过程与模块边界**
-
-14. 跨过程优化
-15. 整条管线的成败
-
-**从源语言承诺到机器程序**
-
-16. Clang 把哪些事实交给中端
-17. 从优化报告追到运行路径
-18. 修改中端后重新交付
+<details id="chapter-llvm-middle-end-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>LLVM IR 与观测工具</strong><small>规划中</small></summary>
+<p class="chapter-points">模块和函数 · SSA、类型与内存 · 数据布局和语义标记 · 逐 Pass 查看 IR</p>
 
 </details>
 
-<details>
+<details id="chapter-llvm-middle-end-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>LLVM 的溢出、poison 与 freeze</strong><small>规划中</small></summary>
+<p class="chapter-points">整型溢出约定 · poison、undef 与 freeze · 指针和对象范围 · 约束如何经由一条指令传给后续变换</p>
+
+</details>
+
+<details id="chapter-llvm-middle-end-3" class="outline-chapter" data-keys="new pass manager">
+<summary><span>3</span><strong>中端管线与分析管理</strong><small>规划中</small></summary>
+<p class="chapter-points">函数、循环和模块管线 · 分析请求与缓存 · 保留与失效 · 定位第一处变化</p>
+
+</details>
+
+<details id="chapter-llvm-middle-end-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>从栈槽到标量</strong><small>规划中</small></summary>
+<p class="chapter-points">局部对象的分解 · mem2reg · 指令合并 · 常量传播与删除</p>
+
+</details>
+
+<details id="chapter-llvm-middle-end-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>别名分析与内存优化</strong><small>规划中</small></summary>
+<p class="chapter-points">别名信息 · MemorySSA · 冗余读取与无用写入 · 跨调用效果</p>
+
+</details>
+
+<details id="chapter-llvm-middle-end-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>MemorySSA 的查询、更新与重建</strong><small>规划中</small></summary>
+<p class="chapter-points">沿一个读取反查干扰写 · 插入、克隆或删除内存操作时修复版本关系 · 比较增量维护与重建的结果</p>
+
+</details>
+
+<p id="topic-llvm-middle-end-2" class="outline-topic"><span>循环分析与自动向量化</span><a href="#course-llvm-middle-end">回到课首 ↑</a></p>
+
+<details id="chapter-llvm-middle-end-7" class="outline-chapter" data-keys="scev">
+<summary><span>7</span><strong>循环规范化和标量演化 ScalarEvolution</strong><small>规划中</small></summary>
+<p class="chapter-points">自然循环、前置块与 LCSSA · 归纳变量和 SCEV 递推 · 回边次数与实际执行次数 · 无符号回绕和多出口</p>
+
+</details>
+
+<details id="chapter-llvm-middle-end-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>依赖和循环版本化</strong><small>可参阅</small></summary>
+<p class="chapter-points">同址方程、GCD 与 Banerjee 检验的适用条件 · 无法排除的别名 · 运行时检查与双版本 · 检查成本与失败路径</p>
+
+参阅　[循环优化](../../notes/compile/traditional/loop_optimization.md)
+
+</details>
+
+<details id="chapter-llvm-middle-end-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>从不变量外提到循环重构</strong><small>规划中</small></summary>
+<p class="chapter-points">可投机执行 · 强度削弱、展开与分布 · 归约与循环携带依赖 · 前一项变换使后一项成为可能的反例</p>
+
+</details>
+
+<details id="chapter-llvm-middle-end-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>循环向量化</strong><small>规划中</small></summary>
+<p class="chapter-points">跨迭代组合、步长与访问组 · 依赖距离 · 规约和掩码 · 标量余项与向量尾部 · 版本检查和目标代价</p>
+
+</details>
+
+<details id="chapter-llvm-middle-end-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>SLP 与直线代码</strong><small>规划中</small></summary>
+<p class="chapter-points">识别同构操作和构造打包树 · 调整元素顺序、广播与插取 · 访存束和调度合法性 · 收益不足时怎样拒绝</p>
+
+</details>
+
+<details id="chapter-llvm-middle-end-12" class="outline-chapter" data-keys="">
+<summary><span>12</span><strong>从向量化到自动并行化</strong><small>规划中</small></summary>
+<p class="chapter-points">依赖的方向与距离 · 归约识别、私有化和合并 · 运行时消歧 · 并行区粒度、调度开销和串行回退 · 区分自动发现并行性与已有的显式并行</p>
+
+</details>
+
+<details id="chapter-llvm-middle-end-13" class="outline-chapter" data-keys="">
+<summary><span>13</span><strong>一次向量化决定的全程复核</strong><small>规划中</small></summary>
+<p class="chapter-points">从分析报告到向量 IR、标量回退和机器指令 · 输入命中哪个版本 · 区分合法、盈利和后端拆分 · 对比循环向量化与 SLP各自能看见的并行性</p>
+
+</details>
+
+<p id="topic-llvm-middle-end-3" class="outline-topic"><span>过程与模块边界</span><a href="#course-llvm-middle-end">回到课首 ↑</a></p>
+
+<details id="chapter-llvm-middle-end-14" class="outline-chapter" data-keys="ipa">
+<summary><span>14</span><strong>跨过程优化</strong><small>规划中</small></summary>
+<p class="chapter-points">调用图和属性推断 · 内联与特化 · 链接时优化 LTO · 自定义管线的取舍</p>
+
+</details>
+
+<details id="chapter-llvm-middle-end-15" class="outline-chapter" data-keys="">
+<summary><span>15</span><strong>内联、标量化与向量化的次序</strong><small>规划中</small></summary>
+<p class="chapter-points">更改内联、标量化和向量化次序 · 对照模块摘要、链接可见性与函数属性 · 将错过的优化定位到信息丢失、代价判断或预算</p>
+
+</details>
+
+<p id="topic-llvm-middle-end-4" class="outline-topic"><span>从源语言承诺到机器程序</span><a href="#course-llvm-middle-end">回到课首 ↑</a></p>
+
+<details id="chapter-llvm-middle-end-16" class="outline-chapter" data-keys="clang">
+<summary><span>16</span><strong>Clang 把哪些事实交给中端</strong><small>规划中</small></summary>
+<p class="chapter-points">从声明、类型、别名约定到初始 LLVM IR · 比较两份访问契约 · 区分前端生成和优化推断的属性 · 检查实际驱动参数和目标布局</p>
+
+</details>
+
+<details id="chapter-llvm-middle-end-17" class="outline-chapter" data-keys="noalias">
+<summary><span>17</span><strong>从优化报告追到运行路径</strong><small>规划中</small></summary>
+<p class="chapter-points">对照向量化报告、重叠检查、标量后备和尾部 · 从目标文件找出对应分支 · 链接独立调用者，验证分离和允许重叠的输入 · 保留合法性与性能的证据界限</p>
+
+</details>
+
+<details id="chapter-llvm-middle-end-18" class="outline-chapter" data-keys="">
+<summary><span>18</span><strong>修改中端后重新交付</strong><small>规划中</small></summary>
+<p class="chapter-points">只改一个可识别的变换条件 · 用最小 IR 对照命中和拒绝 · 重查分析失效、对象文件、链接符号和调用结果 · 防止独立 opt 试验与实际驱动走不同管线</p>
+
+</details>
+
+</details>
+
+<details id="course-compiler-performance" class="outline-course" data-keys="编译器性能、编译时间、编译延迟、编译缓存、增量编译、并行编译、编译成本、并发编译、编译预算">
 <summary>编译器自身的性能与扩展性 <small>· 7 章</small></summary>
 
 编译时间、峰值内存、管线复杂度、编译缓存与失效、增量与并发编译、分层预算与服务延迟
 
-1. 一次编译的成本
-2. 编译工作量为何增长
-3. 怎样限制优化器的工作量
-4. 缓存与增量编译
-5. 并发编译
-6. 编译请求进入服务以后
-7. 有限编译预算下的收益
+<p id="topic-compiler-performance-1" class="outline-topic"><span>编译开销的测量与增长</span></p>
+
+<details id="chapter-compiler-performance-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>一次编译的成本</strong><small>规划中</small></summary>
+<p class="chapter-points">冷启动与热路径 · 分阶段计时 · 峰值内存、分配量与代码体积</p>
 
 </details>
 
-<details>
+<details id="chapter-compiler-performance-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>编译工作量为何增长</strong><small>规划中</small></summary>
+<p class="chapter-points">分别改变节点数、扇出与调用层次 · 数遍历、重复匹配和内联特化产生的新节点 · 推导增长量级 · 用逐 Pass 计数和耗时找出增长最快的一段</p>
+
+</details>
+
+<details id="chapter-compiler-performance-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>怎样限制优化器的工作量</strong><small>规划中</small></summary>
+<p class="chapter-points">把全图重扫改为只重查受影响的使用者 · 维护失效信息 · 限制内联深度、克隆规模与特化版本数 · 用上一章的输入重测，找出被预算挡住的有益优化</p>
+
+</details>
+
+<p id="topic-compiler-performance-2" class="outline-topic"><span>缓存、增量与并发</span></p>
+
+<details id="chapter-compiler-performance-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>缓存与增量编译</strong><small>规划中</small></summary>
+<p class="chapter-points">缓存键和环境依赖 · 最小失效范围 · 依赖图上的重编译 · 失效错误 · 比较整函数重编、依赖驱动的局部失效与多版本命中</p>
+
+</details>
+
+<details id="chapter-compiler-performance-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>并发编译</strong><small>规划中</small></summary>
+<p class="chapter-points">独立工作单元 · 串行瓶颈和调度 · 内存峰值 · 编译与运行重叠</p>
+
+</details>
+
+<p id="topic-compiler-performance-3" class="outline-topic"><span>编译服务与优化预算</span></p>
+
+<details id="chapter-compiler-performance-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>编译请求的排队、失效与尾延迟</strong><small>规划中</small></summary>
+<p class="chapter-points">复用并发请求、排队与内存上限 · 抖动、缓存淘汰和长尾形状 · 失效风暴与冷启动 · 编译和执行争用同一批资源</p>
+
+</details>
+
+<details id="chapter-compiler-performance-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>有限编译预算下的收益</strong><small>规划中</small></summary>
+<p class="chapter-points">程序热度和复用次数 · 选择优化级别 · 分层编译 · 尾延迟与长期收益</p>
+
+</details>
+
+</details>
+
+<details id="course-llvm-codegen" class="outline-course" data-keys="LLVM 后端、指令选择、机器调度、ABI、JIT、指令调度、图着色、线性扫描、模调度、RecMII、ResMII">
 <summary>LLVM 与目标代码生成 <small>· 12 章</small></summary>
 
 指令选择与合法化、机器调度与模调度、图着色和区间分配、向量后端、ABI、对象与 JIT
 
-**进入机器表示**
+<p id="topic-llvm-codegen-1" class="outline-topic"><span>进入机器表示</span></p>
 
-1. 低层语义与目标描述
-2. 合法化和指令选择
-3. 从匹配树到共享 DAG
-
-**调度和物理寄存器**
-
-4. 机器指令调度
-5. 模调度的下界
-6. 构造和验证周期排程
-7. 干涉图与图着色
-8. 活跃区间与实际分配
-9. CPU 向量后端
-
-**二进制与工具链**
-
-10. 函数、二进制与装载
-11. 代码可调用之后
-12. 扩展一个目标
+<details id="chapter-llvm-codegen-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>低层语义与目标描述</strong><small>规划中</small></summary>
+<p class="chapter-points">数据布局 · 指令、寄存器和寻址方式 · 目标特性 · TableGen 与生成代码</p>
 
 </details>
 
-<details>
+<details id="chapter-llvm-codegen-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>SelectionDAG 与 GlobalISel 的合法化和指令选择</strong><small>规划中</small></summary>
+<p class="chapter-points">不支持的类型与操作 · DAG 和通用机器 IR · 匹配、合并与指令约束 · 在支持同一目标的配置上比较 SelectionDAG 与 GlobalISel 的合法化位置与回退</p>
+
+</details>
+
+<details id="chapter-llvm-codegen-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>从匹配树到共享 DAG</strong><small>规划中</small></summary>
+<p class="chapter-points">树覆盖的动态规划 · 共享子表达式与复制 · 多结果和隐式约束 · 选择失败应在何处合法化 · 为小 DAG 枚举全局覆盖，对照树形动态规划与局部合并</p>
+
+</details>
+
+<p id="topic-llvm-codegen-2" class="outline-topic"><span>调度和物理寄存器</span></p>
+
+<details id="chapter-llvm-codegen-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>机器指令调度</strong><small>规划中</small></summary>
+<p class="chapter-points">真依赖与名字依赖 · 延迟和执行资源 · 列表调度 · 调度前后的寄存器压力</p>
+
+</details>
+
+<details id="chapter-llvm-codegen-5" class="outline-chapter" data-keys="modulo scheduling">
+<summary><span>5</span><strong>模调度的下界</strong><small>规划中</small></summary>
+<p class="chapter-points">循环依赖的延迟与迭代距离 · 环上的递推下界 RecMII · 资源容量下界 ResMII · 为什么取较大者仍可能排不出周期表</p>
+
+</details>
+
+<details id="chapter-llvm-codegen-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>模预约表与周期排程</strong><small>规划中</small></summary>
+<p class="chapter-points">模预约表、资源冲突与回溯 · 提高启动间隔 · 跨迭代活跃值与重命名 · 生成序言和排空，核算短循环收益</p>
+
+</details>
+
+<details id="chapter-llvm-codegen-7" class="outline-chapter" data-keys="寄存器分配">
+<summary><span>7</span><strong>干涉图与图着色</strong><small>规划中</small></summary>
+<p class="chapter-points">活跃性、预着色和寄存器类 · 简化与合并 · 保守合并标准 · 选择溢出与插入重装</p>
+
+</details>
+
+<details id="chapter-llvm-codegen-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>活跃区间、线性扫描与驱逐</strong><small>规划中</small></summary>
+<p class="chapter-points">线性扫描、空洞与区间分裂 · 驱逐、重物化和调用破坏 · 分配后调度怎样改变关键路径 · 用相同冲突图检验学习型驱逐与启发式的差异</p>
+
+</details>
+
+<details id="chapter-llvm-codegen-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>CPU 向量后端</strong><small>规划中</small></summary>
+<p class="chapter-points">向量宽度和谓词 · 访存合法化 · 目标代价 · 循环到汇编</p>
+
+</details>
+
+<p id="topic-llvm-codegen-3" class="outline-topic"><span>二进制与工具链</span></p>
+
+<details id="chapter-llvm-codegen-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>函数、二进制与装载</strong><small>规划中</small></summary>
+<p class="chapter-points">栈帧和 ABI · 对象文件、符号与重定位 · 静态链接、动态链接和 JIT</p>
+
+</details>
+
+<details id="chapter-llvm-codegen-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>延迟编译、调试位置与栈展开</strong><small>规划中</small></summary>
+<p class="chapter-points">符号解析、重定位、延迟生成和代码生命周期 · 调试位置与栈展开信息 · 调用约定出错时从实参追到寄存器</p>
+
+</details>
+
+<details id="chapter-llvm-codegen-12" class="outline-chapter" data-keys="">
+<summary><span>12</span><strong>扩展一个目标</strong><small>规划中</small></summary>
+<p class="chapter-points">加入一条指令 · 选择规则和调度描述 · 编码、反汇编和测试 · 评估扩展收益</p>
+
+</details>
+
+</details>
+
+<details id="course-gpu-backend" class="outline-course" data-keys="GPU 后端、PTX、AMD GPU、NVVM、AMDGPU、ROCDL、设备二进制">
 <summary>GPU 后端构造 <small>· 11 章</small></summary>
 
 并行 IR 到设备二进制、控制分歧、内存和矩阵指令、资源分配、NVIDIA 与 AMD 两条后端、指令匹配的修改与回归
 
-1. 设备程序的边界
-2. 并行值的降低
-3. 分歧、掩码与会合
-4. 选择设备指令
-5. 异步与目标内存模型
-6. 资源分配与调度
-7. NVIDIA 目标链
-8. AMD 目标链　参阅 [AMD 后端：Wave、LDS 与 MFMA](../../notes/compile/triton/backends/amd.md)
-9. 装载与性能归因
+<p id="topic-gpu-backend-1" class="outline-topic"><span>执行模型与并行值的表示</span></p>
 
-**改变一条设备指令的选择**
-
-10. 一次目标匹配的全程
-11. 让目标失去一项能力
+<details id="chapter-gpu-backend-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>设备程序的边界</strong><small>规划中</small></summary>
+<p class="chapter-points">内核签名和启动参数 · 地址空间 · 工作组和线程标识 · 主机与设备分离</p>
 
 </details>
 
-<details>
+<details id="chapter-gpu-backend-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>并行值的降低</strong><small>规划中</small></summary>
+<p class="chapter-points">每线程持有的值 · 掩码与谓词 · 跨线程交换 · 屏障的目标语义</p>
+
+</details>
+
+<details id="chapter-gpu-backend-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>分歧、掩码与会合</strong><small>规划中</small></summary>
+<p class="chapter-points">从分支到活跃线程集合 · 结构化和非结构化控制 · 何处允许执行组通信 · 对照掩码为空、部分参与和全组执行</p>
+
+</details>
+
+<p id="topic-gpu-backend-2" class="outline-topic"><span>设备指令、同步与资源调度</span></p>
+
+<details id="chapter-gpu-backend-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>选择设备指令</strong><small>规划中</small></summary>
+<p class="chapter-points">向量访存与对齐 · 矩阵指令和操作数 · 特殊函数 · 目标能力与替代实现</p>
+
+</details>
+
+<details id="chapter-gpu-backend-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>异步与目标内存模型</strong><small>规划中</small></summary>
+<p class="chapter-points">地址空间和可见范围 · 搬运完成、等待与同步指令的组合 · 证明临时区不会过早覆写 · 缺失一种目标能力时如何回退</p>
+
+</details>
+
+<details id="chapter-gpu-backend-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>资源分配与调度</strong><small>规划中</small></summary>
+<p class="chapter-points">寄存器类和压力 · 共享空间 · 溢出与驻留 · 指令依赖</p>
+
+</details>
+
+<p id="topic-gpu-backend-3" class="outline-topic"><span>NVIDIA、AMD 目标链与性能归因</span></p>
+
+<details id="chapter-gpu-backend-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>NVIDIA 目标链</strong><small>规划中</small></summary>
+<p class="chapter-points">从选定的设备 IR 到 PTX 与设备对象 · 核入口元数据 · 中间虚拟指令和最终指令的差异 · 用固定版本追一个访存和矩阵操作</p>
+
+</details>
+
+<details id="chapter-gpu-backend-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>AMD 目标链</strong><small>可参阅</small></summary>
+<p class="chapter-points">从目标操作到 AMDGPU 代码对象 · wave 模式、LDS 与寄存器资源 · 对照相同并行语义在哪一层变成不同实现</p>
+
+参阅　[AMD 后端：Wave、LDS 与 MFMA](../../notes/compile/triton/backends/amd.md)
+
+</details>
+
+<details id="chapter-gpu-backend-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>装载与性能归因</strong><small>规划中</small></summary>
+<p class="chapter-points">启动参数检查 · 代码缓存和装载 · 对照 IR、汇编和设备记录 · 找到资源变化的来源</p>
+
+</details>
+
+<p id="topic-gpu-backend-4" class="outline-topic"><span>改变一条设备指令的选择</span></p>
+
+<details id="chapter-gpu-backend-10" class="outline-chapter" data-keys="设备指令选择">
+<summary><span>10</span><strong>从指令匹配追到设备对象</strong><small>规划中</small></summary>
+<p class="chapter-points">在一条能构建的 NVIDIA 或 AMD 路径上缩减并行输入 · 按地址空间、对齐和目标特征找到匹配依据 · 追到目标对象与内核参数</p>
+
+</details>
+
+<details id="chapter-gpu-backend-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>目标特性变化后的回退与验证</strong><small>规划中</small></summary>
+<p class="chapter-points">修改目标特征或匹配谓词 · 检查保守实现、诊断与回归 · 核实实际加载的对象、资源和结果 · 换厂商时从其合法输入重新开始</p>
+
+</details>
+
+</details>
+
+<details id="course-accelerator-backend" class="outline-course" data-keys="AscendNPU-IR、AscendNpuIR、NPU IR、昇腾、NPU 后端、AscendNPU IR、HFusion、HIVM、Store 与 InsertSlice">
 <summary>专用加速器后端与 AscendNPU IR <small>· 19 章</small></summary>
 
 目标 IR 构造、HFusion 合法性与代价、核间切分、HIVM、片上规划、事件、Store 与 InsertSlice、生成后端与交付，在算能 TPU-MLIR 修改分组并重建制品　[进入现有材料](../../notes/compile/npu-ir/index.md)
 
-**从机器能力到目标 IR**
+<nav class="topic-jumps" aria-label="专用加速器后端与 AscendNPU IR的专题"><a href="#topic-accelerator-backend-1">从机器能力到目标 IR</a><a href="#topic-accelerator-backend-2">融合的候选、证明和选择</a><a href="#topic-accelerator-backend-3">切分、存储和异步执行</a><a href="#topic-accelerator-backend-4">从手写后端到自动生成</a><a href="#topic-accelerator-backend-5">算能 TPU-MLIR 的模型交付</a><a href="#topic-accelerator-backend-6">在算能后端改变一次分组</a></nav>
 
-1. 目标机器的编译接口　参阅 [AscendNPU-IR 源码与案例](../../notes/compile/npu-ir/index.md)
-2. AscendNPU IR 的软件组织　参阅 [HFusion IR](../../notes/compile/npu-ir/hfusion.md) · [沿 HIVM 向量加法追踪定义与消费](../../notes/compile/npu-ir/source_path.md)
-3. 形状、类型与存储限制
+<p id="topic-accelerator-backend-1" class="outline-topic"><span>从机器能力到目标 IR</span><a href="#course-accelerator-backend">回到课首 ↑</a></p>
 
-**融合的候选、证明和选择**
+<details id="chapter-accelerator-backend-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>目标机器的编译接口</strong><small>可参阅</small></summary>
+<p class="chapter-points">核与计算单元 · 片上容量和地址空间 · 搬运、对齐与同步 · 能力描述</p>
 
-4. 形成候选子图
-5. 合法性与后续可实现性
-6. 收益与预算
-7. 在 Pass 中落实决定
+参阅　[AscendNPU-IR 源码与案例](../../notes/compile/npu-ir/index.md)
 
-**切分、存储和异步执行**
+</details>
 
-8. 核间切分与片上分配
-9. 搬运与流水
-10. Store 与 InsertSlice 案例　参阅 [Store 与 InsertSlice：冗余搬运的源头预防](../../notes/compile/npu-ir/insert_slice_transfer.md)
-11. 从目标表示到设备调用
+<details id="chapter-accelerator-backend-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>AscendNPU IR 的软件组织</strong><small>可参阅</small></summary>
+<p class="chapter-points">工程入口与注册管线 · 主要方言及职责 · 导入边界 · 独立追踪 Triton-Ascend 的地址与视图</p>
 
-**从手写后端到自动生成**
+参阅　[HFusion IR](../../notes/compile/npu-ir/hfusion.md) · [沿 HIVM 向量加法追踪定义与消费](../../notes/compile/npu-ir/source_path.md)
 
-12. 构造一个小型后端
-13. 由机器描述导出匹配器
-14. 换一个存储约束重新生成
+</details>
 
-**算能 TPU-MLIR 的模型交付**
+<details id="chapter-accelerator-backend-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>形状、类型与存储限制</strong><small>规划中</small></summary>
+<p class="chapter-points">符号尺寸到目标约束 · 数据格式、对齐与片上空间 · 何处保留高层结构 · 区分地址恢复和后续设备映射</p>
 
-15. 从模型进入目标方言
-16. 在有限片上空间形成一组操作
-17. 从目标程序交付到 BModel
+</details>
 
-**在算能后端改变一次分组**
+<p id="topic-accelerator-backend-2" class="outline-topic"><span>融合的候选、证明和选择</span><a href="#course-accelerator-backend">回到课首 ↑</a></p>
 
-18. 从中间搬运定位分组边界
-19. 修改限制并重建制品
+<details id="chapter-accelerator-backend-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>形成候选子图</strong><small>规划中</small></summary>
+<p class="chapter-points">沿生产消费关系扩张 · 多输出、共享使用与边界 · 目标允许的入口和拒绝原因</p>
+
+</details>
+
+<details id="chapter-accelerator-backend-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>融合合法性与后端可实现性</strong><small>规划中</small></summary>
+<p class="chapter-points">形状、布局、效果和拓扑 · 外部结果仍须交付 · 局部等价但后端无法合法化</p>
+
+</details>
+
+<details id="chapter-accelerator-backend-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>融合收益与资源预算</strong><small>规划中</small></summary>
+<p class="chapter-points">省掉的中间搬运 · 额外重算、临时区和并行度 · 合法但不划算的合并 · 容量变化后重选方案</p>
+
+</details>
+
+<details id="chapter-accelerator-backend-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>在 Pass 中落实决定</strong><small>规划中</small></summary>
+<p class="chapter-points">从候选枚举到模式匹配、代价筛选与替换 · 保持外部使用 · 失败诊断和负例回归</p>
+
+</details>
+
+<p id="topic-accelerator-backend-3" class="outline-topic"><span>切分、存储和异步执行</span><a href="#course-accelerator-backend">回到课首 ↑</a></p>
+
+<details id="chapter-accelerator-backend-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>核间切分与片上分配</strong><small>规划中</small></summary>
+<p class="chapter-points">迭代域、核数和尾块 · 容量与存活区间 · 分块回写 · 多级存储的约束</p>
+
+</details>
+
+<details id="chapter-accelerator-backend-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>搬运与流水</strong><small>规划中</small></summary>
+<p class="chapter-points">读写依赖和事件方向 · 双缓冲与复用 · 并发进展 · 数据搬运和计算的重叠</p>
+
+</details>
+
+<details id="chapter-accelerator-backend-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>Store 与 InsertSlice 之间的冗余读取</strong><small>可参阅</small></summary>
+<p class="chapter-points">从比赛中的写回路径复原问题 · 从 HFusion 到 HIVM 追写回和组装 · 找到引入多余 Load 的位置 · 由切片一致、旧值使用和写入效果判断能否只改一条消费边 · 多使用者与拒绝实例 · 回归输入和性能证据</p>
+
+参阅　[Store 与 InsertSlice：冗余搬运的源头预防](../../notes/compile/npu-ir/insert_slice_transfer.md)
+
+</details>
+
+<details id="chapter-accelerator-backend-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>从目标表示到设备调用</strong><small>规划中</small></summary>
+<p class="chapter-points">低层搬运与计算 · 工作区、流和装载 · 与 Ascend C 实现对照 · 失败与回退</p>
+
+</details>
+
+<p id="topic-accelerator-backend-4" class="outline-topic"><span>从手写后端到自动生成</span><a href="#course-accelerator-backend">回到课首 ↑</a></p>
+
+<details id="chapter-accelerator-backend-12" class="outline-chapter" data-keys="">
+<summary><span>12</span><strong>构造一个小型后端</strong><small>规划中</small></summary>
+<p class="chapter-points">扩展目标指令 · 手写规则与目标描述 · 附加存储或同步约束 · 用不同容量重审调度</p>
+
+</details>
+
+<details id="chapter-accelerator-backend-13" class="outline-chapter" data-keys="自动后端生成">
+<summary><span>13</span><strong>由机器描述导出匹配器</strong><small>规划中</small></summary>
+<p class="chapter-points">描述指令、可用布局和资源 · 生成模式与选择条件 · 处理多义匹配与覆盖缺口 · 将失败输入归还给手写回退</p>
+
+</details>
+
+<details id="chapter-accelerator-backend-14" class="outline-chapter" data-keys="">
+<summary><span>14</span><strong>换一个存储约束重新生成</strong><small>规划中</small></summary>
+<p class="chapter-points">更改容量或同步语义 · 验证哪些规则需要重建 · 和手写后端比较覆盖、非法匹配、生成成本与运行质量 · 与 体系结构仿真与软硬件协同设计 共用目标描述的边界</p>
+
+</details>
+
+<p id="topic-accelerator-backend-5" class="outline-topic"><span>算能 TPU-MLIR 的模型交付</span><a href="#course-accelerator-backend">回到课首 ↑</a></p>
+
+<details id="chapter-accelerator-backend-15" class="outline-chapter" data-keys="tpu-mlir、sophgo、算能">
+<summary><span>15</span><strong>从模型进入目标方言</strong><small>规划中</small></summary>
+<p class="chapter-points">固定算能芯片与模型 · 对照导入后的高层操作和目标操作 · 形状与量化信息在哪一层确定 · 检查中间值</p>
+
+</details>
+
+<details id="chapter-accelerator-backend-16" class="outline-chapter" data-keys="">
+<summary><span>16</span><strong>TPU-MLIR 的片上分组与切分</strong><small>规划中</small></summary>
+<p class="chapter-points">由容量、分块和使用者选择分组 · 对照中间搬运、局部布局和边缘块 · 给组内结果增加外部使用者后重查边界</p>
+
+</details>
+
+<details id="chapter-accelerator-backend-17" class="outline-chapter" data-keys="bmodel">
+<summary><span>17</span><strong>从目标程序交付到 BModel</strong><small>规划中</small></summary>
+<p class="chapter-points">编译、检查制品、装载与输入输出 · 在浮点与量化路径对齐首次偏差 · 对照昇腾后端允许观察的阶段与仍缺的设备证据</p>
+
+</details>
+
+<p id="topic-accelerator-backend-6" class="outline-topic"><span>在算能后端改变一次分组</span><a href="#course-accelerator-backend">回到课首 ↑</a></p>
+
+<details id="chapter-accelerator-backend-18" class="outline-chapter" data-keys="layergroup">
+<summary><span>18</span><strong>从中间搬运定位分组边界</strong><small>规划中</small></summary>
+<p class="chapter-points">固定芯片与精度 · 对照 Top、Tpu 和分组前后产物 · 查算子支持条件、局部存储估计与分块 · 缩减到一个外部使用者改变分组的输入</p>
+
+</details>
+
+<details id="chapter-accelerator-backend-19" class="outline-chapter" data-keys="">
+<summary><span>19</span><strong>修改限制并重建制品</strong><small>规划中</small></summary>
+<p class="chapter-points">只改一处分组或降低条件 · 对照合法、容量不足和量化边缘输入 · 检查分组变化、实际搬运与 BModel 交付 · 分开记录中间执行、仿真和设备证据</p>
+
+</details>
 
 </details>
 
 ## 4　模型编译与训练
 
-<details>
+<details id="course-graph-capture" class="outline-course" data-keys="动态形状、动态 shape、dynamic shape、守卫、Guard、特化、形状类型、符号形状、断图、约束求解">
 <summary>程序捕获与动态形状 <small>· 9 章</small></summary>
 
 宿主语言与捕获、分支和断图、符号形状与类型约束、数据依赖尺寸、可变状态、守卫生成与缓存
 
-1. 宿主语言与张量计算
-2. 图边界与控制流
-3. 符号形状
-4. 形状类型与约束求解
-5. 从约束构造守卫
-6. 数据相关输出的接口
-7. 状态、视图与原地修改
-8. 检查、缓存和再编译
-9. 在输入序列上研究捕获策略
+<p id="topic-graph-capture-1" class="outline-topic"><span>宿主执行与图边界</span></p>
+
+<details id="chapter-graph-capture-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>宿主语言与张量计算</strong><small>规划中</small></summary>
+<p class="chapter-points">函数和对象访问 · 算子拦截 · 符号跟踪与字节码变换 · 显式导出</p>
 
 </details>
 
-<details>
+<details id="chapter-graph-capture-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>图边界与控制流</strong><small>规划中</small></summary>
+<p class="chapter-points">遇到外部调用 · 依赖张量内容的分支 · 断图与恢复执行 · 显式表达控制流 · 用同一数据相关分支比较观察执行路径、把两支写进 IR 和显式留在宿主</p>
+
+</details>
+
+<p id="topic-graph-capture-2" class="outline-topic"><span>符号形状、守卫与动态输出</span></p>
+
+<details id="chapter-graph-capture-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>符号形状</strong><small>规划中</small></summary>
+<p class="chapter-points">静态参数与维度符号 · 广播的分支条件 · 范围与相等约束 · 由数据决定的长度</p>
+
+</details>
+
+<details id="chapter-graph-capture-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>形状类型与约束求解</strong><small>规划中</small></summary>
+<p class="chapter-points">存在尺寸与调用者可见的参数 · 统一相等类 · 区间、仿射不等式与整除 · 并集约束与广播分支 · 已证、矛盾和无法判定</p>
+
+</details>
+
+<details id="chapter-graph-capture-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>从约束构造守卫</strong><small>规划中</small></summary>
+<p class="chapter-points">哪些条件只影响特定实现 · 推导必要的检查和检查位置 · 冗余守卫与漏检 · 构造形状相同而步长失配的输入</p>
+
+</details>
+
+<details id="chapter-graph-capture-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>数据相关的动态输出与分配协议</strong><small>规划中</small></summary>
+<p class="chapter-points">筛选、去重和路由 · 尺寸何时可用 · 延迟分配、上界缓冲和两段调用 · 空结果及交给下一张图的表示</p>
+
+</details>
+
+<p id="topic-graph-capture-3" class="outline-topic"><span>状态变化与编译结果复用</span></p>
+
+<details id="chapter-graph-capture-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>状态、视图与原地修改</strong><small>规划中</small></summary>
+<p class="chapter-points">效果如何进入图 · 函数式化 · 恢复输入写入和返回别名 · 保留宿主可见行为</p>
+
+</details>
+
+<details id="chapter-graph-capture-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>检查、缓存和再编译</strong><small>规划中</small></summary>
+<p class="chapter-points">守卫的位置 · 特化和泛化 · 多版本选择 · 失败、回退和重新编译</p>
+
+</details>
+
+<details id="chapter-graph-capture-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>在输入序列上比较捕获与特化策略</strong><small>规划中</small></summary>
+<p class="chapter-points">覆盖范围 · 冷启动和稳态 · 变化频率与版本数量 · 动态控制流的代价</p>
+
+</details>
+
+</details>
+
+<details id="course-interoperability" class="outline-course" data-keys="ONNX、模型交换、导出、StableHLO、程序交换、互操作、DLPack">
 <summary>程序交换与互操作 <small>· 9 章</small></summary>
 
 交换语义、版本、导入与合法化、ONNX 和 StableHLO、Torch-MLIR 与 ONNX-MLIR 导入、独立消费
 
-1. 操作规范与接口
-2. 导入与合法化
-3. 一份 ONNX 模型的交付
-4. 一份 StableHLO 程序的交付
-5. 数据也要跨越边界
-6. 独立消费与兼容性
+<p id="topic-interoperability-1" class="outline-topic"><span>规范与合法化</span></p>
 
-**从两种模型表示进入 MLIR**
-
-7. 从框架操作恢复语义
-8. 从交换规范得到可执行程序
-9. 同一计算跨两个入口
+<details id="chapter-interoperability-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>操作规范与接口</strong><small>规划中</small></summary>
+<p class="chapter-points">形状、轴和广播 · 数值与越界 · 参数、常量和外部状态 · 控制流与资源</p>
 
 </details>
 
-<details>
+<details id="chapter-interoperability-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>导入与合法化</strong><small>规划中</small></summary>
+<p class="chapter-points">逐项映射 · 分解与替代 · 传递形状约束 · 必须拒绝的程序</p>
+
+</details>
+
+<p id="topic-interoperability-2" class="outline-topic"><span>ONNX 与 StableHLO 交付</span></p>
+
+<details id="chapter-interoperability-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>一份 ONNX 模型的交付</strong><small>规划中</small></summary>
+<p class="chapter-points">操作集与版本选择 · 符号尺寸和外部权重 · 形状推断和自定义算子 · 消费者行为差异如何定位</p>
+
+</details>
+
+<details id="chapter-interoperability-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>一份 StableHLO 程序的交付</strong><small>规划中</small></summary>
+<p class="chapter-points">形状细化、控制流和常量 · 导出接口与可移植表示 · 版本和运行时约定 · 在独立环境核对签名</p>
+
+</details>
+
+<p id="topic-interoperability-3" class="outline-topic"><span>数据交换与兼容性</span></p>
+
+<details id="chapter-interoperability-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>DLPack 的所有权、步长与同步</strong><small>规划中</small></summary>
+<p class="chapter-points">张量描述符、设备与步长 · DLPack 一类接口的所有权与流同步 · 序列化和共享缓冲的差异 · 跨框架别名</p>
+
+</details>
+
+<details id="chapter-interoperability-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>独立消费与兼容性</strong><small>规划中</small></summary>
+<p class="chapter-points">同环境往返 · 新进程装载 · 换一个消费者 · 合法输入、拒绝输入与状态变化</p>
+
+</details>
+
+<p id="topic-interoperability-4" class="outline-topic"><span>从两种模型表示进入 MLIR</span></p>
+
+<details id="chapter-interoperability-7" class="outline-chapter" data-keys="torch-mlir">
+<summary><span>7</span><strong>从 Torch-MLIR 入口恢复框架语义</strong><small>规划中</small></summary>
+<p class="chapter-points">用 Torch-MLIR 追一种框架入口 · 可选参数、标量和张量类型 · 哪些语义已由导出方处理 · 从目标操作回查诊断</p>
+
+</details>
+
+<details id="chapter-interoperability-8" class="outline-chapter" data-keys="onnx-mlir">
+<summary><span>8</span><strong>沿 ONNX-MLIR 追踪导入与执行</strong><small>规划中</small></summary>
+<p class="chapter-points">用 ONNX-MLIR 追一次导入、形状推断、降低和调用 · 改动算子集版本或动态维，区分不支持与错误翻译</p>
+
+</details>
+
+<details id="chapter-interoperability-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>同一计算跨两个入口</strong><small>规划中</small></summary>
+<p class="chapter-points">固定广播、空维与类型转换的语义 · 独立导入并运行各自支持的路径 · 对齐第一个出现分歧的值与当时可用的形状信息</p>
+
+</details>
+
+</details>
+
+<details id="course-autodiff" class="outline-course" data-keys="AD、Autodiff、反向传播、自动微分、线性化、反向模式、残余值、转置程序">
 <summary>自动微分与程序变换 <small>· 13 章</small></summary>
 
 微分与 JVP、线性化、残余与转置、VJP、控制流和状态、程序变换组合、高阶与自定义微分、Enzyme 低层求导
 
-1. 局部线性化
-2. 正向模式
-3. 把非线性程序拆成两段
-4. 反向模式
-5. 索引和复用的伴随
-6. 实现一套微分规则
-7. 沿哪条执行路径求导
-8. 生成反向循环与恢复旧值
-9. 批处理与高阶微分
-10. 验证新原语的微分规则
+<p id="topic-autodiff-1" class="outline-topic"><span>线性化与正反向模式</span></p>
 
-**在更低的表示上求导**
-
-11. 哪些值影响导数
-12. 更新发生以后怎样求导
-13. 优化和微分的次序
+<details id="chapter-autodiff-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>局部线性化</strong><small>规划中</small></summary>
+<p class="chapter-points">方向导数和微分 · Jacobian 的形状 · 链式法则 · 完整矩阵与矩阵向量积</p>
 
 </details>
 
-<details>
+<details id="chapter-autodiff-2" class="outline-chapter" data-keys="jvp">
+<summary><span>2</span><strong>正向模式与雅可比向量积</strong><small>规划中</small></summary>
+<p class="chapter-points">双数和切向量 · 原语的 JVP · 复合函数和循环 · 多个输入方向的成本</p>
+
+</details>
+
+<details id="chapter-autodiff-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>部分求值与反向所需的残余值</strong><small>规划中</small></summary>
+<p class="chapter-points">原值计算与线性作用 · 哪些量依赖求导点 · 保存残余与部分求值 · 反向程序的输入契约</p>
+
+</details>
+
+<details id="chapter-autodiff-4" class="outline-chapter" data-keys="vjp">
+<summary><span>4</span><strong>反向模式与向量雅可比积</strong><small>规划中</small></summary>
+<p class="chapter-points">从线性程序到转置程序 · VJP 与余切向量 · 逆拓扑遍历 · 共用输入的贡献累加</p>
+
+</details>
+
+<p id="topic-autodiff-2" class="outline-topic"><span>重复索引与微分规则的实现</span></p>
+
+<details id="chapter-autodiff-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>索引和复用的伴随</strong><small>规划中</small></summary>
+<p class="chapter-points">通过内积恒等式推导广播、切片、gather、scatter 和收缩的反向 · 同一位置多次贡献和空原像 · 对偶与转置的坐标条件</p>
+
+</details>
+
+<details id="chapter-autodiff-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>实现一套微分规则</strong><small>规划中</small></summary>
+<p class="chapter-points">保存哪些原值 · 反向闭包与执行记录 · 源到源变换 · 自定义导数</p>
+
+</details>
+
+<p id="topic-autodiff-3" class="outline-topic"><span>控制流、高阶微分与变换组合</span></p>
+
+<details id="chapter-autodiff-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>沿哪条执行路径求导</strong><small>规划中</small></summary>
+<p class="chapter-points">固定一次执行，展开分支、递归和循环 · 路径切换处的可微性与导数约定 · 视图写入前后各引用哪一版值 · 固定随机样本时求的是什么导数 · 由反向公式列出需要的历史信息</p>
+
+</details>
+
+<details id="chapter-autodiff-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>生成反向循环与恢复旧值</strong><small>规划中</small></summary>
+<p class="chapter-points">把上一章列出的信息变成执行记录 · 保存实际迭代次数与必要的分支决定 · 逆序生成循环，恢复被覆盖的旧值 · 比较记录随机样本和可确定重放的条件 · 用零次循环和别名写入检验生成代码</p>
+
+</details>
+
+<details id="chapter-autodiff-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>批处理与高阶微分</strong><small>规划中</small></summary>
+<p class="chapter-points">逐样本梯度和批量梯度 · 批处理与求导的次序 · Hessian 向量积 · 展开和求导的次序</p>
+
+</details>
+
+<details id="chapter-autodiff-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>验证新原语的微分规则</strong><small>规划中</small></summary>
+<p class="chapter-points">用方向导数、切向量与余切量的配对交叉检验 · 有限差分的步长与跨分支误判 · 自定义规则和高阶变换的相容性</p>
+
+</details>
+
+<p id="topic-autodiff-4" class="outline-topic"><span>在更低的表示上求导</span></p>
+
+<details id="chapter-autodiff-11" class="outline-chapter" data-keys="低层微分">
+<summary><span>11</span><strong>LLVM IR 中的活动性分析</strong><small>规划中</small></summary>
+<p class="chapter-points">明确活动输入与结果 · 常量、只影响控制的值、切向量与伴随量 · 在 LLVM IR 上沿循环和函数调用分析活动性</p>
+
+</details>
+
+<details id="chapter-autodiff-12" class="outline-chapter" data-keys="enzyme">
+<summary><span>12</span><strong>Enzyme 如何处理原地更新</strong><small>规划中</small></summary>
+<p class="chapter-points">读 Enzyme 的原函数与导数函数 · 分离原值和影子存储 · 覆盖前的值该保存还是重算 · 指针别名与无法分析的调用</p>
+
+</details>
+
+<details id="chapter-autodiff-13" class="outline-chapter" data-keys="">
+<summary><span>13</span><strong>优化和微分的次序</strong><small>规划中</small></summary>
+<p class="chapter-points">在数学等价且前提明确的程序上先外提再求导与先求导再外提 · 检查循环工作量、保留状态与舍入 · 再与高层线性化对照</p>
+
+</details>
+
+</details>
+
+<details id="course-graph-compiler" class="outline-course" data-keys="图优化、图融合、融合、计算图、分区、等价饱和、e-graph、同余闭包、DAG 抽取、张量图优化">
 <summary>图编译与全局优化 <small>· 17 章</small></summary>
 
 图语义、改写和融合、布局与实现的全局选择、子图分区、e-graph 与等价饱和、共享 DAG 抽取、规则发现与搜索
 
-**重写与图边界**
+<nav class="topic-jumps" aria-label="图编译与全局优化的专题"><a href="#topic-graph-compiler-1">重写与图边界</a><a href="#topic-graph-compiler-2">全图选择与分区</a><a href="#topic-graph-compiler-3">等价饱和与程序抽取</a><a href="#topic-graph-compiler-4">从哪里得到重写规则</a></nav>
 
-1. 图的结构与合法次序
-2. 代数改写与规范化　参阅 [消去一次加法](../../notes/compile/ai-basics/graph_rewrite_pass.md)
-3. 图融合的候选范围
-4. 融合的收益与实现
-5. 高层算法改写怎样接入图
+<p id="topic-graph-compiler-1" class="outline-topic"><span>重写与图边界</span><a href="#course-graph-compiler">回到课首 ↑</a></p>
 
-**全图选择与分区**
-
-6. 布局与实现的联合选择
-7. 共享如何改变最优解
-8. 把实现选择交给求解器
-9. 子图分区
-
-**等价饱和与程序抽取**
-
-10. 从等价关系构造 e-graph
-11. 匹配、分析和饱和
-12. 树上的最低成本表达式
-13. 共享 DAG 的抽取
-14. 研究一种新的图优化
-
-**从哪里得到重写规则**
-
-15. 枚举与验证图替换
-16. 相同规则可以找出哪些程序
-17. 当连接次序也成为变量
+<details id="chapter-graph-compiler-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>图的结构与合法次序</strong><small>规划中</small></summary>
+<p class="chapter-points">有向无环图和区域 · 数据、控制与效果边 · 支配和后支配 · 切割边界与多结果</p>
 
 </details>
 
-<details>
+<details id="chapter-graph-compiler-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>代数改写与规范化</strong><small>可参阅</small></summary>
+<p class="chapter-points">常量传播与分解 · 公共子表达式与死代码 · 两条规则相遇 · 次序敏感性</p>
+
+参阅　[消去一次加法](../../notes/compile/ai-basics/graph_rewrite_pass.md)
+
+</details>
+
+<details id="chapter-graph-compiler-3" class="outline-chapter" data-keys="graph fusion">
+<summary><span>3</span><strong>图融合的候选范围</strong><small>规划中</small></summary>
+<p class="chapter-points">生产者消费者、横向和多输出融合 · 菱形依赖 · 归约与同步 · 分组合并后的环</p>
+
+</details>
+
+<details id="chapter-graph-compiler-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>融合的收益与实现</strong><small>规划中</small></summary>
+<p class="chapter-points">分开、内联与重算 · 库和生成代码的边界 · 资源超限与回退 · 从负收益反查代价模型</p>
+
+</details>
+
+<details id="chapter-graph-compiler-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>将在线归约接入图改写</strong><small>规划中</small></summary>
+<p class="chapter-points">用 张量算法与高性能算子 的在线归约规则替换一处依赖归约 · 权重若有第二位使用者怎么办 · 新状态、输出类型和精度 · 追踪后端是否接受</p>
+
+</details>
+
+<p id="topic-graph-compiler-2" class="outline-topic"><span>全图选择与分区</span><a href="#course-graph-compiler">回到课首 ↑</a></p>
+
+<details id="chapter-graph-compiler-6" class="outline-chapter" data-keys="全局布局优化">
+<summary><span>6</span><strong>布局与实现的联合选择</strong><small>规划中</small></summary>
+<p class="chapter-points">布局转换边 · 一条链上的递推 · 树与共享子图 · 库、精度和设备限制</p>
+
+</details>
+
+<details id="chapter-graph-compiler-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>共享子图怎样改变最优布局</strong><small>规划中</small></summary>
+<p class="chapter-points">相同生产者被两种布局消费 · 共享转换、重算与临时空间的冲突 · 写出链上动态规划的前提和破坏前提的最小 DAG</p>
+
+</details>
+
+<details id="chapter-graph-compiler-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>带容量约束的全图实现选择</strong><small>规划中</small></summary>
+<p class="chapter-points">为图节点、转换边和共享副本设变量 · 加入不支持的组合、容量与峰值限制 · 小图精确解、剪枝与可解释的次优方案</p>
+
+</details>
+
+<details id="chapter-graph-compiler-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>子图分区</strong><small>规划中</small></summary>
+<p class="chapter-points">候选区域与合法切点 · 不同设备之间交接 · 编译预算 · 从局部选择到全图成本</p>
+
+</details>
+
+<p id="topic-graph-compiler-3" class="outline-topic"><span>等价饱和与程序抽取</span><a href="#course-graph-compiler">回到课首 ↑</a></p>
+
+<details id="chapter-graph-compiler-10" class="outline-chapter" data-keys="egraph、equality saturation、egg">
+<summary><span>10</span><strong>从等价关系构造 e-graph</strong><small>规划中</small></summary>
+<p class="chapter-points">项、e-node 和 e-class · 同余闭包与并查集 · 结构共享与哈希去重 · 合并后为何还要重建父节点关系</p>
+
+</details>
+
+<details id="chapter-graph-compiler-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>匹配、分析和饱和</strong><small>规划中</small></summary>
+<p class="chapter-points">替换环境与 e-matching · 类上的形状与常量信息 · 附前提的规则 · 规范形、饱和点和资源截止 · 不安全合并如何污染结果</p>
+
+</details>
+
+<details id="chapter-graph-compiler-12" class="outline-chapter" data-keys="">
+<summary><span>12</span><strong>树上的最低成本表达式</strong><small>规划中</small></summary>
+<p class="chapter-points">正代价下的递推与收敛 · 等价类中的环 · 重复出现的子式怎样计价 · 恢复一份可执行表达式</p>
+
+</details>
+
+<details id="chapter-graph-compiler-13" class="outline-chapter" data-keys="">
+<summary><span>13</span><strong>共享 DAG 的抽取</strong><small>规划中</small></summary>
+<p class="chapter-points">一次选取多处复用 · 构造局部最优却全图更差的反例 · 用约束排除循环 · 把布局转换、内存和实现放回成本</p>
+
+</details>
+
+<details id="chapter-graph-compiler-14" class="outline-chapter" data-keys="">
+<summary><span>14</span><strong>研究一种新的图优化</strong><small>规划中</small></summary>
+<p class="chapter-points">对读 Tensat 与 Mirage · 在小图上穷举校验 · 区分候选缺失、估价失误和搜索失败 · 未见图上的验证</p>
+
+</details>
+
+<p id="topic-graph-compiler-4" class="outline-topic"><span>从哪里得到重写规则</span><a href="#course-graph-compiler">回到课首 ↑</a></p>
+
+<details id="chapter-graph-compiler-15" class="outline-chapter" data-keys="taso">
+<summary><span>15</span><strong>枚举与验证图替换</strong><small>规划中</small></summary>
+<p class="chapter-points">对照 TASO 从小子图产生候选 · 用形状、数值规格与反例筛选 · 固定规则集之前哪些知识已经写入系统</p>
+
+</details>
+
+<details id="chapter-graph-compiler-16" class="outline-chapter" data-keys="tensat">
+<summary><span>16</span><strong>固定规则次序、候选搜索与等价饱和</strong><small>规划中</small></summary>
+<p class="chapter-points">在带共享的图上比较固定次序、受预算限制的候选搜索和 Tensat 式等价饱和 · 分开度量发现、表示与抽取的损失</p>
+
+</details>
+
+<details id="chapter-graph-compiler-17" class="outline-chapter" data-keys="lingodb">
+<summary><span>17</span><strong>从张量收缩到数据库连接排序</strong><small>规划中</small></summary>
+<p class="chapter-points">对读 LingoDB 一类查询编译系统 · 用连接次序反看收缩顺序与基数估计 · 由重复行、空值与数据相关基数指出类比失效的地方</p>
+
+</details>
+
+</details>
+
+<details id="course-training-compiler" class="outline-course" data-keys="训练、重算、优化器、梯度累积、训练编译、检查点、Checkmate、训练步">
 <summary>训练编译 <small>· 15 章</small></summary>
 
 联合图、重算与卸载、随机和跨步状态、混合精度、分片训练。沿 FSDP2 和 TorchTitan 追梯度与下一步，对读 Megatron Core
 
-1. 联合图与前反向边界　参阅 [AOT 与联合图优化](../../notes/compile/pytorch-compiler/inductor/02_aot_joint.md)
-2. 残余的生命周期
-3. 从检查点到图上的重算
-4. 卸载、预取和可重放性
-5. 参数更新与跨步状态
-6. 混合精度训练
-7. 分布式训练中的编译
-8. 完整训练步的验证
+<p id="topic-training-compiler-1" class="outline-topic"><span>联合图与激活保存</span></p>
 
-**分片训练中的一次真实更新**
+<details id="chapter-training-compiler-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>联合图与前反向边界</strong><small>可参阅</small></summary>
+<p class="chapter-points">损失到梯度 · 反向需要的原值 · 联合图中的共享 · 分割位置</p>
 
-9. 先分数据还是先分参数
-10. 跟踪一份参数分片
-11. 一份梯度为什么多了一倍
-12. 从一层扩展到一组层
-13. 在 TorchTitan 中组合编译和并行
-14. 流水划分改变了什么
-15. 从检查点继续训练
+参阅　[AOT 与联合图优化](../../notes/compile/pytorch-compiler/inductor/02_aot_joint.md)
 
 </details>
 
-<details>
+<details id="chapter-training-compiler-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>反向所需的残余值与存活期</strong><small>规划中</small></summary>
+<p class="chapter-points">按反向需求计算最早产生和最后消费 · 峰值、复用和返回约束 · 哪些前向结果可从其他值恢复</p>
+
+</details>
+
+<details id="chapter-training-compiler-3" class="outline-chapter" data-keys="重物化、激活重算">
+<summary><span>3</span><strong>激活检查点与图上的重算</strong><small>规划中</small></summary>
+<p class="chapter-points">链式分段与时间空间递推 · 共享 DAG 上的一次重算影响谁 · 枚举小图并建立容量约束 · 以 Checkmate 对照固定间距、按图联合求解和在线选择，加入随机状态限制后重算</p>
+
+</details>
+
+<details id="chapter-training-compiler-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>卸载、预取和可重放性</strong><small>规划中</small></summary>
+<p class="chapter-points">传输占用和取回截止时间 · 随机数、训练态更新和别名 · 一次额外执行怎样改变下一步 · 与 内存规划与资源管理 对齐存储模型</p>
+
+</details>
+
+<p id="topic-training-compiler-2" class="outline-topic"><span>跨步状态与训练验证</span></p>
+
+<details id="chapter-training-compiler-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>参数更新与跨步状态</strong><small>规划中</small></summary>
+<p class="chapter-points">梯度累积 · 优化器状态 · 共享参数与别名 · 步间依赖和捕获边界</p>
+
+</details>
+
+<details id="chapter-training-compiler-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>混合精度训练</strong><small>规划中</small></summary>
+<p class="chapter-points">主参数、计算精度与累加 · 损失缩放 · 非有限值检查 · 跳过更新的语义</p>
+
+</details>
+
+<details id="chapter-training-compiler-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>分布式训练中的编译</strong><small>规划中</small></summary>
+<p class="chapter-points">参数与梯度分片 · 梯度何时就绪 · 通信与反向重叠 · 微批流水和状态一致性</p>
+
+</details>
+
+<details id="chapter-training-compiler-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>完整训练步的验证</strong><small>规划中</small></summary>
+<p class="chapter-points">对齐损失、梯度与更新 · 检查随机状态 · 多步偏差 · 吞吐与内存的联合测量</p>
+
+</details>
+
+<p id="topic-training-compiler-3" class="outline-topic"><span>分片训练中的一次真实更新</span></p>
+
+<details id="chapter-training-compiler-9" class="outline-chapter" data-keys="分布式训练">
+<summary><span>9</span><strong>先分数据还是先分参数</strong><small>规划中</small></summary>
+<p class="chapter-points">同一个线性层、两份局部样本 · 从全局损失推梯度的和与平均 · 分清数据并行、全量副本与状态分片 · 样本数或有效 token 数不等时的权重</p>
+
+</details>
+
+<details id="chapter-training-compiler-10" class="outline-chapter" data-keys="fsdp2、fully_shard、dtensor">
+<summary><span>10</span><strong>跟踪一份参数分片</strong><small>规划中</small></summary>
+<p class="chapter-points">以 PyTorch FSDP2 的 fully_shard 为入口 · 模块边界与 DTensor 放置 · 跟踪一行权重从本地分片、聚合、前向重分片到反向 · 对照保留完整参数时的生存期</p>
+
+</details>
+
+<details id="chapter-training-compiler-11" class="outline-chapter" data-keys="gloo">
+<summary><span>11</span><strong>一份梯度为什么多了一倍</strong><small>规划中</small></summary>
+<p class="chapter-points">梯度就绪和 ReduceScatter · 把归约从训练框架中取出单测 · 分开核对本地损失、归约算子、进程组实现与缩放位置 · 梯度、动量、参数和下一次输出</p>
+
+</details>
+
+<p id="topic-training-compiler-4" class="outline-topic"><span>多层训练、流水与断点恢复</span></p>
+
+<details id="chapter-training-compiler-12" class="outline-chapter" data-keys="">
+<summary><span>12</span><strong>从一层扩展到一组层</strong><small>规划中</small></summary>
+<p class="chapter-points">改变分组、前向重分片和预取时机 · 沿层间依赖计算参数峰值 · 累积微批的同步条件 · 比较真实通信轨迹与数学上的最少通信</p>
+
+</details>
+
+<details id="chapter-training-compiler-13" class="outline-chapter" data-keys="torchtitan">
+<summary><span>13</span><strong>在 TorchTitan 中组合编译和并行</strong><small>规划中</small></summary>
+<p class="chapter-points">从一份配置进入模型构造 · 哪些变换实际启用，包裹顺序如何影响图边界 · 追一个训练步的损失、反向、裁剪与更新 · 改变编译范围或分组后比对第二步</p>
+
+</details>
+
+<details id="chapter-training-compiler-14" class="outline-chapter" data-keys="megatron core">
+<summary><span>14</span><strong>流水划分改变了什么</strong><small>规划中</small></summary>
+<p class="chapter-points">以 Megatron Core 对照同一批次的微批次序、激活与梯度交接 · 选择有无阶段交错的排程 · 检查损失缩放和参数版本 · 不把两套框架串成一次运行</p>
+
+</details>
+
+<details id="chapter-training-compiler-15" class="outline-chapter" data-keys="">
+<summary><span>15</span><strong>从训练检查点恢复状态</strong><small>规划中</small></summary>
+<p class="chapter-points">哪些状态属于参数、优化器、随机源和数据进度 · 比较连续运行与中途恢复 · 在允许的条件下更改分片数 · 定位首个分叉并做回归</p>
+
+</details>
+
+</details>
+
+<details id="course-pytorch-compiler" class="outline-course" data-keys="torch.compile、Dynamo、AOTAutograd、Inductor、PyTorch、端到端、PyTorch Compiler、GraphLowering、Scheduler、AOTInductor">
 <summary>PyTorch Compiler 与 Inductor <small>· 23 章</small></summary>
 
 Dynamo 捕获、AOTAutograd、Inductor 高层改写及 IR、调度与内核、包装和重放、训练、导出与独立部署　[进入现有材料](../../notes/compile/pytorch-compiler/index.md)
 
-**框架如何捕获一段程序**
+<nav class="topic-jumps" aria-label="PyTorch Compiler 与 Inductor的专题"><a href="#topic-pytorch-compiler-1">框架如何捕获一段程序</a><a href="#topic-pytorch-compiler-2">图在前向和反向之间的变化</a><a href="#topic-pytorch-compiler-3">Inductor 中间表示和实现选择</a><a href="#topic-pytorch-compiler-4">目标代码和运行程序</a><a href="#topic-pytorch-compiler-5">训练、导出与完整模型</a><a href="#topic-pytorch-compiler-6">反向执行能捕获多大范围</a></nav>
 
-1. 一次 torch.compile 调用　参阅 [从 PyTorch 函数到编译执行](../../notes/compile/pytorch-compiler/01_execution.md)
-2. Dynamo 与 FX　参阅 [Dynamo 图捕获与 FX 数据流](../../notes/compile/pytorch-compiler/02_capture.md)
-3. Guard 与动态输入　参阅 [特化、动态形状与编译缓存](../../notes/compile/pytorch-compiler/03_specialization.md)
-4. 观察一次真实管线　参阅 [编译流程与优化位置](../../notes/compile/pytorch-compiler/inductor/pipeline.md) · [U0：观察工具链与 GPU 带宽测量基准](../../notes/compile/pytorch-compiler/inductor/00_observability_and_measurement.md)
+<p id="topic-pytorch-compiler-1" class="outline-topic"><span>框架如何捕获一段程序</span><a href="#course-pytorch-compiler">回到课首 ↑</a></p>
 
-**图在前向和反向之间的变化**
+<details id="chapter-pytorch-compiler-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>一次 torch.compile 调用</strong><small>可参阅</small></summary>
+<p class="chapter-points">创建可调用对象 · 第一次执行 · 实际编译回调 · 第二次执行与缓存</p>
 
-5. Pre-grad 的高层语义　参阅 [Pre-grad：高层图改写](../../notes/compile/pytorch-compiler/inductor/01_pre_grad.md)
-6. 函数式化与算子分解　参阅 [AOT 编译交接、函数式化与算子分解](../../notes/compile/pytorch-compiler/04_normalization.md)
-7. AOTAutograd 与联合图　参阅 [AOT 与联合图优化](../../notes/compile/pytorch-compiler/inductor/02_aot_joint.md)
-8. Post-grad 交给后端的图　参阅 [Post-grad：面向后端的图优化](../../notes/compile/pytorch-compiler/inductor/03_post_grad.md)
-
-**Inductor 中间表示和实现选择**
-
-9. GraphLowering 与 Inductor IR　参阅 [GraphLowering：计算与存储选择](../../notes/compile/pytorch-compiler/inductor/04_lowering.md) · [Inductor 的表达式、存储与 Scheduler 融合](../../notes/compile/pytorch-compiler/05_inductor_ir.md)
-10. 视图、布局和存储依赖
-11. 现成库、模板与生成内核
-12. 调度器从何处获得依赖
-13. Scheduler 的融合决定　参阅 [Scheduler：调度与组合优化](../../notes/compile/pytorch-compiler/inductor/05_scheduler.md)
-14. 全图布局与多消费者
-
-**目标代码和运行程序**
-
-15. CPU 生成路径
-16. GPU 生成路径　参阅 [Kernel 生成与调优](../../notes/compile/pytorch-compiler/inductor/06_kernel_codegen.md)
-17. 包装、内存与缓存　参阅 [存储规划与运行集成](../../notes/compile/pytorch-compiler/inductor/07_memory_runtime.md)
-18. 捕获和重放的条件
-
-**训练、导出与完整模型**
-
-19. 连续训练步　参阅 [AOTAutograd 与前向反向图的协作](../../notes/compile/pytorch-compiler/08_training.md)
-20. 导出的程序契约　参阅 [Export 契约与 AOTInductor 部署](../../notes/compile/pytorch-compiler/07_export_aot.md)
-21. AOTInductor 与部署
-22. 追踪一次完整的模型执行
-
-**反向执行能捕获多大范围**
-
-23. 运行时看见的反向程序
+参阅　[从 PyTorch 函数到编译执行](../../notes/compile/pytorch-compiler/01_execution.md)
 
 </details>
 
-<details>
+<details id="chapter-pytorch-compiler-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>Dynamo 与 FX</strong><small>可参阅</small></summary>
+<p class="chapter-points">字节码和符号执行 · Python 对象与 FX 节点 · 图输入、图输出和断图 · 图外代码怎样继续</p>
+
+参阅　[Dynamo 图捕获与 FX 数据流](../../notes/compile/pytorch-compiler/02_capture.md)
+
+</details>
+
+<details id="chapter-pytorch-compiler-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>Guard 与动态输入</strong><small>可参阅</small></summary>
+<p class="chapter-points">尺寸、步长和对象身份 · 符号形状 · 特化与重编译 · 从日志定位版本失效</p>
+
+参阅　[特化、动态形状与编译缓存](../../notes/compile/pytorch-compiler/03_specialization.md)
+
+</details>
+
+<details id="chapter-pytorch-compiler-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>对齐捕获图、编译日志与执行轨迹</strong><small>可参阅</small></summary>
+<p class="chapter-points">图、调试日志、生成目录与运行轨迹 · 区分首次编译和运行 · 单一内核带宽与整图耗时</p>
+
+参阅　[编译流程与优化位置](../../notes/compile/pytorch-compiler/inductor/pipeline.md) · [U0：观察工具链与 GPU 带宽测量基准](../../notes/compile/pytorch-compiler/inductor/00_observability_and_measurement.md)
+
+</details>
+
+<p id="topic-pytorch-compiler-2" class="outline-topic"><span>图在前向和反向之间的变化</span><a href="#course-pytorch-compiler">回到课首 ↑</a></p>
+
+<details id="chapter-pytorch-compiler-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>Pre-grad 的高层语义</strong><small>可参阅</small></summary>
+<p class="chapter-points">原始操作和模式前提 · 光看相邻形状会误判的改写 · 换到分解之后是否还能识别</p>
+
+参阅　[Pre-grad：高层图改写](../../notes/compile/pytorch-compiler/inductor/01_pre_grad.md)
+
+</details>
+
+<details id="chapter-pytorch-compiler-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>函数式化与算子分解</strong><small>可参阅</small></summary>
+<p class="chapter-points">把对输入的可见写入和视图关系传过 AOT 边界 · ATen 原语与分解 · 推理路径与训练路径在此分开</p>
+
+参阅　[AOT 编译交接、函数式化与算子分解](../../notes/compile/pytorch-compiler/04_normalization.md)
+
+</details>
+
+<details id="chapter-pytorch-compiler-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>AOTAutograd 与联合图</strong><small>可参阅</small></summary>
+<p class="chapter-points">哪些前向值会被反向消费 · 分区、保存与重算 · 输入突变和附加输出 · 检查两张实际函数的签名 · 接运行时反向捕获比较边界 · 对照运行时捕获的反向程序与前向编译时可见的边界</p>
+
+参阅　[AOT 与联合图优化](../../notes/compile/pytorch-compiler/inductor/02_aot_joint.md)
+
+</details>
+
+<details id="chapter-pytorch-compiler-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>Post-grad 交给后端的图</strong><small>可参阅</small></summary>
+<p class="chapter-points">目标相关的重写、模式顺序与失败条件 · 把同一表达式放到三个阶段对照可见信息</p>
+
+参阅　[Post-grad：面向后端的图优化](../../notes/compile/pytorch-compiler/inductor/03_post_grad.md)
+
+</details>
+
+<p id="topic-pytorch-compiler-3" class="outline-topic"><span>Inductor 中间表示和实现选择</span><a href="#course-pytorch-compiler">回到课首 ↑</a></p>
+
+<details id="chapter-pytorch-compiler-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>GraphLowering 与 Inductor IR</strong><small>可参阅</small></summary>
+<p class="chapter-points">从 FX 节点选择 lowering · 逐元素循环体 · 归约的输出轴和归约轴 · 索引表达式 · 延迟求值、内联与物化 · 从图值追到缓冲区</p>
+
+参阅　[GraphLowering：计算与存储选择](../../notes/compile/pytorch-compiler/inductor/04_lowering.md) · [Inductor 的表达式、存储与 Scheduler 融合](../../notes/compile/pytorch-compiler/05_inductor_ir.md)
+
+</details>
+
+<details id="chapter-pytorch-compiler-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>视图、布局和存储依赖</strong><small>规划中</small></summary>
+<p class="chapter-points">尺寸与步长 · 视图的读写 · 固定与待定布局 · 别名和修改顺序</p>
+
+</details>
+
+<details id="chapter-pytorch-compiler-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>现成库、模板与生成内核</strong><small>规划中</small></summary>
+<p class="chapter-points">外部调用 · 算法候选与适用条件 · 矩阵模板和后处理 · 自动选择与缓存</p>
+
+</details>
+
+<details id="chapter-pytorch-compiler-12" class="outline-chapter" data-keys="">
+<summary><span>12</span><strong>Inductor 调度器的读写依赖</strong><small>规划中</small></summary>
+<p class="chapter-points">读写集合、索引关系与内部缓冲区 · 修改、外部实现和不能重排的边 · 从节点回到原始 FX 操作</p>
+
+</details>
+
+<details id="chapter-pytorch-compiler-13" class="outline-chapter" data-keys="">
+<summary><span>13</span><strong>Scheduler 的融合决定</strong><small>可参阅</small></summary>
+<p class="chapter-points">纵向和横向组合 · 归约和模板融合 · 拒绝、评分、调度次序与峰值 · 一条规则的修改怎样影响其他候选</p>
+
+参阅　[Scheduler：调度与组合优化](../../notes/compile/pytorch-compiler/inductor/05_scheduler.md)
+
+</details>
+
+<details id="chapter-pytorch-compiler-14" class="outline-chapter" data-keys="">
+<summary><span>14</span><strong>全图布局与多消费者</strong><small>规划中</small></summary>
+<p class="chapter-points">在两个消费者上改变格式需求和临时空间 · 对照可行的替代实现、实际决定和程序速度 · 将全局算法与当前实现能力分开</p>
+
+</details>
+
+<p id="topic-pytorch-compiler-4" class="outline-topic"><span>目标代码和运行程序</span><a href="#course-pytorch-compiler">回到课首 ↑</a></p>
+
+<details id="chapter-pytorch-compiler-15" class="outline-chapter" data-keys="">
+<summary><span>15</span><strong>CPU 生成路径</strong><small>规划中</small></summary>
+<p class="chapter-points">迭代域、并行分区和 C++ 向量循环 · 目标宽度、索引和尾部 · 追到宿主调用</p>
+
+</details>
+
+<details id="chapter-pytorch-compiler-16" class="outline-chapter" data-keys="">
+<summary><span>16</span><strong>GPU 生成路径</strong><small>可参阅</small></summary>
+<p class="chapter-points">逐点与归约、范围树和分块 · 掩码、公共表达式和 Triton 配置 · 对比模板、专用库和生成内核</p>
+
+参阅　[Kernel 生成与调优](../../notes/compile/pytorch-compiler/inductor/06_kernel_codegen.md)
+
+</details>
+
+<details id="chapter-pytorch-compiler-17" class="outline-chapter" data-keys="">
+<summary><span>17</span><strong>包装、内存与缓存</strong><small>可参阅</small></summary>
+<p class="chapter-points">代码缓存和异步编译 · 分配、复用、内存池和调用顺序 · 追踪一次旧值的最后读取</p>
+
+参阅　[存储规划与运行集成](../../notes/compile/pytorch-compiler/inductor/07_memory_runtime.md)
+
+</details>
+
+<details id="chapter-pytorch-compiler-18" class="outline-chapter" data-keys="">
+<summary><span>18</span><strong>CUDA Graph 捕获与重放的条件</strong><small>规划中</small></summary>
+<p class="chapter-points">输入地址、异步流和可变状态 · 不能复用一次重放时怎样切回普通执行 · 端到端轨迹中的间隙</p>
+
+</details>
+
+<p id="topic-pytorch-compiler-5" class="outline-topic"><span>训练、导出与完整模型</span><a href="#course-pytorch-compiler">回到课首 ↑</a></p>
+
+<details id="chapter-pytorch-compiler-19" class="outline-chapter" data-keys="">
+<summary><span>19</span><strong>连续训练步</strong><small>可参阅</small></summary>
+<p class="chapter-points">前向、反向、优化器更新和再次调用 · 核对梯度、更新与下一步状态 · 共享参数、随机性和图外更新</p>
+
+参阅　[AOTAutograd 与前向反向图的协作](../../notes/compile/pytorch-compiler/08_training.md)
+
+</details>
+
+<details id="chapter-pytorch-compiler-20" class="outline-chapter" data-keys="">
+<summary><span>20</span><strong>导出的程序契约</strong><small>可参阅</small></summary>
+<p class="chapter-points">显式参数、缓冲与签名 · 动态形状范围 · 状态更新及非法输入 · 从宿主进程脱离后仍须成立的约束</p>
+
+参阅　[Export 契约与 AOTInductor 部署](../../notes/compile/pytorch-compiler/07_export_aot.md)
+
+</details>
+
+<details id="chapter-pytorch-compiler-21" class="outline-chapter" data-keys="">
+<summary><span>21</span><strong>AOTInductor 与部署</strong><small>规划中</small></summary>
+<p class="chapter-points">编译产物、运行依赖和装载入口 · 新进程调用 · 契约内输入、拒绝和版本不相容 · 分开导出成功与部署成功</p>
+
+</details>
+
+<details id="chapter-pytorch-compiler-22" class="outline-chapter" data-keys="">
+<summary><span>22</span><strong>追踪一次完整的模型执行</strong><small>规划中</small></summary>
+<p class="chapter-points">从模型入口到切图位置 · 逐段辨认外部库、生成内核和专用算子 · 图外逻辑、词表分数与采样 · 运行轨迹与预期的差异 · 改变一项返回要求，重查编译决策、生成代码、外部调用与数值结果。服务中的分批与跨请求状态另见 vLLM</p>
+
+</details>
+
+<p id="topic-pytorch-compiler-6" class="outline-topic"><span>反向执行能捕获多大范围</span><a href="#course-pytorch-compiler">回到课首 ↑</a></p>
+
+<details id="chapter-pytorch-compiler-23" class="outline-chapter" data-keys="compiled autograd">
+<summary><span>23</span><strong>Compiled Autograd 能捕获多大的反向图</strong><small>规划中</small></summary>
+<p class="chapter-points">用两个前向区域和一个钩子标出普通 Autograd、AOTAutograd 与 Compiled Autograd 的不同观察位置 · 记录反向图与断点 · 改变钩子和梯度需求，检查执行顺序及再次调用</p>
+
+</details>
+
+</details>
+
+<details id="course-jax-openxla" class="outline-course" data-keys="JAX、XLA、Jaxpr、StableHLO、HLO、端到端、OpenXLA、PJRT">
 <summary>JAX 与 OpenXLA <small>· 14 章</small></summary>
 
 Jaxpr、抽象求值与函数变换、StableHLO、XLA 高层优化与目标执行、SPMD 分区和 PJRT、Pallas 内核、修改 HLO 后重验调用
 
-1. 抽象求值与 Jaxpr
-2. 函数变换的组合
-3. 扩展一项原语
-4. 分阶段计算与程序交付
-5. HLO 图优化
-6. 布局、调度与缓冲分配
-7. 目标代码与库选择
-8. 分片与分区
-9. 装载和重复执行
+<p id="topic-jax-openxla-1" class="outline-topic"><span>Jaxpr、函数变换与原语</span></p>
 
-**把自定义内核放回函数变换**
+<details id="chapter-jax-openxla-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>抽象求值与 Jaxpr</strong><small>规划中</small></summary>
+<p class="chapter-points">抽象值和原语 · 闭包、常量与参数 · 方程和多结果 · 宿主分支与程序内控制流</p>
 
-10. 用 Pallas 表达分块
-11. 内核能参与哪些变换
+</details>
 
-**从一次 HLO 改写回到调用者**
+<details id="chapter-jax-openxla-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>函数变换的组合</strong><small>规划中</small></summary>
+<p class="chapter-points">原语批处理 · grad、vmap 和 jit · 逐样本与跨样本计算 · 调换变换次序</p>
 
-12. 建立可以重放的后端输入
-13. 一项改写改变了哪些下游决定
-14. 改过的编译器真的运行了吗
+</details>
+
+<details id="chapter-jax-openxla-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>扩展一项原语</strong><small>规划中</small></summary>
+<p class="chapter-points">形状与类型规则、批处理和微分 · 如何在没有真实数组的阶段报告错误 · 比较几种变换组合 · 传给后端的实现约定</p>
+
+</details>
+
+<p id="topic-jax-openxla-2" class="outline-topic"><span>从 StableHLO 到目标程序</span></p>
+
+<details id="chapter-jax-openxla-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>分阶段计算与 StableHLO 导出</strong><small>规划中</small></summary>
+<p class="chapter-points">静态参数与缓存 · lowering 产物 · StableHLO 与正式导出 · 版本和调用约定</p>
+
+</details>
+
+<details id="chapter-jax-openxla-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>HLO 图优化</strong><small>规划中</small></summary>
+<p class="chapter-points">读取指令和计算 · 代数化简 · 分解与融合 · 如何定位实际运行过的管线</p>
+
+</details>
+
+<details id="chapter-jax-openxla-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>布局、调度与缓冲分配</strong><small>规划中</small></summary>
+<p class="chapter-points">从 HLO 操作的形状到物理布局 · 融合后形成的调度依赖 · 缓冲别名与输入捐赠 · 从编译产物追查一次复制</p>
+
+</details>
+
+<details id="chapter-jax-openxla-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>目标代码与库选择</strong><small>规划中</small></summary>
+<p class="chapter-points">在一条可复现的设备路径上定位库调用、生成代码与执行序列 · 比较不同目标的支持范围 · 对照未被选择的实现</p>
+
+</details>
+
+<p id="topic-jax-openxla-3" class="outline-topic"><span>分片、装载与执行</span></p>
+
+<details id="chapter-jax-openxla-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>分片与分区</strong><small>规划中</small></summary>
+<p class="chapter-points">设备网格与逻辑轴 · 分片传播 · 局部计算与通信 · 对照分区前后的程序</p>
+
+</details>
+
+<details id="chapter-jax-openxla-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>PJRT 装载与重复执行</strong><small>规划中</small></summary>
+<p class="chapter-points">PJRT 与设备缓冲区 · 数据传递和完成 · 换形状再次执行 · 同一工作负载在两套系统中的约束</p>
+
+</details>
+
+<p id="topic-jax-openxla-4" class="outline-topic"><span>把自定义内核放回函数变换</span></p>
+
+<details id="chapter-jax-openxla-10" class="outline-chapter" data-keys="pallas">
+<summary><span>10</span><strong>用 Pallas 表达分块</strong><small>规划中</small></summary>
+<p class="chapter-points">从网格、BlockSpec 和引用到输入输出块 · 显式读写和余块 · 同一程序与普通 JAX 表达的差别</p>
+
+</details>
+
+<details id="chapter-jax-openxla-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>内核能参与哪些变换</strong><small>规划中</small></summary>
+<p class="chapter-points">分别检验编译、批处理与求导的支持范围 · 记录自定义规则、目标限制和失败位置 · 在支持的设备路径核对真实降低</p>
+
+</details>
+
+<p id="topic-jax-openxla-5" class="outline-topic"><span>从一次 HLO 改写回到调用者</span></p>
+
+<details id="chapter-jax-openxla-12" class="outline-chapter" data-keys="xla 后端">
+<summary><span>12</span><strong>从 JAX 程序提取可重放的 HLO</strong><small>规划中</small></summary>
+<p class="chapter-points">从单个 JAX 收缩得到中间产物 · 查清固定构建和目标选项 · 将最小 HLO 从宿主程序独立出来 · 复现优化前后的差异</p>
+
+</details>
+
+<details id="chapter-jax-openxla-13" class="outline-chapter" data-keys="">
+<summary><span>13</span><strong>HLO 改写如何影响调度和缓冲区</strong><small>规划中</small></summary>
+<p class="chapter-points">追一项代数或融合规则的匹配、拒绝与测试 · 增加第二个使用者 · 沿调度、缓冲分配和目标执行任务寻找影响 · 对照库调用或生成代码</p>
+
+</details>
+
+<details id="chapter-jax-openxla-14" class="outline-chapter" data-keys="">
+<summary><span>14</span><strong>改过的编译器真的运行了吗</strong><small>规划中</small></summary>
+<p class="chapter-points">确认 JAX 加载的后端与改动一致 · 对齐编译日志、可执行对象、设备缓冲和完成信号 · 控制缓存并重复调用 · 比对边界输入和未触发路径</p>
+
+</details>
 
 </details>
 
 ## 5　算子算法与编译
 
-<details>
+<details id="course-tensor-algorithms" class="outline-course" data-keys="算子优化、矩阵乘、卷积、Attention、Softmax、FlashAttention、算法生成、张量收缩优化、收缩路径、在线归一化、在线算法">
 <summary>张量算法与高性能算子 <small>· 18 章</small></summary>
 
 矩阵乘、张量收缩、卷积、归约与 Attention、在线算法的推导和自动生成、oneDNN 原语与 cuDNN 执行计划
 
-**从数学表达选择算法**
+<nav class="topic-jumps" aria-label="张量算法与高性能算子的专题"><a href="#topic-tensor-algorithms-1">从数学表达选择算法</a><a href="#topic-tensor-algorithms-2">在线算法与数据移动</a><a href="#topic-tensor-algorithms-3">由编译器导出新算法</a><a href="#topic-tensor-algorithms-4">计算交给算子库以后</a></nav>
 
-1. 点积、矩阵向量与矩阵乘
-2. 收缩顺序的最优化
-3. 高性能矩阵乘法
-4. 卷积算法
-5. 归约与归一化
+<p id="topic-tensor-algorithms-1" class="outline-topic"><span>从数学表达选择算法</span><a href="#course-tensor-algorithms">回到课首 ↑</a></p>
 
-**在线算法与数据移动**
-
-6. 稳定 Softmax 与在线算法
-7. 注意力的分块推导
-8. 变长与解码算子
-9. 一份算法的流量账
-
-**由编译器导出新算法**
-
-10. 识别相互依赖的归约
-11. 推导可合并的状态
-12. 构造在线变换规则
-13. 当调用者还要整张权重表
-14. 比较生成、匹配和选择
-15. 三类实现的对照
-
-**计算交给算子库以后**
-
-16. 从框架调用到 oneDNN 原语
-17. 为什么调用库还要重排
-18. 从一个算子到一个库执行计划
+<details id="chapter-tensor-algorithms-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>点积、矩阵向量与矩阵乘</strong><small>规划中</small></summary>
+<p class="chapter-points">内积和外积两种展开 · 计算量和复用方向 · 从一列到一批 · 张量收缩次序</p>
 
 </details>
 
-<details>
+<details id="chapter-tensor-algorithms-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>从矩阵链到一般收缩图的次序优化</strong><small>规划中</small></summary>
+<p class="chapter-points">矩阵链的区间动态规划 · 从 einsum 的自由与求和指标建立一般收缩图 · 比较运算量、最大中间量与活跃峰值 · 切分指标后增加的工作</p>
+
+</details>
+
+<details id="chapter-tensor-algorithms-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>高性能矩阵乘法</strong><small>规划中</small></summary>
+<p class="chapter-points">多级分块 · 面板打包 · 寄存器微内核 · 切分归约轴与合并部分和 · 尾部</p>
+
+</details>
+
+<details id="chapter-tensor-algorithms-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>卷积算法</strong><small>规划中</small></summary>
+<p class="chapter-points">直接滑窗 · 显式与隐式展开 · 分组和深度可分离卷积 · 变换域方法与额外代价</p>
+
+</details>
+
+<details id="chapter-tensor-algorithms-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>归约与归一化</strong><small>规划中</small></summary>
+<p class="chapter-points">极值及其位置 · 可合并的均值与方差 · LayerNorm 与 RMSNorm · 空段和掩码</p>
+
+</details>
+
+<p id="topic-tensor-algorithms-2" class="outline-topic"><span>在线算法与数据移动</span><a href="#course-tensor-algorithms">回到课首 ↑</a></p>
+
+<details id="chapter-tensor-algorithms-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>稳定 Softmax 与在线算法</strong><small>规划中</small></summary>
+<p class="chapter-points">平移不变性 · 从两遍读取到分段状态 · 合并两个不同基准的部分和 · 数值误差</p>
+
+</details>
+
+<details id="chapter-tensor-algorithms-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>注意力的分块推导</strong><small>规划中</small></summary>
+<p class="chapter-points">分数矩阵的空间代价 · 归一化与输出向量一起修正 · 因果掩码 · 前向与反向中的重算 · 按块合并时的归一化因子、空块与全掩码行</p>
+
+</details>
+
+<details id="chapter-tensor-algorithms-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>变长与解码算子</strong><small>规划中</small></summary>
+<p class="chapter-points">长度分布和无效工作 · 分组查询 · 归约范围切分 · 读取历史键值的带宽</p>
+
+</details>
+
+<details id="chapter-tensor-algorithms-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>算法的数据移动量与临时空间</strong><small>规划中</small></summary>
+<p class="chapter-points">固定快存容量、头维度、因果边界与重算假设 · 数出分块造成的重复读取 · 与 并行算法 的访问下界对照 · 能否把流量结论推广到其他尺寸</p>
+
+</details>
+
+<p id="topic-tensor-algorithms-3" class="outline-topic"><span>由编译器导出新算法</span><a href="#course-tensor-algorithms">回到课首 ↑</a></p>
+
+<details id="chapter-tensor-algorithms-10" class="outline-chapter" data-keys="算法级自动变换">
+<summary><span>10</span><strong>识别相互依赖的归约</strong><small>规划中</small></summary>
+<p class="chapter-points">从先求最大值再求和的图找到迭代域、依赖和外部使用者 · 区分稳定化、普通融合与改变递推关系</p>
+
+</details>
+
+<details id="chapter-tensor-algorithms-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>推导可合并的状态</strong><small>规划中</small></summary>
+<p class="chapter-points">对有限非空分块推公共最大值、归一化分母与加权分子 · 旧状态整体缩放的代数条件 · 证明合并两块与直接求值一致 · 单独定义空块</p>
+
+</details>
+
+<details id="chapter-tensor-algorithms-12" class="outline-chapter" data-keys="flashlight">
+<summary><span>12</span><strong>构造在线变换规则</strong><small>规划中</small></summary>
+<p class="chapter-points">从输入表达式匹配允许的函数族 · 生成状态类型、初始化、更新、合并与最终输出 · 推断新形状 · 换一个无法统一修正的函数测试拒绝</p>
+
+</details>
+
+<details id="chapter-tensor-algorithms-13" class="outline-chapter" data-keys="">
+<summary><span>13</span><strong>返回注意力权重时还能省下什么</strong><small>规划中</small></summary>
+<p class="chapter-points">额外输出、掩码、全空行和数值约定 · 保留部分计算、第二次计算或回退 · 由返回要求重算空间收益</p>
+
+</details>
+
+<details id="chapter-tensor-algorithms-14" class="outline-chapter" data-keys="">
+<summary><span>14</span><strong>算法生成、模式匹配与库选择</strong><small>规划中</small></summary>
+<p class="chapter-points">为同一图提供通用实现、专用库与代数变换 · 检验候选确实由程序构造 · 扫描支持域和失配边界 · 追到真实内核</p>
+
+</details>
+
+<details id="chapter-tensor-algorithms-15" class="outline-chapter" data-keys="">
+<summary><span>15</span><strong>CPU、GPU 与显式搬运机器上的实现</strong><small>规划中</small></summary>
+<p class="chapter-points">CPU 缓存与向量微内核 · GPU 手写、生成和库实现 · 显式搬运机器的片上容量 · 同一算法的适用区间</p>
+
+</details>
+
+<p id="topic-tensor-algorithms-4" class="outline-topic"><span>计算交给算子库以后</span><a href="#course-tensor-algorithms">回到课首 ↑</a></p>
+
+<details id="chapter-tensor-algorithms-16" class="outline-chapter" data-keys="算子库、onednn">
+<summary><span>16</span><strong>从框架调用到 oneDNN 原语</strong><small>规划中</small></summary>
+<p class="chapter-points">固定一次 CPU 卷积 · 前端参数、逻辑张量、内存描述和实现选择 · 将框架入口、原语创建和执行记录一一对应</p>
+
+</details>
+
+<details id="chapter-tensor-algorithms-17" class="outline-chapter" data-keys="">
+<summary><span>17</span><strong>为什么调用库还要重排</strong><small>规划中</small></summary>
+<p class="chapter-points">保持数值不变，改变输入步长与权重格式 · 区分算子外预转换、库内重排与输出恢复 · 跟到相邻算子，比较一次运行和重复使用</p>
+
+</details>
+
+<details id="chapter-tensor-algorithms-18" class="outline-chapter" data-keys="cudnn">
+<summary><span>18</span><strong>从单算子调用到 cuDNN 执行计划</strong><small>规划中</small></summary>
+<p class="chapter-points">独立查 cuDNN 操作图、候选计划、工作区和执行条件 · 与单算子调用和编译器生成内核比较 · 让一个输入越过支持范围，查实际替代路径</p>
+
+</details>
+
+</details>
+
+<details id="course-polyhedral" class="outline-course" data-keys="循环优化、多面体、Polyhedral、依赖分析、多面体编译、仿射调度、整数集合、调度树">
 <summary>循环变换与多面体编译 <small>· 10 章</small></summary>
 
 整数多面体与仿射关系、精确依赖、自动调度约束、分块和代码生成、动态边界与间接访问
 
-1. 循环与整数集合
-2. 访问关系与依赖
-3. 谁写出了这次读取的值
-4. 时间戳与合法变换
-5. 由无穷多实例得到有限约束
-6. 自动构造仿射调度
-7. 多维时间与调度树
-8. 分块与代码生成
-9. 一次端到端的仿射编译
-10. 多面体方法的适用范围
+<p id="topic-polyhedral-1" class="outline-topic"><span>迭代域、访问与精确依赖</span></p>
+
+<details id="chapter-polyhedral-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>循环与整数集合</strong><small>规划中</small></summary>
+<p class="chapter-points">语句实例与迭代域 · 参数、维度和约束 · 投影、整除和分段边界</p>
 
 </details>
 
-<details>
+<details id="chapter-polyhedral-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>访问关系与依赖</strong><small>规划中</small></summary>
+<p class="chapter-points">读写关系复合 · 原顺序与最后一次写入 · 流依赖、反依赖和输出依赖 · 保守近似</p>
+
+</details>
+
+<details id="chapter-polyhedral-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>沿执行次序寻找最近写入</strong><small>规划中</small></summary>
+<p class="chapter-points">同址关系与原始次序组成候选 · 排除被覆盖的旧写 · 字典序极值与分段条件 · 归约、反依赖和私有化</p>
+
+</details>
+
+<p id="topic-polyhedral-2" class="outline-topic"><span>调度合法性与仿射约束</span></p>
+
+<details id="chapter-polyhedral-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>时间戳与合法变换</strong><small>规划中</small></summary>
+<p class="chapter-points">字典序 · 交换、反转与偏斜 · 融合和分裂 · 从依赖关系构造反例</p>
+
+</details>
+
+<details id="chapter-polyhedral-5" class="outline-chapter" data-keys="farkas">
+<summary><span>5</span><strong>用仿射 Farkas 引理构造有限约束</strong><small>规划中</small></summary>
+<p class="chapter-points">参数域和待定调度系数 · 仿射 Farkas 引理的对偶证书 · 消去实例变量 · 比较整数点、整数包与实数放松 · 从线性规划对偶引入非负乘子与可行域非空的前提</p>
+
+</details>
+
+<details id="chapter-polyhedral-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>自动构造仿射调度</strong><small>规划中</small></summary>
+<p class="chapter-points">合法性约束 · 仿射不等式与对偶 · 并行、局部性和波前 · 多目标之间的冲突</p>
+
+</details>
+
+<p id="topic-polyhedral-3" class="outline-topic"><span>调度树、分块与代码生成</span></p>
+
+<details id="chapter-polyhedral-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>多维时间与调度树</strong><small>规划中</small></summary>
+<p class="chapter-points">尚未严格满足的依赖怎样进入下一维 · 排序、并置和可交换带 · 波前、融合与局部性的冲突</p>
+
+</details>
+
+<details id="chapter-polyhedral-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>分块与代码生成</strong><small>规划中</small></summary>
+<p class="chapter-points">分块后的整数点 · 生成新循环边界 · 剩余区域和保护条件 · 覆盖、唯一性与顺序</p>
+
+</details>
+
+<p id="topic-polyhedral-4" class="outline-topic"><span>编译实践与适用边界</span></p>
+
+<details id="chapter-polyhedral-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>一次端到端的仿射编译</strong><small>规划中</small></summary>
+<p class="chapter-points">选带参数和余数的模板更新 · 枚举小域对照关系运算和生成循环 · 放大规模定位调度构造或代码增长的瓶颈</p>
+
+</details>
+
+<details id="chapter-polyhedral-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>多面体方法的适用范围</strong><small>规划中</small></summary>
+<p class="chapter-points">isl 与 MLIR Affine · 间接索引和动态边界 · 运行时检查与特化 · 求解精度与编译时间</p>
+
+</details>
+
+</details>
+
+<details id="course-tensor-scheduling" class="outline-course" data-keys="Schedule、分块、调度语言、张量化、自动张量化、Tensorization、软件流水、自动软件流水、Warp Specialization、张量调度">
 <summary>张量调度与代码生成 <small>· 13 章</small></summary>
 
 分块、计算位置与缓存、线程映射、自动张量化、软件流水生成、执行组分工、Halide、Transform 与 Exo 的调度表达
 
-**循环、计算位置和存储**
+<p id="topic-tensor-scheduling-1" class="outline-topic"><span>循环、计算位置和存储</span></p>
 
-1. 调度的基本对象
-2. 循环组织
-3. 计算位置与融合
-4. 显式管理数据
-
-**从线程映射到自动张量化**
-
-5. 线程映射与张量化
-6. 描述和发现指令模式
-7. 生成指令周围的程序
-
-**自动构造软件流水**
-
-8. 从依赖图选择阶段
-9. 从阶段表生成代码
-10. 执行组分工与联合排程
-
-**调度写在哪里**
-
-11. 计算与调度可以怎样分开
-12. 调度语言与组合
-13. 让使用者扩展调度
+<details id="chapter-tensor-scheduling-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>调度的基本对象</strong><small>规划中</small></summary>
+<p class="chapter-points">迭代域与计算块 · 循环绑定和谓词 · 读写区域 · 合法调度的前提</p>
 
 </details>
 
-<details>
+<details id="chapter-tensor-scheduling-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>循环组织</strong><small>规划中</small></summary>
+<p class="chapter-points">切分、合并与重排 · 展开与向量化 · 余块 · 归约分解和并行化</p>
+
+</details>
+
+<details id="chapter-tensor-scheduling-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>计算位置与融合</strong><small>规划中</small></summary>
+<p class="chapter-points">从消费范围反推生产范围 · 内联与局部生成 · 缓存复用与重算 · 多消费者</p>
+
+</details>
+
+<details id="chapter-tensor-scheduling-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>缓存、显式搬运与写回</strong><small>规划中</small></summary>
+<p class="chapter-points">读缓存与写缓存 · 搬运范围和冗余 · 空间层次与布局 · 容量和生存期</p>
+
+</details>
+
+<p id="topic-tensor-scheduling-2" class="outline-topic"><span>从线程映射到自动张量化</span></p>
+
+<details id="chapter-tensor-scheduling-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>线程映射与张量化</strong><small>规划中</small></summary>
+<p class="chapter-points">并行循环到执行者 · 跨线程交换 · 匹配矩阵操作的形状、布局和初值 · 指令选择失败</p>
+
+</details>
+
+<details id="chapter-tensor-scheduling-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>张量指令的计算契约与匹配</strong><small>规划中</small></summary>
+<p class="chapter-points">给出目标计算、访问与初始化契约 · 匹配迭代变量和访问关系 · 转置、布局改写与填充能否修复失配 · 多组映射候选的剪枝</p>
+
+</details>
+
+<details id="chapter-tensor-scheduling-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>生成指令周围的程序</strong><small>规划中</small></summary>
+<p class="chapter-points">操作数准备、累加器初始化与写回 · 非整块的标量或掩码回退 · 检查新旧程序覆盖 · 成功命中却因搬运失去收益的例子</p>
+
+</details>
+
+<p id="topic-tensor-scheduling-3" class="outline-topic"><span>自动构造软件流水</span></p>
+
+<details id="chapter-tensor-scheduling-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>从依赖图选择阶段</strong><small>规划中</small></summary>
+<p class="chapter-points">区分可提前的读与跨次依赖 · 由延迟、资源和距离限制启动间隔 · 对照 LLVM 与目标代码生成 的模调度 · 为同一循环构造两种阶段分配</p>
+
+</details>
+
+<details id="chapter-tensor-scheduling-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>从阶段表生成软件流水循环</strong><small>规划中</small></summary>
+<p class="chapter-points">序言、稳态、短循环和排空 · 循环携带值的重新编号 · 按最后使用确定缓冲槽数量 · 生成等待、释放和回绕协议</p>
+
+</details>
+
+<details id="chapter-tensor-scheduling-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>执行组分工与联合排程</strong><small>规划中</small></summary>
+<p class="chapter-points">Warp Specialization 将搬运、计算和写回分给不同参与者 · 队列容量、寄存器与进展 · 生产者快于消费者时的反压 · 对照 Triton 的具体实现</p>
+
+</details>
+
+<p id="topic-tensor-scheduling-4" class="outline-topic"><span>调度写在哪里</span></p>
+
+<details id="chapter-tensor-scheduling-11" class="outline-chapter" data-keys="halide">
+<summary><span>11</span><strong>计算与调度可以怎样分开</strong><small>规划中</small></summary>
+<p class="chapter-points">给生产者和消费者各写一次定义 · 由 Halide 的计算和存储位置推导复用窗口 · 与 TensorIR 对同一循环树的显式变换比较</p>
+
+</details>
+
+<details id="chapter-tensor-scheduling-12" class="outline-chapter" data-keys="">
+<summary><span>12</span><strong>MLIR Transform 与 TensorIR 如何定位调度对象</strong><small>规划中</small></summary>
+<p class="chapter-points">用 Transform 句柄定位和替换一组操作 · 与 TensorIR 原语的定位和失效方式对照 · 部分失败后哪些决定仍然有效</p>
+
+</details>
+
+<details id="chapter-tensor-scheduling-13" class="outline-chapter" data-keys="exo">
+<summary><span>13</span><strong>让使用者扩展调度</strong><small>规划中</small></summary>
+<p class="chapter-points">用 Exo 的过程改写和游标组合调度 · 在变换库中加入指令匹配 · 对照直接写 TileLang 的搬运与分块 · 同一失败能定位到哪一步</p>
+
+</details>
+
+</details>
+
+<details id="course-data-layout" class="outline-course" data-keys="数据布局、地址、步长、Layout、视图、地址映射、物理重排">
 <summary>数据布局与地址映射 <small>· 7 章</small></summary>
 
 张量存储、视图的地址集合、格式与填充、无复制重塑、重排算法和跨操作传播
 
-1. 从下标到字节地址
-2. 视图与地址集合　参阅 [视图、地址与旧值](../../notes/compile/ai-basics/storage.md)
-3. 视图是否安全且可写
-4. 分块和特殊格式
-5. 重塑是否需要复制
-6. 实际重排的程序
-7. 布局在程序中的传播
+<p id="topic-data-layout-1" class="outline-topic"><span>地址映射与可写视图</span></p>
+
+<details id="chapter-data-layout-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>从下标到字节地址</strong><small>规划中</small></summary>
+<p class="chapter-points">基址和元素宽度 · 偏移与步长 · 逻辑大小、跨度与分配范围</p>
 
 </details>
 
-<details>
+<details id="chapter-data-layout-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>视图与地址集合</strong><small>可参阅</small></summary>
+<p class="chapter-points">切片和转置 · 广播的零步长 · 视图复合 · 重叠与可写性</p>
+
+参阅　[视图、地址与旧值](../../notes/compile/ai-basics/storage.md)
+
+</details>
+
+<details id="chapter-data-layout-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>视图是否安全且可写</strong><small>规划中</small></summary>
+<p class="chapter-points">零步长、空轴与反向视图 · 由有界整系数方程推自重叠与两视图相交 · 包围区间相交仍可能没有共同元素 · 保守拒绝和运行时检查</p>
+
+</details>
+
+<p id="topic-data-layout-2" class="outline-topic"><span>格式、物理重排与布局传播</span></p>
+
+<details id="chapter-data-layout-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>分块、通道打包与填充</strong><small>规划中</small></summary>
+<p class="chapter-points">分块寻址 · 通道打包 · 填充和交错 · 非整块的有效区域 · 整数分块、零步长和填充的地址像 · 在 CuTe 中用布局复合写出相同映射</p>
+
+</details>
+
+<details id="chapter-data-layout-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>重塑是否需要复制</strong><small>规划中</small></summary>
+<p class="chapter-points">逻辑枚举次序 · 连续区间与轴合并 · 元数据变换的条件 · 强制物理重排的消费者</p>
+
+</details>
+
+<details id="chapter-data-layout-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>物理重排的访存与实现</strong><small>规划中</small></summary>
+<p class="chapter-points">从置换到循环 · 原地置换的环分解与临时空间 · 非双射映射的复制与填充 · 缓存友好分块和通道打包代价</p>
+
+</details>
+
+<details id="chapter-data-layout-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>布局在程序中的传播</strong><small>规划中</small></summary>
+<p class="chapter-points">算子的格式约束 · 多个消费者的冲突 · 重排放在哪里 · 计算转换成本</p>
+
+</details>
+
+</details>
+
+<details id="course-bufferization" class="outline-course" data-keys="Bufferization、原地更新、所有权、缓冲化、复制消除">
 <summary>缓冲化与存储语义 <small>· 8 章</small></summary>
 
 值与存储更新、别名与冲突、One-Shot 分析及接口、复制消除、控制流与跨函数所有权
 
-1. 值更新与内存更新
-2. 原地执行的条件
-3. 新分配与复制
-4. One-Shot Bufferize
-5. 分析顺序与接口精度　参阅 [自定义操作接入 Bufferization](../../notes/compile/mlir/compiler/memory/custom_operations.md) · [One-Shot Bufferization 的决策](../../notes/compile/mlir/compiler/memory/one_shot.md)
-6. 路径与最后使用
-7. 跨函数的所有权
-8. 值更新是否还需要一次搬运　参阅 [Store 与切片更新的两种含义](../../notes/compile/npu-ir/insert_slice_transfer.md#_2-张量值更新与实际内存写入)
+<p id="topic-bufferization-1" class="outline-topic"><span>值语义与原地更新</span></p>
+
+<details id="chapter-bufferization-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>值更新与内存更新</strong><small>规划中</small></summary>
+<p class="chapter-points">局部更新前后的两个值 · 目的操作数 · 读取旧值的路径 · 视图重叠</p>
 
 </details>
 
-<details>
+<details id="chapter-bufferization-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>原地执行的条件</strong><small>规划中</small></summary>
+<p class="chapter-points">读后写冲突 · 完整覆盖与部分更新 · 重叠搬运 · 只读参数</p>
+
+</details>
+
+<details id="chapter-bufferization-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>新分配与复制</strong><small>规划中</small></summary>
+<p class="chapter-points">完整覆盖和部分更新的差别 · 需要独立存储却无需复制旧值的情形 · 移动一次复制会怎样影响旧值 · 先构造总是复制的实现，再比较显式输出参数与分析后复用</p>
+
+</details>
+
+<p id="topic-bufferization-2" class="outline-topic"><span>缓冲化算法与接口</span></p>
+
+<details id="chapter-bufferization-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>One-Shot Bufferize 的分析与改写</strong><small>规划中</small></summary>
+<p class="chapter-points">候选别名 · 等价关系与冲突分析 · 改写成缓冲区操作 · 追查一次保守复制</p>
+
+</details>
+
+<details id="chapter-bufferization-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>分析顺序与接口精度</strong><small>可参阅</small></summary>
+<p class="chapter-points">可写、可能别名与必然等价 · 一个自定义操作如何报告读写 · 比较两种遍历顺序和保守复制</p>
+
+参阅　[自定义操作接入 Bufferization](../../notes/compile/mlir/compiler/memory/custom_operations.md) · [One-Shot Bufferization 的决策](../../notes/compile/mlir/compiler/memory/one_shot.md)
+
+</details>
+
+<p id="topic-bufferization-3" class="outline-topic"><span>控制流与跨函数存储</span></p>
+
+<details id="chapter-bufferization-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>路径与最后使用</strong><small>规划中</small></summary>
+<p class="chapter-points">分支互斥与循环回边 · 视图逃逸 · 部分覆盖和仍在进行的异步读 · 在多条路径上重建一份逻辑旧值</p>
+
+</details>
+
+<details id="chapter-bufferization-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>跨函数的所有权</strong><small>规划中</small></summary>
+<p class="chapter-points">借用与返回别名 · 转移释放责任 · 分支和循环的退出路径 · 与异步使用的衔接</p>
+
+</details>
+
+<details id="chapter-bufferization-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>切片更新还需要一次搬运吗</strong><small>可参阅</small></summary>
+<p class="chapter-points">已经写入目标切片时，结果张量的其余部分从哪来 · 改为写入另一个缓冲区后重新判断 · 给旧值增加一个使用者，检查什么条件失效 · 回到完整返回值，分别列出必须保留的旧区间与可覆盖区间</p>
+
+参阅　[Store 与切片更新的两种含义](../../notes/compile/npu-ir/insert_slice_transfer.md#_2-张量值更新与实际内存写入)
+
+</details>
+
+</details>
+
+<details id="course-parallel-layout" class="outline-course" data-keys="线性布局、布局转换、伪逆、二元域">
 <summary>并行布局与数据转换 <small>· 8 章</small></summary>
 
 执行者与元素的关系、整数分解与二元域线性映射、逆像和副本、通信与同步、转换传播与消除
 
-1. 把张量分给执行者
-2. 从位置表到布局映射
-3. 从基向量构造布局　参阅 [Linear Layout 的映射与组合](../../notes/compile/triton/layouts/linear.md)
-4. 逆像与多个合法来源
-5. 从两份布局推通信
-6. 布局转换怎样实现
-7. 传输计划的选择
-8. 传播和消除转换
+<p id="topic-parallel-layout-1" class="outline-topic"><span>执行者、数据与布局代数</span></p>
+
+<details id="chapter-parallel-layout-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>把张量分给执行者</strong><small>规划中</small></summary>
+<p class="chapter-points">寄存器槽、lane、warp 与线程块 · 分布与复制 · 一个坐标的全部持有者</p>
 
 </details>
 
-<details>
+<details id="chapter-parallel-layout-2" class="outline-chapter" data-keys="布局代数">
+<summary><span>2</span><strong>从位置表到布局映射</strong><small>规划中</small></summary>
+<p class="chapter-points">区分硬件位置集合和有效的逻辑坐标集合 · 从两张小表找出缺项和副本 · 由映射的像和逆像解释覆盖与复制 · 写出两次重排的复合 · 哪些映射没有通常的逆 · 用商和余数拆分含三列的块，给出不依赖二元域的持有关系</p>
+
+</details>
+
+<details id="chapter-parallel-layout-3" class="outline-chapter" data-keys="linear layouts、linear layout、gf(2)">
+<summary><span>3</span><strong>在 GF(2) 上用基向量构造布局</strong><small>可参阅</small></summary>
+<p class="chapter-points">什么条件下只看基向量就能还原整张表 · 在二元域 GF(2) 上用异或和位矩阵构造布局 · 核、像和秩分别揭示哪些元素重复或缺失 · Swizzle 的复合 · 用带进位加法检验线性边界</p>
+
+参阅　[Linear Layout 的映射与组合](../../notes/compile/triton/layouts/linear.md)
+
+</details>
+
+<p id="topic-parallel-layout-2" class="outline-topic"><span>从逆像推导通信</span></p>
+
+<details id="chapter-parallel-layout-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>逆像与多个合法来源</strong><small>规划中</small></summary>
+<p class="chapter-points">源布局 S、目标布局 D 从硬件位置映向逻辑坐标 · 为目标位置 p 解 S(C(p)) = D(p) · 从像的包含关系判断能否求解 · 由一个特解和核空间列出全部来源 · 伪逆选出的代表与最低通信代价有何关系 · 一般情形回到原像关系逐点选来源，比较整数分割与按位求解</p>
+
+</details>
+
+<details id="chapter-parallel-layout-5" class="outline-chapter" data-keys="layout conversion">
+<summary><span>5</span><strong>从两份布局推导通信范围</strong><small>规划中</small></summary>
+<p class="chapter-points">线程内重排 · 组内交换 · 跨组共享空间 · 需要同步的边界</p>
+
+</details>
+
+<details id="chapter-parallel-layout-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>布局转换怎样实现</strong><small>规划中</small></summary>
+<p class="chapter-points">源与目的坐标对齐 · 选择传输粒度 · 共享布局与冲突 · 复制和通信成本</p>
+
+</details>
+
+<p id="topic-parallel-layout-3" class="outline-topic"><span>传输计划与转换消除</span></p>
+
+<details id="chapter-parallel-layout-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>传输计划的选择</strong><small>规划中</small></summary>
+<p class="chapter-points">固定元素对应，改变副本、向量宽度和暂存布局 · 枚举小布局的最低通信范围 · 检验同步和资源限制 · 找到估价失败的情形</p>
+
+</details>
+
+<details id="chapter-parallel-layout-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>传播和消除转换</strong><small>规划中</small></summary>
+<p class="chapter-points">操作允许哪些输入布局 · 向前与向后传播 · 多使用者冲突 · 何时保留一次转换 · 到 Triton 的布局修改检查一次传播是否真的消除了搬运</p>
+
+</details>
+
+</details>
+
+<details id="course-tensorir" class="outline-course" data-keys="TensorIR、TVM、TIR、PrimFunc、调度原语">
 <summary>TensorIR 与张量编译器构造 <small>· 17 章</small></summary>
 
 计算块和访问域、算术分析、调度状态与原语实现、张量化、目标生成、搜索空间与变换扩展
 
-**循环树背后的计算**
+<nav class="topic-jumps" aria-label="TensorIR 与张量编译器构造的专题"><a href="#topic-tensorir-1">循环树背后的计算</a><a href="#topic-tensorir-2">调度器怎样修改程序</a><a href="#topic-tensorir-3">从计算模式到目标实现</a><a href="#topic-tensorir-4">让新变换成为可搜索的选择</a></nav>
 
-1. 从函数到存储对象
-2. 一次循环执行对应哪块计算
-3. 读写区域能说明什么
-4. 在编译器里证明一个下标安全
-5. 遍历与重建程序
+<p id="topic-tensorir-1" class="outline-topic"><span>循环树背后的计算</span><a href="#course-tensorir">回到课首 ↑</a></p>
 
-**调度器怎样修改程序**
-
-6. 变换后怎样找到原来的计算
-7. 切分、重排和并行化
-8. 从需求反推生产循环
-9. 移动写回与引入缓存
-10. 记录、重放和定位拒绝
-
-**从计算模式到目标实现**
-
-11. 划出可替换的子计算
-12. 匹配指令的计算契约
-13. 存储怎样落到目标地址
-14. 生成线程程序
-
-**让新变换成为可搜索的选择**
-
-15. 从手写调度到生成候选
-16. 扩展调度器
-17. 表示精度与优化空间
+<details id="chapter-tensorir-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>从函数到存储对象</strong><small>规划中</small></summary>
+<p class="chapter-points">IRModule 与 PrimFunc · 参数、Buffer、句柄与地址空间 · 打印的名字、节点身份和结构相等 · 读写一个最小函数</p>
 
 </details>
 
-<details>
+<details id="chapter-tensorir-2" class="outline-chapter" data-keys="blockrealize">
+<summary><span>2</span><strong>Block 与 BlockRealize 的迭代绑定</strong><small>规划中</small></summary>
+<p class="chapter-points">Block 与 BlockRealize · 循环坐标到块坐标的绑定 · 空间轴和归约轴 · 谓词、初始化次数与更新顺序</p>
+
+</details>
+
+<details id="chapter-tensorir-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>读写区域能说明什么</strong><small>规划中</small></summary>
+<p class="chapter-points">从访问表达式得到点集 · 每个实例与整个作用域的区域 · 矩形包围和带空洞的真实集合 · 多写者、完整块与归约块</p>
+
+</details>
+
+<details id="chapter-tensorir-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>在编译器里证明一个下标安全</strong><small>规划中</small></summary>
+<p class="chapter-points">符号范围、整除与取模 · arith.Analyzer 与整数集合 · 带条件的化简 · 证明失败时保留边界保护</p>
+
+</details>
+
+<details id="chapter-tensorir-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>遍历与重建程序</strong><small>规划中</small></summary>
+<p class="chapter-points">语句与表达式访问器 · 带作用域的替换和变量捕获 · 从检查器写到 PrimFuncPass · 用结构检查和执行结果分别定位错误</p>
+
+</details>
+
+<p id="topic-tensorir-2" class="outline-topic"><span>调度器怎样修改程序</span><a href="#course-tensorir">回到课首 ↑</a></p>
+
+<details id="chapter-tensorir-6" class="outline-chapter" data-keys="schedulestate、stmtsref">
+<summary><span>6</span><strong>ScheduleState 与调度引用的维护</strong><small>规划中</small></summary>
+<p class="chapter-points">ScheduleState、StmtSRef 与块和循环的引用 · 作用域和依赖图 · 节点替换后的维护与失效 · 追一条失效引用</p>
+
+</details>
+
+<details id="chapter-tensorir-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>切分、重排和并行化</strong><small>规划中</small></summary>
+<p class="chapter-points">原语的前提与索引替换 · 余块谓词 · 归约分解 · 无依赖却不满足特定原语前提的情形</p>
+
+</details>
+
+<details id="chapter-tensorir-8" class="outline-chapter" data-keys="compute_at">
+<summary><span>8</span><strong>从需求反推生产循环</strong><small>规划中</small></summary>
+<p class="chapter-points">compute_at 的作用域和使用者检查 · 消费区域向外求并 · 反求块变量范围 · 重建循环与插入点 · 更换计算位置后重复了多少工作</p>
+
+</details>
+
+<details id="chapter-tensorir-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>移动写回与引入缓存</strong><small>规划中</small></summary>
+<p class="chapter-points">reverse_compute_at 的依赖方向 · cache_read、cache_write 新增的块与访问替换 · 写回顺序 · 跨线程可见性</p>
+
+</details>
+
+<details id="chapter-tensorir-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>记录、重放和定位拒绝</strong><small>规划中</small></summary>
+<p class="chapter-points">Trace 里的指令与采样决定 · 重放的输入条件 · 从错误报告还原原语前提 · 只改一处消费者验证失效原因</p>
+
+</details>
+
+<p id="topic-tensorir-3" class="outline-topic"><span>从计算模式到目标实现</span><a href="#course-tensorir">回到课首 ↑</a></p>
+
+<details id="chapter-tensorir-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>用 blockize 分离内外迭代空间</strong><small>规划中</small></summary>
+<p class="chapter-points">blockize 的内外坐标 · 迭代子空间和归约初值 · 变换前后的作用域读写</p>
+
+</details>
+
+<details id="chapter-tensorir-12" class="outline-chapter" data-keys="tensorintrin">
+<summary><span>12</span><strong>TensorIntrin 的描述、匹配与张量化</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>描述与实现</b>　用 TensorIntrin 写出要识别的计算和替代它的实现 · 缓冲区、步长、对齐与存储作用域</p>
+<p class="chapter-points"><b>张量化</b>　tensorize 的匹配和替换 · 计算相同但缓冲区约束不满足的反例 · 处理尾部或明确拒绝</p>
+
+</details>
+
+<details id="chapter-tensorir-13" class="outline-chapter" data-keys="">
+<summary><span>13</span><strong>存储怎样落到目标地址</strong><small>规划中</small></summary>
+<p class="chapter-points">逻辑索引与物理布局 · 变换访问和分配 · 压缩临时缓冲 · 展平前后逐个核对偏移</p>
+
+</details>
+
+<details id="chapter-tensorir-14" class="outline-chapter" data-keys="">
+<summary><span>14</span><strong>生成线程程序</strong><small>规划中</small></summary>
+<p class="chapter-points">执行轴绑定 · 跨线程归约与共享空间 · 同步的插入依据 · 主机和设备函数分离 · 沿目标生成物追一条实际访问</p>
+
+</details>
+
+<p id="topic-tensorir-4" class="outline-topic"><span>让新变换成为可搜索的选择</span><a href="#course-tensorir">回到课首 ↑</a></p>
+
+<details id="chapter-tensorir-15" class="outline-chapter" data-keys="metaschedule">
+<summary><span>15</span><strong>从手写调度到生成候选</strong><small>规划中</small></summary>
+<p class="chapter-points">MetaSchedule 中的规则、采样和后处理 · 目标约束提前剪枝与生成后拒绝 · 找回测量记录实际应用的 Trace</p>
+
+</details>
+
+<details id="chapter-tensorir-16" class="outline-chapter" data-keys="">
+<summary><span>16</span><strong>扩展调度器</strong><small>规划中</small></summary>
+<p class="chapter-points">为窗口计算加入一种受限变换 · 登记输入、维护引用、构造失败诊断和重放测试 · 核对生成代码与原程序</p>
+
+</details>
+
+<details id="chapter-tensorir-17" class="outline-chapter" data-keys="">
+<summary><span>17</span><strong>表示精度与优化空间</strong><small>规划中</small></summary>
+<p class="chapter-points">为含间隙的需求建立精确枚举基线 · 对比矩形覆盖和分段表示 · 分开统计合法性、重复工作、编译成本及收益</p>
+
+</details>
+
+</details>
+
+<details id="course-triton" class="outline-course" data-keys="Triton、算子编译、TTIR、TTGIR、Coalesce、AxisInfo、Warp Specialization、Triton-Ascend、Grouped GEMM、MoE 执行、设备端通信、块程序">
 <summary>Triton 算子编译器 <small>· 64 章</small></summary>
 
 独立的块语言与编译器实现，含 TTIR、布局代数与传播、AxisInfo、存储、流水、后端、调优、源码研究、MoE 与 Gluon 显式编程　[进入现有材料](../../notes/compile/triton/index.md)
 
-**块程序和可观察行为**
+<nav class="topic-jumps" aria-label="Triton 算子编译器的专题"><a href="#topic-triton-1">块程序和可观察行为</a><a href="#topic-triton-2">从 Python 到一段可分析的程序</a><a href="#topic-triton-3">分布式布局与布局代数</a><a href="#topic-triton-4">分析如何改变访存与通信</a><a href="#topic-triton-5">并行原语与片上空间</a><a href="#topic-triton-6">矩阵计算与自动流水</a><a href="#topic-triton-7">设备代码与不同后端</a><a href="#topic-triton-8">运行、调优与编译器开发</a><a href="#topic-triton-9">三条贯通的内核实现</a><a href="#topic-triton-10">从条件计算到跨设备回收</a><a href="#topic-triton-11">用 Gluon 控制线程与存储</a></nav>
 
-1. 算子编译器留下哪些选择　参阅 [算子编译器的任务与编译过程](../../notes/compile/triton/design/compiler_tasks.md) · [DSL 与编程模型的设计](../../notes/compile/triton/design/programming_models.md) · [算法划分、融合与不规则工作](../../notes/compile/triton/design/algorithm_boundaries.md)
-2. 第一次完整调用　参阅 [Triton 的块级编程模型](../../notes/compile/triton/design/block_programming_model.md)
-3. 块值的语义　参阅 [块值、类型与广播](../../notes/compile/triton/semantics/values_types.md)
-4. 地址与内存效果　参阅 [地址、掩码与边界访问](../../notes/compile/triton/semantics/addresses_masks.md)
-5. 并发与局部性　参阅 [原子操作、作用域与内存顺序](../../notes/compile/triton/semantics/memory_model.md) · [缓存策略与访问局部性](../../notes/compile/triton/semantics/cache_policy.md)
-6. 归约与数学函数　参阅 [数学函数、Fast Math 与 FTZ](../../notes/compile/triton/semantics/math_functions.md) · [浮点归约与可重复性](../../notes/compile/triton/semantics/reduction_numerics.md) · [矩阵计算的混合精度与缩放](../../notes/compile/triton/semantics/mixed_precision.md)
+<p id="topic-triton-1" class="outline-topic"><span>块程序和可观察行为</span><a href="#course-triton">回到课首 ↑</a></p>
 
-**从 Python 到一段可分析的程序**
+<details id="chapter-triton-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>算子编译器留下哪些选择</strong><small>可参阅</small></summary>
+<p class="chapter-points">算法、程序实例和线程分工 · 显式线程、块级语言与张量调度 · 一个算法拆成几个内核的限制</p>
 
-7. JIT 与特化　参阅 [JIT 特化与编译缓存](../../notes/compile/triton/frontend/specialization.md)
-8. AST 到 TTIR　参阅 [从 Python AST 生成 TTIR](../../notes/compile/triton/frontend/ast_to_ir.md)
-9. 读一段完整的 TTIR　参阅 [TTIR 的块值与类型](../../notes/compile/triton/frontend/ttir_values.md) · [TTIR 的访存与可观察效果](../../notes/compile/triton/frontend/ttir_memory.md) · [TTIR 的归约、Region 与控制流](../../notes/compile/triton/frontend/ttir_control.md)
-10. 规范化与阶段交接　参阅 [规范化、组合改写与冗余消除](../../notes/compile/triton/frontend/canonicalization.md) · [Pass 顺序与阶段交接](../../notes/compile/triton/frontend/pipelines.md)
-
-**分布式布局与布局代数**
-
-11. TTGIR 中谁拥有一个值　参阅 [TTGIR 与分布式值](../../notes/compile/triton/layouts/ttgir.md)
-12. Blocked 与 Slice　参阅 [Blocked 与 Slice 布局的元素分布](../../notes/compile/triton/layouts/blocked_slice.md)
-13. Linear Layout 的实现　参阅 [Linear Layout 的映射与组合](../../notes/compile/triton/layouts/linear.md)
-14. 编译器选中了哪个副本　参阅 [来源表与本地副本](../../notes/compile/triton/layouts/linear.md#_6-重复元素与伪逆)
-15. 共享存储布局　参阅 [Shared 布局、Bank 与 Swizzle](../../notes/compile/triton/layouts/shared.md)
-16. 矩阵操作数与累加器　参阅 [矩阵操作数与累加器片段](../../notes/compile/triton/layouts/matrix_fragments.md)
-17. 显式选择布局　参阅 [用 Gluon 显式控制布局](../../notes/compile/triton/layouts/explicit_layouts.md)
-
-**分析如何改变访存与通信**
-
-18. AxisInfo 的抽象状态　参阅 [AxisInfo：从索引表达式推导地址事实](../../notes/compile/triton/analysis/axis_info.md)
-19. 控制流中的信息损失　参阅 [分支合流和循环回边](../../notes/compile/triton/analysis/axis_info.md#_5-分支、循环与数据流求解)
-20. Coalesce 消费哪些保证　参阅 [Coalesce：把地址连续性变成访存布局](../../notes/compile/triton/analysis/coalescing.md)
-21. 从 load 到实际设备读取　参阅 [全局访存的向量化与指令选择](../../notes/compile/triton/codegen/load_store.md) · [修改访存宽度](../../notes/compile/triton/guides/local_changes.md#t2-native)
-22. 转换需要哪些通信　参阅 [布局转换的通信与成本](../../notes/compile/triton/layouts/conversions.md)
-23. 转换传播和消除　参阅 [布局传播、转换消除与重算](../../notes/compile/triton/analysis/layout_propagation.md)
-
-**并行原语与片上空间**
-
-24. 并行归约　参阅 [并行归约的分层实现](../../notes/compile/triton/scheduling/reduction.md) · [检查归约的 lane 交换](../../notes/compile/triton/guides/local_changes.md#t3-native)
-25. 扫描　参阅 [并行扫描与有序前缀](../../notes/compile/triton/scheduling/scan.md)
-26. 别名与生命周期　参阅 [存储别名、访问区域与生命周期](../../notes/compile/triton/analysis/alias_liveness.md)
-27. 共享存储分配　参阅 [片上空间分配与复用](../../notes/compile/triton/memory/allocation.md)
-28. 从危险到屏障　参阅 [依赖、屏障与异步完成](../../notes/compile/triton/analysis/synchronization.md)
-29. 从片上走到全局临时存储　参阅 [跨块结果与临时全局存储](../../notes/compile/triton/memory/global_scratch.md)
-30. 寄存器压力与驻留　参阅 [寄存器压力、占用与溢出](../../notes/compile/triton/memory/registers.md)
-
-**矩阵计算与自动流水**
-
-31. 从 dot 到矩阵指令　参阅 [矩阵指令选择与操作数准备](../../notes/compile/triton/codegen/matrix.md)
-32. 循环组织与计算位置　参阅 [分块、循环变换与计算位置](../../notes/compile/triton/scheduling/loops.md)
-33. 描述符和块搬运　参阅 [Tensor Descriptor 与异步块搬运](../../notes/compile/triton/backends/descriptors.md)
-34. 排出阶段　参阅 [软件流水的依赖与阶段调度](../../notes/compile/triton/scheduling/pipeline_schedule.md)
-35. 从阶段表展开程序　参阅 [流水展开、尾部与等待](../../notes/compile/triton/scheduling/pipeline_expansion.md)
-36. 多缓冲的正确性　参阅 [数据搬运与多缓冲协议](../../notes/compile/triton/memory/buffering.md)
-37. Warp Specialization 的实现　参阅 [Warp 专职分工与生产消费协议](../../notes/compile/triton/scheduling/warp_specialization.md)
-38. 从单个实例到整张卡　参阅 [Program 调度、Persistent 与负载均衡](../../notes/compile/triton/scheduling/work_distribution.md)
-
-**设备代码与不同后端**
-
-39. 分布式值到线程本地程序　参阅 [从分布式块值到线程局部代码](../../notes/compile/triton/codegen/local_values.md)
-40. 目标工具链　参阅 [LLVM、目标代码与二进制生成](../../notes/compile/triton/codegen/toolchain.md)
-41. NVIDIA 矩阵路径　参阅 [Hopper 与 Blackwell 的矩阵流水](../../notes/compile/triton/backends/hopper_blackwell.md)
-42. AMD 的另一套映射　参阅 [AMD 后端：Wave、LDS 与 MFMA](../../notes/compile/triton/backends/amd.md)
-43. Triton-Ascend 的入口　参阅 [Triton-Ascend 与 NPU 编译职责](../../notes/compile/triton/backends/npu.md)
-44. 昇腾从编译对象到启动
-
-**运行、调优与编译器开发**
-
-45. 装载和启动　参阅 [装载、参数打包与 Kernel 启动](../../notes/compile/triton/tuning_runtime/runtime.md)
-46. 静态选择和配置空间　参阅 [静态编译决策与配置搜索](../../notes/compile/triton/tuning_runtime/static_search.md) · [代价模型与性能假设](../../notes/compile/triton/tuning_runtime/cost_models.md)
-47. Autotune 的结果能用多久　参阅 [配置搜索、计时与结果缓存](../../notes/compile/triton/tuning_runtime/autotuning.md)
-48. 从完整编译中提取最小复现　参阅 [源码与实验版本基线](../../notes/compile/triton/guides/version_baseline.md) · [构建 triton-opt 与运行单 Pass](../../notes/compile/triton/guides/source_build.md) · [观察产物、缩减输入与定位 Pass](../../notes/compile/triton/guides/debugging.md)
-49. 一项布局优化的源码研究　参阅 [局部源码修改与正反例](../../notes/compile/triton/guides/local_changes.md) · [综合项目：布局与通信优化的完整评估](../../notes/compile/triton/cases/project.md) · [教材验证与参考结果](../../notes/compile/triton/guides/validation.md)
-
-**三条贯通的内核实现**
-
-50. 一行 Softmax　参阅 [Softmax：从块表达式到并行归约](../../notes/compile/triton/cases/softmax.md)
-51. GEMM　参阅 [GEMM：布局、矩阵指令与流水贯通](../../notes/compile/triton/cases/gemm.md)
-52. Attention　参阅 [Attention：在线归约、融合与存储代价](../../notes/compile/triton/cases/attention.md)
-
-**从条件计算到跨设备回收**
-
-53. 模型为何产生不规则工作　参阅 [大模型中的 Transformer 层与 FFN](../../notes/compile/triton/irregular/01_transformer_ffn.md) · [MoE 的路由、专家与条件计算](../../notes/compile/triton/irregular/02_moe_semantics.md)
-54. 从索引语义到分发　参阅 [Gather、Scatter 与索引语义](../../notes/compile/triton/irregular/03_gather_scatter.md) · [MoE 的 Token 分发与结果合并](../../notes/compile/triton/irregular/04_dispatch_combine.md)
-55. 不规则地址的降低　参阅 [不规则访存的分析与 Lowering](../../notes/compile/triton/irregular/05_indirect_lowering.md)
-56. 专家计算与稀疏块　参阅 [Grouped GEMM 与专家负载调度](../../notes/compile/triton/irregular/06_grouped_gemm.md) · [稀疏表示与块稀疏计算](../../notes/compile/triton/irregular/07_block_sparse.md)
-57. 整层实现与现代路由　参阅 [完整 MoE 层的实现与性能归因](../../notes/compile/triton/irregular/08_moe_layer.md) · [现代 MoE：专家粒度、共享计算与路由平衡](../../notes/compile/triton/irregular/09_modern_moe.md)
-58. 从单卡分组到专家并行　参阅 [专家并行：Token 交换、负载与通信计算重叠](../../notes/compile/triton/irregular/10_expert_parallelism.md)
-59. 设备端通信与计算融合　参阅 [设备端通信与计算融合：缓冲、信号与流水](../../notes/compile/triton/irregular/11_device_communication.md)
-
-**用 Gluon 控制线程与存储**
-
-60. 同一个程序由谁决定布局
-61. 自己安排共享空间
-62. 异步搬运与计算的交接
-63. 显式安排矩阵与执行组
-64. 显式选择之后的编译器
+参阅　[算子编译器的任务与编译过程](../../notes/compile/triton/design/compiler_tasks.md) · [DSL 与编程模型的设计](../../notes/compile/triton/design/programming_models.md) · [算法划分、融合与不规则工作](../../notes/compile/triton/design/algorithm_boundaries.md)
 
 </details>
 
-<details>
+<details id="chapter-triton-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>第一次完整调用</strong><small>可参阅</small></summary>
+<p class="chapter-points">从宿主分配、网格、program_id 到块加法和尾部 · 改变元素数检查覆盖 · 与手写 CUDA 的工作划分对读</p>
+
+参阅　[Triton 的块级编程模型](../../notes/compile/triton/design/block_programming_model.md)
+
+</details>
+
+<details id="chapter-triton-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>块值的语义</strong><small>可参阅</small></summary>
+<p class="chapter-points">签名和编译期常量 · 标量、张量、广播与类型提升 · 同形数据能否直接互换</p>
+
+参阅　[块值、类型与广播](../../notes/compile/triton/semantics/values_types.md)
+
+</details>
+
+<details id="chapter-triton-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>地址与内存效果</strong><small>可参阅</small></summary>
+<p class="chapter-points">指针张量、块指针与描述符的用途 · 变长行的掩码与填充值 · 无效地址和未定义结果 · 步长并不决定所有合法访问</p>
+
+参阅　[地址、掩码与边界访问](../../notes/compile/triton/semantics/addresses_masks.md)
+
+</details>
+
+<details id="chapter-triton-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>并发与局部性</strong><small>可参阅</small></summary>
+<p class="chapter-points">原子读改写、作用域和次序 · 线程块之间的协调 · 缓存策略与数据复用 · 缓存提示无法保证何种同步</p>
+
+参阅　[原子操作、作用域与内存顺序](../../notes/compile/triton/semantics/memory_model.md) · [缓存策略与访问局部性](../../notes/compile/triton/semantics/cache_policy.md)
+
+</details>
+
+<details id="chapter-triton-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>归约与数学函数</strong><small>可参阅</small></summary>
+<p class="chapter-points">数学实现、Fast Math 和 FTZ · 浮点求和次序 · 可复现性与误差承诺 · 点积输入、缩放和累加精度</p>
+
+参阅　[数学函数、Fast Math 与 FTZ](../../notes/compile/triton/semantics/math_functions.md) · [浮点归约与可重复性](../../notes/compile/triton/semantics/reduction_numerics.md) · [矩阵计算的混合精度与缩放](../../notes/compile/triton/semantics/mixed_precision.md)
+
+</details>
+
+<p id="topic-triton-2" class="outline-topic"><span>从 Python 到一段可分析的程序</span><a href="#course-triton">回到课首 ↑</a></p>
+
+<details id="chapter-triton-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>JIT 与特化</strong><small>可参阅</small></summary>
+<p class="chapter-points">函数签名、特化属性与缓存身份 · 比较形状、对齐和常量不同的调用 · 哪些差异要求重新生成程序</p>
+
+参阅　[JIT 特化与编译缓存](../../notes/compile/triton/frontend/specialization.md)
+
+</details>
+
+<details id="chapter-triton-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>AST 到 TTIR</strong><small>可参阅</small></summary>
+<p class="chapter-points">编译期求值、变量环境和内建调用 · 构造值、控制流和源位置 · 同一个 Python 分支的不同去向</p>
+
+参阅　[从 Python AST 生成 TTIR](../../notes/compile/triton/frontend/ast_to_ir.md)
+
+</details>
+
+<details id="chapter-triton-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>读一段完整的 TTIR</strong><small>可参阅</small></summary>
+<p class="chapter-points">SSA 与块值 · 地址计算、读写与掩码 · 归约区域、分支和循环携带值 · 逐项对照输入签名</p>
+
+参阅　[TTIR 的块值与类型](../../notes/compile/triton/frontend/ttir_values.md) · [TTIR 的访存与可观察效果](../../notes/compile/triton/frontend/ttir_memory.md) · [TTIR 的归约、Region 与控制流](../../notes/compile/triton/frontend/ttir_control.md)
+
+</details>
+
+<details id="chapter-triton-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>规范化与阶段交接</strong><small>可参阅</small></summary>
+<p class="chapter-points">常量与组合模式 · 冗余删除 · Pass 顺序决定哪种模式能匹配 · 目标管线和前端交接</p>
+
+参阅　[规范化、组合改写与冗余消除](../../notes/compile/triton/frontend/canonicalization.md) · [Pass 顺序与阶段交接](../../notes/compile/triton/frontend/pipelines.md)
+
+</details>
+
+<p id="topic-triton-3" class="outline-topic"><span>分布式布局与布局代数</span><a href="#course-triton">回到课首 ↑</a></p>
+
+<details id="chapter-triton-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>TTGIR 中谁拥有一个值</strong><small>可参阅</small></summary>
+<p class="chapter-points">从逻辑块到线程、lane 和寄存器槽 · 初始布局和第一处转换 · 类型相同但持有者不同的两个值</p>
+
+参阅　[TTGIR 与分布式值](../../notes/compile/triton/layouts/ttgir.md)
+
+</details>
+
+<details id="chapter-triton-12" class="outline-chapter" data-keys="">
+<summary><span>12</span><strong>Blocked 与 Slice</strong><small>可参阅</small></summary>
+<p class="chapter-points">逐坐标枚举执行者 · 被消去的维如何影响副本 · 尺寸不整齐与有效域</p>
+
+参阅　[Blocked 与 Slice 布局的元素分布](../../notes/compile/triton/layouts/blocked_slice.md)
+
+</details>
+
+<details id="chapter-triton-13" class="outline-chapter" data-keys="">
+<summary><span>13</span><strong>Linear Layout 的实现</strong><small>可参阅</small></summary>
+<p class="chapter-points">从 Blocked 和 Slice 属性追到源码中的基向量与维名 · 对照原生接口返回的位矩阵和逐点枚举 · 用 XOR Swizzle 检查组合方向</p>
+
+参阅　[Linear Layout 的映射与组合](../../notes/compile/triton/layouts/linear.md)
+
+</details>
+
+<details id="chapter-triton-14" class="outline-chapter" data-keys="">
+<summary><span>14</span><strong>布局的伪逆与副本选择</strong><small>可参阅</small></summary>
+<p class="chapter-points">用同一份重复布局分别调用伪逆和 invert_and_compose · 追踪哪些输入维被优先保留 · 把实际选择与手算的合法来源逐项对照 · 检查能省去哪次跨 warp 传递</p>
+
+参阅　[来源表与本地副本](../../notes/compile/triton/layouts/linear.md#_6-重复元素与伪逆)
+
+</details>
+
+<details id="chapter-triton-15" class="outline-chapter" data-keys="">
+<summary><span>15</span><strong>共享存储布局</strong><small>可参阅</small></summary>
+<p class="chapter-points">从线程持有到片上地址 · Bank 映射、向量化与 Swizzle · 喂给矩阵单元的额外限制</p>
+
+参阅　[Shared 布局、Bank 与 Swizzle](../../notes/compile/triton/layouts/shared.md)
+
+</details>
+
+<details id="chapter-triton-16" class="outline-chapter" data-keys="">
+<summary><span>16</span><strong>矩阵操作数与累加器</strong><small>可参阅</small></summary>
+<p class="chapter-points">一条矩阵指令的输入片段、结果片段和线程组 · 转换和供数 · 保留独立的坐标推导</p>
+
+参阅　[矩阵操作数与累加器片段](../../notes/compile/triton/layouts/matrix_fragments.md)
+
+</details>
+
+<details id="chapter-triton-17" class="outline-chapter" data-keys="">
+<summary><span>17</span><strong>显式选择布局</strong><small>可参阅</small></summary>
+<p class="chapter-points">用 Gluon 改一次布局 · 解释插入转换的位置与代价 · 对照编译器选择的默认路径 · 可转入完整 Gluon 专题</p>
+
+参阅　[用 Gluon 显式控制布局](../../notes/compile/triton/layouts/explicit_layouts.md)
+
+</details>
+
+<p id="topic-triton-4" class="outline-topic"><span>分析如何改变访存与通信</span><a href="#course-triton">回到课首 ↑</a></p>
+
+<details id="chapter-triton-18" class="outline-chapter" data-keys="">
+<summary><span>18</span><strong>AxisInfo 的抽象状态</strong><small>可参阅</small></summary>
+<p class="chapter-points">连续长度、组起点整除性、常量段和已知值 · 分清整数下标与指针字节量 · 逐式推导广播、偏移与掩码</p>
+
+参阅　[AxisInfo：从索引表达式推导地址事实](../../notes/compile/triton/analysis/axis_info.md)
+
+</details>
+
+<details id="chapter-triton-19" class="outline-chapter" data-keys="">
+<summary><span>19</span><strong>AxisInfo 在分支和循环中丢失哪些信息</strong><small>可参阅</small></summary>
+<p class="chapter-points">以两条路径推导共同分组 · 连续四项变为两项一组时要重算起点整除性 · 对比 select 和区域合流 · 循环回边、提示和未知输入 · 读原生分析输出</p>
+
+参阅　[分支合流和循环回边](../../notes/compile/triton/analysis/axis_info.md#_5-分支、循环与数据流求解)
+
+</details>
+
+<details id="chapter-triton-20" class="outline-chapter" data-keys="">
+<summary><span>20</span><strong>Coalesce 消费哪些保证</strong><small>可参阅</small></summary>
+<p class="chapter-points">起始对齐、相邻元素、线程分工和合并访问 · 推导可选宽度 · 对照改变偏移前后的布局</p>
+
+参阅　[Coalesce：把地址连续性变成访存布局](../../notes/compile/triton/analysis/coalescing.md)
+
+</details>
+
+<details id="chapter-triton-21" class="outline-chapter" data-keys="">
+<summary><span>21</span><strong>从 load 到实际设备读取</strong><small>可参阅</small></summary>
+<p class="chapter-points">掩码分组和向量宽度 · 低层地址与谓词 · 找到最终内存指令 · 静态指令和实际事务的差别</p>
+
+参阅　[全局访存的向量化与指令选择](../../notes/compile/triton/codegen/load_store.md) · [修改访存宽度](../../notes/compile/triton/guides/local_changes.md#t2-native)
+
+</details>
+
+<details id="chapter-triton-22" class="outline-chapter" data-keys="">
+<summary><span>22</span><strong>布局转换需要哪些通信</strong><small>可参阅</small></summary>
+<p class="chapter-points">寄存器重排、组内交换和共享暂存 · 识别执行者变化 · 临时容量与同步范围 · 区分有多个合法来源与必须跨线程交换</p>
+
+参阅　[布局转换的通信与成本](../../notes/compile/triton/layouts/conversions.md)
+
+</details>
+
+<details id="chapter-triton-23" class="outline-chapter" data-keys="">
+<summary><span>23</span><strong>布局转换的传播与消除</strong><small>可参阅</small></summary>
+<p class="chapter-points">对照优化前后的 TTGIR · 从使用者追到传播、向后切片和直接折叠的源码 · 多使用者与分支冲突 · 重算的边界和失败定位</p>
+
+参阅　[布局传播、转换消除与重算](../../notes/compile/triton/analysis/layout_propagation.md)
+
+</details>
+
+<p id="topic-triton-5" class="outline-topic"><span>并行原语与片上空间</span><a href="#course-triton">回到课首 ↑</a></p>
+
+<details id="chapter-triton-24" class="outline-chapter" data-keys="">
+<summary><span>24</span><strong>并行归约</strong><small>可参阅</small></summary>
+<p class="chapter-points">局部组合、warp 内交换、跨 warp 合并 · 改归约轴后重新定位部分结果 · 跟到临时空间与等待</p>
+
+参阅　[并行归约的分层实现](../../notes/compile/triton/scheduling/reduction.md) · [检查归约的 lane 交换](../../notes/compile/triton/guides/local_changes.md#t3-native)
+
+</details>
+
+<details id="chapter-triton-25" class="outline-chapter" data-keys="">
+<summary><span>25</span><strong>扫描</strong><small>可参阅</small></summary>
+<p class="chapter-points">前缀的有序性 · 跨组传递部分前缀 · 尾部与长序列 · 不能任意交换操作数的反例</p>
+
+参阅　[并行扫描与有序前缀](../../notes/compile/triton/scheduling/scan.md)
+
+</details>
+
+<details id="chapter-triton-26" class="outline-chapter" data-keys="">
+<summary><span>26</span><strong>别名与生命周期</strong><small>可参阅</small></summary>
+<p class="chapter-points">显式分配、临时区、切片和共享对象 · 跨块与跨区域活跃性 · 最后使用的计算</p>
+
+参阅　[存储别名、访问区域与生命周期](../../notes/compile/triton/analysis/alias_liveness.md)
+
+</details>
+
+<details id="chapter-triton-27" class="outline-chapter" data-keys="">
+<summary><span>27</span><strong>共享存储分配</strong><small>可参阅</small></summary>
+<p class="chapter-points">临时区和显式分配 · 别名与活跃区间 · 初始地址方案 · 检查冲突与修正偏移 · 合并区域和总容量 · 对照实际生成的屏障</p>
+
+参阅　[片上空间分配与复用](../../notes/compile/triton/memory/allocation.md)
+
+</details>
+
+<details id="chapter-triton-28" class="outline-chapter" data-keys="">
+<summary><span>28</span><strong>从共享存储冲突推导屏障</strong><small>可参阅</small></summary>
+<p class="chapter-points">读后写、写后读和写后写 · 跨分支和循环 · 异步完成与复用 · 从具体屏障回溯冲突</p>
+
+参阅　[依赖、屏障与异步完成](../../notes/compile/triton/analysis/synchronization.md)
+
+</details>
+
+<details id="chapter-triton-29" class="outline-chapter" data-keys="">
+<summary><span>29</span><strong>从片上走到全局临时存储</strong><small>可参阅</small></summary>
+<p class="chapter-points">跨块结果和临时区 · 生命周期归属与清理 · 同步范围超出一个线程块时的执行边界</p>
+
+参阅　[跨块结果与临时全局存储](../../notes/compile/triton/memory/global_scratch.md)
+
+</details>
+
+<details id="chapter-triton-30" class="outline-chapter" data-keys="">
+<summary><span>30</span><strong>寄存器压力与驻留</strong><small>可参阅</small></summary>
+<p class="chapter-points">活跃块值、展开、多级缓冲和溢出 · 静态资源上限与实际发射 · 反查改变资源用量的变换</p>
+
+参阅　[寄存器压力、占用与溢出](../../notes/compile/triton/memory/registers.md)
+
+</details>
+
+<p id="topic-triton-6" class="outline-topic"><span>矩阵计算与自动流水</span><a href="#course-triton">回到课首 ↑</a></p>
+
+<details id="chapter-triton-31" class="outline-chapter" data-keys="">
+<summary><span>31</span><strong>从 dot 到矩阵指令</strong><small>可参阅</small></summary>
+<p class="chapter-points">选择指令族 · 操作数布局 · 共享存储供数 · 累加、转换和后处理</p>
+
+参阅　[矩阵指令选择与操作数准备](../../notes/compile/triton/codegen/matrix.md)
+
+</details>
+
+<details id="chapter-triton-32" class="outline-chapter" data-keys="">
+<summary><span>32</span><strong>循环组织与计算位置</strong><small>可参阅</small></summary>
+<p class="chapter-points">切分迭代、移动读写和重算 · 归约状态与计算次序 · 哪些循环能进入流水</p>
+
+参阅　[分块、循环变换与计算位置](../../notes/compile/triton/scheduling/loops.md)
+
+</details>
+
+<details id="chapter-triton-33" class="outline-chapter" data-keys="">
+<summary><span>33</span><strong>描述符和块搬运</strong><small>可参阅</small></summary>
+<p class="chapter-points">构造数据描述符 · 目标支持与回退 · 异步批量搬运要保留的元数据</p>
+
+参阅　[Tensor Descriptor 与异步块搬运](../../notes/compile/triton/backends/descriptors.md)
+
+</details>
+
+<details id="chapter-triton-34" class="outline-chapter" data-keys="">
+<summary><span>34</span><strong>软件流水的阶段调度</strong><small>可参阅</small></summary>
+<p class="chapter-points">依赖距离、等待延迟与资源约束 · 一次加载应提前几轮 · 同一消费者需要多条供数路径</p>
+
+参阅　[软件流水的依赖与阶段调度](../../notes/compile/triton/scheduling/pipeline_schedule.md)
+
+</details>
+
+<details id="chapter-triton-35" class="outline-chapter" data-keys="">
+<summary><span>35</span><strong>从阶段表展开流水循环</strong><small>可参阅</small></summary>
+<p class="chapter-points">循环携带的值和槽位 · 序言、稳态、排空和短循环 · 对照一次尾部等待的来源</p>
+
+参阅　[流水展开、尾部与等待](../../notes/compile/triton/scheduling/pipeline_expansion.md)
+
+</details>
+
+<details id="chapter-triton-36" class="outline-chapter" data-keys="">
+<summary><span>36</span><strong>多缓冲的正确性</strong><small>可参阅</small></summary>
+<p class="chapter-points">生产与消费协议 · 就绪和最后使用 · 回绕覆盖与等待的位置 · 改变深度后证明仍安全</p>
+
+参阅　[数据搬运与多缓冲协议](../../notes/compile/triton/memory/buffering.md)
+
+</details>
+
+<details id="chapter-triton-37" class="outline-chapter" data-keys="">
+<summary><span>37</span><strong>Warp Specialization 的实现</strong><small>可参阅</small></summary>
+<p class="chapter-points">生产组和消费组 · 信号、队列和反压 · 寄存器再分配与进展 · 比较分工前后的临界路径</p>
+
+参阅　[Warp 专职分工与生产消费协议](../../notes/compile/triton/scheduling/warp_specialization.md)
+
+</details>
+
+<details id="chapter-triton-38" class="outline-chapter" data-keys="">
+<summary><span>38</span><strong>实例排序、常驻内核与 Split-K</strong><small>可参阅</small></summary>
+<p class="chapter-points">program 顺序、分组、persistent 和 split-K · 不均匀任务的尾波 · 静态划分和动态领任务</p>
+
+参阅　[Program 调度、Persistent 与负载均衡](../../notes/compile/triton/scheduling/work_distribution.md)
+
+</details>
+
+<p id="topic-triton-7" class="outline-topic"><span>设备代码与不同后端</span><a href="#course-triton">回到课首 ↑</a></p>
+
+<details id="chapter-triton-39" class="outline-chapter" data-keys="">
+<summary><span>39</span><strong>分布式值到线程本地程序</strong><small>可参阅</small></summary>
+<p class="chapter-points">标量化后的局部值 · 线程间交换和目标内建操作 · 从逻辑下标回查低层 SSA 值</p>
+
+参阅　[从分布式块值到线程局部代码](../../notes/compile/triton/codegen/local_values.md)
+
+</details>
+
+<details id="chapter-triton-40" class="outline-chapter" data-keys="">
+<summary><span>40</span><strong>目标工具链</strong><small>可参阅</small></summary>
+<p class="chapter-points">LLVM 翻译、汇编与二进制形成 · 源位置、元数据和反汇编 · 识别后端在何处完成最终选择</p>
+
+参阅　[LLVM、目标代码与二进制生成](../../notes/compile/triton/codegen/toolchain.md)
+
+</details>
+
+<details id="chapter-triton-41" class="outline-chapter" data-keys="">
+<summary><span>41</span><strong>NVIDIA 矩阵路径</strong><small>可参阅</small></summary>
+<p class="chapter-points">对照 Hopper 和 Blackwell 的片段、搬运、累加和生命周期 · 目标代际改变时哪些选择必须重做</p>
+
+参阅　[Hopper 与 Blackwell 的矩阵流水](../../notes/compile/triton/backends/hopper_blackwell.md)
+
+</details>
+
+<details id="chapter-triton-42" class="outline-chapter" data-keys="">
+<summary><span>42</span><strong>AMD 的另一套映射</strong><small>可参阅</small></summary>
+<p class="chapter-points">wave 级分布、LDS 与 MFMA · 相同块程序和目标约束 · 对照资源与指令</p>
+
+参阅　[AMD 后端：Wave、LDS 与 MFMA](../../notes/compile/triton/backends/amd.md)
+
+</details>
+
+<details id="chapter-triton-43" class="outline-chapter" data-keys="">
+<summary><span>43</span><strong>Triton-Ascend 的入口</strong><small>可参阅</small></summary>
+<p class="chapter-points">后端注册和分支 · 地址块到视图与切片 · 合法性、HFusion、片上空间和事件 · 与独立 AscendNPU IR 工程的交接</p>
+
+参阅　[Triton-Ascend 与 NPU 编译职责](../../notes/compile/triton/backends/npu.md)
+
+</details>
+
+<details id="chapter-triton-44" class="outline-chapter" data-keys="">
+<summary><span>44</span><strong>昇腾从编译对象到启动</strong><small>规划中</small></summary>
+<p class="chapter-points">核实固定版本传给外部编译器的元数据和选项 · 核名、签名、参数打包与 launcher · 从代码路径到实际启动所缺的证据</p>
+
+</details>
+
+<p id="topic-triton-8" class="outline-topic"><span>运行、调优与编译器开发</span><a href="#course-triton">回到课首 ↑</a></p>
+
+<details id="chapter-triton-45" class="outline-chapter" data-keys="">
+<summary><span>45</span><strong>装载和启动</strong><small>可参阅</small></summary>
+<p class="chapter-points">设备对象、参数打包、工作区和启动元数据 · 编译身份与可复用的装载结果</p>
+
+参阅　[装载、参数打包与 Kernel 启动](../../notes/compile/triton/tuning_runtime/runtime.md)
+
+</details>
+
+<details id="chapter-triton-46" class="outline-chapter" data-keys="">
+<summary><span>46</span><strong>静态选择和配置空间</strong><small>可参阅</small></summary>
+<p class="chapter-points">编译器内部的启发式 · 改变配置会生成哪些不同的程序 · 候选合法性、资源剪枝与模型假设</p>
+
+参阅　[静态编译决策与配置搜索](../../notes/compile/triton/tuning_runtime/static_search.md) · [代价模型与性能假设](../../notes/compile/triton/tuning_runtime/cost_models.md)
+
+</details>
+
+<details id="chapter-triton-47" class="outline-chapter" data-keys="">
+<summary><span>47</span><strong>Autotune 的结果能用多久</strong><small>可参阅</small></summary>
+<p class="chapter-points">计时、调优键、缓存、冷启动与输入分布 · 一个形状的最优配置在下一个输入上为何失效</p>
+
+参阅　[配置搜索、计时与结果缓存](../../notes/compile/triton/tuning_runtime/autotuning.md)
+
+</details>
+
+<details id="chapter-triton-48" class="outline-chapter" data-keys="">
+<summary><span>48</span><strong>从完整编译中提取最小复现</strong><small>可参阅</small></summary>
+<p class="chapter-points">核对工具、源码和安装包是否来自预期版本 · 比较两条管线找到第一处差异 · 保留触发条件，将失败缩减到单个 Pass</p>
+
+参阅　[源码与实验版本基线](../../notes/compile/triton/guides/version_baseline.md) · [构建 triton-opt 与运行单 Pass](../../notes/compile/triton/guides/source_build.md) · [观察产物、缩减输入与定位 Pass](../../notes/compile/triton/guides/debugging.md)
+
+</details>
+
+<details id="chapter-triton-49" class="outline-chapter" data-keys="">
+<summary><span>49</span><strong>一项布局优化的源码研究</strong><small>可参阅</small></summary>
+<p class="chapter-points">最小复现 · 定位首次多余转换 · 修改传播或消除条件 · 回归与性能验证 · 目标变化后的边界 · 回装构建，核对改动命中的内核确实被第 45 章的调用者装载，排除旧缓存</p>
+
+参阅　[局部源码修改与正反例](../../notes/compile/triton/guides/local_changes.md) · [综合项目：布局与通信优化的完整评估](../../notes/compile/triton/cases/project.md) · [教材验证与参考结果](../../notes/compile/triton/guides/validation.md)
+
+</details>
+
+<p id="topic-triton-9" class="outline-topic"><span>三条贯通的内核实现</span><a href="#course-triton">回到课首 ↑</a></p>
+
+<details id="chapter-triton-50" class="outline-chapter" data-keys="">
+<summary><span>50</span><strong>一行 Softmax</strong><small>可参阅</small></summary>
+<p class="chapter-points">分块、填充值和归约次序 · 跨 warp 暂存与屏障 · 对照 CUDA 和块级程序的实现责任</p>
+
+参阅　[Softmax：从块表达式到并行归约](../../notes/compile/triton/cases/softmax.md)
+
+</details>
+
+<details id="chapter-triton-51" class="outline-chapter" data-keys="">
+<summary><span>51</span><strong>GEMM 的分块、流水与矩阵指令</strong><small>可参阅</small></summary>
+<p class="chapter-points">块级算法、操作数布局、矩阵指令、流水、尾块和整卡分工 · 固定输入比较一次调度变化</p>
+
+参阅　[GEMM：布局、矩阵指令与流水贯通](../../notes/compile/triton/cases/gemm.md)
+
+</details>
+
+<details id="chapter-triton-52" class="outline-chapter" data-keys="">
+<summary><span>52</span><strong>Attention 的分块与在线更新</strong><small>可参阅</small></summary>
+<p class="chapter-points">在线状态 · 变长边界、精度与存储代价 · 从算法要求追到布局和生成物 · 区分算法瓶颈、编译瓶颈与设备瓶颈</p>
+
+参阅　[Attention：在线归约、融合与存储代价](../../notes/compile/triton/cases/attention.md)
+
+</details>
+
+<p id="topic-triton-10" class="outline-topic"><span>从条件计算到跨设备回收</span><a href="#course-triton">回到课首 ↑</a></p>
+
+<details id="chapter-triton-53" class="outline-chapter" data-keys="">
+<summary><span>53</span><strong>模型为何产生不规则工作</strong><small>可参阅</small></summary>
+<p class="chapter-points">从 Transformer 的 FFN 到专家选择 · 路由、负载与结果语义 · 逐项追踪同一批 token</p>
+
+参阅　[大模型中的 Transformer 层与 FFN](../../notes/compile/triton/irregular/01_transformer_ffn.md) · [MoE 的路由、专家与条件计算](../../notes/compile/triton/irregular/02_moe_semantics.md)
+
+</details>
+
+<details id="chapter-triton-54" class="outline-chapter" data-keys="">
+<summary><span>54</span><strong>从索引语义到分发</strong><small>可参阅</small></summary>
+<p class="chapter-points">Gather、Scatter、重复目标与合并 · 逆置换和权重 · 验证没有遗漏或错误重复</p>
+
+参阅　[Gather、Scatter 与索引语义](../../notes/compile/triton/irregular/03_gather_scatter.md) · [MoE 的 Token 分发与结果合并](../../notes/compile/triton/irregular/04_dispatch_combine.md)
+
+</details>
+
+<details id="chapter-triton-55" class="outline-chapter" data-keys="">
+<summary><span>55</span><strong>不规则地址的降低</strong><small>可参阅</small></summary>
+<p class="chapter-points">连续性如何丢失 · 间接读取和写冲突 · 局部排序与重排的代价</p>
+
+参阅　[不规则访存的分析与 Lowering](../../notes/compile/triton/irregular/05_indirect_lowering.md)
+
+</details>
+
+<details id="chapter-triton-56" class="outline-chapter" data-keys="">
+<summary><span>56</span><strong>专家计算与稀疏块</strong><small>可参阅</small></summary>
+<p class="chapter-points">Grouped GEMM 的动态任务、尾波与负载 · 另读块稀疏计算，分清结构稀疏和条件路由</p>
+
+参阅　[Grouped GEMM 与专家负载调度](../../notes/compile/triton/irregular/06_grouped_gemm.md) · [稀疏表示与块稀疏计算](../../notes/compile/triton/irregular/07_block_sparse.md)
+
+</details>
+
+<details id="chapter-triton-57" class="outline-chapter" data-keys="">
+<summary><span>57</span><strong>整层实现与现代路由</strong><small>可参阅</small></summary>
+<p class="chapter-points">单核和整层测量 · 共享专家、粒度与均衡 · 找出优化一个内核后总时间变化很小的原因</p>
+
+参阅　[完整 MoE 层的实现与性能归因](../../notes/compile/triton/irregular/08_moe_layer.md) · [现代 MoE：专家粒度、共享计算与路由平衡](../../notes/compile/triton/irregular/09_modern_moe.md)
+
+</details>
+
+<details id="chapter-triton-58" class="outline-chapter" data-keys="">
+<summary><span>58</span><strong>从单卡分组到专家并行</strong><small>可参阅</small></summary>
+<p class="chapter-points">token 跨设备分发与回收 · 交换与计算重叠 · 分布和容量改变通信的尾部</p>
+
+参阅　[专家并行：Token 交换、负载与通信计算重叠](../../notes/compile/triton/irregular/10_expert_parallelism.md)
+
+</details>
+
+<details id="chapter-triton-59" class="outline-chapter" data-keys="">
+<summary><span>59</span><strong>设备端通信与计算融合</strong><small>可参阅</small></summary>
+<p class="chapter-points">缓冲区和信号 · 槽位回收与进展 · 对照主机编排和设备侧协作的可用条件</p>
+
+参阅　[设备端通信与计算融合：缓冲、信号与流水](../../notes/compile/triton/irregular/11_device_communication.md)
+
+</details>
+
+<p id="topic-triton-11" class="outline-topic"><span>用 Gluon 控制线程与存储</span><a href="#course-triton">回到课首 ↑</a></p>
+
+<details id="chapter-triton-60" class="outline-chapter" data-keys="gluon">
+<summary><span>60</span><strong>Gluon 与经典 Triton 中的布局选择</strong><small>规划中</small></summary>
+<p class="chapter-points">固定负载与线程数，分别读 triton.language 和 Gluon 的参数与结果 · 显式布局、推导和转换各在哪里发生</p>
+
+</details>
+
+<details id="chapter-triton-61" class="outline-chapter" data-keys="">
+<summary><span>61</span><strong>自己安排共享空间</strong><small>规划中</small></summary>
+<p class="chapter-points">从分布式值写到共享描述符再读回 · 片上排列、跨线程交换和同步 · 用转置核验映射</p>
+
+</details>
+
+<details id="chapter-triton-62" class="outline-chapter" data-keys="">
+<summary><span>62</span><strong>异步搬运与计算的交接</strong><small>规划中</small></summary>
+<p class="chapter-points">在支持的目标上安排异步复制、完成和等待 · 两个缓冲槽的回绕 · 只有一轮时的边界</p>
+
+</details>
+
+<details id="chapter-triton-63" class="outline-chapter" data-keys="">
+<summary><span>63</span><strong>显式安排矩阵与执行组</strong><small>规划中</small></summary>
+<p class="chapter-points">选择矩阵操作和片段 · Warp Specialization 的角色、参与者与交接 · 比较同一任务在经典管线中的自动选择</p>
+
+</details>
+
+<details id="chapter-triton-64" class="outline-chapter" data-keys="">
+<summary><span>64</span><strong>显式选择之后的编译器</strong><small>规划中</small></summary>
+<p class="chapter-points">哪些优化仍然有自由度 · 换目标后哪些约定必须重写 · 与 TileLang 比较同一布局冲突的处理位置</p>
+
+</details>
+
+</details>
+
+<details id="course-tilelang" class="outline-course" data-keys="TileLang">
 <summary>TileLang 算子编译器 <small>· 17 章</small></summary>
 
 显式分块与数据搬运、前端和 IR、片段布局推断、流水与同步、目标管线、完整内核和规则扩展
 
-**从一块数据到一段 Tile 程序**
+<nav class="topic-jumps" aria-label="TileLang 算子编译器的专题"><a href="#topic-tilelang-1">从一块数据到一段 Tile 程序</a><a href="#topic-tilelang-2">把复制与计算的布局接起来</a><a href="#topic-tilelang-3">从流水循环到同步协议</a><a href="#topic-tilelang-4">检查和改变一次 Tile 编译</a></nav>
 
-1. 线程组共同完成什么
-2. 数据经过哪些存储
-3. 从 Python 构造内核
-4. 并行和归约的含义
+<p id="topic-tilelang-1" class="outline-topic"><span>从一块数据到一段 Tile 程序</span><a href="#course-tilelang">回到课首 ↑</a></p>
 
-**把复制与计算的布局接起来**
-
-5. 一次复制由哪些线程完成
-6. 局部片段的线程分布
-7. 矩阵原语的操作数
-8. 把多个操作的约束放在一起
-9. 选择搬运指令
-
-**从流水循环到同步协议**
-
-10. 流水循环的语义
-11. 规划阶段与改写循环
-12. 生产者与消费者分工
-
-**检查和改变一次 Tile 编译**
-
-13. 从 Tile 操作生成目标代码
-14. 沿完整 GEMM 反查决定
-15. 当中间结果不必全部写出
-16. 面对变长与不均匀负载
-17. 改动一条编译规则
+<details id="chapter-tilelang-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>线程组共同完成什么</strong><small>规划中</small></summary>
+<p class="chapter-points">由输出区域推网格与边界 · 区分一个 Tile、一条指令与一个线程的工作 · 用带余块的复制核查覆盖</p>
 
 </details>
 
-<details>
+<details id="chapter-tilelang-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>数据经过哪些存储</strong><small>规划中</small></summary>
+<p class="chapter-points">全局缓冲、共享缓冲和 Fragment · 同一逻辑元素的不同副本 · 分配作用域、初值与最后一次使用</p>
+
+</details>
+
+<details id="chapter-tilelang-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>从 Python 构造内核</strong><small>规划中</small></summary>
+<p class="chapter-points">编译时参数、符号形状、Kernel 与循环 · 从语言构造查到 PrimFunc 的节点、属性与作用域 · 静态展开与运行时控制</p>
+
+</details>
+
+<details id="chapter-tilelang-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>并行和归约的含义</strong><small>规划中</small></summary>
+<p class="chapter-points">T.Parallel 的迭代空间 · 归约初值、局部结果与跨线程合并 · 条件执行、掩码与未写位置 · 行归一化</p>
+
+</details>
+
+<p id="topic-tilelang-2" class="outline-topic"><span>把复制与计算的布局接起来</span><a href="#course-tilelang">回到课首 ↑</a></p>
+
+<details id="chapter-tilelang-5" class="outline-chapter" data-keys="t.copy">
+<summary><span>5</span><strong>一次复制由哪些线程完成</strong><small>规划中</small></summary>
+<p class="chapter-points">T.copy 的源域与目的域 · 线程划分和向量宽度 · 与显式并行循环对照 · 非连续步长与末尾处理</p>
+
+</details>
+
+<details id="chapter-tilelang-6" class="outline-chapter" data-keys="fragment">
+<summary><span>6</span><strong>Fragment 在线程间的分布</strong><small>规划中</small></summary>
+<p class="chapter-points">从形状到线程及局部槽 · 复制和缺项 · 累加器与输出的对应 · 从每线程写回还原逻辑矩阵</p>
+
+</details>
+
+<details id="chapter-tilelang-7" class="outline-chapter" data-keys="t.gemm">
+<summary><span>7</span><strong>矩阵原语的操作数</strong><small>规划中</small></summary>
+<p class="chapter-points">T.gemm 的形状、数据类型、转置与累加语义 · 指令对输入和结果的布局要求 · 指令匹配失败时查哪一层</p>
+
+</details>
+
+<details id="chapter-tilelang-8" class="outline-chapter" data-keys="layoutinference">
+<summary><span>8</span><strong>LayoutInference 如何协调布局约束</strong><small>规划中</small></summary>
+<p class="chapter-points">从矩阵操作反推共享布局 · 传播到复制、逐点运算和写回 · LayoutInference 与显式标注 · 冲突、重排和无法满足的组合</p>
+
+</details>
+
+<details id="chapter-tilelang-9" class="outline-chapter" data-keys="tma">
+<summary><span>9</span><strong>选择搬运指令</strong><small>规划中</small></summary>
+<p class="chapter-points">连续度、对齐、描述符与目标能力 · 普通加载存储、异步复制和 TMA 的适用条件 · 变一处步长再看实际生成物</p>
+
+</details>
+
+<p id="topic-tilelang-3" class="outline-topic"><span>从流水循环到同步协议</span><a href="#course-tilelang">回到课首 ↑</a></p>
+
+<details id="chapter-tilelang-10" class="outline-chapter" data-keys="t.pipelined">
+<summary><span>10</span><strong>流水循环的语义</strong><small>规划中</small></summary>
+<p class="chapter-points">T.Pipelined 表达的循环与阶段参数 · 跨次读写依赖 · 对比串行循环 · 哪些控制流阻止流水改写</p>
+
+</details>
+
+<details id="chapter-tilelang-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>规划阶段与改写循环</strong><small>规划中</small></summary>
+<p class="chapter-points">从依赖到阶段和次序 · 引入多版本缓冲 · 序言、短循环、稳态和尾声 · 最后一次读取与下一轮覆盖</p>
+
+</details>
+
+<details id="chapter-tilelang-12" class="outline-chapter" data-keys="warp specialization">
+<summary><span>12</span><strong>生产者与消费者分工</strong><small>规划中</small></summary>
+<p class="chapter-points">哪些线程负责发起和等待 · 缓冲回绕、屏障的代次与参与人数 · 分工后的资源预算和进展 · 固定目标下核查自动与显式分工</p>
+
+</details>
+
+<p id="topic-tilelang-4" class="outline-topic"><span>检查和改变一次 Tile 编译</span><a href="#course-tilelang">回到课首 ↑</a></p>
+
+<details id="chapter-tilelang-13" class="outline-chapter" data-keys="lowertileop">
+<summary><span>13</span><strong>从 Tile 操作生成目标代码</strong><small>规划中</small></summary>
+<p class="chapter-points">语义检查与目标管线 · LowerTileOp 前后的访问 · 主机与设备模块 · 目标源代码、工具链产物与启动参数</p>
+
+</details>
+
+<details id="chapter-tilelang-14" class="outline-chapter" data-keys="">
+<summary><span>14</span><strong>沿完整 GEMM 反查决定</strong><small>规划中</small></summary>
+<p class="chapter-points">对齐和带尾块两组输入 · 从指令回查片段和共享排列 · 从等待回查生产者 · 检验精度、资源与时间</p>
+
+</details>
+
+<details id="chapter-tilelang-15" class="outline-chapter" data-keys="">
+<summary><span>15</span><strong>在线计算 Attention 时，哪些中间结果还要保存</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>分块 Attention</b>　在线状态、掩码与更新顺序 · 让外部请求一个中间量后重新安排存储 · 分别核对只交回输出和同时返回权重时的最低写回量</p>
+<p class="chapter-points"><b>换成线性注意力</b>　由新的计算式重新推导递推状态 · 比较状态形状、更新顺序和需要读取的历史</p>
+
+</details>
+
+<details id="chapter-tilelang-16" class="outline-chapter" data-keys="">
+<summary><span>16</span><strong>面对变长与不均匀负载</strong><small>规划中</small></summary>
+<p class="chapter-points">分组矩阵乘与专家路由 · 空专家、极短归约和分块浪费 · 改变程序到任务的映射 · 核对索引和尾延迟</p>
+
+</details>
+
+<details id="chapter-tilelang-17" class="outline-chapter" data-keys="">
+<summary><span>17</span><strong>改动一条编译规则</strong><small>规划中</small></summary>
+<p class="chapter-points">缩减一次布局冲突或搬运降级 · 改一条推断或匹配规则 · 正例、拒绝例和跨目标回归 · 比较显式限制前后可生成的程序 · 在固定的 TileLang 和配套 TVM 构建上回到原始 DSL，核对命中与未命中程序</p>
+
+</details>
+
+</details>
+
+<details id="course-cute" class="outline-course" data-keys="CuTe、布局代数、Layout Algebra、MMA Atom、Copy Atom">
 <summary>CuTe 与高性能 GPU 算子构造 <small>· 14 章</small></summary>
 
 布局复合与分割、Copy 和 MMA 原语、CuTe DSL 内核、CUTLASS 分层实现及布局选择
 
-**从整数坐标构造布局**
+<p id="topic-cute-1" class="outline-topic"><span>从整数坐标构造布局</span></p>
 
-1. 从坐标到偏移
-2. 分层形状与坐标
-3. 把两次映射复合
-4. 乘积与分割
-5. 两套布局代数的交集
-
-**从一条指令铺到整块数据**
-
-6. 一次复制的最小约定
-7. 把复制原语铺到整个块
-8. 把一条矩阵指令扩展到输出块
-9. 对齐复制和矩阵分工
-
-**从构造内核到选择实现**
-
-10. 用 CuTe DSL 生成内核
-11. 主循环中的协作
-12. 从累加片段到输出
-13. 沿 CUTLASS 读一套分层实现
-14. 研究一个布局选择器
+<details id="chapter-cute-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>从坐标到偏移</strong><small>规划中</small></summary>
+<p class="chapter-points">Shape、Stride、Layout 与 Tensor · (2,3) 形状配 (4,1) 步长时的六个偏移 · 元素数量、空洞与所需地址范围</p>
 
 </details>
 
-<details>
+<details id="chapter-cute-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>分层形状与坐标</strong><small>规划中</small></summary>
+<p class="chapter-points">一维序号与多层坐标 · 同一位置的多种分解 · 静态与动态参数 · 合并相邻模式的条件</p>
+
+</details>
+
+<details id="chapter-cute-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>把两次映射复合</strong><small>规划中</small></summary>
+<p class="chapter-points">复合顺序与定义域 · 由枚举结果构造等价布局 · 哪些复合需要额外表示 · 零步长、重复与逆</p>
+
+</details>
+
+<details id="chapter-cute-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>乘积与分割</strong><small>规划中</small></summary>
+<p class="chapter-points">块内和块间坐标 · 从重复铺排推导布局乘积 · 用 tiler 做逻辑分割 · 整除条件、余块谓词与分区</p>
+
+</details>
+
+<details id="chapter-cute-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>整数步长布局与异或布局的表达边界</strong><small>规划中</small></summary>
+<p class="chapter-points">在同一张位置表上对照整数步长与按位异或 · 给出可互译的例子和进位反例 · 冲突来自映射能力还是编码方式 · 标出坐标域和重复映射，避免只比较两个布局的形状</p>
+
+</details>
+
+<p id="topic-cute-2" class="outline-topic"><span>从一条指令铺到整块数据</span></p>
+
+<details id="chapter-cute-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>Copy Atom 的线程与数据约定</strong><small>规划中</small></summary>
+<p class="chapter-points">Copy Atom、参与线程和每线程值 · 源与目标的逻辑对应 · 对齐和向量宽度 · 由指令反推分工</p>
+
+</details>
+
+<details id="chapter-cute-7" class="outline-chapter" data-keys="tiledcopy">
+<summary><span>7</span><strong>把复制原语铺到整个块</strong><small>规划中</small></summary>
+<p class="chapter-points">TiledCopy、线程切片与分区 · 追踪一个线程的全部访问 · 用转置验证覆盖、冲突和同步</p>
+
+</details>
+
+<details id="chapter-cute-8" class="outline-chapter" data-keys="tiledmma">
+<summary><span>8</span><strong>从 MMA Atom 到 TiledMMA</strong><small>规划中</small></summary>
+<p class="chapter-points">MMA Atom 的 A、B、C 分布 · TiledMMA 的重复与排列 · 由输出片段反查输入坐标 · 区分重复读取与重复累加</p>
+
+</details>
+
+<details id="chapter-cute-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>对齐复制和矩阵分工</strong><small>规划中</small></summary>
+<p class="chapter-points">从共享布局连接两张线程表 · 直接衔接、重新分区和真实数据交换 · Swizzle 的收益与边界</p>
+
+</details>
+
+<p id="topic-cute-3" class="outline-topic"><span>从构造内核到选择实现</span></p>
+
+<details id="chapter-cute-10" class="outline-chapter" data-keys="cute dsl">
+<summary><span>10</span><strong>用 CuTe DSL 生成内核</strong><small>规划中</small></summary>
+<p class="chapter-points">装饰器与编译期值 · 张量参数和布局特化 · 核对从 Python 到设备代码的一条复制与一次矩阵操作</p>
+
+</details>
+
+<details id="chapter-cute-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>主循环中的协作</strong><small>规划中</small></summary>
+<p class="chapter-points">预取、阶段交替与最后一次读 · 异步完成和执行组分工 · 由存储预算选择可行配置</p>
+
+</details>
+
+<details id="chapter-cute-12" class="outline-chapter" data-keys="epilogue">
+<summary><span>12</span><strong>从累加片段到输出</strong><small>规划中</small></summary>
+<p class="chapter-points">Epilogue 的线程重排 · 缩放、偏置、激活和转换 · 与单独内核比较流量、精度和寄存器压力</p>
+
+</details>
+
+<details id="chapter-cute-13" class="outline-chapter" data-keys="cutlass">
+<summary><span>13</span><strong>沿 CUTLASS 读一套分层实现</strong><small>规划中</small></summary>
+<p class="chapter-points">从设备适配器到 Kernel 和 Collective · 实例选择与主循环特化 · 从模板参数回查实际原语 · 不支持配置的诊断</p>
+
+</details>
+
+<details id="chapter-cute-14" class="outline-chapter" data-keys="">
+<summary><span>14</span><strong>研究一个布局选择器</strong><small>规划中</small></summary>
+<p class="chapter-points">给定复制与矩阵约束枚举小布局 · 用独立位置表排除错误候选 · 分开估算交换、访存和资源 · 换一个目标检验可迁移性 · 在独立的 DSL 或 C++ 路径应用选择结果，核对实际指令与输出</p>
+
+</details>
+
+</details>
+
+<details id="course-sparse-compilation" class="outline-course" data-keys="稀疏编译、Sparse、索引表示、MoE、不规则计算、稀疏迭代、合并格、SpGEMM、间接访问">
 <summary>稀疏与不规则计算编译 <small>· 14 章</small></summary>
 
 默认值、稀疏格式与层级、合并格、循环生成与输出装配、不规则并行、格式选择、MoE、TACO 与 MLIR SparseTensor　[进入现有材料](../../notes/compile/triton/irregular/index.md)
 
-**从语义与格式产生循环**
+<p id="topic-sparse-compilation-1" class="outline-topic"><span>从语义与格式产生循环</span></p>
 
-1. 稀疏计算的语义
-2. 存储格式与能力
-3. 候选支持集
-4. 联合迭代空间
-5. 将合并格变成执行代码
-6. 稀疏输出的装配
-7. 典型张量运算
-8. 格式与计算联合选择　参阅 [稀疏编码与按存储坐标生成循环](../../notes/compile/mlir/dialects/extensions/sparse.md) · [稀疏表示与块稀疏计算](../../notes/compile/triton/irregular/07_block_sparse.md)
+<details id="chapter-sparse-compilation-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>稀疏计算的语义</strong><small>规划中</small></summary>
+<p class="chapter-points">默认值与支持集 · 单位元和吸收元 · 重复项与显式零 · 特殊浮点值</p>
 
-**不规则并行与实际系统**
+</details>
 
-9. 不规则并行与动态负载
-10. 输入分布决定工作量　参阅 [不规则访存的分析与 Lowering](../../notes/compile/triton/irregular/05_indirect_lowering.md) · [Grouped GEMM 与专家负载调度](../../notes/compile/triton/irregular/06_grouped_gemm.md)
-11. 稀疏编译系统研究
+<details id="chapter-sparse-compilation-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>存储格式与能力</strong><small>规划中</small></summary>
+<p class="chapter-points">COO、CSR、CSC 和分块格式 · 轴与存储层级 · 有序遍历、定位和追加</p>
 
-**从格式声明到两套遍历器**
+</details>
 
-12. 从格式能力推导遍历
-13. 从张量编码追到稀疏循环
-14. 什么时候先转换格式
+<details id="chapter-sparse-compilation-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>候选支持集</strong><small>规划中</small></summary>
+<p class="chapter-points">在零为乘法吸收元等前提下推 A×B+D 的候选坐标 · 交并关系 · 显式零、抵消、重复项和 NaN · 改变缺省值后重新推导</p>
+
+</details>
+
+<details id="chapter-sparse-compilation-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>联合迭代空间</strong><small>规划中</small></summary>
+<p class="chapter-points">两个向量的交与并 · 合并格 · 嵌套稀疏循环 · 格式如何限制算法</p>
+
+</details>
+
+<details id="chapter-sparse-compilation-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>将合并格变成执行代码</strong><small>规划中</small></summary>
+<p class="chapter-points">为各输入选择迭代、定位或稠密扫描 · 推游标前进、终止和余项 · 证明恰好覆盖应处理的坐标 · 嵌套层级改变合法的循环次序</p>
+
+</details>
+
+<details id="chapter-sparse-compilation-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>稀疏输出的装配</strong><small>规划中</small></summary>
+<p class="chapter-points">符号与数值阶段 · 计数、扫描和预分配 · 增量写入 · 排序与去重</p>
+
+</details>
+
+<details id="chapter-sparse-compilation-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>典型张量运算</strong><small>规划中</small></summary>
+<p class="chapter-points">SpMV、SpMM 与 SpGEMM · 不同收缩次序 · 格式转换和复用次数 · 临时空间</p>
+
+</details>
+
+<details id="chapter-sparse-compilation-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>格式与计算联合选择</strong><small>可参阅</small></summary>
+<p class="chapter-points">插入代价、排序与去重 · 工作区累加及压缩 · 格式转换要被多少次复用摊销 · 映射到稀疏 IR</p>
+
+参阅　[稀疏编码与按存储坐标生成循环](../../notes/compile/mlir/dialects/extensions/sparse.md) · [稀疏表示与块稀疏计算](../../notes/compile/triton/irregular/07_block_sparse.md)
+
+</details>
+
+<p id="topic-sparse-compilation-2" class="outline-topic"><span>不规则并行与实际系统</span></p>
+
+<details id="chapter-sparse-compilation-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>不规则并行与动态负载</strong><small>规划中</small></summary>
+<p class="chapter-points">按行与按非零元分工 · 分段归约和原子冲突 · 长尾与工作队列 · 图聚合和 MoE</p>
+
+</details>
+
+<details id="chapter-sparse-compilation-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>输入分布决定工作量</strong><small>可参阅</small></summary>
+<p class="chapter-points">固定非零元总数，改变长行和热点 · 行切分、分段归约、原子冲突与预处理 · 同一稠密算子为何也会遇到不规则工作</p>
+
+参阅　[不规则访存的分析与 Lowering](../../notes/compile/triton/irregular/05_indirect_lowering.md) · [Grouped GEMM 与专家负载调度](../../notes/compile/triton/irregular/06_grouped_gemm.md)
+
+</details>
+
+<details id="chapter-sparse-compilation-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>稀疏编译系统研究</strong><small>规划中</small></summary>
+<p class="chapter-points">TACO、MLIR 稀疏表示与 Scorch · 构造两输入遍历器 · 缺失的格式能力 · 固定非零数改变分布</p>
+
+</details>
+
+<p id="topic-sparse-compilation-3" class="outline-topic"><span>从格式声明到两套遍历器</span></p>
+
+<details id="chapter-sparse-compilation-12" class="outline-chapter" data-keys="taco">
+<summary><span>12</span><strong>从 TACO 格式能力推导遍历</strong><small>规划中</small></summary>
+<p class="chapter-points">依据 TACO 格式抽象 为交集和并集选取遍历、定位与追加操作 · 将有序输入改为无序后重建合法循环</p>
+
+</details>
+
+<details id="chapter-sparse-compilation-13" class="outline-chapter" data-keys="sparsetensor">
+<summary><span>13</span><strong>从 MLIR SparseTensor 编码追到稀疏循环</strong><small>规划中</small></summary>
+<p class="chapter-points">从 MLIR SparseTensor 的维度和存储层级追踪稀疏化、输出装配与实际缓冲 · 对照原坐标表和两套循环</p>
+
+</details>
+
+<details id="chapter-sparse-compilation-14" class="outline-chapter" data-keys="">
+<summary><span>14</span><strong>什么时候先转换格式</strong><small>规划中</small></summary>
+<p class="chapter-points">对同一结构重复应用不同数值 · 比较每次动态合并、一次预处理后复用、分块稠密化与手写不规则内核 · 把转换时间纳入盈亏点</p>
+
+</details>
 
 </details>
 
 ## 6　并行计算与体系结构
 
-<details>
+<details id="course-parallel-algorithms" class="outline-course" data-keys="工作与跨度、Scan、扫描、通信下界、并行算法、跨度、红蓝石子、I/O 复杂度、通信规避">
 <summary>并行算法 <small>· 11 章</small></summary>
 
 并行工作量、跨度与调度，归约扫描和不规则算法，存储层次、红蓝石子模型与通信下界
 
-**从依赖图到并行算法**
+<p id="topic-parallel-algorithms-1" class="outline-topic"><span>从依赖图到并行算法</span></p>
 
-1. 并行程序的工作量与跨度
-2. 从下界构造调度
-3. 归约与扫描
-4. 从扫描到数据重排
-5. 分治与不规则并行
-6. 图计算中的并行前沿
-
-**数据移动的复杂度**
-
-7. 局部性与通信下界
-8. 红蓝石子与分阶段计数
-9. 经典矩阵乘的下界
-10. 注意力中的容量区间
-11. 从局部存储到并行通信
+<details id="chapter-parallel-algorithms-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>并行程序的工作量与跨度</strong><small>规划中</small></summary>
+<p class="chapter-points">任务和依赖图 · 关键路径 · 处理器数量与执行时间界 · 贪心调度</p>
 
 </details>
 
-<details>
+<details id="chapter-parallel-algorithms-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>从下界构造调度</strong><small>规划中</small></summary>
+<p class="chapter-points">工作量和最长链各自限制什么 · 按处理器数量推贪心调度界 · 加入同步和任务粒度后哪些假设不再成立</p>
+
+</details>
+
+<details id="chapter-parallel-algorithms-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>归约与扫描</strong><small>规划中</small></summary>
+<p class="chapter-points">串行、倍增和树形算法 · 上扫与下扫 · 保持非交换运算的次序 · 分段扫描</p>
+
+</details>
+
+<details id="chapter-parallel-algorithms-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>从扫描到数据重排</strong><small>规划中</small></summary>
+<p class="chapter-points">稳定压缩 · 分桶与直方图 · 热点、私有化和合并 · 稀疏结果装配</p>
+
+</details>
+
+<details id="chapter-parallel-algorithms-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>分治与不规则并行</strong><small>规划中</small></summary>
+<p class="chapter-points">递归任务 · 图遍历和动态前沿 · 静态划分与工作窃取 · 负载分布 · 把工作窃取与预先计算划分边界的代价放到同一输入族</p>
+
+</details>
+
+<details id="chapter-parallel-algorithms-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>图计算中的并行前沿</strong><small>规划中</small></summary>
+<p class="chapter-points">广度优先搜索和稀疏前沿 · push 与 pull 的工作、冲突与局部性 · 同一问题上比较总工作和可扩展性</p>
+
+</details>
+
+<p id="topic-parallel-algorithms-2" class="outline-topic"><span>数据移动的复杂度</span></p>
+
+<details id="chapter-parallel-algorithms-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>局部性与通信下界</strong><small>规划中</small></summary>
+<p class="chapter-points">两层存储模型 · 容量、块大小与复用上界 · 矩阵乘的数据移动 · 算法能否接近下界</p>
+
+</details>
+
+<details id="chapter-parallel-algorithms-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>红蓝石子模型与分阶段计数</strong><small>规划中</small></summary>
+<p class="chapter-points">固定计算 DAG、快存容量和初末条件 · 慢存访问与算术分开计数 · 阶段间能带走多少值 · 允许重算和禁止重算是两个问题</p>
+
+</details>
+
+<details id="chapter-parallel-algorithms-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>经典矩阵乘的数据移动下界</strong><small>规划中</small></summary>
+<p class="chapter-points">将乘加映到三个坐标投影 · 由投影规模限制阶段内的工作量 · 加上必读写数据 · 构造接近该界的分块算法 · 说明经典计算假设</p>
+
+</details>
+
+<details id="chapter-parallel-algorithms-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>注意力的存储容量与 I/O 复杂度</strong><small>规划中</small></summary>
+<p class="chapter-points">固定输出和允许的运算 · 区分某实现的访问上界与一类算法的下界 · 头维度和快存容量改变时重查证明前提 · 返回权重时的必写量</p>
+
+</details>
+
+<details id="chapter-parallel-algorithms-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>从局部存储到并行通信</strong><small>规划中</small></summary>
+<p class="chapter-points">复用、复制和冗余计算 · 每个参与者的本地容量 · 消息字节量、消息数与关键路径 · 对照通信规避算法</p>
+
+</details>
+
+</details>
+
+<details id="course-concurrency" class="outline-course" data-keys="内存模型、Memory Model、弱内存、原子、同步、happens-before、进展、数据竞争">
 <summary>并发语义与内存模型 <small>· 7 章</small></summary>
 
 事件与弱内存、作用域、原子与同步、进展、并发程序验证与编译映射
 
-1. 交错执行与原子性
-2. 弱内存模型
-3. 从执行图枚举结果
-4. 同步原语及其参与范围
-5. 异步操作的参与者
-6. 从语言语义到硬件
-7. 进展与调度
+<p id="topic-concurrency-1" class="outline-topic"><span>交错、原子性与弱内存</span></p>
+
+<details id="chapter-concurrency-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>交错执行与原子性</strong><small>规划中</small></summary>
+<p class="chapter-points">事件与程序次序 · 读改写拆分 · 顺序一致执行 · 数据竞争</p>
 
 </details>
 
-<details>
+<details id="chapter-concurrency-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>弱内存模型</strong><small>规划中</small></summary>
+<p class="chapter-points">读从关系与修改顺序 · 消息传递 · 宽松原子与发布获取 · happens-before</p>
+
+</details>
+
+<details id="chapter-concurrency-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>从内存执行图枚举允许的结果</strong><small>规划中</small></summary>
+<p class="chapter-points">选定一个内存模型 · 消息传递、存储缓冲和跨对象观察 · 建候选读从边和顺序边 · 找出禁止某个结果的约束</p>
+
+</details>
+
+<p id="topic-concurrency-2" class="outline-topic"><span>同步范围与异步完成</span></p>
+
+<details id="chapter-concurrency-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>同步原语及其参与范围</strong><small>规划中</small></summary>
+<p class="chapter-points">原子与互斥 · 栅栏与屏障 · 异步操作的完成 · 线程组、设备与系统作用域</p>
+
+</details>
+
+<details id="chapter-concurrency-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>异步操作的参与者</strong><small>规划中</small></summary>
+<p class="chapter-points">发起指令、数据可见、全部参与者到达与允许复用 · 一次 barrier 不能证明哪些事 · 比较 CPU 锁交接与设备分代协议</p>
+
+</details>
+
+<p id="topic-concurrency-3" class="outline-topic"><span>跨层实现与进展</span></p>
+
+<details id="chapter-concurrency-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>从语言内存模型到硬件指令</strong><small>规划中</small></summary>
+<p class="chapter-points">编译器允许的重排 · 指令和缓存行为 · 短并发程序的允许结果集 · 编译映射的正确性</p>
+
+</details>
+
+<details id="chapter-concurrency-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>进展与调度</strong><small>规划中</small></summary>
+<p class="chapter-points">有限驻留资源 · 等待环和死锁 · 活锁、饥饿与公平 · 同步开销的测量 · 将就绪的理想调度和有限工作槽的运行逐步对照，连接通信程序的进展 · 区分内存次序允许的结果与等待者最终能否继续</p>
+
+</details>
+
+</details>
+
+<details id="course-cpu" class="outline-course" data-keys="CPU 架构、乱序、SIMD、NUMA、CPU 体系结构、乱序执行、缓存一致性">
 <summary>CPU 体系结构 <small>· 10 章</small></summary>
 
 ISA、流水线、乱序执行、存储层次、地址翻译、SIMD 与矩阵扩展、一致性、多核与 NUMA
 
-1. 指令集与程序接口
-2. 流水线与控制预测
-3. 乱序执行
-4. 从依赖链到吞吐上限
-5. 缓存和并行访存
-6. 虚拟地址与主存
-7. 向量与矩阵扩展
-8. 一致性与跨核共享
-9. 多核与 NUMA
-10. 从程序测量微体系结构
+<p id="topic-cpu-1" class="outline-topic"><span>指令执行与吞吐</span></p>
+
+<details id="chapter-cpu-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>指令集与程序接口</strong><small>规划中</small></summary>
+<p class="chapter-points">体系结构状态 · 编码与寻址 · 调用约定 · 异常和特权边界</p>
 
 </details>
 
-<details>
+<details id="chapter-cpu-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>流水线与控制预测</strong><small>规划中</small></summary>
+<p class="chapter-points">数据通路 · 旁路和停顿 · 分支预测 · 错误路径的恢复</p>
+
+</details>
+
+<details id="chapter-cpu-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>乱序执行</strong><small>规划中</small></summary>
+<p class="chapter-points">寄存器重命名 · 发射与执行端口 · 重排序和提交 · 延迟与吞吐</p>
+
+</details>
+
+<details id="chapter-cpu-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>从依赖链到吞吐上限</strong><small>规划中</small></summary>
+<p class="chapter-points">重命名、保留站与提交窗口 · 端口竞争和发射宽度 · 一条长链与多条独立链 · 对照展开前后的机器代码</p>
+
+</details>
+
+<p id="topic-cpu-2" class="outline-topic"><span>存储层次与数据并行</span></p>
+
+<details id="chapter-cpu-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>缓存和并行访存</strong><small>规划中</small></summary>
+<p class="chapter-points">缓存行、组和替换 · 写策略、预取和并发未命中 · 加载存储队列 · 内存消歧</p>
+
+</details>
+
+<details id="chapter-cpu-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>虚拟地址与主存</strong><small>规划中</small></summary>
+<p class="chapter-points">地址转换和 TLB · 页表与缺页 · 内存控制器 · DRAM 组织</p>
+
+</details>
+
+<details id="chapter-cpu-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>向量与矩阵扩展</strong><small>规划中</small></summary>
+<p class="chapter-points">打包 SIMD · 谓词与可伸缩向量 · 矩阵状态 · 向量循环的实际执行 · 在固定宽度与运行时选择向量长度的两条路径上核对尾部和访存</p>
+
+</details>
+
+<p id="topic-cpu-3" class="outline-topic"><span>多核共享与微体系结构测量</span></p>
+
+<details id="chapter-cpu-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>一致性与跨核共享</strong><small>规划中</small></summary>
+<p class="chapter-points">以缓存行为单位推状态转移 · 所有权和失效 · 一致性与内存一致性模型分别保证什么 · 伪共享和真共享</p>
+
+</details>
+
+<details id="chapter-cpu-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>多核与 NUMA</strong><small>规划中</small></summary>
+<p class="chapter-points">共享缓存 · 监听与目录一致性 · 伪共享和原子操作 · 核间网络与跨节点访问</p>
+
+</details>
+
+<details id="chapter-cpu-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>从程序测量微体系结构</strong><small>规划中</small></summary>
+<p class="chapter-points">反汇编 · 相依链和吞吐实验 · 性能计数器与模拟 · 对照不同数据布置 · 用相同输出的两次卷积设计区分指令变化与额外搬运的测量</p>
+
+</details>
+
+</details>
+
+<details id="course-gpu" class="outline-course" data-keys="GPU 架构、SIMT、Tensor Core、异步流水、发射、驻留、GPU 存储、GPU 体系结构、异步搬运">
 <summary>GPU 体系结构 <small>· 30 章</small></summary>
 
 GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与异步流水、设备调度与系统测量　[进入现有材料](../../notes/hardware/gpu/index.md)
 
-**吞吐处理器与指令执行**
+<nav class="topic-jumps" aria-label="GPU 体系结构的专题"><a href="#topic-gpu-1">吞吐处理器与指令执行</a><a href="#topic-gpu-2">地址、数据与并发</a><a href="#topic-gpu-3">Tensor Core 与矩阵执行</a><a href="#topic-gpu-4">异步搬运与流水</a><a href="#topic-gpu-5">设备系统与架构研究</a></nav>
 
-1. GPU 的设计目标与芯片组织　参阅 [GPU 总体架构与执行模型](../../notes/hardware/gpu/execution.md)
-2. 从一次启动到线程组
-3. SIMT 与控制流
-4. 虚拟指令与机器指令
-5. SM 与 CU 内部　参阅 [Warp 发射与数据依赖](../../notes/hardware/gpu/microarch/warp_issue.md)
-6. 驻留与工作调度　参阅 [片上资源怎样限制 CTA 驻留](../../notes/hardware/gpu/microarch/residency.md)
+<p id="topic-gpu-1" class="outline-topic"><span>吞吐处理器与指令执行</span><a href="#course-gpu">回到课首 ↑</a></p>
 
-**地址、数据与并发**
+<details id="chapter-gpu-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>GPU 的设计目标与芯片组织</strong><small>可参阅</small></summary>
+<p class="chapter-points">图形管线与通用计算 · 吞吐、延迟与面积预算 · 计算簇、SM 或 CU · 缓存切片、内存控制器和专用引擎</p>
 
-7. 从线程地址到一次访存　参阅 [从 warp 请求到 sector、缓存与显存](../../notes/hardware/gpu/microarch/global_access.md)
-8. 寄存器交换和共享存储　参阅 [从 warp 归约到跨线程的数据交接](../../notes/hardware/gpu/microarch/handoff.md)
-9. 共享存储的分组与冲突　参阅 [转置中的 shared bank 与宽访存](../../notes/hardware/gpu/microarch/shared_banks.md)
-10. 缓存、片上网络与显存　参阅 [存储系统与线程协作](../../notes/hardware/gpu/memory.md)
-11. 虚拟存储与主机访问
-12. 原子、同步与内存序
-13. 缓存和互连的竞争
-
-**Tensor Core 与矩阵执行**
-
-14. 从标量乘加到矩阵操作　参阅 [矩阵计算与数值格式](../../notes/hardware/gpu/matrix.md)
-15. 矩阵片段在寄存器中的分布　参阅 [SM80 Tensor Core 的供数、乘加与写回](../../notes/hardware/gpu/tensor_core/sm80_fragment.md)
-16. 共享描述符与异步矩阵计算　参阅 [Hopper 矩阵描述符与 shared 输入布局](../../notes/hardware/gpu/tensor_core/hopper_layout.md)
-17. 矩阵指令的完成与数据交接　参阅 [WGMMA 分组与输入槽的最后一次使用](../../notes/hardware/gpu/tensor_core/wgmma_groups.md)
-18. 专用累加存储与协作　参阅 [SM100 的 TMEM 结果与双 CTA 分区](../../notes/hardware/gpu/tensor_core/blackwell_tmem.md)
-19. 低精度矩阵的数值路径　参阅 [低精度点积的缩放、截断与分段累加](../../notes/hardware/gpu/tensor_core/low_precision.md)
-20. 矩阵通路的比较
-
-**异步搬运与流水**
-
-21. 一块缓冲区何时可以重用　参阅 [双缓冲中的数据就绪与槽位复用](../../notes/hardware/gpu/async_pipeline/slot_lifetime.md)
-22. 从线程拷贝到批量搬运　参阅 [Ampere 异步拷贝组与两层供数流水](../../notes/hardware/gpu/async_pipeline/copy_groups.md)
-23. 批量搬运与分代交接　参阅 [Hopper TMA 的二维搬运与分代交接](../../notes/hardware/gpu/async_pipeline/tma_barrier.md)
-24. 多级流水的启动、稳态与排空
-25. 执行角色和跨块协作　参阅 [流水级数与生产、消费线程的分工](../../notes/hardware/gpu/async_pipeline/warp_roles.md)
-26. 流水深度与性能边界　参阅 [异步执行与现代 GPU 设计](../../notes/hardware/gpu/pipeline.md)
-
-**设备系统与架构研究**
-
-27. 整卡执行与资源共享　参阅 [专家 GEMM 的尾波与提交间隔](../../notes/hardware/gpu/device_scheduling/grouped_gemm.md)
-28. 并发、隔离与服务质量
-29. GPU 在系统中的位置
-30. 微体系结构实验
+参阅　[GPU 总体架构与执行模型](../../notes/hardware/gpu/execution.md)
 
 </details>
 
-<details>
+<details id="chapter-gpu-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>从一次启动到线程组</strong><small>规划中</small></summary>
+<p class="chapter-points">上下文与队列 · 网格和工作组 · warp、wave 与执行通道 · 逻辑线程与物理执行宽度</p>
+
+</details>
+
+<details id="chapter-gpu-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>SIMT 与控制流</strong><small>规划中</small></summary>
+<p class="chapter-points">活跃掩码和谓词 · 分歧与重汇合 · 循环、提前退出与协作 · 两种执行模型的对读</p>
+
+</details>
+
+<details id="chapter-gpu-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>虚拟指令与机器指令</strong><small>规划中</small></summary>
+<p class="chapter-points">从一段计算读 PTX · 目标反汇编 · 标量与向量路径 · 语义、编码和实际执行的区别</p>
+
+</details>
+
+<details id="chapter-gpu-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>SM 与 CU 内部</strong><small>可参阅</small></summary>
+<p class="chapter-points">从取指到可发射的指令 · 记分牌和就绪判断 · 发射限制 · 寄存器文件与操作数供给 · 算术、特殊函数和访存通路 · 用相依链与独立流分离延迟和吞吐</p>
+
+参阅　[Warp 发射与数据依赖](../../notes/hardware/gpu/microarch/warp_issue.md)
+
+</details>
+
+<details id="chapter-gpu-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>线程组驻留、指令发射与工作调度</strong><small>可参阅</small></summary>
+<p class="chapter-points">线程块的资源需求和分配粒度 · 并发上限 · 尾波与负载不均 · 驻留、实际发射和有效吞吐 · 区分已驻留、就绪和实际发射的 warp</p>
+
+参阅　[片上资源怎样限制 CTA 驻留](../../notes/hardware/gpu/microarch/residency.md)
+
+</details>
+
+<p id="topic-gpu-2" class="outline-topic"><span>地址、数据与并发</span><a href="#course-gpu">回到课首 ↑</a></p>
+
+<details id="chapter-gpu-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>从线程地址到一次访存</strong><small>可参阅</small></summary>
+<p class="chapter-points">每个 lane 的地址 · 合并、扇区和缓存行 · 未命中合并 · 指令请求量与实际流量</p>
+
+参阅　[从 warp 请求到 sector、缓存与显存](../../notes/hardware/gpu/microarch/global_access.md)
+
+</details>
+
+<details id="chapter-gpu-8" class="outline-chapter" data-keys="bank conflict">
+<summary><span>8</span><strong>寄存器交换和共享存储</strong><small>可参阅</small></summary>
+<p class="chapter-points">shuffle 与局部存储 · 共享内存和 LDS 的 bank · 冲突、广播与转置 · padding 和 swizzle</p>
+
+参阅　[从 warp 归约到跨线程的数据交接](../../notes/hardware/gpu/microarch/handoff.md)
+
+</details>
+
+<details id="chapter-gpu-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>共享存储的分组与冲突</strong><small>可参阅</small></summary>
+<p class="chapter-points">从每个线程的地址到 bank 和服务批次 · 广播、宽访问和多次事务 · 用真实访问粒度检验 padding 与 swizzle</p>
+
+参阅　[转置中的 shared bank 与宽访存](../../notes/hardware/gpu/microarch/shared_banks.md)
+
+</details>
+
+<details id="chapter-gpu-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>缓存、片上网络与显存</strong><small>可参阅</small></summary>
+<p class="chapter-points">L1 和 L2 · 分区热点与路由 · 控制器、DRAM 行与 HBM 通道 · 工作集和并发请求</p>
+
+参阅　[存储系统与线程协作](../../notes/hardware/gpu/memory.md)
+
+</details>
+
+<details id="chapter-gpu-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>虚拟存储与主机访问</strong><small>规划中</small></summary>
+<p class="chapter-points">页表与 TLB · 缺页和迁移 · 固定页与映射 · 统一寻址、驻留和一致可见</p>
+
+</details>
+
+<details id="chapter-gpu-12" class="outline-chapter" data-keys="">
+<summary><span>12</span><strong>原子、同步与内存序</strong><small>规划中</small></summary>
+<p class="chapter-points">竞争与原子更新 · 屏障到达和数据可见 · 跨块交接 · 跨设备作用域与进展</p>
+
+</details>
+
+<details id="chapter-gpu-13" class="outline-chapter" data-keys="">
+<summary><span>13</span><strong>缓存和互连的竞争</strong><small>规划中</small></summary>
+<p class="chapter-points">合并后的请求如何在层级间传播 · 工作集、替换和并发请求 · 分区与热点 · 区分请求字节、缓存传输与显存流量</p>
+
+</details>
+
+<p id="topic-gpu-3" class="outline-topic"><span>Tensor Core 与矩阵执行</span><a href="#course-gpu">回到课首 ↑</a></p>
+
+<details id="chapter-gpu-14" class="outline-chapter" data-keys="张量核">
+<summary><span>14</span><strong>从标量乘加到矩阵操作</strong><small>可参阅</small></summary>
+<p class="chapter-points">外积与分块 · 指令形状和参与线程 · 乘法与累加精度 · 指令、物理阵列和峰值计数</p>
+
+参阅　[矩阵计算与数值格式](../../notes/hardware/gpu/matrix.md)
+
+</details>
+
+<details id="chapter-gpu-15" class="outline-chapter" data-keys="">
+<summary><span>15</span><strong>矩阵片段在寄存器中的分布</strong><small>可参阅</small></summary>
+<p class="chapter-points">以 SM80 的一条指令为例 · 追踪一个输入和一个累加元素 · 转置与片段装载 · 结果写回</p>
+
+参阅　[SM80 Tensor Core 的供数、乘加与写回](../../notes/hardware/gpu/tensor_core/sm80_fragment.md)
+
+</details>
+
+<details id="chapter-gpu-16" class="outline-chapter" data-keys="wgmma">
+<summary><span>16</span><strong>Hopper 的共享存储描述符与异步矩阵计算</strong><small>可参阅</small></summary>
+<p class="chapter-points">Hopper 的 warpgroup · 共享存储中的输入 · 提交、完成和累加器使用 · 供数与计算的依赖</p>
+
+参阅　[Hopper 矩阵描述符与 shared 输入布局](../../notes/hardware/gpu/tensor_core/hopper_layout.md)
+
+</details>
+
+<details id="chapter-gpu-17" class="outline-chapter" data-keys="">
+<summary><span>17</span><strong>矩阵指令的完成与数据交接</strong><small>可参阅</small></summary>
+<p class="chapter-points">分组、提交和等待 · 异步矩阵计算最后读取输入的时间 · 输入槽与累加器何时分别可用</p>
+
+参阅　[WGMMA 分组与输入槽的最后一次使用](../../notes/hardware/gpu/tensor_core/wgmma_groups.md)
+
+</details>
+
+<details id="chapter-gpu-18" class="outline-chapter" data-keys="tmem">
+<summary><span>18</span><strong>Blackwell 的 TMEM 与跨 CTA 协作</strong><small>可参阅</small></summary>
+<p class="chapter-points">Blackwell 特定目标上的 TMEM · 累加结果的存储与生命周期 · 跨 CTA 协作 · 从矩阵累加切换到向量后处理 · 如何读 Rubin 公开的操作数和尺度约定</p>
+
+参阅　[SM100 的 TMEM 结果与双 CTA 分区](../../notes/hardware/gpu/tensor_core/blackwell_tmem.md)
+
+</details>
+
+<details id="chapter-gpu-19" class="outline-chapter" data-keys="">
+<summary><span>19</span><strong>低精度矩阵的数值路径</strong><small>可参阅</small></summary>
+<p class="chapter-points">输入转换、乘积、分段累加与最终舍入 · 块尺度放在哪里 · 相同标称精度的不同数值结果 · 结构化稀疏与元数据</p>
+
+参阅　[低精度点积的缩放、截断与分段累加](../../notes/hardware/gpu/tensor_core/low_precision.md)
+
+</details>
+
+<details id="chapter-gpu-20" class="outline-chapter" data-keys="">
+<summary><span>20</span><strong>矩阵通路的比较</strong><small>规划中</small></summary>
+<p class="chapter-points">AMD MFMA 的独立推演 · 参与范围与供数 · 块缩放、低精度和结构化稀疏 · 按相同逻辑工作量比较 · 用同一操作数位置表检查不同厂商矩阵原语的参与者和副本，对读 CuTe</p>
+
+</details>
+
+<p id="topic-gpu-4" class="outline-topic"><span>异步搬运与流水</span><a href="#course-gpu">回到课首 ↑</a></p>
+
+<details id="chapter-gpu-21" class="outline-chapter" data-keys="">
+<summary><span>21</span><strong>一块缓冲区何时可以重用</strong><small>可参阅</small></summary>
+<p class="chapter-points">同步拷贝基线 · 填充与就绪 · 最后一次读取 · 覆盖下一块数据的条件</p>
+
+参阅　[双缓冲中的数据就绪与槽位复用](../../notes/hardware/gpu/async_pipeline/slot_lifetime.md)
+
+</details>
+
+<details id="chapter-gpu-22" class="outline-chapter" data-keys="cp.async">
+<summary><span>22</span><strong>从线程拷贝、cp.async 到 TMA</strong><small>可参阅</small></summary>
+<p class="chapter-points"><b>一条线程发起的复制</b>　同步 load 与 store · cp.async 拷贝组的提交和等待 · 发起线程等完后，其他线程何时能读结果</p>
+<p class="chapter-points"><b>由描述符指定搬运范围</b>　TMA 的地址描述 · 事务完成与屏障 · 对比两种方式下发起者和消费者各自的责任</p>
+
+参阅　[Ampere 异步拷贝组与两层供数流水](../../notes/hardware/gpu/async_pipeline/copy_groups.md)
+
+</details>
+
+<details id="chapter-gpu-23" class="outline-chapter" data-keys="tma">
+<summary><span>23</span><strong>批量搬运与分代交接</strong><small>可参阅</small></summary>
+<p class="chapter-points"><b>一块数据何时就绪</b>　TMA 二维描述符 · 传输字节数与参与者到达 · 谁声明工作量，谁报告完成</p>
+<p class="chapter-points"><b>同一块缓冲区再次使用</b>　到达、完成和归还属于谁 · 相位回绕 · 跨块分发时每个消费者的进度</p>
+
+参阅　[Hopper TMA 的二维搬运与分代交接](../../notes/hardware/gpu/async_pipeline/tma_barrier.md)
+
+</details>
+
+<details id="chapter-gpu-24" class="outline-chapter" data-keys="">
+<summary><span>24</span><strong>多级流水的启动、稳态与排空</strong><small>规划中</small></summary>
+<p class="chapter-points">两次迭代之间的真实依赖和复用依赖 · 环形槽位 · 屏障相位与到达计数 · 事务完成 · 少等一次和提前归还 · 短循环的排空</p>
+
+</details>
+
+<details id="chapter-gpu-25" class="outline-chapter" data-keys="">
+<summary><span>25</span><strong>执行角色和跨块协作</strong><small>可参阅</small></summary>
+<p class="chapter-points">生产者与消费者 · 线程束分工（Warp Specialization） · 线程块簇与跨块分发 · 矩阵完成和输入释放的不同条件</p>
+
+参阅　[流水级数与生产、消费线程的分工](../../notes/hardware/gpu/async_pipeline/warp_roles.md)
+
+</details>
+
+<details id="chapter-gpu-26" class="outline-chapter" data-keys="">
+<summary><span>26</span><strong>流水深度与性能边界</strong><small>可参阅</small></summary>
+<p class="chapter-points">供给速率和消费速率 · 阶段数与容量 · 寄存器压力与同步 · 在长短负载上检验预测</p>
+
+参阅　[异步执行与现代 GPU 设计](../../notes/hardware/gpu/pipeline.md)
+
+</details>
+
+<p id="topic-gpu-5" class="outline-topic"><span>设备系统与架构研究</span><a href="#course-gpu">回到课首 ↑</a></p>
+
+<details id="chapter-gpu-27" class="outline-chapter" data-keys="">
+<summary><span>27</span><strong>整卡执行与资源共享</strong><small>可参阅</small></summary>
+<p class="chapter-points">并发内核与协同启动 · 常驻队列和工作窃取 · 上下文与隔离 · 多租户负载</p>
+
+参阅　[专家 GEMM 的尾波与提交间隔](../../notes/hardware/gpu/device_scheduling/grouped_gemm.md)
+
+</details>
+
+<details id="chapter-gpu-28" class="outline-chapter" data-keys="">
+<summary><span>28</span><strong>并发、隔离与服务质量</strong><small>规划中</small></summary>
+<p class="chapter-points">多内核共存、流间依赖与拷贝引擎 · 计算资源和带宽竞争 · 分区与共享的边界 · 单独运行和混跑的差异</p>
+
+</details>
+
+<details id="chapter-gpu-29" class="outline-chapter" data-keys="">
+<summary><span>29</span><strong>GPU 在系统中的位置</strong><small>规划中</small></summary>
+<p class="chapter-points">复制引擎 · 主机与设备重叠 · 封装内通信与设备直连 · 从提交到结果可见的时间线</p>
+
+</details>
+
+<details id="chapter-gpu-30" class="outline-chapter" data-keys="">
+<summary><span>30</span><strong>微体系结构实验</strong><small>规划中</small></summary>
+<p class="chapter-points">指令相关链与独立流 · 指针追逐和容量拐点 · 计数器与相互竞争的解释 · 区分公开结构、测量和模型 · 从一段已确认装载的代码回查执行限制，用独立输入检验解释能否迁移</p>
+
+</details>
+
+</details>
+
+<details id="course-gpu-architectures" class="outline-course" data-keys="GPU 架构、Ampere、Hopper、Blackwell、CDNA、Volta、架构演进">
 <summary>GPU 架构演进与比较 <small>· 15 章</small></summary>
 
 早期 GPGPU、Volta、Ampere、Hopper、Blackwell、Rubin、AMD CDNA 各自的整机组织、代际迁移和比较方法
 
-1. 从图形处理器到通用并行机器
-2. Volta 与现代执行模型
+<p id="topic-gpu-architectures-1" class="outline-topic"><span>从图形管线到现代 SIMT</span></p>
 
-**Ampere 的组织与数据供给**
-
-3. Ampere
-4. 从一条 SM80 路径推到整卡　参阅 [Ampere 异步拷贝组与两层供数流水](../../notes/hardware/gpu/async_pipeline/copy_groups.md) · [SM80 Tensor Core 的供数、乘加与写回](../../notes/hardware/gpu/tensor_core/sm80_fragment.md)
-
-**Hopper 的执行协作**
-
-5. Hopper
-6. 簇、搬运和异步矩阵的配合　参阅 [Hopper TMA 的二维搬运与分代交接](../../notes/hardware/gpu/async_pipeline/tma_barrier.md) · [Hopper 矩阵描述符与 shared 输入布局](../../notes/hardware/gpu/tensor_core/hopper_layout.md)
-
-**Blackwell 的计算与存储**
-
-7. Blackwell　参阅 [Blackwell SM100：矩阵计算、TMEM 与协作执行](../../notes/hardware/gpu/blackwell.md)
-8. 跨计算单元的组织选择　参阅 [SM100 的 TMEM 结果与双 CTA 分区](../../notes/hardware/gpu/tensor_core/blackwell_tmem.md)
-
-**Rubin 的芯片、软件与系统**
-
-9. Rubin
-10. 从公开接口复原一条计算
-11. 从专家负载读系统设计
-
-**AMD CDNA 的执行和互连**
-
-12. AMD CDNA　参阅 [AMD CDNA：Chiplet、Wavefront 与矩阵数据通路](../../notes/hardware/gpu/cdna.md)
-13. 另一个生态中的完整负载
-
-**跨代架构的可比性**
-
-14. 跨代架构研究
-15. 换架构时怎样重做实验
+<details id="chapter-gpu-architectures-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>从图形处理器到通用并行机器</strong><small>规划中</small></summary>
+<p class="chapter-points">固定功能与可编程阶段 · 统一着色器 · 早期通用计算 · Fermi 到 Pascal 的资源和缓存变化</p>
 
 </details>
 
-<details>
+<details id="chapter-gpu-architectures-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>Volta 与现代执行模型</strong><small>规划中</small></summary>
+<p class="chapter-points">整颗芯片与计算簇 · 控制流和调度 · 矩阵通路的引入 · 软件迁移与测量</p>
+
+</details>
+
+<p id="topic-gpu-architectures-2" class="outline-topic"><span>Ampere 的组织与数据供给</span></p>
+
+<details id="chapter-gpu-architectures-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>Ampere 的 SM、存储层次与整卡组织</strong><small>规划中</small></summary>
+<p class="chapter-points">GA100 的组织和资源划分 · SM 与矩阵通路 · 缓存、显存和异步拷贝 · 互连、隔离与典型负载</p>
+
+</details>
+
+<details id="chapter-gpu-architectures-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>从一条 SM80 路径推到整卡</strong><small>可参阅</small></summary>
+<p class="chapter-points">矩阵片段、异步拷贝组与访存 · 保持工作量更换供数路径 · 与带宽主导的操作对比 · 分析整卡分区后资源假设怎样改变</p>
+
+参阅　[Ampere 异步拷贝组与两层供数流水](../../notes/hardware/gpu/async_pipeline/copy_groups.md) · [SM80 Tensor Core 的供数、乘加与写回](../../notes/hardware/gpu/tensor_core/sm80_fragment.md)
+
+</details>
+
+<p id="topic-gpu-architectures-3" class="outline-topic"><span>Hopper 的执行协作</span></p>
+
+<details id="chapter-gpu-architectures-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>Hopper 的线程块簇与数据通路</strong><small>规划中</small></summary>
+<p class="chapter-points">芯片与工作分配 · 簇和分布式共享内存 · 数据搬运、矩阵与标量协作 · 非矩阵负载和设备互连</p>
+
+</details>
+
+<details id="chapter-gpu-architectures-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>簇、搬运和异步矩阵的配合</strong><small>可参阅</small></summary>
+<p class="chapter-points">比较直接读取、批量搬运与跨块复用 · 区分线程块簇、生产者和矩阵指令各自的参与者 · 找出非矩阵负载不会使用的能力</p>
+
+参阅　[Hopper TMA 的二维搬运与分代交接](../../notes/hardware/gpu/async_pipeline/tma_barrier.md) · [Hopper 矩阵描述符与 shared 输入布局](../../notes/hardware/gpu/tensor_core/hopper_layout.md)
+
+</details>
+
+<p id="topic-gpu-architectures-4" class="outline-topic"><span>Blackwell 的计算与存储</span></p>
+
+<details id="chapter-gpu-architectures-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>Blackwell 的计算组织、存储与互连</strong><small>可参阅</small></summary>
+<p class="chapter-points">选定型号的封装与计算组织 · 存储和累加通路 · 低精度与后处理 · 跨设备扩展和同代型号差别</p>
+
+参阅　[Blackwell SM100：矩阵计算、TMEM 与协作执行](../../notes/hardware/gpu/blackwell.md)
+
+</details>
+
+<details id="chapter-gpu-architectures-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>跨计算单元的组织选择</strong><small>可参阅</small></summary>
+<p class="chapter-points">选定支持的目标研究累加结果怎样交给后处理 · 单 CTA 与协作分区 · 数据格式、带宽和供数要求 · 跨型号比较先核实目标能力</p>
+
+参阅　[SM100 的 TMEM 结果与双 CTA 分区](../../notes/hardware/gpu/tensor_core/blackwell_tmem.md)
+
+</details>
+
+<p id="topic-gpu-architectures-5" class="outline-topic"><span>Rubin 的芯片、软件与系统</span></p>
+
+<details id="chapter-gpu-architectures-9" class="outline-chapter" data-keys="rubin">
+<summary><span>9</span><strong>Rubin 的芯片组织、数据通路与系统扩展</strong><small>规划中</small></summary>
+<p class="chapter-points">从公开芯片图辨认计算单元与存储层次 · 封装内数据路径 · 指令描述、精度与矩阵工作量 · 专家负载的资源变化 · 设备互连和机架级扩展 · 分开核对规格、工具支持与测量</p>
+
+</details>
+
+<details id="chapter-gpu-architectures-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>从公开接口复原一条计算</strong><small>规划中</small></summary>
+<p class="chapter-points">从目标说明取一个可核对的精度和指令组合 · 辨认输入、缩放数据、输出与参与范围 · 分别验证编译器可表达、目标可生成和设备可执行</p>
+
+</details>
+
+<details id="chapter-gpu-architectures-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>从专家负载读系统设计</strong><small>规划中</small></summary>
+<p class="chapter-points">将专家参数读取、本地计算、路由和跨机交换分开 · 已知带宽与未公开细节分别建模 · 比较固定工作负载和扩大模型两种实验</p>
+
+</details>
+
+<p id="topic-gpu-architectures-6" class="outline-topic"><span>AMD CDNA 的执行和互连</span></p>
+
+<details id="chapter-gpu-architectures-12" class="outline-chapter" data-keys="">
+<summary><span>12</span><strong>AMD CDNA 的芯粒、CU 与互连</strong><small>可参阅</small></summary>
+<p class="chapter-points">芯粒与 CU · wave、标量与向量执行 · LDS、MFMA 和显存 · 跨芯粒和跨卡通信 · 软件栈</p>
+
+参阅　[AMD CDNA：Chiplet、Wavefront 与矩阵数据通路](../../notes/hardware/gpu/cdna.md)
+
+</details>
+
+<details id="chapter-gpu-architectures-13" class="outline-chapter" data-keys="">
+<summary><span>13</span><strong>另一个生态中的完整负载</strong><small>规划中</small></summary>
+<p class="chapter-points">从选定 CDNA 型号的内存分布与计算单元到一项矩阵或带宽负载 · 访存、矩阵与互连各自限制哪一段 · 同一逻辑程序换目标时重新做映射 · 在两种生态各追一次非矩阵内核，分开判断语言约定、编译选择和硬件限制</p>
+
+</details>
+
+<p id="topic-gpu-architectures-7" class="outline-topic"><span>跨代架构的可比性</span></p>
+
+<details id="chapter-gpu-architectures-14" class="outline-chapter" data-keys="">
+<summary><span>14</span><strong>跨代架构研究</strong><small>规划中</small></summary>
+<p class="chapter-points">固定工作量与数值要求 · 归一化资源和吞吐 · 单卡瓶颈向系统瓶颈的转移 · 用负载反查设计假设</p>
+
+</details>
+
+<details id="chapter-gpu-architectures-15" class="outline-chapter" data-keys="">
+<summary><span>15</span><strong>换架构时怎样重做实验</strong><small>规划中</small></summary>
+<p class="chapter-points">同一数学任务、同一源程序和各自最优实现分别比较 · 控制精度、容量、功耗与并行规模 · 比较软件支持改变前后的结论</p>
+
+</details>
+
+</details>
+
+<details id="course-npu" class="outline-course" data-keys="NPU 架构、TPU、昇腾、Ascend、数据流架构、NPU 体系结构、脉动阵列、数据流映射、Cube、UB">
 <summary>NPU 与专用加速器体系结构 <small>· 13 章</small></summary>
 
 专用阵列、数据流与片上网络、异步控制、TPU、昇腾的独立机器研究、可配置加速器　[进入现有材料](../../notes/hardware/npu/index.md)
 
-**专用阵列和数据通路**
+<p id="topic-npu-1" class="outline-topic"><span>专用阵列和数据通路</span></p>
 
-1. 乘加阵列和向量单元　参阅 [NPU 总体架构与设计目标](../../notes/hardware/npu/architecture.md)
-2. 数据流与映射　参阅 [计算阵列与数据流](../../notes/hardware/npu/arrays.md)
-3. 二维阵列的时空展开
-4. 片上存储与网络　参阅 [存储、互连与执行控制](../../notes/hardware/npu/memory.md)
-5. 控制与异步执行
+<details id="chapter-npu-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>乘加阵列和向量单元</strong><small>可参阅</small></summary>
+<p class="chapter-points">运算量与复用维度 · PE 与阵列 · 空间展开和时间复用 · 标量、向量与矩阵协作</p>
 
-**TPU 与多芯片程序**
-
-6. TPU 的完整设计　参阅 [现代 TPU：TensorCore、显式存储与多芯片执行](../../notes/hardware/npu/tpu.md)
-7. 阵列的上游与下游
-
-**昇腾计算、存储与交接**
-
-8. 昇腾的完整设计　参阅 [昇腾 A2/A3：分离计算、存储交接与系统互连](../../notes/hardware/npu/ascend.md)
-9. 从 L1 到 Cube　参阅 [一个矩阵元素穿过 L1、L0 与 Cube 的过程](../../notes/hardware/npu/ascend_mechanisms/cube_layout.md)
-10. 向量计算与 UB 预算　参阅 [一行 Softmax 的向量地址与 UB 预算](../../notes/hardware/npu/ascend_mechanisms/softmax_ub.md)
-11. 跨执行单元的事件　参阅 [同一块 UB 的生产、消费与归还](../../notes/hardware/npu/ascend_mechanisms/events.md)
-
-**专用化的代价**
-
-12. 可配置与专用化
-13. 同一矩阵怎样交付　参阅 [同一块矩阵在 GPU、昇腾与 TPU 上如何交付](../../notes/hardware/npu/block_delivery.md)
+参阅　[NPU 总体架构与设计目标](../../notes/hardware/npu/architecture.md)
 
 </details>
 
-<details>
+<details id="chapter-npu-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>数据流与映射</strong><small>可参阅</small></summary>
+<p class="chapter-points">输入、权重和部分和驻留 · 脉动阵列 · 折叠和边界浪费 · 利用率</p>
+
+参阅　[计算阵列与数据流](../../notes/hardware/npu/arrays.md)
+
+</details>
+
+<details id="chapter-npu-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>二维阵列的时空展开</strong><small>规划中</small></summary>
+<p class="chapter-points">把迭代坐标分配到阵列位置与时钟步 · 数据驻留方式、归约和广播 · 边缘空闲、填充与排空 · 从时间表算利用率</p>
+
+</details>
+
+<details id="chapter-npu-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>片上存储与网络</strong><small>可参阅</small></summary>
+<p class="chapter-points">多级 SRAM · bank、端口和带宽 · 多播、路由与归约网络 · 能耗与搬运次数</p>
+
+参阅　[存储、互连与执行控制](../../notes/hardware/npu/memory.md)
+
+</details>
+
+<details id="chapter-npu-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>控制与异步执行</strong><small>规划中</small></summary>
+<p class="chapter-points">指令队列与 DMA · 描述符和事件 · 双缓冲 · 容量、等待与进展</p>
+
+</details>
+
+<p id="topic-npu-2" class="outline-topic"><span>TPU 与多芯片程序</span></p>
+
+<details id="chapter-npu-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>TPU 的计算阵列、存储与系统组织</strong><small>可参阅</small></summary>
+<p class="chapter-points">选定一代芯片 · 矩阵单元与向量处理 · 本地存储和数据供给 · 系统扩展与编译接口</p>
+
+参阅　[现代 TPU：TensorCore、显式存储与多芯片执行](../../notes/hardware/npu/tpu.md)
+
+</details>
+
+<details id="chapter-npu-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>阵列的上游与下游</strong><small>规划中</small></summary>
+<p class="chapter-points">选择资料可核对的同一代 TPU · 逐步追踪矩阵、向量、片上缓冲与主存之间的数据 · 解释小批量与跨芯片分片如何改变供数需求</p>
+
+</details>
+
+<p id="topic-npu-3" class="outline-topic"><span>昇腾计算、存储与交接</span></p>
+
+<details id="chapter-npu-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>昇腾的计算单元、存储层次与数据流</strong><small>可参阅</small></summary>
+<p class="chapter-points">核内计算和数据通路 · 片上层次和搬运 · 矩阵与向量协作 · 从手写算子回看硬件约束</p>
+
+参阅　[昇腾 A2/A3：分离计算、存储交接与系统互连](../../notes/hardware/npu/ascend.md)
+
+</details>
+
+<details id="chapter-npu-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>从 L1 到 Cube</strong><small>可参阅</small></summary>
+<p class="chapter-points">矩阵分块、内层格式和供数 · 跟踪一个输入分量与累加位置 · 比较对齐和非整块输入</p>
+
+参阅　[一个矩阵元素穿过 L1、L0 与 Cube 的过程](../../notes/hardware/npu/ascend_mechanisms/cube_layout.md)
+
+</details>
+
+<details id="chapter-npu-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>向量计算与 UB 预算</strong><small>可参阅</small></summary>
+<p class="chapter-points">逐项列出暂存和有效长度 · 多次归约的临时数据 · 单缓冲与双缓冲容量 · 分块选择对搬运次数的影响</p>
+
+参阅　[一行 Softmax 的向量地址与 UB 预算](../../notes/hardware/npu/ascend_mechanisms/softmax_ub.md)
+
+</details>
+
+<details id="chapter-npu-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>跨执行单元的事件</strong><small>可参阅</small></summary>
+<p class="chapter-points">从读写依赖推事件方向 · 生产完成与消费结束 · 复用同一空间时的等待 · 对照显式程序和编译器自动插入</p>
+
+参阅　[同一块 UB 的生产、消费与归还](../../notes/hardware/npu/ascend_mechanisms/events.md)
+
+</details>
+
+<p id="topic-npu-4" class="outline-topic"><span>专用化的代价</span></p>
+
+<details id="chapter-npu-12" class="outline-chapter" data-keys="gemmini">
+<summary><span>12</span><strong>可配置与专用化</strong><small>规划中</small></summary>
+<p class="chapter-points">可重构数据通路 · 用 Gemmini 的一组固定阵列、存储和数据流参数推分块、供数与执行次序 · 说明哪些能力必须暴露给软件 · 让同一程序在容量临界处失效</p>
+
+</details>
+
+<details id="chapter-npu-13" class="outline-chapter" data-keys="">
+<summary><span>13</span><strong>同一矩阵怎样交付</strong><small>可参阅</small></summary>
+<p class="chapter-points">GPU、昇腾和 TPU 的数据持有者、供数路径与交接 · 改形状或精度后重算片上需求 · 将模型交给 体系结构仿真与软硬件协同设计</p>
+
+参阅　[同一块矩阵在 GPU、昇腾与 TPU 上如何交付](../../notes/hardware/npu/block_delivery.md)
+
+</details>
+
+</details>
+
+<details id="course-interconnects" class="outline-course" data-keys="互连、拓扑、集合通信、拥塞、通信算法">
 <summary>互连与多设备系统 <small>· 7 章</small></summary>
 
 互连拓扑、排队与网络争用、节点内外数据通路、集合算法、拓扑映射与扩展效率
 
-1. 网络与排队
-2. 节点内拓扑
-3. 跨节点数据通路
-4. 集合通信算法
-5. 沿消息追一次全局归约
-6. 拓扑感知的调度
-7. 通信怎样影响一次作业
+<p id="topic-interconnects-1" class="outline-topic"><span>链路、排队与拓扑</span></p>
+
+<details id="chapter-interconnects-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>网络与排队</strong><small>规划中</small></summary>
+<p class="chapter-points">链路和交换结构 · 路由、拥塞和背压 · 带宽时延积 · 关键割与双向流量</p>
+
+</details>
+
+<details id="chapter-interconnects-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>节点内拓扑</strong><small>规划中</small></summary>
+<p class="chapter-points">主机、PCIe 和设备直连 · 内存亲和性 · 复制引擎 · 多条路径同时传输</p>
+
+</details>
+
+<details id="chapter-interconnects-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>跨节点数据通路</strong><small>规划中</small></summary>
+<p class="chapter-points">网络接口与 RDMA · 控制与数据路径 · 多轨和分层网络 · 主机、设备与网络之间的同步</p>
+
+</details>
+
+<p id="topic-interconnects-2" class="outline-topic"><span>集合通信与拓扑感知调度</span></p>
+
+<details id="chapter-interconnects-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>集合通信算法</strong><small>规划中</small></summary>
+<p class="chapter-points">广播与归约 · AllGather、ReduceScatter 和 AllReduce · 环、树与分层算法 · AllToAll</p>
+
+</details>
+
+<details id="chapter-interconnects-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>沿消息追踪一次 AllReduce</strong><small>规划中</small></summary>
+<p class="chapter-points">逐轮列出各设备持有的片段 · 一种分块管线的启动、吞吐和排空 · 进度、同步和缓冲需求 · 改变包长后树与环何时互换优势</p>
+
+</details>
+
+<details id="chapter-interconnects-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>拓扑感知的调度</strong><small>规划中</small></summary>
+<p class="chapter-points">为同一次集合通信选择设备分组、路由和并行通道 · 对分层网络分别估计注入、链路和切割带宽 · 消息热点与背景流量 · 从固定算法选择路由，再将约束交给算法综合</p>
+
+</details>
+
+<details id="chapter-interconnects-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>通信怎样影响一次作业</strong><small>规划中</small></summary>
+<p class="chapter-points">消息大小及分块 · 梯度桶与专家路由 · 并发、争用和尾部 · 用时间线对照成本模型</p>
+
+</details>
 
 </details>
 
 ## 7　执行系统与分布式编译
 
-<details>
+<details id="course-memory-planning" class="outline-course" data-keys="内存复用、存储规划、峰值内存、内存规划、碎片、存储复用、卸载">
 <summary>内存规划与资源管理 <small>· 8 章</small></summary>
 
 从生命周期与别名到静态地址规划、分配器、异步回收、重物化和多级存储联合选择
 
-1. 内存属于谁
-2. 静态内存规划
-3. 次序改变可以省下多少空间
-4. 动态形状与内存分配器
-5. 多流执行与安全回收
-6. 重算、卸载与预取
-7. 多层存储的联合计划
-8. 实现一个规划器
+<p id="topic-memory-planning-1" class="outline-topic"><span>生命周期、地址放置与峰值</span></p>
+
+<details id="chapter-memory-planning-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>内存属于谁</strong><small>规划中</small></summary>
+<p class="chapter-points">值、视图和别名集合 · 工作区与持久状态 · 外部持有的输出 · 顺序执行的峰值曲线</p>
 
 </details>
 
-<details>
+<details id="chapter-memory-planning-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>静态内存规划</strong><small>规划中</small></summary>
+<p class="chapter-points">生存区间与不相容关系 · 对齐和地址放置 · 空洞和内部碎片 · 小规模精确解与启发式</p>
+
+</details>
+
+<details id="chapter-memory-planning-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>执行次序怎样改变峰值内存</strong><small>规划中</small></summary>
+<p class="chapter-points">固定依赖图比较合法拓扑序 · 存活字节下界和对齐后的实际地址跨度 · 允许重算怎样改变问题 · 保留外部输出与共享视图 · 在同一张图上分别改变调度与地址放置</p>
+
+</details>
+
+<p id="topic-memory-planning-2" class="outline-topic"><span>动态分配与多流回收</span></p>
+
+<details id="chapter-memory-planning-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>动态形状与内存分配器</strong><small>规划中</small></summary>
+<p class="chapter-points">内存池与分级 · 拆分、合并和复用 · 变化的申请次序 · 长期碎片与内存压力 · 固定上界的预留、按尺寸分桶与按需扩展 · 比较可接受输入和碎片</p>
+
+</details>
+
+<details id="chapter-memory-planning-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>多流执行与安全回收</strong><small>规划中</small></summary>
+<p class="chapter-points">从全序到偏序 · 多个最后使用者 · 事件与延迟归还 · 以空间换并发</p>
+
+</details>
+
+<p id="topic-memory-planning-3" class="outline-topic"><span>重算、卸载与联合规划</span></p>
+
+<details id="chapter-memory-planning-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>重算、卸载与预取</strong><small>规划中</small></summary>
+<p class="chapter-points">分层存储 · 传输时间窗口 · 计算与容量预算 · 峰值位置的移动</p>
+
+</details>
+
+<details id="chapter-memory-planning-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>多层存储的联合计划</strong><small>规划中</small></summary>
+<p class="chapter-points">把容量、传输窗口、重算和执行先后写成约束 · 加入工作区与持久状态 · 用小图精确求解检验启发式 · 传输延迟和碎片变化后重放</p>
+
+</details>
+
+<details id="chapter-memory-planning-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>实现一个规划器</strong><small>规划中</small></summary>
+<p class="chapter-points">从任务图生成偏移和回收计划 · 晚到的读取 · 部分重叠的视图 · 复原一次错误复用</p>
+
+</details>
+
+</details>
+
+<details id="course-runtime" class="outline-course" data-keys="Runtime、异步执行、执行计划、运行时、异步调度、执行器、图重放、设备端通信">
 <summary>运行时与异步调度 <small>· 12 章</small></summary>
 
 装载与调用、事件和异步执行器、执行计划与重放、NCCL 的通信任务和完成条件、跨调用状态与故障处理
 
-1. 编译产物怎样被调用
-2. 任务图与时间线
-3. 异步编程接口
-4. 从依赖到可执行队列
-5. 调度器的组织
-6. 静态执行与动态调度
-7. 图捕获、实例化与重放
-8. 由谁触发下一段计算　参阅 [设备端通信与计算融合：缓冲、信号与流水](../../notes/compile/triton/irregular/11_device_communication.md)
-9. 事件驱动的执行器
+<p id="topic-runtime-1" class="outline-topic"><span>调用接口与异步完成</span></p>
 
-**集合调用的实际执行**
-
-10. 从框架到一组参与者
-11. 从 NCCL 请求到设备任务
-12. 返回之后谁可以读结果
+<details id="chapter-runtime-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>编译产物怎样被调用</strong><small>规划中</small></summary>
+<p class="chapter-points">模块与符号 · 函数签名和描述符 · 输入检查与错误 · 解释器、VM 和原生入口</p>
 
 </details>
 
-<details>
+<details id="chapter-runtime-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>任务图与时间线</strong><small>规划中</small></summary>
+<p class="chapter-points">主机发出命令 · 进入队列和资源就绪 · 设备开始与完成 · 调用者何时能读结果 · 回收最早能发生在何时</p>
+
+</details>
+
+<details id="chapter-runtime-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>异步编程接口</strong><small>规划中</small></summary>
+<p class="chapter-points">流与事件 · future 和回调 · 跨队列同步 · 失败传播与取消</p>
+
+</details>
+
+<p id="topic-runtime-2" class="outline-topic"><span>依赖驱动的调度</span></p>
+
+<details id="chapter-runtime-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>从依赖到可执行队列</strong><small>规划中</small></summary>
+<p class="chapter-points">就绪计数与事件 · 流间等待、回调和轮询 · 跨设备完成与资源归还 · 迟到的读者怎样暴露一次错误复用 · 在 IREE 中回查等待是编译时插入还是提交时决定</p>
+
+</details>
+
+<details id="chapter-runtime-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>调度器的组织</strong><small>规划中</small></summary>
+<p class="chapter-points">就绪队列与线程池 · 关键路径和局部性 · 优先级、工作窃取与反压 · 并发资源预约</p>
+
+</details>
+
+<details id="chapter-runtime-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>静态执行与动态调度</strong><small>规划中</small></summary>
+<p class="chapter-points">编译时排程 · 捕获与图重放 · 地址和状态的稳定性 · 常驻内核与设备任务队列</p>
+
+</details>
+
+<p id="topic-runtime-3" class="outline-topic"><span>图重放与事件驱动的执行器</span></p>
+
+<details id="chapter-runtime-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>执行图的捕获、实例化与重放</strong><small>规划中</small></summary>
+<p class="chapter-points">记录静态调用图 · 缓冲地址、参数和流的绑定 · 动态批次、更新与重新捕获 · 重放失败时的普通执行路径</p>
+
+</details>
+
+<details id="chapter-runtime-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>主机提交与设备端任务推进</strong><small>可参阅</small></summary>
+<p class="chapter-points">主机提交与设备端推进 · 信号协议、队列容量和共同进展 · 有等待环的反例 · 取消、异常和在途任务清理</p>
+
+参阅　[设备端通信与计算融合：缓冲、信号与流水](../../notes/compile/triton/irregular/11_device_communication.md)
+
+</details>
+
+<details id="chapter-runtime-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>事件驱动的执行器</strong><small>规划中</small></summary>
+<p class="chapter-points">实现提交、通知与回收 · 改变完成次序 · 发现等待环路 · 选择性重放和调度粒度</p>
+
+</details>
+
+<p id="topic-runtime-4" class="outline-topic"><span>集合调用的实际执行</span></p>
+
+<details id="chapter-runtime-10" class="outline-chapter" data-keys="通信运行时">
+<summary><span>10</span><strong>从框架到一组参与者</strong><small>规划中</small></summary>
+<p class="chapter-points">先写出操作、参与者、顺序与缓冲区 · 检查进程组、设备绑定、数据类型和归约选项 · 对照小规模独立通信与框架调用</p>
+
+</details>
+
+<details id="chapter-runtime-11" class="outline-chapter" data-keys="nccl">
+<summary><span>11</span><strong>从 NCCL 请求到设备任务</strong><small>规划中</small></summary>
+<p class="chapter-points">选定集合操作，从通信器和调用参数到任务、算法与通道 · 查一次分组提交、内核启动及实际数据路径 · 记录强制选择与默认策略的区别</p>
+
+</details>
+
+<details id="chapter-runtime-12" class="outline-chapter" data-keys="">
+<summary><span>12</span><strong>返回之后谁可以读结果</strong><small>规划中</small></summary>
+<p class="chapter-points">调用返回、入队、事件、等待与实际完成 · 在相邻计算流上追读写与复用 · 诊断顺序不一致和进展停滞 · 比较通信局部时间与作业关键路径</p>
+
+</details>
+
+</details>
+
+<details id="course-iree" class="outline-course" data-keys="IREE、异步程序编译">
 <summary>IREE 与异步程序编译 <small>· 12 章</small></summary>
 
 输入与分派、设备实现和主机程序、Flow、Stream 资源与时间点、HAL 命令、VM 装载及异步调度优化
 
-**从输入模型到设备工作**
+<p id="topic-iree-1" class="outline-topic"><span>从输入模型到设备工作</span></p>
 
-1. 一次完整的本地调用
-2. 划出可调度的工作
-3. 分派的两侧
-
-**把时间依赖写进程序**
-
-4. 从张量到资源
-5. 让执行顺序显式化
-6. 两个读者何时都已结束
-7. 把计划变成分配和传输
-8. 改变一次异步调度
-
-**从设备命令回到调用者**
-
-9. 队列上的等待和信号
-10. 一个可装载的模块
-11. 换一个执行目标
-12. 建立和验证一条优化
+<details id="chapter-iree-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>一次完整的本地调用</strong><small>规划中</small></summary>
+<p class="chapter-points">固定一个受支持的输入方言、形状和本地目标 · 编译、装载、输入绑定与结果检查 · 分别定位导入失败和设备选择失败</p>
 
 </details>
 
-<details>
+<details id="chapter-iree-2" class="outline-chapter" data-keys="flow、dispatch">
+<summary><span>2</span><strong>Flow 如何划出 Dispatch</strong><small>规划中</small></summary>
+<p class="chapter-points">由张量值和多个使用者决定 Dispatch 的输入输出 · 工作量与动态尺寸 · 比较融合和独立分派后的接口</p>
+
+</details>
+
+<details id="chapter-iree-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>分派的工作组、参数与设备入口</strong><small>规划中</small></summary>
+<p class="chapter-points">从主机侧的一次调用查找目标入口 · 设备可执行对象与变体 · 工作组数、参数与绑定 · 沿设备侧检查一条实际访问</p>
+
+</details>
+
+<p id="topic-iree-2" class="outline-topic"><span>把时间依赖写进程序</span></p>
+
+<details id="chapter-iree-4" class="outline-chapter" data-keys="stream ir">
+<summary><span>4</span><strong>Stream 中的资源、范围与大小</strong><small>规划中</small></summary>
+<p class="chapter-points">值与存储的身份 · 资源大小、偏移与范围 · 同一资源的两个子区间 · 形状信息怎样决定字节数</p>
+
+</details>
+
+<details id="chapter-iree-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>让执行顺序显式化</strong><small>规划中</small></summary>
+<p class="chapter-points">异步操作的输入输出和完成条件 · 数据依赖、资源冲突与队列约束 · 由偏序列出可重叠的候选任务</p>
+
+</details>
+
+<details id="chapter-iree-6" class="outline-chapter" data-keys="时间点">
+<summary><span>6</span><strong>两个读者何时都已结束</strong><small>规划中</small></summary>
+<p class="chapter-points">timepoint 的等待与合并 · 两条互不支配的完成路径 · 删除已有顺序保证的等待 · 慢读者引发的覆盖</p>
+
+</details>
+
+<details id="chapter-iree-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>把计划变成分配和传输</strong><small>规划中</small></summary>
+<p class="chapter-points">临时资源打包、复用与跨设备传输 · 缩小空间和提前启动的冲突 · 控制流汇合处的回收责任</p>
+
+</details>
+
+<details id="chapter-iree-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>改变一次异步调度</strong><small>规划中</small></summary>
+<p class="chapter-points">保留同一计算，分别让两个消费者串行和独立 · 比较事件图、峰值与必要同步 · 在 IR 快照中找到决定形成的位置</p>
+
+</details>
+
+<p id="topic-iree-3" class="outline-topic"><span>从设备命令回到调用者</span></p>
+
+<details id="chapter-iree-9" class="outline-chapter" data-keys="hal">
+<summary><span>9</span><strong>HAL 队列上的等待和信号</strong><small>规划中</small></summary>
+<p class="chapter-points">HAL 设备、缓冲区与命令缓冲 · 绑定和分派 · 队列提交与 fence · 从设备事件反查来源</p>
+
+</details>
+
+<details id="chapter-iree-10" class="outline-chapter" data-keys="vmfb">
+<summary><span>10</span><strong>VM 函数、导入调用与 VMFB</strong><small>规划中</small></summary>
+<p class="chapter-points">主机侧 VM 函数与导入调用 · VMFB、可执行代码与常量 · 模块、上下文和运行时驱动 · 返回值与外部所有权</p>
+
+</details>
+
+<details id="chapter-iree-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>换一个执行目标</strong><small>规划中</small></summary>
+<p class="chapter-points">在相同输入上比较两种后端的设备实现与主机调度 · 区分支持范围、编译选择与运行时行为 · 记录缺失的设备证据</p>
+
+</details>
+
+<details id="chapter-iree-12" class="outline-chapter" data-keys="">
+<summary><span>12</span><strong>建立和验证一条优化</strong><small>规划中</small></summary>
+<p class="chapter-points">用精确范围或传递依赖消去一个多余等待 · 编写拒绝例 · 注入延迟并检查错误复用 · 与保守调度比较峰值和时间</p>
+
+</details>
+
+</details>
+
+<details id="course-heterogeneous-deployment" class="outline-course" data-keys="AOT、异构编译、异构部署、外部代码生成">
 <summary>异构编译与部署 <small>· 19 章</small></summary>
 
 独立走通 ONNX Runtime 的分区与执行、TensorRT 的构建与交付、ExecuTorch 的端侧委托、TVM BYOC 的外部代码生成，再研究跨系统集成
 
-1. 目标支持范围
-2. 子图划分与设备选择
-3. 从标注到外部实现　参阅 [自动调度、测量数据库与外部实现](../../notes/compile/tvm/06_implementation_selection.md)
-4. 跨边界交接哪些对象
-5. 部署引擎与专用实现
-6. 加入一种不受支持的操作
-7. 交付、版本与升级
-8. 多目标系统的代价
+<nav class="topic-jumps" aria-label="异构编译与部署的专题"><a href="#topic-heterogeneous-deployment-1">后端能力与子图边界</a><a href="#topic-heterogeneous-deployment-2">异构实现、回退与交付</a><a href="#topic-heterogeneous-deployment-3">哪些子图能交给加速后端</a><a href="#topic-heterogeneous-deployment-4">TensorRT 的构建与交付</a><a href="#topic-heterogeneous-deployment-5">端侧内存预算与后端委托</a><a href="#topic-heterogeneous-deployment-6">一次真正的外部代码生成</a></nav>
 
-**哪些子图能交给加速后端**
+<p id="topic-heterogeneous-deployment-1" class="outline-topic"><span>后端能力与子图边界</span><a href="#course-heterogeneous-deployment">回到课首 ↑</a></p>
 
-9. 由谁划出子图
-10. 选中区域怎样执行
-11. 改动一个后端的支持条件
-
-**TensorRT 的构建与交付**
-
-12. 一份引擎怎样建成
-13. 从制品重新开始
-14. 运行与回退的代价
-
-**端侧内存预算与后端委托**
-
-15. 从导出图到委托区域
-16. 按符号上界安排空间
-17. 有限资源下交付模型
-
-**一次真正的外部代码生成**
-
-18. 从区域到运行时模块
-19. 接管条件改变之后
+<details id="chapter-heterogeneous-deployment-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>目标支持范围</strong><small>规划中</small></summary>
+<p class="chapter-points">类型、形状和布局 · 效果与工作区 · 库接口、复合模式和子图 · 部分支持与拒绝</p>
 
 </details>
 
-<details>
+<details id="chapter-heterogeneous-deployment-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>子图划分与设备选择</strong><small>规划中</small></summary>
+<p class="chapter-points">合法切点 · 复制、格式转换和同步 · 跨区域共享 · 整段、局部与主机执行的比较</p>
+
+</details>
+
+<details id="chapter-heterogeneous-deployment-3" class="outline-chapter" data-keys="byoc">
+<summary><span>3</span><strong>TVM BYOC 的标注、提取与外部实现</strong><small>可参阅</small></summary>
+<p class="chapter-points">TVM BYOC 的子图边界 · 外部代码生成器 · 符号和运行时模块 · 查验实际执行者</p>
+
+参阅　[自动调度、测量数据库与外部实现](../../notes/compile/tvm/06_implementation_selection.md)
+
+</details>
+
+<details id="chapter-heterogeneous-deployment-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>跨边界交接哪些对象</strong><small>规划中</small></summary>
+<p class="chapter-points">函数签名、设备张量和所有权 · 同步与流的约定 · 工作区和形状信息 · 以失败签名区分构建、装载和执行错误</p>
+
+</details>
+
+<p id="topic-heterogeneous-deployment-2" class="outline-topic"><span>异构实现、回退与交付</span><a href="#course-heterogeneous-deployment">回到课首 ↑</a></p>
+
+<details id="chapter-heterogeneous-deployment-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>部署引擎与专用实现</strong><small>规划中</small></summary>
+<p class="chapter-points">把交付物和运行状态分开 · 输入范围、内存上限与工作区 · 专用实现、插件和宿主保留的条件 · 用一个超出约定的输入区分拒绝与合法回退</p>
+
+</details>
+
+<details id="chapter-heterogeneous-deployment-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>加入一种不受支持的操作</strong><small>规划中</small></summary>
+<p class="chapter-points">分解、插件或保留在宿主的三种路径 · 序列化和独立进程恢复 · 跨域切分后丢失的融合与额外复制</p>
+
+</details>
+
+<details id="chapter-heterogeneous-deployment-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>交付、版本与升级</strong><small>规划中</small></summary>
+<p class="chapter-points">AOT 和 JIT · 目标相关二进制和兼容范围 · 编译缓存 · 独立进程装载与错误报告</p>
+
+</details>
+
+<details id="chapter-heterogeneous-deployment-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>多目标系统的代价</strong><small>规划中</small></summary>
+<p class="chapter-points">扩展第二个后端 · 切分成本和端到端时间 · 不支持输入的正确处理 · 跨版本回归</p>
+
+</details>
+
+<p id="topic-heterogeneous-deployment-3" class="outline-topic"><span>哪些子图能交给加速后端</span><a href="#course-heterogeneous-deployment">回到课首 ↑</a></p>
+
+<details id="chapter-heterogeneous-deployment-9" class="outline-chapter" data-keys="onnx runtime、execution provider、ort">
+<summary><span>9</span><strong>ONNX Runtime 如何为执行提供程序划分子图</strong><small>规划中</small></summary>
+<p class="chapter-points">从 ONNX 模型、执行提供程序注册到会话初始化 · 图优化、GetCapability 与候选冲突 · 对照 TVM BYOC 的显式标注、提取和模块返回</p>
+
+</details>
+
+<details id="chapter-heterogeneous-deployment-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>选中区域怎样执行</strong><small>规划中</small></summary>
+<p class="chapter-points">单节点内核注册和整段编译的不同处理 · 追分区、编译入口、执行计划、设备副本和输出 · 用一次真实请求辨认实际执行者</p>
+
+</details>
+
+<details id="chapter-heterogeneous-deployment-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>改动一个后端的支持条件</strong><small>规划中</small></summary>
+<p class="chapter-points">缩小类型或形状域 · 检查分区碎片与新增复制 · 区分分区时未被接管、会话初始化失败和执行失败 · 对照正确性和端到端时间</p>
+
+</details>
+
+<p id="topic-heterogeneous-deployment-4" class="outline-topic"><span>TensorRT 的构建与交付</span><a href="#course-heterogeneous-deployment">回到课首 ↑</a></p>
+
+<details id="chapter-heterogeneous-deployment-12" class="outline-chapter" data-keys="tensorrt">
+<summary><span>12</span><strong>TensorRT 的动态形状配置与引擎构建</strong><small>规划中</small></summary>
+<p class="chapter-points">网络定义、优化配置与动态形状范围 · 候选实现、构建预算、计时记录、工作区与序列化 · 从公开记录判断实际选中了什么</p>
+
+</details>
+
+<details id="chapter-heterogeneous-deployment-13" class="outline-chapter" data-keys="">
+<summary><span>13</span><strong>TensorRT 的反序列化与执行上下文</strong><small>规划中</small></summary>
+<p class="chapter-points">新进程反序列化 · 选择配置与执行上下文 · 形状、缓冲、流与完成 · 检验范围边界、插件缺失和不匹配版本</p>
+
+</details>
+
+<details id="chapter-heterogeneous-deployment-14" class="outline-chapter" data-keys="tensorrt ep">
+<summary><span>14</span><strong>运行与回退的代价</strong><small>规划中</small></summary>
+<p class="chapter-points">比较直接调用和经 TensorRT EP 接入 · 引擎缓存、重建和实际切分 · 加入一项不支持的操作，分别记录替代执行、跨设备复制或明确失败</p>
+
+</details>
+
+<p id="topic-heterogeneous-deployment-5" class="outline-topic"><span>端侧内存预算与后端委托</span><a href="#course-heterogeneous-deployment">回到课首 ↑</a></p>
+
+<details id="chapter-heterogeneous-deployment-15" class="outline-chapter" data-keys="executorch">
+<summary><span>15</span><strong>从 ExecuTorch 导出图到委托区域</strong><small>规划中</small></summary>
+<p class="chapter-points">在 ExecuTorch 中追分区器、委托区域和剩余图 · 表示降级与不支持算子 · 核对端侧实际包含哪些实现</p>
+
+</details>
+
+<details id="chapter-heterogeneous-deployment-16" class="outline-chapter" data-keys="端侧编译">
+<summary><span>16</span><strong>按符号上界安排空间</strong><small>规划中</small></summary>
+<p class="chapter-points">从尺寸范围推导字节上限 · 依据生命周期复用 · 对比样例尺寸、允许上界和按需分配 · 计算超预算及超出范围的后果</p>
+
+</details>
+
+<details id="chapter-heterogeneous-deployment-17" class="outline-chapter" data-keys="">
+<summary><span>17</span><strong>有限资源下交付模型</strong><small>规划中</small></summary>
+<p class="chapter-points">固定内存与程序体积限制 · 把委托后端私有工作区和跨边界副本计入总量 · 比较整段委托、局部委托与缩小支持范围</p>
+
+</details>
+
+<p id="topic-heterogeneous-deployment-6" class="outline-topic"><span>一次真正的外部代码生成</span><a href="#course-heterogeneous-deployment">回到课首 ↑</a></p>
+
+<details id="chapter-heterogeneous-deployment-18" class="outline-chapter" data-keys="tvm byoc">
+<summary><span>18</span><strong>从 Relax 区域到外部运行时模块</strong><small>规划中</small></summary>
+<p class="chapter-points">在 TVM Relax 中对照已注册函数的直接调用与外部代码生成 · 核实编译入口、子图签名、调用符号和模块注册 · 让独立消费者完成一次调用</p>
+
+</details>
+
+<details id="chapter-heterogeneous-deployment-19" class="outline-chapter" data-keys="">
+<summary><span>19</span><strong>接管条件改变之后</strong><small>规划中</small></summary>
+<p class="chapter-points">改一个形状条件，让相邻子图分别命中和拒绝 · 查外部生成器确实被调用 · 检查模块缺失、输入输出和后备路径 · 核对额外的布局转换</p>
+
+</details>
+
+</details>
+
+<details id="course-distributed-programs" class="outline-course" data-keys="分布式编译、Sharding、分片、通信生成、SPMD、分布式程序生成、分片传播、MPMD、再分片">
 <summary>分布式程序与通信生成 <small>· 13 章</small></summary>
 
 分片代数、约束传播、局部程序与通信推导、控制流、分布式微分、验证、Shardy 与 GSPMD
 
-1. 全局值与局部片段　参阅 [把一行分到两台设备](../../notes/compile/ai-basics/sharding.md)
-2. 分片怎样经过一个操作
-3. 部分结果何时成为全局值
-4. 跨图传播与冲突
-5. 传播有多个解时
-6. 生成局部程序
-7. 从语义推导通信
-8. 分支、循环和不均匀切分
-9. 反向与验证
-10. 分区器的实现与研究
+<p id="topic-distributed-programs-1" class="outline-topic"><span>分片、复制与部分结果</span></p>
 
-**分别实现传播和分区**
+<details id="chapter-distributed-programs-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>全局值与局部片段</strong><small>可参阅</small></summary>
+<p class="chapter-points">设备网格和坐标 · 切分、复制和部分和 · 全局索引到本地下标 · 不均匀分片</p>
 
-11. 带冲突的分片传播
-12. 从全局程序到分区程序
-13. 追踪一次不同的通信选择
+参阅　[把一行分到两台设备](../../notes/compile/ai-basics/sharding.md)
 
 </details>
 
-<details>
+<details id="chapter-distributed-programs-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>分片怎样经过一个操作</strong><small>规划中</small></summary>
+<p class="chapter-points">逐点运算和广播 · 转置与重塑 · 矩阵收缩 · 归约与窗口的边界交换</p>
+
+</details>
+
+<details id="chapter-distributed-programs-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>部分结果何时成为全局值</strong><small>规划中</small></summary>
+<p class="chapter-points">收缩与归约轴被切开时的局部语义 · 哪些线性操作能推迟合并 · 用非线性与重复偏置检查错误的通信消除</p>
+
+</details>
+
+<p id="topic-distributed-programs-2" class="outline-topic"><span>分片约束的传播</span></p>
+
+<details id="chapter-distributed-programs-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>跨图传播与冲突</strong><small>规划中</small></summary>
+<p class="chapter-points">前向和反向传播 · 多消费者 · 控制流与循环 · 布局改变的重分布</p>
+
+</details>
+
+<details id="chapter-distributed-programs-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>传播有多个解时</strong><small>规划中</small></summary>
+<p class="chapter-points">前向和逆向约束、未指定维与冲突格 · 多消费者下传播次序的影响 · 可行分片与最低代价选择交给不同算法 · 把每个可行方案交给同一个重分布代价模型比较</p>
+
+</details>
+
+<p id="topic-distributed-programs-3" class="outline-topic"><span>局部程序与通信生成</span></p>
+
+<details id="chapter-distributed-programs-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>生成局部程序</strong><small>规划中</small></summary>
+<p class="chapter-points">SPMD 与 MPMD · 参数和结果签名 · 设备编号 · 尾部、掩码与局部形状</p>
+
+</details>
+
+<details id="chapter-distributed-programs-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>从语义推导通信</strong><small>规划中</small></summary>
+<p class="chapter-points">从部分和推导 AllReduce · 切片、聚合与 AllGather · 归约与分片怎样合并 · 用 AllToAll 改变切分轴 · 参与者集合和通信次序 · 用局部程序还原全局结果</p>
+
+</details>
+
+<details id="chapter-distributed-programs-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>分支、循环和不均匀切分</strong><small>规划中</small></summary>
+<p class="chapter-points">比较填充、变长分片和重分布 · 参与组的程序次序和通信配对 · 让某一设备跳过集合通信的反例</p>
+
+</details>
+
+<p id="topic-distributed-programs-4" class="outline-topic"><span>反向分区与正确性检验</span></p>
+
+<details id="chapter-distributed-programs-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>反向与验证</strong><small>规划中</small></summary>
+<p class="chapter-points">集合通信的伴随 · 梯度贡献与副本 · 对照单机参考 · 错误分片和重复归约</p>
+
+</details>
+
+<details id="chapter-distributed-programs-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>分区器的实现与研究</strong><small>规划中</small></summary>
+<p class="chapter-points">显式标注与自动补全 · 传播规则和代价驱动选择 · 核对生成的通信 · 传播冲突的最小实例</p>
+
+</details>
+
+<p id="topic-distributed-programs-5" class="outline-topic"><span>分别实现传播和分区</span></p>
+
+<details id="chapter-distributed-programs-11" class="outline-chapter" data-keys="shardy">
+<summary><span>11</span><strong>Shardy 中的分片传播与冲突</strong><small>规划中</small></summary>
+<p class="chapter-points">用 Shardy 表达网格轴、开放维与已有约束 · 对扇出图手推传播 · 改变冲突约束并检查实际 IR · 传播停止后哪些选择仍然开放</p>
+
+</details>
+
+<details id="chapter-distributed-programs-12" class="outline-chapter" data-keys="gspmd">
+<summary><span>12</span><strong>用 GSPMD 推导局部程序</strong><small>规划中</small></summary>
+<p class="chapter-points">对照 GSPMD 论文中的分区问题 · 对非整除收缩生成局部下标、填充、切片与通信 · 用局部结果重组出全局结果</p>
+
+</details>
+
+<details id="chapter-distributed-programs-13" class="outline-chapter" data-keys="">
+<summary><span>13</span><strong>追踪一次不同的通信选择</strong><small>规划中</small></summary>
+<p class="chapter-points">保持布局约束，分别改变传播策略和分区实现 · 对比实际程序中的重分布与可延迟的归约 · 分清传播损失和代价模型误判</p>
+
+</details>
+
+</details>
+
+<details id="course-collectives" class="outline-course" data-keys="集合通信编译、通信编译、通信算法综合">
 <summary>集合通信编译与算法综合 <small>· 12 章</small></summary>
 
 从集合通信规格到局部程序、有限缓冲和验证、MSCCLang、拓扑约束、TACCL、算法综合与执行
 
-**通信的结果和执行代价**
+<p id="topic-collectives-1" class="outline-topic"><span>通信的结果和执行代价</span></p>
 
-1. 给每个贡献编号
-2. 从规格构造两种算法
-3. 拓扑给出的限制
-
-**把块的流动编成局部程序**
-
-4. 从分块语言生成局部程序
-5. 组织传输与计算
-6. 有限缓冲下的进展
-7. 独立检查一份候选
-
-**在给定拓扑上寻找算法**
-
-8. 一个能穷举的综合器
-9. 由路由得到可执行时序
-10. 用通信草图约束搜索
-11. 从合成结果到执行
-12. 当目标变成作业完成时间
+<details id="chapter-collectives-1" class="outline-chapter" data-keys="allreduce">
+<summary><span>1</span><strong>给每个贡献编号</strong><small>规划中</small></summary>
+<p class="chapter-points">Rank、参与组、逻辑块和副本 · 写出 AllGather、ReduceScatter、AllReduce、AllToAll 的输入与结果所有者 · 变长和空块</p>
 
 </details>
 
-<details>
+<details id="chapter-collectives-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>从规格构造两种算法</strong><small>规划中</small></summary>
+<p class="chapter-points">两阶段归约与收集、树上归并与广播 · 手推每一轮的块来源 · 非二次幂设备数、余块和原地输入</p>
+
+</details>
+
+<details id="chapter-collectives-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>拓扑给出的限制</strong><small>规划中</small></summary>
+<p class="chapter-points">方向、容量、启动延迟和端口 · 区分逻辑边与共享物理链路 · 切割与注入下界 · 区分小消息轮次和大消息吞吐</p>
+
+</details>
+
+<p id="topic-collectives-2" class="outline-topic"><span>把块的流动编成局部程序</span></p>
+
+<details id="chapter-collectives-4" class="outline-chapter" data-keys="mscclang">
+<summary><span>4</span><strong>从分块语言生成局部程序</strong><small>规划中</small></summary>
+<p class="chapter-points">MSCCLang 的块引用、复制与归约 · 展开参与者和轮次 · 从全局算法投影出各设备的工作与依赖</p>
+
+</details>
+
+<details id="chapter-collectives-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>组织传输与计算</strong><small>规划中</small></summary>
+<p class="chapter-points">数据就绪与传输匹配 · 多通道排序 · 合并相邻操作 · 边收边归约的前提 · 失序时哪些操作仍可执行</p>
+
+</details>
+
+<details id="chapter-collectives-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>有限缓冲下的进展</strong><small>规划中</small></summary>
+<p class="chapter-points">临时槽、复用和确认 · 从最后一次读取确定覆盖时刻 · 环形等待和阻塞发送 · 改变一个通道顺序修复停滞</p>
+
+</details>
+
+<details id="chapter-collectives-7" class="outline-chapter" data-keys="集合通信验证">
+<summary><span>7</span><strong>独立检查一份候选</strong><small>规划中</small></summary>
+<p class="chapter-points">按块累加各来源出现次数 · 检查重复、遗漏和错误目的地 · 枚举小规模就绪顺序 · 分开检查浮点顺序和终止性</p>
+
+</details>
+
+<p id="topic-collectives-3" class="outline-topic"><span>在给定拓扑上寻找算法</span></p>
+
+<details id="chapter-collectives-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>小拓扑上的集合通信算法综合</strong><small>规划中</small></summary>
+<p class="chapter-points">为小拓扑定义状态、合法动作和完成条件 · 对称性与剪枝 · 对照已知算法、下界与最优值</p>
+
+</details>
+
+<details id="chapter-collectives-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>由路由得到可执行时序</strong><small>规划中</small></summary>
+<p class="chapter-points">分块与路径变量 · 前驱、端口、共享容量和互斥约束 · 连续流解到离散传输的差距 · 联合与分阶段求解</p>
+
+</details>
+
+<details id="chapter-collectives-10" class="outline-chapter" data-keys="taccl、通信草图">
+<summary><span>10</span><strong>用 TACCL 通信草图约束搜索</strong><small>规划中</small></summary>
+<p class="chapter-points">TACCL 中的拓扑知识与人为限制 · 哪些候选被排除 · 搜索成本、可扩展性和最优性声明的范围</p>
+
+</details>
+
+<details id="chapter-collectives-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>从合成结果到执行</strong><small>规划中</small></summary>
+<p class="chapter-points">调度表、运行接口和缓冲绑定 · 检查生成后的程序 · 与库实现在相同消息、拓扑和并发下比较 · 区分模型时间与计时</p>
+
+</details>
+
+<details id="chapter-collectives-12" class="outline-chapter" data-keys="">
+<summary><span>12</span><strong>当目标变成作业完成时间</strong><small>规划中</small></summary>
+<p class="chapter-points">梯度块到达时刻和下一步消费时刻 · 专家交换的流量偏斜 · 与计算争用 · 单独最快的算法何时拖慢训练步</p>
+
+</details>
+
+</details>
+
+<details id="course-auto-parallelism" class="outline-course" data-keys="分布式编译、自动并行、专家并行、流水并行、重分布代价、阶段划分">
 <summary>自动并行与分布式执行 <small>· 10 章</small></summary>
 
 混合并行、状态分片、重分布代价、流水阶段划分、Alpa 与策略求解、专家并行、计算与通信联合调度和作业恢复
 
-**给定并行方案怎样执行**
+<p id="topic-auto-parallelism-1" class="outline-topic"><span>给定并行方案怎样执行</span></p>
 
-1. 并行策略的分解
-2. 训练状态和临时聚合
-3. 流水并行
-4. 通信与计算重叠
-5. 专家并行　参阅 [专家并行：Token 交换、负载与通信计算重叠](../../notes/compile/triton/irregular/10_expert_parallelism.md)
-
-**从策略表示到自动求解**
-
-6. 算子内的分片候选与重分布代价
-7. 从链上的最优分片到流水阶段划分
-8. 计算与通信联合调度
-9. 分解策略损失了什么
-10. 作业级执行与恢复
+<details id="chapter-auto-parallelism-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>并行策略的分解</strong><small>规划中</small></summary>
+<p class="chapter-points">数据、张量、序列与上下文并行 · 模型和优化器状态的分布 · 混合并行与设备网格</p>
 
 </details>
 
-<details>
-<summary>推理系统与编译协同 <small>· 17 章</small></summary>
-
-请求与状态、分批、编译和重放、解码与多设备服务。SGLang 专题独立研究生成程序、前缀共享、受约束的采样与调度
-
-1. 一个请求的全部计算
-2. 预填充和解码
-3. KV 存储与请求状态
-4. 从请求集合构造一次迭代
-5. 图分段与算子实现
-6. 形状、特化与重放
-7. 一次完整的模型追踪
-8. 解码算法改变执行协议
-9. 多设备与服务指标
-
-**从模型调用到生成程序**
-
-**SGLang 的调用与共享状态**
-
-10. 一次生成与一棵调用树
-11. 从入口到引擎循环
-12. 多次调用共享一段前缀
-13. 命中怎样影响准入
-14. 上一批尚未返回
-15. 约束怎样到达采样器
-16. 多副本的前缀去向
-
-**复用与特化的联合实验**
-
-17. 两种优化会彼此抵消吗
+<details id="chapter-auto-parallelism-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>训练状态和临时聚合</strong><small>规划中</small></summary>
+<p class="chapter-points">参数、梯度和优化器状态由谁持有 · 前向前后的聚合与释放 · 下一次更新何时可见 · 比较峰值、重算和重复传输</p>
 
 </details>
 
-<details>
-<summary>vLLM 推理引擎与编译实现 <small>· 20 章</small></summary>
+<details id="chapter-auto-parallelism-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>流水并行</strong><small>规划中</small></summary>
+<p class="chapter-points">层与阶段划分 · 微批与前反向次序 · 空泡和激活峰值 · 不均匀阶段</p>
+
+</details>
+
+<details id="chapter-auto-parallelism-4" class="outline-chapter" data-keys="通信重叠">
+<summary><span>4</span><strong>通信与计算重叠</strong><small>规划中</small></summary>
+<p class="chapter-points">梯度桶和分块 · 通信最早开始时间 · 资源争用 · 从时间线识别被隐藏的通信</p>
+
+</details>
+
+<details id="chapter-auto-parallelism-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>专家并行</strong><small>可参阅</small></summary>
+<p class="chapter-points">从路由得到消息大小 · AllToAll 与局部计算 · 偏斜、容量与热专家复制 · 拓扑感知映射</p>
+
+参阅　[专家并行：Token 交换、负载与通信计算重叠](../../notes/compile/triton/irregular/10_expert_parallelism.md)
+
+</details>
+
+<p id="topic-auto-parallelism-2" class="outline-topic"><span>从策略表示到自动求解</span></p>
+
+<details id="chapter-auto-parallelism-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>算子内的分片候选与重分布代价</strong><small>规划中</small></summary>
+<p class="chapter-points">固定设备网格，为每个算子列出输入、输出和部分结果的分片方式 · 由分布式程序与通信生成推出相邻候选所需的通信 · 构造重分布代价矩阵 · 剔除不支持的组合与超出容量的方案</p>
+
+</details>
+
+<details id="chapter-auto-parallelism-7" class="outline-chapter" data-keys="alpa">
+<summary><span>7</span><strong>从链上的最优分片到流水阶段划分</strong><small>规划中</small></summary>
+<p class="chapter-points">枚举校验与链式动态规划 · 共享结果怎样破坏递推前提 · 用整数规划联立算子选择与边上转换 · 为连续层区间和设备组建立候选表 · 联合确定流水阶段、阶段内分片与微批数 · 对读 Alpa 的算子内与算子间两层选择 · 用分叉后重新合流的反例检查能否独立给每条链选解</p>
+
+</details>
+
+<details id="chapter-auto-parallelism-8" class="outline-chapter" data-keys="计算通信联合调度">
+<summary><span>8</span><strong>计算与通信联合调度</strong><small>规划中</small></summary>
+<p class="chapter-points">消息分块与合并 · 各块就绪时间和消费者截止时间 · 链路、执行单元与缓冲竞争 · 改变优先级后关键路径是否缩短</p>
+
+</details>
+
+<details id="chapter-auto-parallelism-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>分开选择分片和调度会损失什么</strong><small>规划中</small></summary>
+<p class="chapter-points">先分阶段再选阶段内策略 · 全局小图精确解 · 分层搜索截掉的可行解与估价误差分别造成多少损失 · 对突发负载保留容量余量 · 在未见拓扑和路由分布上复查 · 用通信综合的分块代价替换固定通信时间，再解同一计划</p>
+
+</details>
+
+<details id="chapter-auto-parallelism-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>作业级执行与恢复</strong><small>规划中</small></summary>
+<p class="chapter-points">进展与超时 · 异常传播 · 分布式检查点 · 改变设备数后的状态重分布</p>
+
+</details>
+
+</details>
+
+<details id="course-inference-systems" class="outline-course" data-keys="推理系统、LLM">
+<summary>大模型推理原理 <small>· 32 章</small></summary>
+
+增量生成、性能与容量、分页存储、前缀复用、连续批处理、搜索与投机解码
+
+<nav class="topic-jumps" aria-label="大模型推理原理的专题"><a href="#topic-inference-systems-1">自回归生成与推理引擎</a><a href="#topic-inference-systems-2">推理性能模型</a><a href="#topic-inference-systems-3">KV 的存储、共享与恢复</a><a href="#topic-inference-systems-4">迭代调度与资源竞争</a><a href="#topic-inference-systems-5">生成策略与搜索</a><a href="#topic-inference-systems-6">投机解码的理论与算法</a><a href="#topic-inference-systems-7">推理原理的综合应用</a></nav>
+
+<p id="topic-inference-systems-1" class="outline-topic"><span>自回归生成与推理引擎</span><a href="#course-inference-systems">回到课首 ↑</a></p>
+
+<details id="chapter-inference-systems-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>从提示词到首个 token 的完整前向</strong><small>规划中</small></summary>
+<p class="chapter-points">分词与位置编号 · 嵌入、注意力和前馈层 · 最后一行隐藏状态与词表投影 · 从 logits 到采样与首个返回值</p>
+
+</details>
+
+<details id="chapter-inference-systems-2" class="outline-chapter" data-keys="decode">
+<summary><span>2</span><strong>增量解码与 KV Cache</strong><small>规划中</small></summary>
+<p class="chapter-points">因果掩码与历史复用 · 追加位置的查询、键和值 · 已生成与已写入的位置差 · 缓存与全量重算的等价条件</p>
+
+</details>
+
+<details id="chapter-inference-systems-3" class="outline-chapter" data-keys="prefill">
+<summary><span>3</span><strong>Prefill 与 Decode 的计算形状</strong><small>规划中</small></summary>
+<p class="chapter-points">查询长度和历史长度 · 全连接层的矩阵乘法 · 注意力可见区域与有效计算量 · 首轮与稳态的差异</p>
+
+</details>
+
+<details id="chapter-inference-systems-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>两条并发请求的调度与返回</strong><small>规划中</small></summary>
+<p class="chapter-points">请求队列、模型执行器和缓存池 · 批内行号与请求身份 · 两个时间步之间的进入和退出 · 首 token 延迟 TTFT 与逐词间隔 ITL</p>
+
+</details>
+
+<p id="topic-inference-systems-2" class="outline-topic"><span>推理性能模型</span><a href="#course-inference-systems">回到课首 ↑</a></p>
+
+<details id="chapter-inference-systems-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>Transformer 的计算量与显存流量</strong><small>规划中</small></summary>
+<p class="chapter-points">稠密层的参数量与 FLOPs · 因果注意力的三角区域 · 权重、激活与 KV 的读写量 · MoE 的激活参数和驻留参数</p>
+
+</details>
+
+<details id="chapter-inference-systems-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>批量、上下文长度与 Roofline 模型</strong><small>规划中</small></summary>
+<p class="chapter-points">批内权重复用 · 历史 KV 流量随长度增长 · 算术强度与机器平衡点 · 理论下界与实测偏差</p>
+
+</details>
+
+<details id="chapter-inference-systems-7" class="outline-chapter" data-keys="kv cache">
+<summary><span>7</span><strong>KV Cache 的容量与并发上限</strong><small>规划中</small></summary>
+<p class="chapter-points">逐层每位置字节数 · MHA、GQA 与 MLA 的状态差异 · 权重、工作区与保留空间 · 长度分布与可驻留请求数</p>
+
+</details>
+
+<p id="topic-inference-systems-3" class="outline-topic"><span>KV 的存储、共享与恢复</span><a href="#course-inference-systems">回到课首 ↑</a></p>
+
+<details id="chapter-inference-systems-8" class="outline-chapter" data-keys="kv 缓存">
+<summary><span>8</span><strong>连续分配与分页 KV Cache</strong><small>规划中</small></summary>
+<p class="chapter-points">预留空间和外部碎片 · 逻辑块、物理块与槽位 · 尾页浪费与块表开销 · 变长请求的分配和释放</p>
+
+</details>
+
+<details id="chapter-inference-systems-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>PagedAttention 的分页寻址与计算</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>分页寻址</b>　逻辑位置到物理地址 · 跨块读取与尾页掩码</p>
+<p class="chapter-points"><b>分块注意力的等价性</b>　局部最大值与分母 · 跨块归约与数值稳定 · 页次序和位置语义</p>
+
+</details>
+
+<details id="chapter-inference-systems-10" class="outline-chapter" data-keys="radixattention">
+<summary><span>10</span><strong>前缀缓存的匹配与复用</strong><small>规划中</small></summary>
+<p class="chapter-points">模型、适配器和输入身份 · 前缀依赖与整页命中 · 已有 KV 为何仍可能重算末位 · 多模态输入的等价条件</p>
+
+</details>
+
+<details id="chapter-inference-systems-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>分支生成与写时复制</strong><small>规划中</small></summary>
+<p class="chapter-points">分叉点和未满页 · 引用计数与最后一次读取 · 共享页的追加冲突 · 提前结束和在途写入</p>
+
+</details>
+
+<details id="chapter-inference-systems-12" class="outline-chapter" data-keys="">
+<summary><span>12</span><strong>缓存驱逐、卸载与多级存储</strong><small>规划中</small></summary>
+<p class="chapter-points">冷热前缀与替换策略 · 主存和外部缓存 · 预取窗口与传输代价 · 取回和重算的临界点</p>
+
+</details>
+
+<details id="chapter-inference-systems-13" class="outline-chapter" data-keys="">
+<summary><span>13</span><strong>KV 量化与历史压缩的误差</strong><small>规划中</small></summary>
+<p class="chapter-points">键和值的误差传播 · 分组尺度与元数据 · 保留近期历史和丢弃位置 · 容量收益与长序列质量</p>
+
+</details>
+
+<details id="chapter-inference-systems-14" class="outline-chapter" data-keys="">
+<summary><span>14</span><strong>混合注意力与递推状态的恢复</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>不同层需要不同的历史</b>　可寻址前缀和滑动窗口 · 递推状态与短卷积 · 未完成的压缩组</p>
+<p class="chapter-points"><b>共同恢复点的构造</b>　快照间的分支 · 跨层重放依赖 · 仅取最长命中长度为何会错</p>
+
+</details>
+
+<p id="topic-inference-systems-4" class="outline-topic"><span>迭代调度与资源竞争</span><a href="#course-inference-systems">回到课首 ↑</a></p>
+
+<details id="chapter-inference-systems-15" class="outline-chapter" data-keys="连续批处理">
+<summary><span>15</span><strong>静态批处理与连续批处理</strong><small>规划中</small></summary>
+<p class="chapter-points">固定批次的空槽 · 迭代级调度与成员替换 · 变长输入的紧凑排列 · 批次重排后的输出归属</p>
+
+</details>
+
+<details id="chapter-inference-systems-16" class="outline-chapter" data-keys="">
+<summary><span>16</span><strong>Token 预算与请求准入</strong><small>规划中</small></summary>
+<p class="chapter-points">本轮新增计算位置 · 页预算和预留位置 · 未知输出长度与超额承诺 · 缓存命中后的预算扣减</p>
+
+</details>
+
+<details id="chapter-inference-systems-17" class="outline-chapter" data-keys="分块预填充">
+<summary><span>17</span><strong>分块预填充与混合批次</strong><small>规划中</small></summary>
+<p class="chapter-points">长提示对解码的阻塞 · Chunked Prefill 的位置和掩码 · 块长对吞吐与停顿的影响 · 混合批次的实际执行时间</p>
+
+</details>
+
+<details id="chapter-inference-systems-18" class="outline-chapter" data-keys="">
+<summary><span>18</span><strong>内存压力下的抢占与重计算</strong><small>规划中</small></summary>
+<p class="chapter-points">受害请求的选择 · 交换与重建的机会成本 · 暂停、取消与迟到结果 · 安全回收与恢复进度</p>
+
+</details>
+
+<details id="chapter-inference-systems-19" class="outline-chapter" data-keys="sglang">
+<summary><span>19</span><strong>前缀感知调度与公平性</strong><small>规划中</small></summary>
+<p class="chapter-points">先来先服务与最短剩余工作 · 缓存局部性和饥饿 · 虚拟服务量与老化 · 截止时间与长尾请求</p>
+
+</details>
+
+<details id="chapter-inference-systems-20" class="outline-chapter" data-keys="">
+<summary><span>20</span><strong>从到达记录推演连续批次</strong><small>规划中</small></summary>
+<p class="chapter-points">请求、页与计算预算的联合状态 · 准入、执行、提交和撤销 · 改变容量后的调度分歧 · 吞吐、首词和逐词时延的共同变化</p>
+
+</details>
+
+<p id="topic-inference-systems-5" class="outline-topic"><span>生成策略与搜索</span><a href="#course-inference-systems">回到课首 ↑</a></p>
+
+<details id="chapter-inference-systems-21" class="outline-chapter" data-keys="">
+<summary><span>21</span><strong>采样分布与随机数流</strong><small>规划中</small></summary>
+<p class="chapter-points">温度和截断顺序 · Top-k 与 Top-p 的重归一化 · 按请求推进随机数流 · 复现单条序列与检验整体分布</p>
+
+</details>
+
+<details id="chapter-inference-systems-22" class="outline-chapter" data-keys="">
+<summary><span>22</span><strong>束搜索 Beam Search 与分支管理</strong><small>规划中</small></summary>
+<p class="chapter-points">累积对数概率 · 父节点选择与状态重排 · 长度偏置和停止条件 · 共享前缀的实际开销</p>
+
+</details>
+
+<details id="chapter-inference-systems-23" class="outline-chapter" data-keys="结构化输出">
+<summary><span>23</span><strong>结构化生成与约束解码</strong><small>规划中</small></summary>
+<p class="chapter-points">从合法字符串到可行的词元 · 状态机与词表边界 · 掩码、空集与终止 · 局部重归一化和整句条件分布</p>
+
+</details>
+
+<details id="chapter-inference-systems-24" class="outline-chapter" data-keys="">
+<summary><span>24</span><strong>推理时计算扩展与候选选择</strong><small>规划中</small></summary>
+<p class="chapter-points">多次采样与 Best-of-N · 树搜索与验证器 · 相关候选与边际收益 · 固定延迟下的质量曲线</p>
+
+</details>
+
+<p id="topic-inference-systems-6" class="outline-topic"><span>投机解码的理论与算法</span><a href="#course-inference-systems">回到课首 ↑</a></p>
+
+<details id="chapter-inference-systems-25" class="outline-chapter" data-keys="投机解码">
+<summary><span>25</span><strong>投机采样的接受概率与正确性</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>单步投机采样</b>　目标分布与提议分布 · 重合概率质量和接受概率 · 直接重抽的偏差与残差分布</p>
+<p class="chapter-points"><b>从单个词到整条序列</b>　支持集不交与分布相同 · 固定已提交前缀的条件分布 · 序列概率的链式证明</p>
+
+</details>
+
+<details id="chapter-inference-systems-26" class="outline-chapter" data-keys="">
+<summary><span>26</span><strong>多步投机解码与并行验证</strong><small>规划中</small></summary>
+<p class="chapter-points">候选序列与目标行的错位 · 首次拒绝和替代词 · 全接受后的额外采样 · EOS 与长度上限</p>
+
+</details>
+
+<details id="chapter-inference-systems-27" class="outline-chapter" data-keys="">
+<summary><span>27</span><strong>投机解码的状态提交与回退</strong><small>规划中</small></summary>
+<p class="chapter-points">已计算、已验证和已交付的位置 · 无效 KV 的释放 · 混合模型的回退与重放 · 贪心比较与分布检验</p>
+
+</details>
+
+<details id="chapter-inference-systems-28" class="outline-chapter" data-keys="">
+<summary><span>28</span><strong>树形投机解码与验证掩码</strong><small>规划中</small></summary>
+<p class="chapter-points">共享祖先和候选分支 · 树形注意力与位置编号 · 候选选择和校正规则 · 路径提交与旁支释放</p>
+
+</details>
+
+<details id="chapter-inference-systems-29" class="outline-chapter" data-keys="">
+<summary><span>29</span><strong>草稿模型、自投机与多 Token 预测</strong><small>规划中</small></summary>
+<p class="chapter-points">独立小模型的提议 · 层跳过与自投机 · Medusa 的多头候选与 EAGLE 的特征预测 · MTP 能提供哪些验证输入</p>
+
+</details>
+
+<details id="chapter-inference-systems-30" class="outline-chapter" data-keys="">
+<summary><span>30</span><strong>投机解码的期望收益与动态预算</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>投机解码的性能模型</b>　接受长度的尾概率和 · 草稿、验证和回退开销 · 加速失效的边界</p>
+<p class="chapter-points"><b>多请求的动态验证预算</b>　条件置信度与前缀收益 · 独立最优长度和共享预算 · 校准误差的代价</p>
+
+</details>
+
+<p id="topic-inference-systems-7" class="outline-topic"><span>推理原理的综合应用</span><a href="#course-inference-systems">回到课首 ↑</a></p>
+
+<details id="chapter-inference-systems-31" class="outline-chapter" data-keys="">
+<summary><span>31</span><strong>从模型配置预测推理瓶颈</strong><small>规划中</small></summary>
+<p class="chapter-points">相同解码行数与不同历史长度 · 稠密、混合与专家模型的工作量 · 容量约束与单步时间估计 · 预测失效的第一项假设</p>
+
+</details>
+
+<details id="chapter-inference-systems-32" class="outline-chapter" data-keys="">
+<summary><span>32</span><strong>生成、嵌入与多模态推理的边界</strong><small>规划中</small></summary>
+<p class="chapter-points">编码与批量嵌入的完成条件 · 图像编码与跨模态状态 · 固定迭代和逐词生成 · 跨任务的有效工作量与交付单位</p>
+
+</details>
+
+</details>
+
+<details id="course-vllm" class="outline-course" data-keys="推理引擎">
+<summary>vLLM 推理引擎与编译实现 <small>· 26 章</small></summary>
 
 请求与调度、KV 管理、模型执行、vLLM 后端与 Inductor、重放、多设备和推理策略、源码修改与服务回归
 
-**从请求看到引擎全貌**
+<nav class="topic-jumps" aria-label="vLLM 推理引擎与编译实现的专题"><a href="#topic-vllm-1">vLLM V1 的进程与请求路径</a><a href="#topic-vllm-2">调度、页表与缓存池</a><a href="#topic-vllm-3">从 GPU Model Runner 到返回队列</a><a href="#topic-vllm-4">vLLM 与 PyTorch 编译器</a><a href="#topic-vllm-5">多进程、分布式推理与投机执行</a><a href="#topic-vllm-6">工作负载与后端扩展</a><a href="#topic-vllm-7">引擎修改与服务回归</a></nav>
 
-1. 引擎启动与请求入口
-2. 沿 vLLM 还原一次推理
-3. 谁决定下一轮
+<p id="topic-vllm-1" class="outline-topic"><span>vLLM V1 的进程与请求路径</span><a href="#course-vllm">回到课首 ↑</a></p>
 
-**请求的进度与存储**
+<details id="chapter-vllm-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>引擎启动与请求入口</strong><small>规划中</small></summary>
+<p class="chapter-points">在线服务和离线调用 · 引擎配置与后端选择 · 权重、缓存和工作进程的初始化 · 生成参数与请求标识</p>
 
-4. 一轮如何分给多个请求
-5. 从请求位置到物理块
-6. 缓存能免去多少计算
-7. 资源耗尽与抢占
+</details>
 
-**从一次调度到下一个词**
+<details id="chapter-vllm-2" class="outline-chapter" data-keys="vllm">
+<summary><span>2</span><strong>从输入到返回的 vLLM 完整调用</strong><small>规划中</small></summary>
+<p class="chapter-points">分词与入队 · 调度、模型前向与注意力 · 词表投影和采样 · 首个返回与下一次输入 · 退出和取消</p>
 
-8. 从调度结果构造设备输入
-9. 追踪一个完整的解码器
-10. 一次注意力调用
-11. 谁把结果交还请求
+</details>
 
-**引擎如何使用编译器**
+<details id="chapter-vllm-3" class="outline-chapter" data-keys="enginecore">
+<summary><span>3</span><strong>EngineCore 与 Scheduler 的调度循环</strong><small>规划中</small></summary>
+<p class="chapter-points">请求接收和状态更新 · SchedulerOutput 的决策内容 · Executor、Worker 与 Model Runner 的边界 · 异步返回队列</p>
 
-12. 捕获以后谁重写了图
-13. 一次前向用了哪些实现
-14. 分段、特化和重放各改变什么
-15. 图捕获与运行时分派
+</details>
 
-**多设备和多步执行**
+<p id="topic-vllm-2" class="outline-topic"><span>调度、页表与缓存池</span><a href="#course-vllm">回到课首 ↑</a></p>
 
-16. 多个进程怎样执行同一层
-17. 路由或阶段改变时
-18. 尚未提交的 token
+<details id="chapter-vllm-4" class="outline-chapter" data-keys="分块预填充">
+<summary><span>4</span><strong>连续批处理与分块预填充</strong><small>规划中</small></summary>
+<p class="chapter-points">已算、待算和已输出的位置 · 预算与请求上限 · 长短请求混批 · 插队和等待</p>
 
-**一次可以复核的引擎修改**
+</details>
 
-19. 改变一项调度或编译决定
-20. 从单次执行到服务表现
+<details id="chapter-vllm-5" class="outline-chapter" data-keys="kv cache manager、pagedattention">
+<summary><span>5</span><strong>KV Cache Manager 的分页分配</strong><small>规划中</small></summary>
+<p class="chapter-points">块表和槽位计算 · 分配、引用和释放 · 尾页与块池水位 · PagedAttention 与实际后端</p>
+
+</details>
+
+<details id="chapter-vllm-6" class="outline-chapter" data-keys="前缀缓存">
+<summary><span>6</span><strong>前缀缓存的命中与末位重算</strong><small>规划中</small></summary>
+<p class="chapter-points">块身份与查找上限 · 可复用的 KV 和缺失的 logits · 混合层缓存组 · 命中前后的实际输入行</p>
+
+</details>
+
+<details id="chapter-vllm-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>显存耗尽、抢占与请求恢复</strong><small>规划中</small></summary>
+<p class="chapter-points">不足一页时的选择 · 已排定工作与重算 · 共享引用和回收时机 · 中断与取消</p>
+
+</details>
+
+<p id="topic-vllm-3" class="outline-topic"><span>从 GPU Model Runner 到返回队列</span><a href="#course-vllm">回到课首 ↑</a></p>
+
+<details id="chapter-vllm-8" class="outline-chapter" data-keys="gpu model runner">
+<summary><span>8</span><strong>GPU Model Runner 的批次输入</strong><small>规划中</small></summary>
+<p class="chapter-points">批内重排与持久缓冲 · 有效行、填充和位置编号 · 页索引、末页长度与边界 · 输出行到请求的逆映射</p>
+
+</details>
+
+<details id="chapter-vllm-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>解码器注册、权重加载与逐层执行</strong><small>规划中</small></summary>
+<p class="chapter-points">模型类和分片参数 · 模板、编号和目标行 · 归一化、投影与 RoPE · 残差、前馈与跨层调用</p>
+
+</details>
+
+<details id="chapter-vllm-10" class="outline-chapter" data-keys="attention backend">
+<summary><span>10</span><strong>Attention 后端选择与 FlashInfer 调用</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>Attention 后端的分派</b>　能力检查与回退 · KV 写入与历史读取 · 预填充和解码分支</p>
+<p class="chapter-points"><b>FlashInfer 从计划到执行</b>　页序列与末页长度 · 计划和工作区 · 实际内核的执行证据</p>
+
+</details>
+
+<details id="chapter-vllm-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>从 logits 处理到流式返回</strong><small>规划中</small></summary>
+<p class="chapter-points">隐藏状态的取行与词表投影 · 采样器和分数变换 · 停止条件与返回队列 · 新 token 的请求归属</p>
+
+</details>
+
+<p id="topic-vllm-4" class="outline-topic"><span>vLLM 与 PyTorch 编译器</span><a href="#course-vllm">回到课首 ↑</a></p>
+
+<details id="chapter-vllm-12" class="outline-chapter" data-keys="vllm backend">
+<summary><span>12</span><strong>TorchDynamo 捕获与 vLLM Backend 分图</strong><small>规划中</small></summary>
+<p class="chapter-points">模型入口与捕获范围 · 断图和后端切分的区别 · 自定义操作的边界 · 修改切分条件的后果</p>
+
+</details>
+
+<details id="chapter-vllm-13" class="outline-chapter" data-keys="">
+<summary><span>13</span><strong>Inductor 生成代码与外部算子分派</strong><small>规划中</small></summary>
+<p class="chapter-points">子图和包装函数 · Triton、算子库与专用内核 · 跨层复用与调用次数 · 图外执行的证据</p>
+
+</details>
+
+<details id="chapter-vllm-14" class="outline-chapter" data-keys="">
+<summary><span>14</span><strong>动态形状特化与编译缓存</strong><small>规划中</small></summary>
+<p class="chapter-points">符号形状与守卫 · 批量、历史和地址变化 · 编译键与缓存失效 · 冷启动和稳态</p>
+
+</details>
+
+<details id="chapter-vllm-15" class="outline-chapter" data-keys="cuda graph">
+<summary><span>15</span><strong>CUDA Graph 分段重放与运行时分派</strong><small>规划中</small></summary>
+<p class="chapter-points">批次描述和持久输入区 · 整段与分段模式 · FlashInfer 计划的更新 · 填充代价与普通执行</p>
+
+</details>
+
+<p id="topic-vllm-5" class="outline-topic"><span>多进程、分布式推理与投机执行</span><a href="#course-vllm">回到课首 ↑</a></p>
+
+<details id="chapter-vllm-16" class="outline-chapter" data-keys="">
+<summary><span>16</span><strong>张量并行的进程组与单卡容量</strong><small>规划中</small></summary>
+<p class="chapter-points">逐卡权重和 KV 头 · 块池与工作区 · 集合通信的命令顺序 · 最慢参与者与迭代时间</p>
+
+</details>
+
+<details id="chapter-vllm-17" class="outline-chapter" data-keys="">
+<summary><span>17</span><strong>MoE 路由与专家通信</strong><small>规划中</small></summary>
+<p class="chapter-points">专家输入的重排 · 不等长分发与回送 · 空批和同步 · 负载偏斜与关键路径</p>
+
+</details>
+
+<details id="chapter-vllm-18" class="outline-chapter" data-keys="">
+<summary><span>18</span><strong>投机解码的验证与提交</strong><small>规划中</small></summary>
+<p class="chapter-points">草稿来源和验证算法 · 贪心与随机采样 · 拒绝、全接受和提前停止 · 回退与缓存归还</p>
+
+</details>
+
+<details id="chapter-vllm-19" class="outline-chapter" data-keys="kv connector">
+<summary><span>19</span><strong>Prefill-Decode 分离与 KV Connector</strong><small>规划中</small></summary>
+<p class="chapter-points">注册与匹配 · 页传输和目标端可读 · 异步完成与引用释放 · 传输失败和重试</p>
+
+</details>
+
+<p id="topic-vllm-6" class="outline-topic"><span>工作负载与后端扩展</span><a href="#course-vllm">回到课首 ↑</a></p>
+
+<details id="chapter-vllm-20" class="outline-chapter" data-keys="">
+<summary><span>20</span><strong>多 LoRA 混批与适配器切换</strong><small>规划中</small></summary>
+<p class="chapter-points">适配器装载和驻留上限 · 请求到适配器的映射 · 批内计算和缓存身份 · 冷热切换开销</p>
+
+</details>
+
+<details id="chapter-vllm-21" class="outline-chapter" data-keys="">
+<summary><span>21</span><strong>多模态输入与编码器缓存</strong><small>规划中</small></summary>
+<p class="chapter-points">预处理与占位位置 · 编码器预算 · 跨请求缓存和输入身份 · 视觉表示进入解码器的路径</p>
+
+</details>
+
+<details id="chapter-vllm-22" class="outline-chapter" data-keys="">
+<summary><span>22</span><strong>量化权重的装载与内核选择</strong><small>规划中</small></summary>
+<p class="chapter-points">检查点格式与量化配置 · 打包权重和尺度 · 设备约束和回退 · 分数偏差与执行证据</p>
+
+</details>
+
+<details id="chapter-vllm-23" class="outline-chapter" data-keys="">
+<summary><span>23</span><strong>vLLM Ascend 与设备插件边界</strong><small>规划中</small></summary>
+<p class="chapter-points">平台注册和执行器选择 · 张量布局与通信 · 同一层的设备差异 · 独立环境的比较条件</p>
+
+</details>
+
+<details id="chapter-vllm-24" class="outline-chapter" data-keys="">
+<summary><span>24</span><strong>TensorRT-LLM 与 vLLM 的执行路径对读</strong><small>规划中</small></summary>
+<p class="chapter-points">模型表示和构建时机 · 运行时批次与注意力分派 · 编译和重放的边界 · 同一请求的可比证据</p>
+
+</details>
+
+<p id="topic-vllm-7" class="outline-topic"><span>引擎修改与服务回归</span><a href="#course-vllm">回到课首 ↑</a></p>
+
+<details id="chapter-vllm-25" class="outline-chapter" data-keys="">
+<summary><span>25</span><strong>调度策略与编译参数的受控修改</strong><small>规划中</small></summary>
+<p class="chapter-points">最小触发序列 · 未触发的对照 · 输出、进度与公平性 · 取消后的资源归还</p>
+
+</details>
+
+<details id="chapter-vllm-26" class="outline-chapter" data-keys="">
+<summary><span>26</span><strong>从单步加速到服务性能回归</strong><small>规划中</small></summary>
+<p class="chapter-points">固定到达序列和输出约束 · 冷启动与稳态 · 首词、逐词间隔和尾延迟 · 负载变化后的性能退化</p>
+
+</details>
+
+</details>
+
+<details id="course-inference-optimization" class="outline-course" data-keys="推理编译">
+<summary>推理优化与编译 <small>· 18 章</small></summary>
+
+算子选择、低精度、图分段、形状特化、CUDA Graph 与端到端验证
+
+<nav class="topic-jumps" aria-label="推理优化与编译的专题"><a href="#topic-inference-optimization-1">模型执行与算子选择</a><a href="#topic-inference-optimization-2">低精度执行与融合</a><a href="#topic-inference-optimization-3">从动态图到可重放程序</a><a href="#topic-inference-optimization-4">跨层优化的验证</a></nav>
+
+<p id="topic-inference-optimization-1" class="outline-topic"><span>模型执行与算子选择</span><a href="#course-inference-optimization">回到课首 ↑</a></p>
+
+<details id="chapter-inference-optimization-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>一次前向的模型图与设备轨迹</strong><small>规划中</small></summary>
+<p class="chapter-points">解码器的输入和输出 · 宿主调度与图外采样 · 生成内核、库与专用算子 · 从调用次数识别重复工作</p>
+
+</details>
+
+<details id="chapter-inference-optimization-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>推理 GEMM 的形状与实现选择</strong><small>规划中</small></summary>
+<p class="chapter-points">从矩阵向量积到矩阵乘法 · 小批量与归约并行 · 融合投影与权重重排 · 填充比例与有效吞吐</p>
+
+</details>
+
+<details id="chapter-inference-optimization-3" class="outline-chapter" data-keys="flashattention">
+<summary><span>3</span><strong>FlashAttention 的分块与在线归一化</strong><small>规划中</small></summary>
+<p class="chapter-points">注意力中间矩阵的访存代价 · 最大值与归一化因子的递推 · 因果分块与片上存储 · 与标准实现的数值比较</p>
+
+</details>
+
+<details id="chapter-inference-optimization-4" class="outline-chapter" data-keys="split-kv">
+<summary><span>4</span><strong>变长解码与 Split-KV 并行</strong><small>规划中</small></summary>
+<p class="chapter-points">分页索引与序列边界 · 长历史的分段和归约 · GQA 的头间复用 · 并行度与中间结果开销</p>
+
+</details>
+
+<details id="chapter-inference-optimization-5" class="outline-chapter" data-keys="flashinfer">
+<summary><span>5</span><strong>FlashInfer 的注意力计划与执行</strong><small>规划中</small></summary>
+<p class="chapter-points">保留页表的批次描述 · 计划生成与工作区 · 掩码和后端选择 · 批次变化后的计划更新</p>
+
+</details>
+
+<p id="topic-inference-optimization-2" class="outline-topic"><span>低精度执行与融合</span><a href="#course-inference-optimization">回到课首 ↑</a></p>
+
+<details id="chapter-inference-optimization-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>权重量化与低比特矩阵乘法</strong><small>规划中</small></summary>
+<p class="chapter-points">分组、打包和尺度布局 · 反量化的位置 · 权重带宽与解包成本 · 小批量下的内核选择</p>
+
+</details>
+
+<details id="chapter-inference-optimization-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>激活量化与混合精度推理</strong><small>规划中</small></summary>
+<p class="chapter-points">异常通道与校准分布 · 逐 token 动态尺度 · 累加与输出精度 · 硬件支持和回退路径</p>
+
+</details>
+
+<details id="chapter-inference-optimization-8" class="outline-chapter" data-keys="低精度 kv">
+<summary><span>8</span><strong>低精度 KV Cache 的读写内核</strong><small>规划中</small></summary>
+<p class="chapter-points">追加位置的尺度更新 · 残留高精度区 · 分页布局与向量读取 · 相同容量下的可用上下文</p>
+
+</details>
+
+<details id="chapter-inference-optimization-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>归一化、位置编码与算子融合</strong><small>规划中</small></summary>
+<p class="chapter-points">残差与 RMSNorm 的数据依赖 · RoPE 和 KV 写入 · 中间张量消除 · 寄存器压力与融合边界</p>
+
+</details>
+
+<p id="topic-inference-optimization-3" class="outline-topic"><span>从动态图到可重放程序</span><a href="#course-inference-optimization">回到课首 ↑</a></p>
+
+<details id="chapter-inference-optimization-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>TorchDynamo 图捕获与推理图分段</strong><small>规划中</small></summary>
+<p class="chapter-points">守卫、断图和重编译 · 后端主动分区 · 自定义操作与副作用 · 图内外的状态依赖</p>
+
+</details>
+
+<details id="chapter-inference-optimization-11" class="outline-chapter" data-keys="形状分桶">
+<summary><span>11</span><strong>动态形状特化与分桶</strong><small>规划中</small></summary>
+<p class="chapter-points">有效行数、历史长度和符号维 · 静态特化的复用域 · 分桶边界与填充代价 · 首次编译的摊销</p>
+
+</details>
+
+<details id="chapter-inference-optimization-12" class="outline-chapter" data-keys="">
+<summary><span>12</span><strong>Inductor 代码生成与库调用</strong><small>规划中</small></summary>
+<p class="chapter-points">分解、融合与调度 · 包装代码和外部库 · Triton 内核与启动参数 · 编译缓存的命中条件</p>
+
+</details>
+
+<details id="chapter-inference-optimization-13" class="outline-chapter" data-keys="cuda graph">
+<summary><span>13</span><strong>CUDA Graph 捕获与重放</strong><small>规划中</small></summary>
+<p class="chapter-points">提交开销与重放收益 · 持久地址和可变内容 · 捕获安全与内存池 · 整图、分段和普通执行</p>
+
+</details>
+
+<details id="chapter-inference-optimization-14" class="outline-chapter" data-keys="">
+<summary><span>14</span><strong>异步流水与主机设备重叠</strong><small>规划中</small></summary>
+<p class="chapter-points">准备下一批的输入依赖 · 流、事件和缓冲区寿命 · 结果回收与延迟采样 · 从时间线区分等待和隐藏</p>
+
+</details>
+
+<p id="topic-inference-optimization-4" class="outline-topic"><span>跨层优化的验证</span><a href="#course-inference-optimization">回到课首 ↑</a></p>
+
+<details id="chapter-inference-optimization-15" class="outline-chapter" data-keys="">
+<summary><span>15</span><strong>变长验证与多分支执行</strong><small>规划中</small></summary>
+<p class="chapter-points">投机验证的候选行 · 合法填充与副作用 · 动态接受长度对重放的限制 · 回退后的可读状态</p>
+
+</details>
+
+<details id="chapter-inference-optimization-16" class="outline-chapter" data-keys="">
+<summary><span>16</span><strong>异构后端的执行路径与精度</strong><small>规划中</small></summary>
+<p class="chapter-points">同一逻辑批次的硬件布局 · 设备专用算子与回退 · 格式转换及同步开销 · 误差与端到端差异</p>
+
+</details>
+
+<details id="chapter-inference-optimization-17" class="outline-chapter" data-keys="">
+<summary><span>17</span><strong>相邻两轮推理的全模型追踪</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>两轮请求的进度表</b>　成员增删与批内位置 · 缓存映射和填充行</p>
+<p class="chapter-points"><b>一次完整的设备执行</b>　分图到设备调用的逐层对应 · 外部库和专用 Attention · 从 logits 到下一轮输入</p>
+
+</details>
+
+<details id="chapter-inference-optimization-18" class="outline-chapter" data-keys="">
+<summary><span>18</span><strong>前缀缓存与形状分桶的联合实验</strong><small>规划中</small></summary>
+<p class="chapter-points">原始配置与两项优化的四组对照 · 命中率和实际计算量 · 稳态收益与冷启动 · 到达分布变化后的服务指标</p>
+
+</details>
 
 </details>
 
 ## 8　自动优化与软硬件协同
 
-<details>
+<details id="course-discrete-optimization" class="outline-course" data-keys="搜索空间、离散优化、动态规划、整数规划、线性规划、对偶、ILP、最小割、复杂度、近似算法">
 <summary>离散优化与编译决策 <small>· 8 章</small></summary>
 
 动态规划、图算法、网络流与割、线性对偶、整数与约束优化、求解代价、近似与误差界
 
-1. 从程序选择到优化问题
-2. 动态规划与图算法
-3. 树、共享图和状态大小
-4. 流、割与划分
-5. 线性松弛与对偶证书
-6. 整数与约束优化
-7. 求解器实际在做什么
-8. 复杂度与近似
+<p id="topic-discrete-optimization-1" class="outline-topic"><span>动态规划、共享图与网络流</span></p>
+
+<details id="chapter-discrete-optimization-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>从程序选择到优化问题</strong><small>规划中</small></summary>
+<p class="chapter-points">决策变量和可行域 · 硬约束与软目标 · 多目标和 Pareto 前沿 · 反例检查模型遗漏</p>
 
 </details>
 
-<details>
+<details id="chapter-discrete-optimization-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>动态规划与图算法</strong><small>规划中</small></summary>
+<p class="chapter-points">矩阵链和区间递推 · 最短路与有向无环图 · 树上的实现选择 · 共享子图破坏了什么</p>
+
+</details>
+
+<details id="chapter-discrete-optimization-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>共享子图如何改变动态规划的状态</strong><small>规划中</small></summary>
+<p class="chapter-points">写出树上递推所需的边界状态 · 由两个消费者构造重复计价 · 比较复制、记忆化和共享决策 · 换一条分割线后状态数怎样增长</p>
+
+</details>
+
+<details id="chapter-discrete-optimization-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>流、割与划分</strong><small>规划中</small></summary>
+<p class="chapter-points">容量与守恒 · 最大流最小割 · 计算放置和保存边界 · 超出二分模型的情形</p>
+
+</details>
+
+<p id="topic-discrete-optimization-2" class="outline-topic"><span>松弛、求解与近似保证</span></p>
+
+<details id="chapter-discrete-optimization-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>线性松弛与对偶证书</strong><small>规划中</small></summary>
+<p class="chapter-points">可行域、目标与松弛 · 原问题和对偶的可行解如何给出界 · 互补松弛和不可行证书 · 与 循环变换与多面体编译 的仿射约束对读</p>
+
+</details>
+
+<details id="chapter-discrete-optimization-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>整数与约束优化</strong><small>规划中</small></summary>
+<p class="chapter-points">二元变量和互斥 · 时间、内存与资源限制 · 整数规划和约束求解 · 下界与最优性间隙 · 用一份分块传输分别比较时间展开、先选路后排序和约束搜索</p>
+
+</details>
+
+<details id="chapter-discrete-optimization-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>分支定界、割与最优性间隙</strong><small>规划中</small></summary>
+<p class="chapter-points">变量传播与分支 · 分支定界和割 · 对称性与等价编码 · 超时仍有可行解时怎样报告 · 将解映回原始程序核验</p>
+
+</details>
+
+<details id="chapter-discrete-optimization-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>复杂度与近似</strong><small>规划中</small></summary>
+<p class="chapter-points">归约和问题难度 · 贪心算法及其反例 · 松弛与舍入 · 分解、限时求解和解的质量</p>
+
+</details>
+
+</details>
+
+<details id="course-performance-modeling" class="outline-course" data-keys="性能建模、性能模型、性能预测、Cost Model、代价模型、统计推断、性能计数器">
 <summary>性能测量与建模 <small>· 9 章</small></summary>
 
 测量边界、统计推断、算力与带宽、时延吞吐、组合性能、模型校准、样本外预测与反事实
 
-1. 测量的对象和边界
-2. 一份计时样本能说明什么
-3. 两个版本的差异能否复现
-4. 工作量、流量和上界
-5. 从下界到机器瓶颈
-6. 从资源推时间
-7. 组合程序的性能
-8. 不稳定输入与服务时间
-9. 模型校准与预测
+<p id="topic-performance-modeling-1" class="outline-topic"><span>计时、抽样与版本比较</span></p>
+
+<details id="chapter-performance-modeling-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>测量的对象和边界</strong><small>规划中</small></summary>
+<p class="chapter-points">端到端、设备与单个内核 · 异步计时和同步位置 · 预热、缓存和首次编译 · 如何选基线</p>
 
 </details>
 
-<details>
+<details id="chapter-performance-modeling-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>计时分布与测量偏差</strong><small>规划中</small></summary>
+<p class="chapter-points">区分均值、中位数和尾分位数 · 单个版本反复运行的分布 · 预热、频率漂移、并发与异常值 · 识别相邻样本的相关性 · 选定抽样单位，估计不确定性</p>
+
+</details>
+
+<details id="chapter-performance-modeling-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>配对实验与性能差异的估计</strong><small>规划中</small></summary>
+<p class="chapter-points">构造先测甲再测乙会得出错误排序的实验 · 按输入配对并随机化次序 · 对差值或比值估计效应量和区间 · 处理多重比较 · 为筛出的优胜者单独复测</p>
+
+</details>
+
+<p id="topic-performance-modeling-2" class="outline-topic"><span>性能上界与资源瓶颈</span></p>
+
+<details id="chapter-performance-modeling-4" class="outline-chapter" data-keys="roofline">
+<summary><span>4</span><strong>工作量、流量与 Roofline 上界</strong><small>规划中</small></summary>
+<p class="chapter-points">有效计算与实际指令 · 不同层次的字节数 · 算术强度与 Roofline · 达不到上界的原因</p>
+
+</details>
+
+<details id="chapter-performance-modeling-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>从下界到机器瓶颈</strong><small>规划中</small></summary>
+<p class="chapter-points">算法最少搬运量、程序请求流量和实际链路字节 · 同一算术强度在不同存储层的意义 · Roofline 能排除什么 · 用相反预测设计微基准</p>
+
+</details>
+
+<details id="chapter-performance-modeling-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>从延迟、吞吐和并发推算时间</strong><small>规划中</small></summary>
+<p class="chapter-points">延迟、吞吐和排队 · 指令混合与并发 · 容量、驻留与瓶颈转移 · 分块和流水模型</p>
+
+</details>
+
+<p id="topic-performance-modeling-3" class="outline-topic"><span>组合性能与模型校准</span></p>
+
+<details id="chapter-performance-modeling-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>组合程序的性能</strong><small>规划中</small></summary>
+<p class="chapter-points">串行、并行和部分重叠 · 启动、同步与尾部 · 多设备通信 · 关键路径</p>
+
+</details>
+
+<details id="chapter-performance-modeling-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>不稳定输入与服务时间</strong><small>规划中</small></summary>
+<p class="chapter-points">从单次时延到分布 · 并发、队列与尾部 · 同步和回压 · 混合工作负载下何时失去可加性</p>
+
+</details>
+
+<details id="chapter-performance-modeling-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>模型校准与预测</strong><small>规划中</small></summary>
+<p class="chapter-points">参数辨识 · 与硬件计数器对照 · 保留未参与拟合的负载 · 绝对时间、排序错误和失效条件 · 将解析、仿真与学习模型放到同一留出集，分别检验绝对时间、排序和解释 · 用未参与校准的输入检查预测偏差与排序错误</p>
+
+</details>
+
+</details>
+
+<details id="course-autotuning" class="outline-course" data-keys="自动优化、AutoTune、Auto-tuning、Autotuning、搜索空间、程序表示学习、自动调优、代价模型、学习型编译">
 <summary>自动调优与学习型编译 <small>· 16 章</small></summary>
 
 候选空间、搜索与测量、性能模型和策略学习。用 MetaSchedule 追到整网重编译，用 MLGO 追到最终代码
 
-1. 表示调度与算法候选
-2. 空间能否包含好程序
-3. 候选从哪里来
-4. 下一次测量给谁
-5. 测量系统
-6. 从程序表示预测性能
-7. 搜索怎样改变训练数据
-8. 学习优化策略与在线适配
-9. 实现和评价调优器
+<nav class="topic-jumps" aria-label="自动调优与学习型编译的专题"><a href="#topic-autotuning-1">候选空间、搜索与预算</a><a href="#topic-autotuning-2">测量、代价模型与样本偏差</a><a href="#topic-autotuning-3">在线策略与调优器评估</a><a href="#topic-autotuning-4">学习策略进入编译器以后</a><a href="#topic-autotuning-5">调度记录怎样回到模型</a><a href="#topic-autotuning-6">在 LLVM 中替换一次策略</a></nav>
 
-**学习策略进入编译器以后**
+<p id="topic-autotuning-1" class="outline-topic"><span>候选空间、搜索与预算</span><a href="#course-autotuning">回到课首 ↑</a></p>
 
-10. 怎样描述候选程序
-11. 一项在线决策的代价
-12. 寄存器驱逐与延迟反馈
-
-**调度记录怎样回到模型**
-
-13. 从模型中提取调优任务
-14. 找到记录以后
-
-**在 LLVM 中替换一次策略**
-
-15. 谁提供训练样本
-16. 模型输出怎样改变代码
+<details id="chapter-autotuning-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>表示调度与算法候选</strong><small>规划中</small></summary>
+<p class="chapter-points">配置向量、变换轨迹和程序草图 · 算法族与库选择 · 同一程序的多种编码和一种编码的合法取值 · 从表示还原可编译程序</p>
 
 </details>
 
-<details>
+<details id="chapter-autotuning-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>候选空间的覆盖与表达能力</strong><small>规划中</small></summary>
+<p class="chapter-points">从调度轨迹生成候选 · 等价去重、非法剪枝与硬件可行性 · 与人工强基线比较空间的上限 · 找到无法表达的方案</p>
+
+</details>
+
+<details id="chapter-autotuning-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>调度候选的生成与搜索</strong><small>规划中</small></summary>
+<p class="chapter-points">从网格和随机基线出发 · 设计邻域、变异、交叉和束搜索 · 比较哪些候选可以互相到达 · 在已知全部测量的空间重放搜索，定位局部最优和过早收敛</p>
+
+</details>
+
+<details id="chapter-autotuning-4" class="outline-chapter" data-keys="贝叶斯优化、bayesian optimization">
+<summary><span>4</span><strong>怎样在探索与利用之间分配测量预算</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>多臂老虎机</b>　只揭示已测候选的结果 · 探索与利用 · 把下一次测量给哪个候选</p>
+<p class="chapter-points"><b>贝叶斯优化</b>　用代理模型从已测配置推测未测配置 · 由预测与不确定性构造采集函数</p>
+<p class="chapter-points"><b>两种测量预算</b>　批量选择、延迟反馈和提前停止 · 比较按试验次数与按总时间分配预算</p>
+
+</details>
+
+<p id="topic-autotuning-2" class="outline-topic"><span>测量、代价模型与样本偏差</span><a href="#course-autotuning">回到课首 ↑</a></p>
+
+<details id="chapter-autotuning-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>测量系统</strong><small>规划中</small></summary>
+<p class="chapter-points">编译与运行队列 · 失败和超时 · 噪声与重复测量 · 数据库和记录复用</p>
+
+</details>
+
+<details id="chapter-autotuning-6" class="outline-chapter" data-keys="cost model">
+<summary><span>6</span><strong>从程序表示预测性能</strong><small>规划中</small></summary>
+<p class="chapter-points">用一对算术量相同、访存不同的程序比较手工特征、循环树和依赖图 · 研究程序表示学习怎样保留循环次序、复用和目标特征 · 时间回归与成对排序 · 从预测分布估计不确定性</p>
+
+</details>
+
+<details id="chapter-autotuning-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>搜索怎样改变训练数据</strong><small>规划中</small></summary>
+<p class="chapter-points">训练样本由先前的选择决定 · 按程序族、形状和目标留出 · 检查预测区间的覆盖率和排序误差 · 主动采样与跨设备校准 · 比较模型选中程序和实测最优程序的差距</p>
+
+</details>
+
+<p id="topic-autotuning-3" class="outline-topic"><span>在线策略与调优器评估</span><a href="#course-autotuning">回到课首 ↑</a></p>
+
+<details id="chapter-autotuning-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>学习优化策略与在线适配</strong><small>规划中</small></summary>
+<p class="chapter-points">从给完整程序打分到逐步选择变换 · 用依赖和资源分析排除不可行的动作 · 把最终时间反馈给一串决定 · 冷启动、输入分桶与长尾 · 重调和切换的开销</p>
+
+</details>
+
+<details id="chapter-autotuning-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>实现和评价调优器</strong><small>规划中</small></summary>
+<p class="chapter-points">小空间的真实最优解 · 相同预算下比较 · 分别替换候选、模型和搜索器 · 错失最优的原因</p>
+
+</details>
+
+<p id="topic-autotuning-4" class="outline-topic"><span>学习策略进入编译器以后</span><a href="#course-autotuning">回到课首 ↑</a></p>
+
+<details id="chapter-autotuning-10" class="outline-chapter" data-keys="ansor、autotvm">
+<summary><span>10</span><strong>从 AutoTVM 模板到 Ansor 与 MetaSchedule</strong><small>规划中</small></summary>
+<p class="chapter-points">模板调优、Ansor 的分层候选和 MetaSchedule 的采样轨迹 · 固定内核对照表达范围、采样分布与回放</p>
+
+</details>
+
+<details id="chapter-autotuning-11" class="outline-chapter" data-keys="mlgo">
+<summary><span>11</span><strong>MLGO 内联决策的收益与开销</strong><small>规划中</small></summary>
+<p class="chapter-points">以 MLGO 的内联决策为例 · 从调用点提取特征 · 分离必须满足的条件与可预测的策略 · 代码大小、后续机会和推理耗时</p>
+
+</details>
+
+<details id="chapter-autotuning-12" class="outline-chapter" data-keys="">
+<summary><span>12</span><strong>寄存器驱逐与延迟反馈</strong><small>规划中</small></summary>
+<p class="chapter-points">面对同一组活跃区间构造合法候选 · 比较启发式和学习策略 · 驱逐怎样改变后续状态 · 分开统计溢出、最终代码质量与编译时间</p>
+
+</details>
+
+<p id="topic-autotuning-5" class="outline-topic"><span>调度记录怎样回到模型</span><a href="#course-autotuning">回到课首 ↑</a></p>
+
+<details id="chapter-autotuning-13" class="outline-chapter" data-keys="metaschedule">
+<summary><span>13</span><strong>从模型中提取调优任务</strong><small>规划中</small></summary>
+<p class="chapter-points">在 TVM 中追一个 Relax 调用与相应 PrimFunc · 任务抽取、重复次数与目标信息 · 哪些算子没有进入调优 · 由原语轨迹还原实际候选</p>
+
+</details>
+
+<details id="chapter-autotuning-14" class="outline-chapter" data-keys="调优记录">
+<summary><span>14</span><strong>调优记录的匹配、复用与模型重编译</strong><small>规划中</small></summary>
+<p class="chapter-points">从生成、构建、测量到数据库键与查询 · 比较匹配、失配和缺失记录 · 重新构建模型，核实实际进入目标代码的版本 · 对照单核排名和整网变化</p>
+
+</details>
+
+<p id="topic-autotuning-6" class="outline-topic"><span>在 LLVM 中替换一次策略</span><a href="#course-autotuning">回到课首 ↑</a></p>
+
+<details id="chapter-autotuning-15" class="outline-chapter" data-keys="策略学习">
+<summary><span>15</span><strong>MLGO 的训练样本与延迟奖励</strong><small>规划中</small></summary>
+<p class="chapter-points">从 MLGO 内联或寄存器驱逐的一项决定追特征、合法动作、记录和延迟奖励 · 划分程序族，复核样本缺失与策略偏差 · 分清编译器内采集与外部训练</p>
+
+</details>
+
+<details id="chapter-autotuning-16" class="outline-chapter" data-keys="">
+<summary><span>16</span><strong>模型输出怎样改变代码</strong><small>规划中</small></summary>
+<p class="chapter-points">核实模型加载、调用和异常处理 · 在可比预算下切换启发式与学习策略 · 回查一处实际改变的调用点或溢出 · 统计代码质量、编译开销及未见程序上的退化</p>
+
+</details>
+
+</details>
+
+<details id="course-program-synthesis" class="outline-course" data-keys="程序合成、生成式编译、超优化、程序综合、张量程序超优化、生成式优化">
 <summary>程序综合与生成式优化 <small>· 8 章</small></summary>
 
 规格、枚举与剪枝、SMT 和反例引导合成、超优化、张量程序搜索、生成式优化和独立验证
 
-1. 规格与程序空间
-2. 枚举与约束合成
-3. 受限指令集的超优化
-4. 反例引导的合成
-5. 张量程序超优化与多层搜索
-6. 验证与剪枝的代价
-7. 生成模型参与优化
-8. 如何评价一次生成式优化
+<p id="topic-program-synthesis-1" class="outline-topic"><span>规格、枚举与反例引导</span></p>
+
+<details id="chapter-program-synthesis-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>规格与程序空间</strong><small>规划中</small></summary>
+<p class="chapter-points">等式、例子和类型 · 文法与程序草图 · 语义等价与代价 · 搜索范围的选择</p>
 
 </details>
 
-<details>
+<details id="chapter-program-synthesis-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>枚举与约束合成</strong><small>规划中</small></summary>
+<p class="chapter-points">自底向上生成 · 去除等价候选 · 约束编码 · 局部超优化</p>
+
+</details>
+
+<details id="chapter-program-synthesis-3" class="outline-chapter" data-keys="superoptimization">
+<summary><span>3</span><strong>受限指令集的超优化</strong><small>规划中</small></summary>
+<p class="chapter-points">取固定宽度的短整数程序 · 枚举到代价界 · 以语义剪枝 · 对溢出和未定义条件生成验证式 · 报告最优性在哪个空间成立</p>
+
+</details>
+
+<details id="chapter-program-synthesis-4" class="outline-chapter" data-keys="cegis">
+<summary><span>4</span><strong>反例引导的归纳合成 CEGIS</strong><small>规划中</small></summary>
+<p class="chapter-points">生成、检查与细化 · 从反例排除一类候选 · 证明失败与求解未知 · 有限测试的边界</p>
+
+</details>
+
+<p id="topic-program-synthesis-2" class="outline-topic"><span>张量程序搜索与验证</span></p>
+
+<details id="chapter-program-synthesis-5" class="outline-chapter" data-keys="mirage">
+<summary><span>5</span><strong>张量程序超优化与多层搜索</strong><small>规划中</small></summary>
+<p class="chapter-points">候选如何同时改变图、分块和局部计算 · 与等价饱和、模板选择、调度搜索分别比较 · 形状、共享和存储怎样限制候选 · 以 Mirage 追踪多层程序表示、搜索剪枝和概率验证各自的限制</p>
+
+</details>
+
+<details id="chapter-program-synthesis-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>验证与剪枝的代价</strong><small>规划中</small></summary>
+<p class="chapter-points">廉价指纹、数值筛选与证明条件 · 误拒绝和误接受 · 求解超时、生成失败与真实错误 · 将剩余候选独立编译计时</p>
+
+</details>
+
+<p id="topic-program-synthesis-3" class="outline-topic"><span>生成模型与优化评估</span></p>
+
+<details id="chapter-program-synthesis-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>生成模型参与优化</strong><small>规划中</small></summary>
+<p class="chapter-points">生成调度、IR 或设备代码 · 提供机器约束 · 编译诊断和性能反馈 · 候选修复与复查</p>
+
+</details>
+
+<details id="chapter-program-synthesis-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>如何评价一次生成式优化</strong><small>规划中</small></summary>
+<p class="chapter-points">固定模型和搜索预算 · 隔离工具与反馈贡献 · 隐藏输入和独立验证 · 失败样本、成本与泛化</p>
+
+</details>
+
+</details>
+
+<details id="course-architecture-simulation" class="outline-course" data-keys="性能仿真、架构仿真、软硬件协同、设计空间探索、体系结构仿真、软硬件协同设计">
 <summary>体系结构仿真与软硬件协同设计 <small>· 15 章</small></summary>
 
 功能与时序模型、GPU 和阵列建模、能耗面积、仿真校准、Gemmini、Timeloop 与 Accelergy、编译与硬件联合搜索
 
-**机器模型与证据**
+<p id="topic-architecture-simulation-1" class="outline-topic"><span>机器模型与证据</span></p>
 
-1. 仿真要回答什么
-2. 构造时序模型
-3. GPU 仿真
-4. 阵列与数据流建模
-5. 从部件活动到能耗面积
-6. 校准与可信范围
-
-**架构与映射的联合选择**
-
-7. 硬件设计空间探索
-8. 编译映射与硬件联合搜索
-9. 改变机器后哪些证据还可用
-10. 提出一种新硬件能力
-
-**从参数化阵列到硬件表示**
-
-11. 改变一台可生成的机器
-12. 把同一设计写进两种模型
-13. 生成计算程序和生成硬件
-
-**修改阵列后重新选择程序**
-
-14. 从生成器参数到软件接口
-15. 验证机器和映射各自的贡献
+<details id="chapter-architecture-simulation-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>仿真要回答什么</strong><small>规划中</small></summary>
+<p class="chapter-points">功能模拟与计数模型 · 离散事件、轨迹驱动和逐周期模拟 · 所需粒度与可用数据</p>
 
 </details>
 
-<details>
+<details id="chapter-architecture-simulation-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>构造时序模型</strong><small>规划中</small></summary>
+<p class="chapter-points">队列、流水级和事件 · 容量与仲裁 · 背压与并发请求 · 用极小程序手工核对</p>
+
+</details>
+
+<details id="chapter-architecture-simulation-3" class="outline-chapter" data-keys="accel-sim">
+<summary><span>3</span><strong>GPU 仿真</strong><small>规划中</small></summary>
+<p class="chapter-points">沿 Accel-Sim 分析轨迹 · 指令调度与执行资源 · 缓存和显存 · 旧轨迹不能回答的架构变化 · 独立核对一次指令计数和一次访存预测 · 在未参与校准的内核检验瓶颈归因</p>
+
+</details>
+
+<details id="chapter-architecture-simulation-4" class="outline-chapter" data-keys="timeloop">
+<summary><span>4</span><strong>阵列与数据流建模</strong><small>规划中</small></summary>
+<p class="chapter-points">用 Timeloop 表达层次存储和映射 · 空间展开、复用与传输 · 用 Accelergy 估计能耗 · 面积和工艺假设</p>
+
+</details>
+
+<details id="chapter-architecture-simulation-5" class="outline-chapter" data-keys="accelergy">
+<summary><span>5</span><strong>从部件活动到能耗面积</strong><small>规划中</small></summary>
+<p class="chapter-points">访问计数与事件能量 · 静态和动态部分 · 工艺、频率与内存模型假设 · 误差怎样影响设计排序</p>
+
+</details>
+
+<details id="chapter-architecture-simulation-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>校准与可信范围</strong><small>规划中</small></summary>
+<p class="chapter-points">组件微基准 · 端到端误差与误差抵消 · 设计排序是否可靠 · 未参与校准的工作负载</p>
+
+</details>
+
+<p id="topic-architecture-simulation-2" class="outline-topic"><span>架构与映射的联合选择</span></p>
+
+<details id="chapter-architecture-simulation-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>硬件设计空间探索</strong><small>规划中</small></summary>
+<p class="chapter-points">算力、容量、端口和互连 · 面积、功耗和带宽预算 · 支配关系和 Pareto 前沿</p>
+
+</details>
+
+<details id="chapter-architecture-simulation-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>编译映射与硬件联合搜索</strong><small>规划中</small></summary>
+<p class="chapter-points">固定映射的对照 · 为每台机器分配搜索预算 · 搜索误差与模拟误差 · 多负载稳健性</p>
+
+</details>
+
+<details id="chapter-architecture-simulation-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>改变机器后哪些证据还可用</strong><small>规划中</small></summary>
+<p class="chapter-points">固定轨迹回放和重新编译分别回答什么 · 改动指令、同步与存储后检验旧映射 · 每种硬件独立优化和等预算比较 · 不确定参数的敏感性</p>
+
+</details>
+
+<details id="chapter-architecture-simulation-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>提出一种新硬件能力</strong><small>规划中</small></summary>
+<p class="chapter-points">提出指令粒度、同步或存储扩展 · 给 IR 增加表达能力 · 重新选择映射 · 与只改软件的基线比较 · 未见负载和敏感性分析</p>
+
+</details>
+
+<p id="topic-architecture-simulation-3" class="outline-topic"><span>从参数化阵列到硬件表示</span></p>
+
+<details id="chapter-architecture-simulation-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>Gemmini 的阵列与存储参数</strong><small>规划中</small></summary>
+<p class="chapter-points">从 Gemmini 选定阵列参数、片上容量与数据流 · 手推分块和供数限制 · 修改参数后重新检查软件接口</p>
+
+</details>
+
+<details id="chapter-architecture-simulation-12" class="outline-chapter" data-keys="">
+<summary><span>12</span><strong>用 Timeloop 与 Accelergy 对照映射和能耗</strong><small>规划中</small></summary>
+<p class="chapter-points">用 Timeloop 与 Accelergy 对照映射、部件活动和能耗估计 · 与独立事件轨迹对齐 · 指出参数无法对应的部分</p>
+
+</details>
+
+<details id="chapter-architecture-simulation-13" class="outline-chapter" data-keys="circt、高层次综合">
+<summary><span>13</span><strong>用 CIRCT 对照硬件生成和程序生成</strong><small>规划中</small></summary>
+<p class="chapter-points">用 CIRCT 的硬件表示读一个寄存器与组合逻辑片段 · 追踪状态、端口和时钟 · 同一数据依赖在时间复用、空间展开和流水电路中的不同含义</p>
+
+</details>
+
+<p id="topic-architecture-simulation-4" class="outline-topic"><span>修改阵列后重新选择程序</span></p>
+
+<details id="chapter-architecture-simulation-14" class="outline-chapter" data-keys="gemmini">
+<summary><span>14</span><strong>从生成器参数到软件接口</strong><small>规划中</small></summary>
+<p class="chapter-points">以第六部的 Gemmini 基线固定计算、输入与精度 · 只改一项阵列或存储参数 · 重新生成硬件与软件配置，核对头文件和映射限制 · 找出旧程序先失效的地方</p>
+
+</details>
+
+<details id="chapter-architecture-simulation-15" class="outline-chapter" data-keys="">
+<summary><span>15</span><strong>验证机器和映射各自的贡献</strong><small>规划中</small></summary>
+<p class="chapter-points">对可行组合分别保留旧映射和重新调优的映射 · 对齐功能结果与动作计数 · 对照周期模型和独立轨迹 · 在留出形状上辨别预测误差与错误排序</p>
+
+</details>
+
+</details>
+
+<details id="course-research-methods" class="outline-course" data-keys="研究方法、论文阅读、复现、消融、负结果、研究设计">
 <summary>研究方法与独立课题 <small>· 7 章</small></summary>
 
 文献与原始证据、理论命题、算法和系统研究、复现与反驳、公开可检验的独立课题
 
-1. 从文献到可检验的问题
-2. 复现一条结论
-3. 理论研究
-4. 算法研究
-5. 系统研究
-6. 迁移、反例与负结果
-7. 独立课题与研究交流
+<p id="topic-research-methods-1" class="outline-topic"><span>阅读、提问与复现</span></p>
+
+<details id="chapter-research-methods-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>从文献到可检验的问题</strong><small>规划中</small></summary>
+<p class="chapter-points">追回原始定义、前置工作与代码 · 复原论文的关键实验 · 找到未覆盖的输入 · 写出能推翻主张的观察</p>
+
+</details>
+
+<details id="chapter-research-methods-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>复现一条结论</strong><small>规划中</small></summary>
+<p class="chapter-points">区分方法、实现与实验环境 · 固定基线和评价口径 · 复原一张关键表或证明中的关键界 · 对无法重现的环节给出可继续检验的解释</p>
+
+</details>
+
+<p id="topic-research-methods-2" class="outline-topic"><span>理论、算法与系统研究</span></p>
+
+<details id="chapter-research-methods-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>理论研究中的反例与构造性证明</strong><small>规划中</small></summary>
+<p class="chapter-points">必要条件和充分条件 · 最小反例 · 构造性证明和复杂度界 · 含共享使用者的融合规则 · 只有论文与模型时用手算、穷举和证明分别检验什么</p>
+
+</details>
+
+<details id="chapter-research-methods-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>算法研究中的精确解与近似质量</strong><small>规划中</small></summary>
+<p class="chapter-points">小规模精确解 · 有竞争力的基线 · 搜索误差与表示损失 · 近似质量和计算预算</p>
+
+</details>
+
+<details id="chapter-research-methods-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>系统研究中的实现、对照与消融</strong><small>规划中</small></summary>
+<p class="chapter-points">在真实编译器中实现可开关的修改 · 记录首次分歧 · 对照、消融与负结果 · 跨负载和目标复验</p>
+
+</details>
+
+<p id="topic-research-methods-3" class="outline-topic"><span>负结果与独立课题</span></p>
+
+<details id="chapter-research-methods-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>迁移、反例与负结果</strong><small>规划中</small></summary>
+<p class="chapter-points">换模型、机器、输入分布和预算 · 哪个主张应当仍成立 · 何时应缩小结论范围 · 补充验证和替代解释 · 保留反例和失败材料</p>
+
+</details>
+
+<details id="chapter-research-methods-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>独立课题与研究交流</strong><small>规划中</small></summary>
+<p class="chapter-points">把问题、方法和证据组织成论证 · 可复现材料 · 局限和替代解释 · 换人复核与后续工作 · 将独立复现所需的输入、运行条件和未解决的反例随文交付</p>
+
+</details>
 
 </details>

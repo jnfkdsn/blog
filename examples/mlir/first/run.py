@@ -27,6 +27,27 @@ def save(name, data):
     (OUT / name).write_text(data.rstrip() + "\n", encoding="utf-8")
 
 
+def check_same_target(bin_dir, lowered, llvm):
+    """Keep both sides of the export, then isolate the LLVM verifier's rule."""
+    dialect = re.search(r"  llvm.func @same_target\(.*?\n  }", lowered, re.S).group()
+    exported = re.search(r"define i32 @same_target\(.*?\n}", llvm, re.S).group()
+    assert re.search(r"llvm.cond_br %\w+, \^(\w+)\(.*?\), \^\1\(", dialect)
+    yes, no = re.search(r"br i1 %\w+, label (%\w+), label (%\w+)", exported).groups()
+    assert yes != no and f"br label {yes}" in exported
+    wrong = """define i32 @duplicate(i1 %c, i32 %a, i32 %b) {
+entry:
+  br i1 %c, label %join, label %join
+join:
+  %v = phi i32 [ %a, %entry ], [ %b, %entry ]
+  ret i32 %v
+}"""
+    cmd = (bin_dir / "llc", "-o", "-")
+    error = run(*cmd, ir=wrong, error="different incoming values")
+    run(*cmd, ir=wrong.replace("[ %b,", "[ %a,"))
+    save("same-target.txt", "\n\n".join([dialect, exported, wrong, error,
+                                          "Repeating %a on both edges: accepted."]))
+
+
 def compile_cpu(bin_dir, name, ir, tensor=False, keep_cf=True):
     """Keep only the textual IR and a local shared object, never execute the negative inputs."""
     libraries = []
@@ -57,6 +78,8 @@ def compile_cpu(bin_dir, name, ir, tensor=False, keep_cf=True):
     lowered = run(bin_dir / "mlir-opt", "--convert-to-llvm", "--reconcile-unrealized-casts",
                   "--verify-each", ir=cfg)
     llvm = run(bin_dir / "mlir-translate", "--mlir-to-llvmir", ir=lowered)
+    if name == "choices":
+        check_same_target(bin_dir, lowered, llvm)
     if name.startswith("source-"):
         save(name + ".ll", llvm)
     obj = RUN / (name + ".o")

@@ -1,7 +1,8 @@
 ---
 description: 让不同的边把原值和新值交给同一个出口。
+keywords: cf.cond_br、后继实参、LLVM phi
 title: SSA 与块参数
-updated: 2026-12-15
+updated: 2026-12-16
 pageClass: compact-tables mlir-intro
 ---
 
@@ -18,9 +19,9 @@ fn choose(c: bool, x: i32) -> i32 {
 
 从源程序看，最后一行要读 x。进入 MLIR 以后，原来的参数 `%x` 和加法的结果 `%inc` 已经是两个不同的值。假设要在两条路汇合以后写下 `func.return`（简写为 `return`），它只有一个输入位置。**这个位置该引用哪个定义？**
 
-分别在两侧写返回很容易，真侧返回 `%inc`，假侧返回 `%x`。难的是让后面一整段计算只写一次。已经读过[传统编译里的支配与合流](../../traditional-compiler/control-flow/ssa.md)的读者，可以先想象那个 φ，再看 MLIR 把它拆到了什么地方。
+分别在两侧写返回很容易，真侧返回 `%inc`，假侧返回 `%x`。难的是让后面一整段计算只写一次。已经读过[传统编译里的支配与合流](../../traditional-compiler/control-flow/dominance.md)的读者，可以先想象那个 φ，再看 MLIR 把它拆到了什么地方。
 
-## 一个公共出口
+## 公共出口可以使用哪些 SSA 值 {#一个公共出口}
 
 入口末尾的 `cf.cond_br` 读取 `i1` 条件，真时去第一个目标，假时去第二个。`cf.br` 则总是去它写明的目标。它们都是结束当前块的操作。`^left`、`^right` 和 `^join` 是块的标签。
 
@@ -51,7 +52,7 @@ module {
 
 从入口到使用处的每条路径都得先经过定义，这里的定义才**支配**使用。真侧的 `%inc` 不满足，假侧根本没做过加法。入口的 `%x` 倒是随时可用，可让出口一律返回它，真侧输入 10 也会得到 10。验证器能发现前一个错误，后一个错误要拿源程序来对照。
 
-## 给汇合的块加一个参数
+## 让 cf.br 把实参交给块参数 {#给汇合的块加一个参数}
 
 每个分支在离开时都知道该交哪个数。那就让它们各自把值带到出口，让出口只用一个名字接收。
 
@@ -85,18 +86,23 @@ module {
 
 ### 原值和新值一起用
 
-把最后一行改成下面的两行。`@outside` 是一个接受并返回 `i32` 的外部函数，这里用它记录收到的数。
+让外部函数 `@outside` 记下传进来的原值。先在上面 `module {` 之后、`@choose_increment` 定义之前加入一行声明。这样验证器能找到被调用的函数，也知道它接收并返回 `i32`。
+
+```mlir
+func.func private @outside(i32) -> i32
+```
+
+再把 `@choose_increment` 的出口改成下面这样。只有 `func.call` 是新添的。
 
 ```text
 ^join(%selected: i32):
-  %old = func.call @outside(%x)
-    : (i32) -> i32
+  %old = func.call @outside(%x) : (i32) -> i32
   return %selected : i32
 ```
 
-第一次调用传入 `true, 10`。外部函数看到 10，`choose` 交回 11。第二次传入 `false, 10`，两个地方都得到 10。原输入支配出口，所以可以直接用。**需要通过块参数合在一起的，只有随路径改变的那一项。** 在[完整的 `@both`](../../../../../examples/mlir/first/choices.mlir) 中，即便外部调用的结果 `%old` 没有被使用，调用本身仍然会留下记录。
+在[实验文件](../../../../../examples/mlir/first/choices.mlir)里，为了和原函数并排比较，改过的函数取名 `@both`，`@outside` 的实现由[宿主](../../../../../examples/mlir/first/runtime.c)提供。传入 `true, 10`，外部函数看到 10，`@both` 交回 11。传入 `false, 10`，两个地方都得到 10。原输入支配出口，所以可以直接用。**需要通过块参数合在一起的，只有随路径改变的那一项。** 即便外部调用的结果 `%old` 没有被使用，调用本身仍然会留下记录。
 
-## 一条边可以直接带着实参走
+## 两条边跳到同一块，能传不同的值吗 {#一条边可以直接带着实参走}
 
 有时，甚至不必为真侧、假侧各建一个块。来看另一个程序，它从两个有符号整数里选出较小的一个。
 
@@ -137,7 +143,51 @@ Value b = br.getFalseDestOperands()[0];
 
 而在原来的 `choose_increment` 中，`%inc` 必须先在左块里算出来。不能让入口的分支直接传一个还没有在那里定义的 `%inc`。
 
-## 自己建出四个块
+<details id="same-target-export">
+<summary>选读　同一个前驱沿两条边传不同的值，导出为 LLVM IR 时怎么办</summary>
+
+[`cf.cond_br`](https://mlir.llvm.org/docs/Dialects/ControlFlowDialect/) 允许两个目标相同。若照搬前一个例子的办法，把每条边上的实参移到目标块开头，就会得到这样一段**不合法的 LLVM IR**。
+
+```llvm
+entry:
+  br i1 %less, label %join, label %join
+join:
+  %v = phi i32 [ %a, %entry ], [ %b, %entry ]
+  ret i32 %v
+```
+
+问题出在两项都写着 `%entry`。LLVM 的 φ 从前驱块辨认来值，看不出是该块分支指令的第几个后继。两条边都得有对应的项，但同一前驱的多项必须引用**同一个值**。即使某次运行恰好 `a == b`，两个形参仍是不同的定义。[LLVM 20.1.8 的验证器](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/llvm/lib/IR/Verifier.cpp#L3115-L3144)拒绝这样的 φ。把两项都改成 `%a` 就能通过，当然也失去了选小值的效果。
+
+这次转换中，`mlir-opt` 先把操作转成 MLIR 的 LLVM 方言。此时[仍能看到两个相同的目标](../../../../../examples/mlir/first/results/same-target.txt)。
+
+```mlir
+llvm.cond_br %0, ^bb1(%arg0 : i32), ^bb1(%arg1 : i32)
+```
+
+再用 `mlir-translate --mlir-to-llvmir` 导出。下面是这次生成的函数，省去注释。两个形参叫 `%0`、`%1`，未显式写出标签的入口块编号为 `%2`。
+
+```llvm
+define i32 @same_target(i32 %0, i32 %1) {
+  %3 = icmp slt i32 %0, %1
+  br i1 %3, label %4, label %6
+
+4:
+  %5 = phi i32 [ %7, %6 ], [ %0, %2 ]
+  ret i32 %5
+
+6:
+  %7 = phi i32 [ %1, %2 ]
+  br label %4
+}
+```
+
+为真时，从 `%2` 直达 `%4`，取 `%0`。为假时，先去新块 `%6`，那里只有一个来值，`%7` 接收 `%1`，再把它带到 `%4`。现在 `%4` 看前驱是 `%2` 还是 `%6` 就够了。多走的一步把分支的后继位置变成了可区分的前驱块。
+
+这是这一版[导出代码](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Dialect/LLVMIR/Transforms/LegalizeForExport.cpp#L27-L65)的做法。它会处理重复出现且带块参数的后继，并不等到实参不同才拆边。也可以查看[复现脚本](../../../../../examples/mlir/first/run.py)里的 `check_same_target`，对照两次验证和生成物。
+
+</details>
+
+## 用构造器连接四个基本块 {#自己建出四个块}
 
 回到第一个函数。手里已有一个签名为 `(i1, i32) -> i32` 的函数 `fn`，函数体还是空的。[构造器](../../../../../examples/mlir/first/choose.cpp)先建好块和参数，稍后生成跳转就有明确的目标了。
 
@@ -194,4 +244,4 @@ return outside(x)
 
 </details>
 
-[下一章 · 区域怎样产生结果](./region-results.md)　[分支与后继实参](https://mlir.llvm.org/docs/Dialects/ControlFlowDialect/)　[支配分析的实现](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/IR/Dominance.h)
+[下一章 · scf.if 怎样从选中的区域取得结果](./region-results.md)　[分支与后继实参](https://mlir.llvm.org/docs/Dialects/ControlFlowDialect/)　[支配分析的实现](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/IR/Dominance.h)

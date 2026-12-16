@@ -17,8 +17,12 @@ function clear() {
   saved.value = undefined
   try { localStorage.removeItem(key) } catch { /* Private browsing */ }
 }
-function contains(items: DefaultTheme.SidebarItem[], link: string): boolean {
-  return items.some(item => item.link === link || (item.items && contains(item.items, link)))
+function lessonTitle(items: DefaultTheme.SidebarItem[], link: string): string | undefined {
+  for (const item of items) {
+    if (item.link === link) return item.text?.split('　').at(-1)
+    const title = item.items && lessonTitle(item.items, link)
+    if (title) return title
+  }
 }
 const resume = computed(() => {
   const p = saved.value
@@ -26,10 +30,11 @@ const resume = computed(() => {
   if (!/^\/book\/courses\/[\w-]+\/$/.test(p.course) || typeof p.lesson !== 'string' || !p.lesson.startsWith(p.course)) return
   // Don't offer a broken bookmark after a course has been reorganised.
   const groups = theme.value.sidebar?.[p.course]
-  if (!Array.isArray(groups) || !contains(groups, p.lesson)) return
+  const title = Array.isArray(groups) && lessonTitle(groups, p.lesson)
+  if (!title) return
   const query = p.via && /^[\w-]+\/[\w-]+$/.test(p.via) ? '?via=' + p.via : ''
   const hash = p.section ? '#' + encodeURIComponent(p.section) : ''
-  return { title: p.title, link: withBase(p.lesson + query + hash), course: groups[0].items[0].text }
+  return { title, link: withBase(p.lesson + query + hash), course: groups[0].items[0].text }
 })
 onMounted(() => {
   read()

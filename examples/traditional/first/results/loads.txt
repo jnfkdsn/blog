@@ -1,0 +1,5 @@
+before (loads, stores) {'fell': (2, 1), 'neighbor': (2, 1), 'same': (2, 1)}
+after (loads, stores) {'fell': (2, 1), 'neighbor': (0, 1), 'same': (1, 1)}
+54 fell cases: AST, CFG and both native versions agree on result and memory
+neighbor and same agree with their corresponding calls to fell
+cell: 12 logical elements checked, cell(2,3) = 23

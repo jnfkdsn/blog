@@ -1,0 +1,12 @@
+fn pick(c: bool) -> i32 {
+    return finish(outside(1), c && probe(), outside(3))
+}
+
+fn probe() -> bool {
+    return outside(2) > 0
+}
+
+fn finish(x: i32, keep: bool, y: i32) -> i32 {
+    if keep { return outside(x + y) }
+    return x
+}

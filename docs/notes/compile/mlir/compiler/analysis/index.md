@@ -20,7 +20,7 @@ updated: 2026-11-24
 
 ## 阅读主线
 
-读到跨块的事实时，可以先用[支配关系](../../../../../book/courses/traditional-compiler/control-flow/ssa.md#dominator)核对定义是否在每条路径上都可用。本专题进一步讨论分析如何处理嵌套的区域和不同方言的操作。
+读到跨块的事实时，可以先用[支配关系](../../../../../book/courses/traditional-compiler/control-flow/dominance.md#dominator)核对定义是否在每条路径上都可用。本专题进一步讨论分析如何处理嵌套的区域和不同方言的操作。
 
 | 顺序 | 章节 | 连续推进的判断 |
 |---|---|---|

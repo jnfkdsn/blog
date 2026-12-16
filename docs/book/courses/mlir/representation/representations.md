@@ -1,7 +1,8 @@
 ---
-description: 外层写出了循环，为什么还留着矩阵乘法。
-title: 同一段程序的几种表示
-updated: 2026-12-15
+description: 同一个模块里可以既有循环又有矩阵乘法。再看一条选择如何改写成跳转，仍然交出原来的结果。
+keywords: 多层中间表示、Operation、Dialect、mlir-opt
+title: MLIR 如何在同一段程序里保留多层表示
+updated: 2026-12-16
 pageClass: compact-tables mlir-intro
 ---
 
@@ -9,7 +10,9 @@ pageClass: compact-tables mlir-intro
 import TileView from './TileView.vue'
 </script>
 
-# 同一段程序的几种表示
+# MLIR 如何在同一段程序里保留多层表示
+
+<span id="同一段程序的几种表示"></span>
 
 在处理两个矩阵的 Python 程序里，`C = A @ B` 一行就说清了要算什么。要让处理器执行它，还得决定先算哪几行、一次算几列、局部结果放在哪里。编译器每做一个决定，手里的程序通常也要跟着变。
 
@@ -45,7 +48,7 @@ scf.for               选择输出的行
 
 两层 `scf.for` 已经让我们能逐块跟踪计算。`linalg.matmul` 仍然明说这里要完成哪一种运算。再往下看，同样在这段循环里，乘二已经具体到单个整数的 `arith.muli`。**同一个函数里，几种抽象程度可以同时存在。** 这就是 MLIR（Multi-Level Intermediate Representation）中“多层”的一种实际含义。
 
-## 这些写法怎样放在一起
+## 方言和抽象层次是一回事吗 {#这些写法怎样放在一起}
 
 MLIR 给一次加法、一个循环和一整个函数提供了共同的表示单位，叫作**操作**（Operation）。一次加法可以接收两个值、产生一个值。一个循环除了接收边界等输入，还能拥有一段包含其他操作的程序。这样一层套一层，走进循环体就能看见乘法，走进逐元素计算又能看见整数运算。
 
@@ -53,7 +56,7 @@ MLIR 给一次加法、一个循环和一整个函数提供了共同的表示单
 
 方言名也不能当作编译进度。分块前的整次乘法和分块后的局部乘法都叫 `linalg.matmul`。同一场变换引入了 `scf` 和 `tensor` 的操作，仍然保留了 `linalg` 的操作。后续还可以只改其中一部分。MLIR 给编译器作者提供了组织这些表示和变换的工具，具体保留什么、何时展开，要由编译器来选。
 
-## 把两层表示缩小到一次选择
+## 从 scf.if 的结果到显式跳转 {#把两层表示缩小到一次选择}
 
 上面省略的几行里，有两行值得先捡回来。翻到[原程序](../../../../../examples/mlir/first/product.mlir)和[分块后的程序](../../../../../examples/mlir/first/results/tiled.mlir)末尾，看看函数究竟返回谁。
 
@@ -112,7 +115,7 @@ module {
 
 展开以后，已经没有一条 `scf.if` 可以提供结果了。**汇合处接收的那个数，接替了原先整个选择的结果。** 源程序只写了一次 `return x`。在这两份 IR 中，我们分别能从一个操作、一组跳转中解释这个 x 是怎么来的。第 4、5 章会把两种写法都造出来，检查这次交接。
 
-## 哪一段程序正在运行
+## 编译工具和用户函数分别在何时运行 {#哪一段程序正在运行}
 
 刚才说“让编译器展开选择”时，手里并没有 10 这个输入。可以把下面三件事分开做。
 
@@ -132,4 +135,4 @@ mlir-opt choose.mlir --convert-scf-to-cf
 
 回到矩阵乘法，编译工具也只需在程序里写下一份循环体。四个输出块的计算发生在调用函数时。理解这种区别后，就可以开始看编译器本身怎样工作了。先走进真分支，取出其中最普通的 `x + 1`，看看它在内存里究竟由哪些对象组成。
 
-[下一章 · 从文本到对象](./ir-model.md)　[MLIR 语言参考](https://mlir.llvm.org/docs/LangRef/)　[分块前的程序](../../../../../examples/mlir/first/product.mlir)　[这次使用的变换](../../../../../examples/mlir/first/tile.mlir)
+[下一章 · MLIR 的对象模型与定义使用关系](./ir-model.md)　[MLIR 语言参考](https://mlir.llvm.org/docs/LangRef/)　[分块前的程序](../../../../../examples/mlir/first/product.mlir)　[这次使用的变换](../../../../../examples/mlir/first/tile.mlir)

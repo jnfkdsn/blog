@@ -1,7 +1,8 @@
 ---
-description: 从读完前几项时的和，追到第一章那张分块的矩阵。
+description: 从零次迭代到最后一次回传，追踪正数之和。再用同样的推理检查第一章分块写出的矩阵。
+keywords: loop invariant、循环携带值、scf.condition、tensor.insert_slice
 title: 循环携带的值
-updated: 2026-12-15
+updated: 2026-12-16
 pageClass: compact-tables mlir-intro
 ---
 
@@ -23,7 +24,7 @@ return s
 
 上一章的 `if` 足以说明每次选择交出哪个数。现在有一件新事。第一次选择用 0，以后每次都要用**上一次选择交出的数**。没有第一次选择时，调用者也得拿到一个结果。
 
-## 从任意一个停下来的位置看
+## 从部分和推导循环不变量 {#从任意一个停下来的位置看}
 
 把已经处理完的元素个数记作 $i$。我们希望停在任何一个位置时，手里的数都恰好是
 
@@ -45,7 +46,7 @@ $$
 
 下面假定输入可读且不被修改，索引计算可表示，正数之和放得进有符号 `i32`。因为每次只加正数，最后一项能放下，前面的部分和也都能放下。
 
-## 同一个数在程序中的四个位置
+## scf.for 的初值、iter_args 与循环结果 {#同一个数在程序中的四个位置}
 
 MLIR 的 `scf.for` 自己负责按步长推进下标。部分和怎样变化，要由写循环的人告诉它。先只读下面的骨架，省略中间的选择。
 
@@ -98,7 +99,7 @@ module {
 
 里面两条 `yield` 各自结束 `if` 的一侧。无论走哪一侧，先得到 `%next`。最外面那条 `yield` 结束的是这一轮循环体。它才决定下次进来时手里有多少。
 
-## 算对了，却没有带走
+## scf.yield 传回旧值会发生什么 {#算对了-却没有带走}
 
 先选 `i = 1`，负数让部分和保持在 3。再看 `i = 2`，最后一个正数把 3 变成 7。现在只改循环最外面的那条 `yield`，让它交回 `%s`。回到 `i = 0`，看看第一次差错发生在哪里。
 
@@ -125,7 +126,7 @@ module {
 
 </details>
 
-## 展开以后，哪里是最后的和
+## 从 scf.for 到 CFG，回边和出口各用哪个值 {#展开以后-哪里是最后的和}
 
 用 `mlir-opt loops.mlir --convert-scf-to-cf` 展开[上面的程序](../../../../../examples/mlir/first/loops.mlir)。翻到[实际输出](../../../../../examples/mlir/first/results/loops-cf.mlir)的 `^bb7`，最后一行是 `return %1 : i32`。找一找 `%1` 的定义。它在**判断还有没有下一项的地方**。
 
@@ -151,7 +152,7 @@ module {
 
 这也解释了错误版本为何只差[回边上的一个实参](../../../../../examples/mlir/first/results/old-cf.mlir)。它把 `%1` 送回原处，让 `%0` 继续前进。最后下标到了终点，和还停在起点。
 
-## 退出时需要另算一个值
+## scf.while 的两个区域如何回传和退出 {#退出时需要另算一个值}
 
 `scf.for` 有一个方便之处，最后一次回传的东西就是结果。考虑另一种循环。给定非负整数 10，要找第一个不小于它的完全平方数。从 0 开始试，每次算出平方再决定要不要继续。
 
@@ -201,7 +202,7 @@ module {
 
 把门槛换成 0，after 一次也不进，before 已经算过一次平方。**最后一次 `condition` 交出的值决定了结果。** 这和 `for` 零轮时原封不动交出初值有明显区别。本例只考虑 $0\leq \mathrm{limit}\leq 10^5$，保证试探和乘法都在可表示范围内。[两区域循环](../../../../notes/compile/mlir/dialects/scf/while.md)还展示了把主要工作放在判断之前的写法。
 
-## 回到那张矩阵
+## 分块循环如何组装完整的输出张量 {#回到那张矩阵}
 
 [第一章](./representations.md)留下的悬念是，逐元素乘二原本交出整张矩阵，分块以后每次只算一小片。最后一片是右下角的两个数，函数却返回外层循环的结果 `%2`。现在可以沿着[编译器生成的名字](../../../../../examples/mlir/first/results/tiled.mlir)找出另外十三个数是从哪里来的了。
 
@@ -349,4 +350,4 @@ module {
 
 </details>
 
-[下一章 · 符号与隔离](./symbols.md)　[结构化控制流参考](https://mlir.llvm.org/docs/Dialects/SCFDialect/)　[20.1.8 的循环定义](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Dialect/SCF/IR/SCFOps.td)　[展开为分支的实现](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Conversion/SCFToControlFlow/SCFToControlFlow.cpp)
+[下一章 · 符号表、作用域与区域隔离](./symbols.md)　[结构化控制流参考](https://mlir.llvm.org/docs/Dialects/SCFDialect/)　[20.1.8 的循环定义](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Dialect/SCF/IR/SCFOps.td)　[展开为分支的实现](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Conversion/SCFToControlFlow/SCFToControlFlow.cpp)

@@ -3,7 +3,7 @@
 权重没有变。模型第一次接收三个 token，第二次只接收一个。编译器能一直沿用第一次生成的程序吗？先沿着请求记两项输入，当前送进多少个位置，过去已经缓存多少个位置。
 
 1. [Transformer 的一次前向](../../courses/workloads/decoder/forward.md)　找到决定注意力分数矩阵行数和列数的两组向量。
-2. [从一段输入到连续生成](../../courses/workloads/decoder/generation.md)　看看每次只送入一个编号时，哪些尺寸还在增长。
+2. [从预填充到逐步解码](../../courses/workloads/decoder/generation.md)　看看每次只送入一个编号时，哪些尺寸还在增长。
 
 ## 回到编译器 {#continue}
 

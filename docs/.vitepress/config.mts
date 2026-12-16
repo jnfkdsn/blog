@@ -3,8 +3,9 @@ import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 import { withSidebar } from 'vitepress-sidebar'
-import { readBook, writeAliases } from '../../scripts/book.mjs'
+import { readBook, buildDirectory, writeAliases } from '../../scripts/book.mjs'
 import { tokenize } from '../../scripts/search.mjs'
+import { outlineSearchHtml } from '../../scripts/outline-search.mjs'
 import aliases from '../../scripts/book-aliases.json'
 import { buildReadingOrder } from '../../scripts/reading-order.mjs'
 
@@ -15,6 +16,7 @@ const examplesDir = fileURLToPath(new URL('../../examples/', import.meta.url))
 const pytorchSourcesDir = fileURLToPath(new URL('../../.sources/pytorch/', import.meta.url))
 const docsDir = fileURLToPath(new URL('../', import.meta.url))
 const library = readBook(docsDir)
+let directory: ReturnType<typeof buildDirectory>
 const docPath = (path: string) => relative(docsDir, path).split(sep).join('/')
 let readingOrder: ReturnType<typeof buildReadingOrder>
 
@@ -48,7 +50,7 @@ const vitePressConfig = defineConfig({
       })
     }
     if (relativePath.startsWith('book/')) {
-      if (relativePath === 'book/courses/index.md') frontmatter.catalog = library.catalog
+      if (relativePath === 'book/courses/index.md' || relativePath === 'book/compiler/curriculum.md') frontmatter.catalog = directory
       const lesson = library.pages.get(relativePath)
       frontmatter.prev = lesson?.prev ?? false
       frontmatter.next = lesson?.next ?? false
@@ -103,6 +105,7 @@ const vitePressConfig = defineConfig({
           }
         }
       })
+      directory ??= buildDirectory(md, docsDir, library)
       readingOrder = buildReadingOrder(md, docsDir, [
         'notes/compile/mlir/chapter_plan.md',
         'notes/compile/triton/chapter_plan.md',
@@ -153,12 +156,27 @@ const vitePressConfig = defineConfig({
     search: {
       provider: 'local',
       options: {
+        // Only the search index sees these alternate terms. Keep excerpts,
+        // the reader's page and the outline free of keyword lists.
+        _render: (source, env, md) => {
+          const html = md.render(source, env)
+          if (env.frontmatter?.search === false) return ''
+          if (env.relativePath === 'book/compiler/curriculum.md') return outlineSearchHtml(html)
+          const keywords = env.frontmatter?.keywords
+          if (!env.relativePath.startsWith('book/courses/') || typeof keywords !== 'string') return html
+          return html.replace('</h1>', () => '</h1>\n' + md.utils.escapeHtml(keywords) + '\n')
+        },
         miniSearch: {
           options: { tokenize },
           searchOptions: {
             combineWith: 'AND', fuzzy: false,
+            prefix: (term: string) => !/[._]/.test(term),
             boost: { title: 8, titles: 2, text: 1 },
-            boostDocument: (id: string) => id.includes('/book/courses/') ? 1.4 : 1,
+            boostDocument: (id: string, term: string, fields: { title: string }) => {
+              if (id.includes('/book/compiler/curriculum.')) return 0.6
+              if (!id.includes('/book/courses/')) return 1
+              return fields.title.toLowerCase().includes(term.toLowerCase()) ? 3 : 1.4
+            },
           },
         },
         translations: {

@@ -1,4 +1,4 @@
-# 从源文件到 SSA 的随文实验
+# 从源文件到控制流、SSA 与数组存储
 
 下面的命令都从 `blog/examples/traditional/first/` 运行。从源文件到树与普通控制流图只需 Python 3.9+ 标准库，本次使用 Python 3.12.4。对照 C 和运行 MLIR 的部分另列工具。如果只想读代码，`results/` 中已经留了对应的文本输出。
 
@@ -20,7 +20,7 @@ runs/example
 
 ## 亲手读进源文件
 
-先在同一份文件上依次停在记号、未绑定树和绑定树。再给它参数，分别执行绑定树和普通控制流图，程序核对返回值或溢出，以及已经发生的外部调用。
+先在同一份文件上依次停在记号、未绑定树和绑定树。用 `--cfg` 查看普通控制流图。再给它参数，分别执行绑定树和图，程序核对返回值或错误、已经发生的外部调用与最终数组。整个前端需要 `automata.py`、`syntax.py`、`frontend.py`、`tree.py`、`lower.py`、`paths.py` 在同一目录。
 
 ```sh
 python3 frontend.py shadow.toy --tokens
@@ -31,12 +31,12 @@ python3 frontend.py update.toy --run true 10
 python3 frontend.py expressions.toy --run true 10
 python3 frontend.py loops.toy --run false 9
 python3 frontend.py branches.toy --run false 9
-python3 -m unittest -v test_frontend test_lower test_semantics test_theory
+python3 -m unittest discover -v
 ```
 
 从 `automata.py` 到 `syntax.py` 先处理 UTF-8 源文件，按解码后的码点保存半开范围，空白可以跨行。首版没有注释和分号，数字只接受十进制。`results/tokens.txt`、`shadow.txt` 和 `expressions.txt` 给出两个停点，`results/frontend.txt` 另列各个函数的绑定结果及两种条件下 x 为 10 的执行记录。换过文件换行格式，偏移也会改变。
 
-`frontend.py` 先收集整个文件的签名，再检查每个函数体和正常出口。局部变量与文件级函数分开查找。调用支持任意个 `i32`、`bool` 形参和一个标量返回值，允许前向引用、递归与相互递归。唯一的外部实现是预置的 `outside(i32) -> i32`。`--run` 按文件顺序把同一组实参交给每个定义，签名各异时用 `--entry` 指定入口。无参函数写 `--entry 名字 --run`。每次调用有自己的变量表，外部记录按执行顺序汇总。
+`frontend.py` 先收集整个文件的签名，再检查每个函数体和正常出口。局部变量与文件级函数分开查找。调用支持任意个 `i32`、`bool`、`[i32]` 形参和一个标量返回值，允许前向引用、递归与相互递归。唯一的外部实现是预置的 `outside(i32) -> i32`。`--run` 按文件顺序把同一组初始实参交给每个定义，签名各异时用 `--entry` 指定入口。无参函数写 `--entry 名字 --run`。每次调用有自己的变量表，外部记录按执行顺序汇总。
 
 ```sh
 python3 frontend.py parity.toy --entry score --run 3
@@ -45,7 +45,7 @@ clang++-14 -std=c++17 -fsyntax-only overload.cpp
 clang++-14 -std=c++17 -fsyntax-only -DAMBIGUOUS overload.cpp
 ```
 
-分别对照 `results/parity.txt`、`results/assignment.txt` 和 `results/ambiguous.txt`。最后一条应报歧义。确定赋值使用直接给出的读写事件，重载使用 C++，两者都没有修改小语言。它仍要求局部声明带初值、形参与实参类型相同、条件为布尔值。加、减、乘超出有符号 32 位范围报溢出，保留已有的调用。前缀负号直接接数字时按带符号字面量检查，其他取负按 0 减去操作数执行。没有数组、自动 SSA 构造或非终止保护。仅运行能终止的小输入，深递归受 Python 调用栈限制。CFG 的路径输出只列当前函数的块，调用日志包含各层的 `outside`。
+分别对照 `results/parity.txt`、`results/assignment.txt` 和 `results/ambiguous.txt`。最后一条应报歧义。确定赋值使用直接给出的读写事件，重载使用 C++，两者都没有修改小语言。它仍要求局部声明带初值、形参与实参类型相同、条件为布尔值。加、减、乘超出有符号 32 位范围报溢出，保留此前的调用和写入。前缀负号直接接数字时按带符号字面量检查，其他取负按 0 减去操作数执行。尚无自动 SSA 构造或非终止保护。仅运行能终止的小输入，深递归受 Python 调用栈限制。CFG 的路径输出只列当前函数的块，调用日志包含各层的 `outside`。
 
 下面两条均应以状态 1 退出。第一条仍打印部分树和两处错误，第二条能成功解析，在类型检查时才失败。核对 `results/errors.txt` 和 `results/type-error.txt`。
 
@@ -67,7 +67,7 @@ python3 trace_data.py
 
 ### 自己扩展一次语法
 
-在副本里试着加入 `>=`，输入与观察位置见第 3 章《报错之后，从哪里继续读》。改动前先记录三组输入的记号、树和诊断。改动后确认只有连续拼写可以形成新记号，旧的 `>` 和 `=` 仍能单独识别，优先级与原比较相同。可以先只跑 `--tokens` 和 `--ast`。保持原始测试和这次实验的结果分开。
+在副本里试着加入 `>=`，输入与观察位置见第 3 章《递归下降分析中的错误诊断与恢复》。改动前先记录三组输入的记号、树和诊断。改动后确认只有连续拼写可以形成新记号，旧的 `>` 和 `=` 仍能单独识别，优先级与原比较相同。可以先只跑 `--tokens` 和 `--ast`。保持原始测试和这次实验的结果分开。
 
 ## 在声明和路径上解释执行
 
@@ -89,6 +89,67 @@ python3 lower.py --frames
 把 `tree.py`、`lower.py`、`paths.py` 和 `test_lower.py` 放在同一目录。这一组可以单独从手写树起步，入口形参总是 `(c: bool, x: i32)`。`bind` 保留了声明编号、表达式类型和语句行号。支持字面量、名字、加减乘、比较、短路、`outside`、局部声明、赋值、分支、循环、最近一层的跳转和返回。只传入符合示例元组形状的语法树和类型正确的实参。若改从文本进入，同样的实验输入见 `branches.toy` 与 `loops.toy`。
 
 在 `results/lower.txt` 里先找每个块的最后一行，再看路径、返回值或错误、调用日志。第三个程序用 i 作循环计数，遇到 2 跳过调用，超过 3 立即退出。`--frames` 只输出第一个程序在编译时的构造过程，对应正文的十帧。测试还将一条调用移到错误的路径上，检验只检查图的结构会漏掉什么。两个执行器都按程序语义直接执行，试改循环时应选择能终止的输入。
+
+## 调用、短路与实参顺序
+
+```sh
+python3 frontend.py calls.toy --cfg
+python3 frontend.py calls.toy --entry pick --run false
+python3 frontend.py calls.toy --entry pick --run true
+```
+
+对照 `results/call-order.txt`。`invoke` 是小语言普通图的用户调用，`call` 专指记录并原样返回整数的宿主函数。`test_semantics.py` 还会让第二个实参中的调用以溢出结束，核对第三个实参有没有被错误地提前求值。
+
+## 数组视图与写入
+
+```sh
+python3 frontend.py views.toy
+python3 frontend.py views.toy --cfg
+python3 frontend.py views.toy --entry fell --memory 3,11,9,5 --run 0:2 1:2
+python3 frontend.py views.toy --entry put --memory 3,11,9,5 --run 0:2 3
+python3 frontend.py views.toy --entry guarded --memory "" --run 0:0 false
+python3 frontend.py views.toy --entry replace --memory 3,11,9,5 --run 0:2 1 1:0
+python3 -m unittest -v test_storage
+```
+
+`--memory` 提供一份用逗号分隔的整数数组。若第一个数为负，写作 `--memory=-1,2`。视图形参 `a: [i32]` 的实参按 `起点:长度` 给出，均从宿主数组的第 0 号格起按元素计。`1:2` 对应格号 1 和 2。窗口可以重叠，也允许从尾后开始的空窗口。宿主拒绝伸出数组的窗口。合法窗口内的下标越界则是运行时的 `bounds`，保留出错前的调用与写入。图中的 `addr` 包含这次检查。两条执行路径各复制一整份输入，路径内部共用同一份底层数据。
+
+`results/views.txt` 保留绑定树、块表和四个函数的多组输出。`watch.toy` 另供第 8 章最后一次独立推演，运行时自己选择实参。模型只允许连续的一维整数视图作为参数，不能整体改绑、返回视图或创建局部数组。二维步长由正文推导和下方单独的 C 例子解释。
+
+在 `arguments.toy` 上对照局部标量和数组实参。`results/arguments.txt` 列出两处 `take` 需要的操作数和宿主取回的数组。
+
+```sh
+python3 frontend.py arguments.toy --cfg
+python3 frontend.py arguments.toy --entry scalar --run 11
+python3 frontend.py arguments.toy --entry shared --memory 11 --run 0:1
+```
+
+## 阶段实践一
+
+只需要 Python 3.9+ 和本目录中的源文件。先看 `mark.toy`，尝试独立推断一次含 `break` 的调用，再沿源程序的表示检查。前四个命令的完整输出见 `results/mark.txt`。字节序标记或换行格式变化会影响源码范围。
+
+```sh
+python3 frontend.py mark.toy --tokens
+python3 frontend.py mark.toy --ast
+python3 frontend.py mark.toy
+python3 frontend.py mark.toy --cfg
+python3 frontend.py mark.toy --memory 1,99 --run 0:1 0:1 3
+python3 frontend.py mark.toy --memory 1,99 --run 0:1 1:1 3
+python3 checkpoint.py
+python3 -m unittest -v test_checkpoint
+```
+
+`checkpoint.py` 只为这份程序做演示。它按既有的声明号、块名和指令位置改动副本。若先修改了 `mark.toy` 或翻译器，先用 `--cfg` 核对这些假设。`results/checkpoint.txt` 依次给出返回表达式的类型与源码范围、树和四份图的执行，再展示一份故意改错的绑定树。`same` 与 `DIFF` 只比较当前输入的返回或错误、调用序列和宿主数组。正文最后的语言扩展留给读者在独立副本中完成。
+
+## 对照 LLVM 的两次读取
+
+在 Linux x86-64 上使用 Clang 与 LLVM 14.0.0，Python 标准库的 `ctypes` 加载动态库。
+
+```sh
+python3 check_loads.py
+```
+
+脚本对 `loads.c` 关闭 `-O0` 默认附加的 `optnone`，先执行 `mem2reg`，再单独执行 `gvn`。对照 `runs/loads-before.ll`、`runs/loads-after.ll` 与 `results/` 下两份同名快照。`results/loads.txt` 记录各函数在两份 IR 里的读写条数和 CPU 核对。`fell` 的两个窗口起点独立取 0、1、2，旧值取六个整数。`neighbor` 与 `same` 分别使用同起点和错开一格的输入。`cell` 只访问三行五列中每行前四个合法元素。C 函数不提供小语言的边界诊断。仅在 `int` 占四字节、`long` 占八字节的上述目标测试。
 
 ## 读 Clang 生成的 LLVM IR
 

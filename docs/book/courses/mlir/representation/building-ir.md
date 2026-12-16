@@ -1,11 +1,14 @@
 ---
 description: 从函数签名建起入口块，在 C++ 里写下加法和返回。
-title: 从类型到第一次构造
-updated: 2026-12-15
+keywords: Attribute、FunctionType、Insertion Point、终结操作、verify
+title: 用 OpBuilder 构造第一个 MLIR 函数
+updated: 2026-12-16
 pageClass: compact-tables mlir-intro
 ---
 
-# 从类型到第一次构造
+# 用 OpBuilder 构造第一个 MLIR 函数
+
+<span id="从类型到第一次构造"></span>
 
 ```text
 fn add_one(x: i32) -> i32 {
@@ -33,7 +36,7 @@ module {
 
 接下来每一次创建都可以在这里找到落点。代码节选自同一份可编译的 [build.cpp](../../../../../examples/mlir/first/build.cpp)，沿用 LLVM 20.1.8 的接口。
 
-## 先准备一个放函数的地方
+## 在 MLIRContext 中创建模块 {#先准备一个放函数的地方}
 
 ```cpp
 MLIRContext ctx;
@@ -61,7 +64,7 @@ b.setInsertionPointToEnd(mod->getBody());
 
 此时构造器才有地方安放函数。
 
-## 根据签名建立入口
+## 从函数签名到入口块参数 {#根据签名建立入口}
 
 ```cpp
 auto i32 = b.getI32Type();
@@ -80,7 +83,7 @@ Value x = entry->getArgument(0);
 
 `entry->getArgument(0)` 就这样拿到了 x。在 C++ 里，`Value x` 保存的是一个指向 IR 中该定义的句柄。第一次调用传 10，第二次传 20，构造器都不用改，也不需要再执行一次。
 
-## 让整数 1 成为加法的输入
+## 移动插入点，把常量写进函数体 {#让整数-1-成为加法的输入}
 
 函数已经有了入口。先停一下，检查当前的插入点。上一次调用 `setInsertionPointToEnd` 指向的是模块的主体块。`fn.addEntryBlock()` 改变了函数里的结构，**构造器还留在函数外面**。
 
@@ -133,7 +136,7 @@ if (add.getLhs() != op->getOperand(0) ||
 
 从现在的加法回查第二个输入，能沿着 `one` 找到常量操作，再读出 `attr`。这正好走完了上一章开头那次查询的反方向。
 
-## 一条返回指令改变了什么
+## 用 func.return 结束入口块 {#一条返回指令改变了什么}
 
 常量和加法已经能算出 y。函数体到这里还没有说，执行完加法要去哪里。在这个只有一个块的函数里，用 `func.return` 结束该块，把值交给调用者。
 
@@ -175,7 +178,7 @@ loc("add.toy":2:18): error:
 
 创建加法后短暂处于这种状态很正常。只要在把整份程序交出去之前补上返回，验证就能通过。反过来，即便已经通过验证，把返回值从 `y` 改成 `x` 也未必触犯任何结构或类型规则。此时用 10 调一次，得到 10 就会暴露错误。
 
-## 亲手造出这个函数
+## 编译构造器，验证生成的函数 {#亲手造出这个函数}
 
 在 [实验目录](../../../../../examples/mlir/first/README.md)下，将 `LLVM` 指向带头文件、库和 CMake 配置的 LLVM/MLIR 20.1.8 构建或安装目录。只需编译这一个工具即可试验。
 

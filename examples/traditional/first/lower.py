@@ -53,6 +53,13 @@ def lower(code, trace=None):
         temps += 1
         return result
 
+    def address(e, b):
+        b, view = calc(e.args[0], b)
+        b, index = calc(e.args[1], b)
+        p = temp()
+        emit(b, "addr", p, view, index)
+        return b, p
+
     def calc(e, b):
         """Produce an operand along with the block where it becomes usable."""
         op, args = e.op, e.args
@@ -60,6 +67,11 @@ def lower(code, trace=None):
             return b, args[0]
         if op == "read":
             return b, f"v{args[0]}"
+        if op == "load":
+            b, p = address(args[0], b)
+            t = temp()
+            emit(b, "load", t, p)
+            return b, t
         if op in ("&&", "||"):
             yes, no, done = new(), new(), new()
             branch(e, b, yes, no)
@@ -116,6 +128,10 @@ def lower(code, trace=None):
             if op == "write":
                 b, v = calc(args[1], b)
                 emit(b, "set", f"v{args[0]}", v)
+            elif op == "store":
+                b, p = address(args[0], b)
+                b, v = calc(args[1], b)
+                emit(b, "store", p, v)
             elif op == "discard":
                 b, _ = calc(args[0], b)
             elif op == "return":

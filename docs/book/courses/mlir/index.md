@@ -14,19 +14,19 @@ description: 从一条操作读懂多层 IR，用 C++ 构造两种控制流，�
 
 ## 读懂并构造一段 IR
 
-- [第 1 章　同一段程序的几种表示](./representation/representations.md)　外层写出了循环，为什么还留着矩阵乘法。
-- [第 2 章　从文本到对象](./representation/ir-model.md)　从加法的两个输入位置找到定义，再把程序换种格式打印。
-- [第 3 章　从类型到第一次构造](./representation/building-ir.md)　从函数签名建起入口块，在 C++ 里写下加法和返回。
+- [第 1 章　MLIR 如何在同一段程序里保留多层表示](./representation/representations.md)　同一个模块里可以既有循环又有矩阵乘法。再看一条选择如何改写成跳转，仍然交出原来的结果。
+- [第 2 章　MLIR 的对象模型与定义使用关系](./representation/ir-model.md)　从加法的两个输入位置找到定义，再把程序换种格式打印。
+- [第 3 章　用 OpBuilder 构造第一个 MLIR 函数](./representation/building-ir.md)　从函数签名建起入口块，在 C++ 里写下加法和返回。
 - [第 4 章　SSA 与块参数](./representation/values-ssa.md)　让不同的边把原值和新值交给同一个出口。
-- [第 5 章　区域怎样产生结果](./representation/region-results.md)　把两侧装进一次选择，再追踪展开后的结果和调用。
-- [第 6 章　循环携带的值](./representation/loop-carried-values.md)　从读完前几项时的和，追到第一章那张分块的矩阵。
-- [第 7 章　符号与隔离](./representation/symbols.md)　从 Operation 的通用结构出发，区分包含、使用、执行和符号引用，再看隔离边界。
+- [第 5 章　scf.if 怎样从选中的区域取得结果](./representation/region-results.md)　把两侧装进一次选择，再追踪展开后的结果和调用。
+- [第 6 章　循环携带的值](./representation/loop-carried-values.md)　从零次迭代到最后一次回传，追踪正数之和。再用同样的推理检查第一章分块写出的矩阵。
+- [第 7 章　符号表、作用域与区域隔离](./representation/symbols.md)　从 Operation 的通用结构出发，区分包含、使用、执行和符号引用，再看隔离边界。
 
-<!-- chapter 8 从一棵语法树构造 IR -->
+<!-- chapter 8 从语法树生成 MLIR 并验证结果 -->
 
-- [第 8 章 · 1　从一棵语法树构造 IR](./representation/from-tree.md)　让生成器决定在哪个块继续，下一次读变量时引用谁。
-- [第 8 章 · 2　让提前返回穿过嵌套的区域](./representation/structured.md)　将尚未生成的语句交给能到达它们的分支，沿着两层选择推演构造器的递归。
-- [第 8 章 · 3　从源文件一直走到 CPU](./representation/source-to-cpu.md)　从两个同名的 x 追到 LLVM 的 φ，再用一次只改变调用记录的错误检验整条路径。
+- [第 8 章 · 1　从语法树生成带块参数的 SSA](./representation/from-tree.md)　让生成器决定在哪个块继续，下一次读变量时引用谁。
+- [第 8 章 · 2　在嵌套的 scf.if 中处理提前返回](./representation/structured.md)　将尚未生成的语句交给能到达它们的分支，沿着两层选择推演构造器的递归。
+- [第 8 章 · 3　从源文件到 CPU，怎样验证编译结果](./representation/source-to-cpu.md)　从两个同名的 x 追到 LLVM 的 φ，再用一次只改变调用记录的错误检验整条路径。
 
 <!-- /chapters -->
 
@@ -34,6 +34,6 @@ description: 从一条操作读懂多层 IR，用 C++ 构造两种控制流，�
 
 ## 后续与补读
 
-第一个单元到第八章结束。接下来的第九章《第一次修改和测试》尚未成文。课程还会进入改写与管线、方言与接口、转换、张量和存储以及目标代码生成。[全书目录](../../compiler/curriculum.md#_3-编译器构造与目标后端)列出了详细分章。
+第一个单元到第八章结束。接下来的第九章《修改 IR 与编写回归测试》尚未成文。课程还会进入改写与管线、方言与接口、转换、张量和存储以及目标代码生成。[全书目录](../../compiler/curriculum.md#course-mlir)列出了详细分章。
 
 要查一种机制，可以直接看[内存与效果](../../../notes/compile/mlir/core/effects.md)、[条件循环](../../../notes/compile/mlir/dialects/scf/while.md)或[方言索引](../../../notes/compile/mlir/dialects/index.md)。已有的[专题补读目录](../../../notes/compile/mlir/chapter_plan.md)另有顺序。

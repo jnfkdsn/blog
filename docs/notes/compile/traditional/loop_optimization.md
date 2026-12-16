@@ -186,7 +186,7 @@ loop   ┌─→ i = phi(0, next)      │
        └── next < n ? ─no→ exit ←┘
 ```
 
-在[控制流图](../../../book/courses/traditional-compiler/control-flow/ssa.md#dominator)里找循环，可以从那条向回的边开始。若从函数入口到达块 `B` 的所有路径都经过块 `H`，就说 `H` 支配 `B`。此时 `B → H` 是一条回边，`H` 是循环头（header），发出回边的 `B` 叫 latch。
+在[控制流图](../../../book/courses/traditional-compiler/control-flow/dominance.md#dominator)里找循环，可以从那条向回的边开始。若从函数入口到达块 `B` 的所有路径都经过块 `H`，就说 `H` 支配 `B`。此时 `B → H` 是一条回边，`H` 是循环头（header），发出回边的 `B` 叫 latch。
 
 图里的循环只占一个基本块。`loop` 自己跳回自己，所以它同时是 header 和 latch。第一次到达时 `phi` 选 0，沿回边回来时选 `next`。外面那个只通向循环头的唯一入口块叫 **preheader**。把读取放在那里，有第一轮时读一次，沿回边不会重读，长度为零时又能绕过去。
 

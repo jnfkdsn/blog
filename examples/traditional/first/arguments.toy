@@ -1,0 +1,21 @@
+fn take(x: i32, y: i32) -> i32 {
+    return x
+}
+
+fn replaceLocal(x: i32) -> i32 {
+    x = 7
+    return x
+}
+
+fn write(a: [i32]) -> i32 {
+    a[0] = 7
+    return a[0]
+}
+
+fn scalar(x: i32) -> i32 {
+    return take(x, replaceLocal(x))
+}
+
+fn shared(a: [i32]) -> i32 {
+    return take(a[0], write(a))
+}

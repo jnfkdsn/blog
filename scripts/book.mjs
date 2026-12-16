@@ -161,6 +161,34 @@ export function readBook(docs) {
   return { sidebar, pages, paths, shelf, list, catalog }
 }
 
+// Only the reading and curriculum directories need this index. Keep the small lesson entries shared
+// by sidebars, home cards and next/previous links free of search data.
+export function buildDirectory(md, docs, library) {
+  return library.catalog.map(course => ({
+    ...course,
+    lessons: course.lessons.map(entry => {
+      const file = entry.link.slice(1).replace(/\.html$/, '.md')
+      const raw = readFileSync(join(docs, file), 'utf8')
+      const meta = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/)
+      const description = meta?.[1].match(/^description: (.+)$/m)?.[1] ?? ''
+      const keywords = meta?.[1].match(/^keywords: (.+)$/m)?.[1].split('、').map(k => k.trim()) ?? []
+      // Use VitePress's own ids, including explicit anchors on renamed
+      // sections. A line starting with # inside a source listing is not a title.
+      const tokens = md.parse(raw.slice(meta?.[0].length ?? 0), { path: join(docs, file), relativePath: file })
+      const sections = []
+      for (const [i, token] of tokens.entries()) {
+        if (token.type !== 'heading_open' || !['h2', 'h3'].includes(token.tag)) continue
+        const id = token.attrGet('id')
+        const text = tokens[i + 1].children.filter(t => t.type === 'text' || t.type === 'code_inline')
+          .map(t => t.content).join('').trim()
+        if (!id || !text) throw new Error('无法定位页内小节 ' + file)
+        sections.push({ text, id })
+      }
+      return { ...entry, chapter: library.pages.get(file).chapter, description, keywords, sections }
+    })
+  }))
+}
+
 // Static hosts need old .html paths. These files stay out of Markdown, the
 // table of contents and the search index. Keep both query and fragment.
 export function writeAliases(dist, aliases) {

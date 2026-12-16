@@ -1,4 +1,4 @@
-"""Execute the ordinary control-flow graphs in control_flow.md. Python 3.9+."""
+"""Execute the ordinary control-flow graphs in Chapters 6–8. Python 3.9+."""
 
 CHOOSE = {
     "A": [("br", "c", "T", "F")],
@@ -59,6 +59,17 @@ def run(graph, *, functions=None, **values):
             dest = args[0]
             if op == "set":
                 values[dest] = read(args[1])
+            elif op == "addr":
+                view, i = read(args[1]), read(args[2])
+                if i < 0 or i >= view.length:
+                    return "bounds", events, path
+                values[dest] = (view.cells, view.start + i)
+            elif op == "load":
+                cells, pos = read(args[1])
+                values[dest] = cells[pos]
+            elif op == "store":
+                cells, pos = read(args[0])
+                cells[pos] = read(args[1])
             elif op == "call":
                 v = read(args[1])
                 events.append(v)
@@ -67,7 +78,7 @@ def run(graph, *, functions=None, **values):
                 actuals = {f"v{i}": read(a) for i, a in enumerate(args[2:])}
                 result, calls, _ = run(functions[args[1]], functions=functions, **actuals)
                 events.extend(calls)
-                if result == "overflow":
+                if result in ("overflow", "bounds"):
                     return result, events, path
                 values[dest] = result
             elif op == "lt":

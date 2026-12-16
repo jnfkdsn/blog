@@ -133,6 +133,7 @@ div[class*='language-'] {
   padding-block: 6px;
   line-height: 1.65;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 :is(.course-lesson,.course-contents) .VPSidebar .level-1.has-active > .item > .text {
   font-weight: 650;

@@ -1,0 +1,64 @@
+fell [('write', 2, ('load', ('addr', ('read', 0), ('const', 1)))), ('store', ('addr', ('read', 1), ('const', 0)), ('const', 7)), ('return', ('<', ('load', ('addr', ('read', 0), ('const', 1))), ('read', 2)))]
+put [('store', ('addr', ('read', 0), ('outside', ('read', 1))), ('outside', ('const', 7))), ('return', ('load', ('addr', ('read', 0), ('read', 1))))]
+guarded [('return', ('&&', ('read', 1), ('>', ('load', ('addr', ('read', 0), ('outside', ('const', 0)))), ('const', 0))))]
+replace [('store', ('addr', ('read', 0), ('const', 0)), ('outside', ('const', 4))), ('store', ('addr', ('read', 0), ('outside', ('read', 1))), ('+', ('invoke', 'put', ('read', 2), ('const', 0)), ('const', 1))), ('return', ('load', ('addr', ('read', 0), ('const', 0))))]
+fell
+A:
+   addr t0 v0 1
+   load t1 t0
+   set v2 t1
+   addr t2 v1 0
+   store t2 7
+   addr t3 v0 1
+   load t4 t3
+   lt t5 t4 v2
+   ret t5
+put
+A:
+   call t0 v1
+   addr t1 v0 t0
+   call t2 7
+   store t1 t2
+   addr t3 v0 v1
+   load t4 t3
+   ret t4
+guarded
+A:
+   br v1 B4 B2
+B1:
+   set t4 True
+   jump B3
+B2:
+   set t4 False
+   jump B3
+B3:
+   ret t4
+B4:
+   call t0 0
+   addr t1 v0 t0
+   load t2 t1
+   lt t3 0 t2
+   br t3 B1 B2
+replace
+A:
+   addr t0 v0 0
+   call t1 4
+   store t0 t1
+   call t2 v1
+   addr t3 v0 t2
+   invoke t4 put v2 0
+   add t5 t4 1
+   store t3 t5
+   addr t6 v0 0
+   load t7 t6
+   ret t7
+fell(0:2, 0:2)  result=False  calls=[]  memory=[7, 11, 9, 5]
+fell(0:2, 1:2)  result=True  calls=[]  memory=[3, 7, 9, 5]
+fell(0:2, 2:2)  result=False  calls=[]  memory=[3, 11, 7, 5]
+put(0:2, 1)  result=7  calls=[1, 7]  memory=[3, 7, 9, 5]
+put(0:2, 3)  result=bounds  calls=[3]  memory=[3, 11, 9, 5]
+put(0:2, -1)  result=bounds  calls=[-1]  memory=[3, 11, 9, 5]
+guarded(0:0, false)  result=False  calls=[]  memory=[]
+guarded(0:0, true)  result=bounds  calls=[0]  memory=[]
+replace(0:2, 1, 1:0)  result=bounds  calls=[4, 1, 0]  memory=[4, 11, 9, 5]
+replace(0:2, 1, 1:2)  result=4  calls=[4, 1, 0, 7]  memory=[4, 8, 9, 5]

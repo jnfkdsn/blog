@@ -42,18 +42,12 @@ class Semantics(unittest.TestCase):
                         fn g(x:i32)->bool {x=0 return outside(x)>0}""", "f", [8], 8, [0])
 
     def test_evaluation_order(self):
-        src = """fn f(c:bool)->i32 {
-                    return g(outside(1), c && yes(), outside(3))
-                 }
-                 fn g(a:i32, b:bool, d:i32)->i32 {
-                    if b {return outside(a+d)} else {return a}
-                 }
-                 fn yes()->bool {return outside(2)>0}"""
-        self.execute(src, "f", [True], 4, [1, 2, 3, 4])
-        self.execute(src, "f", [False], 1, [1, 3])
-        bad = src.replace("outside(2)>0", "outside(2)+2147483647>0")
-        self.execute(bad, "f", [True], "overflow", [1, 2])
-        self.execute(bad, "f", [False], 1, [1, 3])
+        src = read("calls")
+        self.execute(src, "pick", [True], 4, [1, 2, 3, 4])
+        self.execute(src, "pick", [False], 1, [1, 3])
+        bad = src.replace("outside(2) > 0", "outside(2) + 2147483647 > 0")
+        self.execute(bad, "pick", [True], "overflow", [1, 2])
+        self.execute(bad, "pick", [False], 1, [1, 3])
 
     def test_namespaces(self):
         self.execute("""fn f()->i32 {var g:i32 = g() return g+g()}

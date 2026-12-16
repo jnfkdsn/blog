@@ -1,0 +1,28 @@
+take
+A:
+   ret v0
+replaceLocal
+A:
+   set v0 7
+   ret v0
+write
+A:
+   addr t0 v0 0
+   store t0 7
+   addr t1 v0 0
+   load t2 t1
+   ret t2
+scalar
+A:
+   invoke t0 replaceLocal v0
+   invoke t1 take v0 t0
+   ret t1
+shared
+A:
+   addr t0 v0 0
+   load t1 t0
+   invoke t2 write v0
+   invoke t3 take t1 t2
+   ret t3
+scalar(11)  result=11  calls=[]
+shared(0:1)  result=11  calls=[]  memory=[7]

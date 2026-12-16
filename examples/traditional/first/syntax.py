@@ -75,7 +75,13 @@ class Parser:
     def parameter(self):
         name = self.leaf("id")
         self.take(":")
-        return self.finish("param", name.start, name, self.type_name())
+        if self.current.kind == "[":
+            start = self.take("[").start
+            self.take("i32")
+            ty = Ast("view", start, self.take("]").end, text="[i32]")
+        else:
+            ty = self.type_name()
+        return self.finish("param", name.start, name, ty)
 
     def parens(self, item):
         self.take("(")
@@ -137,7 +143,7 @@ class Parser:
             if depth == 0:
                 if k in STATEMENTS or k in ("}", "else", "extern", "fn"):
                     return
-                if k == "id" and self.tokens[self.i+1].kind in ("=", "("):
+                if k == "id" and self.tokens[self.i+1].kind in ("=", "(", "["):
                     return
             if k == "{":
                 depth += 1
@@ -156,12 +162,16 @@ class Parser:
             return self.finish(k, start, name, ty, self.expr())
         if k == "id":
             name = self.leaf("id")
+            if self.current.kind == "[":
+                target = self.element(name)
+                self.take("=")
+                return self.finish("store", start, target, self.expr())
             if self.current.kind == "=":
                 self.take("=")
                 return self.finish("assign", start, name, self.expr())
             if self.current.kind == "(":
                 return self.finish("discard", start, self.call(name))
-            self.fail("语句开头的名字后需要 = 或 (")
+            self.fail("语句开头的名字后需要 =、[ 或 (")
         if k in ("if", "while"):
             self.take(k)
             parts = [self.expr(), self.block()]
@@ -180,10 +190,18 @@ class Parser:
         args = self.parens(self.expr)
         return self.finish("call", name.start, name, *args)
 
+    def element(self, name):
+        self.take("[")
+        index = self.expr()
+        self.take("]")
+        return self.finish("element", name.start, name, index)
+
     def prefix(self):
         k, start = self.current.kind, self.current.start
         if k == "id":
             name = self.leaf("id")
+            if self.current.kind == "[":
+                return self.element(name)
             return self.call(name) if self.current.kind == "(" else name
         if k in ("num", "true", "false"):
             return self.leaf(k)

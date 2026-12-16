@@ -20,7 +20,7 @@ MLIR 提供了一套同时容纳多种表示、在它们之间转换的基础设
 
 ## 在程序里找一个值
 
-例如[归约中的求和循环](../ai-basics/reduction.md#一个只能加一次的初值)。一次也不进入循环体，结果是什么？用 [`scf.for`](../../../book/courses/mlir/representation/loop-carried-values.md) 读，先找到初值。换成[控制流方言](./dialects/cf.md)，就要沿着通往条件块的边，看这一次到底传入了什么值。再回到[传统编译器](../../../book/courses/traditional-compiler/control-flow/ssa.md)，同一个问题会出现在基本块和 SSA 的讨论里。
+例如[归约中的求和循环](../ai-basics/reduction.md#一个只能加一次的初值)。一次也不进入循环体，结果是什么？用 [`scf.for`](../../../book/courses/mlir/representation/loop-carried-values.md) 读，先找到初值。换成[控制流方言](./dialects/cf.md)，就要沿着通往条件块的边，看这一次到底传入了什么值。再回到[传统编译器](../../../book/courses/traditional-compiler/control-flow/loop-ssa.md)，同一个问题会出现在基本块和 SSA 的讨论里。
 
 ## 分类与职责
 

@@ -3,7 +3,7 @@ layout: page
 sidebar: false
 aside: false
 title: 课程目录
-description: 按方向查看已有课程，查找章节和文章，继续上次阅读。
+description: 按领域查看已有课程，按知识点查找文章和小节，继续上次阅读。
 ---
 
 <script setup>

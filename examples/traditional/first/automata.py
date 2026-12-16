@@ -156,7 +156,7 @@ class DFA:
 LETTER = frozenset(ascii_letters + "_")
 DIGIT = frozenset(digits)
 KEYWORDS = "extern fn if else while break continue return var i32 bool true false".split()
-MARKS = "( ) { } , : = + - * < > && || ->".split()
+MARKS = "( ) { } [ ] , : = + - * < > && || ->".split()
 RULES = [(s, s) for s in KEYWORDS + MARKS] + [
     ("id", seq(LETTER, star(alt(LETTER, DIGIT)))),
     ("num", plus(DIGIT)),
