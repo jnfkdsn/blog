@@ -1,0 +1,21 @@
+{
+  "selection": "fuse",
+  "ir": {
+    "entry": "start",
+    "params": [["x", "i32"], ["y", "i32"]],
+    "blocks": {
+      "start": [["lt", "c", "x", "y"], ["br", "c", "less", "other"]],
+      "less": [["call", "left", 1], ["jump", "join"]],
+      "other": [["call", "right", 0], ["jump", "join"]],
+      "join": [["ret", 0]]
+    },
+    "phis": {}
+  },
+  "tests": [
+    {"args": [2, 5], "result": 0, "calls": [1]},
+    {"args": [5, 2], "result": 0, "calls": [0]},
+    {"args": [2, 2], "result": 0, "calls": [0]},
+    {"args": [-2147483648, 2147483647], "result": 0, "calls": [1]},
+    {"args": [2147483647, -2147483648], "result": 0, "calls": [0]}
+  ]
+}

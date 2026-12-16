@@ -47,12 +47,14 @@ python3 -m unittest tests.test_effects
 | 自己想查什么 | 输入名与观察 |
 |---|---|
 | 闭包记住哪格 | `share` 和 `copy` 的 read 使用相同的名字。观察存储何时增加一格，`target` 再让目标表达式自己产生写入 |
-| 什么时候可以重复求值 | `one`、`two` 改变 make 的调用次数。`cycle` 用一格保存能读回自身的函数 |
+| 分配时机与状态共享 | `one` 复用闭包，`two` 再调用一次 make。加上 `outer-` 前缀把分配移到工厂外，加上 `call-` 把分配移到计数器内部。`argument` 在实参中写入 9 |
+| 位置之间的关系 | `ref-ref` 按次序分配内外两个位置，`cycle` 用一个位置保存能读回自身的函数 |
+| 加法何时检查类型 | `right-raise`、`stuck`、`right-fail` 的左侧都是 true。观察右侧的异常、正常值与错误如何改变结果 |
 | 抛出以后还有谁在等 | `rescue` 的三行 throw 对照 `escape`、`late`。`scope` 改变主体里的同名变量，`nested` 再抛一次 |
 | 跳过一次计算有何影响 | `guard` 和 `early` 采用检查加法。`prefix` 和 `lost` 把一次输出放到循环两侧 |
 | 两次写能否交换 | `writes-a-r` 中 a 为 1 时两引用共享一格，r 为 1 时交换写入顺序 |
 
-`--trace` 每行记录一步开始时的状态。`eval` 后写正在处理的运算，`return` 或 `throw` 后写传出的值。`frames` 从外到内，最右侧是栈顶。`left` 表示还在等二元运算的左值，`right` 表示已保留左值，`seq` 表示等第一段完成后继续，`catch` 是处理帧。`cells` 按分配顺序展示全部格子，`events` 只列出已经发生的外部输出。若要检查存储里的完整闭包，在 Python 中取 `r = execute(t, record=True)`。每条 `r.trace` 的第 4 项保留当时的存储快照，`r.store` 保留结束时的存储。闭包的 `.env` 是定义环境。轨迹只记录帧名，检查求值时的当前环境要在 `execute` 里观察 `rho`。
+`--trace` 只运行 `execute`，每行记录一步开始时的状态。要比较两套求值器的结果，用 `python3 effects.py --check`。`eval` 后写正在处理的运算，`return` 或 `throw` 后写传出的值。`frames` 从外到内，最右侧是栈顶。`left` 表示还在等二元运算的左操作数，`right` 表示已保留左操作数的值，`seq` 表示等第一段完成后继续，`catch` 是处理帧。`cells` 按分配顺序展示全部格子，`events` 只列出已经发生的外部输出。若要检查存储里的完整闭包，在 Python 中取 `r = execute(t, record=True)`。每条 `r.trace` 的第 4 项保留当时的存储快照，`r.store` 保留结束时的存储。闭包的 `.env` 是定义环境。轨迹只记录帧名，检查求值时的当前环境要在 `execute` 里观察 `rho`。
 
 `value`、`raised`、`error`、`stuck` 分别表示值、未处理的显式异常、不可恢复的失败和缺少规则。`limit` 只表示本次没有继续计算。两套预算单位不同。递归实现遇到 `loop` 直接报告耗尽，显式栈仍会执行到上限。只在相同观察点比较有限前缀。`--check` 核对[文字记录](./results/effects.txt)与[图中数据](./results/effects.json)。输出用 `closure` 省略环境，不能用两个相同的占位词证明闭包等价。
 

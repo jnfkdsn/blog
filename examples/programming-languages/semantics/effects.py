@@ -1,4 +1,4 @@
-"""Reproduce the chapter 3–4 examples, including the two interactive figures."""
+"""Reproduce the chapter 3–4 examples and the data for the interactive figures."""
 import argparse
 import json
 from pathlib import Path
@@ -18,12 +18,21 @@ def sharing(copy=False):
                        let("p", ref(10), seq(put(q, 7), add(app(var("read"), 0), get(p)))))))
 
 
-def count(separate=False):
-    make = fun("u", let("p", ref(0), fun("z", seq(put(p, add(get(p), 1)), get(p)))))
-    return let("make", make,
-               let("f", app(var("make"), 0),
-                   let("g", app(var("make"), 0) if separate else var("f"),
-                       add(app(var("f"), 0), app(var("g"), 0)))))
+def count(separate=False, where="make"):
+    """Allocate once outside make, per make, or on each counter call."""
+    if where not in {"outer", "make", "call"}:
+        raise ValueError(where)
+
+    def allocate(level, body):
+        return let("p", ref(0), body) if level == where else body
+
+    increment = seq(put(p, add(get(p), 1)), get(p))
+    counter = fun("z", allocate("call", increment))
+    make = fun("u", allocate("make", counter))
+    total = add(app(var("f"), 0), app(var("g"), 0))
+    calls = let("f", app(var("make"), 0),
+                let("g", app(var("make"), 0) if separate else var("f"), total))
+    return allocate("outer", let("make", make, calls))
 
 
 def reorder(alias, reverse):
@@ -58,7 +67,11 @@ cases = {
     "target": delayed(),
     "left": let("p", ref(2), add(get(p), seq(put(p, 7), get(p)))),
     "right": let("p", ref(2), add(seq(put(p, 7), get(p)), get(p))),
+    "argument": let("p", ref(2), let("read", fun("u", get(p)), app(var("read"), put(p, 9)))),
+    "outer-one": count(False, "outer"), "outer-two": count(True, "outer"),
     "one": count(), "two": count(True),
+    "call-one": count(False, "call"), "call-two": count(True, "call"),
+    "ref-ref": ref(ref(2)),
     "rescue": rescue(),
     "nested": handle(handle(raise_(2), "k", raise_(add(k, 1))), "x", add(x, 10)),
     "escape": handle(let("f", fun("u", raise_(7)), app(var("f"), 0)), "k", k),
@@ -66,7 +79,9 @@ cases = {
     "scope": let("x", 3, handle(let("x", 50, raise_(2)), "k", add(x, k))),
     "guard": overflow(), "early": overflow(True),
     "fail": handle(seq(emit(3), FAIL), "k", 0),
-    "stuck": handle(add(True, 1), "k", 0),
+    "right-raise": handle(add(True, raise_(2)), "k", k),
+    "stuck": handle(add(True, 1), "k", k),
+    "right-fail": handle(add(True, FAIL), "k", k),
     "prefix": seq(emit(3), LOOP),
     "lost": seq(LOOP, emit(3)),
     "cycle": cycles(),

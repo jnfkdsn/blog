@@ -3,8 +3,8 @@ import { ref } from 'vue'
 import runs from '../../../../../examples/programming-languages/semantics/results/effects.json'
 const r = runs.rescue
 const steps = [...r.frames, [], []]
-const names = { left: '加法，等左值后再算 emit 9', emit: '输出，等加法的结果', catch: '处理异常，把编号绑定到 k' }
-const notes = ['加法等不到整数。下一步移走这个等待。', '外层 emit 也等不到参数。它不会产生事件。', '遇到处理程序。取下这一帧，再用 k = 2 进入处理式。', '求值 !p + k。沿用发生异常时的存储。', '正常结束，得到 ' + r.value + '。']
+const names = { left: '加法，等待左操作数，再求 emit 9', emit: '输出，等加法的结果', catch: '处理异常，把编号绑定到 k' }
+const notes = ['左操作数抛出了异常。下一步弹出加法帧，跳过 emit 9。', '外层 emit 也等不到参数。它不会产生事件。', '遇到处理程序。取下这一帧，再用 k = 2 进入处理式。', '求值 !p + k。沿用发生异常时的存储。', '正常结束，得到 ' + r.value + '。']
 const at = ref(0)
 </script>
 

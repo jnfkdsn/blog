@@ -29,9 +29,6 @@ def verify_archive(key, lab, tmp):
     with ZipFile(PUBLIC / "labs" / (key + ".zip")) as archive:
         names = [key + "/README.md"] + [key + "/examples/" + f for f in published_files(lab)]
         require(archive.namelist() == names, f"{key}: archive manifest differs")
-        intro = archive.read(names[0]).decode("utf-8")
-        first = ENV["labs"][key][0]
-        require(ENV["profiles"][first]["label"] in intro and f"--lab {key}`" in intro, key)
         for filename in ("README.md", "RELEASES.md", "check.py", "releases.json", "tvm.txt"):
             require(f"{key}/examples/environments/{filename}" in names,
                     f"{key}: missing environment file {filename}")
@@ -39,7 +36,6 @@ def verify_archive(key, lab, tmp):
             relative = Path(name).relative_to(key)
             require(not set(relative.parts).intersection({"runs", "__pycache__", "node_modules"})
                     and not any(p.startswith(".") for p in relative.parts), name)
-            require(archive.read(name) == (ROOT / relative).read_bytes(), f"{name}: bytes differ")
         if key in {"workloads", "language-models"}:
             require(f"{key}/examples/shared/models/mini_decoder.py" in names and
                     not any("/examples/triton/" in path for path in names), key)
@@ -47,6 +43,13 @@ def verify_archive(key, lab, tmp):
             require(not any("/software_pipeline/" in path or "/register_pressure/" in path
                             for path in names), "GEMM imported a second experiment")
         archive.extractall(tmp)
+        intro = (Path(tmp) / names[0]).read_text(encoding="utf-8")
+        first = ENV["labs"][key][0]
+        require(ENV["profiles"][first]["label"] in intro and f"--lab {key}`" in intro, key)
+        # Compare the actual files used by the commands. Decompress each only once.
+        for name in names[1:]:
+            source = ROOT / Path(name).relative_to(key)
+            require((Path(tmp) / name).read_bytes() == source.read_bytes(), f"{name}: bytes differ")
     return Path(tmp) / key / "examples" / lab["include"][0]
 
 
@@ -140,8 +143,9 @@ def workshop(folder, output):
     names = {"branch", "shadow", "count", "nested", "cascade", "self", "swap"}
     starter.update({"REWRITE.md", "MACHINE.md", "finish.py", "host/host.c", "host/caller.s"})
     starter.update(f"checker/{x}.py" for x in ("ir", "observe", "locations", "native"))
-    cases = {"alias", "critical", "effects", "loop", "ordered", "prune", "swap", "update"}
-    machines = {"rotation", "holes", "pressure"}
+    cases = {"alias", "critical", "effects", "loop", "ordered", "prune", "swap", "update",
+             "branch_only", "branch_shared"}
+    machines = {"rotation", "holes", "pressure", "pressure_plain"}
     starter.update(f"units/{x}.json" for x in cases)
     starter.update(f"machines/{x}.json" for x in machines)
     starter.update(f"graphs/{name}.json" for name in names)
@@ -197,13 +201,16 @@ def check_mlir_inputs(folder):
 
 def main():
     options = argparse.ArgumentParser(description=__doc__)
+    options.add_argument("--lab", choices=sorted(LABS), action="append",
+                         help="test only the named download (repeat to select several)")
     options.add_argument("--torch", action="store_true", help="include PyTorch CPU labs")
     options.add_argument("--mlir", action="store_true", help="include mlir-opt 20.1.8")
     options.add_argument("--tvm", action="store_true", help="include TVM 0.20.0 with LLVM")
     options.add_argument("--native", action="store_true", help="assemble and load trusted output on Linux x86-64")
     args = options.parse_args()
     check_lab_index()
-    if args.torch:
+    selected = set(args.lab or LABS)
+    if args.torch and "language-models" in selected:
         # In a full checkout, putting examples/ on sys.path exposes the triton/
         # directory as a namespace package even in a CPU-only installation.
         full = ROOT / "examples" / "language-models/generation"
@@ -227,6 +234,8 @@ def main():
     if args.mlir:
         expected["mlir"] = ["@choose_scf", "cf.cond_br"]
     for key, lab in LABS.items():
+        if key not in selected:
+            continue
         with TemporaryDirectory() as tmp:
             folder = verify_archive(key, lab, tmp)
             root = Path(tmp) / key

@@ -35,10 +35,17 @@ class Effects(unittest.TestCase):
         self.predict(cases["left"], "value", 9, [7])
         self.predict(cases["right"], "value", 14, [7])
         self.predict(cases["target"], "value", UNIT, [5])
-        self.predict(cases["one"], "value", 3, [2])
+        self.predict(cases["argument"], "value", 9, [9])
+
+    def test_counter_allocation(self):
+        for name in ("outer-one", "outer-two", "one"):
+            self.predict(cases[name], "value", 3, [2])
+        for name in ("call-one", "call-two"):
+            self.predict(cases[name], "value", 2, [1, 1])
         self.predict(cases["two"], "value", 2, [1, 1])
 
     def test_renaming(self):
+        self.predict(cases["ref-ref"], "value", Loc(1), [2, Loc(0)])
         for term in [*cases.values(), let("p", ref(1), fun("u", get(p))), ref(ref(5))]:
             a = evaluate(term)
             self.assertEqual(observed(a), observed(execute(term, start=41), 41))
@@ -56,7 +63,9 @@ class Effects(unittest.TestCase):
         self.predict(cases["late"], "raised", 7)
         self.predict(cases["scope"], "value", 5)
         self.predict(cases["fail"], "error", None, events=[3])
+        self.predict(cases["right-raise"], "value", 2)
         self.predict(cases["stuck"], "stuck", None)
+        self.predict(cases["right-fail"], "error", None)
         self.predict(handle(raise_(True), "e", 2), "stuck", None)
         self.predict(raise_(raise_(-1)), "raised", -1)
         self.predict(handle(5, "k", emit(7)), "value", 5)

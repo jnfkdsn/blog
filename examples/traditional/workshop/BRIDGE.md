@@ -1,4 +1,4 @@
-# 第 4–6 项　带着自己的控制流图继续
+# 第 4–6 项　控制流图、数据流分析与 SSA 构造
 
 [第 1–4 项与起步环境](./README.md) · [项目全程](https://jnfkdsn.github.io/blog/book/labs/traditional.html) · [课程目录](https://jnfkdsn.github.io/blog/book/courses/traditional-compiler/)
 
@@ -13,7 +13,7 @@ python3 bridge.py --case count --trace
 
 **已经有前端**，从下面的 `cfg` 开始。**只学分析或 SSA**，任选第 5 或第 6 项，直接使用包内图。第一条命令只会检查教学输入并解释执行。实现写进自己的程序，包内 `starter/main.py` 刻意留空。每个请求启动一次进程，读一个 UTF-8 JSON 对象，标准输出只写一个 JSON 值，调试信息走标准错误。可用任意语言，替换 `--` 后面的命令即可。只运行可信程序。
 
-## 4　一次编译，换几组实参
+## 第 4 项　从语法树生成可执行的控制流图
 
 先做 `branch` 和 `shadow`。它们沿用 [README](./README.md) 的小语言。再做 `count` 和 `nested`。函数签名仍是 `fn f(c: bool, x: i32) -> i32`，这次函数体允许在末尾的 `return` 前写一串语句。块内也可以继续嵌套。
 
@@ -52,7 +52,7 @@ python3 bridge.py --input runs/v1/count.json --trace
 
 可以拆块、增加临时量、改块名。对要求发生循环的样本，至少一组输入应当再次访问同一块。另存声明与图中名字的对应。把一份输出和手算路径放在一起，说明什么时候第一次走回循环头，哪次调用发生在溢出之前。自动检查无法证明图确由源码生成。
 
-## 5　从每个块的入口看
+## 第 5 项　数据流分析与支配关系
 
 ```sh
 python3 bridge.py --stage flow --case count --part reach -- python3 starter/main.py
@@ -81,7 +81,7 @@ python3 bridge.py --stage flow --input runs/v1/count.json -- python3 starter/mai
 
 试着写一套能换传播方向和边界条件的工作队列。保存一次回边触发的重算，比较另一个初始处理顺序。再看 [self](graphs/self.json) 的 `idle`。只读方程的一边等于另一边，足以排除它一直活跃吗？用一条能走到读取的路径支持你的判断，或解释为什么找不到。
 
-## 6　把读取接到正确的版本
+## 第 6 项　SSA 构造与沿边取值
 
 可以沿支配树重命名，也可以在读取时沿前驱寻找定义。两种做法都接收 `{"stage":"ssa","graph":…}`。直接从普通图出发，进程间没有可依赖的全局表。需要分析时，在自己的程序里调用第 5 项实现。
 
@@ -107,7 +107,7 @@ python3 bridge.py --stage ssa --input runs/v1/count.json -- python3 starter/main
 
 再看 [swap](graphs/swap.json)，手推前两轮变量的来源。先保留临时复制，等退出 SSA 时再研究消除复制后可能出现的环。
 
-## 一次接通与一次陌生输入
+## 用自己的控制流图联查分析与 SSA
 
 ```sh
 python3 check.py -- python3 starter/main.py

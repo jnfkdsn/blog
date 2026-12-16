@@ -28,7 +28,7 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 函数定义时有一个 x，调用时又有另一个 x。沿[求值记录](../../../examples/programming-languages/semantics/results/traces.txt)找到产生 3 的那次代换。换成[闭包解释器](../../../examples/programming-languages/semantics/core/big.py)，同一个 x 被保存在什么地方？
 
-给闭包一格共享存储，在处理异常时还能读到哪次写入？从[第 3–4 章实验](../../../examples/programming-languages/semantics/README.md)的 `python3 effects.py --trace rescue` 开始，逐帧对照[栈展开](../courses/programming-languages/effects/frames.md)。再自己改动一处绑定，检查两种解释器能否找到同一条错误轨迹。
+处理异常时还能读到哪次写入？从含 `examples` 的目录运行 `python3 examples/programming-languages/semantics/effects.py --trace rescue`，逐帧对照[栈展开](../courses/programming-languages/effects/frames.md)。只有显式控制栈解释器输出这条轨迹。再按[第 3–4 章实验](../../../examples/programming-languages/semantics/README.md)改变一处绑定，对照两种解释器的结束状态、结果、存储和外部事件。
 
 <LabEntry name="semantics" />
 

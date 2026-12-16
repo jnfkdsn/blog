@@ -55,6 +55,19 @@ def check_goal(goal, before, after):
         require(goal is None, f"unknown exercise goal {goal}")
 
 
+def check_selection(goal, program, executed, test_count):
+    # Only the dedicated pattern exercise constrains the instruction shape.
+    kinds = ("lt", "br", "jl")
+    static = Counter(row[0] for code in program.blocks.values() for row in code)
+    if goal == "fuse":
+        require(static["jl"] == 1 and static["lt"] == static["br"] == 0
+                and executed["jl"] == test_count,
+                "fuse: use a single jl for the comparison and branch, without lt or br")
+    else:
+        require(goal is None, f"unknown selection exercise {goal}")
+    return " ".join(f"{op}={static[op]}" for op in kinds)
+
+
 def run(opts, label, case, out):
     tests, stage = case["tests"], opts.stage
     machine = case.get("machine")
@@ -76,11 +89,15 @@ def run(opts, label, case, out):
         save(opts.save, label+".storage.json", {"ir": obj, "tests": tests})
         print(f"  ok {label} storage")
     pool = list(POOL[:2 if opts.registers is None else opts.registers])
+    if machine is not None and "home" in case and stage in ("inspect", "emit"):
+        pool = case["registers"]
+        require(isinstance(pool, list) and pool == list(POOL[:len(pool)]), "invalid saved pool")
     if stage == "inspect":
         if p.machine:
             describe(p)
             if "home" in case:
-                verify(p, case["home"], case.get("registers", pool))
+                verify(p, case["home"], pool)
+                print(f"  ok saved locations, {len(pool)} registers available")
         return
     if stage in ("storage", "opt", "select"):
         require(not p.machine, f"{stage} needs SSA")
@@ -97,21 +114,23 @@ def run(opts, label, case, out):
             counts = replay(rewritten, tests, opts.trace)
             check_goal(case.get("goal"), p, rewritten)
             print(f"  ok opt {len(rewritten.blocks)} blocks, executed {dict(counts)}")
-            save(opts.save, label+".opt.json", {"ir": ir, "tests": tests, "idom": answer["idom"]})
+            saved = {"ir": ir, "tests": tests, "idom": answer["idom"]}
+            if "selection" in case:
+                saved["selection"] = case["selection"]
+            save(opts.save, label+".opt.json", saved)
         if stage not in ("select", "chain"):
             return
         answer = ask(opts.command, "select", ir=ir)
         fields(answer, ["blocks"], "select")
         machine = {"entry": ir["entry"], "params": ir["params"], "blocks": answer["blocks"]}
         p = Program(machine, True)
-        replay(p, tests, opts.trace)
-        print("  ok select")
+        executed = replay(p, tests, opts.trace)
+        summary = check_selection(case.get("selection"), p, executed, len(tests))
+        print("  ok select, static", summary)
         save(opts.save, label+".machine.json", {"machine": machine, "tests": tests})
         if stage == "select":
             return
     if stage == "emit" and "home" in case:
-        pool = case["registers"]
-        require(isinstance(pool, list) and pool == list(POOL[:len(pool)]), "invalid saved pool")
         home = case["home"]
     elif stage == "emit":
         require(len(pool) == 0, "emit needs a saved allocation or --registers 0 for a stack baseline")
