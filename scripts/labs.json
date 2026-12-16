@@ -36,14 +36,14 @@
   },
   "workloads": {
     "title": "AI 模型与工作负载分析",
-    "include": ["workloads/decoder", "triton/irregular/model.py"],
+    "include": ["workloads/decoder", "shared/__init__.py", "shared/models"],
     "environment": "Python 3.12 · PyTorch 2.7.1 CPU",
     "command": "python3 generate.py",
     "expect": "第一步写入三个位置，键值共 1536 字节。下一次只输入一个编号，键值增加 512 字节。"
   },
   "language-models": {
     "title": "Transformer 与现代语言模型",
-    "include": ["language-models/text", "language-models/transformer", "language-models/generation", "language-models/checkpoint", "triton/irregular/model.py"],
+    "include": ["language-models/text", "language-models/transformer", "language-models/generation", "language-models/checkpoint", "shared/__init__.py", "shared/models"],
     "environment": "Python 3.12 标准库",
     "command": "python3 reports.py",
     "expect": "八条短报有四条以「下雨」开头，只有一条恰好在这里结束。两个概率分别是 1/2 和 1/8。"

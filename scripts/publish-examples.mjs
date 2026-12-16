@@ -35,7 +35,7 @@ function copySelected(from, to) {
   }
 }
 
-for (const course of ['workloads/decoder', 'language-models/text', 'language-models/transformer', 'language-models/generation', 'language-models/checkpoint', 'compiler_comparison', 'traditional/first', 'traditional/workshop', 'programming-languages/semantics', 'mlir/first', 'mlir/bufferization', 'traditional/loop_optimization', 'tvm', 'pytorch-compiler/inductor', 'triton', 'hardware']) {
+for (const course of ['shared', 'workloads/decoder', 'language-models/text', 'language-models/transformer', 'language-models/generation', 'language-models/checkpoint', 'compiler_comparison', 'traditional/first', 'traditional/workshop', 'programming-languages/semantics', 'mlir/first', 'mlir/bufferization', 'traditional/loop_optimization', 'tvm', 'pytorch-compiler/inductor', 'triton', 'hardware']) {
   const source = join(root, 'examples', course)
   const target = join(root, 'docs/public/examples', course)
   // Each target is generated exclusively by this script.

@@ -1,13 +1,14 @@
 """A five-symbol decoder trained on two-character prompts. Single-threaded CPU."""
 from pathlib import Path
-from runpy import run_path
+import sys
 import argparse
 import json
 import torch
 from torch.nn import functional as F
 
 HERE = Path(__file__).resolve().parent
-MiniDecoder = run_path(str(HERE.parents[1] / "triton/irregular/model.py"))["MiniDecoder"]
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from shared.models.mini_decoder import MiniDecoder
 VOCAB = "垫始止甲乙"
 TRAIN, HELD = ("甲甲", "乙乙"), ("甲乙", "乙甲")
 ALL = TRAIN + HELD

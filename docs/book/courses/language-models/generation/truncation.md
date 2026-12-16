@@ -84,7 +84,7 @@ loss = F.cross_entropy(
 loss.backward()
 ```
 
-[模型定义](../../../../../examples/triton/irregular/model.py)里第一层用一个 `48 × 16` 的矩阵一次生成 Q、K、V。按输出行分成三段，各 16 行。从零数起，第 38 行是值向量的第 6 个通道。取其中第 0 列，对应归一化输入的第 0 个坐标。
+[模型定义](../../../../../examples/shared/models/mini_decoder.py)里第一层用一个 `48 × 16` 的矩阵一次生成 Q、K、V。按输出行分成三段，各 16 行。从零数起，第 38 行是值向量的第 6 个通道。取其中第 0 列，对应归一化输入的第 0 个坐标。
 
 前缀里它参与写下「始、甲」的值，后半段里它也参与产生「乙、甲」的值。下面的数字来自[逐参数对照](../../../../../examples/language-models/generation/results/gradients.txt)。这是在第一层 QKV 矩阵中两种梯度相差最大的坐标，特意选它来观察，不代表每个参数都会反向。
 

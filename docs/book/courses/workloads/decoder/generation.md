@@ -84,4 +84,4 @@ $$
 
 所以，一个程序可以适用于两条请求，同时这两条请求的状态必须各自对应正确的前缀。要判断程序能否共用，可以检查输入的形状和布局。要判断缓存能否共用，还要追问这些值从哪里来。
 
-[运行方法和完整记录](../../../../../examples/workloads/decoder/README.md) · [模型实现](../../../../../examples/triton/irregular/model.py) · [缓存与位置的进一步说明](https://huggingface.co/docs/transformers/en/cache_explanation)
+[运行方法和完整记录](../../../../../examples/workloads/decoder/README.md) · [模型实现](../../../../../examples/shared/models/mini_decoder.py) · [缓存与位置的进一步说明](https://huggingface.co/docs/transformers/en/cache_explanation)

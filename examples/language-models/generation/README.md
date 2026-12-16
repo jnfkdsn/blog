@@ -22,7 +22,7 @@ python diagnostics.py
 
 ```text
 examples/
-  triton/irregular/model.py
+  shared/models/mini_decoder.py
   language-models/
     transformer/decoder.py
     transformer/results/state.json
@@ -33,7 +33,7 @@ examples/
       results/copy.json
 ```
 
-可从[课程仓库](https://github.com/jnfkdsn/blog/tree/main/examples)一次取齐上述文件。若只取本章的文件，还需[网络定义](../../triton/irregular/model.py)、[查表模型](../transformer/decoder.py)和[查表权重](../transformer/results/state.json)。
+可从[课程仓库](https://github.com/jnfkdsn/blog/tree/main/examples)一次取齐上述文件。若只取本章的文件，还需[网络定义](../../shared/models/mini_decoder.py)、[查表模型](../transformer/decoder.py)和[查表权重](../transformer/results/state.json)。
 
 `copying.py --export runs/copy.json` 可以另存新权重，先建 `runs` 目录。程序默认只打印结果，其余程序仍读原来的 `results/copy.json`。改变 PyTorch 版本、默认初始化类型或矩阵乘法后端时，不宜要求训练轨迹逐位相同。
 

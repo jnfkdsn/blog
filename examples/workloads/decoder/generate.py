@@ -1,13 +1,13 @@
 """One request, two ways of computing it. CPU only, random weights, no downloads."""
 import json
 from pathlib import Path
-from runpy import run_path
+import sys
 
 import torch
 
 # Share the definition and weights convention with the operator course.
-MODEL = Path(__file__).resolve().parents[2] / 'triton/irregular/model.py'
-MiniDecoder = run_path(str(MODEL))['MiniDecoder']
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from shared.models.mini_decoder import MiniDecoder
 
 
 def compare(actual, expected):
