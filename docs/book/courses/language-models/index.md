@@ -1,7 +1,7 @@
 ---
 area: 模型与执行
 order: 35
-description: 从句子概率与分词推到 Transformer，训练两层解码器，研究新组合上的预测、采样与搜索、KV 缓存和分块训练。
+description: 从句子概率与分词推到 Transformer，训练两层解码器，研究新组合上的预测、采样与搜索、KV 缓存与分块训练，再核对 Qwen2.5 的真实权重和生成。
 ---
 
 # Transformer 与现代语言模型
@@ -12,11 +12,15 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 
 第三专题重新训练一套很小的模型。它把示范全做对了，却把两道新题全答反了。我们会沿着同一个错误答案，分别看训练给了它什么线索、计分时给它什么历史、生成时它自己写了什么。最后把一段输入切成两块，检查复用历史能否保留原来的预测与梯度。
 
+第四专题打开真实的 Qwen2.5-0.5B。先看多个查询头怎样共享历史，算出一条请求会留下多少键值。再把四个编号交给两份实现，一直核对到实际生成的第一行文字。
+
 ## 从语言建模到 Transformer
 
 懂一点条件概率、对数和矩阵乘法就可以读起。第 3 章用一元导数求最优预测，第 4 章用链式法则分析权重绑定。熟悉下一项预测和词嵌入，可以直接从[第 5 章](./transformer/paths.md)读起。第 7 章用到正弦和余弦，第 9 章把这些计算接到同一套可运行的权重上。
 
 希望动手训练，可以直接从[第 11 章](./generation/training.md)读起。要检查推理程序，先看[生成策略](./generation/sampling.md)，再核对[增量前向](./generation/cache.md)。研究训练时的内存取舍，可从[分块后的导数](./generation/truncation.md)接着读。
+
+熟悉标准 Transformer，可以直接读[分组查询注意力](./checkpoint/groups.md)。手上已经有一份模型，可从[配置与参数量](./checkpoint/blueprint.md)读起，或先沿着[四次真实调用](./checkpoint/continuation.md)看原文如何变成输出。
 
 <!-- chapters -->
 
@@ -92,7 +96,27 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 <!-- chapter 15 分块前向的梯度与截断反向传播 -->
 
 - [第 15 章 · 1　分块训练与截断反向传播](./generation/truncation.md)　从一个参数的两种用法推导跨块梯度，比较保留与切断 KV 的训练过程，用中心差分验证一次更新为什么会反向。
-- [第 15 章 · 2　用激活重算恢复跨块梯度](./generation/recompute.md)　在 KV 边界两侧分开反传，再用激活重算恢复完整梯度。辨认损失屏蔽、位置复位、重复编号与权重绑定留下的不同迹象。
+- [第 15 章 · 2　边界梯度与激活重算](./generation/recompute.md)　把反向传播拆到 KV 边界两侧，用四个出口的梯度接回前缀，再比较保留激活、截断、手工反传与重算。
+- [第 15 章 · 3　怎样验证分块训练的正确性](./generation/verification.md)　保留同样的两个目标，只挪动分块点，截断梯度的误差就会相差五个数量级。再把这些判断带到一次指令微调。
+
+### GQA 与真实模型的权重验证
+
+
+<!-- chapter 16 多查询注意力 MQA 与分组查询注意力 GQA -->
+
+- [第 16 章 · 1　多查询注意力与分组查询注意力](./checkpoint/groups.md)　让两个查询读同一组键值，算出两种不同的回答。沿着头编号从 MHA 走到 MQA 和 GQA，检验一个只有分组后才会暴露的错误。
+- [第 16 章 · 2　合并键值头会丢掉什么](./checkpoint/merge.md)　推导共享键和值给表示能力带来的约束，解释组内平均能保住什么。把查表模型从三个键值头改成一个，观察合并与继续训练各自的作用。
+
+<!-- chapter 17 从配置还原 Qwen2.5-0.5B -->
+
+- [第 17 章 · 1　从配置还原 Qwen2.5-0.5B](./checkpoint/blueprint.md)　只拿一份配置，沿 Transformers 找到网络类，算出每层的投影、偏置和全模型参数量。再用一行掩码辨认窗口开关的实际作用。
+- [第 17 章 · 2　一次追加要存多少历史、做多少点积](./checkpoint/budget.md)　从一条请求的四格提示和两格追加算到长序列。分别核算持久保存的 KV、临时展开的张量、逻辑点积与稠密计算。
+
+<!-- chapter 18 检查点移植与逐层数值验证 -->
+
+- [第 18 章 · 1　从检查点还原权重与词表](./checkpoint/weights.md)　打开真实 safetensors 检查点，找出没有单独存放的输出权重。从词表换号、矩阵方向和 QKV 打包检查一次移植是否保持了原来的含义。
+- [第 18 章 · 2　逐层核对 Qwen 的前向与增量缓存](./checkpoint/parity.md)　用两份实现对齐真实 Qwen 的 24 层和增量缓存。故意改错投影、偏置、旋转与分组，定位分数开始偏离的位置。
+- [第 18 章 · 3　从原文到生成结果，追踪四次模型调用](./checkpoint/continuation.md)　用法国首都这句提示追踪分词、候选概率、两条续写、实际生成入口与停止。核对四次调用后返回编号和缓存为什么差一格。
 
 <!-- /chapters -->
 
@@ -100,4 +124,4 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 
 想先看注意力怎样读前文，可以直接读[Transformer 的一次前向](../workloads/decoder/forward.md)，再跟着[四次调用](../workloads/decoder/generation.md)看分数怎样变成新的输入。那两篇从已经分好的编号开始，用另一套两层模型跟踪计算和缓存。第 9 章的查表模型使用旋转位置嵌入和 17 个词表项，选讲使用绝对位置表和 32 个词表项。两套模型的编号各自独立。
 
-[第 1–4 章的复算程序](../../../../examples/language-models/text/README.md) · [第 5–10 章的实验与权重](../../../../examples/language-models/transformer/README.md) · [第 11–15 章的实验与权重](../../../../examples/language-models/generation/README.md) · [从连续生成到并发请求](../../infra/paths/requests.md) · [模型与推理的完整课程安排](../../infra/curriculum.md)
+[第 1–4 章的复算程序](../../../../examples/language-models/text/README.md) · [第 5–10 章的实验与权重](../../../../examples/language-models/transformer/README.md) · [第 11–15 章的实验与权重](../../../../examples/language-models/generation/README.md) · [第 16–18 章的程序与实测](../../../../examples/language-models/checkpoint/README.md) · [从连续生成到并发请求](../../infra/paths/requests.md) · [模型与推理的完整课程安排](../../infra/curriculum.md)

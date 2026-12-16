@@ -1,0 +1,57 @@
+file size and header length 988097824 32280
+embedding entry {'dtype': 'BF16', 'shape': [151936, 896], 'data_offsets': [0, 272269312]}
+file tensors, numel, dtype 290 494032768 ['torch.bfloat16']
+packed, split by 896+128+128 [6, 1152] errors [0.0, 0.0, 0.0]
+tied True parameter count 494032768
+every unique parameter matches FP32 expansion, stages ('q0', 'k0', 'v', 'q', 'k', 'context', 'block')
+whole embed 0.0 per-stage max [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0] norm 0.0 all KV 0.0 logits 0.0
+layer, max errors in stage order
+0 0 0 0 0 0 0 0
+1 0 0 0 0 0 0 0
+2 0 0 0 0 0 0 0
+3 0 0 0 0 0 0 0
+4 0 0 0 0 0 0 0
+5 0 0 0 0 0 0 0
+6 0 0 0 0 0 0 0
+7 0 0 0 0 0 0 0
+8 0 0 0 0 0 0 0
+9 0 0 0 0 0 0 0
+10 0 0 0 0 0 0 0
+11 0 0 0 0 0 0 0
+12 0 0 0 0 0 0 0
+13 0 0 0 0 0 0 0
+14 0 0 0 0 0 0 0
+15 0 0 0 0 0 0 0
+16 0 0 0 0 0 0 0
+17 0 0 0 0 0 0 0
+18 0 0 0 0 0 0 0
+19 0 0 0 0 0 0 0
+20 0 0 0 0 0 0 0
+21 0 0 0 0 0 0 0
+22 0 0 0 0 0 0 0
+23 0 0 0 0 0 0 0
+shape of layer 0 K [1, 2, 6, 64]
+0+4 embed 0.0 per-stage max [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0] norm 0.0 all KV 0.0 logits 0.0
+vs full: cache 0.0 HF logits 0.0 reader logits 0.0
+4+2 embed 0.0 per-stage max [9.5367e-06, 6.6757e-06, 3.9339e-06, 9.5367e-06, 6.6757e-06, 5.9009e-06, 2.2888e-05] norm 6.103515625e-05 all KV 6.67572021484375e-06 logits 1.4543533325195312e-05
+vs full: cache 1.52587890625e-05 HF logits 2.193450927734375e-05 reader logits 1.9550323486328125e-05
+0+4 embed 0.0 per-stage max [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0] norm 0.0 all KV 0.0 logits 0.0
+vs full: cache 0.0 HF logits 0.0 reader logits 0.0
+4+1 embed 0.0 per-stage max [1.5497e-05, 1.049e-05, 6.6757e-06, 1.5497e-05, 1.049e-05, 6.7949e-06, 1.1444e-05] norm 5.91278076171875e-05 all KV 1.049041748046875e-05 logits 1.5735626220703125e-05
+vs full: cache 1.9073486328125e-05 HF logits 1.9073486328125e-05 reader logits 1.7881393432617188e-05
+5+1 embed 0.0 per-stage max [1.5736e-05, 2.1935e-05, 4.828e-06, 1.5736e-05, 2.1935e-05, 4.7684e-06, 1.7166e-05] norm 9.822845458984375e-05 all KV 2.193450927734375e-05 logits 1.7404556274414062e-05
+vs full: cache 1.9073486328125e-05 HF logits 2.47955322265625e-05 reader logits 2.2649765014648438e-05
+0+1 embed 0.0 per-stage max [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0] norm 0.0 all KV 0.0 logits 0.0
+vs full: cache 4.363059997558594e-05 HF logits 0.00014591217041015625 reader logits 0.00014591217041015625
+1+3 embed 0.0 per-stage max [0.0001049, 1.049e-05, 8.3745e-06, 0.0001049, 1.049e-05, 8.2254e-06, 1.9073e-05] norm 8.392333984375e-05 all KV 1.049041748046875e-05 logits 2.2411346435546875e-05
+vs full: cache 4.363059997558594e-05 HF logits 2.86102294921875e-05 reader logits 3.0517578125e-05
+4+2 embed 0.0 per-stage max [7.6294e-06, 1.049e-05, 5.9605e-06, 7.6294e-06, 1.049e-05, 5.2154e-06, 9.2983e-06] norm 4.57763671875e-05 all KV 1.049041748046875e-05 logits 1.5854835510253906e-05
+vs full: cache 4.363059997558594e-05 HF logits 2.574920654296875e-05 reader logits 2.86102294921875e-05
+fault transpose first q0 max there 7.47642 logits 0.64793 same top rows 6
+fault bias first k0 max there 130.0 logits 0.94464 same top rows 6
+same offset max span across columns 0.0001220703125
+rotated offset max span across columns 18.32763671875
+first row / later rows error in context 0.0 0.10904646664857864
+fault adjacent first q max there 35.78662 logits 1.8716 same top rows 6
+fault groups first context max there 0.15268 logits 16.85227 same top rows 0
+one-step margin 0.6832828521728516

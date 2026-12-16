@@ -8,6 +8,8 @@
 
 有了网络，接下来就能研究[没见过的组合](../courses/language-models/generation/training.md)。同一套权重可以给参考答案[计分](../courses/language-models/generation/likelihood.md)，也可以[自己选择后续](../courses/language-models/generation/sampling.md)。[增量前向](../courses/language-models/generation/cache.md)和[跨块反向传播](../courses/language-models/generation/truncation.md)分别说明推理和训练需要保留什么。
 
+读到[分组查询注意力](../courses/language-models/checkpoint/groups.md)，就能算出 Qwen 的每一层留下多少历史。接着从[配置](../courses/language-models/checkpoint/blueprint.md)走到[真实权重](../courses/language-models/checkpoint/weights.md)，对照[四次模型调用](../courses/language-models/checkpoint/continuation.md)，再让多条请求共用一台机器。
+
 ## 从已有权重出发
 
 可以直接读[从连续生成到并发请求](./paths/requests.md)。只需要会读向量和矩阵运算。用两层小模型算出一个新 token，再跟着第二条请求进来，区分真正保存的内容和提前分配的空间。无需先学编译器，也不要求先训练出自己的模型。

@@ -15,9 +15,10 @@ python decoding.py
 python cache.py
 python rotary.py
 python gradients.py
+python diagnostics.py
 ```
 
-若单独下载文件，保留下面的相对位置。除 `decoding.py` 与 `rotary.py` 外，各程序通过 [copying.py](./copying.py) 读取同一份解码器定义。`rotary.py` 单独使用第 9 章的程序与权重。
+若单独下载文件，保留下面的相对位置。除 `decoding.py` 与 `rotary.py` 外，各程序通过 [copying.py](./copying.py) 读取同一份解码器定义。`rotary.py` 使用第 9 章的程序与权重。`diagnostics.py` 同时调用本章的缓存、梯度和旋转位置程序。
 
 ```text
 examples/
@@ -28,6 +29,7 @@ examples/
     generation/
       copying.py   coverage.py   scoring.py
       decoding.py  cache.py      rotary.py   gradients.py
+      diagnostics.py
       results/copy.json
 ```
 
@@ -43,3 +45,4 @@ examples/
 - [完整枚举](./results/decoding.txt)使用一张单独规定的条件概率表。`p` 是原模型的整句概率，`normalized` 是包含结束符的每步几何平均，`q` 是逐步 Top-p 产生的整句概率。抽样次数可以波动，解析概率独立计算。
 - [缓存对照](./results/cache.txt)依次检查四个位置的全部切法、显式偏移与两种错误掩码、改动输入或权重、删除开头。[旋转位置](./results/rotary.txt)检查第 9 章的 486 道题，追加时始终使用正确编号序列作为参照。
 - [梯度对照](./results/gradients.txt)从同一份快照独立开始每次计算。后半段照常求导，再手工把边界梯度传回前半段。中心差分分别更新和冻结历史。绑定版直接将输出参数替换为输入表，只在各自模型内比较。单步更新使用普通梯度下降，不覆盖已存权重。
+- [验证盲区](./results/diagnostics.txt)先取消跨位置读取，再比较三种掩码的留出损失。旋转位置对照只统计新块内合法点积和概率。最后用同一份权重枚举三个切口，保留全部计分项，比较截断与完整求导。

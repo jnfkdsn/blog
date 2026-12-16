@@ -1,0 +1,10 @@
+original parameters 3924
+0 mean NLL 0.0003451 color 486 color + EOS 486
+first parameters 3540
+0 mean NLL 2.3667026 color 240 color + EOS 240
+mean parameters 3540
+0 mean NLL 2.0313318 color 209 color + EOS 209
+1 mean NLL 1.6984281 color 234 color + EOS 234
+5 mean NLL 0.8351273 color 277 color + EOS 277
+20 mean NLL 0.1012018 color 454 color + EOS 454
+60 mean NLL 0.0070438 color 486 color + EOS 486

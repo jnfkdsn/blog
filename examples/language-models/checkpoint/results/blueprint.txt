@@ -1,0 +1,27 @@
+qwen2 ['Qwen2ForCausalLM'] Qwen2Config Qwen2ForCausalLM
+tied in model True
+model.embed_tokens.weight [151936, 896] 136134656
+model.layers.0.self_attn.q_proj.weight [896, 896] 802816
+model.layers.0.self_attn.q_proj.bias [896] 896
+model.layers.0.self_attn.k_proj.weight [128, 896] 114688
+model.layers.0.self_attn.k_proj.bias [128] 128
+model.layers.0.self_attn.v_proj.weight [128, 896] 114688
+model.layers.0.self_attn.v_proj.bias [128] 128
+model.layers.0.self_attn.o_proj.weight [896, 896] 802816
+model.layers.0.mlp.gate_proj.weight [4864, 896] 4358144
+model.layers.0.mlp.up_proj.weight [4864, 896] 4358144
+model.layers.0.mlp.down_proj.weight [896, 4864] 4358144
+model.layers.0.input_layernorm.weight [896] 896
+model.layers.0.post_attention_layernorm.weight [896] 896
+model.norm.weight [896] 896
+attn, mlp, block 1836160 13074432 14912384
+embedding, other, total 136134656 357898112 494032768
+window switch, window, max_window_layers, max positions False 32768 24 32768
+mask position 32767 first, last, count (0, 32767, 32768)
+mask position 32768 first, last, count (1, 32768, 32768)
+no window control, mask position 32768 (0, 32768, 32769)
+BF16 bytes per position, at 4096, at 32768 12288 50331648 402653184
+past, new 0 4 legal dots per layer 140 dense 224 useful MACs for QK and AV per layer 17920
+past, new 4 2 legal dots per layer 154 dense 168 useful MACs for QK and AV per layer 19712
+past, new 4095 1 legal dots per layer 57344 dense 57344 useful MACs for QK and AV per layer 7340032
+single layer K and repeated K, storage bytes 1048576 7340032 alias False

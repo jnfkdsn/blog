@@ -1,0 +1,10 @@
+same history [[0.8807970779778823, 0.11920292202211755], [0.11920292202211755, 0.8807970779778823]] [2.715217532132705, 7.284782467867293]
+H,G 4 4 index [0, 1, 2, 3] other [0, 1, 2, 3] wrong max 0.0
+K storage bytes compact, expand, reshape [640, 640, 640] shares [True, True]
+H,G 4 2 index [0, 0, 1, 1] other [0, 1, 0, 1] wrong max 1.890954
+K storage bytes compact, expand, reshape [320, 320, 640] shares [True, False]
+H,G 4 1 index [0, 0, 0, 0] other [0, 0, 0, 0] wrong max 0.0
+K storage bytes compact, expand, reshape [160, 160, 160] shares [True, True]
+H,G 14 2 index [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1] other [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1] wrong max 2.496227
+K storage bytes compact, expand, reshape [320, 320, 2240] shares [True, False]
+opposite heads, per-head vs merged [1.5231883119115295, 1.5231883119115295] 0.0

@@ -1,0 +1,32 @@
+Qwen2TokenizerFast vocab, len, max id, rows 151643 151665 151664 151936
+tokenizer BOS EOS PAD model_max_length None 151643 151643 131072
+法国的首都 [104328, 9370, 106114] ['法国', '的', '首都']
+是 [20412] ['是']
+法国的首都是 [104328, 9370, 59975, 100132] ['法国', '的', '首', '都是']
+法国的首都是巴黎。 [104328, 9370, 59975, 100132, 106004, 1773] ['法国', '的', '首', '都是', '巴黎', '。']
+default encoding [104328, 9370, 59975, 100132] config BOS 151643
+another path [99395, 101521, 1773] ['巴', '黎', '。']
+swap 104328 106004 max logit errors: ids only / rows and ids (columns unaligned / aligned) 9.87636947631836 3.59512996673584 0.0
+prefix [104328, 9370, 59975, 100132] delta 0.0 P(巴黎) 0.1323602
+prefix [104328, 9370, 106114, 20412] delta 4.425724 P(巴黎) 0.2785839
+retained two rows, suffix error 3.075599670410156e-05
+replay last prompt id 100132 logits max error 2.5510787963867188e-05 greedy 2130
+first top [(2130, '____', 0.2621220350265503), (106004, '巴黎', 0.13236023485660553), (198, '\n', 0.07291329652070999), (104673, '哪个', 0.06770209968090057)]
+first 106004 P(。|first) 0.25682389736175537 joint 0.03399327024817467 next greedy 3837
+first 2130 P(。|first) 0.012871803715825081 joint 0.0033739833161234856 next greedy 198
+reference two tokens NLL 3.3815901279449463
+calls [ids,positions,before,after,logit rows] [[[104328, 9370, 59975, 100132], [0, 1, 2, 3], 0, 4, 1], [[2130], [4], 4, 5, 1], [[198], [5], 5, 6, 1], [[32], [6], 6, 7, 1]]
+added [2130, 198, 32, 13] '____\nA.'
+greedy call 1 full KV max error 0.0
+greedy call 2 full KV max error 7.62939453125e-06
+greedy call 3 full KV max error 1.7642974853515625e-05
+greedy call 4 full KV max error 1.7642974853515625e-05
+calls [ids,positions,before,after,logit rows] [[[104328, 9370, 59975, 100132], [0, 1, 2, 3], 0, 4, 1], [[2130], [4], 4, 5, 1]]
+added [2130, 198] '____\n'
+calls [ids,positions,before,after,logit rows] [[[104328, 9370, 59975, 100132], [0, 1, 2, 3], 0, 4, 1]]
+added [2130] '____'
+top-p count 7 kept ids [2130, 106004, 198, 104673, 101314, 99459, 9909] mass 0.8147917985916138
+candidate 2130 model, temperature, behavior 0.26212194561958313 0.3753138482570648 0.46062546968460083
+candidate 106004 model, temperature, behavior 0.13235944509506226 0.15975667536258698 0.19607055187225342
+candidate 198 model, temperature, behavior 0.07291314005851746 0.07581804692745209 0.09305205196142197
+candidate 104673 model, temperature, behavior 0.06770233809947968 0.06910675764083862 0.08481523394584656

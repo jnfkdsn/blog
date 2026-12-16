@@ -10,7 +10,7 @@ base = run_path(str(ROOT / "decoder.py"))
 rms, rope, heads = base["rms"], base["rope"], base["HEADS"]
 
 
-def append(net, tokens, past, start):
+def append(net, tokens, past, start, trace=None):
     b,s = tokens.shape
     p = past[0][0].size(-2)
     positions = torch.arange(s) + start
@@ -20,11 +20,18 @@ def append(net, tokens, past, start):
     for block, (pk,pv) in zip(net.blocks, past, strict=True):
         u = rms(x,block.n1)
         q,k,v = [w(u).reshape(b,s,heads,-1).transpose(1,2) for w in (block.q,block.k,block.v)]
+        raw = (q, k)
         q = rope(q, positions)
         k = torch.cat((pk,rope(k,positions)),2)
         v = torch.cat((pv,v),2)
         saved.append((k,v))
         a = F.scaled_dot_product_attention(q,k,v,attn_mask=mask)
+        if trace is not None:
+            scores = (q @ k.transpose(-1, -2)) / q.shape[-1]**0.5
+            weights = scores.masked_fill(~mask, -torch.inf).softmax(-1)
+            torch.testing.assert_close(weights @ v, a)
+            trace.append((raw, scores[..., p:][..., mask[:, p:]],
+                          weights[..., p:][..., mask[:, p:]], scores[..., :p]))
         x = x + block.o(a.transpose(1,2).reshape(b,s,-1))
         y = rms(x,block.n2)
         x = x + block.down(F.silu(block.gate(y))*block.up(y))
