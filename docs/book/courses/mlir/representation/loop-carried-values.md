@@ -128,7 +128,7 @@ module {
 
 ## 从 scf.for 到 CFG，回边和出口各用哪个值 {#展开以后-哪里是最后的和}
 
-用 `mlir-opt loops.mlir --convert-scf-to-cf` 展开[上面的程序](../../../../../examples/mlir/ir-construction/inputs/loops.mlir)。翻到[实际输出](../../../../../examples/mlir/ir-construction/results/loops-cf.mlir)的 `^bb7`，最后一行是 `return %1 : i32`。找一找 `%1` 的定义。它在**判断还有没有下一项的地方**。
+在 `examples/mlir/ir-construction` 下，用 `mlir-opt inputs/loops.mlir --convert-scf-to-cf` 展开[上面的程序](../../../../../examples/mlir/ir-construction/inputs/loops.mlir)。翻到[实际输出](../../../../../examples/mlir/ir-construction/results/loops-cf.mlir)的 `^bb7`，最后一行是 `return %1 : i32`。找一找 `%1` 的定义。它在**判断还有没有下一项的地方**。
 
 ```text
     cf.br ^bb1(%c0, %c0_i32 : index, i32)

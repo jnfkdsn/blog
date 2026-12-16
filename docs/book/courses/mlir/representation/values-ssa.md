@@ -46,7 +46,7 @@ module {
 }
 ```
 
-条件为假时，执行沿着 `入口 → ^right → ^join` 绕开了加法。用 `mlir-opt bad.mlir` 检查[这个程序](../../../../../examples/mlir/ir-construction/inputs/bad.mlir)，会在 `return` 处得到 `operand #0 does not dominate this use`。
+条件为假时，执行沿着 `入口 → ^right → ^join` 绕开了加法。在 `examples/mlir/ir-construction` 下用 `mlir-opt inputs/bad.mlir` 检查[这个程序](../../../../../examples/mlir/ir-construction/inputs/bad.mlir)，会在 `return` 处得到 `operand #0 does not dominate this use`。
 
 </details>
 

@@ -4,19 +4,18 @@
 
 本目录的 `check_mlir.py` 另读传统编译课的五个函数。它们使用独立的输入目录，两个同名函数写入常量 7。先按下文构建，再执行 `python3 check_mlir.py "$LLVM/bin"`，逐一对照树、普通图、CF 和 SCF 生成的 CPU 程序。
 
-
 以 LLVM/MLIR 20.1.8（[llvmorg-20.1.8](https://github.com/llvm/llvm-project/tree/87f0227cb60147a26a1eeb4fb06e3b505e9c7261/mlir)）为准。建议在 blog 仓库的 `examples/mlir/ir-construction` 目录运行。只读正文时可以直接查 `results/`。这是编译与语义对照实验，不做计时。
 
 ## 从文本开始
 
-只看 IR 时，把 `mlir-opt` 加入 PATH 即可。下面四行分别打印通用形式、读取通用形式、展开结构化选择，以及触发一次预期的支配错误。
+只看 IR 时，把 `mlir-opt` 加入 PATH 即可。先在 `runs/` 生成通用形式并读回来，再展开结构化选择。最后一条命令应当失败，诊断中会出现 `operand #0 does not dominate this use`。
 
 ```sh
 mkdir -p runs
 mlir-opt inputs/objects.mlir --mlir-print-op-generic > runs/generic.mlir
 mlir-opt runs/generic.mlir
 mlir-opt results/choose.mlir --convert-scf-to-cf
-mlir-opt bad.mlir
+mlir-opt inputs/bad.mlir
 ```
 
 ## 从内存对象开始
@@ -28,7 +27,7 @@ export LLVM=/path/to/llvm-build
 export PATH="$LLVM/bin:$PATH"
 cmake -S . -B runs/build -G Ninja -DMLIR_DIR="$LLVM/lib/cmake/mlir"
 cmake --build runs/build -j2
-runs/build/inspect objects.mlir
+runs/build/inspect inputs/objects.mlir
 runs/build/build
 runs/build/build --locations
 runs/build/choose > runs/choose.mlir
@@ -70,8 +69,8 @@ diff -ru results runs/results
 ## 循环与矩阵
 
 ```sh
-mlir-opt loops.mlir --convert-scf-to-cf
-runs/build/model loops.mlir
+mlir-opt inputs/loops.mlir --convert-scf-to-cf
+runs/build/model inputs/loops.mlir
 ```
 
 `loops.txt` 记录两份求和的返回值和 `first_square` 的平方。图中的中间状态按语义推演。`matrices.txt` 每一行按行优先次序列 15 项结果。`unit.py` 的 `matrices` 生成三组小整数输入，按输出描述符的偏移和步幅读取每个位置，与原公式的对应项比较，同时检查形状和输入内容。`seed=0` 让 A 全为零，便于单独检查初值。使用的转换选项在 `run.py` 的 `compile_cpu` 中。
@@ -80,7 +79,7 @@ runs/build/model loops.mlir
 
 ```sh
 runs/build/model results/choose.mlir
-runs/build/model choices.mlir
+runs/build/model inputs/choices.mlir
 runs/build/model inputs/names.mlir
 runs/build/model inputs/names.mlir --rename
 ```

@@ -114,12 +114,13 @@ static void showSource(
 
 ## 通用打印格式里多了什么 {#为什么打印出来变了样}
 
-把[这两个函数](../../../../../examples/mlir/ir-construction/inputs/objects.mlir)交给 `mlir-opt`，让它用通用格式打印，再读回来。
+在 `examples/mlir/ir-construction` 目录把[这两个函数](../../../../../examples/mlir/ir-construction/inputs/objects.mlir)交给 `mlir-opt`，让它用通用格式打印，再读回来。
 
 ```sh
+mkdir -p runs
 mlir-opt inputs/objects.mlir \
-  --mlir-print-op-generic > generic.mlir
-mlir-opt generic.mlir
+  --mlir-print-op-generic > runs/generic.mlir
+mlir-opt runs/generic.mlir
 ```
 
 这次和第一章展开 `scf.if` 有一个关键区别。第一章改变了程序内部的结构，这里只改变把它写在纸上的方式。平常看到的 `func.func @add_one(...)` 是函数方言提供的简洁语法。通用写法把操作名放在双引号里，把操作数、静态信息、区域和类型分别写出来。下面只留第一个函数，给值取回原来的名字，省去加法的默认属性。[完整输出](../../../../../examples/mlir/ir-construction/results/objects-generic.mlir)里可以看到它们。

@@ -103,6 +103,19 @@ def workshop(folder, output):
     require(proc.returncode == 1 and b"in:2" in proc.stderr, "stale SSA operand slipped through")
 
 
+def check_mlir_inputs(folder):
+    # run.py changes its working directory to inputs/. Manual commands run at
+    # the project root. Check their actual arguments even without LLVM in CI.
+    manual = folder / "README.md"
+    chapters = ROOT / "docs/book/courses/mlir/representation"
+    command = re.compile(r"(?m)(?:^|`)(?:mlir-opt|runs/build/(?:inspect|model)) +([\w./-]+\.mlir)\b")
+    for page in [manual, *chapters.glob("*.md")]:
+        for path in command.findall(page.read_text(encoding="utf-8")):
+            if path.startswith("runs/") or path == "collect.mlir":  # generated or reader-written
+                continue
+            require((folder / path).is_file(), f"{page.name}: missing MLIR input {path}")
+
+
 def main():
     options = argparse.ArgumentParser(description=__doc__)
     options.add_argument("--torch", action="store_true", help="include PyTorch CPU labs")
@@ -130,6 +143,7 @@ def main():
         with TemporaryDirectory() as tmp:
             folder = verify_archive(key, lab, tmp)
             if key == "mlir":
+                check_mlir_inputs(folder)
                 run(folder, "python3", "-c", "import unit, check_mlir")
                 for name, result in (("shadow", 10), ("update", 11)):
                     call = run(folder, "python3", "read_source.py", name, "run")
@@ -153,6 +167,9 @@ def main():
                 workshop(folder, output)
             elif key == "mlir":
                 require(output.strip() == (folder / "results/choose-cf.mlir").read_text().strip(), key)
+                bad = subprocess.run(["mlir-opt", "inputs/bad.mlir"], cwd=folder,
+                                     capture_output=True, text=True, timeout=15)
+                require(bad.returncode == 1 and "does not dominate this use" in bad.stderr, bad.stderr)
                 b = folder.parent / "bufferization"
                 result = run(b, "mlir-opt", "storage.mlir", "--one-shot-bufferize=bufferize-function-boundaries")
                 require(result.strip() == (b / "results/storage.mlir").read_text().strip(), "bufferization")
