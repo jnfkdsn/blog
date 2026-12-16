@@ -1,7 +1,7 @@
 ---
 title: 到达定义与块传递函数
 description: 从 mark 最后的减法找出 i 的所有来源，把一条路径上的最后一次写入推广到带循环的整张图。
-keywords: 到达定义、reaching definitions、GEN、KILL、数据流分析
+keywords: 到达定义、reaching definitions、块传递函数、transfer function、GEN、KILL、数据流分析
 updated: 2026-12-16
 pageClass: compact-tables
 ---
@@ -51,17 +51,21 @@ d₂: i = 7           {d₂, p}
 d₃: i = i + 1       {d₃, p}
 ```
 
-最后一条先读到 $d_2$，然后 $d_2$ 就从集合里消失了。若只关心块的出口，每个写过的变量只留下本块最后一个定义，合称 $\mathrm{GEN}$。这些变量的其他定义都被覆盖，合称 $\mathrm{KILL}$。其余变量原样通过。把逐条更新合成一次，暂时省去四个集合共有的块下标 B。
+最后一条先读到 $d_2$，然后 $d_2$ 就从集合里消失了。若只关心块的出口，每个写过的变量只留下本块最后一个定义，合称 $\mathrm{GEN}$。这些变量的其他定义都被覆盖，合称 $\mathrm{KILL}$。其余变量的定义原样通过。
+
+现在把入口那一行遮住。无论外面送来什么定义，走到这段代码的末尾，i 的来源都只剩 $d_3$。至于 n，送来什么就带走什么。给定任意入口集合 X，块 B 都按同一条规则算出出口集合。这条规则就是到达定义分析中的**块传递函数**（[transfer function](https://www.cs.cornell.edu/courses/cs4120/2023sp/notes/reachdef/)）。
 
 $$
-\mathrm{OUT}=\mathrm{GEN}\cup(\mathrm{IN}\setminus\mathrm{KILL}).
+f_B(X)=\mathrm{GEN}_B\cup(X\setminus\mathrm{KILL}_B).
 $$
 
-这里 IN 是块入口的定义集合，OUT 是走到块末尾时的集合。块内某处仍需要答案时，从块入口重放到那一处就行。拿出口的集合回答中间那次读取，会把未来的 $d_3$ 交给过去的使用者。
+把当前的入口集合 $\mathrm{IN}[B]$ 代进去，便得到 $\mathrm{OUT}[B]=f_B(\mathrm{IN}[B])$。[教学编译器的 `reaching` 函数](../../../../../examples/traditional/first/dataflow.py)先收集程序里各变量的定义位置，算好每块的 GEN 和 KILL。后来回边送来新的消息，换一个 X 再算一次就行，不必重扫块里的每条指令。
+
+这也说明了块传递函数省去了什么。若要回答中间那次读取，仍然得从入口逐条算到读的位置。直接拿出口集合去查，会把未来的 $d_3$ 交给过去的使用者。
 
 ## 路径在块头汇合
 
-到 B3 的最后一步只可能来自 B1 或 B4。一个定义只要能从其中一边到达，就能到达 B3。记前驱集合为 $\mathrm{pred}(B)$，于是除入口以外
+传递函数说明了拿到 X 以后怎样算。X 从哪里来？到 B3 的最后一步只可能来自 B1 或 B4。一个定义只要能从其中一边到达，就能到达 B3。记前驱集合为 $\mathrm{pred}(B)$，于是除入口以外
 
 $$
 \mathrm{IN}[B] = \bigcup_{P\in\mathrm{pred}(B)}\mathrm{OUT}[P].
