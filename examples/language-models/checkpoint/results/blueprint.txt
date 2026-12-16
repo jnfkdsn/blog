@@ -16,6 +16,10 @@ model.layers.0.post_attention_layernorm.weight [896] 896
 model.norm.weight [896] 896
 attn, mlp, block 1836160 13074432 14912384
 embedding, other, total 136134656 357898112 494032768
+activation, eps silu 1e-06
+theta, rotated width, frequencies 0 and 8 1000000.0 64 1.0 0.03162277862429619
+unit gain, constant 0.001, eps 1e-06 output 0.7071067811865476
+unit gain, constant 0.001, eps 1e-05 output 0.3015113445777636
 window switch, window, max_window_layers, max positions False 32768 24 32768
 mask position 32767 first, last, count (0, 32767, 32768)
 mask position 32768 first, last, count (1, 32768, 32768)

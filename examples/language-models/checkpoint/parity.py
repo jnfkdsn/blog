@@ -1,4 +1,5 @@
 """Compare all layers, all new rows, and cache prefixes. Only short CPU FP32 runs."""
+from copy import copy
 from unittest.mock import patch
 import json
 import torch
@@ -10,7 +11,7 @@ from reader import Reader
 STAGES = ('q0','k0','v','q','k','context','block')
 
 
-def reference(model, ids, cache=None):
+def reference(model, ids, cache=None, *, inspect_row=None):
     seen, handles = {}, []
     def save(module, key, block=False):
         def hook(module, args, out):
@@ -37,6 +38,9 @@ def reference(model, ids, cache=None):
     def observe(module,q,k,v,*args,**kwargs):
         out, weights = attention(module,q,k,v,*args,**kwargs)
         i = module.layer_idx
+        if inspect_row is not None and i == 0:
+            # Whole sequence only. Query head 7 reads group 1 at position 1.
+            inspect_row.copy_(weights[0,7,1,:2])
         seen[i,'v'] = v[0,:,-len(ids):]
         seen[i,'context'] = out[0].flatten(1)
         return out, weights
@@ -74,6 +78,31 @@ def compare(tag, actual, wanted, past, expected, trace, ref):
           'norm', final, 'all KV', kv, 'logits', diff)
 
 
+def change_theta(reader, trace, ref_weights, truth):
+    # Use the same tensors in all 24 layers. Only the frequency base changes.
+    other = copy(reader)
+    other.c = dict(reader.c, rope_theta=10_000.)
+    wrong = {}
+    logits, _ = other.forward(IDS, trace=wrong)
+    for name in ('q0','k0','v'):
+        torch.testing.assert_close(trace[0,name], wrong[0,name], rtol=0, atol=0)
+    for name in ('q','k'):
+        torch.testing.assert_close(trace[0,name][:,0], wrong[0,name][:,0])
+    def row(t):
+        q = t[0,'q'][7,1]
+        keys = t[0,'k'][1,:2]
+        return (keys @ q) / 8
+    good, bad = row(trace), row(wrong)
+    torch.testing.assert_close(good.softmax(-1), ref_weights, rtol=1e-5, atol=1e-5)
+    torch.testing.assert_close(good[1], bad[1], rtol=1e-5, atol=1e-5)
+    assert good.argmax() == 1 and bad.argmax() == 0
+    for theta, scores in [(reader.c['rope_theta'], good), (other.c['rope_theta'], bad)]:
+        print('theta',theta,'layer 0 head 7 pos 1, logits',scores.tolist(),
+              'margin (0-1)',float(scores[0]-scores[1]),'prob',scores.softmax(-1).tolist())
+    print('theta across 24 layers, max vocab logit error',delta(logits,truth),
+          'same top rows',int((truth.argmax(-1)==logits.argmax(-1)).sum()))
+
+
 def layout(reader):
     w = reader.w
     print('file tensors, numel, dtype',len(w),sum(p.numel() for p in w.values()),
@@ -109,7 +138,8 @@ def main():
     for name, param in model.named_parameters():
         assert torch.equal(reader.w[name].float(),param), name
     print('every unique parameter matches FP32 expansion, stages', STAGES)
-    truth, expected, full = reference(model,IDS)
+    row = torch.empty(2)
+    truth, expected, full = reference(model,IDS,inspect_row=row)
     trace = {}
     z, kv = reader.forward(IDS,trace=trace)
     compare('whole',z,truth,kv,expected,trace,full)
@@ -152,6 +182,7 @@ def main():
                   delta(trace[0,'context'][1:],broken[0,'context'][1:]))
         assert first == dict(transpose='q0',bias='k0',adjacent='q',groups='context')[fault]
     print('one-step margin', (truth[3].topk(2).values[0]-truth[3].topk(2).values[1]).item())
+    change_theta(reader, trace, row, truth)
 
 
 if __name__ == '__main__':

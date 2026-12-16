@@ -48,6 +48,35 @@ def convert(model, method):
     return m
 
 
+@torch.no_grad()
+def change_basis(m, ids):
+    # PyTorch stores [out_features, in_features]. Flip the output rows of V_1
+    # and the matching input columns of O in the first block, and nothing else.
+    flipped = deepcopy(m)
+    first = flipped.blocks[0]
+    first.v.weight[4:8, :].neg_()
+    first.o.weight[:, 4:8].neg_()
+    x = ids[:, :-1]
+    a, b = m(x), flipped(x)
+    torch.testing.assert_close(a, b, atol=1e-12, rtol=0)
+    print('MHA all logits', list(a.shape), 'max error', (a-b).abs().max().item())
+    left, right = convert(m, 'mean'), convert(flipped, 'mean')
+    a, b = left(x), right(x)
+    assert not torch.allclose(a, b)
+    print('after means, max logit error', (a-b).abs().max().item())
+    # Evaluate actual greedy generation, including the next call for EOS.
+    def solved(net, z):
+        color = z[:,7].argmax(-1)
+        actual = torch.cat((ids[:, :8], color[:,None]), dim=1)
+        stop = net(actual)[:, -1].argmax(-1)
+        return (color == ids[:,8]) & (stop == ids[:,9])
+    old, new = solved(left,a), solved(right,b)
+    print('both solved, old only, new only, neither',
+          int((old & new).sum()), int((old & ~new).sum()),
+          int((~old & new).sum()), int((~old & ~new).sum()))
+    return flipped, right
+
+
 def measure(m, ids, label, steps):
     opt = torch.optim.Adam(m.parameters(), lr=0.003)
     print(label, 'parameters', sum(p.numel() for p in m.parameters()))
@@ -79,6 +108,9 @@ def main():
     measure(m, ids, 'original', 0)
     measure(convert(m, 'first'), ids, 'first', 0)
     measure(convert(m, 'mean'), ids, 'mean', 60)
+    flipped, merged = change_basis(m, ids)
+    measure(flipped, ids, 'flipped', 0)
+    measure(merged, ids, 'flipped then mean', 0)
 
 
 if __name__ == '__main__':

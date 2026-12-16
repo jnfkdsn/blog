@@ -41,6 +41,18 @@ def main():
     assert parameters == sum(p.numel() for p in model.parameters())
     print('attn, mlp, block', attn, mlp, block)
     print('embedding, other, total', d*c.vocab_size, layers*block+d, parameters)
+    # Fields with no trainable entries. Create only the rotary buffers on CPU.
+    from transformers.models.qwen2.modeling_qwen2 import Qwen2RotaryEmbedding
+    freq = Qwen2RotaryEmbedding(c).inv_freq
+    assert freq.numel()*2 == w == 64 and c.rope_theta == 1_000_000
+    torch.testing.assert_close(freq, c.rope_theta ** (-torch.arange(0,w,2).float()/w))
+    first = model.model.layers[0]
+    assert first.input_layernorm.variance_epsilon == c.rms_norm_eps
+    print('activation, eps', c.hidden_act, c.rms_norm_eps)
+    print('theta, rotated width, frequencies 0 and 8', c.rope_theta, 2*freq.numel(),
+          freq[0].item(), freq[8].item())
+    for eps in (c.rms_norm_eps, 1e-5):
+        print('unit gain, constant 0.001, eps', eps, 'output', .001/(.001**2+eps)**.5)
     print('window switch, window, max_window_layers, max positions',
           c.use_sliding_window, c.sliding_window, c.max_window_layers, c.max_position_embeddings)
     for n in (32767, 32768):

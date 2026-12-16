@@ -1,7 +1,7 @@
 ---
 updated: 2026-12-16
 description: 只拿一份配置，沿 Transformers 找到网络类，算出每层的投影、偏置和全模型参数量。再用一行掩码辨认窗口开关的实际作用。
-keywords: Qwen2.5、Qwen2Config、AutoModelForCausalLM、参数量、滑动窗口、权重绑定
+keywords: Qwen2.5、Qwen2Config、AutoModelForCausalLM、参数量、滑动窗口、权重绑定、rope_theta、rms_norm_eps、hidden_act
 pageClass: compact-tables
 ---
 
@@ -72,6 +72,46 @@ architectures  Qwen2ForCausalLM
 输入和输出确实都要读这张表。`tie_word_embeddings` 为真，表示应当[绑定输入与输出权重](../text/tying.md)。若实现遵守这份约定，参数只加一次，总计 **494,032,768**，用十亿作单位约为 0.494B。重复计算一次词表会虚增超过一亿个参数。
 
 [配置实验](../../../../../examples/language-models/checkpoint/blueprint.py)用 PyTorch 的 `meta` 设备创建结构。张量有形状，不需要为这些参数分配实际数值。逐个统计参数、检查输入和输出是否指向同一对象，就能把手算和库构造出的网络对上。[输出记录](../../../../../examples/language-models/checkpoint/results/blueprint.txt)保留第一层的全部参数名。至于真实文件有没有存两份、加载时有没有遗漏，要等打开检查点。
+
+## 参数量相同，网络计算就相同吗
+
+假设你按上表把所有矩阵和向量都装对了。现在去掉 `config.json` 里下面三行，再看一遍参数清单，能从哪个张量找回这些数值和名字？
+
+```text
+rms_norm_eps  0.000001
+rope_theta    1000000.0
+hidden_act    silu
+```
+
+参数清单里找不到这三个设置。沿着同一行输入再走一遍，就能看见它们各自在什么地方决定了计算结果。
+
+### RMSNorm 中的 epsilon
+
+第一次归一化有一条能从检查点读出的增益向量 $w$。按[第 8 章的 RMSNorm](../transformer/residual.md)，还需要知道分母里加了多少。记输入这一行的均方为 $m$，输出通道 $j$ 得到
+
+$$
+y_j=w_j\,\frac{x_j}{\sqrt{m+\varepsilon}}.
+$$
+
+[这里的实现](https://github.com/huggingface/transformers/blob/v4.49.0/src/transformers/models/qwen2/modeling_qwen2.py#L209-L236)把 `rms_norm_eps` 加在根号内。能否忽略 $10^{-6}$，要看它和 $m$ 谁大。取一行全为 0.001 的数，增益全为 1。此时 $m$ 恰好也是 $10^{-6}$，输出每项约为 0.707。只把 $\varepsilon$ 换成 $10^{-5}$，同一项就变成约 0.302。这个构造让差别容易看见。要知道某份真实输入受多大影响，还得检查那一行的均方。
+
+### RoPE 基数与旋转维度
+
+现在查询和键已经投影出来了。要还原[第 7 章的旋转](../transformer/position.md)，需要知道哪两个坐标配成一对，每对转得有多快。沿 [Qwen2 的旋转模块](https://github.com/huggingface/transformers/blob/v4.49.0/src/transformers/models/qwen2/modeling_qwen2.py#L286-L342)找到[默认频率计算](https://github.com/huggingface/transformers/blob/v4.49.0/src/transformers/modeling_rope_utils.py#L56-L68)。这份模型没有另设部分旋转比例，64 维全部参与。按[分半配对](https://github.com/huggingface/transformers/blob/v4.49.0/src/transformers/models/qwen2/modeling_qwen2.py#L61-L92)，通道 $r$ 与 $r+32$ 一对。
+
+设基数为 $B$，每前进一个位置，第 $r$ 对转过的弧度为
+
+$$
+\theta_r=B^{-2r/64},\quad 0\le r<32.
+$$
+
+`rope_theta` 给出的是基数 $B$。这里取 1,000,000，[第 9 章的查表网络](../transformer/llama.md)取 10,000。先固定现在的 64 维，只换基数。第 0 对永远是 1 弧度，测它看不出区别。到第 8 对，步长从约 0.03162 变成了 0.1。两个位置只相隔一格，已经会用到这个差别。[下一章的真实权重](./parity.md#换错-rope-基数-第二个位置的读取就变了)能告诉我们，这点角度差够不够让一个头改为偏向另一列。
+
+### 门控分支的激活函数
+
+最后看那两路宽度相同的前馈投影。设两路在同一通道上分别输出 $a,b$。[前馈模块](https://github.com/huggingface/transformers/blob/v4.49.0/src/transformers/models/qwen2/modeling_qwen2.py#L45-L58)按 `hidden_act` 选择门上的函数，这里计算 $\operatorname{SiLU}(a)b$。当 $a=-1,b=2$ 时，传给降维投影的这一项约为 $-0.538$。若照搬普通 ReLU，得到的就是 0。换掉激活函数，三个矩阵的形状一处都不必改。
+
+这几项都能从配置与实现中对上。还有一个直接决定查询能看见哪些列的选项，需要沿代码再往下查。
 
 ## 滑动窗口开关和实际可见列
 

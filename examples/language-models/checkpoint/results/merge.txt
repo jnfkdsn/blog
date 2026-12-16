@@ -8,3 +8,10 @@ mean parameters 3540
 5 mean NLL 0.8351273 color 277 color + EOS 277
 20 mean NLL 0.1012018 color 454 color + EOS 454
 60 mean NLL 0.0070438 color 486 color + EOS 486
+MHA all logits [486, 9, 17] max error 0.0
+after means, max logit error 10.388570500583116
+both solved, old only, new only, neither 172 37 79 198
+flipped parameters 3924
+0 mean NLL 0.0003451 color 486 color + EOS 486
+flipped then mean parameters 3540
+0 mean NLL 1.2348524 color 251 color + EOS 251

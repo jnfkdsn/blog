@@ -5,7 +5,7 @@ import torch
 from torch.nn import functional as F
 
 from copying import ALL, VOCAB, load, batch
-from cache import append
+from cache import append, kv_errors
 from gradients import cut, loss
 import rotary
 
@@ -62,6 +62,31 @@ def wrong_mask(net):
             torch.testing.assert_close(z, full)
         else:
             assert nll.mean() < loss(full[2:], y[2:])
+
+
+@torch.no_grad()
+def leak_by_layer(net):
+    x, _ = batch(ALL)
+    prefix = net(x[:, :2])[1]
+    suffix = x[:, 2:]
+    # Use the same SDPA computation on both sides, including the two-row suffix.
+    ref, cache = append(net, suffix, prefix)
+    torch.testing.assert_close(ref, net(x)[0][:, 2:])
+    for opened in [(), (0,), (1,), (0, 1)]:
+        out, kv = append(net, suffix, prefix, open_layers=opened)
+        rows = (out-ref).abs().amax((0, 2)).tolist()
+        errs = kv_errors(cache, kv)
+        print('open layers (one-based)', [i+1 for i in opened],
+              'max per new row', rows, 'max KV by layer', errs)
+        assert (rows[0] > 0.1) == bool(opened)
+        assert errs[0] == 0
+        if 0 in opened:
+            assert rows[1] > 0.01 and errs[1] > 0.1
+        else:
+            torch.testing.assert_close(kv, cache)
+            torch.testing.assert_close(out[:, -1], ref[:, -1])
+        if opened == (0, 1):
+            torch.testing.assert_close(out, append(net, suffix, prefix, 'open')[0])
 
 
 @torch.no_grad()
@@ -125,5 +150,6 @@ if __name__ == '__main__':
     net = load()
     ablate(net)
     wrong_mask(net)
+    leak_by_layer(net)
     phases()
     gradients(net)

@@ -55,3 +55,6 @@ first row / later rows error in context 0.0 0.10904646664857864
 fault adjacent first q max there 35.78662 logits 1.8716 same top rows 6
 fault groups first context max there 0.15268 logits 16.85227 same top rows 0
 one-step margin 0.6832828521728516
+theta 1000000.0 layer 0 head 7 pos 1, logits [188.37124633789062, 190.5133514404297] margin (0-1) -2.1421051025390625 prob [0.10507127642631531, 0.8949286937713623]
+theta 10000.0 layer 0 head 7 pos 1, logits [190.79644775390625, 190.5133514404297] margin (0-1) 0.2830963134765625 prob [0.5703051090240479, 0.429694801568985]
+theta across 24 layers, max vocab logit error 1.1169307231903076 same top rows 5

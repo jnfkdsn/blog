@@ -14,6 +14,30 @@ def grouped(q, k, v, allowed):
     return (a @ v[:, :, None]).reshape_as(q), a
 
 
+def shared_gradients():
+    # The two rows are source features. The two projections produce the same
+    # K=[1,-1] and V=[2,8] as in the opening example. Hold the queries fixed.
+    x = torch.tensor([[1., 1.], [1., -1.]], dtype=torch.float64)
+    wk = x.new_tensor([0., 1.], requires_grad=True)
+    wv = x.new_tensor([5., -3.], requires_grad=True)
+    k = (x @ wk).reshape(1,1,2,1)
+    v = (x @ wv).reshape(1,1,2,1)
+    q = x.new_tensor([1., -1.]).reshape(1,2,1,1)
+    y, a = grouped(q, k, v, torch.ones(1,2,dtype=torch.bool))
+    parts = [torch.autograd.grad(z, (k,v), retain_graph=True) for z in y.flatten()]
+    dk,dv,dwk,dwv = torch.autograd.grad(y.sum(), (k,v,wk,wv))
+    for name, i, shared, proj in [('K',0,dk,dwk), ('V',1,dv,dwv)]:
+        contributions = torch.stack([pair[i].flatten() for pair in parts])
+        torch.testing.assert_close(shared.flatten(), contributions.sum(dim=0))
+        torch.testing.assert_close(proj, x.T @ shared.flatten())
+        if name == 'V':
+            torch.testing.assert_close(contributions, a.detach().reshape(2,2))
+        print(name, 'per query', contributions.tolist(), 'sum', shared.flatten().tolist(),
+              'projection', proj.tolist())
+    torch.testing.assert_close(dk, torch.zeros_like(dk))
+    torch.testing.assert_close(dv, torch.ones_like(dv))
+
+
 def main():
     torch.set_num_threads(1)
     torch.manual_seed(15)
@@ -23,6 +47,7 @@ def main():
     query = k.transpose(1, 2)
     y, a = grouped(query, k, v, torch.ones(1, 2, dtype=torch.bool))
     print("same history", a.reshape(2, 2).tolist(), y.flatten().tolist())
+    shared_gradients()
     for h, g in [(4, 4), (4, 2), (4, 1), (14, 2)]:
         r = h//g
         q, k, v = [torch.randn(1, heads, seq, 4, dtype=torch.float64, requires_grad=True)

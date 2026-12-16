@@ -14,7 +14,7 @@ def kv_errors(xs, ys):
     return [max((u-v).abs().max().item() for u,v in zip(x,y)) for x,y in zip(xs,ys)]
 
 
-def append(net, ids, past, mode="offset"):
+def append(net, ids, past, mode="offset", *, open_layers=()):
     # Re-express attention with SDPA to compare masks with the explicit reference.
     p = past[0][0].size(-2)
     b,s = ids.shape
@@ -29,12 +29,14 @@ def append(net, ids, past, mode="offset"):
     kv = []
     def norm(x, w):
         return x*torch.rsqrt(x.square().mean(-1, keepdim=True)+1e-6)*w
-    for layer,(pk,pv) in zip(net.layers,past,strict=True):
+    for index,(layer,(pk,pv)) in enumerate(zip(net.layers,past,strict=True)):
         projections = layer.qkv(norm(x,layer.norm1)).chunk(3,dim=-1)
         q,k,v = [t.reshape(b,s,layer.heads,-1).transpose(1,2) for t in projections]
         k,v = torch.cat((pk,k),2), torch.cat((pv,v),2)
         kv.append((k,v))
-        read = F.scaled_dot_product_attention(q,k,v,dropout_p=0.,**opts)
+        # For the layer-by-layer intervention, keep all other masks unchanged.
+        layer_opts = {} if index in open_layers else opts
+        read = F.scaled_dot_product_attention(q,k,v,dropout_p=0.,**layer_opts)
         x = x + layer.proj(read.transpose(1,2).reshape(b,s,-1))
         z = norm(x,layer.norm2)
         x = x + layer.down(F.silu(layer.gate(z))*layer.up(z))
