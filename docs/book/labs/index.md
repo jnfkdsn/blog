@@ -32,6 +32,10 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 类型检查通过后，程序还能在加法处卡住吗？运行 `python3 examples/programming-languages/semantics/types_lab.py refs`，对照[值限制](../courses/programming-languages/inference/value-restriction.md)两种设置和两份求值记录。把最后一个参数换成 `heap`，逐步核对[分配、写入与存储类型](../courses/programming-languages/safety/state-safety.md)。[第 5–7 章实验](../../../examples/programming-languages/semantics/README.md)还给出了合一记录和一道语言扩展题。
 
+在第 8 章的[共享计算](../courses/programming-languages/equivalence/refinement.md)中，少一次选择会少掉哪种行为？运行 `python3 examples/programming-languages/semantics/relations.py choices`。把最后一个参数换成 `counter --fault stale`，对照第 9 章的[逐步模拟](../courses/programming-languages/simulation/matching.md)，分清状态关系失效和读数不同分别发生在哪一步。[实验手册](../../../examples/programming-languages/semantics/README.md)还可以带你寻找最短反例。
+
+最后回到[第 3 章的计数器工厂](../courses/programming-languages/storage/sharing.md)。运行 `python3 examples/programming-languages/semantics/relations.py handles fffgf`，再把最后两个字母交换。对照[三份工厂的存储变化](../courses/programming-languages/simulation/factories.md)，找出哪一次合并让错误的共享暂时没有影响读数。再试试[结课问题　两个独立计数能否共用一格存储](../courses/programming-languages/simulation/factories.md#independent-counters)。
+
 <LabEntry name="semantics" />
 
 ### MLIR 与多层中间表示 {#mlir}

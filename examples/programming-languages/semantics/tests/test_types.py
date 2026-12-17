@@ -5,16 +5,27 @@ import unittest
 from core.big import Stuck
 from core.effects import Loc, evaluate, get, put, ref, seq
 from core.frames import execute
-from core.inference import Infer, TV, apply, bind, compose, erase_let, unifier
+from core.inference import Infer, Scheme, TV, apply, bind, compose, erase_let, unifier
 from core.terms import add, app, choice, fun, var, zero
 from core.typed_steps import compatible, observe, step, value
 from core.typing_rules import (
     INT, BOOL, TypingError, ann, arrow, check, lam, pair, pretty, product, ref_type, synth,
 )
-from types_lab import beta, factory, heap, identity, outer, poly, records, twice, twice_steps, unsafe, uses
+from types_lab import beta, factory, heap, identity, iterates, outer, partials, poly, records, twice, twice_steps, unsafe, uses
 
 
 class Types(unittest.TestCase):
+    def test_iteration_result_and_evaluation_count(self):
+        results = {}
+        for label, name, e in iterates():
+            _, v, mem, _ = list(observe(e))[-1]
+            results[label, name] = (v, list(mem.values()))
+        for label, calls in (("twice", 2), ("discard", 3)):
+            self.assertEqual(results[label, "Int"], (2, []))
+            self.assertIs(results[label, "Bool"][0], True)
+            self.assertEqual(results[label, "Int * Int"], (pair(1, 2), []))
+            self.assertEqual(results[label, "result * calls"], (pair(2, calls), [calls]))
+
     def test_directions_and_scope(self):
         x = var("x")
         nested = lam("x", INT, pair(app(lam("x", BOOL, x), zero(x)), x))
@@ -46,6 +57,18 @@ class Types(unittest.TestCase):
         self.assertEqual(typ, arrow(arrow(d, d), arrow(d, d)))
         self.assertEqual(twice_steps()[-1]["candidate"], pretty(typ))
 
+    def test_independent_parameters_after_partial_application(self):
+        t = Infer(restrict=False).infer(partials)
+        a, b = t[1][1], t[2][1]
+        self.assertIsInstance(a, TV)
+        self.assertIsInstance(b, TV)
+        self.assertNotEqual(a, b)
+        self.assertEqual(t, product(arrow(a, product(INT, a)), arrow(b, product(BOOL, b))))
+        # The two parameters may, but need not, be instantiated alike.
+        for left, right in ((INT, BOOL), (BOOL, INT), (BOOL, BOOL)):
+            want = product(arrow(left, product(INT, left)), arrow(right, product(BOOL, right)))
+            self.assertEqual(apply({a: left, b: right}, t), want)
+
     def test_shared_unknowns_and_generic_instances(self):
         self.assertEqual(Infer().infer(poly), product(INT, BOOL))
         x, k = var("x"), var("k")
@@ -61,6 +84,38 @@ class Types(unittest.TestCase):
         self.assertEqual(Infer(restrict=False).infer(alias), product(INT, BOOL))
         with self.assertRaises(TypingError):
             Infer().infer(alias)
+
+    def test_external_type_variables_are_distinct_from_fresh_ones(self):
+        x, y = var("x"), var("y")
+        for n in (0, 1, 42):
+            with self.subTest(external_id=n):
+                a = TV(n)
+                env = {"x": Scheme((), a)}
+                # λy. x has no reason to identify the type of y with that of x.
+                _, arg, result = Infer().infer(fun("y", x), env)
+                self.assertIsInstance(arg, TV)
+                self.assertNotEqual(arg, a)
+                self.assertEqual(result, a)
+                # In λy. x y the external type must become the whole arrow.
+                w = Infer()
+                typ = w.infer(fun("y", app(x, y)), env)
+                self.assertEqual(typ, w.view(a))
+                self.assertEqual(typ[0], "->")
+                self.assertIsInstance(typ[1], TV)
+                self.assertIsInstance(typ[2], TV)
+                self.assertNotEqual(typ[1], typ[2])
+                with self.assertRaisesRegex(TypingError, "occurs"):
+                    Infer().infer(fun("x", app(x, x)), env)
+
+    def test_external_scheme_keeps_its_free_result_type(self):
+        a, b = TV(0), TV(1)
+        env = {"id": Scheme((b,), arrow(b, a))}
+        # Instantiate the input twice, but share the same external result.
+        w = Infer()
+        typ = w.infer(uses, env)
+        self.assertEqual(typ[0], "*")
+        self.assertIsInstance(typ[1], TV)
+        self.assertEqual(typ, product(w.view(a), w.view(a)))
 
     def test_one_allocation_or_two(self):
         self.assertEqual(Infer(restrict=False).infer(unsafe), BOOL)

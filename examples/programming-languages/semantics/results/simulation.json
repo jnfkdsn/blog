@@ -1,0 +1,265 @@
+{
+  "normal": [
+    [
+      {
+        "action": "start",
+        "steps": 0,
+        "pc_s": 0,
+        "pc_t": 0,
+        "n": 10,
+        "base": 10,
+        "delta": 0,
+        "phase": "ready",
+        "rank": 0,
+        "relation": true,
+        "progress": true,
+        "out_s": [],
+        "out_t": []
+      },
+      {
+        "action": "add 3",
+        "steps": 1,
+        "pc_s": 1,
+        "pc_t": 1,
+        "n": 13,
+        "base": 10,
+        "delta": 3,
+        "phase": "ready",
+        "rank": 0,
+        "relation": true,
+        "progress": true,
+        "out_s": [],
+        "out_t": []
+      },
+      {
+        "action": "add 2",
+        "steps": 1,
+        "pc_s": 2,
+        "pc_t": 2,
+        "n": 15,
+        "base": 10,
+        "delta": 5,
+        "phase": "merge",
+        "rank": 2,
+        "relation": true,
+        "progress": true,
+        "out_s": [],
+        "out_t": []
+      },
+      {
+        "action": "merge",
+        "steps": 0,
+        "pc_s": 2,
+        "pc_t": 2,
+        "n": 15,
+        "base": 15,
+        "delta": 5,
+        "phase": "clear",
+        "rank": 1,
+        "relation": true,
+        "progress": true,
+        "out_s": [],
+        "out_t": []
+      },
+      {
+        "action": "clear",
+        "steps": 0,
+        "pc_s": 2,
+        "pc_t": 2,
+        "n": 15,
+        "base": 15,
+        "delta": 0,
+        "phase": "ready",
+        "rank": 0,
+        "relation": true,
+        "progress": true,
+        "out_s": [],
+        "out_t": []
+      },
+      {
+        "action": "read",
+        "steps": 1,
+        "pc_s": 3,
+        "pc_t": 3,
+        "n": 15,
+        "base": 15,
+        "delta": 0,
+        "phase": "ready",
+        "rank": 0,
+        "relation": true,
+        "progress": true,
+        "out_s": [
+          15
+        ],
+        "out_t": [
+          15
+        ]
+      }
+    ],
+    "done"
+  ],
+  "stale": [
+    [
+      {
+        "action": "start",
+        "steps": 0,
+        "pc_s": 0,
+        "pc_t": 0,
+        "n": 10,
+        "base": 10,
+        "delta": 0,
+        "phase": "ready",
+        "rank": 0,
+        "relation": true,
+        "progress": true,
+        "out_s": [],
+        "out_t": []
+      },
+      {
+        "action": "add 3",
+        "steps": 1,
+        "pc_s": 1,
+        "pc_t": 1,
+        "n": 13,
+        "base": 10,
+        "delta": 3,
+        "phase": "ready",
+        "rank": 0,
+        "relation": true,
+        "progress": true,
+        "out_s": [],
+        "out_t": []
+      },
+      {
+        "action": "add 2",
+        "steps": 1,
+        "pc_s": 2,
+        "pc_t": 2,
+        "n": 15,
+        "base": 10,
+        "delta": 5,
+        "phase": "merge",
+        "rank": 2,
+        "relation": true,
+        "progress": true,
+        "out_s": [],
+        "out_t": []
+      },
+      {
+        "action": "merge",
+        "steps": 0,
+        "pc_s": 2,
+        "pc_t": 2,
+        "n": 15,
+        "base": 15,
+        "delta": 5,
+        "phase": "clear",
+        "rank": 1,
+        "relation": true,
+        "progress": true,
+        "out_s": [],
+        "out_t": []
+      },
+      {
+        "action": "clear",
+        "steps": 0,
+        "pc_s": 2,
+        "pc_t": 2,
+        "n": 15,
+        "base": 15,
+        "delta": 5,
+        "phase": "ready",
+        "rank": 0,
+        "relation": false,
+        "progress": true,
+        "out_s": [],
+        "out_t": []
+      },
+      {
+        "action": "read",
+        "steps": 1,
+        "pc_s": 3,
+        "pc_t": 3,
+        "n": 15,
+        "base": 15,
+        "delta": 5,
+        "phase": "ready",
+        "rank": 0,
+        "relation": false,
+        "progress": true,
+        "out_s": [
+          15
+        ],
+        "out_t": [
+          20
+        ]
+      }
+    ],
+    "done"
+  ],
+  "spin": [
+    [
+      {
+        "action": "start",
+        "steps": 0,
+        "pc_s": 0,
+        "pc_t": 0,
+        "n": 10,
+        "base": 10,
+        "delta": 0,
+        "phase": "ready",
+        "rank": 0,
+        "relation": true,
+        "progress": true,
+        "out_s": [],
+        "out_t": []
+      },
+      {
+        "action": "add 3",
+        "steps": 1,
+        "pc_s": 1,
+        "pc_t": 1,
+        "n": 13,
+        "base": 10,
+        "delta": 3,
+        "phase": "ready",
+        "rank": 0,
+        "relation": true,
+        "progress": true,
+        "out_s": [],
+        "out_t": []
+      },
+      {
+        "action": "add 2",
+        "steps": 1,
+        "pc_s": 2,
+        "pc_t": 2,
+        "n": 15,
+        "base": 10,
+        "delta": 5,
+        "phase": "merge",
+        "rank": 2,
+        "relation": true,
+        "progress": true,
+        "out_s": [],
+        "out_t": []
+      },
+      {
+        "action": "merge",
+        "steps": 0,
+        "pc_s": 2,
+        "pc_t": 2,
+        "n": 15,
+        "base": 10,
+        "delta": 5,
+        "phase": "merge",
+        "rank": 2,
+        "relation": true,
+        "progress": false,
+        "out_s": [],
+        "out_t": []
+      }
+    ],
+    "diverge"
+  ]
+}

@@ -529,7 +529,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <details id="course-programming-languages" class="outline-course" data-keys="PL、求值、类型系统、效果、程序等价、类型与效果、关系证明">
 <summary>编程语言与程序语义 <small>· 9 章</small></summary>
 
-小步与大步语义、名字和状态、类型推断与类型安全、程序等价与精化、效果和参数化　[进入课程](../courses/programming-languages/index.md)
+求值与效果、类型推断与安全、终止性与关系参数性、程序等价、精化与表示独立性　[进入课程](../courses/programming-languages/index.md)
 
 <p id="topic-programming-languages-1" class="outline-topic"><span>表达式、函数与操作语义</span></p>
 
@@ -594,25 +594,28 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-programming-languages-6" class="outline-chapter" data-keys="类型推断、值限制">
+<details id="chapter-programming-languages-6" class="outline-chapter" data-keys="类型推断、主类型方案、值限制">
 <summary><span>6</span><strong>类型推断、合一与多态泛化</strong><small>正文</small></summary>
-<p class="chapter-points">从语法产生类型约束 · 合一、代换复合与出现检查 · let 多态的泛化与实例化 · 算法 W、环境更新与主类型 · 可变引用的反例与值限制</p>
+<p class="chapter-points">从语法产生类型约束 · 合一、代换复合与出现检查 · let 多态的泛化与实例化 · 算法 W 与环境更新 · 单个闭定义的主类型方案 · 可变引用的反例与值限制</p>
 
 - 正文　[无标注函数的类型约束](../../book/courses/programming-languages/inference/constraints.md)
 - 正文　[类型代换、合一与最一般解](../../book/courses/programming-languages/inference/unification.md)
 - 正文　[let 多态、类型方案与实例化](../../book/courses/programming-languages/inference/schemes.md)
 - 正文　[算法 W 与类型环境的更新](../../book/courses/programming-languages/inference/algorithm-w.md)
+- 正文　[主类型方案与 let 绑定的推导](../../book/courses/programming-languages/inference/principal.md)
 - 正文　[多态引用与值限制](../../book/courses/programming-languages/inference/value-restriction.md)
 
 </details>
 
-<details id="chapter-programming-languages-7" class="outline-chapter" data-keys="类型安全">
-<summary><span>7</span><strong>类型安全的证明</strong><small>正文</small></summary>
-<p class="chapter-points">典范形式与进展 · 弱化与闭值代换引理 · 保持与多步类型安全 · 错误的应用规则 · 存储相容性和分配时的扩展 · 一般递归与终止性</p>
+<details id="chapter-programming-languages-7" class="outline-chapter" data-keys="类型安全、逻辑谓词、关系参数性、自由定理">
+<summary><span>7</span><strong>类型安全与纯函数的性质</strong><small>正文</small></summary>
+<p class="chapter-points">典范形式与进展 · 弱化与闭值代换引理 · 保持与多步类型安全 · 错误的应用规则 · 逻辑谓词与纯语言的终止性 · 关系参数性与自由定理 · 存储相容性和分配时的扩展 · 一般递归与终止性</p>
 
 - 正文　[典范形式与进展定理](../../book/courses/programming-languages/safety/progress.md)
 - 正文　[类型环境的弱化与代换引理](../../book/courses/programming-languages/safety/substitution.md)
 - 正文　[保持定理与多步类型安全](../../book/courses/programming-languages/safety/preservation.md)
+- 正文　[用逻辑谓词证明纯语言的终止性](../../book/courses/programming-languages/safety/termination.md)
+- 正文　[关系参数性与多态函数的行为](../../book/courses/programming-languages/safety/parametricity.md)
 - 正文　[位置、存储类型与相容性](../../book/courses/programming-languages/safety/store-typing.md)
 - 正文　[分配、存储扩展与带状态的保持定理](../../book/courses/programming-languages/safety/state-safety.md)
 - 正文　[一般递归、终止与类型安全的边界](../../book/courses/programming-languages/safety/recursion.md)
@@ -622,14 +625,28 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-programming-languages-4" class="outline-topic"><span>程序等价与精化</span></p>
 
 <details id="chapter-programming-languages-8" class="outline-chapter" data-keys="上下文等价">
-<summary><span>8</span><strong>上下文等价与程序精化</strong><small>规划中</small></summary>
-<p class="chapter-points">上下文能观察什么 · 行为集合与包含 · 确定性和非确定性 · 一项代码移动的正确性</p>
+<summary><span>8</span><strong>上下文等价与程序精化</strong><small>正文</small></summary>
+<p class="chapter-points">数组别名与区分上下文 · 上下文等价和同余性 · 行为集合与精化方向 · 发散、规定的失败与未定义行为 · 分支外提的充分条件与具体程序的最弱前提</p>
+
+- 正文　[数组别名与区分上下文](../../book/courses/programming-languages/equivalence/observers.md)
+- 正文　[上下文等价与表达式替换](../../book/courses/programming-languages/equivalence/contexts.md)
+- 正文　[非确定性、行为集合与程序精化](../../book/courses/programming-languages/equivalence/refinement.md)
+- 正文　[发散、规定的失败与未定义行为](../../book/courses/programming-languages/equivalence/outcomes.md)
+- 正文　[把计算移出分支的等价证明](../../book/courses/programming-languages/equivalence/motion.md)
 
 </details>
 
-<details id="chapter-programming-languages-9" class="outline-chapter" data-keys="">
-<summary><span>9</span><strong>用模拟关系证明两种实现等价</strong><small>规划中</small></summary>
-<p class="chapter-points">从相同输入和相关状态建立模拟关系 · 零步或多步对应与进度 · 从局部模拟到终止结果 · 单向精化与双向证明 · 隐藏状态与组合到上下文的条件</p>
+<details id="chapter-programming-languages-9" class="outline-chapter" data-keys="强双模拟、表示独立性">
+<summary><span>9</span><strong>用模拟关系证明两种实现等价</strong><small>正文</small></summary>
+<p class="chapter-points">表示独立性与关系不变量 · 分阶段的模拟关系 · 零步匹配与良基下降 · 终态匹配与完整行为包含 · 正反向模拟与 CompCert · 轨迹等价、最大模拟与强双模拟 · 客户端组合与回调重入 · 多实例工厂的表示独立性</p>
+
+- 正文　[表示独立性与计数器的状态关系](../../book/courses/programming-languages/simulation/representation.md)
+- 正文　[一步对多步的模拟与中间状态](../../book/courses/programming-languages/simulation/matching.md)
+- 正文　[零步匹配、无限执行与良基下降](../../book/courses/programming-languages/simulation/progress.md)
+- 正文　[模拟方向与完整行为的包含关系](../../book/courses/programming-languages/simulation/directions.md)
+- 正文　[轨迹相等、相互模拟与强双模拟](../../book/courses/programming-languages/simulation/bisimulation.md)
+- 正文　[封装下的可替换性与回调重入](../../book/courses/programming-languages/simulation/clients.md)
+- 正文　[计数器工厂的表示独立性与状态共享](../../book/courses/programming-languages/simulation/factories.md)
 
 </details>
 

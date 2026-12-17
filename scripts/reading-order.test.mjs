@@ -294,10 +294,13 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'storage/locations', 'storage/sequence', 'storage/sharing', 'storage/fresh',
     'effects/exceptions', 'effects/frames', 'effects/speculation', 'effects/commute',
     'checking/judgments', 'checking/functions', 'checking/algorithm', 'checking/bidirectional',
-    'inference/constraints', 'inference/unification', 'inference/schemes', 'inference/algorithm-w', 'inference/value-restriction',
-    'safety/progress', 'safety/substitution', 'safety/preservation', 'safety/store-typing', 'safety/state-safety', 'safety/recursion'])
+    'inference/constraints', 'inference/unification', 'inference/schemes', 'inference/algorithm-w', 'inference/principal', 'inference/value-restriction',
+    'safety/progress', 'safety/substitution', 'safety/preservation', 'safety/termination', 'safety/parametricity', 'safety/store-typing', 'safety/state-safety', 'safety/recursion',
+    'equivalence/observers', 'equivalence/contexts', 'equivalence/refinement', 'equivalence/outcomes', 'equivalence/motion',
+    'simulation/representation', 'simulation/matching', 'simulation/progress', 'simulation/directions',
+    'simulation/bisimulation', 'simulation/clients', 'simulation/factories'])
   assert.match(semantics[0].entry.text, /^导读/)
-  assert.equal(semantics.at(-1).entry.text.startsWith('第 7 章 · 6'), true)
+  assert.equal(semantics.at(-1).entry.text.startsWith('第 9 章 · 7'), true)
 })
 
 test('the directory and collapsed chapters only contain published articles', () => {
@@ -329,9 +332,9 @@ test('the directory and collapsed chapters only contain published articles', () 
   assert.equal(five.items[2].link, lesson.entry.link)
   assert.equal(catalog.find(c => c.slug === 'workloads').selection, true)
   const semantics = catalog.find(c => c.slug === 'programming-languages')
-  assert.equal(semantics.chapters, 7)
-  assert.equal(semantics.articles, 33)
-  assert.equal(semantics.scope, '第 1–7 章')
+  assert.equal(semantics.chapters, 9)
+  assert.equal(semantics.articles, 48)
+  assert.equal(semantics.scope, '第 1–9 章')
 })
 
 test('two paths use one pair of articles and have distinct return destinations', () => {

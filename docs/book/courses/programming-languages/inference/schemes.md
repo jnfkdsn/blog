@@ -75,6 +75,43 @@ $$
 
 $\forall D$ 表示给集合 D 中的每个变量各加一个量词。若 D 为空，后续查表没有任何变量可以换新。前面只保存单类型的形参就属于这种情况。
 
+## 从两次查表推出整个 let 的类型
+
+再看本节开头的程序。
+
+```text
+let id = λx. x in (id 0, id true)
+```
+
+我们已经算出两次调用的类型。要像[第 5 章](../checking/algorithm.md)那样写出完整的推导，还要说明这两次调用为什么可以在同一份环境中成立。
+
+先改写变量规则。设 $\operatorname{Inst}(P)$ 是方案 P 的所有单类型实例组成的集合。同一个绑定对应的 P 是固定的，每次使用可以从中选择一个实例 T。
+
+$$
+\frac{\Gamma(x)=P\quad T\in\operatorname{Inst}(P)}
+     {\Gamma\vdash x:T}
+$$
+
+再写 `let` 规则。检查右端 p 得到 A，泛化成方案 P。只有在主体 q 中，才可以按这个方案查 x。
+
+$$
+\frac{\begin{gathered}
+\Gamma\vdash p:A\\
+P=\operatorname{Gen}(\Gamma,A)\\
+\Gamma[x\mapsto P]\vdash q:B
+\end{gathered}}
+{\Gamma\vdash\mathsf{let}\ x=p\ \mathsf{in}\ q:B}
+$$
+
+把开头的程序填进去。右端 `λx. x` 中，给形参假设类型 a，函数体查到同一个 a，所以空环境下可以推出 $a\to a$。空环境没有自由类型变量，泛化得到 $P=\forall a.\,a\to a$。记主体的环境为 $\Delta=\{\mathit{id}:P\}$。
+
+- 在 $\Delta$ 下，第一次查 id 时选 `Int → Int`。结合 `0 : Int`，应用规则推出 `id 0 : Int`。
+- 仍在 $\Delta$ 下，第二次选 `Bool → Bool`。结合 `true : Bool`，推出 `id true : Bool`。
+
+积引入把两份推导合成 `(id 0, id true) : Int × Bool`。这恰好补齐了 `let` 规则的最后一个前提，所以**整个表达式在空环境下具有 `Int × Bool` 类型**。两次使用都没有改写 $\Delta$ 里的 id。
+
+这里写的是**声明式规则**。只要能展示合适的实例，推导就成立。推断器还要自己找出它们。它每次查 id 时都会引入一个新变量，再根据这次调用的实参做合一。对照 [Damas 与 Milner 的原论文](https://doi.org/10.1145/582153.582176)，这里把泛化写进了 `let` 规则，把实例化写进了变量规则。
+
 ## 在推断记录中辨认量词
 
 ```bash

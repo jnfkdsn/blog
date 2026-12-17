@@ -133,8 +133,17 @@ class Infer:
         return Scheme(tuple(sorted(ftv(t) - outside)), t)
 
     def infer(self, e, env=None):
+        """Infer one term, optionally under an external name-to-Scheme mapping."""
         if env is None:
             env = {}
+        # Reserve the caller's variables once, before a lambda or an
+        # instantiation can generate a variable with the same identity.
+        for scheme in env.values():
+            for v in ftv(scheme.body).union(scheme.bound):
+                self.next_id = max(self.next_id, v.number + 1)
+        return self._infer(e, env)
+
+    def _infer(self, e, env):
         if type(e) is int:
             return INT
         if type(e) is bool:
@@ -153,17 +162,17 @@ class Infer:
         if tag == "fun":
             x, body = xs
             a = self.fresh()
-            b = self.infer(body, {**env, x: Scheme((), a)})
+            b = self._infer(body, {**env, x: Scheme((), a)})
             return self.view(arrow(a, b))
         if tag == "let":
             x, rhs, body = xs
-            t = self.infer(rhs, env)
+            t = self._infer(rhs, env)
             scheme = self.generalize(rhs, t, env)
             self.log.append(f"let {x} : {scheme}")
-            return self.infer(body, {**env, x: scheme})
+            return self._infer(body, {**env, x: scheme})
 
         def visit(child):
-            return self.infer(child, env)
+            return self._infer(child, env)
 
         if tag == "app":
             f, arg = map(visit, xs)
