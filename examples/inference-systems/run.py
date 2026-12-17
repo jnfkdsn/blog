@@ -69,7 +69,42 @@ def main():
             help="place last, followed by your own trusted program and its arguments",
         )
     commands.add_parser("check", help="replay the saved delivery events without PyTorch")
+    schedule = commands.add_parser(
+        "schedule", help="chapter 16: plan, run and inspect three requests"
+    )
+    schedule.add_argument("--pages", type=int, default=5)
+    schedule.add_argument("--arrival", type=int, default=4)
+    schedule.add_argument(
+        "--policy", choices=["wait", "reserve", "evict"], default="evict"
+    )
+    schedule.add_argument(
+        "--model",
+        action="store_true",
+        help="compute the tiny model instead of using saved answers",
+    )
+    schedule.add_argument("--save", type=Path)
     args = p.parse_args()
+    if args.task == "schedule":
+        from engine.teaching import simulate
+
+        if args.pages < 1 or args.arrival < 0:
+            p.error("expected positive page count and nonnegative arrival")
+        result = simulate(args.pages, args.policy, args.arrival, args.model)
+        for state, event in zip(result.get("decisions", []), result["rounds"]):
+            print("time", state["at"], "completion order", state["order"])
+            print("evict", event["evict"], "blocks", event["blocks"])
+            print("rows", event["rows"], "emit", event["emit"], "free", event["free"])
+        if args.save:
+            with args.save.open("x") as out:
+                json.dump(result["rounds"], out, indent=2)
+        if result["status"] == "finished":
+            print("B score", result["scores"], "model error", result["max_error"])
+            print("finished", result["summary"])
+        elif result["status"] == "stalled":
+            print("stalled", result["decisions"][-1])
+        else:
+            print("rejected", result["name"])
+        return
     if args.task == "request":
         return show_request(read("results/qwen.json"), args.limit, args.chunk, args.stop)
     if args.task == "check":

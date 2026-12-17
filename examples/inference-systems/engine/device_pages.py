@@ -132,7 +132,17 @@ class Batch:
         return y.reshape(len(y), -1)
 
 
-def append(net, store, workspace, names, sequences, *, direct=True, projection="last"):
+def append(
+    net,
+    store,
+    workspace,
+    names,
+    sequences,
+    *,
+    direct=True,
+    projection="last",
+    audit=None,
+):
     """Each input is the full known sequence. Only its unprocessed suffix is sent."""
     drafts, segments = {}, []
     pool = store.pool
@@ -146,7 +156,18 @@ def append(net, store, workspace, names, sequences, *, direct=True, projection="
             g = SimpleNamespace(ids=torch.tensor([ids], device="cuda"))
             segments.append((g, start, len(ids)))
         batch = Batch(store, segments, list(drafts.values()), workspace, direct=direct)
-        logits = Forward(segments, projection, paged=batch)(net)
+        forward = Forward(segments, projection, paged=batch)
+        logits = forward(net)
+        if audit is not None:
+            # Read back the actual input and indices, never on the timing path.
+            audit.update(
+                ids=forward.ids.tolist(),
+                positions=forward.pos[0].tolist(),
+                writes=[x.tolist() for x in batch.where],
+                layout=[x.tolist() for x in batch.args]
+                if direct
+                else list(batch.descriptor),
+            )
         torch.cuda.synchronize()
     except Exception:
         torch.cuda.synchronize()

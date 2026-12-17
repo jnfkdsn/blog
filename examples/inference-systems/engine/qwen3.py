@@ -1,4 +1,4 @@
-"""One Qwen3 forward over groups of equal-length segments, with contiguous BF16 KV.
+"""One Qwen3 forward over groups of equal-length segments, with contiguous or paged KV.
 
 A group owns its cache. A call explicitly supplies the input interval [start, end).
 Repeating that call overwrites the same suffix and never advances an implicit cursor.
@@ -74,6 +74,15 @@ class Forward:
                 rows.extend(range(base + end - start - 1, base + size, end - start))
                 base += size
             self.take = torch.tensor(rows, device=self.ids.device)
+        elif isinstance(projection, tuple):
+            # Absolute batch rows selected by the scheduler. A middle chunk
+            # may need one prompt score, or no vocabulary projection at all.
+            if any(i < 0 or i >= len(self.ids) for i in projection):
+                raise IndexError("projection outside this batch")
+            self.project = "last" if projection else "none"
+            self.take = torch.tensor(
+                projection, device=self.ids.device, dtype=torch.long
+            )
         elif projection not in ("all", "none"):
             raise ValueError(projection)
 

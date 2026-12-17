@@ -1,0 +1,11 @@
+{
+  "format": "sync-pages-v1",
+  "page_size": 2,
+  "pages": 5,
+  "row_limit": 4,
+  "requests": {
+    "A": {"arrival": 0, "prompt": [2, 5, 7], "limit": 3},
+    "B": {"arrival": 0, "prompt": [4, 2], "limit": 2},
+    "C": {"arrival": 4, "prompt": [8], "limit": 2}
+  }
+}

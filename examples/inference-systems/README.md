@@ -1,4 +1,4 @@
-# 大模型推理原理 · 请求执行、推理性能与分页共享
+# 大模型推理原理 · 请求执行、推理性能、分页共享与迭代调度
 
 [课程首页](https://jnfkdsn.github.io/blog/book/courses/inference-systems/) · [环境矩阵](../environments/README.md) · [独立取行包](https://jnfkdsn.github.io/blog/book/labs/#inference-rows)
 
@@ -197,3 +197,88 @@ python3 pages.py --results runs
 要单独验证四条 4096 项历史的容量，运行 `python3 page_capacity.py "$Q3" runs/pool.txt`。它只建一份分页历史，每次每条追加 256 项，最后两轮分别计算 4097、4098 项时的末行。对照[单路径记录](./results/pool.txt)中的剩余页数与 `peak_increment`。峰值从创建页池之前起算，既有权重和工作区已扣除。这个单独的进程没有测量延迟。
 
 这里由程序给定本轮的成员、输入和追加顺序。没有网络、持续到达的请求队列或跨机器缓存。读回已保存的样本与在自己机器上采集结果可以分别进行。
+
+## 第 13–16 章　让引擎选择每轮成员
+
+### 从手排到可替换的调度策略
+
+在本目录用 Python 3.10 或更高版本执行。前三条只需标准库。第一条用 [cases/serial.json](./cases/serial.json) 的固定序列，和 [cases/schedule.json](./cases/schedule.json) 的提示与到达表。策略得不到未来的编号。输出的每行依次为请求、绝对位置、输入编号、物理页和槽号。`emit` 每项为批内行号、请求、从 1 开始的输出序号和生成编号。
+
+```sh
+python3 run.py schedule
+python3 run.py schedule --pages 6
+python3 run.py schedule --pages 3 --policy wait
+python3 run.py schedule --pages 3 --policy reserve
+python3 run.py schedule --pages 3 --policy evict
+python3 run.py schedule --pages 2
+python3 run.py schedule --arrival 12
+python3 -m unittest checks.test_schedule
+```
+
+先找第三轮页 3 的写入者。再检查三页状态，`wait` 在时刻 8 停滞，`reserve` 和 `evict` 分别处理 10、12 行。两页会拒绝 A，实验在入口停止。这里使用假设轮时。`--model` 使用前文 `torch-cpu` 环境逐层计算，无需另下权重。保存和复核使用同一份案例，若改变容量或到达时间，请同步修改独立检查器读入的案例副本。
+
+```sh
+mkdir -p runs
+python3 run.py schedule --model --save runs/five.json
+python3 checks/sync_pages.py cases/schedule.json runs/five.json --serial cases/serial.json
+```
+
+[调度器](./engine/scheduler.py)返回要撤销的请求和有序的输入长度。尝试把自己的 Python 函数传给 `engine.teaching.simulate(planner=...)`，或在 [serve.py](./serve.py) 中给 `drive` 传入同一函数。策略只读轮首快照。允许产生不同的轮次、页号和输出时刻。若要研究按需分配，可以先把抢占条件改掉，检查策略是否保证有人能先退出。教学版只在前一轮完全同步后作选择，不共享前缀。
+
+### 不装 CUDA 也能复算实际运行
+
+```sh
+mkdir -p runs
+python3 observe.py results/room.json results/rebuild.json results/stream.json
+python3 observe.py results/rebuild.json --turn 8
+python3 observe.py results/collect.json results/release.json
+python3 observe.py results/interrupt.txt results/bracket.txt results/extra.txt --streams
+python3 observe.py results/spaced.txt results/low.txt
+python3 observe.py results/high.txt results/tight.txt results/windows.txt
+python3 pressure.py > runs/curve.json
+```
+
+`observe.py` 用标准库从输入、到达、暂停和交付重建每条请求已知及已算区间，核对页表、来源行与回收。`--turn` 从 1 开始。`--streams` 分请求打印首个编号的等待、最长间隔及其结束序号，单项输出没有相邻间隔。`rows` 含重算，`again` 是其中重复的行数，`evictions` 是受害请求次数。`active` 和 `batch` 分别是已接收且未完成数峰值与实际入批数峰值。`first_ms` 是最久的首次等待，`gap_ms` 是所有流中最长的相邻交付间隔。`ms` 计到最后一轮完成，含开始投放和排空。`pressure.py` 只解析两份指定的按到达顺序运行，另算追平旧进度前的重复行与本轮首次受页数限制的申请。
+
+短请求记录是单行 JSON。`spans` 依次列请求、原有历史长度、新行数。`tables` 是退出前有内容的页表，`free` 是退出后空闲数。`score` 是来源行、请求、目标位置和对数概率。`delivered` 是请求、输出序号、进程内交付时刻、文字增量。核对模式另存 `launch` 的设备输入和索引，以及 `compare` 中同前缀独立前向的总变差、逐层 KV 相对差。`mismatches` 每项是位置、两边的最高分编号、参照前两名的分差、该参照对实际所选编号和最高分之差的绝对值。离线检查能核对记录的索引，不能从统计量恢复 GPU 内的所有数值。
+
+### 在 GPU 上运行自己的文本和页池
+
+沿用上节的 `pages-gpu`、CUDA 工具和 `Q3`。一张页 16 个位置。先从 [library.json](./cases/library.json) 的两页实验进入，`room` 改为四页，`collect` 在相同页池中收集后调用 SDPA。输出文件必须尚不存在。
+
+```sh
+mkdir -p runs
+python3 serve.py "$Q3" runs/stream.json
+python3 serve.py "$Q3" runs/rebuild.json --audit
+python3 serve.py "$Q3" runs/room.json --pages 4 --audit
+python3 serve.py "$Q3" runs/collect.json --gather --audit
+python3 serve.py "$Q3" runs/release.json --case cases/recycle.json --audit
+python3 observe.py runs/rebuild.json runs/room.json runs/release.json
+```
+
+另存一份请求文件，用唯一身份作键。`at` 为计划发出毫秒，`text` 为纯文本，`limit` 为正整数生成上限。可选 `score` 给出从 1 到提示长度减 1 的目标位置，`cancel_after` 指定在已有可见文字的条件下收到多少个编号后取消。`--eos` 允许按模型 EOS 提前退出。按生成上限单条也放不下的请求会拒绝。时间从分词和加载完成后开始。生成调用不经过网络。
+
+默认每轮最多 12 行、单条最多 8 行，按需分配，必要时抢占。替换 `--rows`、`--chunk`、`--pages` 或 `--policy reserve` 可观察谁先开始。`--policy wait` 如果不能推进会终止并打印快照。`--audit` 限定能接纳的每条历史不超过 128 项，计算所有词表行并运行独立前向，不能拿它的时间比较性能。运行失败会留下未完成的文件，换名重试。观察一步时优先保留和比较尚未分叉的前缀。
+
+### 固定到达，测量解码干扰和容量
+
+```sh
+python3 bench.py "$Q3" runs/interrupt.txt interrupt --rows 2050 --chunk 128 512 2048 2048 512 128
+python3 bench.py "$Q3" runs/extra.txt interrupt --rows 2050 --chunk 64 256 1024 1024 256 64
+python3 bench.py "$Q3" runs/bracket.txt interrupt --rows 2050 --chunk 128 256 512 512 256 128
+python3 sixth.py "$Q3" runs/sixth.json
+python3 bench.py "$Q3" runs/pilot.txt steady --groups 2 --gap 50
+python3 bench.py "$Q3" runs/spaced.txt steady burst --gap 1000
+python3 bench.py "$Q3" runs/low.txt steady burst --gap 250
+python3 bench.py "$Q3" runs/high.txt steady burst burst steady --gap 32
+python3 bench.py "$Q3" runs/tight.txt steady --gap 32 --pages 200
+python3 bench.py "$Q3" runs/windows.txt conv code
+```
+
+`interrupt.txt` 用于第 15 章的交付时间线，`bracket.txt` 复查 256 及相邻两档。`extra.txt` 保留另一组试探。尤其留意 64 行上限，它也会把两条短提示各切成两块。长提示来得更晚，处理到后面两条短请求已经退出，全部工作用了 41 或 42 轮。它无法单独反映只切分长请求的影响。
+
+`sixth.py` 默认读课程的 `results/interrupt.txt`，固定前五个生成编号，投影两行，比较是否加入长请求和加入多少行。若给 `--record runs/interrupt.txt`，先确认各次前五项一致，且是同一模型和三个固定输入。计时和复算各自独立。`bench.py` 生成 JSON Lines，首行为模型环境和原始 19 个编号。每个请求从第 `(3*i) % 19` 项起循环，后续每行记录一份计划和实际执行。`jobs` 三项为计划发送毫秒、提示长度、固定生成数。发起者与调度器在同一进程的不同线程。`arrivals` 保存请求、实际发出、实际接收和此时已完成轮数。所有墙钟量均以毫秒记。`stream_ms` 是 CUDA 事件间隔，可能包含主机准备造成的空隙。
+
+默认容量 600 页，BF16 KV 占 1050 MiB。另有约 3.2 GiB 权重、128 MiB 工作区和临时张量等。程序预留 512 MiB 余量做启动前检查，不能保证各种行预算都不会耗尽显存。先试较小行数、页池和分组数。单条长度放不下时请调大页池或换输入，不要把未跑完的样本计入输出率。首次编译可能额外耗时。
+
+[Azure 输入摘录](./cases/azure.json)来自 Microsoft [Azure Public Dataset](https://github.com/Azure/AzurePublicDataset/blob/77ed9f007086c68a9780a2091a1259523fef508d/AzureLLMInferenceDataset2023.md)，遵循 [CC BY 4.0](https://github.com/Azure/AzurePublicDataset/blob/77ed9f007086c68a9780a2091a1259523fef508d/LICENSE)。只取两个文件开头各十二行数据，时间改为相对第一行的毫秒，原始长度不变，未附原文。原文件路径、版本和摘录摘要见 JSON。数据工作见 Pratyush Patel、Esha Choukse、Chaojie Zhang、Aashaka Shah、Íñigo Goiri、Saeed Maleki、Ricardo Bianchini 的 [Splitwise](https://www.microsoft.com/en-us/research/publication/splitwise-efficient-generative-llm-inference-using-phase-splitting/)，ISCA 2024。

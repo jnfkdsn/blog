@@ -294,10 +294,12 @@ def main():
                 require("d4x4096" in run(folder, "python3", "timings.py"), key)
                 require("moved 0 to 4" in run(folder, "python3", "pages.py"), key)
                 require("vs one block" in run(folder, "python3", "page_query.py"), key)
+                require("serial_checked" in run(folder, "python3", "run.py", "schedule"), key)
+                require("evictions" in run(folder, "python3", "observe.py", "results/rebuild.json"), key)
                 if args.torch:
                     run(folder, "python3", "-m", "unittest", "discover", "-s", "checks")
                 else:
-                    run(folder, "python3", "-m", "unittest", "checks.test_costs", "checks.test_pages")
+                    run(folder, "python3", "-m", "unittest", "checks.test_costs", "checks.test_pages", "checks.test_schedule")
             elif key == "inference-rows":
                 root = folder.parent
                 require({x.relative_to(root).as_posix() for x in root.rglob("*") if x.is_file()}

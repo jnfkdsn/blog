@@ -134,6 +134,13 @@ test('inference queries lead to the teaching section, including common Chinese n
     const hit = find(term).find(m => m.link.endsWith('/pages/' + lesson + '.html'))
     assert(hit?.sections.some(s => s.id && s.text.includes(term)), term)
   }
+  for (const [lesson, term] of Object.entries({
+    members: '迭代级调度', packing: '选择性批处理', budgets: '页预算',
+    mixed: 'Sarathi-Serve', safety: '停滞', load: '实际发出'
+  })) {
+    const hit = find(term).find(m => m.link.endsWith('/schedule/' + lesson + '.html'))
+    assert(hit?.sections.some(s => s.id && s.text.includes(term)), term)
+  }
 })
 
 test('course footers follow the numbered chapters across directories and stop at the end', () => {
@@ -208,7 +215,9 @@ test('chapter numbers stay distinct from article order and supplementary materia
     ['work', 'traffic', 'batching', 'roofline', 'forward', 'timing', 'mixing', 'state', 'memory', 'admission']
       .map(n => 'performance/' + n),
     ['allocation', 'table', 'visible', 'merge', 'device', 'latency', 'identity', 'reuse',
-     'fork', 'corruption', 'policy', 'tiers', 'lifetime'].map(n => 'pages/' + n)))
+     'fork', 'corruption', 'policy', 'tiers', 'lifetime'].map(n => 'pages/' + n),
+    ['members', 'packing', 'budgets', 'admit', 'chunks', 'mixed', 'interrupt', 'preempt',
+     'five', 'safety', 'engine', 'recovery', 'cancel', 'load'].map(n => 'schedule/' + n)))
   const lm = order('language-models',
     ['probability', 'bpe', 'teacher-forcing', 'packing', 'embeddings', 'tying'].map(n => 'text/' + n)
       .concat(['paths', 'lookup', 'scores', 'heads', 'position', 'residual', 'ffn', 'decoder',

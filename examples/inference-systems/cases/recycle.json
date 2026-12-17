@@ -1,0 +1,7 @@
+{
+  "X#1": {"at": 0, "text": "中国的首都是", "limit": 8, "cancel_after": 1},
+  "Y": {"at": 0, "text": "法国的首都是", "limit": 7, "cancel_after": 2},
+  "X#2": {"at": 1, "text": "地球有一颗天然卫星，它的名字是", "limit": 3},
+  "Z": {"at": 5000, "text": "一周有七天，星期一的下一天是", "limit": 3},
+  "too-long": {"at": 5000, "text": "春节快乐！", "limit": 40}
+}

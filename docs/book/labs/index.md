@@ -72,6 +72,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [分页存储与跨请求共享](../courses/inference-systems/pages/allocation.md)可以先用 `python3 page_query.py` 复算真实查询，再用 `python3 pages.py` 迁移物理页、比较前缀和缓存策略。选做 GPU 实验会在同一份 Qwen3 权重上切换连续、收集与直接分页三条路径。
 
+[连续批处理与抢占恢复](../courses/inference-systems/schedule/engine.md)使用同一个调度循环。先运行 `python3 run.py schedule` 手排五页，再用 `python3 observe.py results/rebuild.json` 核对实际交付。GPU 入口 `serve.py` 接收文本，`bench.py` 在可控到达和公开负载下测量页池压力。
+
 <LabEntry name="inference" />
 
 ### 自己写混批取行程序 {#inference-rows}
