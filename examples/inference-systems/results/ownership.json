@@ -1,0 +1,869 @@
+{
+ "serial": [
+  {
+   "event": [
+    "drop",
+    "P"
+   ],
+   "owners": {
+    "B": [
+     0,
+     1
+    ],
+    "G": [
+     0,
+     1
+    ]
+   },
+   "drafts": {},
+   "refs": [
+    2,
+    2,
+    0
+   ],
+   "readers": [
+    0,
+    0,
+    0
+   ],
+   "free": [
+    2
+   ],
+   "copies": 0,
+   "refused": false
+  },
+  {
+   "event": [
+    "prepare",
+    "B"
+   ],
+   "owners": {
+    "B": [
+     0,
+     1
+    ],
+    "G": [
+     0,
+     1
+    ]
+   },
+   "drafts": {
+    "B": [
+     0,
+     2
+    ]
+   },
+   "refs": [
+    2,
+    2,
+    1
+   ],
+   "readers": [
+    0,
+    0,
+    0
+   ],
+   "free": [],
+   "copies": 1,
+   "refused": false
+  },
+  {
+   "event": [
+    "commit",
+    "B"
+   ],
+   "owners": {
+    "B": [
+     0,
+     2
+    ],
+    "G": [
+     0,
+     1
+    ]
+   },
+   "drafts": {},
+   "refs": [
+    2,
+    1,
+    1
+   ],
+   "readers": [
+    0,
+    0,
+    0
+   ],
+   "free": [],
+   "copies": 0,
+   "refused": false
+  },
+  {
+   "event": [
+    "prepare",
+    "G"
+   ],
+   "owners": {
+    "B": [
+     0,
+     2
+    ],
+    "G": [
+     0,
+     1
+    ]
+   },
+   "drafts": {
+    "G": [
+     0,
+     1
+    ]
+   },
+   "refs": [
+    2,
+    1,
+    1
+   ],
+   "readers": [
+    0,
+    0,
+    0
+   ],
+   "free": [],
+   "copies": 0,
+   "refused": false
+  },
+  {
+   "event": [
+    "commit",
+    "G"
+   ],
+   "owners": {
+    "B": [
+     0,
+     2
+    ],
+    "G": [
+     0,
+     1
+    ]
+   },
+   "drafts": {},
+   "refs": [
+    2,
+    1,
+    1
+   ],
+   "readers": [
+    0,
+    0,
+    0
+   ],
+   "free": [],
+   "copies": 0,
+   "refused": false
+  }
+ ],
+ "retry": [
+  {
+   "event": [
+    "drop",
+    "P"
+   ],
+   "owners": {
+    "B": [
+     0,
+     1
+    ],
+    "G": [
+     0,
+     1
+    ]
+   },
+   "drafts": {},
+   "refs": [
+    2,
+    2,
+    0
+   ],
+   "readers": [
+    0,
+    0,
+    0
+   ],
+   "free": [
+    2
+   ],
+   "copies": 0,
+   "refused": false
+  },
+  {
+   "event": [
+    "prepare",
+    "B"
+   ],
+   "owners": {
+    "B": [
+     0,
+     1
+    ],
+    "G": [
+     0,
+     1
+    ]
+   },
+   "drafts": {
+    "B": [
+     0,
+     2
+    ]
+   },
+   "refs": [
+    2,
+    2,
+    1
+   ],
+   "readers": [
+    0,
+    0,
+    0
+   ],
+   "free": [],
+   "copies": 1,
+   "refused": false
+  },
+  {
+   "event": [
+    "prepare",
+    "G"
+   ],
+   "owners": {
+    "B": [
+     0,
+     1
+    ],
+    "G": [
+     0,
+     1
+    ]
+   },
+   "drafts": {
+    "B": [
+     0,
+     2
+    ]
+   },
+   "refs": [
+    2,
+    2,
+    1
+   ],
+   "readers": [
+    0,
+    0,
+    0
+   ],
+   "free": [],
+   "copies": 0,
+   "refused": true
+  },
+  {
+   "event": [
+    "abort",
+    "B"
+   ],
+   "owners": {
+    "B": [
+     0,
+     1
+    ],
+    "G": [
+     0,
+     1
+    ]
+   },
+   "drafts": {},
+   "refs": [
+    2,
+    2,
+    0
+   ],
+   "readers": [
+    0,
+    0,
+    0
+   ],
+   "free": [
+    2
+   ],
+   "copies": 0,
+   "refused": false
+  },
+  {
+   "event": [
+    "prepare",
+    "B"
+   ],
+   "owners": {
+    "B": [
+     0,
+     1
+    ],
+    "G": [
+     0,
+     1
+    ]
+   },
+   "drafts": {
+    "B": [
+     0,
+     2
+    ]
+   },
+   "refs": [
+    2,
+    2,
+    1
+   ],
+   "readers": [
+    0,
+    0,
+    0
+   ],
+   "free": [],
+   "copies": 1,
+   "refused": false
+  },
+  {
+   "event": [
+    "commit",
+    "B"
+   ],
+   "owners": {
+    "B": [
+     0,
+     2
+    ],
+    "G": [
+     0,
+     1
+    ]
+   },
+   "drafts": {},
+   "refs": [
+    2,
+    1,
+    1
+   ],
+   "readers": [
+    0,
+    0,
+    0
+   ],
+   "free": [],
+   "copies": 0,
+   "refused": false
+  },
+  {
+   "event": [
+    "prepare",
+    "G"
+   ],
+   "owners": {
+    "B": [
+     0,
+     2
+    ],
+    "G": [
+     0,
+     1
+    ]
+   },
+   "drafts": {
+    "G": [
+     0,
+     1
+    ]
+   },
+   "refs": [
+    2,
+    1,
+    1
+   ],
+   "readers": [
+    0,
+    0,
+    0
+   ],
+   "free": [],
+   "copies": 0,
+   "refused": false
+  },
+  {
+   "event": [
+    "commit",
+    "G"
+   ],
+   "owners": {
+    "B": [
+     0,
+     2
+    ],
+    "G": [
+     0,
+     1
+    ]
+   },
+   "drafts": {},
+   "refs": [
+    2,
+    1,
+    1
+   ],
+   "readers": [
+    0,
+    0,
+    0
+   ],
+   "free": [],
+   "copies": 0,
+   "refused": false
+  }
+ ],
+ "overlap": [
+  {
+   "event": [
+    "drop",
+    "P"
+   ],
+   "owners": {
+    "B": [
+     0,
+     1
+    ],
+    "G": [
+     0,
+     1
+    ]
+   },
+   "drafts": {},
+   "refs": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "readers": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "free": [
+    2,
+    3
+   ],
+   "copies": 0,
+   "refused": false
+  },
+  {
+   "event": [
+    "prepare",
+    "B"
+   ],
+   "owners": {
+    "B": [
+     0,
+     1
+    ],
+    "G": [
+     0,
+     1
+    ]
+   },
+   "drafts": {
+    "B": [
+     0,
+     2
+    ]
+   },
+   "refs": [
+    2,
+    2,
+    1,
+    0
+   ],
+   "readers": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "free": [
+    3
+   ],
+   "copies": 1,
+   "refused": false
+  },
+  {
+   "event": [
+    "prepare",
+    "G"
+   ],
+   "owners": {
+    "B": [
+     0,
+     1
+    ],
+    "G": [
+     0,
+     1
+    ]
+   },
+   "drafts": {
+    "B": [
+     0,
+     2
+    ],
+    "G": [
+     0,
+     3
+    ]
+   },
+   "refs": [
+    2,
+    2,
+    1,
+    1
+   ],
+   "readers": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "free": [],
+   "copies": 1,
+   "refused": false
+  },
+  {
+   "event": [
+    "commit",
+    "B"
+   ],
+   "owners": {
+    "B": [
+     0,
+     2
+    ],
+    "G": [
+     0,
+     1
+    ]
+   },
+   "drafts": {
+    "G": [
+     0,
+     3
+    ]
+   },
+   "refs": [
+    2,
+    1,
+    1,
+    1
+   ],
+   "readers": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "free": [],
+   "copies": 0,
+   "refused": false
+  },
+  {
+   "event": [
+    "commit",
+    "G"
+   ],
+   "owners": {
+    "B": [
+     0,
+     2
+    ],
+    "G": [
+     0,
+     3
+    ]
+   },
+   "drafts": {},
+   "refs": [
+    2,
+    0,
+    1,
+    1
+   ],
+   "readers": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "free": [
+    1
+   ],
+   "copies": 0,
+   "refused": false
+  }
+ ],
+ "pinned": [
+  {
+   "event": [
+    "drop",
+    "P"
+   ],
+   "owners": {
+    "B": [
+     0,
+     1
+    ],
+    "G": [
+     0,
+     1
+    ]
+   },
+   "drafts": {},
+   "refs": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "readers": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "free": [
+    2,
+    3
+   ],
+   "copies": 0,
+   "refused": false
+  },
+  {
+   "event": [
+    "pin",
+    "B",
+    "read"
+   ],
+   "owners": {
+    "B": [
+     0,
+     1
+    ],
+    "G": [
+     0,
+     1
+    ]
+   },
+   "drafts": {},
+   "refs": [
+    2,
+    2,
+    0,
+    0
+   ],
+   "readers": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "free": [
+    2,
+    3
+   ],
+   "copies": 0,
+   "refused": false
+  },
+  {
+   "event": [
+    "prepare",
+    "B"
+   ],
+   "owners": {
+    "B": [
+     0,
+     1
+    ],
+    "G": [
+     0,
+     1
+    ]
+   },
+   "drafts": {
+    "B": [
+     0,
+     2
+    ]
+   },
+   "refs": [
+    2,
+    2,
+    1,
+    0
+   ],
+   "readers": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "free": [
+    3
+   ],
+   "copies": 1,
+   "refused": false
+  },
+  {
+   "event": [
+    "commit",
+    "B"
+   ],
+   "owners": {
+    "B": [
+     0,
+     2
+    ],
+    "G": [
+     0,
+     1
+    ]
+   },
+   "drafts": {},
+   "refs": [
+    2,
+    1,
+    1,
+    0
+   ],
+   "readers": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "free": [
+    3
+   ],
+   "copies": 0,
+   "refused": false
+  },
+  {
+   "event": [
+    "prepare",
+    "G"
+   ],
+   "owners": {
+    "B": [
+     0,
+     2
+    ],
+    "G": [
+     0,
+     1
+    ]
+   },
+   "drafts": {
+    "G": [
+     0,
+     3
+    ]
+   },
+   "refs": [
+    2,
+    1,
+    1,
+    1
+   ],
+   "readers": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "free": [],
+   "copies": 1,
+   "refused": false
+  },
+  {
+   "event": [
+    "commit",
+    "G"
+   ],
+   "owners": {
+    "B": [
+     0,
+     2
+    ],
+    "G": [
+     0,
+     3
+    ]
+   },
+   "drafts": {},
+   "refs": [
+    2,
+    0,
+    1,
+    1
+   ],
+   "readers": [
+    1,
+    1,
+    0,
+    0
+   ],
+   "free": [],
+   "copies": 0,
+   "refused": false
+  },
+  {
+   "event": [
+    "complete",
+    "read"
+   ],
+   "owners": {
+    "B": [
+     0,
+     2
+    ],
+    "G": [
+     0,
+     3
+    ]
+   },
+   "drafts": {},
+   "refs": [
+    2,
+    0,
+    1,
+    1
+   ],
+   "readers": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "free": [
+    1
+   ],
+   "copies": 0,
+   "refused": false
+  }
+ ]
+}

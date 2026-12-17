@@ -6051,7 +6051,7 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 <details id="chapter-inference-systems-1" class="outline-chapter" data-keys="">
 <summary><span>1</span><strong>自回归生成与推理请求</strong><small>正文</small></summary>
-<p class="chapter-points">文本、编号和请求参数 · 计分与生成需要的输出行 · 模型、执行器和引擎的职责 · 采样结果与可见文字之间的距离</p>
+<p class="chapter-points">文本、编号和请求参数 · 联合概率分解与并行计分 · 模型、执行器和引擎的职责 · 采样与可见文字</p>
 
 - 正文　[从生成请求到第一段可见输出](../../book/courses/inference-systems/requests/first-token.md)
 - 正文　[自回归生成与序列计分](../../book/courses/inference-systems/requests/scores.md)
@@ -6060,7 +6060,7 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 <details id="chapter-inference-systems-2" class="outline-chapter" data-keys="prefill、decode">
 <summary><span>2</span><strong>增量推理与 KV Cache</strong><small>正文</small></summary>
-<p class="chapter-points">提示长度和待输入的编号 · 已算、已选与已返回的位置 · 只保留 KV 时缺少的末行分数 · 连续计算与从头重算的对照</p>
+<p class="chapter-points">提示与生成的计算边界 · 已知输入、可读前缀与交付进度 · 前缀复用时的末行预测 · 抢占后的恢复起点</p>
 
 - 正文　[Prefill、Decode 与 KV Cache 的更新](../../book/courses/inference-systems/requests/progress.md)
 - 正文　[前缀复用与末位重计算](../../book/courses/inference-systems/requests/replay.md)
@@ -6082,7 +6082,7 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <summary><span>4</span><strong>请求调度与流式返回</strong><small>正文</small></summary>
 <p class="chapter-points">连续批处理与选择性组批 · 推理引擎的请求表和输出队列 · 取消与缓存释放 · TTFT、ITL 与流式交付 · vLLM 的同步执行记录</p>
 
-- 正文　[连续批处理与迭代级调度](../../book/courses/inference-systems/requests/turns.md)
+- 正文　[推理引擎的一轮执行与请求状态更新](../../book/courses/inference-systems/requests/turns.md)
 - 正文　[请求取消、输出交付与资源回收](../../book/courses/inference-systems/requests/delivery.md)
 - 正文　[流式推理的延迟指标与测量方法](../../book/courses/inference-systems/requests/latency.md)
 - 正文　[vLLM 的混批执行与请求生命周期](../../book/courses/inference-systems/requests/vllm.md)
@@ -6108,17 +6108,17 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 - 正文　[用 Roofline 估计推理时间下界](../../book/courses/inference-systems/performance/roofline.md)
 - 正文　[Qwen3 连续 KV 前向的验证与计时方法](../../book/courses/inference-systems/performance/forward.md)
 - 正文　[解码延迟实测与 CUDA Graph 对照](../../book/courses/inference-systems/performance/timing.md)
-- 正文　[Prefill 与 Decode 混批的收益怎样测](../../book/courses/inference-systems/performance/mixing.md)
+- 正文　[相同任务下 Prefill 与 Decode 合批和分开执行的代价](../../book/courses/inference-systems/performance/mixing.md)
 
 </details>
 
 <details id="chapter-inference-systems-7" class="outline-chapter" data-keys="kv cache">
 <summary><span>7</span><strong>KV Cache 的容量与并发上限</strong><small>正文</small></summary>
-<p class="chapter-points">逐层每位置字节数 · MHA、GQA 与 MLA 的状态差异 · 权重、工作区与保留空间 · 长度分布与可驻留请求数</p>
+<p class="chapter-points">逐层每位置字节数 · MHA、GQA 与 MLA 的差异 · 工作区峰值与容量边界 · 可驻留与能继续推进的条件</p>
 
 - 正文　[MHA、GQA 与 MLA 的 KV Cache 容量](../../book/courses/inference-systems/performance/state.md)
 - 正文　[从模型加载到 KV Cache 的显存预算](../../book/courses/inference-systems/performance/memory.md)
-- 正文　[KV Cache 的整页分配与请求准入](../../book/courses/inference-systems/performance/admission.md)
+- 正文　[整页分配下的 KV 驻留上限与追加条件](../../book/courses/inference-systems/performance/admission.md)
 
 </details>
 
@@ -6126,10 +6126,11 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 <details id="chapter-inference-systems-8" class="outline-chapter" data-keys="kv 缓存">
 <summary><span>8</span><strong>连续分配与分页 KV Cache</strong><small>正文</small></summary>
-<p class="chapter-points">预留空间和外部碎片 · 逻辑块、物理块与槽位 · 尾页浪费与块表开销 · 变长请求的分配和释放</p>
+<p class="chapter-points">内外部碎片与预留 · 逻辑块、物理页与槽位 · 页池的分配与回收 · 追加写入的提交与撤销</p>
 
 - 正文　[连续分配的外部碎片与 KV 页池](../../book/courses/inference-systems/pages/allocation.md)
-- 正文　[从逻辑位置查找物理页与页内槽](../../book/courses/inference-systems/pages/table.md)
+- 正文　[KV Cache 的页表映射与页内寻址](../../book/courses/inference-systems/pages/table.md)
+- 正文　[KV 页池的分配、写入与提交](../../book/courses/inference-systems/pages/pool.md)
 
 </details>
 
@@ -6148,27 +6149,30 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 <details id="chapter-inference-systems-10" class="outline-chapter" data-keys="radixattention">
 <summary><span>10</span><strong>前缀缓存的匹配与复用</strong><small>正文</small></summary>
-<p class="chapter-points">模型、适配器和输入身份 · 前缀依赖与整页命中 · 已有 KV 为何仍可能重算末位 · 多模态输入的等价条件</p>
+<p class="chapter-points">模型、适配器与输入身份 · 分块哈希与压缩前缀树 · 最长连续匹配与删除 · 命中后仍需计算的行</p>
 
-- 正文　[前缀缓存的复用条件与索引](../../book/courses/inference-systems/pages/identity.md)
+- 正文　[跨请求复用 KV 的条件与前缀标识](../../book/courses/inference-systems/pages/identity.md)
+- 正文　[前缀索引的查找、分裂与失效](../../book/courses/inference-systems/pages/indexing.md)
 - 正文　[整页命中后，哪些输入仍需重算](../../book/courses/inference-systems/pages/reuse.md)
 
 </details>
 
 <details id="chapter-inference-systems-11" class="outline-chapter" data-keys="">
 <summary><span>11</span><strong>分支生成与写时复制</strong><small>正文</small></summary>
-<p class="chapter-points">分叉点和未满页 · 引用计数与最后一次读取 · 共享页的追加冲突 · 提前结束和在途写入</p>
+<p class="chapter-points">共享尾页的写权限 · 已提交表与临时表的联合计数 · 提交次序、峰值与失败回滚 · 后继查询与分支隔离</p>
 
-- 正文　[分支生成时，谁能写入共享尾页](../../book/courses/inference-systems/pages/fork.md)
+- 正文　[分支生成中的共享尾页与写时复制](../../book/courses/inference-systems/pages/fork.md)
+- 正文　[多分支写时复制的峰值容量与失败恢复](../../book/courses/inference-systems/pages/ownership.md)
 - 正文　[用下一步预测检查分支的 KV 是否被覆盖](../../book/courses/inference-systems/pages/corruption.md)
 
 </details>
 
 <details id="chapter-inference-systems-12" class="outline-chapter" data-keys="">
 <summary><span>12</span><strong>缓存准入、驱逐与多级存储</strong><small>正文</small></summary>
-<p class="chapter-points">活跃引用和可驱逐集合 · 冷热前缀与准入收益 · 主存、远程取回和异步预取 · 传输、解压与重算的临界点</p>
+<p class="chapter-points">准入与驱逐的在线规则 · 等代价替换的交换证明 · 加权缺失与离线最优 · 异步预取、重算与在途释放</p>
 
 - 正文　[前缀缓存的准入与驱逐策略](../../book/courses/inference-systems/pages/policy.md)
+- 正文　[缓存替换的离线最优与准入的价值](../../book/courses/inference-systems/pages/optimum.md)
 - 正文　[从主存取回 KV，还是重新计算前缀](../../book/courses/inference-systems/pages/tiers.md)
 - 正文　[请求取消后，KV 页何时可以重新分配](../../book/courses/inference-systems/pages/lifetime.md)
 
@@ -6178,16 +6182,16 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 <details id="chapter-inference-systems-13" class="outline-chapter" data-keys="连续批处理">
 <summary><span>13</span><strong>静态批处理与连续批处理</strong><small>正文</small></summary>
-<p class="chapter-points">固定批次的空槽 · 迭代级调度与成员替换 · 变长输入的紧凑排列 · 批次重排后的输出归属</p>
+<p class="chapter-points">静态批次的空槽与晚到工作的时间下界 · 迭代级调度 · 从段长构造变长批次、分页参数与输出索引</p>
 
 - 正文　[静态批处理与连续批处理的执行时间线](../../book/courses/inference-systems/schedule/members.md)
-- 正文　[变长批次的紧凑排列与输出归属](../../book/courses/inference-systems/schedule/packing.md)
+- 正文　[从调度决定构造变长批次与输出索引](../../book/courses/inference-systems/schedule/packing.md)
 
 </details>
 
 <details id="chapter-inference-systems-14" class="outline-chapter" data-keys="">
 <summary><span>14</span><strong>Token 预算与请求准入</strong><small>正文</small></summary>
-<p class="chapter-points">本轮新增计算位置 · 页预算和预留位置 · 未知输出长度与超额承诺 · 缓存命中后的预算扣减</p>
+<p class="chapter-points">计算预算与最大输入段 · 共享尾页与前缀复用 · 物理余量与峰值承诺 · 未知输出长度与超额承诺</p>
 
 - 正文　[一轮能算多少个 token，需再分配几页 KV Cache](../../book/courses/inference-systems/schedule/budgets.md)
 - 正文　[请求准入与 KV Cache 预留](../../book/courses/inference-systems/schedule/admit.md)
@@ -6196,7 +6200,7 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 <details id="chapter-inference-systems-15" class="outline-chapter" data-keys="分块预填充">
 <summary><span>15</span><strong>分块预填充与混合批次</strong><small>正文</small></summary>
-<p class="chapter-points">长提示对解码的阻塞 · Chunked Prefill 的位置和掩码 · 块长对吞吐与停顿的影响 · 混合批次的实际执行时间</p>
+<p class="chapter-points">跨块因果掩码与计分 · 分块前后的有效配对 · 由短请求间隔约束选择块长 · 实测延迟与贪心分叉</p>
 
 - 正文　[分块预填充的绝对位置、因果掩码与提示计分](../../book/courses/inference-systems/schedule/chunks.md)
 - 正文　[混合批次中，块长怎样影响首个输出与解码停顿](../../book/courses/inference-systems/schedule/mixed.md)
@@ -6206,11 +6210,11 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 <details id="chapter-inference-systems-16" class="outline-chapter" data-keys="">
 <summary><span>16</span><strong>内存压力下的调度与单机推理引擎</strong><small>正文</small></summary>
-<p class="chapter-points"><b>抢占、恢复与完成保证</b>　等待、换出与重计算 · 三请求的页表、批内行与交付 · 不安全状态和可完成顺序</p>
-<p class="chapter-points"><b>单机推理引擎的实现与验证</b>　调度循环与策略接口 · 真实模型恢复与逐行核对 · 取消确认与页复用 · 持续到达下的批量与重算成本</p>
+<p class="chapter-points"><b>抢占、恢复与完成保证</b>　等待、换出与重计算 · 三条请求的页表与交付 · 安全状态与可完成顺序</p>
+<p class="chapter-points"><b>单机推理引擎的实现与验证</b>　调度提案、进展保证与活锁 · 真实模型恢复、取消与页复用 · 持续到达下的提案对照与重算代价</p>
 
 - 正文　[KV Cache 不足时的等待、换出与重计算](../../book/courses/inference-systems/schedule/preempt.md)
-- 正文　[三条请求在五页 KV Cache 中的完整执行](../../book/courses/inference-systems/schedule/five.md)
+- 正文　[五页 KV Cache 中的抢占、重算与输出交付](../../book/courses/inference-systems/schedule/five.md)
 - 正文　[从暂时缺页到停滞，怎样判断请求能否全部完成](../../book/courses/inference-systems/schedule/safety.md)
 - 正文　[单机推理引擎的调度循环与策略接口](../../book/courses/inference-systems/schedule/engine.md)
 - 正文　[Qwen3 分页生成中的抢占恢复与逐行核对](../../book/courses/inference-systems/schedule/recovery.md)

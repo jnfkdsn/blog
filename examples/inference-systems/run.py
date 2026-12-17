@@ -91,14 +91,17 @@ def main():
             p.error("expected positive page count and nonnegative arrival")
         result = simulate(args.pages, args.policy, args.arrival, args.model)
         for state, event in zip(result.get("decisions", []), result["rounds"]):
-            print("time", state["at"], "completion order", state["order"])
+            print("time", state["at"], "completion order without eviction", state["order"])
             print("evict", event["evict"], "blocks", event["blocks"])
             print("rows", event["rows"], "emit", event["emit"], "free", event["free"])
         if args.save:
             with args.save.open("x") as out:
                 json.dump(result["rounds"], out, indent=2)
         if result["status"] == "finished":
-            print("B score", result["scores"], "model error", result["max_error"])
+            if args.model:
+                print("B score", result["scores"], "model error", result["max_error"])
+            else:
+                print("B score events (use --model for log probability)", result["scores"])
             print("finished", result["summary"])
         elif result["status"] == "stalled":
             print("stalled", result["decisions"][-1])

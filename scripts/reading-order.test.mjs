@@ -129,6 +129,7 @@ test('inference queries lead to the teaching section, including common Chinese n
   }
   for (const [lesson, term] of Object.entries({
     allocation: '外部碎片', table: '物理页', visible: '因果掩码', merge: '归约',
+    pool: '提交与撤销', indexing: '压缩前缀树', ownership: '引用计数', optimum: '最小代价',
     device: 'FlashInfer', identity: '前缀缓存', fork: '共享尾页', policy: '驱逐', lifetime: '取消'
   })) {
     const hit = find(term).find(m => m.link.endsWith('/pages/' + lesson + '.html'))
@@ -136,7 +137,7 @@ test('inference queries lead to the teaching section, including common Chinese n
   }
   for (const [lesson, term] of Object.entries({
     members: '迭代级调度', packing: '选择性批处理', budgets: '页预算',
-    mixed: 'Sarathi-Serve', safety: '停滞', load: '实际发出'
+    mixed: 'Sarathi-Serve', safety: '停滞', engine: '活锁', load: '实际发出'
   })) {
     const hit = find(term).find(m => m.link.endsWith('/schedule/' + lesson + '.html'))
     assert(hit?.sections.some(s => s.id && s.text.includes(term)), term)
@@ -214,8 +215,8 @@ test('chapter numbers stay distinct from article order and supplementary materia
   ].map(n => 'requests/' + n).concat(
     ['work', 'traffic', 'batching', 'roofline', 'forward', 'timing', 'mixing', 'state', 'memory', 'admission']
       .map(n => 'performance/' + n),
-    ['allocation', 'table', 'visible', 'merge', 'device', 'latency', 'identity', 'reuse',
-     'fork', 'corruption', 'policy', 'tiers', 'lifetime'].map(n => 'pages/' + n),
+    ['allocation', 'table', 'pool', 'visible', 'merge', 'device', 'latency', 'identity', 'indexing', 'reuse',
+     'fork', 'ownership', 'corruption', 'policy', 'optimum', 'tiers', 'lifetime'].map(n => 'pages/' + n),
     ['members', 'packing', 'budgets', 'admit', 'chunks', 'mixed', 'interrupt', 'preempt',
      'five', 'safety', 'engine', 'recovery', 'cancel', 'load'].map(n => 'schedule/' + n)))
   const lm = order('language-models',

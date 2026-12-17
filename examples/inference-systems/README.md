@@ -144,6 +144,23 @@ python3 precision.py "$Q3" runs/precision.txt
 
 ## 第 8–12 章　分页存储与跨请求共享
 
+### 自己维护页池、前缀索引与缓存
+
+以下实验只用标准库。可以先让自己的分配器处理操作序列，逐步观察每次提交和回滚。`--input` 输出页长、页数与事件，不调用参考分配器。将自己的逐事件快照写成 JSON 数组，按下列方式检查。
+
+```sh
+python3 storage.py private --input
+python3 storage.py private --check my-private.json
+python3 storage.py retry
+python3 storage.py pinned --json
+python3 prefix_tree.py
+python3 retention.py ABABCDABAB
+```
+
+每项快照包含 `published`、`staged`、`reads` 三张表，按身份给出已发布、待发布、读者持有的完整逻辑序列。没有对应身份时用空对象。另有 `free` 表示空闲页数、`copies` 表示本步复制尾页的次数、布尔量 `refused` 表示本步是否拒绝申请。`--json` 可查看参考输出。检查器按这些轨迹的分配约定核对逻辑内容、容量和复制量，允许物理页号不同。它看不到实现内部每一个槽，仍需用新查询消费所写的历史。
+
+`private` 从独占追加开始。`serial` 和 `overlap` 对照两次准备之间是否已提交，`retry` 在不足时撤销并重试，`pinned` 多保留一个读者。`prefix_tree.py` 把整页组成的压缩前缀树接到同一页池。`retention.py` 另取两个等大缓存槽、四种独立对象，比较在线规则和知道整个序列时的最优代价，可以替换末尾的访问串。使用 `python3 retention.py --tree` 则改成一次性给两条共用首页的路径分配空间。对照先追加一项和直接续写，观察末行重算如何改变从零到三页的最大收益。
+
 ### 用 Python 检查地址、归约和回收
 
 ```sh
@@ -200,6 +217,17 @@ python3 pages.py --results runs
 
 ## 第 13–16 章　让引擎选择每轮成员
 
+### 从一次选择追到它的后果
+
+```sh
+python3 decisions.py rows
+python3 decisions.py progress
+python3 decisions.py turn
+python3 decisions.py pairs
+```
+
+`rows` 从两份段长得到分页参数、投影行和输出身份。`progress` 复用引擎的策略接口，比较固定优先级与优先补短历史，检查重复状态。`turn` 从 200 页实测的第十一轮起点提出三个方案，只有第一个在设备上实际执行过。`pairs` 用输入段和抢占记录分别求出有效注意力配对总数，再按每轮真正投影的行号，调用第 5 章的 `costs.py` 估算三类矩阵运算量。四条命令只需标准库。
+
 ### 从手排到可替换的调度策略
 
 在本目录用 Python 3.10 或更高版本执行。前三条只需标准库。第一条用 [cases/serial.json](./cases/serial.json) 的固定序列，和 [cases/schedule.json](./cases/schedule.json) 的提示与到达表。策略得不到未来的编号。输出的每行依次为请求、绝对位置、输入编号、物理页和槽号。`emit` 每项为批内行号、请求、从 1 开始的输出序号和生成编号。
@@ -238,7 +266,7 @@ python3 observe.py results/high.txt results/tight.txt results/windows.txt
 python3 pressure.py > runs/curve.json
 ```
 
-`observe.py` 用标准库从输入、到达、暂停和交付重建每条请求已知及已算区间，核对页表、来源行与回收。`--turn` 从 1 开始。`--streams` 分请求打印首个编号的等待、最长间隔及其结束序号，单项输出没有相邻间隔。`rows` 含重算，`again` 是其中重复的行数，`evictions` 是受害请求次数。`active` 和 `batch` 分别是已接收且未完成数峰值与实际入批数峰值。`first_ms` 是最久的首次等待，`gap_ms` 是所有流中最长的相邻交付间隔。`ms` 计到最后一轮完成，含开始投放和排空。`pressure.py` 只解析两份指定的按到达顺序运行，另算追平旧进度前的重复行与本轮首次受页数限制的申请。
+`observe.py` 用标准库从输入、到达、暂停和交付重建每条请求已知及已算区间，核对页表、来源行与回收。`--turn` 从 1 开始。`--streams` 分请求打印首个编号的等待、最长间隔及其结束序号，单项输出没有相邻间隔。若所有获得输出的请求都只有一项，汇总的 `gap_ms` 同样显示 `None`。同一请求的相邻两项同时交付时则有一次值为零的间隔。显示的数字还会按毫秒取舍小数位。`rows` 含重算，`again` 是其中重复的行数，`evictions` 是受害请求次数。`active` 和 `batch` 分别是已接收且未完成数峰值与实际入批数峰值。`first_ms` 是最久的首次等待，`gap_ms` 是所有流中最长的相邻交付间隔。`ms` 计到最后一轮完成，含开始投放和排空。`pressure.py` 只解析两份指定的按到达顺序运行，另算追平旧进度前的重复行与本轮首次受页数限制的申请。
 
 短请求记录是单行 JSON。`spans` 依次列请求、原有历史长度、新行数。`tables` 是退出前有内容的页表，`free` 是退出后空闲数。`score` 是来源行、请求、目标位置和对数概率。`delivered` 是请求、输出序号、进程内交付时刻、文字增量。核对模式另存 `launch` 的设备输入和索引，以及 `compare` 中同前缀独立前向的总变差、逐层 KV 相对差。`mismatches` 每项是位置、两边的最高分编号、参照前两名的分差、该参照对实际所选编号和最高分之差的绝对值。离线检查能核对记录的索引，不能从统计量恢复 GPU 内的所有数值。
 

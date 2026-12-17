@@ -9,7 +9,7 @@ pageClass: compact-tables
 import PagePool from './PagePool.vue'
 </script>
 
-# KV Cache 的整页分配与请求准入
+# 整页分配下的 KV 驻留上限与追加条件
 
 四条请求各有 4096 个位置，Qwen3-1.7B 为它们保留了 1792 MiB 的有效 KV。下一轮各追加一个位置，按内容计算只多 448 KiB。若缓存按每页 16 个位置分配，四条请求却需要 **7 MiB** 新空间。
 

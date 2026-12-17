@@ -7,7 +7,7 @@ from pathlib import Path
 from engine.iteration import Engine, Request
 from engine.scheduler import choose
 from engine.teaching import Teaching, read, simulate
-from observe import reconstruct, records
+from observe import describe, reconstruct, records
 
 ROOT = Path(__file__).resolve().parents[1] / "results"
 
@@ -59,8 +59,44 @@ class Scheduling(unittest.TestCase):
         self.assertEqual(result["rounds"][0]["rows"][0][0], "B")
         self.assertTrue(result["summary"]["serial_checked"])
 
+    def test_last_row_can_disagree_with_reference(self):
+        _, cases, trace, model = next(records(ROOT / "rebuild.json"))
+        last = trace["turns"][-1]
+        comparison = last["evidence"]["compare"][0]
+        winner = last["emit"][0][-1]
+        comparison["reference_last"] = winner + 1
+        comparison["mismatches"] = [
+            [comparison["end"] - 1, winner, winner + 1, 0.0, 0.0]
+        ]
+        reconstruct(cases, trace, model)
+        last["emit"][0][-1] = winner + 1
+        with self.assertRaisesRegex(ValueError, "audited argmax"):
+            reconstruct(cases, trace, model)
+
+    def test_absent_gap_and_simultaneous_delivery(self):
+        data = dict(
+            history=[(1, 6, 2, 2, 2, 2)],
+            rows=2,
+            lost=0,
+            evictions=0,
+            start={"A": 0, "B": 0},
+            received={"A": [5], "B": [6]},
+        )
+        self.assertIsNone(describe(data)["gap_ms"])
+        data["received"]["B"].append(6)
+        self.assertEqual(describe(data)["gap_ms"], 0)
+
     def test_corrupt_device_write_score_or_delivery(self):
-        for key in ["slot", "score", "ordinal", "owner", "cancel"]:
+        for key in [
+            "slot",
+            "score",
+            "ordinal",
+            "owner",
+            "cancel",
+            "logp",
+            "tv",
+            "last",
+        ]:
             file = ROOT / ("release.json" if key == "cancel" else "rebuild.json")
             _, cases, t, m = next(records(file))
             reconstruct(cases, t, m)
@@ -71,6 +107,12 @@ class Scheduling(unittest.TestCase):
                 event["score"].pop()
             elif key == "ordinal":
                 t["turns"][7]["delivered"][0][1] = 2
+            elif key == "logp":
+                event["score"][0][-1] = 1.0
+            elif key == "tv":
+                event["evidence"]["compare"][0]["tv"][0] = 1.9
+            elif key == "last":
+                t["turns"][-1]["emit"][0][-1] += 1
             elif key == "owner":
                 event["tables"]["S"] = [0]
             else:

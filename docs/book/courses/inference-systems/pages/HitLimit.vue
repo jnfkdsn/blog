@@ -3,7 +3,7 @@ import {computed, ref} from 'vue'
 import '../performance/panels.css'
 const cases = [
   ['128 项',128,128,127],['129 项',129,129,128],
-  ['改问周六',129,123,128],['给位置 64 计分',129,129,63]
+  ['改问周六',129,123,128],['续写并给位置 64 计分',129,129,63]
 ]
 const index=ref(0)
 const current=computed(()=>cases[index.value])

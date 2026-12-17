@@ -34,6 +34,12 @@ def reconstruct(cases, trace, model):
         if not ok:
             raise ValueError(f"turn {step}: {reason}")
 
+    def real(v):
+        return type(v) in (int, float) and math.isfinite(v)
+
+    def log_probability(v):
+        return real(v) and v <= 1e-6
+
     width, cap = trace["width"], trace["pages"]
     p = {n: c.get("length") or len(c["ids"]) for n, c in cases.items()}
     rejected = {n for n, c in cases.items() if p[n] + c["limit"] - 1 > cap * width}
@@ -137,7 +143,7 @@ def reconstruct(cases, trace, model):
         check([x[:3] for x in emit] == ordinal, "output source or sequence")
         check(
             [x[:3] for x in event["score"]] == targets
-            and all(math.isfinite(x[-1]) for x in event["score"]),
+            and all(log_probability(x[-1]) for x in event["score"]),
             "score source",
         )
         check(sorted({x[0] for x in ordinal + targets}) == event["take"], "projection")
@@ -159,15 +165,47 @@ def reconstruct(cases, trace, model):
                 == spans,
                 "reference spans",
             )
+            winners = {}
             for c in comps:
                 check(
                     len(c["kv_by_layer"]) == 28
                     and len(c["tv"]) == c["end"] - c["start"]
-                    and all(
-                        math.isfinite(x) and x >= 0 for x in c["tv"] + c["kv_by_layer"]
-                    ),
+                    and all(real(v) and 0 <= v <= 1 + 1e-6 for v in c["tv"])
+                    and all(real(v) and v >= 0 for v in c["kv_by_layer"]),
                     "numerical record",
                 )
+                check(
+                    [pos for pos, _ in c["reference_scores"]]
+                    == [pos for _, n, pos in targets if n == c["name"]]
+                    and all(log_probability(v) for _, v in c["reference_scores"]),
+                    "reference scores",
+                )
+                # Audit uses exhaustive greediest-ID comparisons on ALL input rows.
+                # A recorded BF16 divergence is legal. It tells us the actual winner.
+                last = c["end"] - 1
+                winner = c["reference_last"]
+                check(type(winner) is int and winner >= 0, "last reference")
+                seen = set()
+                for pos, actual, expected, gap, loss in c["mismatches"]:
+                    check(
+                        type(pos) is int
+                        and c["start"] <= pos <= last
+                        and pos not in seen
+                        and actual != expected
+                        and all(type(x) is int and x >= 0 for x in (actual, expected))
+                        and all(real(x) and x >= 0 for x in (gap, loss)),
+                        "argmax mismatch",
+                    )
+                    seen.add(pos)
+                    if pos == last:
+                        check(expected == winner, "reference winner")
+                        winner = actual
+                winners[c["name"]] = winner
+            check(
+                all(token == winners[n] for _, n, _, token in emit),
+                "emitted token vs audited argmax",
+            )
+
         stops, cancels = set(), dict(event["cancel"])
         check(len(cancels) == len(event["cancel"]), "duplicate cancellation")
         clock = event["computed"]
@@ -235,11 +273,8 @@ def describe(data):
     times = data["received"]
     if not h:
         return dict(turns=0, outputs=0, rejected=len(data["start"]))
-    gaps = [
-        (b - a, n, j)
-        for n, v in times.items()
-        for j, (a, b) in enumerate(pairwise(v), 2)
-    ]
+    gap = max((b - a for v in times.values() for a, b in pairwise(v)), default=None)
+
     return dict(
         turns=len(h),
         rows=data["rows"],
@@ -251,7 +286,7 @@ def describe(data):
         outputs=sum(map(len, times.values())),
         ms=round(h[-1][1], 2),
         first_ms=round(max(v[0] - data["start"][n] for n, v in times.items()), 2),
-        gap_ms=round(max(gaps, default=(0,))[0], 2),
+        gap_ms=round(gap, 2) if gap is not None else None,
     )
 
 
