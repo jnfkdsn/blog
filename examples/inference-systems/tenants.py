@@ -58,6 +58,35 @@ def events(refill=True, lift=True, turns=10):
     return result
 
 
+def current_capacity():
+    """A variant of the two-slot rule. Reserve for this step only, not to completion."""
+    waiting = {
+        "A": [(8, 1), (1, 2), (1, 9), (9, 1)],
+        "B": [(9, 1), (9, 1), (8, 1), (1, 2), (1, 9), (9, 1)],
+    }
+    c = {"A": 0, "B": 0}
+    batch = []  # tenant, positions so far, remaining outputs (driver only)
+    trace = []
+    for i in range(1, 23):
+        occupied = sum(h + 1 for _, h, _ in batch)
+        while len(batch) < 2:
+            u = min(waiting, key=lambda x: (c[x], x))
+            p, total = waiting[u][0]
+            if occupied + p + 1 > 10:
+                break
+            waiting[u].pop(0)
+            assert all(waiting.values())  # both remain backlogged
+            occupied += p + 1
+            c[u] += p
+            batch.append((u, p, total))
+        assert batch and occupied <= 10
+        for u, _, _ in batch:
+            c[u] += 2
+        trace.append((i, occupied, c["A"], c["B"]))
+        batch = [(u, h + 1, n - 1) for u, h, n in batch if n > 1]
+    return trace
+
+
 def cold_start(limit, age, turns=60):
     # Hot work arrives at t=0,1,..., cold only at 0. One slot, no preemption.
     pending = [(0, "C")]
@@ -94,6 +123,9 @@ if __name__ == "__main__":
             ],
         )
     print("cold start", cold_start(None, 0), cold_start(5, 0), cold_start(None, 1))
+    trace = current_capacity()
+    print("current capacity (step, occupancy, A, B)", trace)
+    assert trace[10][2:] == (34, 11) and trace[21][2:] == (34, 56)
     expected = Path(__file__).parent / "results/online/tenants.json"
     if expected.exists():
         assert json.loads(expected.read_text()) == log

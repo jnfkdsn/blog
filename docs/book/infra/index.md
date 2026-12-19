@@ -20,7 +20,7 @@
 
 让请求按时到达，跟踪[迭代级调度](../courses/inference-systems/schedule/members.md)如何改变批次。用[真实混批记录](../courses/inference-systems/schedule/interrupt.md)比较两种等待，再沿[单机引擎](../courses/inference-systems/schedule/engine.md)检查抢占以后如何恢复。
 
-从[未知生成长度](../courses/inference-systems/online/length.md)推到[租户公平](../courses/inference-systems/online/service.md)，再看 [MoE 预填充的切分维度](../courses/inference-systems/online/layers.md)。最后用[留出的到达记录](../courses/inference-systems/online/comparison.md)判断调度策略是不是真的让用户少等了。
+从[经典调度算法](../courses/inference-systems/online/classic.md)进入[缓存计费与租户公平](../courses/inference-systems/online/accounting.md)，再看 [MoE 按层执行器](../courses/inference-systems/online/executor.md)。最后让[仿真](../courses/inference-systems/online/simulation.md)和[设备记录](../courses/inference-systems/online/comparison.md)解释同一次停顿。
 
 也可以直接读[从连续生成到并发请求](./paths/requests.md)。只需要会读向量和矩阵运算。用两层小模型算出一个新 token，再跟着第二条请求进来，区分真正保存的内容和提前分配的空间。无需先学编译器，也不要求先训练出自己的模型。
 

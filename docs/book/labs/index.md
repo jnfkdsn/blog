@@ -80,7 +80,7 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [连续批处理与抢占恢复](../courses/inference-systems/schedule/engine.md)使用同一个调度循环。先运行 `python3 run.py schedule` 手排五页，再用 `python3 observe.py results/rebuild.json` 核对实际交付。GPU 入口 `serve.py` 接收文本，`bench.py` 在可控到达和公开负载下测量页池压力。
 
-[在线调度与策略比较](../courses/inference-systems/online/reschedule.md)同样使用推理实验包。`python3 tenants.py` 核对租户计数，`python3 experts.py` 重排 Qwen3-30B-A3B 首层路由。用 `python3 compare.py predict` 独立预测，再用 `python3 compare.py evaluate` 对照 Qwen3-1.7B 的留出运行。
+[在线调度与策略比较](../courses/inference-systems/online/reschedule.md)同样使用推理实验包。先用标准库运行 `python3 online_lab.py` 核对服务计量，`python3 expert_cost.py` 分析首层路由。用 `python3 compare.py predict` 独立排程，`python3 intervals.py` 比较同一请求的输出间隔。另在 CPU PyTorch 环境中运行 `python3 layered.py` 验证按层执行。
 
 <LabEntry name="inference" />
 

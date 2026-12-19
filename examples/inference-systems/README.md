@@ -318,12 +318,15 @@ python3 bench.py "$Q3" runs/windows.txt conv code
 ```sh
 python3 unknown.py
 python3 tenants.py
+python3 online_lab.py
 python3 experts.py
+python3 expert_cost.py
 python3 partition.py
 python3 compare.py small
 python3 compare.py predict
 python3 compare.py evaluate
 python3 policy_trace.py --steps
+python3 intervals.py
 ```
 
 - [第 17 章](./unknown.py)枚举单槽次序并用隐藏长度驱动在线选择。把 A 的长分支复制多次会改变条件均值。分段部分是二倍时间片、单条上限恰为二的幂的版本，容量按当步也计入。
@@ -332,6 +335,20 @@ python3 policy_trace.py --steps
 - [第 20 章](./compare.py)先运行 `small` 复现五页的 35 和 34。再用 `predict` 单读 [fit.txt](./results/online/fit.txt)，为每种策略重排批次。`evaluate` 用 [test.txt](./results/online/test.txt) 核查预测，`/new` 单列有序历史与段长、投影数均作为整体未见的形状。误差为预测减实测。`fallback` 是查表缺档的轮数，直线不需要查表。[`policy_trace.py`](./policy_trace.py) 末行生成[交互图数据](./results/online/panel.json)。`--steps` 另列有序提案首个变化和忽略排列后的首次分配变化，展开线性时钟的第 151–156 轮。
 
 这些命令均不读取本机模型。时间单位为毫秒，小例除外。`ttft` 是首个生成编号相对计划到达的平均等待，`flow` 是所有请求流时间之和，`gap` 是最大相邻编号间隔，`window` 是前 1000 ms 交付项数，`end` 是末次交付。`queue` 为轮首按计划到达计算的未完成峰值，`extra` 为超出一次完整输入的行数，`peak` 包含轮内释放前的页。没有字符和网络延迟。两种记录均沿用第 16 章的 JSON Lines 格式。
+
+### 从调度理论到仿真
+
+[online_lab.py](./online_lab.py) 用 [compare.py](./compare.py) 的重放器，先把行预算缩到 1。FCFS、SJF、SRPT、LAS、MLFQ 的总流时间依次为 20、19、13、14、15。SJF 和 SRPT 读取作业长度。再把长度留给驱动器，只看已产生的输出，比较试探与按条件均值决策。租户实验使用第 10 章的可复用长度，只给 A 预装一份独占历史。前八次完成时，按新增行计量会得到七条 A 和一条 B。改变 B 的到达时刻能分开抬升和实际服务。
+
+[`tenants.py`](./tenants.py) 还会打印只为当前轮预留容量的对照。两条等待队列持续非空，检查第 11 和 22 轮结束时的计数差，区间服务差达到 45。这个变体没有沿用整组峰值预留。
+
+[intervals.py](./intervals.py) 按运行、请求身份与输出序号对齐间隔。在代码窗口的九次实测中，2539 轮、2493 个相邻间隔，每一对都来自连续两轮。程序还会列出请求 11 首次失去历史与首次交付的轮次，并按请求比较查表预测和按到达顺序第二次实测的完成时刻。复算时会核对 [gaps.json](./results/online/gaps.json)。查看另一轮完整采集时可用 `python3 intervals.py --dir runs/online --output runs/online/gaps.json`，沿用给定负载与运行次数，不会覆盖书中记录。
+
+### 由路由选择层组，再实际执行
+
+[expert_cost.py](./expert_cost.py) 以短文末三行的路由构造解码对照。合并每轮专家的输入，再减掉原来就要执行的组。对齐到 8 行只是假设，权重读量与矩阵工作量分开计算。
+
+另在 [torch-cpu](../environments/README.md) 环境中运行 `python3 layered.py`。无需模型下载。[两层与六层执行器](./layered.py) 依次检查整段、分块、层间恢复、丢弃重算与续写。六层实验把固定解码轨迹与提示路由交给分组算法，再实际按分界执行。结果为 22、26、16 个非空专家组，和均分时的 16、32、16 比较。组数只用于检查分派，不能读成实测轮时。程序固定种子并打印最大绝对误差，换权重或输入后请比较对应的完整前向。
 
 ### 自己采集路由或测量策略
 

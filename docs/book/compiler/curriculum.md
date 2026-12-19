@@ -6242,44 +6242,50 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 <details id="chapter-inference-systems-17" class="outline-chapter" data-keys="">
 <summary><span>17</span><strong>未知输出长度下的在线调度</strong><small>正文</small></summary>
-<p class="chapter-points">完成时间、流时间和停顿 · 离线最优与在线信息 · 已知长度、预测和非先知调度 · 对抗到达与重启代价</p>
+<p class="chapter-points">完成时间与流式停顿 · FCFS、SJF、SRPT、LAS 与多级反馈队列 · 条件长度与试探价值 · 对抗到达、重启保证与错峰排程</p>
 
 - 正文　[请求的完成时间、总流时间与流式停顿](../../book/courses/inference-systems/online/flow.md)
-- 正文　[在线调度能看到什么，怎样估计剩余生成长度](../../book/courses/inference-systems/online/length.md)
+- 正文　[经典调度算法中的作业长度、已获服务与抢占](../../book/courses/inference-systems/online/classic.md)
+- 正文　[剩余生成长度的条件期望与试探价值](../../book/courses/inference-systems/online/length.md)
 - 正文　[KV Cache 约束下的在线竞争比下界](../../book/courses/inference-systems/online/arrival.md)
-- 正文　[未知长度下的几何分段、错峰启动与重启代价](../../book/courses/inference-systems/online/restart.md)
+- 正文　[几何分段的总流时间保证与错峰启动](../../book/courses/inference-systems/online/restart.md)
 
 </details>
 
 <details id="chapter-inference-systems-18" class="outline-chapter" data-keys="sglang">
 <summary><span>18</span><strong>前缀局部性和租户公平性</strong><small>正文</small></summary>
-<p class="chapter-points">剩余工作与优先级 · 虚拟服务量和空闲租户回归 · 持续积压下的服务差 · 老化、截止时间与饥饿</p>
+<p class="chapter-points">虚拟计数与空闲租户回归 · 持续积压的服务差 · 命中与重算的计量 · 局部性、饥饿与截止时间</p>
 
 - 正文　[多租户推理的服务计量与虚拟计数调度](../../book/courses/inference-systems/online/service.md)
-- 正文　[持续积压时，VTC 的服务量差为什么有界](../../book/courses/inference-systems/online/bound.md)
+- 正文　[持续积压下的 VTC 公平性保证](../../book/courses/inference-systems/online/bound.md)
+- 正文　[前缀缓存命中和抢占重算的服务计量](../../book/courses/inference-systems/online/accounting.md)
 - 正文　[前缀命中优先、请求老化与截止时间](../../book/courses/inference-systems/online/locality.md)
 
 </details>
 
 <details id="chapter-inference-systems-19" class="outline-chapter" data-keys="">
 <summary><span>19</span><strong>MoE 预填充的按层调度</strong><small>正文</small></summary>
-<p class="chapter-points">按 token 分块的专家访问集合 · 跨块重复读权重 · 按层组交错的激活寿命 · 首词、停顿和显存的联合限制</p>
+<p class="chapter-points">路由与矩阵形状 · 混批的增量成本 · 按层执行与边界恢复 · 从专家分派到层组划分与停顿约束</p>
 
 - 正文　[MoE 预填充的专家路由、行分组与权重复用](../../book/courses/inference-systems/online/experts.md)
-- 正文　[按位置切块与按层组推进，跨轮要保留哪些状态](../../book/courses/inference-systems/online/layers.md)
-- 正文　[怎样在首项等待、解码停顿和显存限制下划分层组](../../book/courses/inference-systems/online/partition.md)
+- 正文　[MoE 混批的矩阵形状与预填充增量成本](../../book/courses/inference-systems/online/mixed-cost.md)
+- 正文　[按位置分块与按层预填充的执行依赖](../../book/courses/inference-systems/online/layers.md)
+- 正文　[按层执行器的暂停、恢复与前缀发布](../../book/courses/inference-systems/online/executor.md)
+- 正文　[层组划分的动态规划与首项延迟约束](../../book/courses/inference-systems/online/partition.md)
 
 </details>
 
 <details id="chapter-inference-systems-20" class="outline-chapter" data-keys="">
 <summary><span>20</span><strong>从同一份到达记录比较调度策略</strong><small>正文</small></summary>
-<p class="chapter-points"><b>重新排程</b>　抢占与等待的逐轮重排 · 已知和未知的未来 · 首词、停顿、总流时间与吞吐 · 改变到达后的受益与代价</p>
-<p class="chapter-points"><b>实测与预测</b>　按执行形状校准轮时 · 未见负载的队列变化与策略排序</p>
+<p class="chapter-points"><b>比较与仿真</b>　工作负载、控制变量与独立排程 · 离散事件仿真与可见信息</p>
+<p class="chapter-points"><b>预测与检验</b>　执行时间建模 · 轮时校准与未见形状 · 决策分歧 · 逐项停顿和设备实测</p>
 
-- 正文　[怎样用同一份到达记录重排批次，比较抢占与等待](../../book/courses/inference-systems/online/reschedule.md)
-- 正文　[从执行形状估计轮时，怎样保留未见样本检验误差](../../book/courses/inference-systems/online/calibration.md)
-- 正文　[轮时误差怎样改变到达队列、批次成员和抢占决定](../../book/courses/inference-systems/online/divergence.md)
-- 正文　[Qwen3 调度实测，减少重算能否缩短请求等待](../../book/courses/inference-systems/online/comparison.md)
+- 正文　[推理调度策略的比较方法](../../book/courses/inference-systems/online/reschedule.md)
+- 正文　[调度策略的离散事件仿真](../../book/courses/inference-systems/online/simulation.md)
+- 正文　[从批次形状到推理迭代的执行时间](../../book/courses/inference-systems/online/timing.md)
+- 正文　[轮时模型的校准与泛化验证](../../book/courses/inference-systems/online/calibration.md)
+- 正文　[调度仿真的时间误差与决策分歧](../../book/courses/inference-systems/online/divergence.md)
+- 正文　[Qwen3 调度实测与仿真结果的检验](../../book/courses/inference-systems/online/comparison.md)
 
 </details>
 

@@ -96,23 +96,38 @@ class Clock:
         return self.table.get(k, self.table.get(k[:1], self.table[()]))
 
 
-def replay(jobs, policy, cost):
-    engine = Engine(Dry(), ROWS, CHUNK, policy, Planner())
+def replay(jobs, policy, cost, *, planner=None, budget=ROWS, initial=None):
+    """Independent event clock. Optional private warm histories are ready on arrival."""
+    engine = Engine(Dry(), budget, CHUNK, policy, Planner() if planner is None else planner)
     t, i, turns = 0, 0, []
     assert all(a[0] <= b[0] for a, b in pairwise(jobs))
     while engine.active or i < len(jobs):
+        warm = {}
         if not engine.active:
             t = max(t, jobs[i][0])
         while i < len(jobs) and jobs[i][0] <= t:
             _, p, g = jobs[i]
             if not engine.accept(Request(str(i), [0] * p, g)):
                 raise ValueError("rejected request")
+            h = (initial or {}).get(str(i), 0)
+            if h:
+                if not 0 < h < p or h % engine.pool.width:
+                    raise ValueError("invalid warm prefix")
+                # No sharing or transfer latency. Charge the prefix's resident pages.
+                table = engine.pool.reserve(str(i), h, None)
+                engine.pool.finish(str(i), table)
+                warm[str(i)] = h
             i += 1
         event = engine.turn()
         if not event or len(turns) >= 10000:
             raise RuntimeError("unfinished run")
+        if warm:
+            event["warm"] = warm
         event["start"] = t
-        t += cost(event)
+        duration = cost(event)
+        if duration <= 0:
+            raise ValueError("turns must take positive time")
+        t += duration
         event["end"] = t
         event["delivered"] = [[n, j, t, None] for _, n, j, _ in event["emit"]]
         event["peak"] = PAGES - len(engine.pool.free())
@@ -142,7 +157,8 @@ def stats(jobs, turns):
         flow=sum(flow),
         end=max(v[-1] for v in times),
         window=sum(t < 1000 for v in times for t in v),
-        extra=sum(map(rows, turns)) - sum(p + g - 1 for _, p, g in jobs),
+        extra=sum(map(rows, turns)) - sum(p + g - 1 for _, p, g in jobs)
+        + sum(sum(t.get("warm", {}).values()) for t in turns),
         peak=max(
             t["peak"] if "peak" in t else sum(map(len, t["tables"].values()))
             for t in turns
