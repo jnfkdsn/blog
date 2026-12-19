@@ -1,0 +1,5 @@
+scores max error 1.3322676295501878e-15
+probability max error 1.942890293094024e-16
+heads max error 2.1094237467877974e-15
+gradient max error 1.3145040611561853e-13
+wrong scale, max probability error 0.03234831581831554

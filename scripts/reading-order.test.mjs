@@ -84,6 +84,11 @@ test('language-model concepts can be found at the section that explains them', (
     merge: ['组内平均', 'MQA', '合并后'], blueprint: ['Qwen2', '滑动窗口', '0.5B'],
     budget: ['持久保存', '读流量', '解码'], weights: ['交换两个编号', 'QKV', '文件中'],
     parity: ['键偏置', '分块', '贪心选择'], continuation: ['分词边界', 'generate', '停止'],
+    extension: ['位置插值', 'YaRN'], window: ['感受野', '全局层'],
+    latent: ['低秩表示', 'GQA'], absorb: ['权重吸收', '位置相关'], lite: ['真实权重', '归约'],
+    selection: ['索引器', '稀疏模式'], teacher: ['稠密预热', '梯度'],
+    pool: ['重叠分组', '通道'], visibility: ['可见时刻', '归一化'],
+    sharing: ['信息路径', '共享'], reuse: ['候选块', '上限'],
   })) {
     for (const query of queries) {
       const hits = filterDirectory(catalog, query).flatMap(([, courses]) => courses.flatMap(c => c.matches))
@@ -236,7 +241,9 @@ test('chapter numbers stay distinct from article order and supplementary materia
         'prediction', 'retrieval', 'llama', 'encoder', 'cross'].map(n => 'transformer/' + n))
       .concat(['training', 'coverage', 'likelihood', 'windows', 'sampling', 'beam',
         'cache', 'mask', 'truncation', 'recompute', 'verification'].map(n => 'generation/' + n))
-      .concat(['groups', 'merge', 'blueprint', 'budget', 'weights', 'parity', 'continuation'].map(n => 'checkpoint/' + n)))
+      .concat(['groups', 'merge', 'blueprint', 'budget', 'weights', 'parity', 'continuation'].map(n => 'checkpoint/' + n))
+      .concat(['extension', 'window', 'latent', 'absorb', 'lite', 'selection', 'teacher',
+        'pool', 'visibility', 'sharing', 'reuse'].map(n => 'history/' + n)))
   assert.deepEqual(lm.map(p => p.entry.text.split('　')[0]),
     ['第 1 章', '第 2 章', '第 3 章 · 1', '第 3 章 · 2', '第 4 章 · 1', '第 4 章 · 2',
      '第 5 章 · 1', '第 5 章 · 2', '第 6 章 · 1', '第 6 章 · 2', '第 7 章',
@@ -244,7 +251,9 @@ test('chapter numbers stay distinct from article order and supplementary materia
      '第 11 章 · 1', '第 11 章 · 2', '第 12 章 · 1', '第 12 章 · 2', '第 13 章 · 1',
      '第 13 章 · 2', '第 14 章 · 1', '第 14 章 · 2', '第 15 章 · 1', '第 15 章 · 2', '第 15 章 · 3',
      '第 16 章 · 1', '第 16 章 · 2', '第 17 章 · 1', '第 17 章 · 2',
-     '第 18 章 · 1', '第 18 章 · 2', '第 18 章 · 3'])
+     '第 18 章 · 1', '第 18 章 · 2', '第 18 章 · 3',
+     '第 19 章 · 1', '第 19 章 · 2', '第 20 章 · 1', '第 20 章 · 2', '第 20 章 · 3',
+     '第 21 章 · 1', '第 21 章 · 2', '第 22 章 · 1', '第 22 章 · 2', '第 23 章 · 1', '第 23 章 · 2'])
   const core = order('traditional-compiler', ['frontend/source-to-function',
     'frontend/tokens', 'frontend/automata', 'frontend/scanner',
     'frontend/prediction', 'frontend/descent', 'frontend/binding-power', 'frontend/diagnostics',
@@ -319,9 +328,9 @@ test('the directory and collapsed chapters only contain published articles', () 
   const dir = 'book/courses/traditional-compiler/'
   const core = catalog.find(c => c.slug === 'traditional-compiler')
   const lm = catalog.find(c => c.slug === 'language-models')
-  assert.equal(lm.articles, 37)
-  assert.equal(lm.scope, '第 1–18 章')
-  assert.equal(lm.chapters, 18)
+  assert.equal(lm.articles, 48)
+  assert.equal(lm.scope, '第 1–23 章')
+  assert.equal(lm.chapters, 23)
   assert.equal(core.articles, 79)
   assert.equal(core.chapters, 23)
   assert.equal(core.scope, '第 1–23 章')

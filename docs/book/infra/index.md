@@ -8,7 +8,9 @@
 
 有了网络，接下来就能研究[没见过的组合](../courses/language-models/generation/training.md)。同一套权重可以给参考答案[计分](../courses/language-models/generation/likelihood.md)，也可以[自己选择后续](../courses/language-models/generation/sampling.md)。[增量前向](../courses/language-models/generation/cache.md)和[跨块反向传播](../courses/language-models/generation/truncation.md)分别说明推理和训练需要保留什么。
 
-读到[分组查询注意力](../courses/language-models/checkpoint/groups.md)，就能算出 Qwen 的每一层留下多少历史。接着从[配置](../courses/language-models/checkpoint/blueprint.md)走到[真实权重](../courses/language-models/checkpoint/weights.md)，对照[四次模型调用](../courses/language-models/checkpoint/continuation.md)，再让多条请求共用一台机器。
+读到[分组查询注意力](../courses/language-models/checkpoint/groups.md)，就能算出 Qwen 的每一层留下多少历史。接着从[配置](../courses/language-models/checkpoint/blueprint.md)走到[真实权重](../courses/language-models/checkpoint/weights.md)，对照[四次模型调用](../courses/language-models/checkpoint/continuation.md)。
+
+把输入换成长文，可以继续研究[远处的信息怎样传到末行](../courses/language-models/history/window.md)。再看 [MLA 如何保存每个位置](../courses/language-models/history/latent.md)、[稀疏注意力如何选择位置](../courses/language-models/history/selection.md)，最后沿[一份跨层索引表](../courses/language-models/history/reuse.md)追踪几个层如何读同一份历史。
 
 ## 从已有权重出发
 

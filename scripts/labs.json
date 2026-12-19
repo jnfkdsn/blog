@@ -71,6 +71,7 @@
       "language-models/transformer",
       "language-models/generation",
       "language-models/checkpoint",
+      "language-models/history",
       "shared/__init__.py",
       "shared/models"
     ],

@@ -1,20 +1,22 @@
 ---
 area: 模型与执行
 order: 35
-description: 从句子概率与分词推到 Transformer，训练两层解码器，研究新组合上的预测、采样与搜索、KV 缓存与分块训练，再核对 Qwen2.5 的真实权重和生成。
+description: 从句子概率与分词推到 Transformer，训练两层解码器，研究新组合上的预测、采样与搜索、KV 缓存与分块训练，核对 Qwen2.5 的真实权重和生成，深入长上下文、MLA、稀疏注意力与跨层共享。
 ---
 
 # Transformer 与现代语言模型
 
 给语言模型一段文字，它能接着写。训练时，我们手里却只有一段段已经写完的文字。模型从哪里得到那么多道「接下来写什么」的题目，又怎样学会给所有可能的答案打分？
 
-[语言模型实验包](../../labs/index.md#language-models)包含前四个专题的程序与小模型权重。从八条短报算起只需 Python。到第四专题再按需准备外部模型。
+[语言模型实验包](../../labs/index.md#language-models)包含前五个专题的程序与小模型权重。从八条短报算起只需 Python。到第四专题再按需准备外部模型。
 
 这门课从语言模型要学的东西讲起。先用一张计数表和一个能在 CPU 上训练的小网络，弄清一项预测所需的信息。计数表保留了整个前缀，可是新组合常常查不到。小网络能处理新组合，却会因为窗口太短而丢失关键信息。第二专题把问题推远。读完好几条记录才知道要问哪一条，Transformer 怎样找回它？同样是读取前文，读一句话、写一句话和翻译一句话又有什么不同？
 
 第三专题重新训练一套很小的模型。它把示范全做对了，却把两道新题全答反了。我们会沿着同一个错误答案，分别看训练给了它什么线索、计分时给它什么历史、生成时它自己写了什么。最后把一段输入切成两块，检查复用历史能否保留原来的预测与梯度。
 
 第四专题打开真实的 Qwen2.5-0.5B。先看多个查询头怎样共享历史，算出一条请求会留下多少键值。再把四个编号交给两份实现，一直核对到实际生成的第一行文字。
+
+第五专题回到一个在短文里已经能答对的问题。把记录放得更远，模型还找得到它吗？先追踪信息在多层窗口里怎么传，再看模型怎样把一个位置的键值存得更窄，按问题挑出要读的部分，或把多条记录合在一起。最后打开一张真实层表，区分哪些层留下历史，哪些层决定去哪里找。
 
 ## 从语言建模到 Transformer
 
@@ -23,6 +25,8 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 希望动手训练，可以直接从[第 11 章](./generation/training.md)读起。要检查推理程序，先看[生成策略](./generation/sampling.md)，再核对[增量前向](./generation/cache.md)。研究训练时的内存取舍，可从[分块后的导数](./generation/truncation.md)接着读。
 
 熟悉标准 Transformer，可以直接读[分组查询注意力](./checkpoint/groups.md)。手上已经有一份模型，可从[配置与参数量](./checkpoint/blueprint.md)读起，或先沿着[四次真实调用](./checkpoint/continuation.md)看原文如何变成输出。
+
+研究长上下文，可以从[位置插值](./history/extension.md)和[滑动窗口](./history/window.md)开始。关心缓存，可以对照 [MLA 的低秩表示](./history/latent.md)与[首层的两种实现](./history/lite.md)。要读组合多种机制的架构，先分清[按内容选择](./history/selection.md)、[按组压缩](./history/pool.md)和[跨层共享](./history/sharing.md)。
 
 <!-- chapters -->
 
@@ -120,10 +124,39 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 - [第 18 章 · 2　逐层核对 Qwen 的前向与增量缓存](./checkpoint/parity.md)　用两份实现对齐真实 Qwen 的 24 层和增量缓存。故意改错投影、偏置、旋转与分组，定位分数开始偏离的位置。
 - [第 18 章 · 3　从原文到生成结果，追踪四次模型调用](./checkpoint/continuation.md)　用法国首都这句提示追踪分词、候选概率、两条续写、实际生成入口与停止。核对四次调用后返回编号和缓存为什么差一格。
 
+### 长上下文、稀疏注意力与历史压缩
+
+
+<!-- chapter 19 上下文扩展与滑动窗口的感受野 -->
+
+- [第 19 章 · 1　RoPE 的位置插值与长上下文扩展](./history/extension.md)　推导位置插值怎样改变相对相位，比较统一缩放、分频调整与 YaRN 的注意力温度，再用已训练的解码器检查长短序列。
+- [第 19 章 · 2　滑动窗口的跨层感受野与远距离检索](./history/window.md)　从因果滑动窗口逐层推导感受野，用两层模型区分存在路径、改变分数和找回正确答案，并比较全局注意力层的位置。
+
+<!-- chapter 20 多头潜在注意力 MLA 与 KV 压缩 -->
+
+- [第 20 章 · 1　多头潜在注意力 MLA 的键值低秩表示](./history/latent.md)　把每个位置上全部头的键和值纵向拼接，从投影矩阵的秩推导 MLA 的公共潜向量，区分它与分组查询的结构约束。
+- [第 20 章 · 2　MLA 的权重吸收与解耦位置编码](./history/absorb.md)　推导 MLA 如何先转换查询、聚合以后再恢复值，解释 RoPE 造成的位置依赖、解耦位置分量以及等价重排中的分数尺度。
+- [第 20 章 · 3　DeepSeek-V2-Lite 首层的两种缓存实现](./history/lite.md)　从 DeepSeek-V2-Lite 首层的真实权重构造展开和潜向量两条注意力路径，再对照参考代码的缓存更新、分数尺度和分块结果。
+
+<!-- chapter 21 稀疏注意力与 DSA 索引选择 -->
+
+- [第 21 章 · 1　稀疏注意力的访问模式与 DSA 索引器](./history/selection.md)　对比固定稀疏、分块访问和内容寻址，沿 DeepSeek-V3.2 追踪索引分数、候选位置和主注意力，再分别核算筛选与读取。
+- [第 21 章 · 2　DSA 索引器的训练信号与选择误差](./history/teacher.md)　从漏掉的概率质量推导单头读出误差，分析多头教师分布、KL 梯度、稠密预热和稀疏训练中未入选项的信号。
+
+<!-- chapter 22 CSA 与 HCA 的分组压缩 -->
+
+- [第 22 章 · 1　CSA 与 HCA 的逐通道压缩和重叠分组](./history/pool.md)　推导逐项注意力合并成一项的困难，再看 DeepSeek-V4 如何沿序列逐通道汇聚，比较 CSA 的重叠分组和 HCA 的高倍率压缩。
+- [第 22 章 · 2　压缩历史的因果可见性与局部窗口](./history/visibility.md)　沿整段前向和逐 token 追加检查分组完成边界，解释滑动窗口、压缩条目和注意力归一化的关系，核算 DeepSeek-V4-Flash 的末行访问。
+
+<!-- chapter 23 跨层 KV 共享与索引复用 -->
+
+- [第 23 章 · 1　跨层注意力与键值共享](./history/sharing.md)　用相邻两层的依赖关系说明跨层 KV 共享改变哪次写入，推导缓存量和局部感受野，并与跨头共享、权重共享和请求间前缀复用区分。
+- [第 23 章 · 2　跨层索引复用与候选块筛选](./history/reuse.md)　沿 DeepSeek-V4.1-Flash 的第 20、24、25 层追踪全局 KV、候选块和最终索引，核对 512 与 16,384 两个筛选边界。
+
 <!-- /chapters -->
 
 ## 两篇执行选讲与实验
 
 想先看注意力怎样读前文，可以直接读[Transformer 的一次前向](../workloads/decoder/forward.md)，再跟着[四次调用](../workloads/decoder/generation.md)看分数怎样变成新的输入。那两篇从已经分好的编号开始，用另一套两层模型跟踪计算和缓存。第 9 章的查表模型使用旋转位置嵌入和 17 个词表项，选讲使用绝对位置表和 32 个词表项。两套模型的编号各自独立。
 
-[第 1–4 章的复算程序](../../../../examples/language-models/text/README.md) · [第 5–10 章的实验与权重](../../../../examples/language-models/transformer/README.md) · [第 11–15 章的实验与权重](../../../../examples/language-models/generation/README.md) · [第 16–18 章的程序与实测](../../../../examples/language-models/checkpoint/README.md) · [从连续生成到并发请求](../../infra/paths/requests.md) · [模型与推理的完整课程安排](../../infra/curriculum.md)
+[第 1–4 章的复算程序](../../../../examples/language-models/text/README.md) · [第 5–10 章的实验与权重](../../../../examples/language-models/transformer/README.md) · [第 11–15 章的实验与权重](../../../../examples/language-models/generation/README.md) · [第 16–18 章的程序与实测](../../../../examples/language-models/checkpoint/README.md) · [第 19–23 章的历史表示实验](../../../../examples/language-models/history/README.md) · [从连续生成到并发请求](../../infra/paths/requests.md) · [模型与推理的完整课程安排](../../infra/curriculum.md)

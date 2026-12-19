@@ -1,0 +1,9 @@
+T, global KV, blocks, kept, eligible positions, layer20 top 512 1280 64 64 512 512
+T, global KV, blocks, kept, eligible positions, layer20 top 513 1281 65 65 513 512
+T, global KV, blocks, kept, eligible positions, layer20 top 514 1285 65 65 514 512
+T, global KV, blocks, kept, eligible positions, layer20 top 16384 40960 2048 2048 16384 512
+T, global KV, blocks, kept, eligible positions, layer20 top 16385 40961 2049 2048 16377 512
+layer24 best without / with candidate mask 16376 16384
+source, blocks, later unrestricted, later restricted [0, 2] [0, 3] [4, 1] [1, 6]
+source, blocks, later unrestricted, later restricted [0, 2] [0, 1, 3] [4, 1] [1, 3]
+source, blocks, later unrestricted, later restricted [0, 2] [0, 1, 2, 3] [4, 1] [4, 1]

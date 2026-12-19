@@ -1,0 +1,26 @@
+.hist-figure {
+  margin: 1.6rem 0; padding: 1rem; background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider); border-radius: 14px; font-size: .92rem;
+  line-height: 1.65; font-variant-numeric: tabular-nums;
+}
+.hist-figure .controls {display:flex; flex-wrap:wrap; gap:.4rem; margin:.65rem 0;align-items:center}
+.hist-figure button {
+  border:1px solid var(--vp-c-divider); padding:.33rem .65rem; background:var(--vp-c-bg);
+  border-radius:8px; color:var(--vp-c-text-1); cursor:pointer; font-size:.9rem;
+}
+.hist-figure button[aria-pressed=true] {color:var(--vp-c-brand-1);border-color:currentColor;background:var(--vp-c-brand-soft);font-weight:600}
+.hist-figure button:focus-visible {outline:2px solid var(--vp-c-brand-1); outline-offset:2px}
+.hist-figure figcaption {font-size:.85rem;color:var(--vp-c-text-2); margin-top:.8rem}
+.hist-figure .strip {display:grid;gap:3px;margin:.25rem 0 .6rem;text-align:center}
+.hist-figure .tile {
+  background:var(--vp-c-bg);border:1px solid var(--vp-c-divider);border-radius:5px;
+  font-size:.88rem;line-height:1.5;padding:.4rem 0;color:var(--vp-c-text-2);
+}
+.hist-figure .on {background:var(--vp-c-brand-soft);color:var(--vp-c-brand-1);border-color:currentColor;font-weight:600}
+.hist-figure .near {background:var(--vp-c-warning-soft);color:var(--vp-c-warning-1);border-color:currentColor}
+.hist-figure .summary {border-top:1px solid var(--vp-c-divider);padding-top:.65rem;margin-top:.8rem}
+@media(max-width:520px){
+ .hist-figure {padding:.72rem;font-size:.88rem}
+ .hist-figure .tile {font-size:.74rem}
+ .hist-figure .strip {gap:2px}
+}

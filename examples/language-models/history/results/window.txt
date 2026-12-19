@@ -1,0 +1,28 @@
+(8, 8) first record, changed top / 162 162 both right same question 162
+(8, 8) reachable [0, 1, 2, 3, 4, 5, 6, 7] correct / 162 [162, 162, 162] max delta for first record 11.137567
+(4, 4) first record, changed top / 162 0 both right same question 0
+(4, 4) reachable [1, 2, 3, 4, 5, 6, 7] correct / 162 [54, 54, 54] max delta for first record 0.0
+(5, 5) first record, changed top / 162 0 both right same question 0
+(5, 5) reachable [0, 1, 2, 3, 4, 5, 6, 7] correct / 162 [54, 54, 54] max delta for first record 0.752221
+(8, 4) first record, changed top / 162 160 both right same question 158
+(8, 4) reachable [0, 1, 2, 3, 4, 5, 6, 7] correct / 162 [160, 157, 149] max delta for first record 10.777831
+(4, 8) first record, changed top / 162 36 both right same question 18
+(4, 8) reachable [0, 1, 2, 3, 4, 5, 6, 7] correct / 162 [72, 72, 72] max delta for first record 8.233931
+position divisor 1 correct / 486 486
+position divisor 2 correct / 486 289
+position divisor 4 correct / 486 420
+(5, 5) distractor shift 0 correct / 54 18
+(5, 5) distractor shift 1 correct / 54 18
+(5, 5) distractor shift 2 correct / 54 18
+(8, 4) distractor shift 0 correct / 54 54
+(8, 4) distractor shift 1 correct / 54 54
+(8, 4) distractor shift 2 correct / 54 52
+(4, 8) distractor shift 0 correct / 54 24
+(4, 8) distractor shift 1 correct / 54 24
+(4, 8) distractor shift 2 correct / 54 24
+乙红 丙红 甲红 · · · · 问乙 红 P(red) 0.99549
+乙红 丙蓝 甲红 · · · · 问乙 红 P(red) 0.98483
+乙红 丙绿 甲红 · · · · 问乙 蓝 P(red) 0.309
+length 12 full, scaled, window5 [342, 482, 162]
+length 20 full, scaled, window5 [445, 403, 162]
+length 32 full, scaled, window5 [375, 362, 162]

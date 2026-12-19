@@ -1,0 +1,17 @@
+ratio, last position, published, pending 4 2 0 3
+ratio, last position, published, pending 4 3 1 0
+ratio, last position, published, pending 4 4 1 1
+ratio, last position, published, pending 4 7 2 0
+ratio, last position, published, pending 4 8 2 1
+omit overlap: group 1 max error 0.5190249975329332
+perturb position 7: per-group max delta [0.0, 0.525640752474722]
+ratio, last position, published, pending 128 126 0 127
+ratio, last position, published, pending 128 127 1 0
+ratio, last position, published, pending 128 128 1 1
+ratio, last position, published, pending 128 255 2 0
+ratio, last position, published, pending 128 256 2 1
+HCA incremental accumulation max error 2.7755575615628914e-17
+length, completed entries, attention entries for final row 127 651 6112
+length, completed entries, attention entries for final row 128 692 6196
+length, completed entries, attention entries for final row 4096 22144 16896
+length, completed entries, attention entries for final row 32768 177152 21376

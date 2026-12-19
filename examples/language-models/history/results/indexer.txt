@@ -1,0 +1,6 @@
+scores [-1.0, -2.0, -3.0] teacher mean [0.35000000000000003, 0.15000000000000002, 0.5] selected [0, 1]
+support [0, 1, 2] target [0.35000000000000003, 0.15000000000000002, 0.5] gradient wrt scores [0.31524095577482175, 0.09472847105479762, -0.40996942682961957]
+support [0, 1] target [0.6041666666666667, 0.39583333333333337] gradient wrt scores [0.12689191196333816, -0.12689191196333827, 0.0]
+head outputs [0.04, 0.96] after selection [0.0, 0.0]
+best pair by mean [2, 0] missed per head [0.2799999999999999, 0.020000000000000018]
+next scores over same keys [-0.1, -0.2, 0.7] selected [2, 0]

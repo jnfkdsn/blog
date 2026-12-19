@@ -68,6 +68,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 继续做模型实验时，保留整个解压目录。[两字任务](../../../examples/language-models/generation/README.md)和上面的工作负载共用一份小模型定义，训练输入和权重各自独立。用 PyTorch 在 CPU 上运行 `examples/language-models/checkpoint/groups.py`，还能检查[查询头如何共享键值](../../../examples/language-models/checkpoint/results/groups.txt)。到 [Qwen 权重对照](../../../examples/language-models/checkpoint/README.md)再按需下载模型。
 
+[第 19–23 章的六个程序](../../../examples/language-models/history/README.md)可以改变两层注意力的窗口、比较 MLA 的两种算法，或追踪索引器和分组压缩器。只有 DeepSeek-V2-Lite 首层复算需要另取权重。
+
 ### 大模型推理原理 {#inference}
 
 [对着四次前向读请求](../courses/inference-systems/requests/progress.md)。先用标准库读取真实记录，改变停止条件。继续运行两层模型，检查计分、续写和取消。按[手册](../../../examples/inference-systems/README.md)选择真实权重、GPU 显存实验或 vLLM 记录。
