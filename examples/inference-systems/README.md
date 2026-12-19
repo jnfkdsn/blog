@@ -310,3 +310,48 @@ python3 bench.py "$Q3" runs/windows.txt conv code
 默认容量 600 页，BF16 KV 占 1050 MiB。另有约 3.2 GiB 权重、128 MiB 工作区和临时张量等。程序预留 512 MiB 余量做启动前检查，不能保证各种行预算都不会耗尽显存。先试较小行数、页池和分组数。单条长度放不下时请调大页池或换输入，不要把未跑完的样本计入输出率。首次编译可能额外耗时。
 
 [Azure 输入摘录](./cases/azure.json)来自 Microsoft [Azure Public Dataset](https://github.com/Azure/AzurePublicDataset/blob/77ed9f007086c68a9780a2091a1259523fef508d/AzureLLMInferenceDataset2023.md)，遵循 [CC BY 4.0](https://github.com/Azure/AzurePublicDataset/blob/77ed9f007086c68a9780a2091a1259523fef508d/LICENSE)。只取两个文件开头各十二行数据，时间改为相对第一行的毫秒，原始长度不变，未附原文。原文件路径、版本和摘录摘要见 JSON。数据工作见 Pratyush Patel、Esha Choukse、Chaojie Zhang、Aashaka Shah、Íñigo Goiri、Saeed Maleki、Ricardo Bianchini 的 [Splitwise](https://www.microsoft.com/en-us/research/publication/splitwise-efficient-generative-llm-inference-using-phase-splitting/)，ISCA 2024。
+
+## 第 17–20 章　在线决策与策略比较
+
+### 只用标准库重建调度判断
+
+```sh
+python3 unknown.py
+python3 tenants.py
+python3 experts.py
+python3 partition.py
+python3 compare.py small
+python3 compare.py predict
+python3 compare.py evaluate
+python3 policy_trace.py --steps
+```
+
+- [第 17 章](./unknown.py)枚举单槽次序并用隐藏长度驱动在线选择。把 A 的长分支复制多次会改变条件均值。分段部分是二倍时间片、单条上限恰为二的幂的版本，容量按当步也计入。
+- [第 18 章](./tenants.py)逐事件返回累计服务、虚拟计数、等待者和两个槽的解码进度。对照 [tenants.json](./results/online/tenants.json) 中 `busy`、`back` 和 `noLift`。末尾的一槽实验换成命中优先，分别检查老化和等候阈值。
+- [第 19 章](./experts.py)读 [routes.json](./results/online/routes.json)，以真实路由重排行，标量函数只检查分派和归并。第二行结果中块长 8，代码共 256 个非空组。用 [partition.py](./partition.py) 改变连续层组的额外时间和禁用边界，再和全部分界的穷举比较。这里的毫秒数是假定值。
+- [第 20 章](./compare.py)先运行 `small` 复现五页的 35 和 34。再用 `predict` 单读 [fit.txt](./results/online/fit.txt)，为每种策略重排批次。`evaluate` 用 [test.txt](./results/online/test.txt) 核查预测，`/new` 单列有序历史与段长、投影数均作为整体未见的形状。误差为预测减实测。`fallback` 是查表缺档的轮数，直线不需要查表。[`policy_trace.py`](./policy_trace.py) 末行生成[交互图数据](./results/online/panel.json)。`--steps` 另列有序提案首个变化和忽略排列后的首次分配变化，展开线性时钟的第 151–156 轮。
+
+这些命令均不读取本机模型。时间单位为毫秒，小例除外。`ttft` 是首个生成编号相对计划到达的平均等待，`flow` 是所有请求流时间之和，`gap` 是最大相邻编号间隔，`window` 是前 1000 ms 交付项数，`end` 是末次交付。`queue` 为轮首按计划到达计算的未完成峰值，`extra` 为超出一次完整输入的行数，`peak` 包含轮内释放前的页。没有字符和网络延迟。两种记录均沿用第 16 章的 JSON Lines 格式。
+
+### 自己采集路由或测量策略
+
+路由复采只需 CPU 与 `pages-gpu` 中同版 Transformers、PyTorch。将 `MOE` 指向 [Qwen3-30B-A3B 固定版本](https://huggingface.co/Qwen/Qwen3-30B-A3B/tree/ad44e777bcd18fa416d9da3bd8f70d33ebb85d39) 的目录，准备 `config.json`、`tokenizer.json`、`model.safetensors.index.json` 和第一个分片 `model-00001-of-00016.safetensors`。程序只映射需要的张量。首层 BF16 权重转 FP32，比较整段与 16 项分块，保留前八项归一化系数、两次专家编号和集合差异。不同环境的近并列选择可能不同。
+
+```sh
+python3 route_probe.py "$MOE" > routes.local.json
+```
+
+设备实测另用第 16 章的 `pages-gpu` 和 `Q3`（Qwen3-1.7B）。512 页约 896 MiB，另需模型、工作区和临时张量。先准备新的输出目录。先运行前两条实验命令保存自己的预测，再采集未参与拟合的负载。
+
+```sh
+mkdir -p runs/online
+python3 policy_device.py "$Q3" fit runs/online/fit.txt
+python3 compare.py predict --dir runs/online --output runs/online/prediction.json
+python3 policy_device.py "$Q3" test runs/online/test.txt
+python3 compare.py evaluate --dir runs/online
+python3 policy_trace.py --dir runs/online --steps
+```
+
+[`policies.py`](./policies.py) 中 `Planner` 只能读取本轮就绪视图，无真实停止长度。采集和仿真都要接入相同的规则。替换时保留一种原策略，比较时先对齐请求身份，再看第一个不同的分配。调度若停滞或请求被拒绝，应先查容量与进展，不能使用中断文件比较速度。把这两个测试窗口用于修改策略后，应另选未见窗口进行新检验。
+
+[代码窗口](./cases/later.json)沿用上节 Microsoft Azure 数据的署名和许可，取代码 CSV 第 13–24 条数据，时间改为相对第 13 条的毫秒，摘要按这些原始数据行转 LF 后计算。没有缩短请求或使用原始文本。`wave` 是独立的固定合成负载。

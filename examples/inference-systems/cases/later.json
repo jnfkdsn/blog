@@ -1,0 +1,69 @@
+{
+  "source": "https://github.com/Azure/AzurePublicDataset/tree/77ed9f007086c68a9780a2091a1259523fef508d/data/AzureLLMInferenceTrace_code.csv",
+  "license": "https://github.com/Azure/AzurePublicDataset/blob/77ed9f007086c68a9780a2091a1259523fef508d/LICENSE",
+  "credit": "Patel et al., Splitwise, ISCA 2024. Microsoft Azure LLM Inference Trace 2023.",
+  "selection": "Data rows 13 through 24, LF with trailing newline, no header. Times relative to row 13, milliseconds.",
+  "sha256": "97517fc36ce722d5a9d2783130cfa92fbe0a8172bad216457b0c9140a4c04e98",
+  "requests": [
+    [
+      0.0,
+      1555,
+      19
+    ],
+    [
+      101.338,
+      3893,
+      19
+    ],
+    [
+      131.256,
+      1827,
+      10
+    ],
+    [
+      200.084,
+      394,
+      17
+    ],
+    [
+      238.419,
+      675,
+      6
+    ],
+    [
+      698.8,
+      7436,
+      9
+    ],
+    [
+      746.662,
+      158,
+      26
+    ],
+    [
+      1003.657,
+      6587,
+      18
+    ],
+    [
+      1024.39,
+      763,
+      8
+    ],
+    [
+      1504.586,
+      1556,
+      18
+    ],
+    [
+      1806.347,
+      5108,
+      12
+    ],
+    [
+      1975.618,
+      159,
+      127
+    ]
+  ]
+}

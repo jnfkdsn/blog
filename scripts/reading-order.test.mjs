@@ -142,6 +142,13 @@ test('inference queries lead to the teaching section, including common Chinese n
     const hit = find(term).find(m => m.link.endsWith('/schedule/' + lesson + '.html'))
     assert(hit?.sections.some(s => s.id && s.text.includes(term)), term)
   }
+  for (const [lesson, term] of Object.entries({
+    flow: '流时间', length: '剩余长度', bound: '持续积压', locality: '截止时间',
+    experts: '首层路由', layers: '边界激活', partition: '最长停顿', calibration: '校准', divergence: '抢占', comparison: '代码窗口'
+  })) {
+    const hit = find(term).find(m => m.link.endsWith('/online/' + lesson + '.html'))
+    assert(hit?.sections.some(s => s.id && s.text.includes(term)), term)
+  }
 })
 
 test('course footers follow the numbered chapters across directories and stop at the end', () => {
@@ -218,7 +225,9 @@ test('chapter numbers stay distinct from article order and supplementary materia
     ['allocation', 'table', 'pool', 'visible', 'merge', 'device', 'latency', 'identity', 'indexing', 'reuse',
      'fork', 'ownership', 'corruption', 'policy', 'optimum', 'tiers', 'lifetime'].map(n => 'pages/' + n),
     ['members', 'packing', 'budgets', 'admit', 'chunks', 'mixed', 'interrupt', 'preempt',
-     'five', 'safety', 'engine', 'recovery', 'cancel', 'load'].map(n => 'schedule/' + n)))
+     'five', 'safety', 'engine', 'recovery', 'cancel', 'load'].map(n => 'schedule/' + n),
+    ['flow', 'length', 'arrival', 'restart', 'service', 'bound', 'locality', 'experts', 'layers',
+     'partition', 'reschedule', 'calibration', 'divergence', 'comparison'].map(n => 'online/' + n)))
   const lm = order('language-models',
     ['probability', 'bpe', 'teacher-forcing', 'packing', 'embeddings', 'tying'].map(n => 'text/' + n)
       .concat(['paths', 'lookup', 'scores', 'heads', 'position', 'residual', 'ffn', 'decoder',
