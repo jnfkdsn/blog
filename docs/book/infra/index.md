@@ -12,6 +12,8 @@
 
 把输入换成长文，可以继续研究[远处的信息怎样传到末行](../courses/language-models/history/window.md)。再看 [MLA 如何保存每个位置](../courses/language-models/history/latent.md)、[稀疏注意力如何选择位置](../courses/language-models/history/selection.md)，最后沿[一份跨层索引表](../courses/language-models/history/reuse.md)追踪几个层如何读同一份历史。
 
+另一类模型把过去逐步[写进矩阵](../courses/language-models/recurrence/kernel.md)。从 [Mamba 的选择性递推](../courses/language-models/recurrence/mamba.md)和 [Delta Rule 的定向修正](../courses/language-models/recurrence/delta.md)，读到 [Qwen3.5 怎样同时使用矩阵和逐位置 KV](../courses/language-models/recurrence/hybrid.md)，就能检查两条续写从同一个前缀[分叉](../courses/language-models/recurrence/fork.md)时各自需要什么。
+
 ## 从已有权重出发
 
 [大模型推理原理](../courses/inference-systems/index.md)从一次真实续写进入引擎。看[三行输入怎样分给两个请求](../courses/inference-systems/requests/batch.md)，再从[客户端的等待](../courses/inference-systems/requests/latency.md)和[vLLM 的 GPU 记录](../courses/inference-systems/requests/vllm.md)找回每一轮做过的工作。

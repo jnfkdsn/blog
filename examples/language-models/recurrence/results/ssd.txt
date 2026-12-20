@@ -1,0 +1,8 @@
+matrix [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, -0.0], [0.25, 0.5, 2.0, 0.0], [0.125, -0.25, 0.0, 2.0]] rank whole / across 2 4 2
+y [1.0, 2.0, 7.25, 7.625] final h [5.625, -2.0]
+reset False width 1 Y / exit max 1.78e-15 0
+reset False width 4 Y / exit max 8.88e-16 1.11e-16
+reset False width 11 Y / exit max 1.78e-15 1.11e-16
+reset True width 1 Y / exit max 1.78e-15 0
+reset True width 4 Y / exit max 1.78e-15 1.11e-16
+reset True width 11 Y / exit max 1.78e-15 5.55e-17

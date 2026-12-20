@@ -72,6 +72,7 @@
       "language-models/generation",
       "language-models/checkpoint",
       "language-models/history",
+      "language-models/recurrence",
       "shared/__init__.py",
       "shared/models"
     ],

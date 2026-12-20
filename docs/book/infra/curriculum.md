@@ -6,7 +6,7 @@ pageClass: compact-tables book-catalog
 
 想知道模型从数据中学到了什么，可以从预测与误差开始。手上已经有权重，想知道一条请求为什么变慢，可以直接从[生成与并发](./paths/requests.md)进入。研究进程、存储和调度，也可以独立从[系统与平台](#系统与平台)开始。
 
-已可从[语言建模与文本表示](../courses/language-models/index.md)经[Transformer 的结构与计算](../courses/language-models/transformer/paths.md)、[训练目标、生成与增量计算](../courses/language-models/generation/training.md)、[GQA 与真实模型的权重验证](../courses/language-models/checkpoint/groups.md)连读到[长上下文、稀疏注意力与历史压缩](../courses/language-models/history/extension.md)（第 1–23 章），或从[一次前向和连续生成](../courses/workloads/index.md)选读两篇模型执行实例。下面是完整课程规划，展开课名可查看专题、章名和小节。
+已可从[语言建模与文本表示](../courses/language-models/index.md)经[Transformer 的结构与计算](../courses/language-models/transformer/paths.md)、[训练目标、生成与增量计算](../courses/language-models/generation/training.md)、[GQA 与真实模型的权重验证](../courses/language-models/checkpoint/groups.md)、[长上下文、稀疏注意力与历史压缩](../courses/language-models/history/extension.md)连读到[线性注意力、状态空间模型与混合架构](../courses/language-models/recurrence/kernel.md)（第 1–29 章），或从[一次前向和连续生成](../courses/workloads/index.md)选读两篇模型执行实例。下面是完整课程规划，展开课名可查看专题、章名和小节。
 
 ## 基础与模型
 

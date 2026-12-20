@@ -1,0 +1,10 @@
+order [0, 1, 2] outputs [1.0, 2.0, 4.0] final state [4.0, 8.0] mass [2.0, 1.0]
+order [1, 0, 2] outputs [3.0, 2.0, 4.0] final state [4.0, 8.0] mass [2.0, 1.0]
+online softmax matched all 17 causal queries (restarted per query)
+features 8 max error vs same kernel / vs softmax 4.44e-16 0.368871
+features 32 max error vs same kernel / vs softmax 2.22e-16 0.920758
+features 128 max error vs same kernel / vs softmax 4.44e-16 0.213569
+features 512 max error vs same kernel / vs softmax 7.77e-16 0.234466
+features 2048 max error vs same kernel / vs softmax 3e-15 0.245355
+fixed query 0.0 two histories [2.0, 2.0]
+fixed query 1.0 two histories [2.761594, 1.238406]

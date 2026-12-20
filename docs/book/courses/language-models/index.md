@@ -1,14 +1,14 @@
 ---
 area: 模型与执行
 order: 35
-description: 从句子概率与分词推到 Transformer，训练两层解码器，研究新组合上的预测、采样与搜索、KV 缓存与分块训练，核对 Qwen2.5 的真实权重和生成，深入长上下文、MLA、稀疏注意力与跨层共享。
+description: 从句子概率与分词推到 Transformer，训练两层解码器，研究新组合上的预测、采样与搜索、KV 缓存与分块训练，核对 Qwen2.5 的真实权重和生成，再到长上下文、稀疏注意力、Mamba、Gated DeltaNet 与 Qwen3.5 混合模型。
 ---
 
 # Transformer 与现代语言模型
 
 给语言模型一段文字，它能接着写。训练时，我们手里却只有一段段已经写完的文字。模型从哪里得到那么多道「接下来写什么」的题目，又怎样学会给所有可能的答案打分？
 
-[语言模型实验包](../../labs/index.md#language-models)包含前五个专题的程序与小模型权重。从八条短报算起只需 Python。到第四专题再按需准备外部模型。
+[语言模型实验包](../../labs/index.md#language-models)包含前六个专题的程序与小模型权重。从八条短报算起只需 Python。到第四专题再按需准备外部模型。
 
 这门课从语言模型要学的东西讲起。先用一张计数表和一个能在 CPU 上训练的小网络，弄清一项预测所需的信息。计数表保留了整个前缀，可是新组合常常查不到。小网络能处理新组合，却会因为窗口太短而丢失关键信息。第二专题把问题推远。读完好几条记录才知道要问哪一条，Transformer 怎样找回它？同样是读取前文，读一句话、写一句话和翻译一句话又有什么不同？
 
@@ -17,6 +17,8 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 第四专题打开真实的 Qwen2.5-0.5B。先看多个查询头怎样共享历史，算出一条请求会留下多少键值。再把四个编号交给两份实现，一直核对到实际生成的第一行文字。
 
 第五专题回到一个在短文里已经能答对的问题。把记录放得更远，模型还找得到它吗？先追踪信息在多层窗口里怎么传，再看模型怎样把一个位置的键值存得更窄，按问题挑出要读的部分，或把多条记录合在一起。最后打开一张真实层表，区分哪些层留下历史，哪些层决定去哪里找。
+
+第六专题研究另一种保存历史的方式。过去的内容逐步写进一个固定大小的矩阵，旧记录能保留多久？能不能改写其中一项？我们会推导这些更新怎样分块并行，再在真实的 Qwen3.5 中看它们如何与全注意力一起工作。
 
 ## 从语言建模到 Transformer
 
@@ -27,6 +29,8 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 熟悉标准 Transformer，可以直接读[分组查询注意力](./checkpoint/groups.md)。手上已经有一份模型，可从[配置与参数量](./checkpoint/blueprint.md)读起，或先沿着[四次真实调用](./checkpoint/continuation.md)看原文如何变成输出。
 
 研究长上下文，可以从[位置插值](./history/extension.md)和[滑动窗口](./history/window.md)开始。关心缓存，可以对照 [MLA 的低秩表示](./history/latent.md)与[首层的两种实现](./history/lite.md)。要读组合多种机制的架构，先分清[按内容选择](./history/selection.md)、[按组压缩](./history/pool.md)和[跨层共享](./history/sharing.md)。
+
+若想理解矩阵状态，可以从[核化线性注意力](./recurrence/kernel.md)出发，经[状态空间模型](./recurrence/response.md)读到 [Mamba-2 的对偶推导](./recurrence/duality.md)和 [Delta Rule](./recurrence/delta.md)。熟悉递推公式后，也可直接核对 [Qwen3.5 的 24 层主干](./recurrence/hybrid.md)，或排查[多行追加的分布偏差](./recurrence/append.md)。
 
 <!-- chapters -->
 
@@ -153,10 +157,47 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 - [第 23 章 · 1　跨层注意力与键值共享](./history/sharing.md)　用相邻两层的依赖关系说明跨层 KV 共享改变哪次写入，推导缓存量和局部感受野，并与跨头共享、权重共享和请求间前缀复用区分。
 - [第 23 章 · 2　跨层索引复用与候选块筛选](./history/reuse.md)　沿 DeepSeek-V4.1-Flash 的第 20、24、25 层追踪全局 KV、候选块和最终索引，核对 512 与 16,384 两个筛选边界。
 
+### 线性注意力、状态空间模型与混合架构
+
+
+<!-- chapter 24 核化线性注意力的递推推导 -->
+
+- [第 24 章 · 1　核化线性注意力的矩阵状态与归一化](./recurrence/kernel.md)　从因果注意力的分子和分母出发，推导能够留给未来查询的两份状态，分析重复键、写入顺序与状态容量。
+- [第 24 章 · 2　在线 Softmax 与随机特征近似的区别](./recurrence/softmax.md)　证明固定宽度的内积为何无法精确表示任意长度的指数核，比较在线归约、随机特征和因果递推中的误差来源。
+
+<!-- chapter 25 状态空间模型的递推与卷积表示 -->
+
+- [第 25 章 · 1　线性状态空间模型的脉冲响应与因果卷积](./recurrence/response.md)　从一次脉冲追踪输入的影响，推导状态空间递推的卷积形式，辨别初始状态、直接通路和时不变条件。
+- [第 25 章 · 2　连续系统的离散化、记忆时间与输入相关转移](./recurrence/steps.md)　推导零阶保持离散化与指数衰减的半衰期，观察矩阵的瞬态放大，以及选择性转移怎样打破固定卷积核。
+
+<!-- chapter 26 Mamba 的选择性递推与 Mamba-2 的状态空间对偶 -->
+
+- [第 26 章 · 1　Mamba 的选择性状态更新与短卷积](./recurrence/mamba.md)　沿 Mamba 的投影、因果卷积、步长与读写向量走完一次更新，解释局部历史为何会影响更远的状态。
+- [第 26 章 · 2　Mamba-2 的状态空间对偶与因果矩阵](./recurrence/duality.md)　展开四步选择性递推，得到带衰减掩码的注意力，区分整张因果矩阵的秩和跨时间切分的秩。
+- [第 26 章 · 3　Mamba-2 的块内计算与块间状态传递](./recurrence/blocks.md)　用同一张四步因果矩阵推导 SSD 分块算法，分开块内贡献、边界传递和入口读出，核对非零初始状态与尾块。
+
+<!-- chapter 27 Delta Rule 与 Gated DeltaNet -->
+
+- [第 27 章 · 1　Delta Rule 的定向写入与相似键干扰](./recurrence/delta.md)　把键值记忆看作一步在线回归，推导误差修正、单位键覆盖、步长条件和相似键的读出偏移。
+- [第 27 章 · 2　Gated DeltaNet 的遗忘门与定向修正](./recurrence/gated.md)　分解门控 Delta 更新在键方向与正交方向的作用，推导保留系数、更新顺序以及一层网络里的输出门。
+
+<!-- chapter 28 递推模型的前缀扫描与分块计算 -->
+
+- [第 28 章 · 1　仿射递推的有序前缀扫描](./recurrence/scan.md)　从组合两段历史推导并行前缀扫描，解释结合律、求所有前缀的工作量以及稠密状态转移的代价。
+- [第 28 章 · 2　分块 Delta 更新的下三角方程](./recurrence/triangular.md)　从块内各次写入的预测误差出发，导出带遗忘门的单位下三角系统，对照实际代码中的两组预计算和出口。
+- [第 28 章 · 3　跨块梯度、状态覆盖与历史恢复](./recurrence/boundary.md)　由状态转移的转置推导跨块反向传播，比较传递、截断和重置，并分析递推矩阵能否回退到旧前缀。
+
+<!-- chapter 29 Qwen3.5 的混合注意力主干 -->
+
+- [第 29 章 · 1　Qwen3.5 的递推层、门控全注意力与文本主干](./recurrence/hybrid.md)　从 Qwen3.5-0.8B 的层表和权重还原 24 层文本计算，核对两种混合层、部分旋转、门控、前馈与词表分布。
+- [第 29 章 · 2　混合模型的 KV 增量、固定状态与读出计算量](./recurrence/account.md)　逐项核算 Qwen3.5 和 Qwen2.5 的常规 KV、递推矩阵与卷积窗口，解释每位置同为 12 KiB 时为何点积量不同。
+- [第 29 章 · 3　Qwen3.5 的单步与多步追加为何出现不同结果](./recurrence/append.md)　在固定权重上核对两版 Transformers 的整段、单行与两行追加，逐层定位卷积和递推状态的遗漏，并验证后继预测。
+- [第 29 章 · 4　混合模型的前缀分叉、快照与重放](./recurrence/fork.md)　在 Qwen3.5 真权重上从同一前缀执行两条续写，比较保存、重放与只截短 KV 三种处理，并区分正确计算与正确作答。
+
 <!-- /chapters -->
 
 ## 两篇执行选讲与实验
 
 想先看注意力怎样读前文，可以直接读[Transformer 的一次前向](../workloads/decoder/forward.md)，再跟着[四次调用](../workloads/decoder/generation.md)看分数怎样变成新的输入。那两篇从已经分好的编号开始，用另一套两层模型跟踪计算和缓存。第 9 章的查表模型使用旋转位置嵌入和 17 个词表项，选讲使用绝对位置表和 32 个词表项。两套模型的编号各自独立。
 
-[第 1–4 章的复算程序](../../../../examples/language-models/text/README.md) · [第 5–10 章的实验与权重](../../../../examples/language-models/transformer/README.md) · [第 11–15 章的实验与权重](../../../../examples/language-models/generation/README.md) · [第 16–18 章的程序与实测](../../../../examples/language-models/checkpoint/README.md) · [第 19–23 章的历史表示实验](../../../../examples/language-models/history/README.md) · [从连续生成到并发请求](../../infra/paths/requests.md) · [模型与推理的完整课程安排](../../infra/curriculum.md)
+[第 1–4 章的复算程序](../../../../examples/language-models/text/README.md) · [第 5–10 章的实验与权重](../../../../examples/language-models/transformer/README.md) · [第 11–15 章的实验与权重](../../../../examples/language-models/generation/README.md) · [第 16–18 章的程序与实测](../../../../examples/language-models/checkpoint/README.md) · [第 19–23 章的历史表示实验](../../../../examples/language-models/history/README.md) · [第 24–29 章的递推与混合模型实验](../../../../examples/language-models/recurrence/README.md) · [从连续生成到并发请求](../../infra/paths/requests.md) · [模型与推理的完整课程安排](../../infra/curriculum.md)

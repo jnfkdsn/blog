@@ -1,0 +1,7 @@
+C A^i B [0.0, 0.5, 0.625, 0.59375, 0.5078125, 0.412109375] initial [1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125] output [1.25, 1.5, 1.625, 1.46875, 1.8828125, 2.615234375]
+step, retention, exact input, simplified input 0.01 0.980199 0.009901 0.01
+step, retention, exact input, simplified input 0.5 0.367879 0.31606 0.5
+step, retention, exact input, simplified input 2.0 0.018316 0.490842 2.0
+selective retention 0.9 states [4.0, 3.6, 1.8]
+selective retention 0.1 states [4.0, 0.4, 0.2]
+first coordinate at 0,1,4,20,60 [0.0, 2.0, 4.096, 0.576461, 0.00023]

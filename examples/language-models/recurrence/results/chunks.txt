@@ -1,0 +1,7 @@
+d loss / d first value[0] -0.004128784969062458
+finite difference -0.004128784969470445
+scan Y / exit / grad max error, first value grad 5.55112e-16 1.66533e-16 4.44089e-16 -0.00412878
+triangle Y / exit / grad max error, first value grad 8.88178e-16 1.11022e-16 8.88178e-16 -0.00412878
+4+4+3 Y / exit / grad max error, first value grad 3.05311e-16 1.11022e-16 8.88178e-16 -0.00412878
+detach Y / exit / grad max error, first value grad 3.05311e-16 1.11022e-16 2.76283 0
+reset Y / exit / grad max error, first value grad 1.73279 0.476376 2.76283 0

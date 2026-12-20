@@ -70,6 +70,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [第 19–23 章的六个程序](../../../examples/language-models/history/README.md)可以改变两层注意力的窗口、比较 MLA 的两种算法，或追踪索引器和分组压缩器。只有 DeepSeek-V2-Lite 首层复算需要另取权重。
 
+[第 24–29 章的递推实验](../../../examples/language-models/recurrence/README.md)先在 CPU 上推算线性注意力、Mamba 和分块 Delta 更新。要核对真实模型，可另取 Qwen3.5-0.8B 权重，比较整段、追加与分叉的逐层结果。
+
 ### 大模型推理原理 {#inference}
 
 [对着四次前向读请求](../courses/inference-systems/requests/progress.md)。先用标准库读取真实记录，改变停止条件。继续运行两层模型，检查计分、续写和取消。按[手册](../../../examples/inference-systems/README.md)选择真实权重、GPU 显存实验或 vLLM 记录。
