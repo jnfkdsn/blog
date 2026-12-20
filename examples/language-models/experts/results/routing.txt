@@ -1,0 +1,20 @@
+split error 5.329070518200751e-15 uniform mean/norm 0.3333333333333333
+1 selected g.y 2.0 dz [0.0, 0.0, 0.0] fd_err 0
+1 global g.y 1.330482 dz [0.445391, -0.325607, -0.119784] fd_err 4.9e-12
+2 selected g.y 1.058705 dz [0.688142, -0.688142, 0.0] fd_err 2.2e-12
+2 global g.y 0.963389 dz [0.689596, -0.602861, -0.086734] fd_err 2.9e-12
+crossing 0.1 sides -1.0 2.0 secant 15.0
+crossing 0.001 sides -1.0 2.0 secant 1500.0
+crossing 1e-05 sides -1.0 2.0 secant 150000.0
+1 selected 0 loss 1.126928 p(expert0) [0.5987, 0.5987] top [0, 0]
+1 selected 1 loss 1.126928 p(expert0) [0.5987, 0.5987] top [0, 0]
+1 selected 2 loss 1.126928 p(expert0) [0.5987, 0.5987] top [0, 0]
+1 selected 30 loss 1.126928 p(expert0) [0.5987, 0.5987] top [0, 0]
+1 global 0 loss 0.862578 p(expert0) [0.5987, 0.5987] top [0, 0]
+1 global 1 loss 0.788227 p(expert0) [0.6251, 0.5077] top [0, 0]
+1 global 2 loss 0.256237 p(expert0) [0.6493, 0.4168] top [0, 1]
+1 global 30 loss 0.157234 p(expert0) [0.8891, 0.1187] top [0, 1]
+2 selected 0 loss 0.712501 p(expert0) [0.5987, 0.5987] top [0, 0]
+2 selected 1 loss 0.498681 p(expert0) [0.6872, 0.4566] top [0, 1]
+2 selected 2 loss 0.377692 p(expert0) [0.7433, 0.3481] top [0, 1]
+2 selected 30 loss 0.154087 p(expert0) [0.9491, 0.053] top [0, 1]

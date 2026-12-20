@@ -6,7 +6,7 @@ pageClass: compact-tables book-catalog
 
 想知道模型从数据中学到了什么，可以从预测与误差开始。手上已经有权重，想知道一条请求为什么变慢，可以直接从[生成与并发](./paths/requests.md)进入。研究进程、存储和调度，也可以独立从[系统与平台](#系统与平台)开始。
 
-已可从[语言建模与文本表示](../courses/language-models/index.md)经[Transformer 的结构与计算](../courses/language-models/transformer/paths.md)、[训练目标、生成与增量计算](../courses/language-models/generation/training.md)、[GQA 与真实模型的权重验证](../courses/language-models/checkpoint/groups.md)、[长上下文、稀疏注意力与历史压缩](../courses/language-models/history/extension.md)连读到[线性注意力、状态空间模型与混合架构](../courses/language-models/recurrence/kernel.md)（第 1–29 章），或从[一次前向和连续生成](../courses/workloads/index.md)选读两篇模型执行实例。下面是完整课程规划，展开课名可查看专题、章名和小节。
+已可从[语言建模与文本表示](../courses/language-models/index.md)经[Transformer 的结构与计算](../courses/language-models/transformer/paths.md)、[训练目标、生成与增量计算](../courses/language-models/generation/training.md)、[GQA 与真实模型的权重验证](../courses/language-models/checkpoint/groups.md)、[长上下文、稀疏注意力与历史压缩](../courses/language-models/history/extension.md)、[线性注意力、状态空间模型与混合架构](../courses/language-models/recurrence/kernel.md)连读到 [MoE 路由与条件参数](../courses/language-models/experts/router.md)（第 1–33 章），或从[一次前向和连续生成](../courses/workloads/index.md)选读两篇模型执行实例。下面是完整课程规划，展开课名可查看专题、章名和小节。
 
 ## 基础与模型
 
@@ -162,7 +162,7 @@ pageClass: compact-tables book-catalog
 
 30. **混合专家 MoE 的路由与梯度**<br><small>稠密 FFN 与专家分支 · Top-k 选择和混合权重 · 固定集合的局部导数 · Top-1 路由中的归一化顺序</small>
 31. **专家粒度、容量与负载均衡**<br><small>共享专家与激活参数量 · 负载、转发和丢弃 · 辅助损失和选择偏置 · 路由分数与输出权重</small>
-32. **Engram 条件记忆与哈希查表**<br><small>后缀规范化和地址冲突 · 上下文门控 · 参数记忆和请求内状态 · 外部知识的更新来源</small>
+32. **Engram 条件记忆与哈希查表**<br><small>后缀规范化和地址冲突 · 上下文门控与短卷积 · 末行损失与表项梯度 · 参数记忆和请求内状态 · 外部知识的更新来源</small>
 33. **Qwen3.6-35B-A3B 与 Nemotron 3 Super 的混合架构**<br><small>递推与专家层的组合 · 共享分支和输出 · Mamba 与 LatentMoE · 缩维、升维和激活数据量</small>
 
 **残差流与跨层聚合**

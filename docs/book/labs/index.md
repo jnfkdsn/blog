@@ -72,6 +72,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [第 24–29 章的递推实验](../../../examples/language-models/recurrence/README.md)先在 CPU 上推算线性注意力、Mamba 和分块 Delta 更新。要核对真实模型，可另取 Qwen3.5-0.8B 权重，比较整段、追加与分叉的逐层结果。
 
+[第 30–33 章的混合专家与条件记忆实验](../../../examples/language-models/experts/README.md)可以训练路由器、改变容量、检查查表冲突与门值。可另取 Qwen3.6 或 Nemotron 3 Super 的局部权重，在 CPU 上比较两条前缀的首个专家层。
+
 ### 大模型推理原理 {#inference}
 
 [对着四次前向读请求](../courses/inference-systems/requests/progress.md)。先用标准库读取真实记录，改变停止条件。继续运行两层模型，检查计分、续写和取消。按[手册](../../../examples/inference-systems/README.md)选择真实权重、GPU 显存实验或 vLLM 记录。

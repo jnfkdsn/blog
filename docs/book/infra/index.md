@@ -14,6 +14,8 @@
 
 另一类模型把过去逐步[写进矩阵](../courses/language-models/recurrence/kernel.md)。从 [Mamba 的选择性递推](../courses/language-models/recurrence/mamba.md)和 [Delta Rule 的定向修正](../courses/language-models/recurrence/delta.md)，读到 [Qwen3.5 怎样同时使用矩阵和逐位置 KV](../courses/language-models/recurrence/hybrid.md)，就能检查两条续写从同一个前缀[分叉](../courses/language-models/recurrence/fork.md)时各自需要什么。
 
+读完历史后，一个位置可能[只调用部分前馈参数](../courses/language-models/experts/router.md)。对照 [Engram 的后缀查表](../courses/language-models/experts/address.md)与 [Qwen3.6 和 Nemotron 3 Super 的专家选择](../courses/language-models/experts/qwen.md)，可以分清哪些参数能提前读取，哪些选择必须等到主干算出当前表示。
+
 ## 从已有权重出发
 
 [大模型推理原理](../courses/inference-systems/index.md)从一次真实续写进入引擎。看[三行输入怎样分给两个请求](../courses/inference-systems/requests/batch.md)，再从[客户端的等待](../courses/inference-systems/requests/latency.md)和[vLLM 的 GPU 记录](../courses/inference-systems/requests/vllm.md)找回每一轮做过的工作。

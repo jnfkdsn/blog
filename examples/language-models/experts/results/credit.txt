@@ -1,0 +1,18 @@
+loss 0.9495381
+u max_abs_error=1.78e-15
+v max_abs_error=4.44e-16
+k max_abs_error=9.71e-17
+e max_abs_error=3.33e-16
+table max_abs_error=3.33e-16
+h max_abs_error=1.19e-16
+position | table indices | norm(du) | norm(dz) | value to e | key to e | query to h
+3 [2, 11, 15, 24] 1.432915 4.98355e-05 0.6526263 5.011518e-05 0.0001370337
+6 [3, 8, 20, 25] 1.789804 8.319862e-05 0.644189 6.06961e-05 0.0002072291
+9 [3, 7, 20, 23] 0.7245851 9.682633e-06 0.6185908 1.847236e-05 1.08676e-05
+12 [1, 9, 13, 33] 7.414457 0.05910405 2.482418 0.06038864 0.0399254
+nonzero du at [3, 6, 9, 12]
+unique table rows used by 4 queries 14
+6 to table[20] [-0.3196584, 0.2933968]
+9 to table[20] [-0.2409687, 0.3039773]
+table[20] [-0.5606271, 0.5973741]
+conv_eps=0, dL/dalpha[9]=2.78e-17 before=0.7319831 after=0.7392866

@@ -1,0 +1,18 @@
+model n total 0.1155314
+(0, 0, 0) -> (1, 0, 0) L2=0.00066212 max_single=128 norm=0.00034941
+(1, 0, 0) -> (1, 1, 0) L2=0.00001772 max_single=465 norm=0.00000937
+(1, 1, 0) -> (1, 1, 1) L2=0.11557871 max_single=97 norm=0.11559600
+model n total 0.1155314
+(0, 0, 0) -> (0, 0, 1) L2=0.11329908 max_single=97 norm=0.11331845
+(0, 0, 1) -> (0, 1, 1) L2=0.00078029 max_single=97 norm=0.00078067
+(0, 1, 1) -> (1, 1, 1) L2=0.00180658 max_single=97 norm=0.00172184
+changed 6 expert output norms 0.004471 0.004086
+changed 97 expert output norms 0.530047 0.537
+changed 171 expert output norms 0.005581 0.00499
+changed 465 expert output norms 0.010071 0.009565
+France boundary [171, 97] 0.0000648499
+  latent_norm=7.3533492 expand_early_relative=3.91e-07
+  latent_norm=7.3533492 expand_early_relative=3.91e-07
+bias97+0.00006 removed [] added [] delta=0.00000000
+  latent_norm=7.3533492 expand_early_relative=3.9e-07
+bias97+0.00007 removed [171] added [97] delta=0.11311446

@@ -1,14 +1,14 @@
 ---
 area: 模型与执行
 order: 35
-description: 从句子概率与分词推到 Transformer，训练两层解码器，研究新组合上的预测、采样与搜索、KV 缓存与分块训练，核对 Qwen2.5 的真实权重和生成，再到长上下文、稀疏注意力、Mamba、Gated DeltaNet 与 Qwen3.5 混合模型。
+description: 从句子概率与分词推到 Transformer，训练两层解码器，研究新组合上的预测、采样与搜索、KV 缓存与分块训练，核对 Qwen2.5 的真实权重和生成，再到长上下文、稀疏注意力、Mamba、Gated DeltaNet 与混合模型，深入 MoE、Engram、Qwen3.6 与 Nemotron 3 Super。
 ---
 
 # Transformer 与现代语言模型
 
 给语言模型一段文字，它能接着写。训练时，我们手里却只有一段段已经写完的文字。模型从哪里得到那么多道「接下来写什么」的题目，又怎样学会给所有可能的答案打分？
 
-[语言模型实验包](../../labs/index.md#language-models)包含前六个专题的程序与小模型权重。从八条短报算起只需 Python。到第四专题再按需准备外部模型。
+[语言模型实验包](../../labs/index.md#language-models)包含前七个专题的程序与小模型权重。从八条短报算起只需 Python。到第四专题再按需准备外部模型。
 
 这门课从语言模型要学的东西讲起。先用一张计数表和一个能在 CPU 上训练的小网络，弄清一项预测所需的信息。计数表保留了整个前缀，可是新组合常常查不到。小网络能处理新组合，却会因为窗口太短而丢失关键信息。第二专题把问题推远。读完好几条记录才知道要问哪一条，Transformer 怎样找回它？同样是读取前文，读一句话、写一句话和翻译一句话又有什么不同？
 
@@ -20,7 +20,9 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 
 第六专题研究另一种保存历史的方式。过去的内容逐步写进一个固定大小的矩阵，旧记录能保留多久？能不能改写其中一项？我们会推导这些更新怎样分块并行，再在真实的 Qwen3.5 中看它们如何与全注意力一起工作。
 
-## 从语言建模到 Transformer
+第七专题研究模型怎样选择参数。一个位置可以只调用几位专家，也可以凭最近几个词元取出一组训练好的向量。保持末尾四个词元不变，只替换前面的一个地名，看看哪些计算会变。
+
+## 从语言建模到现代混合架构 {#从语言建模到-transformer}
 
 懂一点条件概率、对数和矩阵乘法就可以读起。第 3 章用一元导数求最优预测，第 4 章用链式法则分析权重绑定。熟悉下一项预测和词嵌入，可以直接从[第 5 章](./transformer/paths.md)读起。第 7 章用到正弦和余弦，第 9 章把这些计算接到同一套可运行的权重上。
 
@@ -31,6 +33,8 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 研究长上下文，可以从[位置插值](./history/extension.md)和[滑动窗口](./history/window.md)开始。关心缓存，可以对照 [MLA 的低秩表示](./history/latent.md)与[首层的两种实现](./history/lite.md)。要读组合多种机制的架构，先分清[按内容选择](./history/selection.md)、[按组压缩](./history/pool.md)和[跨层共享](./history/sharing.md)。
 
 若想理解矩阵状态，可以从[核化线性注意力](./recurrence/kernel.md)出发，经[状态空间模型](./recurrence/response.md)读到 [Mamba-2 的对偶推导](./recurrence/duality.md)和 [Delta Rule](./recurrence/delta.md)。熟悉递推公式后，也可直接核对 [Qwen3.5 的 24 层主干](./recurrence/hybrid.md)，或排查[多行追加的分布偏差](./recurrence/append.md)。
+
+研究条件计算，可以先推导[专家路由的梯度](./experts/gradient.md)，再比较[负载均衡的两种做法](./experts/balance.md)和 [Engram 查表](./experts/address.md)。想先读真实模型，可直接从[两份层表](./experts/qwen.md)进入，沿着 [Nemotron 的降维与共享分支](./experts/nemotron.md)读到[替换实验](./experts/intervention.md)。
 
 <!-- chapters -->
 
@@ -194,10 +198,39 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 - [第 29 章 · 3　Qwen3.5 的单步与多步追加为何出现不同结果](./recurrence/append.md)　在固定权重上核对两版 Transformers 的整段、单行与两行追加，逐层定位卷积和递推状态的遗漏，并验证后继预测。
 - [第 29 章 · 4　混合模型的前缀分叉、快照与重放](./recurrence/fork.md)　在 Qwen3.5 真权重上从同一前缀执行两条续写，比较保存、重放与只截短 KV 三种处理，并区分正确计算与正确作答。
 
+### MoE 路由与条件参数
+
+
+<!-- chapter 30 混合专家 MoE 的路由与梯度 -->
+
+- [第 30 章 · 1　从稠密前馈层到 MoE 的逐位置路由](./experts/router.md)　沿着中间通道切开 SwiGLU，推导按位置选择专家会改变哪一步。由路由分数、入选集合和混合权重还原残差更新。
+- [第 30 章 · 2　Top-k 路由的局部梯度与选择边界](./experts/gradient.md)　推导任务损失如何到达入选专家、路由器和上一层。比较两种归一化的梯度，用选择边界检验有限差分。
+- [第 30 章 · 3　Top-1 路由如何从下一个词的损失中学习](./experts/learning.md)　冻结专家和两种上下文，只训练一个路由矩阵。跟踪两种 Top-1 归一化和 Top-2 在三十步内的预测与选择。
+
+<!-- chapter 31 专家粒度、容量与负载均衡 -->
+
+- [第 31 章 · 1　专家粒度、共享分支与激活参数量](./experts/granularity.md)　固定总中间宽度与每次激活宽度，比较粗粒度、细粒度和共享专家。由一批请求的专家并集估算权重覆盖。
+- [第 31 章 · 2　专家重排、容量上限与溢出处理](./experts/capacity.md)　从六行输入构造十二条专家调用，恢复每个位置的输出，比较保留、丢弃、重新归一化与转发的结果。
+- [第 31 章 · 3　MoE 负载均衡的辅助损失与路由偏置](./experts/balance.md)　由 Switch 的负载和平均概率推导梯度，比较批与序列的统计差异。观察选择偏置如何改变下一批的分配及振荡。
+
+<!-- chapter 32 Engram 条件记忆与哈希查表 -->
+
+- [第 32 章 · 1　Engram 怎样用词元后缀查找参数](./experts/address.md)　从单词嵌入扩展到多阶后缀表。逐步算出词元压缩、局部行号和真实表行，区分规范化合并与哈希冲突。
+- [第 32 章 · 2　Engram 的上下文门控与因果短卷积](./experts/memory.md)　固定全部查表结果，只改主干查询，对照论文与演示代码的门值。继续推导卷积需要保留的历史和增量恢复条件。
+- [第 32 章 · 3　Engram 的反向传播与共享表项的梯度](./experts/credit.md)　沿末行交叉熵反推卷积、门和值，解释旧位置的值和门为何收到强弱不同的梯度，并复算发生冲突的一行。
+- [第 32 章 · 4　条件记忆的更新来源与稀疏参数分配](./experts/allocation.md)　比较 Engram、请求内状态和外部资料怎样更新。读懂论文的参数预算、层位消融与主机卸载实验，不把表容量误作每步流量。
+
+<!-- chapter 33 Qwen3.6-35B-A3B 与 Nemotron 3 Super 的混合架构 -->
+
+- [第 33 章 · 1　Qwen3.6 的混合注意力、专家选择与共享门](./experts/qwen.md)　由 40 层文本配置追踪真实前缀的 Gated DeltaNet、路由专家与共享分支，解释为什么名单相同，写回结果仍不同。
+- [第 33 章 · 2　Nemotron 3 Super 的 Mamba-2 与 LatentMoE](./experts/nemotron.md)　从 88 层的真实配置和矩阵形状确定打分、缩维、专家混合和升维的先后次序，复算同一对输入的前两层。
+- [第 33 章 · 3　从真实权重分离专家输入、混合系数与名单的影响](./experts/intervention.md)　针对两组模型的受控替换实验，解释专家名次与向量贡献的差异，比较两条干预顺序并检查结论边界。
+- [第 33 章 · 4　LatentMoE 的表达约束、参数量与分发数据量](./experts/payload.md)　从公共投影的零空间和列空间说明表达约束。分别固定与增加 Top-k，核算每层参数和分发、回收的激活字节。
+
 <!-- /chapters -->
 
 ## 两篇执行选讲与实验
 
 想先看注意力怎样读前文，可以直接读[Transformer 的一次前向](../workloads/decoder/forward.md)，再跟着[四次调用](../workloads/decoder/generation.md)看分数怎样变成新的输入。那两篇从已经分好的编号开始，用另一套两层模型跟踪计算和缓存。第 9 章的查表模型使用旋转位置嵌入和 17 个词表项，选讲使用绝对位置表和 32 个词表项。两套模型的编号各自独立。
 
-[第 1–4 章的复算程序](../../../../examples/language-models/text/README.md) · [第 5–10 章的实验与权重](../../../../examples/language-models/transformer/README.md) · [第 11–15 章的实验与权重](../../../../examples/language-models/generation/README.md) · [第 16–18 章的程序与实测](../../../../examples/language-models/checkpoint/README.md) · [第 19–23 章的历史表示实验](../../../../examples/language-models/history/README.md) · [第 24–29 章的递推与混合模型实验](../../../../examples/language-models/recurrence/README.md) · [从连续生成到并发请求](../../infra/paths/requests.md) · [模型与推理的完整课程安排](../../infra/curriculum.md)
+[第 1–4 章的复算程序](../../../../examples/language-models/text/README.md) · [第 5–10 章的实验与权重](../../../../examples/language-models/transformer/README.md) · [第 11–15 章的实验与权重](../../../../examples/language-models/generation/README.md) · [第 16–18 章的程序与实测](../../../../examples/language-models/checkpoint/README.md) · [第 19–23 章的历史表示实验](../../../../examples/language-models/history/README.md) · [第 24–29 章的递推与混合模型实验](../../../../examples/language-models/recurrence/README.md) · [第 30–33 章的路由与条件记忆实验](../../../../examples/language-models/experts/README.md) · [从连续生成到并发请求](../../infra/paths/requests.md) · [模型与推理的完整课程安排](../../infra/curriculum.md)

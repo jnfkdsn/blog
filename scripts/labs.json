@@ -73,6 +73,7 @@
       "language-models/checkpoint",
       "language-models/history",
       "language-models/recurrence",
+      "language-models/experts",
       "shared/__init__.py",
       "shared/models"
     ],

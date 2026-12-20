@@ -1,0 +1,805 @@
+{
+ "repo": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16",
+ "revision": "2dc98e2afe4face0e4ce40972a915c45368bd34a",
+ "tokens": [
+  [
+   1784,
+   8961,
+   1307,
+   5498,
+   1395,
+   1278,
+   5970,
+   1307
+  ],
+  [
+   1784,
+   8961,
+   1307,
+   6777,
+   1395,
+   1278,
+   5970,
+   1307
+  ]
+ ],
+ "tensors": {
+  "embeddings.weight/1278": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 10557840,
+   "size": 8192,
+   "shape": [
+    4096
+   ],
+   "dtype": "BF16",
+   "sha256": "f4bc083a2fd9c5c19f64213d3350a3a9ee3d4f79c83493907ecf261e53ab5bc4"
+  },
+  "embeddings.weight/1307": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 10795408,
+   "size": 8192,
+   "shape": [
+    4096
+   ],
+   "dtype": "BF16",
+   "sha256": "c958a7bca108cfcc4c28d5952f77c2c7bcad23ea38f4beb85a776299014ec6ef"
+  },
+  "embeddings.weight/1395": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 11516304,
+   "size": 8192,
+   "shape": [
+    4096
+   ],
+   "dtype": "BF16",
+   "sha256": "5a3894096839dddedf0e89af1c56241a66aa1bea72a44f5ff67f8491d7fe4907"
+  },
+  "embeddings.weight/1784": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 14702992,
+   "size": 8192,
+   "shape": [
+    4096
+   ],
+   "dtype": "BF16",
+   "sha256": "cee973c95b7d5c2e59c4ee99c2ef8358d0ce92865fb259a97c8803107603db87"
+  },
+  "embeddings.weight/5498": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 45128080,
+   "size": 8192,
+   "shape": [
+    4096
+   ],
+   "dtype": "BF16",
+   "sha256": "67f790d2c89141ce50dc13072002b74d0ef808be523896427f03ee7d844d6e25"
+  },
+  "embeddings.weight/5970": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 48994704,
+   "size": 8192,
+   "shape": [
+    4096
+   ],
+   "dtype": "BF16",
+   "sha256": "15e40b08a94da14b31f735a91ffd7c513795dd7797f0de534d1dca5a1cd59538"
+  },
+  "embeddings.weight/6777": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 55605648,
+   "size": 8192,
+   "shape": [
+    4096
+   ],
+   "dtype": "BF16",
+   "sha256": "442aec44b7f4910c57792f642cd75269a372a47c0244f209163c6865c256d69b"
+  },
+  "embeddings.weight/8961": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 73496976,
+   "size": 8192,
+   "shape": [
+    4096
+   ],
+   "dtype": "BF16",
+   "sha256": "e7864d90d5f0efae3d94f1b89f640a9a3a9320a17144d991f53812f15194c66c"
+  },
+  "layers.0.mixer.A_log": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 1073830288,
+   "size": 256,
+   "shape": [
+    128
+   ],
+   "dtype": "BF16",
+   "sha256": "b893a84eb234ad74d81635ef197aae62d1d2ce55bf0d98f1919cbd3fdec1b32c"
+  },
+  "layers.0.mixer.D": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 1073830544,
+   "size": 256,
+   "shape": [
+    128
+   ],
+   "dtype": "BF16",
+   "sha256": "525c7adf6d661026b8b103aa0af02276e19a1d5921a3c86d753338965ab1741d"
+  },
+  "layers.0.mixer.conv1d.bias": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 1073830800,
+   "size": 20480,
+   "shape": [
+    10240
+   ],
+   "dtype": "BF16",
+   "sha256": "e8a152b1c51cae5af9d346d9fb7396da48e407d11c22dd46e12ca738edda032a"
+  },
+  "layers.0.mixer.conv1d.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 1073851280,
+   "size": 81920,
+   "shape": [
+    10240,
+    1,
+    4
+   ],
+   "dtype": "BF16",
+   "sha256": "2af3dfe8a2309b70ef42967a6f82bc1bd247d5a93498a15c39889cbb3b21052a"
+  },
+  "layers.0.mixer.dt_bias": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 1073933200,
+   "size": 256,
+   "shape": [
+    128
+   ],
+   "dtype": "BF16",
+   "sha256": "d8992063c27f23af85314c16c92cc5584689f81c6a291cfe6bf223409aa1c3a6"
+  },
+  "layers.0.mixer.in_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 1073933456,
+   "size": 152043520,
+   "shape": [
+    18560,
+    4096
+   ],
+   "dtype": "BF16",
+   "sha256": "d46af72af5dcc6a5bf678b97294c7955664dc12098e2fd70cb881363bfeebe6b"
+  },
+  "layers.0.mixer.norm.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 1225976976,
+   "size": 16384,
+   "shape": [
+    8192
+   ],
+   "dtype": "BF16",
+   "sha256": "da7a7ac273c3484b20af9f3f640490f7783d38055e4cf902659cab877ef1afdf"
+  },
+  "layers.0.mixer.out_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 1225993360,
+   "size": 67108864,
+   "shape": [
+    4096,
+    8192
+   ],
+   "dtype": "BF16",
+   "sha256": "b3ceb79112f2b96df7420a17a6265dfd8421aa48d89abe8e5edf341753c48f84"
+  },
+  "layers.0.norm.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 1293102224,
+   "size": 8192,
+   "shape": [
+    4096
+   ],
+   "dtype": "BF16",
+   "sha256": "64d63964e59d1e18a1d42b62c55d7918cccf84cb0ba40789e64435829e05a249"
+  },
+  "layers.1.mixer.experts.128.down_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 1656442000,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "53f1db8f0c5708a3e7713d824e7903a1615c989b25960315802fee4f02378c64"
+  },
+  "layers.1.mixer.experts.128.up_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 1661947024,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "6d4537fcfba995ba91881a77d89ef236cf0fd82a4a7faac4d7d4e175c916760e"
+  },
+  "layers.1.mixer.experts.148.down_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 1898663056,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "5c1d1c7c2361442e76f516c7ecedc32d9ea488ca385af2e5527970b693c10ef3"
+  },
+  "layers.1.mixer.experts.148.up_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 1904168080,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "3579339fd76f285fdd384cc9fb93cd5f965fd353c589030275fe64fdba9c81ab"
+  },
+  "layers.1.mixer.experts.171.down_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 2184924304,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "2f03bc517aeb8e94fd4b824da47134e22f95a492ad998d4cb0bb6f6a1a513c19"
+  },
+  "layers.1.mixer.experts.171.up_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 2190429328,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "37f68f0cd99c74e66223ea7b08169027c5a8a9ace20d76f068f415bc5a07566c"
+  },
+  "layers.1.mixer.experts.191.down_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 2427145360,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "3cfc6c6585f20c12dbe36c48e6069c549e05f54515ef5538b14db3ea42d2b019"
+  },
+  "layers.1.mixer.experts.191.up_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 2432650384,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "3faf20c76df51966031c1beddf5bff6e96e9608ca2cced6060cd6b12feb759a4"
+  },
+  "layers.1.mixer.experts.200.down_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 2548255888,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "c36e203007d11d2b9dddb34084469baa474e74803dfeb8cf109046e087e345c2"
+  },
+  "layers.1.mixer.experts.200.up_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 2553760912,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "9e1685fda7623350aa48b49e8d0fbc6fee21ffb6b797f29ae3a92fc441b9d416"
+  },
+  "layers.1.mixer.experts.23.down_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 2900577424,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "b997115eec6eacff3aa695b79167bb9f49effe5b0c390867a00cfcbaff724f6e"
+  },
+  "layers.1.mixer.experts.23.up_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 2906082448,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "51d7804e14cce79a7fa104b09b14ad0f23355c589b8f7d4d9d89fff0bb38cd1f"
+  },
+  "layers.1.mixer.experts.234.down_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 2955627664,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "75f04355a25fe4c6018cbeb04107134b9bf543da921d1a27798632284a68dd0b"
+  },
+  "layers.1.mixer.experts.234.up_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 2961132688,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "c05c7a34c57767f08e353634d231c76d494b0961bc418739557670ea6996e906"
+  },
+  "layers.1.mixer.experts.236.down_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 2977647760,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "512d3701014c4e25c19c02b68ec2d9401acd146e4836e4cedc0c4516f1d8b67f"
+  },
+  "layers.1.mixer.experts.236.up_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 2983152784,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "5f88ccec8b583937003e20fe80fa0485dc625aa6f9186e3db012c9f8a7f4f51e"
+  },
+  "layers.1.mixer.experts.246.down_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 3098758288,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "b9792edb3ca2dd1c476967f1922b513e0f0ebed1a557cf1a0d7e9a170dbe835f"
+  },
+  "layers.1.mixer.experts.246.up_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 3104263312,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "482468689ef2d3318c11cff355b6e7d65c1a1fe208220ed19d5f3c7791c0a7ca"
+  },
+  "layers.1.mixer.experts.262.down_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 3296939152,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "5c0a032bf6f6d99b196d3dde5c6fa65dc7f347d2cbed07d57233a4d1bf1f0dc8"
+  },
+  "layers.1.mixer.experts.262.up_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 3302444176,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "fb4ec315f2382a57fc67ff403b60dd1f22759dff1a5815c7f5c3dc21ce8ff4af"
+  },
+  "layers.1.mixer.experts.298.down_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 3726331024,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "3ea1e1a54c5dfe28782bd2d18093aa2475c42a312597aa5e13eba5a65c76d5f8"
+  },
+  "layers.1.mixer.experts.298.up_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 3731836048,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "00398774108fc1c31e684cfcaf37421476dfe2d179d1381754c6c309953b23b0"
+  },
+  "layers.1.mixer.experts.325.down_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 4067642512,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "794886a7d1439b022ed40a0f4c98c1f26e1c55ac0ce4dab36824dc9272cb14b0"
+  },
+  "layers.1.mixer.experts.325.up_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 4073147536,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "129c573a3bdc51402ec5fcee23e63e3ef7edb3af4f438163644293514af61e27"
+  },
+  "layers.1.mixer.experts.387.down_proj.weight": {
+   "file": "model-00002-of-00050.safetensors",
+   "offset": 556120920,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "f703eb00e9c7997491351a89d426aba250080a25dc343015ba83b54d48a6210b"
+  },
+  "layers.1.mixer.experts.387.up_proj.weight": {
+   "file": "model-00002-of-00050.safetensors",
+   "offset": 561625944,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "a9b674c83535251a8ac36019afc0b3cd27b3dd621f808b8781d6b96c7256bb40"
+  },
+  "layers.1.mixer.experts.391.down_proj.weight": {
+   "file": "model-00002-of-00050.safetensors",
+   "offset": 600161112,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "72db56f2f7cc87dd12120a857b26bf6b338b7ccd3c6705be8b2ec3241727e8f4"
+  },
+  "layers.1.mixer.experts.391.up_proj.weight": {
+   "file": "model-00002-of-00050.safetensors",
+   "offset": 605666136,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "f87435cf3cc33e0dd6caf7a5b5838735335a97998f20a3bd735c63af12de2f75"
+  },
+  "layers.1.mixer.experts.415.down_proj.weight": {
+   "file": "model-00002-of-00050.safetensors",
+   "offset": 864402264,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "68f49f8a8eef249931587361f61797c2af7bfaa16b689aa47e2611b4ed5f907b"
+  },
+  "layers.1.mixer.experts.415.up_proj.weight": {
+   "file": "model-00002-of-00050.safetensors",
+   "offset": 869907288,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "61d06d024b9e755a8545f9991d63592d645e7b638dbcc6b8f0c0675c12b90afd"
+  },
+  "layers.1.mixer.experts.45.down_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 4337388688,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "02dcc1b616d49d3021e447a81d3fbc637bb58f8e36e0e45b9fe6c82ef9852cc2"
+  },
+  "layers.1.mixer.experts.45.up_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 4342893712,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "436c52ac16fd80a75f4b2d5e98983f65ce16bf4527490c363a13c316a2ec05bb"
+  },
+  "layers.1.mixer.experts.465.down_proj.weight": {
+   "file": "model-00002-of-00050.safetensors",
+   "offset": 1414904664,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "91d5dbafcedf4e30864e666344f9210956051e9d7e14491d28df154ba971a0cc"
+  },
+  "layers.1.mixer.experts.465.up_proj.weight": {
+   "file": "model-00002-of-00050.safetensors",
+   "offset": 1420409688,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "9267cfc503c41c6729e4bcb6a033764b1c206bed554145c7f75b40b9696cefe7"
+  },
+  "layers.1.mixer.experts.499.down_proj.weight": {
+   "file": "model-00002-of-00050.safetensors",
+   "offset": 1789246296,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "f882e572810ca414ddb0af6e15cfdbad902beffb9abcc3ad34ce4d9820aa3ec7"
+  },
+  "layers.1.mixer.experts.499.up_proj.weight": {
+   "file": "model-00002-of-00050.safetensors",
+   "offset": 1794751320,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "91dddf62a42133f95d0cf1be771e1bdbd3287bbf4883989fbc0c6ceee90c67c6"
+  },
+  "layers.1.mixer.experts.505.down_proj.weight": {
+   "file": "model-00002-of-00050.safetensors",
+   "offset": 1855306584,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "75d73a5985094b5cafd6a2e99469f67db04f3f65daf79467ed50bc699624ac46"
+  },
+  "layers.1.mixer.experts.505.up_proj.weight": {
+   "file": "model-00002-of-00050.safetensors",
+   "offset": 1860811608,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "1087c0f3a4f7eeede95e045f45d569fafb26b2a2642816b5506a77d899bdb68f"
+  },
+  "layers.1.mixer.experts.6.down_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 4513549456,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "1951850e1f41d1a1df92d7bcc8b2707aa21a73b0c23ce81a58219175b49bec94"
+  },
+  "layers.1.mixer.experts.6.up_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 4519054480,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "8356d32fb6fd63db0fa5cde5cc68c1768f37ef3734b8f7885359791be518f130"
+  },
+  "layers.1.mixer.experts.62.down_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 4546579600,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "612031ffe7336cb54a5c4fb0988d2035be3a1d3eb8d5b24ba1f6a952ff29b722"
+  },
+  "layers.1.mixer.experts.62.up_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 4552084624,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "7fefd09d4543a3cdfa1db917d84eadacbbcdb55fc55a110d22a9563fd63943f0"
+  },
+  "layers.1.mixer.experts.69.down_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 4623649936,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "c79d4122aafd67adf958bca90dd942e9cd20b7704d3c6f625239aa5c24ea8880"
+  },
+  "layers.1.mixer.experts.69.up_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 4629154960,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "edad92b04306be195c2c73333539afd6eb0c159409d46ee4684f2594987a6c3a"
+  },
+  "layers.1.mixer.experts.97.down_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 4964961424,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "cc989d0f672f9f65260eaac280f30a041722722d6c5702025ca210eadb1cc91e"
+  },
+  "layers.1.mixer.experts.97.up_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 4970466448,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "34440e83e340882e22a6dfc3fe31d2a8f8929c6aeae1db70a674066025feb521"
+  },
+  "layers.1.mixer.experts.98.down_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 4975971472,
+   "size": 5505024,
+   "shape": [
+    1024,
+    2688
+   ],
+   "dtype": "BF16",
+   "sha256": "b1cdb53312d16b35bb5bff348b232963d8efeb72384e822dedee2b9d52fd59ed"
+  },
+  "layers.1.mixer.experts.98.up_proj.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 4981476496,
+   "size": 5505024,
+   "shape": [
+    2688,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "6cac24216dd3b28f09328edd0c986f000d92eb9630b07cda699dd1831d104048"
+  },
+  "layers.1.mixer.fc1_latent_proj.weight": {
+   "file": "model-00002-of-00050.safetensors",
+   "offset": 1932376920,
+   "size": 8388608,
+   "shape": [
+    1024,
+    4096
+   ],
+   "dtype": "BF16",
+   "sha256": "240609fa37f054ce6d80dbd3342047f3261eb976048fd317cf7df761183e22e2"
+  },
+  "layers.1.mixer.fc2_latent_proj.weight": {
+   "file": "model-00002-of-00050.safetensors",
+   "offset": 1940765528,
+   "size": 8388608,
+   "shape": [
+    4096,
+    1024
+   ],
+   "dtype": "BF16",
+   "sha256": "9e309628e41598897ef41d62a976247b09b2ca3866859736b6a43edbfd267071"
+  },
+  "layers.1.mixer.gate.e_score_correction_bias": {
+   "file": "model-00002-of-00050.safetensors",
+   "offset": 111448,
+   "size": 2048,
+   "shape": [
+    512
+   ],
+   "dtype": "F32",
+   "sha256": "0b1f9b267c9ba66a0bfd64144d1376fe9603d0329d432f87db514c82fea6e2c0"
+  },
+  "layers.1.mixer.gate.weight": {
+   "file": "model-00002-of-00050.safetensors",
+   "offset": 1949154136,
+   "size": 4194304,
+   "shape": [
+    512,
+    4096
+   ],
+   "dtype": "BF16",
+   "sha256": "5aed2660f094707243846d0108b982f59e8c2e4cf5f8011078f37a132cb94e3d"
+  },
+  "layers.1.mixer.shared_experts.down_proj.weight": {
+   "file": "model-00002-of-00050.safetensors",
+   "offset": 1953348440,
+   "size": 44040192,
+   "shape": [
+    4096,
+    5376
+   ],
+   "dtype": "BF16",
+   "sha256": "7e31e54bf524fc64eb66fabff49648e2b9b808b87eadf19718beaafe8d4c6ee0"
+  },
+  "layers.1.mixer.shared_experts.up_proj.weight": {
+   "file": "model-00002-of-00050.safetensors",
+   "offset": 1997388632,
+   "size": 44040192,
+   "shape": [
+    5376,
+    4096
+   ],
+   "dtype": "BF16",
+   "sha256": "97112c502cf7e5e85b69b0f420185dae64e5b73fb0f3d4c2dd6ac3bfee2ea67b"
+  },
+  "layers.1.norm.weight": {
+   "file": "model-00001-of-00050.safetensors",
+   "offset": 4997991568,
+   "size": 8192,
+   "shape": [
+    4096
+   ],
+   "dtype": "BF16",
+   "sha256": "c4d115cbd4e066b2ffd14bfc20d8ff5a9550f05a067ad639d152957e29ae4c40"
+  }
+ }
+}

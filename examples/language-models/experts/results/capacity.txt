@@ -1,0 +1,15 @@
+4 2 subsets 6 stored 25165824 active 12582912 router 8192
+8 4 subsets 70 stored 25165824 active 12582912 router 16384
+7 3 subsets 35 stored 25165824 active 12582912 router 14336
+all ABCDE ACF BE DF overflow [] y [0.8, 2.6, 0.65, 1.7, 2.5, -0.4]
+drop ABC ACF BE DF overflow [(3, 0), (4, 0)] y [0.8, 2.6, 0.65, 0.1, 1.0, -0.4]
+renorm ABC ACF BE DF overflow [(3, 0), (4, 0)] y [0.8, 2.6, 0.65, 0.5, 4.0, -0.4]
+redirect ABC ACF BED DFE overflow [(3, 0), (4, 0)] y [0.8, 2.6, 0.65, 1.666667, 2.833333, -0.4]
+all EDCBA FCA EB FD overflow [] y [0.8, 2.6, 0.65, 1.7, 2.5, -0.4]
+drop EDC FCA EB FD overflow [(1, 0), (0, 0)] y [-0.4, 1.2, 0.65, 1.7, 2.5, -0.4]
+drop ABCDE ACF BE DF overflow [] y [0.8, 2.6, 0.65, 1.7, 2.5, -0.4]
+only F changes, scores [7, 1, 3, 2]
+drop ABC AC BEF D overflow [(3, 0), (4, 0), (5, 0)] y [0.8, 2.6, 0.65, 0.1, 1.0, 1.2]
+D drop 0.1 -> 0.1
+redirect ABC ACD BEF DEF overflow [(3, 0), (4, 0), (5, 0)] y [0.8, 2.6, 0.65, 0.2, 2.833333, 2.6]
+D redirect 1.666667 -> 0.2

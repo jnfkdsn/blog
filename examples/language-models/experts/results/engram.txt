@@ -1,0 +1,10 @@
+(4, 5, 6) [1, 4, 1, 10]
+(4, 4, 6) [1, 6, 4, 0]
+(4, 12, 6) [1, 4, 6, 11]
+absolute addresses [[3, 8, 15, 26], [2, 10, 13, 35], [3, 8, 16, 27], [2, 11, 15, 24], [1, 9, 13, 33]] [[1, 11, 18, 29], [3, 8, 15, 26], [3, 8, 14, 23], [2, 11, 15, 24], [1, 9, 13, 33]]
+demo False gates 0.880797 0.119203 direct delta 4.01282 output delta 4.01281
+reset last convolution delta 1.280741
+demo True gates 0.804429 0.195571 direct delta 3.208066 output delta 3.208062
+reset last convolution delta 1.280741
+stream and full sequence agree for 15 rows
+row gradients [3.0, 1.0, 1.0, 1.0] [3.0, 2.0, 2.0, 2.0]

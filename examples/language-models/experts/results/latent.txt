@@ -1,0 +1,5 @@
+width=4096 k=22 stored=11274289152 active=484442112 proj=0 gate=2097152 roundtrip_KiB=352
+width=1024 k=22 stored=2818572288 active=121110528 proj=8388608 gate=2097152 roundtrip_KiB=88
+width=4096 k=6 stored=2818572288 active=132120576 proj=0 gate=524288 roundtrip_KiB=96
+width=1024 k=24 stored=2818572288 active=132120576 proj=8388608 gate=2097152 roundtrip_KiB=96
+compressed [[1.0, 1.0], [1.0, 1.0]] selected [0, 1] outputs [[1.0, 1.0, 2.0], [1.0, 2.0, 3.0]]
