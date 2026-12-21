@@ -10,6 +10,7 @@ position | table indices | norm(du) | norm(dz) | value to e | key to e | query t
 6 [3, 8, 20, 25] 1.789804 8.319862e-05 0.644189 6.06961e-05 0.0002072291
 9 [3, 7, 20, 23] 0.7245851 9.682633e-06 0.6185908 1.847236e-05 1.08676e-05
 12 [1, 9, 13, 33] 7.414457 0.05910405 2.482418 0.06038864 0.0399254
+row 9 mean square=0.10352951 radial factor=9.6581485e-05 dz=-9.6826326e-06
 nonzero du at [3, 6, 9, 12]
 unique table rows used by 4 queries 14
 6 to table[20] [-0.3196584, 0.2933968]

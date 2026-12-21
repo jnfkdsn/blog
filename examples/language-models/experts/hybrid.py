@@ -50,7 +50,7 @@ def relu2(x, w):
     return w["down_proj.weight"] @ (w["up_proj.weight"] @ x).relu().square()
 
 
-def n_branches(r, w, ids, coeff):
+def n_branches(r, w, ids, coeff, *, report=True):
     v = w["fc1_latent_proj.weight"] @ r
     expand = w["fc2_latent_proj.weight"]
     rows = torch.stack([relu2(v, select(w, f"experts.{i}.")) for i in ids])
@@ -59,7 +59,8 @@ def n_branches(r, w, ids, coeff):
     early = coeff @ (rows @ expand.T)
     diff = (early - routed).norm() / routed.norm()
     assert diff < 1e-5
-    print(f"  latent_norm={v.norm():.7f} expand_early_relative={diff:.3g}")
+    if report:
+        print(f"  latent_norm={v.norm():.7f} expand_early_relative={diff:.3g}")
     return routed, relu2(r, select(w, "shared_experts."))
 
 

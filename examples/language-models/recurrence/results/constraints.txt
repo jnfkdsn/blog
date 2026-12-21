@@ -1,0 +1,16 @@
+rank K / [K,V] 2 3
+minimum norm LS tensor([[0.8800, 0.8400]]) predictions tensor([[0.8800, 0.8400, 1.2000]]) squared error 0.08
+writes [0, 1, 2] tensor([[0.7600, 0.6800]]) squared error 0.16
+writes [2, 1, 0] tensor([[1., 1.]]) squared error 0.16
+rank K / [K,V] 2 2
+minimum norm LS tensor([[1.0000, 1.0000]]) predictions tensor([[1.0000, 1.0000, 1.4000]]) squared error 0.0
+writes [0, 1, 2] tensor([[1., 1.]]) squared error 0.0
+writes [2, 1, 0] tensor([[1., 1.]]) squared error 0.0
+rank K / [K,V] 2 3
+minimum norm LS tensor([[ 1.0000,  1.0000],
+        [ 2.1800, -0.7600]]) predictions tensor([[ 1.0000,  1.0000,  1.4000],
+        [ 2.1800, -0.7600,  0.7000]]) squared error 0.18
+writes [0, 1, 2] tensor([[ 1.0000,  1.0000],
+        [ 2.3600, -0.5200]]) squared error 0.36
+writes [2, 1, 0] tensor([[ 1.,  1.],
+        [ 2., -1.]]) squared error 0.36

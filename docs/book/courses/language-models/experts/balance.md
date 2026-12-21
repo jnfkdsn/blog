@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-20
+updated: 2026-12-21
 description: 由 Switch 的负载和平均概率推导梯度，比较批与序列的统计差异。观察选择偏置如何改变下一批的分配及振荡。
 keywords: MoE、Switch Transformer、辅助损失、DeepSeek-V3、专家偏置、负载均衡
 pageClass: compact-tables
@@ -69,6 +69,32 @@ $$
 
 若把偏置直接加到参与混合的分数里，只要改动的是入选项，就可能在名单不变时改变输出。读[参考实现的 Gate](https://github.com/deepseek-ai/DeepSeek-V3/blob/9b4e9788e4a3a731f7567338ed15d3ec549ce03b/inference/model.py#L540)时，可以追踪保存的原始分数最后在哪里被取回。
 
+## Softmax 与 Sigmoid 路由的平移和梯度
+
+即使去掉选择偏置，Sigmoid 再归一化与第 30 章的 Softmax 仍有差别。沿用上面三个原分数，取 $z_i=\log(s_i/(1-s_i))$ 作为两种路由器的共同输入。现在给**每一个** $z_i$ 加上 $\log 2$。两种路由都仍选前两位。
+
+| 归一化方法 | 原来两项的权重 | 平移后的权重 |
+|---|---|---|
+| 入选项上做 Softmax | 0.7660、0.2340 | 0.7660、0.2340 |
+| Sigmoid 后在入选项内归一 | 0.5926、0.4074 | 0.5561、0.4439 |
+
+Softmax 的两个分子都乘 2，公共因子被分母约掉。Sigmoid 满足 $\sigma(z+\log 2)=2s/(1+s)$。$s$ 越接近 1，相对增幅就越小。若继续大幅上移，所有 Sigmoid 分数都趋近于 1，固定名单内的权重就趋于均匀。
+
+梯度也能看出这种差别。固定入选集合 $S$，记 $Z=\sum_{i\in S}s_i$、$w_i=s_i/Z$，混合输出 $y=\sum_{i\in S}w_i e_i$，上游梯度为 $g$。先对某个入选者的原分数求导。分子改变带来 $e_j/Z$，分母改变带来 $-y/Z$。于是
+
+$$
+\begin{aligned}
+\frac{\partial L}{\partial s_j}
+&=\frac{g^\top(e_j-y)}{Z},\\
+\frac{\partial L}{\partial z_j}
+&=w_j(1-s_j)\,g^\top(e_j-y).
+\end{aligned}
+$$
+
+第二行使用了 $s'_j=s_j(1-s_j)$。换成指数分子，$s'_j=s_j$，就回到 [Softmax 的公式](./gradient.md)。Sigmoid 多出的 $1-s_j$ 会削弱已饱和分数的局部梯度。两种写法在本节的集合内归一条件下，都不会给未入选的 logit 直接任务梯度。这里未计整体缩放、其他损失和共享输入的梯度。
+
+最后只给第三位一个 $0.045$ 的**选择偏置**。原始 Sigmoid 分数里第二和第三位相差 $0.05$，平移后差距缩小到约 $0.0430$。于是第三位反超，混合时仍未使用偏置。讨论平移是否影响路由，要分开检验名单与权重。[解析梯度与自动求导](../../../../../examples/language-models/experts/scores.py) · [两组平移结果](../../../../../examples/language-models/experts/results/scores.txt)
+
 ## 批间反馈的速度与稳定性
 
 一次训练步结束，比较实际负载 $n_i$ 与目标均值 $\bar n=Tk/N$，过载者减去 $\gamma$，不足者加上 $\gamma$，相等时保持。下一步才使用更新后的偏置。仅靠这条反馈，本步中靠后的输入不会反过来改变本步较早位置的选择。
@@ -84,4 +110,4 @@ $$
 
 DeepSeek-V3 同时保留一项很弱的**序列级**辅助损失，约束单条序列内的极端集中。报告式 17–20 用原分数的前 $k$ 名统计次数，再以 $N/(kT)$ 缩放，对每行的原始 Sigmoid 分数按全体总和归一化再取均值。这里的分数和统计单位都与开头的 Switch 例子有别。名称中的“无辅助损失”指主要的批级均衡办法。推理读取训练好的偏置，也不能据此断定服务引擎会根据在线队列实时更新它。
 
-[辅助梯度、非均匀反例和偏置轨迹](../../../../../examples/language-models/experts/results/balance.txt) · [另一种条件参数，按词元后缀查表](./address.md)
+[辅助梯度、非均匀反例和偏置轨迹](../../../../../examples/language-models/experts/results/balance.txt) · [路由器和专家一起训练时，分工怎样形成](./specialization.md)

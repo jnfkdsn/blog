@@ -70,9 +70,9 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [第 19–23 章的六个程序](../../../examples/language-models/history/README.md)可以改变两层注意力的窗口、比较 MLA 的两种算法，或追踪索引器和分组压缩器。只有 DeepSeek-V2-Lite 首层复算需要另取权重。
 
-[第 24–29 章的递推实验](../../../examples/language-models/recurrence/README.md)先在 CPU 上推算线性注意力、Mamba 和分块 Delta 更新。要核对真实模型，可另取 Qwen3.5-0.8B 权重，比较整段、追加与分叉的逐层结果。
+[第 24–29 章的递推实验](../../../examples/language-models/recurrence/README.md)在 CPU 上求最小状态维度，生成 S4 卷积核，比较线性记忆的在线写入和全局拟合，再验证 Mamba-2 与分块 Delta 更新。要核对真实模型，可另取 Qwen3.5-0.8B 权重，比较整段、追加与分叉的逐层结果。
 
-[第 30–33 章的混合专家与条件记忆实验](../../../examples/language-models/experts/README.md)可以训练路由器、改变容量、检查查表冲突与门值。可另取 Qwen3.6 或 Nemotron 3 Super 的局部权重，在 CPU 上比较两条前缀的首个专家层。
+[第 30–33 章的混合专家与条件记忆实验](../../../examples/language-models/experts/README.md)可以联合训练路由器和专家、改变容量、检查查表冲突与门值。可另取 Qwen3.6 或 Nemotron 3 Super 的局部权重，沿位置追踪地名变化怎样传到路由器，再单独替换一份递推状态。
 
 ### 大模型推理原理 {#inference}
 

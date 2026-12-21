@@ -32,9 +32,9 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 
 研究长上下文，可以从[位置插值](./history/extension.md)和[滑动窗口](./history/window.md)开始。关心缓存，可以对照 [MLA 的低秩表示](./history/latent.md)与[首层的两种实现](./history/lite.md)。要读组合多种机制的架构，先分清[按内容选择](./history/selection.md)、[按组压缩](./history/pool.md)和[跨层共享](./history/sharing.md)。
 
-若想理解矩阵状态，可以从[核化线性注意力](./recurrence/kernel.md)出发，经[状态空间模型](./recurrence/response.md)读到 [Mamba-2 的对偶推导](./recurrence/duality.md)和 [Delta Rule](./recurrence/delta.md)。熟悉递推公式后，也可直接核对 [Qwen3.5 的 24 层主干](./recurrence/hybrid.md)，或排查[多行追加的分布偏差](./recurrence/append.md)。
+若想理解矩阵状态，可以从[核化线性注意力](./recurrence/kernel.md)出发，沿[最小实现](./recurrence/realization.md)读到 [Mamba-2 的跨边界秩](./recurrence/duality.md)，也可以研究 [HiPPO 与 S4](./recurrence/structured.md) 怎样表示历史，或用[多键约束](./recurrence/interpolation.md)判断 Delta Rule 能同时记住什么。熟悉递推公式后，也可直接核对 [Qwen3.5 的 24 层主干](./recurrence/hybrid.md)，或排查[多行追加的分布偏差](./recurrence/append.md)。
 
-研究条件计算，可以先推导[专家路由的梯度](./experts/gradient.md)，再比较[负载均衡的两种做法](./experts/balance.md)和 [Engram 查表](./experts/address.md)。想先读真实模型，可直接从[两份层表](./experts/qwen.md)进入，沿着 [Nemotron 的降维与共享分支](./experts/nemotron.md)读到[替换实验](./experts/intervention.md)。
+研究条件计算，可以先推导[专家路由的梯度](./experts/gradient.md)，再用[联合训练](./experts/specialization.md)检验负载均衡和专家分工的关系，或转向 [Engram 查表](./experts/address.md)。想先读真实模型，可直接从[两份层表](./experts/qwen.md)进入，沿着[两条前缀的逐位置差异](./experts/propagation.md)读到[专家替换实验](./experts/intervention.md)。
 
 <!-- chapters -->
 
@@ -167,12 +167,14 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 <!-- chapter 24 核化线性注意力的递推推导 -->
 
 - [第 24 章 · 1　核化线性注意力的矩阵状态与归一化](./recurrence/kernel.md)　从因果注意力的分子和分母出发，推导能够留给未来查询的两份状态，分析重复键、写入顺序与状态容量。
-- [第 24 章 · 2　在线 Softmax 与随机特征近似的区别](./recurrence/softmax.md)　证明固定宽度的内积为何无法精确表示任意长度的指数核，比较在线归约、随机特征和因果递推中的误差来源。
+- [第 24 章 · 2　Softmax 注意力的精确归约与随机特征近似](./recurrence/softmax.md)　证明固定宽度的内积为何无法精确表示任意长度的指数核，比较在线归约、随机特征和因果递推中的误差来源。
 
 <!-- chapter 25 状态空间模型的递推与卷积表示 -->
 
 - [第 25 章 · 1　线性状态空间模型的脉冲响应与因果卷积](./recurrence/response.md)　从一次脉冲追踪输入的影响，推导状态空间递推的卷积形式，辨别初始状态、直接通路和时不变条件。
-- [第 25 章 · 2　连续系统的离散化、记忆时间与输入相关转移](./recurrence/steps.md)　推导零阶保持离散化与指数衰减的半衰期，观察矩阵的瞬态放大，以及选择性转移怎样打破固定卷积核。
+- [第 25 章 · 2　状态的可控性、可观性与最小实现](./recurrence/realization.md)　从两条衰减曲线推导跨时间的 Hankel 矩阵，证明零初态下复现全部输入输出所需的最小线性状态维度。
+- [第 25 章 · 3　连续系统的离散化、记忆时间与输入相关转移](./recurrence/steps.md)　推导零阶保持离散化与指数衰减的半衰期，观察矩阵的瞬态放大，以及选择性转移怎样打破固定卷积核。
+- [第 25 章 · 4　HiPPO 的历史投影与 S4 的长卷积核](./recurrence/structured.md)　从历史均值和趋势推导 LegS 的前两个坐标，区分变长区间与指数加权。再用有限生成函数、对角加低秩结构复算 S4 卷积核。
 
 <!-- chapter 26 Mamba 的选择性递推与 Mamba-2 的状态空间对偶 -->
 
@@ -183,19 +185,20 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 <!-- chapter 27 Delta Rule 与 Gated DeltaNet -->
 
 - [第 27 章 · 1　Delta Rule 的定向写入与相似键干扰](./recurrence/delta.md)　把键值记忆看作一步在线回归，推导误差修正、单位键覆盖、步长条件和相似键的读出偏移。
-- [第 27 章 · 2　Gated DeltaNet 的遗忘门与定向修正](./recurrence/gated.md)　分解门控 Delta 更新在键方向与正交方向的作用，推导保留系数、更新顺序以及一层网络里的输出门。
+- [第 27 章 · 2　线性记忆的容量、键值约束与最小二乘解](./recurrence/interpolation.md)　判断多组键值能否同时精确读出，推导不可消除的误差，比较全局拟合与按顺序写入的结果。
+- [第 27 章 · 3　Gated DeltaNet 的遗忘门与定向修正](./recurrence/gated.md)　分解门控 Delta 更新在键方向与正交方向的作用，推导保留系数、更新顺序以及一层网络里的输出门。
 
 <!-- chapter 28 递推模型的前缀扫描与分块计算 -->
 
 - [第 28 章 · 1　仿射递推的有序前缀扫描](./recurrence/scan.md)　从组合两段历史推导并行前缀扫描，解释结合律、求所有前缀的工作量以及稠密状态转移的代价。
-- [第 28 章 · 2　分块 Delta 更新的下三角方程](./recurrence/triangular.md)　从块内各次写入的预测误差出发，导出带遗忘门的单位下三角系统，对照实际代码中的两组预计算和出口。
+- [第 28 章 · 2　Gated DeltaNet 的分块计算与下三角求解](./recurrence/triangular.md)　从块内各次写入的预测误差出发，导出带遗忘门的单位下三角系统，对照实际代码中的两组预计算和出口。
 - [第 28 章 · 3　跨块梯度、状态覆盖与历史恢复](./recurrence/boundary.md)　由状态转移的转置推导跨块反向传播，比较传递、截断和重置，并分析递推矩阵能否回退到旧前缀。
 
 <!-- chapter 29 Qwen3.5 的混合注意力主干 -->
 
 - [第 29 章 · 1　Qwen3.5 的递推层、门控全注意力与文本主干](./recurrence/hybrid.md)　从 Qwen3.5-0.8B 的层表和权重还原 24 层文本计算，核对两种混合层、部分旋转、门控、前馈与词表分布。
 - [第 29 章 · 2　混合模型的 KV 增量、固定状态与读出计算量](./recurrence/account.md)　逐项核算 Qwen3.5 和 Qwen2.5 的常规 KV、递推矩阵与卷积窗口，解释每位置同为 12 KiB 时为何点积量不同。
-- [第 29 章 · 3　Qwen3.5 的单步与多步追加为何出现不同结果](./recurrence/append.md)　在固定权重上核对两版 Transformers 的整段、单行与两行追加，逐层定位卷积和递推状态的遗漏，并验证后继预测。
+- [第 29 章 · 3　Qwen3.5 多行追加的状态传递与版本差异](./recurrence/append.md)　在固定权重上核对两版 Transformers 的整段、单行与两行追加，逐层定位卷积和递推状态的遗漏，并验证后继预测。
 - [第 29 章 · 4　混合模型的前缀分叉、快照与重放](./recurrence/fork.md)　在 Qwen3.5 真权重上从同一前缀执行两条续写，比较保存、重放与只截短 KV 三种处理，并区分正确计算与正确作答。
 
 ### MoE 路由与条件参数
@@ -212,20 +215,22 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 - [第 31 章 · 1　专家粒度、共享分支与激活参数量](./experts/granularity.md)　固定总中间宽度与每次激活宽度，比较粗粒度、细粒度和共享专家。由一批请求的专家并集估算权重覆盖。
 - [第 31 章 · 2　专家重排、容量上限与溢出处理](./experts/capacity.md)　从六行输入构造十二条专家调用，恢复每个位置的输出，比较保留、丢弃、重新归一化与转发的结果。
 - [第 31 章 · 3　MoE 负载均衡的辅助损失与路由偏置](./experts/balance.md)　由 Switch 的负载和平均概率推导梯度，比较批与序列的统计差异。观察选择偏置如何改变下一批的分配及振荡。
+- [第 31 章 · 4　MoE 联合训练中的专家分工与样本分配](./experts/specialization.md)　从相同的专家参数出发，逐步计算路由与专家的相互影响。比较相同负载下的不同功能，以及长期没有训练样本的专家。
 
 <!-- chapter 32 Engram 条件记忆与哈希查表 -->
 
 - [第 32 章 · 1　Engram 怎样用词元后缀查找参数](./experts/address.md)　从单词嵌入扩展到多阶后缀表。逐步算出词元压缩、局部行号和真实表行，区分规范化合并与哈希冲突。
 - [第 32 章 · 2　Engram 的上下文门控与因果短卷积](./experts/memory.md)　固定全部查表结果，只改主干查询，对照论文与演示代码的门值。继续推导卷积需要保留的历史和增量恢复条件。
 - [第 32 章 · 3　Engram 的反向传播与共享表项的梯度](./experts/credit.md)　沿末行交叉熵反推卷积、门和值，解释旧位置的值和门为何收到强弱不同的梯度，并复算发生冲突的一行。
-- [第 32 章 · 4　条件记忆的更新来源与稀疏参数分配](./experts/allocation.md)　比较 Engram、请求内状态和外部资料怎样更新。读懂论文的参数预算、层位消融与主机卸载实验，不把表容量误作每步流量。
+- [第 32 章 · 4　Engram 的参数记忆与稀疏容量分配](./experts/allocation.md)　比较 Engram、请求内状态和外部资料怎样更新。读懂论文的参数预算、层位消融与主机卸载实验，不把表容量误作每步流量。
 
 <!-- chapter 33 Qwen3.6-35B-A3B 与 Nemotron 3 Super 的混合架构 -->
 
 - [第 33 章 · 1　Qwen3.6 的混合注意力、专家选择与共享门](./experts/qwen.md)　由 40 层文本配置追踪真实前缀的 Gated DeltaNet、路由专家与共享分支，解释为什么名单相同，写回结果仍不同。
 - [第 33 章 · 2　Nemotron 3 Super 的 Mamba-2 与 LatentMoE](./experts/nemotron.md)　从 88 层的真实配置和矩阵形状确定打分、缩维、专家混合和升维的先后次序，复算同一对输入的前两层。
-- [第 33 章 · 3　从真实权重分离专家输入、混合系数与名单的影响](./experts/intervention.md)　针对两组模型的受控替换实验，解释专家名次与向量贡献的差异，比较两条干预顺序并检查结论边界。
-- [第 33 章 · 4　LatentMoE 的表达约束、参数量与分发数据量](./experts/payload.md)　从公共投影的零空间和列空间说明表达约束。分别固定与增加 Top-k，核算每层参数和分发、回收的激活字节。
+- [第 33 章 · 3　短卷积窗口之外的递推状态与专家路由](./experts/propagation.md)　沿两条八词元前缀比较 Qwen3.6 和 Nemotron 的卷积、递推矩阵、路由输入和专家名单，再分开检验末步状态和更早的写入来源。
+- [第 33 章 · 4　专家输入、路由分数与入选集合的对照实验](./experts/intervention.md)　针对两组模型的受控替换实验，解释专家名次与向量贡献的差异，比较两条干预顺序并检查结论边界。
+- [第 33 章 · 5　LatentMoE 的表达约束、参数量与分发数据量](./experts/payload.md)　从公共投影的零空间和列空间说明表达约束。分别固定与增加 Top-k，核算每层参数和分发、回收的激活字节。
 
 <!-- /chapters -->
 

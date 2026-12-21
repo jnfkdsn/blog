@@ -91,13 +91,15 @@ test('language-model concepts can be found at the section that explains them', (
     sharing: ['信息路径', '共享'], reuse: ['候选块', '上限'],
     kernel: ['核特征', '复杂度'], softmax: ['在线 Softmax', '随机特征'],
     response: ['脉冲', '初始状态'], steps: ['保留率', '半衰期'],
+    realization: ['Hankel', '内部坐标'], structured: ['投影', 'S4'],
     mamba: ['短卷积', '写入向量'], duality: ['下三角矩阵', '秩'], blocks: ['块内输出', '块间递推'],
-    delta: ['平方误差', '稳定性'], gated: ['旧状态', '递推核心'],
+    interpolation: ['最小二乘', '键值表'], delta: ['平方误差', '稳定性'], gated: ['旧状态', '递推核心'],
     scan: ['复合', '前缀'], triangular: ['求解', '预测'], boundary: ['反向传播', '撤销'],
     hybrid: ['层表', '输出门'], account: ['常规 KV', '乘法'],
     append: ['读取历史', '后继输入'], fork: ['截短', '重放'],
     router: ['路由器', 'SwiGLU'], gradient: ['混合权重', '有限差分'], learning: ['路由矩阵', '归一化顺序'],
     granularity: ['激活宽度', '共享专家'], capacity: ['溢出', '转发'], balance: ['辅助损失', '选择偏置'],
+    specialization: ['样本', '负载'], propagation: ['地名', '入口状态'],
     address: ['后缀', '冲突'], memory: ['Sigmoid', '短卷积'],
     credit: ['末行损失', '梯度'], allocation: ['外部资料', '计算预算'],
     qwen: ['层表', '共享门'], nemotron: ['共享专家', '升维'],
@@ -257,10 +259,10 @@ test('chapter numbers stay distinct from article order and supplementary materia
       .concat(['groups', 'merge', 'blueprint', 'budget', 'weights', 'parity', 'continuation'].map(n => 'checkpoint/' + n))
       .concat(['extension', 'window', 'latent', 'absorb', 'lite', 'selection', 'teacher',
         'pool', 'visibility', 'sharing', 'reuse'].map(n => 'history/' + n))
-      .concat(['kernel', 'softmax', 'response', 'steps', 'mamba', 'duality', 'blocks', 'delta', 'gated',
+      .concat(['kernel', 'softmax', 'response', 'realization', 'steps', 'structured', 'mamba', 'duality', 'blocks', 'delta', 'interpolation', 'gated',
         'scan', 'triangular', 'boundary', 'hybrid', 'account', 'append', 'fork'].map(n => 'recurrence/' + n))
-      .concat(['router', 'gradient', 'learning', 'granularity', 'capacity', 'balance', 'address',
-        'memory', 'credit', 'allocation', 'qwen', 'nemotron', 'intervention', 'payload'].map(n => 'experts/' + n)))
+      .concat(['router', 'gradient', 'learning', 'granularity', 'capacity', 'balance', 'specialization', 'address',
+        'memory', 'credit', 'allocation', 'qwen', 'nemotron', 'propagation', 'intervention', 'payload'].map(n => 'experts/' + n)))
   assert.deepEqual(lm.map(p => p.entry.text.split('　')[0]),
     ['第 1 章', '第 2 章', '第 3 章 · 1', '第 3 章 · 2', '第 4 章 · 1', '第 4 章 · 2',
      '第 5 章 · 1', '第 5 章 · 2', '第 6 章 · 1', '第 6 章 · 2', '第 7 章',
@@ -272,15 +274,15 @@ test('chapter numbers stay distinct from article order and supplementary materia
      '第 19 章 · 1', '第 19 章 · 2', '第 20 章 · 1', '第 20 章 · 2', '第 20 章 · 3',
      '第 21 章 · 1', '第 21 章 · 2', '第 22 章 · 1', '第 22 章 · 2', '第 23 章 · 1', '第 23 章 · 2',
      '第 24 章 · 1', '第 24 章 · 2',
-     '第 25 章 · 1', '第 25 章 · 2',
+     '第 25 章 · 1', '第 25 章 · 2', '第 25 章 · 3', '第 25 章 · 4',
      '第 26 章 · 1', '第 26 章 · 2', '第 26 章 · 3',
-     '第 27 章 · 1', '第 27 章 · 2',
+     '第 27 章 · 1', '第 27 章 · 2', '第 27 章 · 3',
      '第 28 章 · 1', '第 28 章 · 2', '第 28 章 · 3',
      '第 29 章 · 1', '第 29 章 · 2', '第 29 章 · 3', '第 29 章 · 4',
      '第 30 章 · 1', '第 30 章 · 2', '第 30 章 · 3',
-     '第 31 章 · 1', '第 31 章 · 2', '第 31 章 · 3',
+     '第 31 章 · 1', '第 31 章 · 2', '第 31 章 · 3', '第 31 章 · 4',
      '第 32 章 · 1', '第 32 章 · 2', '第 32 章 · 3', '第 32 章 · 4',
-     '第 33 章 · 1', '第 33 章 · 2', '第 33 章 · 3', '第 33 章 · 4'])
+     '第 33 章 · 1', '第 33 章 · 2', '第 33 章 · 3', '第 33 章 · 4', '第 33 章 · 5'])
   const core = order('traditional-compiler', ['frontend/source-to-function',
     'frontend/tokens', 'frontend/automata', 'frontend/scanner',
     'frontend/prediction', 'frontend/descent', 'frontend/binding-power', 'frontend/diagnostics',
@@ -355,7 +357,7 @@ test('the directory and collapsed chapters only contain published articles', () 
   const dir = 'book/courses/traditional-compiler/'
   const core = catalog.find(c => c.slug === 'traditional-compiler')
   const lm = catalog.find(c => c.slug === 'language-models')
-  assert.equal(lm.articles, 78)
+  assert.equal(lm.articles, 83)
   assert.equal(lm.scope, '第 1–33 章')
   assert.equal(lm.chapters, 33)
   assert.equal(core.articles, 79)

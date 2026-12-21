@@ -2,7 +2,7 @@
 
 第 24–29 章的实验。从语言模型实验包或 blog 仓库根目录进入 `examples/language-models/recurrence`。每个程序的结果都在 [results](./results/) 中。第 24–28 章只用生成的输入和参数，读第 29 章也可以直接对照随包记录。
 
-## 六个 CPU 实验
+## 九个 CPU 实验
 
 本次使用 Python 3.12.4 和 PyTorch 2.7.1+cpu。在独立环境可用 `python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu`。程序用双精度，固定随机种子。不同平台的末几位可能变化。
 
@@ -10,9 +10,12 @@
 cd examples/language-models/recurrence
 python features.py
 python dynamics.py
+python realization.py
+python structured.py
 python selective.py
 python ssd.py
 python writes.py
+python constraints.py
 python chunks.py
 ```
 
@@ -20,10 +23,13 @@ python chunks.py
 |---|---|
 | [核特征](./features.py) · [结果](./results/features.txt) | 先比较同一核的显式和递推算法，再与 Softmax 比较。改变随机种子可观察扩宽时的波动。 |
 | [状态方程](./dynamics.py) · [结果](./results/dynamics.txt) | 卷积核不含直通项。把非零入口移除，观察哪些行改变。 |
+| [最小实现](./realization.py) · [结果](./results/realization.txt) | 比较两维、五维和换过坐标的状态。只把严格晚于切分的脉冲响应放进 Hankel 矩阵。 |
+| [结构化核生成](./structured.py) · [结果](./results/structured.txt) | 由前两个 LegS 坐标构成连续系统，分开计算双线性离散后的有限核和误用无限响应的差别。 |
 | [选择性递推](./selective.py) · [结果](./results/selective.txt) | 整段生成系数后显式展开，与逐步更新对照。第九项的卷积窗口相同，输出仍可能不同。 |
 | [Mamba-2 对偶](./ssd.py) · [结果](./results/ssd.txt) | 先算四步矩阵和跨切分秩，再测非零入口、尾块和中途保留率为零。 |
 | [定向更新](./writes.py) · [结果](./results/writes.txt) | 对照自动求导，改变键夹角和长度。 |
-| [分块残差](./chunks.py) · [结果](./results/chunks.txt) | 逐步、并行前缀与三角求解比较全部行、出口和梯度。后两组故意截断或清空历史。该程序从同目录的 ssd.py 引用区间乘积。 |
+| [多键约束](./constraints.py) · [结果](./results/constraints.txt) | 只改第三个目标值，再比较在线更新与伪逆解。 |
+| [分块残差](./chunks.py) · [结果](./results/chunks.txt) | 先用同一份 U、W 代入两个入口。逐步、并行前缀、三角求解与预计算比较全部行、出口和梯度。后两组故意截断或清空历史。该程序从同目录的 ssd.py 引用区间乘积。 |
 
 ## 可选的 Qwen3.5 文本主干
 

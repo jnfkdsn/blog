@@ -60,8 +60,17 @@ def run():
                   *(f"{arr[i].norm():.7g}" for arr in (g,dz,via_value,via_key,query)))
         active = (g.norm(dim=1)>0).nonzero().flatten().tolist()
         assert active == times
+        # For the old row 9, only the convolution uses u. Differentiate by
+        # scaling u radially. dz = (1-alpha) * (dL/dN)^T J_N(u) u.
+        m = u[9].square().mean()
+        factor = 1e-5 / (m + 1e-5)
+        via_scale = (1-gate[9]) * ((taps[2]*db) @ (factor*rms(u[9])))
+        torch.testing.assert_close(via_scale, dz[9], atol=1e-12, rtol=1e-10)
+        print(f"row 9 mean square={m.item():.8g} radial factor={factor.item():.8g} dz={via_scale.item():.8g}")
         print("nonzero du at", active)
         print("unique table rows used by 4 queries", address[times].unique().numel())
+        assert address[6,0] == address[9,0] == 3
+        torch.testing.assert_close(dt[3], de[6,:2]+de[9,:2])
         for i in (6,9):
             assert address[i,2] == 20
             print(i, "to table[20]", [round(v,7) for v in de[i,4:6].tolist()])

@@ -38,6 +38,27 @@ def triangular(q, k, v, a, b, s):
     return y, p[-1]*s + k.T @ (decay[-1, :, None]*e)
 
 
+def prepare(q, k, v, a, b):
+    # Factor the same block once for any incoming state.
+    decay = products(a)
+    p = a.cumprod(0)[:, None]
+    h = ((b[:, None]*decay)*(k @ k.T)).tril(-1)
+    rhs = b[:, None]*torch.cat((v, p*k), dim=1)
+    result = torch.linalg.solve_triangular(h, rhs, upper=False, unitriangular=True)
+    u, w = result.split((v.shape[1], k.shape[1]), dim=1)
+    return u, w, p*q, (q @ k.T)*decay, p[-1], k.T*decay[-1]
+
+
+def finish(prepared, s):
+    u, w, read, local, retain, write = prepared
+    e = u - w @ s
+    return read @ s + local @ e, retain*s + write @ e
+
+
+def wy(q, k, v, a, b, s):
+    return finish(prepare(q, k, v, a, b), s)
+
+
 def blocked(q, k, v, a, b, s, width=4, mode="carry"):
     out = []
     for start in range(0, len(a), width):
@@ -67,6 +88,18 @@ def loss(y, end):
 def main():
     torch.set_num_threads(1)
     torch.set_default_dtype(torch.float64)
+    from ssd import serial as ssd
+    ones = torch.ones(2, 1)
+    v = torch.tensor([[3.], [5.]])
+    half = torch.full((2,), .5)
+    prepared = prepare(ones, ones, v, half, half)
+    print("two rows, U W", prepared[0].flatten().tolist(), prepared[1].flatten().tolist())
+    for h in (0., 1.):
+        start = torch.tensor([[h]])
+        gdn = finish(prepared, start)
+        torch.testing.assert_close(gdn, serial(ones, ones, v, half, half, start))
+        plain = ssd(half, .5*ones, ones, v, start)
+        print("entry", h, "SSD / GDN rows", *(x[0].flatten().tolist() for x in (plain, gdn)))
     args = example()
     y, s = serial(*args)
     g = torch.autograd.grad(loss(y, s), args)
@@ -80,7 +113,7 @@ def main():
     fd = (trial(1e-5)-trial(-1e-5))/(2e-5)
     print("finite difference", fd.item())
     torch.testing.assert_close(g[2][0,0], fd, rtol=1e-5, atol=1e-9)
-    for label, fn in (("scan", scan), ("triangle", triangular), ("4+4+3", blocked),
+    for label, fn in (("scan", scan), ("triangle", triangular), ("precompute", wy), ("4+4+3", blocked),
                       ("detach", lambda *x: blocked(*x, mode="detach")),
                       ("reset", lambda *x: blocked(*x, mode="reset"))):
         z, last = fn(*args)

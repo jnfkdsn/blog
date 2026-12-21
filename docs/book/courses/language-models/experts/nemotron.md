@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-20
+updated: 2026-12-21
 description: 从 88 层的真实配置和矩阵形状确定打分、缩维、专家混合和升维的先后次序，复算同一对输入的前两层。
 keywords: Nemotron 3 Super、Mamba-2、LatentMoE、ReLU²、路由偏置、共享专家
 pageClass: compact-tables
@@ -30,7 +30,7 @@ o_t&=S_t c_t+D v_t.
 \end{aligned}
 $$
 
-$S_t$ 形状为 $64\times128$。$a_t=\exp(-\exp(A_{\log})\Delta_t)$，$D$ 是本头的直通系数。这里按[发布的 torch_forward](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16/blob/2dc98e2afe4face0e4ce40972a915c45368bd34a/modeling_nemotron_h.py#L535-L725)对带偏置的步长投影做 Softplus，再设下限 0.001。
+这里按实现的存储方向记 $S_t=H_t^\top$。第 26 章 $H_t$ 的行是 $N=128$ 个状态坐标，列是 $P=64$ 个内容通道。转置后的 $S_t$ 为 $64\times128$，因此读出写作 $S_tc_t$，写入使用 $\Delta_t v_t b_t^\top$。$a_t=\exp(-\exp(A_{\log})\Delta_t)$，$D$ 是本头的直通系数。这里按[发布的 torch_forward](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16/blob/2dc98e2afe4face0e4ce40972a915c45368bd34a/modeling_nemotron_h.py#L535-L725)对带偏置的步长投影做 Softplus，再设下限 0.001。
 
 合并各头后先乘 SiLU 门，再按 8 组做 RMSNorm，投影回 4096 维并加上输入。这个门与 Qwen 递推层中先归一化再乘的门次序不同。第 1 层 E 对新的残差 $h$ 再做自己的归一化，得到 $x$。
 
@@ -82,4 +82,4 @@ $$
 
 France 句第 22 和 23 名的优先级相差约 $6.5\times10^{-5}$。打分权重在文件里已经是 BF16。保持八行输入的形状不变，只把路由输入舍入到 BF16 再转回 FP32，France 句的间隔缩到约 $4.0\times10^{-5}$，两条末行的选择都保留了下来。这个局部试验没有改变前面的 Mamba 计算、Sigmoid 的精度或矩阵累加方式，不能保证换一套设备内核仍选同一组。
 
-最醒目的变化却是路由输出的长度从 0.00706 增到 0.11634。专家输入变了，分数变了，名单也变了。要区分这些因素，可以把两个输入的计算[交叉组合](./intervention.md)，看看只换一项时结果在哪里开始分开。
+最醒目的变化却是路由输出的长度从 0.00706 增到 0.11634。专家输入变了，分数变了，名单也变了。下一篇先沿[八个位置](./propagation.md)查明历史差异怎样到达路由器。再把两个输入的计算[交叉组合](./intervention.md)，看看只换一项时路由输出会改变多少。
