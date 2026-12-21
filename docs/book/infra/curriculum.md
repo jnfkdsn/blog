@@ -6,7 +6,7 @@ pageClass: compact-tables book-catalog
 
 想知道模型从数据中学到了什么，可以从预测与误差开始。手上已经有权重，想知道一条请求为什么变慢，可以直接从[生成与并发](./paths/requests.md)进入。研究进程、存储和调度，也可以独立从[系统与平台](#系统与平台)开始。
 
-[Transformer 与现代语言模型](../courses/language-models/index.md)已可从语言建模连读到[多路残差与层间聚合](../courses/language-models/depth/streams.md)、[多词元预测与扩散语言模型](../courses/language-models/prediction/targets.md)和[多模态表示与对齐](../courses/language-models/multimodal/coordinates.md)（第 1–40 章）。研究架构可以从[真实权重](../courses/language-models/checkpoint/groups.md)、[长上下文](../courses/language-models/history/extension.md)、[递推状态](../courses/language-models/recurrence/kernel.md)或[混合专家](../courses/language-models/experts/router.md)进入。想先看执行过程，也可选读[一次前向和连续生成](../courses/workloads/index.md)。下面展开各门课的完整规划。
+[Transformer 与现代语言模型](../courses/language-models/index.md)从语言建模讲到[多路残差与层间聚合](../courses/language-models/depth/streams.md)、[多词元预测与扩散语言模型](../courses/language-models/prediction/targets.md)和[多模态表示与对齐](../courses/language-models/multimodal/coordinates.md)。第 41–42 章集中研究 [DeepSeek-V4.1-Flash](../courses/language-models/deepseek/ced.md)，从跨层读取追到[生成与分支恢复](../courses/language-models/deepseek/generate.md)。研究架构可以从[真实权重](../courses/language-models/checkpoint/groups.md)、[长上下文](../courses/language-models/history/extension.md)、[递推状态](../courses/language-models/recurrence/kernel.md)或[混合专家](../courses/language-models/experts/router.md)进入。想先看执行过程，也可选读[一次前向和连续生成](../courses/workloads/index.md)。下面展开各门课的完整规划。
 
 ## 基础与模型
 
