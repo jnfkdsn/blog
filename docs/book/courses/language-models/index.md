@@ -1,14 +1,14 @@
 ---
 area: 模型与执行
 order: 35
-description: 从句子概率与分词推到 Transformer，训练两层解码器，研究新组合上的预测、采样与搜索、KV 缓存与分块训练，核对 Qwen2.5 的真实权重和生成，再到长上下文、稀疏注意力、Mamba、Gated DeltaNet 与混合模型，深入 MoE、Engram、Qwen3.6 与 Nemotron 3 Super。
+description: 从句子概率与分词推到 Transformer，训练两层解码器，研究新组合上的预测、采样与搜索、KV 缓存与分块训练，核对 Qwen2.5 的真实权重和生成，再到长上下文、稀疏注意力、Mamba、Gated DeltaNet 与混合模型，研究 MoE、Engram、多路残差、Attention Residuals、MTP 和 LLaDA。
 ---
 
 # Transformer 与现代语言模型
 
 给语言模型一段文字，它能接着写。训练时，我们手里却只有一段段已经写完的文字。模型从哪里得到那么多道「接下来写什么」的题目，又怎样学会给所有可能的答案打分？
 
-[语言模型实验包](../../labs/index.md#language-models)包含前七个专题的程序与小模型权重。从八条短报算起只需 Python。到第四专题再按需准备外部模型。
+[语言模型实验包](../../labs/index.md#language-models)包含前九个专题的程序与小模型权重。从八条短报算起只需 Python。到第四专题再按需准备外部模型。
 
 这门课从语言模型要学的东西讲起。先用一张计数表和一个能在 CPU 上训练的小网络，弄清一项预测所需的信息。计数表保留了整个前缀，可是新组合常常查不到。小网络能处理新组合，却会因为窗口太短而丢失关键信息。第二专题把问题推远。读完好几条记录才知道要问哪一条，Transformer 怎样找回它？同样是读取前文，读一句话、写一句话和翻译一句话又有什么不同？
 
@@ -21,6 +21,10 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 第六专题研究另一种保存历史的方式。过去的内容逐步写进一个固定大小的矩阵，旧记录能保留多久？能不能改写其中一项？我们会推导这些更新怎样分块并行，再在真实的 Qwen3.5 中看它们如何与全注意力一起工作。
 
 第七专题研究模型怎样选择参数。一个位置可以只调用几位专家，也可以凭最近几个词元取出一组训练好的向量。保持末尾四个词元不变，只替换前面的一个地名，看看哪些计算会变。
+
+第八专题固定一个位置，沿深度看一层怎样读到另一层的输出。多路残差让几份表示一起向前传，层间注意力则能从更早的输出中重新选择。我们会用真实混合矩阵检查直接通路的稳定性，再推导按块读取怎样节省存储。
+
+第九专题重新打开第一章的天气短报。如果让同一个位置还要预测隔一个字的答案，模型可以多知道什么？如果先填好句尾再回头补字，哪些键值还可以沿用？同一份文字能教模型做几种不同的预测。
 
 ## 从语言建模到现代混合架构 {#从语言建模到-transformer}
 
@@ -35,6 +39,8 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 若想理解矩阵状态，可以从[核化线性注意力](./recurrence/kernel.md)出发，沿[最小实现](./recurrence/realization.md)读到 [Mamba-2 的跨边界秩](./recurrence/duality.md)，也可以研究 [HiPPO 与 S4](./recurrence/structured.md) 怎样表示历史，或用[多键约束](./recurrence/interpolation.md)判断 Delta Rule 能同时记住什么。熟悉递推公式后，也可直接核对 [Qwen3.5 的 24 层主干](./recurrence/hybrid.md)，或排查[多行追加的分布偏差](./recurrence/append.md)。
 
 研究条件计算，可以先推导[专家路由的梯度](./experts/gradient.md)，再用[联合训练](./experts/specialization.md)检验负载均衡和专家分工的关系，或转向 [Engram 查表](./experts/address.md)。想先读真实模型，可直接从[两份层表](./experts/qwen.md)进入，沿着[两条前缀的逐位置差异](./experts/propagation.md)读到[专家替换实验](./experts/intervention.md)。
+
+研究深度，可以从[多路残差](./depth/streams.md)读到 [DeepSeek-V4 的混合系数](./depth/sinkhorn.md)，或直接看 [Attention Residuals](./depth/attnres.md)。研究预测目标，可以从[多词元预测](./prediction/targets.md)转到[推理草稿](./prediction/draft.md)，也可以独立推导 [LLaDA 的去噪目标](./prediction/objective.md)。
 
 <!-- chapters -->
 
@@ -232,10 +238,40 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 - [第 33 章 · 4　专家输入、路由分数与入选集合的对照实验](./experts/intervention.md)　针对两组模型的受控替换实验，解释专家名次与向量贡献的差异，比较两条干预顺序并检查结论边界。
 - [第 33 章 · 5　LatentMoE 的表达约束、参数量与分发数据量](./experts/payload.md)　从公共投影的零空间和列空间说明表达约束。分别固定与增加 Top-k，核算每层参数和分发、回收的激活字节。
 
+### 残差流与跨层聚合
+
+
+<!-- chapter 34 多路残差流与 mHC 的双随机约束 -->
+
+- [第 34 章 · 1　多路残差流的读取、混合与写回](./depth/streams.md)　从两次残差加法推到 Hyper-Connections，沿着一个位置的多份表示，追踪每个子层的输入、直接通路和分支输出。
+- [第 34 章 · 2　mHC 的双随机约束与残差传播的范数界](./depth/stability.md)　证明固定混合为何不会放大二范数，用两条流分离均值和差异，再构造输入相关的混合检验梯度。
+- [第 34 章 · 3　DeepSeek-V4 的 Sinkhorn 迭代与真实混合矩阵](./depth/sinkhorn.md)　从打分矩阵推导交替归一化，复算 V4-Flash 第一层的读写系数与行列和，对照 V4.1 的子层间传递。
+
+<!-- chapter 35 Attention Residuals 与层间选择 -->
+
+- [第 35 章 · 1　Attention Residuals 怎样在同一位置选择不同层的输出](./depth/attnres.md)　从增量之和无法还原各项出发，推导按深度做注意力的查询、键、值和梯度，区分位置选择、跨层 KV 与层间读取。
+- [第 35 章 · 2　Block AttnRes 的块内累加与跨块读取](./depth/partition.md)　沿八个子层追踪已完成块、当前部分和及嵌入，证明按块聚合不能任意恢复块内的单层信息。
+- [第 35 章 · 3　Block AttnRes 的两阶段计算与历史存储](./depth/twophase.md)　推导跨块预计算与本块部分和的稳定合并，逐项检验前向和梯度，核算向量访问、预填充占用和流水传输。
+
+### 多词元预测与扩散语言模型
+
+
+<!-- chapter 36 多词元预测 MTP 与 DeepSeek-V3 辅助模块 -->
+
+- [第 36 章 · 1　多词元预测的并行预测头与串接条件](./prediction/targets.md)　从天气短报的联合分布推导并行预测头与串接 MTP 的最优损失，定位两者相差的条件互信息。
+- [第 36 章 · 2　DeepSeek-V3 的 MTP 模块、标签移位与共享参数](./prediction/module.md)　沿四行教师强制表构造辅助输入，追踪因果掩码、真实权重中的投影与辅助损失到主干的反向路径。
+- [第 36 章 · 3　MTP 的训练收益与推理时的草稿验证](./prediction/draft.md)　区分移除辅助模块和继续使用它提出候选，推导一次验证的接受概率，解释训练损失、分布重合与加速的关系。
+
+<!-- chapter 37 LLaDA 的离散扩散与迭代去噪 -->
+
+- [第 37 章 · 1　LLaDA 的遮盖过程与去噪训练目标](./prediction/objective.md)　从因果预测走到双向掩码预测，推导遮盖率倒数、按数量抽样和随机恢复顺序的关系，区分训练目标与序列似然。
+- [第 37 章 · 2　反向去噪中的并行采样与低置信度重遮盖](./prediction/reverse.md)　由正向遮盖时刻推导反向保留概率，枚举随机、并行和置信度恢复得到的联合分布。
+- [第 37 章 · 3　双向去噪的缓存失效与每轮计算量](./prediction/refresh.md)　训练一套两层掩码预测器，跟踪同一答案的两种恢复次序，在右侧填字后逐层检查提示的键值与预测分布。
+
 <!-- /chapters -->
 
 ## 两篇执行选讲与实验
 
 想先看注意力怎样读前文，可以直接读[Transformer 的一次前向](../workloads/decoder/forward.md)，再跟着[四次调用](../workloads/decoder/generation.md)看分数怎样变成新的输入。那两篇从已经分好的编号开始，用另一套两层模型跟踪计算和缓存。第 9 章的查表模型使用旋转位置嵌入和 17 个词表项，选讲使用绝对位置表和 32 个词表项。两套模型的编号各自独立。
 
-[第 1–4 章的复算程序](../../../../examples/language-models/text/README.md) · [第 5–10 章的实验与权重](../../../../examples/language-models/transformer/README.md) · [第 11–15 章的实验与权重](../../../../examples/language-models/generation/README.md) · [第 16–18 章的程序与实测](../../../../examples/language-models/checkpoint/README.md) · [第 19–23 章的历史表示实验](../../../../examples/language-models/history/README.md) · [第 24–29 章的递推与混合模型实验](../../../../examples/language-models/recurrence/README.md) · [第 30–33 章的路由与条件记忆实验](../../../../examples/language-models/experts/README.md) · [从连续生成到并发请求](../../infra/paths/requests.md) · [模型与推理的完整课程安排](../../infra/curriculum.md)
+[第 1–4 章的复算程序](../../../../examples/language-models/text/README.md) · [第 5–10 章的实验与权重](../../../../examples/language-models/transformer/README.md) · [第 11–15 章的实验与权重](../../../../examples/language-models/generation/README.md) · [第 16–18 章的程序与实测](../../../../examples/language-models/checkpoint/README.md) · [第 19–23 章的历史表示实验](../../../../examples/language-models/history/README.md) · [第 24–29 章的递推与混合模型实验](../../../../examples/language-models/recurrence/README.md) · [第 30–33 章的路由与条件记忆实验](../../../../examples/language-models/experts/README.md) · [第 34–35 章的层间读取实验](../../../../examples/language-models/depth/README.md) · [第 36–37 章的预测与去噪实验](../../../../examples/language-models/prediction/README.md) · [从连续生成到并发请求](../../infra/paths/requests.md) · [模型与推理的完整课程安排](../../infra/curriculum.md)

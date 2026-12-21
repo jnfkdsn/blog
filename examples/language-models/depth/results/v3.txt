@@ -1,0 +1,6 @@
+v3 15 slices 229376 bytes
+0 E=E_aux True W=W_aux True E=W False
+429 E=E_aux True W=W_aux True E=W False
+55358 E=E_aux True W=W_aux True E=W False
+final norm equal False
+one projection row 14336

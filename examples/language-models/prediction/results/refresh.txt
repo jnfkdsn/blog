@@ -1,0 +1,17 @@
+step 0 before update 2.344808
+step 159 before update 0.336354
+after 160 updates, exact masked objective per position 0.33863461
+block 4 pick 4 0.9987 始□□□止
+block 4 pick 1 0.8061 始下□□止
+block 4 pick 3 0.8654 始下□了止
+block 4 pick 2 0.6016 始下雨了止
+block 2 pick 1 0.7939 始下□□□
+block 2 pick 2 0.6376 始下雨□□
+block 2 pick 4 0.9988 始下雨□止
+block 2 pick 3 0.7870 始下雨了止
+causal True layer 1 prompt K/V changes 0.0 0.0
+causal True layer 2 prompt K/V changes 0.0 0.0
+at slot 2, P(雨) before/fresh/stale 0.929280 0.929280 0.929280, TV fresh/stale 0.00000000
+causal False layer 1 prompt K/V changes 0.0 0.0
+causal False layer 2 prompt K/V changes 0.3805539 0.2638679
+at slot 2, P(雨) before/fresh/stale 0.649656 0.601569 0.602401, TV fresh/stale 0.00083160

@@ -1,0 +1,16 @@
+given 下: Counter({('雨', '了'): 3, ('雪', '了'): 2, ('雨', '止'): 1})
+H(B) 0.636514 H(C) 0.450561 H(C|B) 0.374890 I 0.075671
+replace 2 first changed logit rows [2, 2, 1]
+replace 3 first changed logit rows [3, None, 2]
+bidirectional auxiliary leak at row 1 0.104236
+detach False sum 6.149487 /T 1.537372 /valid 2.049829
+aux-only grad lengths [0.490533, 0.17471, 1.607356, 2.181474]
+detach True sum 6.149487 /T 1.537372 /valid 2.049829
+aux-only grad lengths ['none', 0.099371, 1.607356, 2.181474]
+step 0 weighted loss before update 2.461125
+step 99 weighted loss before update 0.405779
+main rain/snow ['0.66484', '0.33096']
+雨 draft/target P(了) 0.746896 0.746169 overlap 0.999167
+fixed draft 了 random target acceptance 0.746169
+雪 draft/target P(了) 0.993295 0.993323 overlap 0.999595
+fixed draft 了 random target acceptance 0.993323

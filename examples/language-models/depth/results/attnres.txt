@@ -1,0 +1,10 @@
+scores [0.0, 0.6931468339866149, -0.6931468339866149]
+full [0.4285712446753558, 0.7142855728271863] block [0.0, 0.5]
+scores [0.0, 0.6931468339866149, -0.6931468339866149]
+full [0.4285712446753558, -0.14285691652352533] block [0.0, 0.5]
+S 1 reads [1, 2, 3, 4, 5, 6, 7, 8] total 36 final 9 max errors 0 0 vs full 0.00000
+S 3 reads [1, 2, 2, 2, 3, 3, 3, 4] total 20 final 4 max errors 4.4e-16 1.6e-15 vs full 1.07931
+S 4 reads [1, 2, 2, 2, 2, 3, 3, 3] total 18 final 3 max errors 1.1e-15 3.6e-15 vs full 1.21383
+S 8 reads [1, 2, 2, 2, 2, 2, 2, 2] total 15 final 2 max errors 1.3e-15 8e-15 vs full 0.99973
+torch.float64 s-z 6.363955 alpha 0.99828042 first coordinate: direct 0.01375663 merged 0.01375663 separate 0.01375663
+torch.bfloat16 s-z 6.375000 alpha 1.00000000 first coordinate: direct 0.01361084 merged 0.00000000 separate 0.01361084

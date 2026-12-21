@@ -6,7 +6,7 @@ pageClass: compact-tables book-catalog
 
 想知道模型从数据中学到了什么，可以从预测与误差开始。手上已经有权重，想知道一条请求为什么变慢，可以直接从[生成与并发](./paths/requests.md)进入。研究进程、存储和调度，也可以独立从[系统与平台](#系统与平台)开始。
 
-已可从[语言建模与文本表示](../courses/language-models/index.md)经[Transformer 的结构与计算](../courses/language-models/transformer/paths.md)、[训练目标、生成与增量计算](../courses/language-models/generation/training.md)、[GQA 与真实模型的权重验证](../courses/language-models/checkpoint/groups.md)、[长上下文、稀疏注意力与历史压缩](../courses/language-models/history/extension.md)、[线性注意力、状态空间模型与混合架构](../courses/language-models/recurrence/kernel.md)连读到 [MoE 路由与条件参数](../courses/language-models/experts/router.md)（第 1–33 章），或从[一次前向和连续生成](../courses/workloads/index.md)选读两篇模型执行实例。下面是完整课程规划，展开课名可查看专题、章名和小节。
+[Transformer 与现代语言模型](../courses/language-models/index.md)已可从语言建模连读到[多路残差与层间聚合](../courses/language-models/depth/streams.md)、[多词元预测与扩散语言模型](../courses/language-models/prediction/targets.md)（第 1–37 章）。研究架构可以从[真实权重](../courses/language-models/checkpoint/groups.md)、[长上下文](../courses/language-models/history/extension.md)、[递推状态](../courses/language-models/recurrence/kernel.md)或[混合专家](../courses/language-models/experts/router.md)进入。想先看执行过程，也可选读[一次前向和连续生成](../courses/workloads/index.md)。下面展开各门课的完整规划。
 
 ## 基础与模型
 

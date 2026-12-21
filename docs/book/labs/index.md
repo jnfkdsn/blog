@@ -74,6 +74,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [第 30–33 章的混合专家与条件记忆实验](../../../examples/language-models/experts/README.md)可以联合训练路由器和专家、改变容量、检查查表冲突与门值。可另取 Qwen3.6 或 Nemotron 3 Super 的局部权重，沿位置追踪地名变化怎样传到路由器，再单独替换一份递推状态。
 
+[第 34–35 章的残差实验](../../../examples/language-models/depth/README.md)检查双随机约束、两阶段层间注意力和 DeepSeek 的局部权重。[第 36–37 章](../../../examples/language-models/prediction/README.md)用同一份短报训练串接预测和双向去噪，比较两种恢复顺序与旧缓存的影响。
+
 ### 大模型推理原理 {#inference}
 
 [对着四次前向读请求](../courses/inference-systems/requests/progress.md)。先用标准库读取真实记录，改变停止条件。继续运行两层模型，检查计分、续写和取消。按[手册](../../../examples/inference-systems/README.md)选择真实权重、GPU 显存实验或 vLLM 记录。

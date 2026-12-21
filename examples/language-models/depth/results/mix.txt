@@ -1,0 +1,21 @@
+a 1.0 steps 1 streams [3.0, -1.0]
+a 1.0 steps 4 streams [3.0, -1.0]
+a 0.75 steps 1 streams [2.0, 0.0]
+a 0.75 steps 4 streams [1.125, 0.875]
+a 0.5 steps 1 streams [1.0, 1.0]
+a 0.5 steps 4 streams [1.0, 1.0]
+a 0.0 steps 1 streams [-1.0, 3.0]
+a 0.0 steps 4 streams [3.0, -1.0]
+dynamic J [[2.5, 2.5], [-1.5, -1.5]] J @ ones [5.0, -3.0]
+gap 4.0 ideal diagonal (eps=0) 0.88079708
+1 row/col 0.3026544 1.930542e-06 spectral 1.06771715
+5 row/col 0.02764011 1.037729e-06 spectral 1.00090130
+20 row/col 8.799317e-06 1.00001e-06 spectral 0.99999900
+200 row/col 1e-06 1e-06 spectral 0.99999900
+C20 [[0.8807894322600687, 0.11920176842263226], [0.11920956775017211, 0.8807972315671267]]
+gap 16.0 ideal diagonal (eps=0) 0.99966465
+1 row/col 0.3333318 1.999988e-06 spectral 1.08553577
+5 row/col 0.090902 1.111102e-06 spectral 1.01990335
+20 row/col 0.02436088 1.02561e-06 spectral 1.00510618
+200 row/col 0.002220435 1.002231e-06 spectral 1.00035971
+C20 [[0.9755946457423307, 4.44728799579484e-05], [0.02440437861971639, 0.9999545015101762]]

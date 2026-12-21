@@ -1,0 +1,12 @@
+1 sets 4 weight per set/token 1/4 contribution 0.336472
+2 sets 6 weight per set/token 1/12 contribution 0.434000
+3 sets 4 weight per set/token 1/12 contribution 0.613138
+4 sets 1 weight per set/token 1/4 contribution 1.062124
+integral, by size, by order, empty=zero 2.445734 2.445734 2.445734 1.956588
+order range 1.849329 3.304034, Jensen gap 0.094922
+KL(joint || independent) 0.075671 nats
+parallel 雨了=5/9 雨止=1/9 雪了=5/18 雪止=1/18 TV 1/9
+left 雨了=1/2 雨止=1/6 雪了=1/3 雪止=0 TV 0
+right 雨了=1/2 雨止=1/6 雪了=1/3 雪止=0 TV 0
+random 雨了=1/2 雨止=1/6 雪了=1/3 雪止=0 TV 0
+confidence 雨了=7/12 雨止=1/36 雪了=7/18 雪止=0 TV 5/36

@@ -1,0 +1,57 @@
+{
+ "repo": "deepseek-ai/DeepSeek-V4-Flash",
+ "revision": "60d8d70770c6776ff598c94bb586a859a38244f1",
+ "tensors": {
+  "embed.weight/55358": {
+   "file": "model-00001-of-00046.safetensors",
+   "offset": 453492832,
+   "size": 8192,
+   "dtype": "BF16",
+   "shape": [
+    4096
+   ],
+   "sha256": "30251f4313513329c37bd2424897ee6112f2b1bf50110774dc7b4a667a1e4e4d"
+  },
+  "embed.weight/429": {
+   "file": "model-00001-of-00046.safetensors",
+   "offset": 3514464,
+   "size": 8192,
+   "dtype": "BF16",
+   "shape": [
+    4096
+   ],
+   "sha256": "fa1ff5c80caa41186124d15f81df7c602c4d8a4a292d1a0f8018f8d005c982c4"
+  },
+  "layers.0.hc_attn_base": {
+   "file": "model-00002-of-00046.safetensors",
+   "offset": 6377936,
+   "size": 96,
+   "dtype": "F32",
+   "shape": [
+    24
+   ],
+   "sha256": "ae3e44add38a14ce4b99444e4149929d029cf786ff4aa7773ffa1f969a3822cf"
+  },
+  "layers.0.hc_attn_scale": {
+   "file": "model-00002-of-00046.safetensors",
+   "offset": 7950896,
+   "size": 12,
+   "dtype": "F32",
+   "shape": [
+    3
+   ],
+   "sha256": "c0c88d3234cd60792681264e61e967a5c281bb349a744898b4d032a929652720"
+  },
+  "layers.0.hc_attn_fn": {
+   "file": "model-00002-of-00046.safetensors",
+   "offset": 6378032,
+   "size": 1572864,
+   "dtype": "F32",
+   "shape": [
+    24,
+    16384
+   ],
+   "sha256": "8a428deaca9410e5678abb77147f04aa6fe5357a3d96ee124bfd17b0788b4b3f"
+  }
+ }
+}
