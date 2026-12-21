@@ -1,0 +1,6 @@
+selected [4.0, -1.0] finite difference 0.0
+hard grad z, C1, C2 [None, [0.0, -1.0], [-1.0, 0.0, 0.0]]
+straight-through grad z, C1, C2 [-1.0, None, None]
+dictionary grad z, C1, C2 [None, [0.0, 1.6], [-0.4, 0.0, 0.0]]
+commitment grad z, C1, C2 [0.1, None, None]
+two identity paths, grad z -2.0

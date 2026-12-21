@@ -168,18 +168,18 @@ pageClass: compact-tables book-catalog
 **残差流与跨层聚合**
 
 34. **多路残差流与 mHC 的双随机约束**<br><small>恒等路径与多路读写 · 放大和差异消失 · 双随机混合的范数界 · 近似归一化的限制</small>
-35. **Attention Residuals 与层间选择**<br><small>逐层相加和内容聚合 · Block AttnRes 的访问粒度 · 层坐标和位置坐标 · 历史保留量</small>
+35. **Attention Residuals 与层间选择**<br><small>相反更新的抵消与层间读取 · Block AttnRes 的访问粒度 · 层坐标和位置坐标 · 历史保留量</small>
 
 **多词元预测与扩散语言模型**
 
-36. **多词元预测 MTP 与 DeepSeek-V3 辅助模块**<br><small>并行预测头和串接模块 · 额外输入与目标的逐行对齐 · 共享词表投影 · 训练辅助与推理草稿</small>
-37. **LLaDA 的离散扩散与迭代去噪**<br><small>双向预测和因果预测 · 遮盖率与训练权重 · 恢复和重新遮盖 · 历史失效与总生成工作量</small>
+36. **多词元预测 MTP 与 DeepSeek-V3 辅助模块**<br><small>并行预测头和串接模块 · 额外输入与目标的逐行对齐 · 共享词表投影 · 训练辅助、草稿验证与辅助历史恢复</small>
+37. **LLaDA 的离散扩散与迭代去噪**<br><small>双向预测和因果预测 · 遮盖率与训练权重 · 恢复顺序、负对数似然上界与重新遮盖 · 历史失效与总生成工作量</small>
 
 **多模态表示与对齐**
 
-38. **视觉表示与多模态位置编码**<br><small>视觉序列　动态分辨率、块合并、交错 M-RoPE 与追加偏移 · 视频时间戳</small><br><small>特征融合　V4.1-Flash 视觉编码器与 Gemma 4 12B Unified 直接投影 · 跨块依赖与实际行数</small>
-39. **多模态融合与训练**<br><small>图文监督　条件生成、连接器梯度与空间证据</small><br><small>音频表示　时频特征、语音编码与神经音频编解码器 · 重建目标与残差量化</small>
-40. **原生全模态模型**<br><small>Qwen3-Omni　音画对齐、Thinker 与 Talker、多码本预测与流式波形恢复</small><br><small>MiniCPM-o 4.5　实时感知、听说决策、全双工交互与打断</small>
+38. **视觉语言模型的表示、融合与训练**<br><small>视觉序列　动态分辨率、视觉块合并、交错 M-RoPE 与请求的位置偏移</small><br><small>特征与融合　V4.1-Flash 视觉编码器与 Gemma 4 12B Unified 直接投影 · 序列拼接与交叉注意力</small><br><small>图文监督　条件生成、连接器梯度与空间证据</small>
+39. **音频表示与神经音频编解码器**<br><small>理解声音　采样与时频特征、分块卷积、双向编码与可用时刻</small><br><small>重建声音　残差向量量化、直通估计、码本更新与声码监督</small>
+40. **全模态模型与实时语音交互**<br><small>音画问答　Qwen3-Omni 的时间对齐、Thinker 与 Talker 的条件传递</small><br><small>流式输出　帧内多码本预测、Code2Wav 的因果边界与接缝</small><br><small>全双工交互　MiniCPM-o 4.5 的实时感知、听说决策、打断与恢复</small>
 
 **DeepSeek-V4.1-Flash 的完整架构**
 

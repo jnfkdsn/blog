@@ -154,28 +154,36 @@ def first_layer(pair, projection, params):
     assert a.shape == (26, 1280) and torch.equal(a[:13], b[:13])
     window = 13 * (cfg.n_window_infer // (2 * cfg.n_window))
     assert window == 104
-    print("same first 13 rows before attention, window capacity", window)
-    block = torch.arange(26) // 13
-    for split in (False, True):
-        bounds = torch.tensor([0, 13, 26] if split else [0, 26], dtype=torch.int32)
-        mask = None
-        if split:
-            mask = torch.zeros((26, 26)).masked_fill(
-                block[:, None] != block[None, :], -torch.inf
-            )
-            mask = mask[None, None]
-        outputs = [layer(x, cu_seqlens=bounds, attention_mask=mask)[0] for x in (a, b)]
-        difference = (outputs[0][:13] - outputs[1][:13]).abs()
-        maximum = difference.max().item()
-        print(
-            "separate windows",
-            split,
-            "first 13 max change",
-            maximum,
-            "changed rows",
-            int((difference.amax(-1) > 0).sum()),
-        )
-        assert (maximum == 0) if split else (maximum > 1e-5)
+    def check(prefix_rows):
+        # Repeat the first embedded block, then append either version of block two.
+        prefix = a[:13].repeat(prefix_rows // 13, 1)
+        inputs = [torch.cat((prefix, z[13:])) for z in (a, b)]
+        length = prefix_rows + 13
+        cuts = [0, prefix_rows, length]
+        reference = None
+        for edges, masked in (([0, length], False), (cuts, False), (cuts, True)):
+            bounds = torch.tensor(edges, dtype=torch.int32)
+            mask = None
+            if masked:
+                part = torch.arange(length) >= prefix_rows
+                mask = torch.zeros((length, length)).masked_fill(
+                    part[:, None] != part[None, :], -torch.inf
+                )[None, None]
+            outputs = [layer(x, cu_seqlens=bounds, attention_mask=mask)[0] for x in inputs]
+            if reference is None:
+                reference = outputs
+            elif not masked:
+                # Only the boundaries changed. This equality is specific to eager 5.8.1.
+                assert all(torch.equal(x, y) for x, y in zip(outputs, reference))
+            diff = (outputs[0][:prefix_rows] - outputs[1][:prefix_rows]).abs()
+            changed = int((diff.amax(-1) > 0).sum())
+            print("eager", edges, "mask", masked, "prefix max change", diff.max().item(),
+                  "changed rows", changed)
+            assert changed == (0 if masked else prefix_rows)
+
+    print("same first 13 rows before attention, configured window", window)
+    check(13)
+    check(window)
 
 
 def decode(weights):

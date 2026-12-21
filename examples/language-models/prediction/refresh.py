@@ -6,7 +6,7 @@ import torch
 from torch import nn
 import torch.nn.functional as F
 
-from mtp import REPORTS, VOCAB, ids, rms
+from mtp import REPORTS, VOCAB, entropy, ids, rms
 
 MASK = len(VOCAB)
 
@@ -33,6 +33,36 @@ class Predictor(nn.Module):
                 a = a.masked_fill(torch.ones_like(a).triu(1).bool(),-torch.inf)
             h = h + a.softmax(-1) @ v
         return self.out(rms(h)),cache
+
+
+@torch.no_grad()
+def score_orders(model, objective):
+    # Four slots, including repeated end markers. Never reveal a target before scoring it.
+    answers = [s + "止" * (4 - len(s)) for s in REPORTS]
+    truth = torch.stack([ids("始" + s) for s in answers])
+    orders = list(itertools.permutations(range(1, 5)))
+    factors = []
+    for order in orders:
+        x = truth.clone()
+        x[:, 1:] = MASK
+        steps = []
+        for i in order:
+            assert (x[:, i] == MASK).all()
+            logits, _ = model(x)
+            steps.append(logits[:, i].log_softmax(-1).gather(1, truth[:, i:i+1]))
+            x[:, i] = truth[:, i]
+        factors.append(torch.cat(steps, dim=1))
+    logs = torch.stack(factors, dim=1)  # report, order, step
+    joint = logs.sum(-1)
+    mixture = joint.logsumexp(1) - math.log(len(orders))
+    print("per slot: empirical %.8f mixture %.8f mean NLL %.8f" %
+          (entropy(answers)/4, -mixture.mean()/4, -joint.mean()/4))
+    assert (mixture >= joint.mean(1) - 1e-12).all()
+    assert abs(objective + joint.mean()/4) < 1e-12
+    for j in [joint[0].argmin().item(), joint[0].argmax().item()]:
+        print(answers[0], orders[j], "factors",
+              [round(x.item(), 6) for x in logs[0, j].exp()],
+              "joint %.8f" % joint[0, j].exp())
 
 
 def fit():
@@ -66,6 +96,7 @@ def fit():
         logits,_ = model(rows)
         final = (F.cross_entropy(logits.transpose(1,2),labels,reduction='none')*w).sum()
         print("after 160 updates, exact masked objective per position %.8f" % final)
+    score_orders(model, final)
     return model
 
 

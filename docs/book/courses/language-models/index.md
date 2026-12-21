@@ -44,7 +44,7 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 
 研究深度，可以从[多路残差](./depth/streams.md)读到 [DeepSeek-V4 的混合系数](./depth/sinkhorn.md)，或直接看 [Attention Residuals](./depth/attnres.md)。研究预测目标，可以从[多词元预测](./prediction/targets.md)转到[推理草稿](./prediction/draft.md)，也可以独立推导 [LLaDA 的去噪目标](./prediction/objective.md)。
 
-想研究视觉语言模型，可以从[图像坐标](./multimodal/coordinates.md)读到[图文监督](./multimodal/supervision.md)。关心语音和实时对话，可以先分清[音频特征与音频码本](./multimodal/audio.md)，再看 [Qwen3-Omni 怎样开口](./multimodal/omni.md)和 [MiniCPM-o 怎样在说话时接收新输入](./multimodal/duplex.md)。
+想研究视觉语言模型，可以从[图像坐标](./multimodal/coordinates.md)读到[图文监督](./multimodal/supervision.md)。关心语音和实时对话，可以先分清[音频特征与音频码本](./multimodal/audio.md)，再看 [Qwen3-Omni 如何结合音画回答](./multimodal/omni.md)、[离散声码如何变成可播放的波形](./multimodal/waveform.md)，最后研究 [MiniCPM-o 如何在说话时接收新输入](./multimodal/duplex.md)。
 
 <!-- chapters -->
 
@@ -253,7 +253,7 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 
 <!-- chapter 35 Attention Residuals 与层间选择 -->
 
-- [第 35 章 · 1　Attention Residuals 怎样在同一位置选择不同层的输出](./depth/attnres.md)　从增量之和无法还原各项出发，推导按深度做注意力的查询、键、值和梯度，区分位置选择、跨层 KV 与层间读取。
+- [第 35 章 · 1　Attention Residuals 的层间注意力机制](./depth/attnres.md)　从增量之和无法还原各项出发，推导按深度做注意力的查询、键、值和梯度，区分位置选择、跨层 KV 与层间读取。
 - [第 35 章 · 2　Block AttnRes 的块内累加与跨块读取](./depth/partition.md)　沿八个子层追踪已完成块、当前部分和及嵌入，证明按块聚合不能任意恢复块内的单层信息。
 - [第 35 章 · 3　Block AttnRes 的两阶段计算与历史存储](./depth/twophase.md)　推导跨块预计算与本块部分和的稳定合并，逐项检验前向和梯度，核算向量访问、预填充占用和流水传输。
 
@@ -270,25 +270,23 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 
 - [第 37 章 · 1　LLaDA 的遮盖过程与去噪训练目标](./prediction/objective.md)　从因果预测走到双向掩码预测，推导遮盖率倒数、按数量抽样和随机恢复顺序的关系，区分训练目标与序列似然。
 - [第 37 章 · 2　反向去噪中的并行采样与低置信度重遮盖](./prediction/reverse.md)　由正向遮盖时刻推导反向保留概率，枚举随机、并行和置信度恢复得到的联合分布。
-- [第 37 章 · 3　双向去噪的缓存失效与每轮计算量](./prediction/refresh.md)　训练一套两层掩码预测器，跟踪同一答案的两种恢复次序，在右侧填字后逐层检查提示的键值与预测分布。
+- [第 37 章 · 3　双向去噪的缓存失效与每轮计算量](./prediction/refresh.md)　训练一套两层掩码预测器，按 24 种顺序复算负对数似然上界并比较两种生成次序，在右侧填字后逐层检查提示的键值与预测分布。
 
 ### 多模态表示与对齐
 
 
-<!-- chapter 38 视觉表示与多模态位置编码 -->
+<!-- chapter 38 视觉语言模型的表示、融合与训练 -->
 
 - [第 38 章 · 1　图像分块、视觉行合并与 M-RoPE 的续写坐标](./multimodal/coordinates.md)　追踪 Qwen3.5 里一张图从像素到主干的路径，在两种等长网格上推导交错 M-RoPE，并用真实权重验证续写偏移。
-- [第 38 章 · 2　视觉编码器与直接投影，图像块在哪里交换信息](./multimodal/fusion.md)　对照 DeepSeek-V4.1-Flash 和 Gemma 4 12B Unified 的两种 3×3 合并，沿像素依赖和图像区间推导主干实际收到的内容。
+- [第 38 章 · 2　视觉编码器、直接投影与图文融合](./multimodal/fusion.md)　对照 DeepSeek-V4.1-Flash 和 Gemma 4 12B Unified 的两种 3×3 合并，区分图像特征的构造与读法，比较序列拼接和交叉注意力。
+- [第 38 章 · 3　图文问答的损失回传与视觉证据检验](./multimodal/supervision.md)　用一条 Qwen3.5 图文问答核对答案标签与计分位置，追踪合并器的梯度，独立改变左右半边的颜色，检验回答所需的视觉证据。
+- [第 39 章　音频特征提取与神经音频编解码器](./multimodal/audio.md)　从采样、时频分析和分块卷积推导声音进入主干的长度，再用两级残差量化解释离散声码怎样训练。
 
-<!-- chapter 39 多模态融合与训练 -->
+<!-- chapter 40 全模态模型与实时语音交互 -->
 
-- [第 39 章 · 1　从文本损失到视觉梯度，模型回答时用到了什么](./multimodal/supervision.md)　用一条 Qwen3.5 图文问答核对答案标签与计分位置，追踪合并器的梯度，再用左右互换检验回答需要哪些视觉证据。
-- [第 39 章 · 2　音频表示、语音编码与神经音频编解码器](./multimodal/audio.md)　从采样、时频分析和分块卷积推导声音进入主干的长度，比较用于理解的连续特征与用于重建的多码本表示。
-
-<!-- chapter 40 原生全模态模型 -->
-
-- [第 40 章 · 1　Qwen3-Omni 的音画对齐与流式语音生成](./multimodal/omni.md)　沿一次带声音的视频问答读懂 Qwen3-Omni 的时间对齐、Thinker 与 Talker、帧内多码本预测和 Code2Wav 的分块边界。
-- [第 40 章 · 2　MiniCPM-o 的全双工交互与语音打断](./multimodal/duplex.md)　追踪 MiniCPM-o 4.5 如何在一条因果序列里交错感知和回答，从听说控制、语音训练与播放队列推算一次打断的响应时间。
+- [第 40 章 · 1　Qwen3-Omni 的音画对齐与 Thinker–Talker 架构](./multimodal/omni.md)　沿一次带声音的视频问答读懂 Qwen3-Omni 的时间对齐，追踪画面、录音与文字分别怎样参与回答和语音生成。
+- [第 40 章 · 2　多码本语音生成与 Code2Wav 的流式解码](./multimodal/waveform.md)　从 Talker 的帧内预测推到转置卷积的长度与因果边界，在真实解码器上把拼接缺口与历史不足分开测量。
+- [第 40 章 · 3　MiniCPM-o 的全双工交互与语音打断](./multimodal/duplex.md)　追踪 MiniCPM-o 4.5 如何在一条因果序列里交错感知和回答，从听说控制、语音训练与播放队列推算一次打断的响应时间。
 
 <!-- /chapters -->
 

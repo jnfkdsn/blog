@@ -6,10 +6,17 @@ top-1 whole, default, explicit, row, other_delta [15, 15, 15, 15, 15]
 128 512 grid [[1, 8, 32]] end,32,33 [[17, 18, 19], [17, 18, 19], [17, 18, 19]] delta -48
 TV full/append 1.05667093e-06, default/correct 0, default/row 0.0207015262, default/other_delta 0.0135519424
 top-1 whole, default, explicit, row, other_delta [220, 220, 220, 220, 220]
+before appending to A: A rotary [11, 11, 11] TV 0
+before appending to A: A/B rotary [19, 19, 19] TV 0.0158271458
+before appending to A: A/B/restore rotary [11, 11, 11] TV 0
 左 红蓝 rows 91 argmax 96469 '红' p(red),p(blue) [0.987159613182271, 0.004280068808440246] log-odds red/blue 5.440863 expected 红
 左 蓝红 rows 91 argmax 97460 '蓝' p(red),p(blue) [0.16141109144487867, 0.822381661566592] log-odds red/blue -1.62825 expected 蓝
+左 红红 rows 91 argmax 96469 '红' p(red),p(blue) [0.9886909535748462, 0.003560577238404596] log-odds red/blue 5.626459 expected 红
+左 蓝蓝 rows 91 argmax 97460 '蓝' p(red),p(blue) [0.39944037381971514, 0.5854144490169233] log-odds red/blue -0.382256 expected 蓝
 右 红蓝 rows 91 argmax 97460 '蓝' p(red),p(blue) [0.07827535199210027, 0.9174442252063533] log-odds red/blue -2.461359 expected 蓝
 右 蓝红 rows 91 argmax 96469 '红' p(red),p(blue) [0.9931035712237005, 0.0027263142107838544] log-odds red/blue 5.897884 expected 红
+右 红红 rows 91 argmax 96469 '红' p(red),p(blue) [0.9663636974630978, 0.019593953375281397] log-odds red/blue 3.898319 expected 红
+右 蓝蓝 rows 91 argmax 96469 '红' p(red),p(blue) [0.5465364575379229, 0.43656541892573264] log-odds red/blue 0.224663 expected 蓝
 edge 1 左 top '红' p(red),p(blue) [0.9910965716639764, 0.0022050773454479512]
 edge 1 右 top '蓝' p(red),p(blue) [0.11652826516316753, 0.8775307363457582]
 edge 16 左 top '红' p(red),p(blue) [0.9410400876843283, 0.04101988263864394]

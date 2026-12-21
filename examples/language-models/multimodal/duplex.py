@@ -28,6 +28,23 @@ class Control:
         raise ValueError("Trace needs a chunk terminator")
 
 
+def resume(new_input):
+    # Force the candidate to "listen" in both cases to isolate which scores were read.
+    c = Control(ended=False)
+    pending = "old"
+    # Early return with break set. No decoding and no change of the internal turn.
+    returned_end = True
+    print("break: returned end", returned_end, "internal end", c.ended, "pending", pending)
+    if new_input:
+        pending = None
+        pending = "new"  # stand-in for the result of feeding the next microphone chunk
+    used, pending = pending, None
+    fed, ended = c.step(["listen", "chunk_eos"])
+    print("prefill", new_input, "read", used, "fed", fed, "pending", pending)
+    assert not ended and fed == ["tts_bos", "chunk_eos"]
+    return used
+
+
 def microphone():
     # 16 kHz. Centered windows with 200 samples of right context.
     def stable(length):
@@ -85,6 +102,7 @@ if __name__ == "__main__":
         ["listen"],
     ):
         print("choices", tokens, "fed/ended", c.step(tokens))
+    assert [resume(False), resume(True)] == ["old", "new"]
     print("backlog ms", queue([0, 1000, 2000], [1300, 1100, 800]))
     assert queue([0, 1000, 2000], [1300, 1100, 800]) == [300, 400, 200]
     # An event occurs while playing. Model and transport reach a stop decision at 1120.

@@ -110,7 +110,7 @@ test('language-model concepts can be found at the section that explains them', (
     objective: ['遮盖率', '似然上界'], reverse: ['保留概率', '候选置信度'], refresh: ['键值', '工作量'],
     coordinates: ['像素块', '交错 M-RoPE'], fusion: ['视觉特征', '像素重排'],
     supervision: ['视觉位置', '固定图片'], audio: ['帧移', '残差向量量化'],
-    omni: ['时间轴', '分块解码'], duplex: ['边听边说', '打断'],
+    omni: ['时间轴', 'Talker'], waveform: ['分块解码', '第一包'], duplex: ['边听边说', '打断'],
   })) {
     for (const query of queries) {
       const hits = filterDirectory(catalog, query).flatMap(([, courses]) => courses.flatMap(c => c.matches))
@@ -272,7 +272,7 @@ test('chapter numbers stay distinct from article order and supplementary materia
         'memory', 'credit', 'allocation', 'qwen', 'nemotron', 'propagation', 'intervention', 'payload'].map(n => 'experts/' + n))
       .concat(['streams', 'stability', 'sinkhorn', 'attnres', 'partition', 'twophase'].map(n => 'depth/' + n))
       .concat(['targets', 'module', 'draft', 'objective', 'reverse', 'refresh'].map(n => 'prediction/' + n))
-      .concat(['coordinates', 'fusion', 'supervision', 'audio', 'omni', 'duplex'].map(n => 'multimodal/' + n)))
+      .concat(['coordinates', 'fusion', 'supervision', 'audio', 'omni', 'waveform', 'duplex'].map(n => 'multimodal/' + n)))
   assert.deepEqual(lm.map(p => p.entry.text.split('　')[0]),
     ['第 1 章', '第 2 章', '第 3 章 · 1', '第 3 章 · 2', '第 4 章 · 1', '第 4 章 · 2',
      '第 5 章 · 1', '第 5 章 · 2', '第 6 章 · 1', '第 6 章 · 2', '第 7 章',
@@ -297,9 +297,9 @@ test('chapter numbers stay distinct from article order and supplementary materia
      '第 35 章 · 1', '第 35 章 · 2', '第 35 章 · 3',
      '第 36 章 · 1', '第 36 章 · 2', '第 36 章 · 3',
      '第 37 章 · 1', '第 37 章 · 2', '第 37 章 · 3',
-     '第 38 章 · 1', '第 38 章 · 2',
-     '第 39 章 · 1', '第 39 章 · 2',
-     '第 40 章 · 1', '第 40 章 · 2'])
+     '第 38 章 · 1', '第 38 章 · 2', '第 38 章 · 3',
+     '第 39 章',
+     '第 40 章 · 1', '第 40 章 · 2', '第 40 章 · 3'])
   const core = order('traditional-compiler', ['frontend/source-to-function',
     'frontend/tokens', 'frontend/automata', 'frontend/scanner',
     'frontend/prediction', 'frontend/descent', 'frontend/binding-power', 'frontend/diagnostics',
@@ -374,7 +374,7 @@ test('the directory and collapsed chapters only contain published articles', () 
   const dir = 'book/courses/traditional-compiler/'
   const core = catalog.find(c => c.slug === 'traditional-compiler')
   const lm = catalog.find(c => c.slug === 'language-models')
-  assert.equal(lm.articles, 101)
+  assert.equal(lm.articles, 102)
   assert.equal(lm.scope, '第 1–40 章')
   assert.equal(lm.chapters, 40)
   assert.equal(core.articles, 79)

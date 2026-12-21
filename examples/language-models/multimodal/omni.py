@@ -12,12 +12,13 @@ from transformers.models.qwen3_omni_moe import processing_qwen3_omni_moe as prep
 from sound import acoustic_rows
 
 
-def features():
+def features(x=None):
     # Only the audio front end. Keep the batch size at 1 and lengths divisible by hop.
     extractor = WhisperFeatureExtractor(
         feature_size=128, sampling_rate=16000, hop_length=160, n_fft=400
     )
-    x = np.sin(2 * np.pi * 440 * np.arange(32000) / 16000).astype(np.float32)
+    if x is None:
+        x = np.sin(2 * np.pi * 440 * np.arange(32000) / 16000).astype(np.float32)
     data = extractor(
         x,
         sampling_rate=16000,
@@ -29,6 +30,37 @@ def features():
     assert data.input_features.shape == (1, 128, 200)
     assert data.attention_mask.sum() == 200
     return data.input_features
+
+
+def clipping():
+    # Same first second, change only the loudness of the second.
+    tone = np.sin(2 * np.pi * 440 * np.arange(32000) / 16000).astype(np.float32)
+    quiet = 0.1 * tone
+    louder = quiet.copy()
+    louder[16000:] = tone[16000:]
+    fb = WhisperFeatureExtractor(feature_size=128, sampling_rate=16000,
+                                 hop_length=160, n_fft=400)
+    filters = torch.from_numpy(fb.mel_filters).float().T
+
+    def power(samples):
+        stft = torch.stft(torch.from_numpy(samples)[None], 400, 160,
+                          window=torch.hann_window(400), return_complex=True)
+        return filters @ stft[..., :-1].abs().square()
+
+    p, q = map(power, (quiet, louder))
+    # 0..98 are entirely before the changed samples. Frame 99 straddles them.
+    assert torch.equal(p[..., :99], q[..., :99])
+    assert not torch.equal(p[..., 99], q[..., 99])
+    vals = []
+    for raw, waveform in [(p, quiet), (q, louder)]:
+        log = raw.clamp_min(1e-10).log10()
+        output = features(waveform)
+        torch.testing.assert_close(output, (log.clamp_min(log.max() - 8) + 4) / 4)
+        vals.append(output)
+    change = (vals[0] - vals[1]).abs()[0, :, :99].amax(dim=0)
+    assert (change > 0).all() and abs(change.max().item() - 0.5) < 1e-5
+    print("frames 0..98: same Mel power, changed after clipping", int((change > 0).sum()),
+          "max difference %.6f" % change.max())
 
 
 def timeline():
@@ -101,6 +133,7 @@ def timeline():
 if __name__ == "__main__":
     assert transformers.__version__ == "5.8.1"
     print("Mel", list(features().shape))
+    clipping()
     lengths = torch.arange(1, 1001)
     ref = torch.tensor([acoustic_rows(n) for n in lengths.tolist()])
     for impl in [prep, model]:

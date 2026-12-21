@@ -7,6 +7,10 @@ choices ['speak', 'A', 'chunk_eos'] fed/ended (['speak', 'A', 'chunk_eos'], Fals
 choices ['listen', 'chunk_eos'] fed/ended (['tts_bos', 'chunk_eos'], False)
 choices ['speak', 'B', 'turn_eos', 'chunk_eos'] fed/ended (['speak', 'B', 'turn_eos', 'chunk_eos'], True)
 choices ['listen'] fed/ended (['listen'], True)
+break: returned end True internal end False pending old
+prefill False read old fed ['tts_bos', 'chunk_eos'] pending None
+break: returned end True internal end False pending old
+prefill True read new fed ['tts_bos', 'chunk_eos'] pending None
 backlog ms [300, 400, 200]
 can flush False until observed 770 end of old audio 1520 delay from interruption 1290
 can flush True until observed 770 end of old audio 1160 delay from interruption 930

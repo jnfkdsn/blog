@@ -7,9 +7,13 @@ first block max change 0.0
 one pass last pre-boundary center 96 max change 3.649770498275757
 thinker.audio_tower.conv_out 1 tensors 19660800 bytes
 thinker.audio_tower.layers.0 16 tensors 39354880 bytes
-same first 13 rows before attention, window capacity 104
-separate windows False first 13 max change 4.713008403778076 changed rows 13
-separate windows True first 13 max change 0.0 changed rows 0
+same first 13 rows before attention, configured window 104
+eager [0, 26] mask False prefix max change 4.713008403778076 changed rows 13
+eager [0, 13, 26] mask False prefix max change 4.713008403778076 changed rows 13
+eager [0, 13, 26] mask True prefix max change 0.0 changed rows 0
+eager [0, 117] mask False prefix max change 1.5038063526153564 changed rows 104
+eager [0, 104, 117] mask False prefix max change 1.5038063526153564 changed rows 104
+eager [0, 104, 117] mask True prefix max change 0.0 changed rows 0
 code2wav 230 tensors 432033154 bytes
 codes [1, 16, 40] samples [1, 1, 76245]
 prefix end (exclusive) 60885 restart 61440 gap 555

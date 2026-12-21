@@ -92,6 +92,49 @@ def compare(h, w):
     )
 
 
+@torch.no_grad()
+def interleave():
+    # Keep A's real cache. Only the model instance is reused for another request.
+    def prefix(h, w):
+        out = model(
+            input_ids=ids[:, :-1], mm_token_type_ids=mm[:, :-1],
+            use_cache=True, logits_to_keep=1, **batch(h, w),
+        )
+        assert out.past_key_values.get_seq_length() == 67
+        return out
+
+    reference = None
+    for mode, coordinate in [("A", 11), ("A/B", 19), ("A/B/restore", 11)]:
+        a = prefix(256, 256)
+        saved = a.rope_deltas.clone()
+        if mode != "A":
+            b = prefix(128, 512)
+            assert b.past_key_values is not a.past_key_values
+            assert model.model.rope_deltas.item() == -48
+        if mode.endswith("/restore"):
+            model.model.rope_deltas = saved
+        seen = []
+        hook = model.model.language_model.rotary_emb.register_forward_pre_hook(
+            lambda _, args: seen.append(args[1][:, 0, -1].tolist())
+        )
+        try:
+            z = model(
+                input_ids=ids[:, -1:], past_key_values=a.past_key_values,
+                use_cache=True,
+            ).logits[0, -1]
+        finally:
+            hook.remove()
+        assert seen == [[coordinate] * 3]
+        if reference is None:
+            reference = z
+        gap = tv(reference, z)
+        print("before appending to A:", mode, "rotary", seen[0], "TV %.9g" % gap)
+        if coordinate == 11:
+            assert torch.equal(z, reference)
+        else:
+            assert gap > 1e-4
+
+
 def encode(text):
     return tok.encode(text, add_special_tokens=False).ids
 
@@ -139,7 +182,7 @@ def measure():
             margin = float(z[red] - z[blue])
             print(
                 side,
-                "红蓝" if j == 0 else "蓝红",
+                colors[j],
                 "rows",
                 s.numel(),
                 "argmax",
@@ -150,7 +193,7 @@ def measure():
                 "log-odds red/blue",
                 round(margin, 6),
                 "expected",
-                "红" if r == j else "蓝",
+                colors[j][r],
             )
 
 
@@ -310,12 +353,19 @@ if __name__ == "__main__":
     x[2, :, 128:] = 255
     samples = [x, x.flip(2)]
     assert torch.equal(samples[0].sum((1, 2)), samples[1].sum((1, 2)))
+    colors = ["红蓝", "蓝红", "红红", "蓝蓝"]
+    samples.extend([x[:, :, :128].repeat(1, 1, 2), x[:, :, 128:].repeat(1, 1, 2)])
+    for i, pair in enumerate(colors):
+        for j, c in enumerate(pair):
+            band = samples[i][:, :, 128 * j:128 * (j + 1)]
+            assert torch.equal(band, samples[2 if c == "红" else 3][:, :, :128])
     inputs = [processor(images=t, return_tensors="pt") for t in samples]
     assert all(t["image_grid_thw"].tolist() == [[1, 16, 16]] for t in inputs)
 
     if args.case in ("position", "all"):
         compare(256, 256)
         compare(128, 512)
+        interleave()
     if args.case in ("answer", "all"):
         measure()
         edges()

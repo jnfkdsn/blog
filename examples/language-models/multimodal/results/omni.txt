@@ -1,4 +1,5 @@
 Mel [1, 128, 200]
+frames 0..98: same Mel power, changed after clipping 99 max difference 0.500000
 processor and model lengths 1..1000 OK
 input sequence [(vvaaaaaaavvaaaaaavvaaaaaaavvaaaaaa)] delta -8.0
 time order, subtracting two delimiters:

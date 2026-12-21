@@ -63,6 +63,36 @@ class Model(nn.Module):
         return main, par, ser
 
 
+@torch.no_grad()
+def rollback(model):
+    # A controlled substitution, not a sample from the rejection distribution.
+    h = model.trunk(ids("始下雨"))
+    rejected, corrected = ids("下雨了"), ids("下雨天")
+    left, right = model.join(h, rejected), model.join(h, corrected)
+    delta = (left - right).abs().amax(-1)
+    print("aux 了 -> 天, max logit changes", [round(v.item(), 7) for v in delta])
+    assert not delta[:-1].any() and delta[-1] > 1e-4
+
+    # Recompute the last auxiliary row, reading either the confirmed prefix or stale K,V.
+    def kv(t):
+        x = model.proj(torch.cat((rms(h), rms(model.emb(t))), dim=-1))
+        return x, model.serial.qkv(rms(x)).chunk(3, dim=-1)
+    _, (_, old_k, old_v) = kv(rejected)
+    x, (q, k, v) = kv(corrected)
+    def last(keys, values):
+        attn = (q[-1] @ keys.T / math.sqrt(x.size(-1))).softmax(-1)
+        y = x[-1] + attn @ values
+        return model.head(rms(y + model.serial.ff(rms(y))))
+    def repair(old, new):
+        return torch.cat([old[:-1], new[-1:]])
+    fixed = last(repair(old_k, k), repair(old_v, v))
+    stale = last(old_k, old_v)
+    torch.testing.assert_close(fixed, right[-1], atol=1e-12, rtol=0)
+    gap = (stale - right[-1]).abs().max()
+    print("correct query, stale final auxiliary K/V: max logit error %.7f" % gap)
+    assert gap > 1e-5
+
+
 def test():
     torch.manual_seed(36)
     torch.set_num_threads(1)
@@ -74,6 +104,7 @@ def test():
           (entropy(u),entropy(v),entropy(pairs)-entropy(u),entropy(u)+entropy(v)-entropy(pairs)))
 
     model = Model(16)
+    rollback(model)
     x = ids("始下雨了止")
     logits = model(x)
     for k, word in [(2,"雪"),(3,"天")]:
@@ -114,6 +145,7 @@ def test():
             print("step",step,"weighted loss before update %.6f" % loss.detach())
 
     with torch.no_grad():
+        rollback(model)
         def output(h):
             return model.head(rms(h[-1])).softmax(-1)
         prefix = ids("始下")

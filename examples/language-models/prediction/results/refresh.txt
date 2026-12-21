@@ -1,6 +1,9 @@
 step 0 before update 2.344808
 step 159 before update 0.336354
 after 160 updates, exact masked objective per position 0.33863461
+per slot: empirical 0.33022209 mixture 0.33802929 mean NLL 0.33863461
+下雨了止 (1, 2, 3, 4) factors [0.793916, 0.637595, 0.783236, 0.998818] joint 0.39600342
+下雨了止 (4, 3, 1, 2) factors [0.998735, 0.751523, 0.997728, 0.601569] joint 0.45049537
 block 4 pick 4 0.9987 始□□□止
 block 4 pick 1 0.8061 始下□□止
 block 4 pick 3 0.8654 始下□了止
