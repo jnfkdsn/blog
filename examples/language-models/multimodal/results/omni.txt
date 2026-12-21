@@ -1,0 +1,5 @@
+Mel [1, 128, 200]
+processor and model lengths 1..1000 OK
+input sequence [(vvaaaaaaavvaaaaaavvaaaaaaavvaaaaaa)] delta -8.0
+time order, subtracting two delimiters:
+v0 v0 a0 a1 a2 a3 a4 a5 a6 v6.5 v6.5 a7 a8 a9 a10 a11 a12 v13 v13 a13 a14 a15 a16 a17 a18 a19 v19.5 v19.5 a20 a21 a22 a23 a24 a25

@@ -1,14 +1,14 @@
 ---
 area: 模型与执行
 order: 35
-description: 从句子概率与分词推到 Transformer，训练两层解码器，研究新组合上的预测、采样与搜索、KV 缓存与分块训练，核对 Qwen2.5 的真实权重和生成，再到长上下文、稀疏注意力、Mamba、Gated DeltaNet 与混合模型，研究 MoE、Engram、多路残差、Attention Residuals、MTP 和 LLaDA。
+description: 从句子概率与分词推到 Transformer，训练两层解码器，研究新组合上的预测、采样与搜索、KV 缓存与分块训练，核对 Qwen2.5 的真实权重和生成，再到长上下文、稀疏注意力、Mamba、Gated DeltaNet 与混合模型，研究 MoE、Engram、多路残差、Attention Residuals、MTP 和 LLaDA，再看多模态模型怎样读图、听声音和开口回答。
 ---
 
 # Transformer 与现代语言模型
 
 给语言模型一段文字，它能接着写。训练时，我们手里却只有一段段已经写完的文字。模型从哪里得到那么多道「接下来写什么」的题目，又怎样学会给所有可能的答案打分？
 
-[语言模型实验包](../../labs/index.md#language-models)包含前九个专题的程序与小模型权重。从八条短报算起只需 Python。到第四专题再按需准备外部模型。
+[语言模型实验包](../../labs/index.md#language-models)包含前十个专题的程序与小模型权重。从八条短报算起只需 Python。到第四专题再按需准备外部模型。
 
 这门课从语言模型要学的东西讲起。先用一张计数表和一个能在 CPU 上训练的小网络，弄清一项预测所需的信息。计数表保留了整个前缀，可是新组合常常查不到。小网络能处理新组合，却会因为窗口太短而丢失关键信息。第二专题把问题推远。读完好几条记录才知道要问哪一条，Transformer 怎样找回它？同样是读取前文，读一句话、写一句话和翻译一句话又有什么不同？
 
@@ -26,7 +26,9 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 
 第九专题重新打开第一章的天气短报。如果让同一个位置还要预测隔一个字的答案，模型可以多知道什么？如果先填好句尾再回头补字，哪些键值还可以沿用？同一份文字能教模型做几种不同的预测。
 
-## 从语言建模到现代混合架构 {#从语言建模到-transformer}
+第十专题把输入从文字扩展到图像和声音。读完一张图，后面的字该取什么位置？一句回答的损失怎么传回图中的不同区域？到了语音对话，模型一边回答还要一边听。理解了新指令，已经发出去的旧回答可能还在播放。
+
+## 从语言建模到多模态交互 {#从语言建模到-transformer}
 
 懂一点条件概率、对数和矩阵乘法就可以读起。第 3 章用一元导数求最优预测，第 4 章用链式法则分析权重绑定。熟悉下一项预测和词嵌入，可以直接从[第 5 章](./transformer/paths.md)读起。第 7 章用到正弦和余弦，第 9 章把这些计算接到同一套可运行的权重上。
 
@@ -41,6 +43,8 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 研究条件计算，可以先推导[专家路由的梯度](./experts/gradient.md)，再用[联合训练](./experts/specialization.md)检验负载均衡和专家分工的关系，或转向 [Engram 查表](./experts/address.md)。想先读真实模型，可直接从[两份层表](./experts/qwen.md)进入，沿着[两条前缀的逐位置差异](./experts/propagation.md)读到[专家替换实验](./experts/intervention.md)。
 
 研究深度，可以从[多路残差](./depth/streams.md)读到 [DeepSeek-V4 的混合系数](./depth/sinkhorn.md)，或直接看 [Attention Residuals](./depth/attnres.md)。研究预测目标，可以从[多词元预测](./prediction/targets.md)转到[推理草稿](./prediction/draft.md)，也可以独立推导 [LLaDA 的去噪目标](./prediction/objective.md)。
+
+想研究视觉语言模型，可以从[图像坐标](./multimodal/coordinates.md)读到[图文监督](./multimodal/supervision.md)。关心语音和实时对话，可以先分清[音频特征与音频码本](./multimodal/audio.md)，再看 [Qwen3-Omni 怎样开口](./multimodal/omni.md)和 [MiniCPM-o 怎样在说话时接收新输入](./multimodal/duplex.md)。
 
 <!-- chapters -->
 
@@ -268,10 +272,28 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 - [第 37 章 · 2　反向去噪中的并行采样与低置信度重遮盖](./prediction/reverse.md)　由正向遮盖时刻推导反向保留概率，枚举随机、并行和置信度恢复得到的联合分布。
 - [第 37 章 · 3　双向去噪的缓存失效与每轮计算量](./prediction/refresh.md)　训练一套两层掩码预测器，跟踪同一答案的两种恢复次序，在右侧填字后逐层检查提示的键值与预测分布。
 
+### 多模态表示与对齐
+
+
+<!-- chapter 38 视觉表示与多模态位置编码 -->
+
+- [第 38 章 · 1　图像分块、视觉行合并与 M-RoPE 的续写坐标](./multimodal/coordinates.md)　追踪 Qwen3.5 里一张图从像素到主干的路径，在两种等长网格上推导交错 M-RoPE，并用真实权重验证续写偏移。
+- [第 38 章 · 2　视觉编码器与直接投影，图像块在哪里交换信息](./multimodal/fusion.md)　对照 DeepSeek-V4.1-Flash 和 Gemma 4 12B Unified 的两种 3×3 合并，沿像素依赖和图像区间推导主干实际收到的内容。
+
+<!-- chapter 39 多模态融合与训练 -->
+
+- [第 39 章 · 1　从文本损失到视觉梯度，模型回答时用到了什么](./multimodal/supervision.md)　用一条 Qwen3.5 图文问答核对答案标签与计分位置，追踪合并器的梯度，再用左右互换检验回答需要哪些视觉证据。
+- [第 39 章 · 2　音频表示、语音编码与神经音频编解码器](./multimodal/audio.md)　从采样、时频分析和分块卷积推导声音进入主干的长度，比较用于理解的连续特征与用于重建的多码本表示。
+
+<!-- chapter 40 原生全模态模型 -->
+
+- [第 40 章 · 1　Qwen3-Omni 的音画对齐与流式语音生成](./multimodal/omni.md)　沿一次带声音的视频问答读懂 Qwen3-Omni 的时间对齐、Thinker 与 Talker、帧内多码本预测和 Code2Wav 的分块边界。
+- [第 40 章 · 2　MiniCPM-o 的全双工交互与语音打断](./multimodal/duplex.md)　追踪 MiniCPM-o 4.5 如何在一条因果序列里交错感知和回答，从听说控制、语音训练与播放队列推算一次打断的响应时间。
+
 <!-- /chapters -->
 
 ## 两篇执行选讲与实验
 
 想先看注意力怎样读前文，可以直接读[Transformer 的一次前向](../workloads/decoder/forward.md)，再跟着[四次调用](../workloads/decoder/generation.md)看分数怎样变成新的输入。那两篇从已经分好的编号开始，用另一套两层模型跟踪计算和缓存。第 9 章的查表模型使用旋转位置嵌入和 17 个词表项，选讲使用绝对位置表和 32 个词表项。两套模型的编号各自独立。
 
-[第 1–4 章的复算程序](../../../../examples/language-models/text/README.md) · [第 5–10 章的实验与权重](../../../../examples/language-models/transformer/README.md) · [第 11–15 章的实验与权重](../../../../examples/language-models/generation/README.md) · [第 16–18 章的程序与实测](../../../../examples/language-models/checkpoint/README.md) · [第 19–23 章的历史表示实验](../../../../examples/language-models/history/README.md) · [第 24–29 章的递推与混合模型实验](../../../../examples/language-models/recurrence/README.md) · [第 30–33 章的路由与条件记忆实验](../../../../examples/language-models/experts/README.md) · [第 34–35 章的层间读取实验](../../../../examples/language-models/depth/README.md) · [第 36–37 章的预测与去噪实验](../../../../examples/language-models/prediction/README.md) · [从连续生成到并发请求](../../infra/paths/requests.md) · [模型与推理的完整课程安排](../../infra/curriculum.md)
+[第 1–4 章的复算程序](../../../../examples/language-models/text/README.md) · [第 5–10 章的实验与权重](../../../../examples/language-models/transformer/README.md) · [第 11–15 章的实验与权重](../../../../examples/language-models/generation/README.md) · [第 16–18 章的程序与实测](../../../../examples/language-models/checkpoint/README.md) · [第 19–23 章的历史表示实验](../../../../examples/language-models/history/README.md) · [第 24–29 章的递推与混合模型实验](../../../../examples/language-models/recurrence/README.md) · [第 30–33 章的路由与条件记忆实验](../../../../examples/language-models/experts/README.md) · [第 34–35 章的层间读取实验](../../../../examples/language-models/depth/README.md) · [第 36–37 章的预测与去噪实验](../../../../examples/language-models/prediction/README.md) · [第 38–40 章的多模态实验](../../../../examples/language-models/multimodal/README.md) · [从连续生成到并发请求](../../infra/paths/requests.md) · [模型与推理的完整课程安排](../../infra/curriculum.md)

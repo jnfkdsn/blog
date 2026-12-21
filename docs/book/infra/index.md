@@ -18,6 +18,8 @@
 
 若要看同一个位置怎样穿过很多层，可沿[多路残差](../courses/language-models/depth/streams.md)读到[层间注意力](../courses/language-models/depth/attnres.md)。想分清训练信号、生成条件与缓存复用，可以比较[串接 MTP](../courses/language-models/prediction/module.md) 和[双向去噪](../courses/language-models/prediction/refresh.md)。
 
+研究多模态模型，可比较[视觉编码与直接投影](../courses/language-models/multimodal/fusion.md)，或从[声音表示](../courses/language-models/multimodal/audio.md)读到[音画对齐](../courses/language-models/multimodal/omni.md)与[全双工交互](../courses/language-models/multimodal/duplex.md)。
+
 ## 从已有权重出发
 
 [大模型推理原理](../courses/inference-systems/index.md)从一次真实续写进入引擎。看[三行输入怎样分给两个请求](../courses/inference-systems/requests/batch.md)，再从[客户端的等待](../courses/inference-systems/requests/latency.md)和[vLLM 的 GPU 记录](../courses/inference-systems/requests/vllm.md)找回每一轮做过的工作。

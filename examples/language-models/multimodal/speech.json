@@ -1,0 +1,2812 @@
+{
+ "thinker.audio_tower.conv2d": {
+  "revision": "26291f793822fb6be9555850f06dfe95f2d7e695",
+  "shard": "model-00001-of-00015.safetensors",
+  "base": 187536,
+  "rows": {
+   "thinker.audio_tower.conv2d1.bias": {
+    "dtype": "BF16",
+    "shape": [
+     480
+    ],
+    "data_offsets": [
+     0,
+     960
+    ]
+   },
+   "thinker.audio_tower.conv2d1.weight": {
+    "dtype": "BF16",
+    "shape": [
+     480,
+     1,
+     3,
+     3
+    ],
+    "data_offsets": [
+     960,
+     9600
+    ]
+   },
+   "thinker.audio_tower.conv2d2.bias": {
+    "dtype": "BF16",
+    "shape": [
+     480
+    ],
+    "data_offsets": [
+     9600,
+     10560
+    ]
+   },
+   "thinker.audio_tower.conv2d2.weight": {
+    "dtype": "BF16",
+    "shape": [
+     480,
+     480,
+     3,
+     3
+    ],
+    "data_offsets": [
+     10560,
+     4157760
+    ]
+   },
+   "thinker.audio_tower.conv2d3.bias": {
+    "dtype": "BF16",
+    "shape": [
+     480
+    ],
+    "data_offsets": [
+     4157760,
+     4158720
+    ]
+   },
+   "thinker.audio_tower.conv2d3.weight": {
+    "dtype": "BF16",
+    "shape": [
+     480,
+     480,
+     3,
+     3
+    ],
+    "data_offsets": [
+     4158720,
+     8305920
+    ]
+   }
+  },
+  "first": 0,
+  "last": 8305920,
+  "parts": {
+   "00001-187536-8493456": "4bfc4e02ce643f1f925fd15f86c72ed8aaf10f38f38862b4ad7516a60a70c0ab"
+  }
+ },
+ "code2wav": {
+  "revision": "26291f793822fb6be9555850f06dfe95f2d7e695",
+  "shard": "model-00015-of-00015.safetensors",
+  "base": 30824,
+  "rows": {
+   "code2wav.code_embedding.weight": {
+    "dtype": "BF16",
+    "shape": [
+     32768,
+     1024
+    ],
+    "data_offsets": [
+     0,
+     67108864
+    ]
+   },
+   "code2wav.decoder.0.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     1536
+    ],
+    "data_offsets": [
+     67108864,
+     67111936
+    ]
+   },
+   "code2wav.decoder.0.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1536,
+     1024,
+     7
+    ],
+    "data_offsets": [
+     67111936,
+     89132032
+    ]
+   },
+   "code2wav.decoder.1.block.0.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     1536
+    ],
+    "data_offsets": [
+     89132032,
+     89135104
+    ]
+   },
+   "code2wav.decoder.1.block.0.beta": {
+    "dtype": "BF16",
+    "shape": [
+     1536
+    ],
+    "data_offsets": [
+     89135104,
+     89138176
+    ]
+   },
+   "code2wav.decoder.1.block.1.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     768
+    ],
+    "data_offsets": [
+     89138176,
+     89139712
+    ]
+   },
+   "code2wav.decoder.1.block.1.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1536,
+     768,
+     16
+    ],
+    "data_offsets": [
+     89139712,
+     126888448
+    ]
+   },
+   "code2wav.decoder.1.block.2.act1.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     768
+    ],
+    "data_offsets": [
+     126888448,
+     126889984
+    ]
+   },
+   "code2wav.decoder.1.block.2.act1.beta": {
+    "dtype": "BF16",
+    "shape": [
+     768
+    ],
+    "data_offsets": [
+     126889984,
+     126891520
+    ]
+   },
+   "code2wav.decoder.1.block.2.act2.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     768
+    ],
+    "data_offsets": [
+     126891520,
+     126893056
+    ]
+   },
+   "code2wav.decoder.1.block.2.act2.beta": {
+    "dtype": "BF16",
+    "shape": [
+     768
+    ],
+    "data_offsets": [
+     126893056,
+     126894592
+    ]
+   },
+   "code2wav.decoder.1.block.2.conv1.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     768
+    ],
+    "data_offsets": [
+     126894592,
+     126896128
+    ]
+   },
+   "code2wav.decoder.1.block.2.conv1.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     768,
+     768,
+     7
+    ],
+    "data_offsets": [
+     126896128,
+     135153664
+    ]
+   },
+   "code2wav.decoder.1.block.2.conv2.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     768
+    ],
+    "data_offsets": [
+     135153664,
+     135155200
+    ]
+   },
+   "code2wav.decoder.1.block.2.conv2.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     768,
+     768,
+     1
+    ],
+    "data_offsets": [
+     135155200,
+     136334848
+    ]
+   },
+   "code2wav.decoder.1.block.3.act1.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     768
+    ],
+    "data_offsets": [
+     136334848,
+     136336384
+    ]
+   },
+   "code2wav.decoder.1.block.3.act1.beta": {
+    "dtype": "BF16",
+    "shape": [
+     768
+    ],
+    "data_offsets": [
+     136336384,
+     136337920
+    ]
+   },
+   "code2wav.decoder.1.block.3.act2.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     768
+    ],
+    "data_offsets": [
+     136337920,
+     136339456
+    ]
+   },
+   "code2wav.decoder.1.block.3.act2.beta": {
+    "dtype": "BF16",
+    "shape": [
+     768
+    ],
+    "data_offsets": [
+     136339456,
+     136340992
+    ]
+   },
+   "code2wav.decoder.1.block.3.conv1.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     768
+    ],
+    "data_offsets": [
+     136340992,
+     136342528
+    ]
+   },
+   "code2wav.decoder.1.block.3.conv1.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     768,
+     768,
+     7
+    ],
+    "data_offsets": [
+     136342528,
+     144600064
+    ]
+   },
+   "code2wav.decoder.1.block.3.conv2.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     768
+    ],
+    "data_offsets": [
+     144600064,
+     144601600
+    ]
+   },
+   "code2wav.decoder.1.block.3.conv2.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     768,
+     768,
+     1
+    ],
+    "data_offsets": [
+     144601600,
+     145781248
+    ]
+   },
+   "code2wav.decoder.1.block.4.act1.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     768
+    ],
+    "data_offsets": [
+     145781248,
+     145782784
+    ]
+   },
+   "code2wav.decoder.1.block.4.act1.beta": {
+    "dtype": "BF16",
+    "shape": [
+     768
+    ],
+    "data_offsets": [
+     145782784,
+     145784320
+    ]
+   },
+   "code2wav.decoder.1.block.4.act2.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     768
+    ],
+    "data_offsets": [
+     145784320,
+     145785856
+    ]
+   },
+   "code2wav.decoder.1.block.4.act2.beta": {
+    "dtype": "BF16",
+    "shape": [
+     768
+    ],
+    "data_offsets": [
+     145785856,
+     145787392
+    ]
+   },
+   "code2wav.decoder.1.block.4.conv1.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     768
+    ],
+    "data_offsets": [
+     145787392,
+     145788928
+    ]
+   },
+   "code2wav.decoder.1.block.4.conv1.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     768,
+     768,
+     7
+    ],
+    "data_offsets": [
+     145788928,
+     154046464
+    ]
+   },
+   "code2wav.decoder.1.block.4.conv2.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     768
+    ],
+    "data_offsets": [
+     154046464,
+     154048000
+    ]
+   },
+   "code2wav.decoder.1.block.4.conv2.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     768,
+     768,
+     1
+    ],
+    "data_offsets": [
+     154048000,
+     155227648
+    ]
+   },
+   "code2wav.decoder.2.block.0.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     768
+    ],
+    "data_offsets": [
+     155227648,
+     155229184
+    ]
+   },
+   "code2wav.decoder.2.block.0.beta": {
+    "dtype": "BF16",
+    "shape": [
+     768
+    ],
+    "data_offsets": [
+     155229184,
+     155230720
+    ]
+   },
+   "code2wav.decoder.2.block.1.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     384
+    ],
+    "data_offsets": [
+     155230720,
+     155231488
+    ]
+   },
+   "code2wav.decoder.2.block.1.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     768,
+     384,
+     10
+    ],
+    "data_offsets": [
+     155231488,
+     161129728
+    ]
+   },
+   "code2wav.decoder.2.block.2.act1.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     384
+    ],
+    "data_offsets": [
+     161129728,
+     161130496
+    ]
+   },
+   "code2wav.decoder.2.block.2.act1.beta": {
+    "dtype": "BF16",
+    "shape": [
+     384
+    ],
+    "data_offsets": [
+     161130496,
+     161131264
+    ]
+   },
+   "code2wav.decoder.2.block.2.act2.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     384
+    ],
+    "data_offsets": [
+     161131264,
+     161132032
+    ]
+   },
+   "code2wav.decoder.2.block.2.act2.beta": {
+    "dtype": "BF16",
+    "shape": [
+     384
+    ],
+    "data_offsets": [
+     161132032,
+     161132800
+    ]
+   },
+   "code2wav.decoder.2.block.2.conv1.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     384
+    ],
+    "data_offsets": [
+     161132800,
+     161133568
+    ]
+   },
+   "code2wav.decoder.2.block.2.conv1.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     384,
+     384,
+     7
+    ],
+    "data_offsets": [
+     161133568,
+     163197952
+    ]
+   },
+   "code2wav.decoder.2.block.2.conv2.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     384
+    ],
+    "data_offsets": [
+     163197952,
+     163198720
+    ]
+   },
+   "code2wav.decoder.2.block.2.conv2.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     384,
+     384,
+     1
+    ],
+    "data_offsets": [
+     163198720,
+     163493632
+    ]
+   },
+   "code2wav.decoder.2.block.3.act1.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     384
+    ],
+    "data_offsets": [
+     163493632,
+     163494400
+    ]
+   },
+   "code2wav.decoder.2.block.3.act1.beta": {
+    "dtype": "BF16",
+    "shape": [
+     384
+    ],
+    "data_offsets": [
+     163494400,
+     163495168
+    ]
+   },
+   "code2wav.decoder.2.block.3.act2.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     384
+    ],
+    "data_offsets": [
+     163495168,
+     163495936
+    ]
+   },
+   "code2wav.decoder.2.block.3.act2.beta": {
+    "dtype": "BF16",
+    "shape": [
+     384
+    ],
+    "data_offsets": [
+     163495936,
+     163496704
+    ]
+   },
+   "code2wav.decoder.2.block.3.conv1.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     384
+    ],
+    "data_offsets": [
+     163496704,
+     163497472
+    ]
+   },
+   "code2wav.decoder.2.block.3.conv1.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     384,
+     384,
+     7
+    ],
+    "data_offsets": [
+     163497472,
+     165561856
+    ]
+   },
+   "code2wav.decoder.2.block.3.conv2.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     384
+    ],
+    "data_offsets": [
+     165561856,
+     165562624
+    ]
+   },
+   "code2wav.decoder.2.block.3.conv2.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     384,
+     384,
+     1
+    ],
+    "data_offsets": [
+     165562624,
+     165857536
+    ]
+   },
+   "code2wav.decoder.2.block.4.act1.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     384
+    ],
+    "data_offsets": [
+     165857536,
+     165858304
+    ]
+   },
+   "code2wav.decoder.2.block.4.act1.beta": {
+    "dtype": "BF16",
+    "shape": [
+     384
+    ],
+    "data_offsets": [
+     165858304,
+     165859072
+    ]
+   },
+   "code2wav.decoder.2.block.4.act2.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     384
+    ],
+    "data_offsets": [
+     165859072,
+     165859840
+    ]
+   },
+   "code2wav.decoder.2.block.4.act2.beta": {
+    "dtype": "BF16",
+    "shape": [
+     384
+    ],
+    "data_offsets": [
+     165859840,
+     165860608
+    ]
+   },
+   "code2wav.decoder.2.block.4.conv1.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     384
+    ],
+    "data_offsets": [
+     165860608,
+     165861376
+    ]
+   },
+   "code2wav.decoder.2.block.4.conv1.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     384,
+     384,
+     7
+    ],
+    "data_offsets": [
+     165861376,
+     167925760
+    ]
+   },
+   "code2wav.decoder.2.block.4.conv2.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     384
+    ],
+    "data_offsets": [
+     167925760,
+     167926528
+    ]
+   },
+   "code2wav.decoder.2.block.4.conv2.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     384,
+     384,
+     1
+    ],
+    "data_offsets": [
+     167926528,
+     168221440
+    ]
+   },
+   "code2wav.decoder.3.block.0.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     384
+    ],
+    "data_offsets": [
+     168221440,
+     168222208
+    ]
+   },
+   "code2wav.decoder.3.block.0.beta": {
+    "dtype": "BF16",
+    "shape": [
+     384
+    ],
+    "data_offsets": [
+     168222208,
+     168222976
+    ]
+   },
+   "code2wav.decoder.3.block.1.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     192
+    ],
+    "data_offsets": [
+     168222976,
+     168223360
+    ]
+   },
+   "code2wav.decoder.3.block.1.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     384,
+     192,
+     8
+    ],
+    "data_offsets": [
+     168223360,
+     169403008
+    ]
+   },
+   "code2wav.decoder.3.block.2.act1.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     192
+    ],
+    "data_offsets": [
+     169403008,
+     169403392
+    ]
+   },
+   "code2wav.decoder.3.block.2.act1.beta": {
+    "dtype": "BF16",
+    "shape": [
+     192
+    ],
+    "data_offsets": [
+     169403392,
+     169403776
+    ]
+   },
+   "code2wav.decoder.3.block.2.act2.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     192
+    ],
+    "data_offsets": [
+     169403776,
+     169404160
+    ]
+   },
+   "code2wav.decoder.3.block.2.act2.beta": {
+    "dtype": "BF16",
+    "shape": [
+     192
+    ],
+    "data_offsets": [
+     169404160,
+     169404544
+    ]
+   },
+   "code2wav.decoder.3.block.2.conv1.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     192
+    ],
+    "data_offsets": [
+     169404544,
+     169404928
+    ]
+   },
+   "code2wav.decoder.3.block.2.conv1.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     192,
+     192,
+     7
+    ],
+    "data_offsets": [
+     169404928,
+     169921024
+    ]
+   },
+   "code2wav.decoder.3.block.2.conv2.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     192
+    ],
+    "data_offsets": [
+     169921024,
+     169921408
+    ]
+   },
+   "code2wav.decoder.3.block.2.conv2.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     192,
+     192,
+     1
+    ],
+    "data_offsets": [
+     169921408,
+     169995136
+    ]
+   },
+   "code2wav.decoder.3.block.3.act1.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     192
+    ],
+    "data_offsets": [
+     169995136,
+     169995520
+    ]
+   },
+   "code2wav.decoder.3.block.3.act1.beta": {
+    "dtype": "BF16",
+    "shape": [
+     192
+    ],
+    "data_offsets": [
+     169995520,
+     169995904
+    ]
+   },
+   "code2wav.decoder.3.block.3.act2.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     192
+    ],
+    "data_offsets": [
+     169995904,
+     169996288
+    ]
+   },
+   "code2wav.decoder.3.block.3.act2.beta": {
+    "dtype": "BF16",
+    "shape": [
+     192
+    ],
+    "data_offsets": [
+     169996288,
+     169996672
+    ]
+   },
+   "code2wav.decoder.3.block.3.conv1.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     192
+    ],
+    "data_offsets": [
+     169996672,
+     169997056
+    ]
+   },
+   "code2wav.decoder.3.block.3.conv1.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     192,
+     192,
+     7
+    ],
+    "data_offsets": [
+     169997056,
+     170513152
+    ]
+   },
+   "code2wav.decoder.3.block.3.conv2.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     192
+    ],
+    "data_offsets": [
+     170513152,
+     170513536
+    ]
+   },
+   "code2wav.decoder.3.block.3.conv2.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     192,
+     192,
+     1
+    ],
+    "data_offsets": [
+     170513536,
+     170587264
+    ]
+   },
+   "code2wav.decoder.3.block.4.act1.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     192
+    ],
+    "data_offsets": [
+     170587264,
+     170587648
+    ]
+   },
+   "code2wav.decoder.3.block.4.act1.beta": {
+    "dtype": "BF16",
+    "shape": [
+     192
+    ],
+    "data_offsets": [
+     170587648,
+     170588032
+    ]
+   },
+   "code2wav.decoder.3.block.4.act2.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     192
+    ],
+    "data_offsets": [
+     170588032,
+     170588416
+    ]
+   },
+   "code2wav.decoder.3.block.4.act2.beta": {
+    "dtype": "BF16",
+    "shape": [
+     192
+    ],
+    "data_offsets": [
+     170588416,
+     170588800
+    ]
+   },
+   "code2wav.decoder.3.block.4.conv1.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     192
+    ],
+    "data_offsets": [
+     170588800,
+     170589184
+    ]
+   },
+   "code2wav.decoder.3.block.4.conv1.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     192,
+     192,
+     7
+    ],
+    "data_offsets": [
+     170589184,
+     171105280
+    ]
+   },
+   "code2wav.decoder.3.block.4.conv2.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     192
+    ],
+    "data_offsets": [
+     171105280,
+     171105664
+    ]
+   },
+   "code2wav.decoder.3.block.4.conv2.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     192,
+     192,
+     1
+    ],
+    "data_offsets": [
+     171105664,
+     171179392
+    ]
+   },
+   "code2wav.decoder.4.block.0.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     192
+    ],
+    "data_offsets": [
+     171179392,
+     171179776
+    ]
+   },
+   "code2wav.decoder.4.block.0.beta": {
+    "dtype": "BF16",
+    "shape": [
+     192
+    ],
+    "data_offsets": [
+     171179776,
+     171180160
+    ]
+   },
+   "code2wav.decoder.4.block.1.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     96
+    ],
+    "data_offsets": [
+     171180160,
+     171180352
+    ]
+   },
+   "code2wav.decoder.4.block.1.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     192,
+     96,
+     6
+    ],
+    "data_offsets": [
+     171180352,
+     171401536
+    ]
+   },
+   "code2wav.decoder.4.block.2.act1.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     96
+    ],
+    "data_offsets": [
+     171401536,
+     171401728
+    ]
+   },
+   "code2wav.decoder.4.block.2.act1.beta": {
+    "dtype": "BF16",
+    "shape": [
+     96
+    ],
+    "data_offsets": [
+     171401728,
+     171401920
+    ]
+   },
+   "code2wav.decoder.4.block.2.act2.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     96
+    ],
+    "data_offsets": [
+     171401920,
+     171402112
+    ]
+   },
+   "code2wav.decoder.4.block.2.act2.beta": {
+    "dtype": "BF16",
+    "shape": [
+     96
+    ],
+    "data_offsets": [
+     171402112,
+     171402304
+    ]
+   },
+   "code2wav.decoder.4.block.2.conv1.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     96
+    ],
+    "data_offsets": [
+     171402304,
+     171402496
+    ]
+   },
+   "code2wav.decoder.4.block.2.conv1.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     96,
+     96,
+     7
+    ],
+    "data_offsets": [
+     171402496,
+     171531520
+    ]
+   },
+   "code2wav.decoder.4.block.2.conv2.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     96
+    ],
+    "data_offsets": [
+     171531520,
+     171531712
+    ]
+   },
+   "code2wav.decoder.4.block.2.conv2.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     96,
+     96,
+     1
+    ],
+    "data_offsets": [
+     171531712,
+     171550144
+    ]
+   },
+   "code2wav.decoder.4.block.3.act1.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     96
+    ],
+    "data_offsets": [
+     171550144,
+     171550336
+    ]
+   },
+   "code2wav.decoder.4.block.3.act1.beta": {
+    "dtype": "BF16",
+    "shape": [
+     96
+    ],
+    "data_offsets": [
+     171550336,
+     171550528
+    ]
+   },
+   "code2wav.decoder.4.block.3.act2.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     96
+    ],
+    "data_offsets": [
+     171550528,
+     171550720
+    ]
+   },
+   "code2wav.decoder.4.block.3.act2.beta": {
+    "dtype": "BF16",
+    "shape": [
+     96
+    ],
+    "data_offsets": [
+     171550720,
+     171550912
+    ]
+   },
+   "code2wav.decoder.4.block.3.conv1.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     96
+    ],
+    "data_offsets": [
+     171550912,
+     171551104
+    ]
+   },
+   "code2wav.decoder.4.block.3.conv1.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     96,
+     96,
+     7
+    ],
+    "data_offsets": [
+     171551104,
+     171680128
+    ]
+   },
+   "code2wav.decoder.4.block.3.conv2.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     96
+    ],
+    "data_offsets": [
+     171680128,
+     171680320
+    ]
+   },
+   "code2wav.decoder.4.block.3.conv2.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     96,
+     96,
+     1
+    ],
+    "data_offsets": [
+     171680320,
+     171698752
+    ]
+   },
+   "code2wav.decoder.4.block.4.act1.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     96
+    ],
+    "data_offsets": [
+     171698752,
+     171698944
+    ]
+   },
+   "code2wav.decoder.4.block.4.act1.beta": {
+    "dtype": "BF16",
+    "shape": [
+     96
+    ],
+    "data_offsets": [
+     171698944,
+     171699136
+    ]
+   },
+   "code2wav.decoder.4.block.4.act2.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     96
+    ],
+    "data_offsets": [
+     171699136,
+     171699328
+    ]
+   },
+   "code2wav.decoder.4.block.4.act2.beta": {
+    "dtype": "BF16",
+    "shape": [
+     96
+    ],
+    "data_offsets": [
+     171699328,
+     171699520
+    ]
+   },
+   "code2wav.decoder.4.block.4.conv1.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     96
+    ],
+    "data_offsets": [
+     171699520,
+     171699712
+    ]
+   },
+   "code2wav.decoder.4.block.4.conv1.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     96,
+     96,
+     7
+    ],
+    "data_offsets": [
+     171699712,
+     171828736
+    ]
+   },
+   "code2wav.decoder.4.block.4.conv2.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     96
+    ],
+    "data_offsets": [
+     171828736,
+     171828928
+    ]
+   },
+   "code2wav.decoder.4.block.4.conv2.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     96,
+     96,
+     1
+    ],
+    "data_offsets": [
+     171828928,
+     171847360
+    ]
+   },
+   "code2wav.decoder.5.alpha": {
+    "dtype": "BF16",
+    "shape": [
+     96
+    ],
+    "data_offsets": [
+     171847360,
+     171847552
+    ]
+   },
+   "code2wav.decoder.5.beta": {
+    "dtype": "BF16",
+    "shape": [
+     96
+    ],
+    "data_offsets": [
+     171847552,
+     171847744
+    ]
+   },
+   "code2wav.decoder.6.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     1
+    ],
+    "data_offsets": [
+     171847744,
+     171847746
+    ]
+   },
+   "code2wav.decoder.6.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1,
+     96,
+     7
+    ],
+    "data_offsets": [
+     171847746,
+     171849090
+    ]
+   },
+   "code2wav.pre_transformer.layers.0.input_layernorm.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     171849090,
+     171851138
+    ]
+   },
+   "code2wav.pre_transformer.layers.0.mlp.down_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     3072
+    ],
+    "data_offsets": [
+     171851138,
+     178142594
+    ]
+   },
+   "code2wav.pre_transformer.layers.0.mlp.gate_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     3072,
+     1024
+    ],
+    "data_offsets": [
+     178142594,
+     184434050
+    ]
+   },
+   "code2wav.pre_transformer.layers.0.mlp.up_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     3072,
+     1024
+    ],
+    "data_offsets": [
+     184434050,
+     190725506
+    ]
+   },
+   "code2wav.pre_transformer.layers.0.mlp_layer_scale.scale": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     190725506,
+     190727554
+    ]
+   },
+   "code2wav.pre_transformer.layers.0.post_attention_layernorm.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     190727554,
+     190729602
+    ]
+   },
+   "code2wav.pre_transformer.layers.0.self_attn.k_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     190729602,
+     192826754
+    ]
+   },
+   "code2wav.pre_transformer.layers.0.self_attn.o_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     192826754,
+     194923906
+    ]
+   },
+   "code2wav.pre_transformer.layers.0.self_attn.q_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     194923906,
+     197021058
+    ]
+   },
+   "code2wav.pre_transformer.layers.0.self_attn.v_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     197021058,
+     199118210
+    ]
+   },
+   "code2wav.pre_transformer.layers.0.self_attn_layer_scale.scale": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     199118210,
+     199120258
+    ]
+   },
+   "code2wav.pre_transformer.layers.1.input_layernorm.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     199120258,
+     199122306
+    ]
+   },
+   "code2wav.pre_transformer.layers.1.mlp.down_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     3072
+    ],
+    "data_offsets": [
+     199122306,
+     205413762
+    ]
+   },
+   "code2wav.pre_transformer.layers.1.mlp.gate_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     3072,
+     1024
+    ],
+    "data_offsets": [
+     205413762,
+     211705218
+    ]
+   },
+   "code2wav.pre_transformer.layers.1.mlp.up_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     3072,
+     1024
+    ],
+    "data_offsets": [
+     211705218,
+     217996674
+    ]
+   },
+   "code2wav.pre_transformer.layers.1.mlp_layer_scale.scale": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     217996674,
+     217998722
+    ]
+   },
+   "code2wav.pre_transformer.layers.1.post_attention_layernorm.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     217998722,
+     218000770
+    ]
+   },
+   "code2wav.pre_transformer.layers.1.self_attn.k_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     218000770,
+     220097922
+    ]
+   },
+   "code2wav.pre_transformer.layers.1.self_attn.o_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     220097922,
+     222195074
+    ]
+   },
+   "code2wav.pre_transformer.layers.1.self_attn.q_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     222195074,
+     224292226
+    ]
+   },
+   "code2wav.pre_transformer.layers.1.self_attn.v_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     224292226,
+     226389378
+    ]
+   },
+   "code2wav.pre_transformer.layers.1.self_attn_layer_scale.scale": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     226389378,
+     226391426
+    ]
+   },
+   "code2wav.pre_transformer.layers.2.input_layernorm.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     226391426,
+     226393474
+    ]
+   },
+   "code2wav.pre_transformer.layers.2.mlp.down_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     3072
+    ],
+    "data_offsets": [
+     226393474,
+     232684930
+    ]
+   },
+   "code2wav.pre_transformer.layers.2.mlp.gate_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     3072,
+     1024
+    ],
+    "data_offsets": [
+     232684930,
+     238976386
+    ]
+   },
+   "code2wav.pre_transformer.layers.2.mlp.up_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     3072,
+     1024
+    ],
+    "data_offsets": [
+     238976386,
+     245267842
+    ]
+   },
+   "code2wav.pre_transformer.layers.2.mlp_layer_scale.scale": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     245267842,
+     245269890
+    ]
+   },
+   "code2wav.pre_transformer.layers.2.post_attention_layernorm.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     245269890,
+     245271938
+    ]
+   },
+   "code2wav.pre_transformer.layers.2.self_attn.k_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     245271938,
+     247369090
+    ]
+   },
+   "code2wav.pre_transformer.layers.2.self_attn.o_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     247369090,
+     249466242
+    ]
+   },
+   "code2wav.pre_transformer.layers.2.self_attn.q_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     249466242,
+     251563394
+    ]
+   },
+   "code2wav.pre_transformer.layers.2.self_attn.v_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     251563394,
+     253660546
+    ]
+   },
+   "code2wav.pre_transformer.layers.2.self_attn_layer_scale.scale": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     253660546,
+     253662594
+    ]
+   },
+   "code2wav.pre_transformer.layers.3.input_layernorm.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     253662594,
+     253664642
+    ]
+   },
+   "code2wav.pre_transformer.layers.3.mlp.down_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     3072
+    ],
+    "data_offsets": [
+     253664642,
+     259956098
+    ]
+   },
+   "code2wav.pre_transformer.layers.3.mlp.gate_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     3072,
+     1024
+    ],
+    "data_offsets": [
+     259956098,
+     266247554
+    ]
+   },
+   "code2wav.pre_transformer.layers.3.mlp.up_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     3072,
+     1024
+    ],
+    "data_offsets": [
+     266247554,
+     272539010
+    ]
+   },
+   "code2wav.pre_transformer.layers.3.mlp_layer_scale.scale": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     272539010,
+     272541058
+    ]
+   },
+   "code2wav.pre_transformer.layers.3.post_attention_layernorm.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     272541058,
+     272543106
+    ]
+   },
+   "code2wav.pre_transformer.layers.3.self_attn.k_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     272543106,
+     274640258
+    ]
+   },
+   "code2wav.pre_transformer.layers.3.self_attn.o_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     274640258,
+     276737410
+    ]
+   },
+   "code2wav.pre_transformer.layers.3.self_attn.q_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     276737410,
+     278834562
+    ]
+   },
+   "code2wav.pre_transformer.layers.3.self_attn.v_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     278834562,
+     280931714
+    ]
+   },
+   "code2wav.pre_transformer.layers.3.self_attn_layer_scale.scale": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     280931714,
+     280933762
+    ]
+   },
+   "code2wav.pre_transformer.layers.4.input_layernorm.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     280933762,
+     280935810
+    ]
+   },
+   "code2wav.pre_transformer.layers.4.mlp.down_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     3072
+    ],
+    "data_offsets": [
+     280935810,
+     287227266
+    ]
+   },
+   "code2wav.pre_transformer.layers.4.mlp.gate_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     3072,
+     1024
+    ],
+    "data_offsets": [
+     287227266,
+     293518722
+    ]
+   },
+   "code2wav.pre_transformer.layers.4.mlp.up_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     3072,
+     1024
+    ],
+    "data_offsets": [
+     293518722,
+     299810178
+    ]
+   },
+   "code2wav.pre_transformer.layers.4.mlp_layer_scale.scale": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     299810178,
+     299812226
+    ]
+   },
+   "code2wav.pre_transformer.layers.4.post_attention_layernorm.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     299812226,
+     299814274
+    ]
+   },
+   "code2wav.pre_transformer.layers.4.self_attn.k_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     299814274,
+     301911426
+    ]
+   },
+   "code2wav.pre_transformer.layers.4.self_attn.o_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     301911426,
+     304008578
+    ]
+   },
+   "code2wav.pre_transformer.layers.4.self_attn.q_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     304008578,
+     306105730
+    ]
+   },
+   "code2wav.pre_transformer.layers.4.self_attn.v_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     306105730,
+     308202882
+    ]
+   },
+   "code2wav.pre_transformer.layers.4.self_attn_layer_scale.scale": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     308202882,
+     308204930
+    ]
+   },
+   "code2wav.pre_transformer.layers.5.input_layernorm.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     308204930,
+     308206978
+    ]
+   },
+   "code2wav.pre_transformer.layers.5.mlp.down_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     3072
+    ],
+    "data_offsets": [
+     308206978,
+     314498434
+    ]
+   },
+   "code2wav.pre_transformer.layers.5.mlp.gate_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     3072,
+     1024
+    ],
+    "data_offsets": [
+     314498434,
+     320789890
+    ]
+   },
+   "code2wav.pre_transformer.layers.5.mlp.up_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     3072,
+     1024
+    ],
+    "data_offsets": [
+     320789890,
+     327081346
+    ]
+   },
+   "code2wav.pre_transformer.layers.5.mlp_layer_scale.scale": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     327081346,
+     327083394
+    ]
+   },
+   "code2wav.pre_transformer.layers.5.post_attention_layernorm.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     327083394,
+     327085442
+    ]
+   },
+   "code2wav.pre_transformer.layers.5.self_attn.k_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     327085442,
+     329182594
+    ]
+   },
+   "code2wav.pre_transformer.layers.5.self_attn.o_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     329182594,
+     331279746
+    ]
+   },
+   "code2wav.pre_transformer.layers.5.self_attn.q_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     331279746,
+     333376898
+    ]
+   },
+   "code2wav.pre_transformer.layers.5.self_attn.v_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     333376898,
+     335474050
+    ]
+   },
+   "code2wav.pre_transformer.layers.5.self_attn_layer_scale.scale": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     335474050,
+     335476098
+    ]
+   },
+   "code2wav.pre_transformer.layers.6.input_layernorm.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     335476098,
+     335478146
+    ]
+   },
+   "code2wav.pre_transformer.layers.6.mlp.down_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     3072
+    ],
+    "data_offsets": [
+     335478146,
+     341769602
+    ]
+   },
+   "code2wav.pre_transformer.layers.6.mlp.gate_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     3072,
+     1024
+    ],
+    "data_offsets": [
+     341769602,
+     348061058
+    ]
+   },
+   "code2wav.pre_transformer.layers.6.mlp.up_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     3072,
+     1024
+    ],
+    "data_offsets": [
+     348061058,
+     354352514
+    ]
+   },
+   "code2wav.pre_transformer.layers.6.mlp_layer_scale.scale": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     354352514,
+     354354562
+    ]
+   },
+   "code2wav.pre_transformer.layers.6.post_attention_layernorm.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     354354562,
+     354356610
+    ]
+   },
+   "code2wav.pre_transformer.layers.6.self_attn.k_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     354356610,
+     356453762
+    ]
+   },
+   "code2wav.pre_transformer.layers.6.self_attn.o_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     356453762,
+     358550914
+    ]
+   },
+   "code2wav.pre_transformer.layers.6.self_attn.q_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     358550914,
+     360648066
+    ]
+   },
+   "code2wav.pre_transformer.layers.6.self_attn.v_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     360648066,
+     362745218
+    ]
+   },
+   "code2wav.pre_transformer.layers.6.self_attn_layer_scale.scale": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     362745218,
+     362747266
+    ]
+   },
+   "code2wav.pre_transformer.layers.7.input_layernorm.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     362747266,
+     362749314
+    ]
+   },
+   "code2wav.pre_transformer.layers.7.mlp.down_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     3072
+    ],
+    "data_offsets": [
+     362749314,
+     369040770
+    ]
+   },
+   "code2wav.pre_transformer.layers.7.mlp.gate_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     3072,
+     1024
+    ],
+    "data_offsets": [
+     369040770,
+     375332226
+    ]
+   },
+   "code2wav.pre_transformer.layers.7.mlp.up_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     3072,
+     1024
+    ],
+    "data_offsets": [
+     375332226,
+     381623682
+    ]
+   },
+   "code2wav.pre_transformer.layers.7.mlp_layer_scale.scale": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     381623682,
+     381625730
+    ]
+   },
+   "code2wav.pre_transformer.layers.7.post_attention_layernorm.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     381625730,
+     381627778
+    ]
+   },
+   "code2wav.pre_transformer.layers.7.self_attn.k_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     381627778,
+     383724930
+    ]
+   },
+   "code2wav.pre_transformer.layers.7.self_attn.o_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     383724930,
+     385822082
+    ]
+   },
+   "code2wav.pre_transformer.layers.7.self_attn.q_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     385822082,
+     387919234
+    ]
+   },
+   "code2wav.pre_transformer.layers.7.self_attn.v_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024
+    ],
+    "data_offsets": [
+     387919234,
+     390016386
+    ]
+   },
+   "code2wav.pre_transformer.layers.7.self_attn_layer_scale.scale": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     390016386,
+     390018434
+    ]
+   },
+   "code2wav.pre_transformer.norm.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     390018434,
+     390020482
+    ]
+   },
+   "code2wav.upsample.0.0.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     390020482,
+     390022530
+    ]
+   },
+   "code2wav.upsample.0.0.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024,
+     2
+    ],
+    "data_offsets": [
+     390022530,
+     394216834
+    ]
+   },
+   "code2wav.upsample.0.1.dwconv.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     394216834,
+     394218882
+    ]
+   },
+   "code2wav.upsample.0.1.dwconv.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1,
+     7
+    ],
+    "data_offsets": [
+     394218882,
+     394233218
+    ]
+   },
+   "code2wav.upsample.0.1.gamma": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     394233218,
+     394235266
+    ]
+   },
+   "code2wav.upsample.0.1.norm.bias": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     394235266,
+     394237314
+    ]
+   },
+   "code2wav.upsample.0.1.norm.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     394237314,
+     394239362
+    ]
+   },
+   "code2wav.upsample.0.1.pwconv1.bias": {
+    "dtype": "BF16",
+    "shape": [
+     4096
+    ],
+    "data_offsets": [
+     394239362,
+     394247554
+    ]
+   },
+   "code2wav.upsample.0.1.pwconv1.weight": {
+    "dtype": "BF16",
+    "shape": [
+     4096,
+     1024
+    ],
+    "data_offsets": [
+     394247554,
+     402636162
+    ]
+   },
+   "code2wav.upsample.0.1.pwconv2.bias": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     402636162,
+     402638210
+    ]
+   },
+   "code2wav.upsample.0.1.pwconv2.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     4096
+    ],
+    "data_offsets": [
+     402638210,
+     411026818
+    ]
+   },
+   "code2wav.upsample.1.0.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     411026818,
+     411028866
+    ]
+   },
+   "code2wav.upsample.1.0.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1024,
+     2
+    ],
+    "data_offsets": [
+     411028866,
+     415223170
+    ]
+   },
+   "code2wav.upsample.1.1.dwconv.conv.bias": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     415223170,
+     415225218
+    ]
+   },
+   "code2wav.upsample.1.1.dwconv.conv.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     1,
+     7
+    ],
+    "data_offsets": [
+     415225218,
+     415239554
+    ]
+   },
+   "code2wav.upsample.1.1.gamma": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     415239554,
+     415241602
+    ]
+   },
+   "code2wav.upsample.1.1.norm.bias": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     415241602,
+     415243650
+    ]
+   },
+   "code2wav.upsample.1.1.norm.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     415243650,
+     415245698
+    ]
+   },
+   "code2wav.upsample.1.1.pwconv1.bias": {
+    "dtype": "BF16",
+    "shape": [
+     4096
+    ],
+    "data_offsets": [
+     415245698,
+     415253890
+    ]
+   },
+   "code2wav.upsample.1.1.pwconv1.weight": {
+    "dtype": "BF16",
+    "shape": [
+     4096,
+     1024
+    ],
+    "data_offsets": [
+     415253890,
+     423642498
+    ]
+   },
+   "code2wav.upsample.1.1.pwconv2.bias": {
+    "dtype": "BF16",
+    "shape": [
+     1024
+    ],
+    "data_offsets": [
+     423642498,
+     423644546
+    ]
+   },
+   "code2wav.upsample.1.1.pwconv2.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1024,
+     4096
+    ],
+    "data_offsets": [
+     423644546,
+     432033154
+    ]
+   }
+  },
+  "first": 0,
+  "last": 432033154,
+  "parts": {
+   "00015-30824-12613736": "6f604c13145d41c6bfc4355df877b5b297bee47861df1f484004bfe245a358e0",
+   "00015-12613736-25196648": "3bd0e5200c277c4164d84f68ee0e5ced3a9deda663497e28881101fafb6e61f5",
+   "00015-25196648-37779560": "be96068155ab7e71f6bdb8547536cecf449f8395bc0e5db1135f58e4d5a8ae5a",
+   "00015-37779560-50362472": "e30e07a983ee52fa49e35189b2fd4dfe8ccc0ccca9b35e526f107c0f6a15cd3a",
+   "00015-50362472-62945384": "e27ab890bc70d90cae874d2bc7070669b4ed9dde3c6430ef5a6855e3d052f1e1",
+   "00015-62945384-75528296": "182fbc4e8a36c072aa70351c76b0b2232bd7d352b11531f3141da8b8aea631f4",
+   "00015-75528296-88111208": "5a23fdf76292923b5c9d5acfce5be7b277b74363c603a3f030086eb013a7e75e",
+   "00015-88111208-100694120": "f771b8c071d6f36e04b8bebcc74dfb410c9e566b4a4d1010ac56fb021ccb9bb6",
+   "00015-100694120-113277032": "293320b6de02087920dca91876429f19f26946fb583a5fd9ca95c331501497a9",
+   "00015-113277032-125859944": "26562b5c0deabd7dc18c9d3cbaca3d363b3c98e6651cf45a7a9ff1f31966b29c",
+   "00015-125859944-138442856": "47774ca3f05b7e96da99ac743acc3fffe5c49770ca634a68aea2e9e1b6b7cf48",
+   "00015-138442856-151025768": "6864b739c624e97e85774bff7b901b16fa5143c5f20ed4d4dd24b57585ac0aa5",
+   "00015-151025768-163608680": "964f9fcd024189297b6d31f16edc80813e34d440dbb250d08f292bad2e909bed",
+   "00015-163608680-176191592": "300b8c4278eaa57fcb4a952d0744444fa549850b669ac4b66baddfc9243b56bb",
+   "00015-176191592-188774504": "0b16c397ef3eb68bb14d655ed467b17d13f74ae170ae74960d79c11de1fa3a80",
+   "00015-188774504-201357416": "7ae1e07687f3a3c8b0435c48c53b03ebc697d9f6d92f18480fa0da458799d60f",
+   "00015-201357416-213940328": "a4590d381b305a9ffd0f74c5ba67f8e098fe478a0c4e220a443534a3ac4e0b0d",
+   "00015-213940328-226523240": "6a08e550b3ef50989129bc2c1924eb6757c6f6a86795629d0958f19de298caa7",
+   "00015-226523240-239106152": "334366007875bb69ef1b62f6f69aed85a1174f0243888c347d7f098adc8712c7",
+   "00015-239106152-251689064": "a09a7e2191be1d77e5bbc7bafb5bb879f489af9d58c422ebfd0db89a76a34f89",
+   "00015-251689064-264271976": "fa90c0ba19c799aa306aa2ccaaaddab4b7e0cbab5c55dfdd13ab2221949f4c73",
+   "00015-264271976-276854888": "9e385665840b1a48550a52358386775d5d05f171a39c6ee8e69c84d329d80c66",
+   "00015-276854888-289437800": "f61fd1fff15c821f991b52e86b30f6d0d4fcbc97b063807f1eacc109c291589f",
+   "00015-289437800-302020712": "1be81a666edf7d32c034b4a517ef3a0e4abb7e324041c85642d3b1fa0655bf4f",
+   "00015-302020712-314603624": "ebdc5664547cdcfae70cee88d34d2593c8a09567b61af2efb7ded7b7e0afe97e",
+   "00015-314603624-327186536": "a7d8e5f562006ebf4c3ddbb76884b5e8a5a2576b6af8fa7b3246024f194182f2",
+   "00015-327186536-339769448": "582d44c3fd102c9669a96229049fda51ca34ec3a82e5be72cf45697e51c5a5bc",
+   "00015-339769448-352352360": "903fdf9caba1fe1fcff879d4084e11db9c839bdc33fcc96380dcebe98199cc14",
+   "00015-352352360-364935272": "82d306da53039fda9e43e7c8c4c8fb68001e0d3f69a473982c652dc47f8196d4",
+   "00015-364935272-377518184": "137f7bd2b5a5550722e08bcf8e9571131d02c2b27eb1828f956dce248bc79348",
+   "00015-377518184-390101096": "92cce424ac40452d23ef56c04064d6714e2b1a6edbc51f0d53b25be54b5cac26",
+   "00015-390101096-402684008": "1bee60774fc389bd72bd10a4bb6a3d31a76f9519809d906186e2d8f430daa2d8",
+   "00015-402684008-415266920": "36d6fc1088399e9f797168ec1d566e4dc3a3543d8e45f04d7c777fd5a82842ec",
+   "00015-415266920-427849832": "76be243bb6bb45eb47d25d70a648ee45ea4ab9c738b66d4b796a2b8fa193cb86",
+   "00015-427849832-432063978": "c99af2b7968f04974bebb24677d72f9fe24f137c06e537fcff0b18f7e3e82049"
+  }
+ },
+ "config": {
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "codebook_dim": 512,
+  "codebook_size": 2048,
+  "decoder_dim": 1536,
+  "hidden_act": "silu",
+  "hidden_size": 1024,
+  "intermediate_size": 3072,
+  "layer_scale_initial_scale": 0.01,
+  "max_position_embeddings": 8000,
+  "model_type": "",
+  "num_attention_heads": 16,
+  "num_hidden_layers": 8,
+  "num_key_value_heads": 16,
+  "num_quantizers": 16,
+  "num_semantic_quantizers": 1,
+  "rms_norm_eps": 1e-05,
+  "rope_theta": 10000,
+  "semantic_codebook_size": 4096,
+  "sliding_window": 72,
+  "upsample_rates": [
+   8,
+   5,
+   4,
+   3
+  ],
+  "upsampling_ratios": [
+   2,
+   2
+  ],
+  "vector_quantization_hidden_dimension": 512
+ },
+ "thinker.audio_tower.conv_out": {
+  "revision": "26291f793822fb6be9555850f06dfe95f2d7e695",
+  "shard": "model-00001-of-00015.safetensors",
+  "base": 187536,
+  "rows": {
+   "thinker.audio_tower.conv_out.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1280,
+     7680
+    ],
+    "data_offsets": [
+     8305920,
+     27966720
+    ]
+   }
+  },
+  "first": 8305920,
+  "last": 27966720,
+  "parts": {
+   "00001-8493456-21076368": "efb3bc17cff88b71207008d2f09112a26192b63b30035b855b11eb322986435b",
+   "00001-21076368-28154256": "130cbeb7abed48cd9740db4425934264c17e33a4b607cb330701728c2b3b99a9"
+  }
+ },
+ "thinker.audio_tower.layers.0": {
+  "revision": "26291f793822fb6be9555850f06dfe95f2d7e695",
+  "shard": "model-00001-of-00015.safetensors",
+  "base": 187536,
+  "rows": {
+   "thinker.audio_tower.layers.0.fc1.bias": {
+    "dtype": "BF16",
+    "shape": [
+     5120
+    ],
+    "data_offsets": [
+     27966720,
+     27976960
+    ]
+   },
+   "thinker.audio_tower.layers.0.fc1.weight": {
+    "dtype": "BF16",
+    "shape": [
+     5120,
+     1280
+    ],
+    "data_offsets": [
+     27976960,
+     41084160
+    ]
+   },
+   "thinker.audio_tower.layers.0.fc2.bias": {
+    "dtype": "BF16",
+    "shape": [
+     1280
+    ],
+    "data_offsets": [
+     41084160,
+     41086720
+    ]
+   },
+   "thinker.audio_tower.layers.0.fc2.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1280,
+     5120
+    ],
+    "data_offsets": [
+     41086720,
+     54193920
+    ]
+   },
+   "thinker.audio_tower.layers.0.final_layer_norm.bias": {
+    "dtype": "BF16",
+    "shape": [
+     1280
+    ],
+    "data_offsets": [
+     54193920,
+     54196480
+    ]
+   },
+   "thinker.audio_tower.layers.0.final_layer_norm.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1280
+    ],
+    "data_offsets": [
+     54196480,
+     54199040
+    ]
+   },
+   "thinker.audio_tower.layers.0.self_attn.k_proj.bias": {
+    "dtype": "BF16",
+    "shape": [
+     1280
+    ],
+    "data_offsets": [
+     54199040,
+     54201600
+    ]
+   },
+   "thinker.audio_tower.layers.0.self_attn.k_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1280,
+     1280
+    ],
+    "data_offsets": [
+     54201600,
+     57478400
+    ]
+   },
+   "thinker.audio_tower.layers.0.self_attn.out_proj.bias": {
+    "dtype": "BF16",
+    "shape": [
+     1280
+    ],
+    "data_offsets": [
+     57478400,
+     57480960
+    ]
+   },
+   "thinker.audio_tower.layers.0.self_attn.out_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1280,
+     1280
+    ],
+    "data_offsets": [
+     57480960,
+     60757760
+    ]
+   },
+   "thinker.audio_tower.layers.0.self_attn.q_proj.bias": {
+    "dtype": "BF16",
+    "shape": [
+     1280
+    ],
+    "data_offsets": [
+     60757760,
+     60760320
+    ]
+   },
+   "thinker.audio_tower.layers.0.self_attn.q_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1280,
+     1280
+    ],
+    "data_offsets": [
+     60760320,
+     64037120
+    ]
+   },
+   "thinker.audio_tower.layers.0.self_attn.v_proj.bias": {
+    "dtype": "BF16",
+    "shape": [
+     1280
+    ],
+    "data_offsets": [
+     64037120,
+     64039680
+    ]
+   },
+   "thinker.audio_tower.layers.0.self_attn.v_proj.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1280,
+     1280
+    ],
+    "data_offsets": [
+     64039680,
+     67316480
+    ]
+   },
+   "thinker.audio_tower.layers.0.self_attn_layer_norm.bias": {
+    "dtype": "BF16",
+    "shape": [
+     1280
+    ],
+    "data_offsets": [
+     67316480,
+     67319040
+    ]
+   },
+   "thinker.audio_tower.layers.0.self_attn_layer_norm.weight": {
+    "dtype": "BF16",
+    "shape": [
+     1280
+    ],
+    "data_offsets": [
+     67319040,
+     67321600
+    ]
+   }
+  },
+  "first": 27966720,
+  "last": 67321600,
+  "parts": {
+   "00001-28154256-40737168": "3ae492a4ee6b591f10f2e201f029fc1b4ca2207a061149fdbfa0bc88a25ac0e0",
+   "00001-40737168-53320080": "63e11bf3516c7702c2cb8c45ce378999a72df6e5600ffa3ddf8aad701c0fccf2",
+   "00001-53320080-65902992": "51c926691acddc48cf3adfba70e1fa9080dad7f501f25fc5db28a39c60ceaa47",
+   "00001-65902992-67509136": "7af5f6495e7e22bca77709c333a958d72c17ee6ce1230845101a86d15a03e527"
+  }
+ },
+ "audio_config": {
+  "activation_dropout": 0,
+  "activation_function": "gelu",
+  "attention_dropout": 0,
+  "d_model": 1280,
+  "dropout": 0,
+  "encoder_attention_heads": 20,
+  "encoder_ffn_dim": 5120,
+  "encoder_layers": 32,
+  "num_mel_bins": 128,
+  "downsample_hidden_size": 480,
+  "n_window": 50,
+  "n_window_infer": 800,
+  "max_source_positions": 1500,
+  "output_dim": 2048
+ }
+}

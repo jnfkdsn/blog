@@ -6,7 +6,7 @@ pageClass: compact-tables book-catalog
 
 想知道模型从数据中学到了什么，可以从预测与误差开始。手上已经有权重，想知道一条请求为什么变慢，可以直接从[生成与并发](./paths/requests.md)进入。研究进程、存储和调度，也可以独立从[系统与平台](#系统与平台)开始。
 
-[Transformer 与现代语言模型](../courses/language-models/index.md)已可从语言建模连读到[多路残差与层间聚合](../courses/language-models/depth/streams.md)、[多词元预测与扩散语言模型](../courses/language-models/prediction/targets.md)（第 1–37 章）。研究架构可以从[真实权重](../courses/language-models/checkpoint/groups.md)、[长上下文](../courses/language-models/history/extension.md)、[递推状态](../courses/language-models/recurrence/kernel.md)或[混合专家](../courses/language-models/experts/router.md)进入。想先看执行过程，也可选读[一次前向和连续生成](../courses/workloads/index.md)。下面展开各门课的完整规划。
+[Transformer 与现代语言模型](../courses/language-models/index.md)已可从语言建模连读到[多路残差与层间聚合](../courses/language-models/depth/streams.md)、[多词元预测与扩散语言模型](../courses/language-models/prediction/targets.md)和[多模态表示与对齐](../courses/language-models/multimodal/coordinates.md)（第 1–40 章）。研究架构可以从[真实权重](../courses/language-models/checkpoint/groups.md)、[长上下文](../courses/language-models/history/extension.md)、[递推状态](../courses/language-models/recurrence/kernel.md)或[混合专家](../courses/language-models/experts/router.md)进入。想先看执行过程，也可选读[一次前向和连续生成](../courses/workloads/index.md)。下面展开各门课的完整规划。
 
 ## 基础与模型
 
@@ -109,7 +109,7 @@ pageClass: compact-tables book-catalog
 </details>
 
 <details>
-<summary>Transformer 与现代语言模型 <small>· 44 章</small></summary>
+<summary>Transformer 与现代语言模型 <small>· 45 章</small></summary>
 
 **语言建模与文本表示**
 
@@ -177,19 +177,20 @@ pageClass: compact-tables book-catalog
 
 **多模态表示与对齐**
 
-38. **图像、视频、音频序列与 M-RoPE**<br><small>图像块、视频帧和声学帧 · 动态分辨率与块合并 · 编码器和主干长度 · 时间和空间坐标</small>
-39. **视觉语言模型的融合与对齐训练**<br><small>独立编码、投影与交叉注意力 · V4.1-Flash 和 Gemma 4 12B Unified 的输入路径 · 图文对齐目标 · 文本损失到视觉参数的梯度</small>
+38. **视觉表示与多模态位置编码**<br><small>视觉序列　动态分辨率、块合并、交错 M-RoPE 与追加偏移 · 视频时间戳</small><br><small>特征融合　V4.1-Flash 视觉编码器与 Gemma 4 12B Unified 直接投影 · 跨块依赖与实际行数</small>
+39. **多模态融合与训练**<br><small>图文监督　条件生成、连接器梯度与空间证据</small><br><small>音频表示　时频特征、语音编码与神经音频编解码器 · 重建目标与残差量化</small>
+40. **原生全模态模型**<br><small>Qwen3-Omni　音画对齐、Thinker 与 Talker、多码本预测与流式波形恢复</small><br><small>MiniCPM-o 4.5　实时感知、听说决策、全双工交互与打断</small>
 
 **DeepSeek-V4.1-Flash 的完整架构**
 
-40. **因果编码器与解码器 CED 的全局 KV**<br><small>双向源编码与因果拼接 · 跨层全局键值来源 · CSA2 的发布、索引与复用 · 查询与内容的层间分工</small>
-41. **混合架构的端到端生成与分支恢复**<br><small>完整生成路径　条件记忆与残差流 · 局部窗口与全局查询 · 专家层到 logits 与采样</small><br><small>追加、分支与恢复　未完成的压缩组 · 长前缀触发的候选筛选 · 跨层共享与有限重放</small>
+41. **因果编码器与解码器 CED 的全局 KV**<br><small>双向源编码与因果拼接 · 跨层全局键值来源 · CSA2 的发布、索引与复用 · 查询与内容的层间分工</small>
+42. **混合架构的端到端生成与分支恢复**<br><small>完整生成路径　条件记忆与残差流 · 局部窗口与全局查询 · 专家层到 logits 与采样</small><br><small>追加、分支与恢复　未完成的压缩组 · 长前缀触发的候选筛选 · 跨层共享与有限重放</small>
 
 **架构成本、消融与独立研究**
 
-42. **缩放定律与模型计算预算**<br><small>宽度、深度与词表的成本 · 激活参数和路由开销 · 模型与数据规模的配比 · 缩放曲线的留出验证</small>
-43. **架构消融与因果归因**<br><small>由感受野构造可区分的输入 · 固定权重与重新训练 · 数据、参数和计算的对照 · 长短序列与分布外检验</small>
-44. **独立分析一份陌生模型配置**<br><small>逐层输入、参数与状态预测 · 参考实现与边界输入 · 精度和质量的证据限制 · 共享关系改变后的重新推导</small>
+43. **缩放定律与模型计算预算**<br><small>宽度、深度与词表的成本 · 激活参数和路由开销 · 模型与数据规模的配比 · 缩放曲线的留出验证</small>
+44. **架构消融与因果归因**<br><small>由感受野构造可区分的输入 · 固定权重与重新训练 · 数据、参数和计算的对照 · 长短序列与分布外检验</small>
+45. **独立分析一份陌生模型配置**<br><small>逐层输入、参数与状态预测 · 参考实现与边界输入 · 精度和质量的证据限制 · 共享关系改变后的重新推导</small>
 
 </details>
 

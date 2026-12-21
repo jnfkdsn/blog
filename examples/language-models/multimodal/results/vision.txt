@@ -1,0 +1,24 @@
+Qwen3.5-0.8B CPU eager 2.9.0+cu126 5.8.1
+target ids [96469] [97460]
+256 256 grid [[1, 16, 16]] end,32,33 [[9, 10, 11], [9, 10, 11], [9, 10, 11]] delta -56
+TV full/append 1.00436893e-06, default/correct 0, default/row 0.0232599303, default/other_delta 0.0158271458
+top-1 whole, default, explicit, row, other_delta [15, 15, 15, 15, 15]
+128 512 grid [[1, 8, 32]] end,32,33 [[17, 18, 19], [17, 18, 19], [17, 18, 19]] delta -48
+TV full/append 1.05667093e-06, default/correct 0, default/row 0.0207015262, default/other_delta 0.0135519424
+top-1 whole, default, explicit, row, other_delta [220, 220, 220, 220, 220]
+左 红蓝 rows 91 argmax 96469 '红' p(red),p(blue) [0.987159613182271, 0.004280068808440246] log-odds red/blue 5.440863 expected 红
+左 蓝红 rows 91 argmax 97460 '蓝' p(red),p(blue) [0.16141109144487867, 0.822381661566592] log-odds red/blue -1.62825 expected 蓝
+右 红蓝 rows 91 argmax 97460 '蓝' p(red),p(blue) [0.07827535199210027, 0.9174442252063533] log-odds red/blue -2.461359 expected 蓝
+右 蓝红 rows 91 argmax 96469 '红' p(red),p(blue) [0.9931035712237005, 0.0027263142107838544] log-odds red/blue 5.897884 expected 红
+edge 1 左 top '红' p(red),p(blue) [0.9910965716639764, 0.0022050773454479512]
+edge 1 右 top '蓝' p(red),p(blue) [0.11652826516316753, 0.8775307363457582]
+edge 16 左 top '红' p(red),p(blue) [0.9410400876843283, 0.04101988263864394]
+edge 16 右 top '蓝' p(red),p(blue) [0.10026160761124, 0.8925130738962442]
+edge 32 左 top '红' p(red),p(blue) [0.9125319218066397, 0.0663715535367179]
+edge 32 右 top '蓝' p(red),p(blue) [0.40328811821487986, 0.5826543040971556]
+edge 48 左 top '红' p(red),p(blue) [0.6952434737003961, 0.28799992686780296]
+edge 48 右 top '红' p(red),p(blue) [0.8108194633793926, 0.17410126975967993]
+NLL FP64 on fixed logits [0.012923413622919693, 18.29890139033358] FP32 subtract 0.012922286987304688
+label 91 loss 0.012918472290039062 nll previous/same [0.012918472290039062, 18.29890251159668]
+grad [64, 1024] 0.09001634269952774 rows with grad 64 bias 0.13293631374835968 max bias error 0.0
+detach 0.012918472290039062 False

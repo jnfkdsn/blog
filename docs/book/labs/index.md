@@ -76,6 +76,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [第 34–35 章的残差实验](../../../examples/language-models/depth/README.md)检查双随机约束、两阶段层间注意力和 DeepSeek 的局部权重。[第 36–37 章](../../../examples/language-models/prediction/README.md)用同一份短报训练串接预测和双向去噪，比较两种恢复顺序与旧缓存的影响。
 
+[第 38–40 章的多模态实验](../../../examples/language-models/multimodal/README.md)从图像坐标、声音分帧和播放队列开始。可选用真实权重观察图文问答的梯度，检查 Qwen3-Omni 的卷积边界和分块解码后的采样点。
+
 ### 大模型推理原理 {#inference}
 
 [对着四次前向读请求](../courses/inference-systems/requests/progress.md)。先用标准库读取真实记录，改变停止条件。继续运行两层模型，检查计分、续写和取消。按[手册](../../../examples/inference-systems/README.md)选择真实权重、GPU 显存实验或 vLLM 记录。

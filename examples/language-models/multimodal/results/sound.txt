@@ -1,0 +1,10 @@
+Mel  96  one pass 12  per 100 12
+Mel  99  one pass 13  per 100 13
+Mel 100  one pass 13  per 100 13
+Mel 101  one pass 13  per 100 14
+Mel 104  one pass 13  per 100 14
+Mel 200  one pass 25  per 100 26
+rectangular window peak bin 11 sign-flip max power error 0.0
+z 3.2 indices (1, 0) greedy 3.0 joint 3
+z 2.1 indices (1, 0) greedy 3.0 joint 2
+samples per output frame 1920 at 24 kHz 0.08 s

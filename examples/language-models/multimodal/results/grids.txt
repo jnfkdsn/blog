@@ -1,0 +1,11 @@
+Qwen 256x256: 8x8, 64 vectors
+first, next, below: (1, 1, 1) (1, 1, 2) (1, 2, 1)
+end row 65 coordinate 9 delta -56 two rows later 11
+Qwen 128x512: 4x16, 64 vectors
+first, next, below: (1, 1, 1) (1, 1, 2) (1, 2, 1)
+end row 65 coordinate 17 delta -48 two rows later 19
+V4.1 560x840: 40x60 -> 14x20, 280 features, 296 slots
+V4.1 840x560: 60x40 -> 20x14, 280 features, 302 slots
+V4.1 504x673: 36x49 -> 12x17, 204 features, 218 slots
+V4.1 504x672: 36x48 -> 12x16, 192 features, 206 slots
+Gemma: 54 x 768 -> 6 x 6912, matches direct patches

@@ -76,6 +76,7 @@
       "language-models/experts",
       "language-models/depth",
       "language-models/prediction",
+      "language-models/multimodal",
       "shared/__init__.py",
       "shared/models"
     ],

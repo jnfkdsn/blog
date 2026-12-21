@@ -1,0 +1,12 @@
+complete right windows 99 102
+zero padding 560 samples 1 15920 carry 15921 16000
+zero padding 0 samples 15921 31920 carry 31921 32000
+start-time bins {0: ['甲', '乙'], 1: ['丙', '丁']}
+choices ['listen'] fed/ended (['listen'], True)
+choices ['speak', 'A', 'chunk_eos'] fed/ended (['speak', 'A', 'chunk_eos'], False)
+choices ['listen', 'chunk_eos'] fed/ended (['tts_bos', 'chunk_eos'], False)
+choices ['speak', 'B', 'turn_eos', 'chunk_eos'] fed/ended (['speak', 'B', 'turn_eos', 'chunk_eos'], True)
+choices ['listen'] fed/ended (['listen'], True)
+backlog ms [300, 400, 200]
+can flush False until observed 770 end of old audio 1520 delay from interruption 1290
+can flush True until observed 770 end of old audio 1160 delay from interruption 930

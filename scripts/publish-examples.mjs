@@ -42,7 +42,7 @@ rmSync(output, { recursive: true, force: true })
 for (const course of [
   'workloads/decoder', 'language-models/text', 'language-models/transformer',
   'language-models/generation', 'language-models/checkpoint', 'language-models/history', 'language-models/recurrence', 'language-models/experts',
-  'language-models/depth', 'language-models/prediction', 'shared',
+  'language-models/depth', 'language-models/prediction', 'language-models/multimodal', 'shared',
   'inference-systems',
   'compilation-principles/graphs', 'traditional', 'programming-languages/semantics',
   'mlir/ir-construction', 'mlir/bufferization', 'tvm', 'pytorch-compiler/inductor',
