@@ -6,7 +6,7 @@ pageClass: compact-tables book-catalog
 
 想知道模型从数据中学到了什么，可以从预测与误差开始。手上已经有权重，想知道一条请求为什么变慢，可以直接从[生成与并发](./paths/requests.md)进入。研究进程、存储和调度，也可以独立从[系统与平台](#系统与平台)开始。
 
-[Transformer 与现代语言模型](../courses/language-models/index.md)从语言建模讲到[多路残差与层间聚合](../courses/language-models/depth/streams.md)、[多词元预测与扩散语言模型](../courses/language-models/prediction/targets.md)和[多模态表示与对齐](../courses/language-models/multimodal/coordinates.md)。第 41–42 章集中研究 [DeepSeek-V4.1-Flash](../courses/language-models/deepseek/ced.md)，从跨层读取追到[生成与分支恢复](../courses/language-models/deepseek/generate.md)。研究架构可以从[真实权重](../courses/language-models/checkpoint/groups.md)、[长上下文](../courses/language-models/history/extension.md)、[递推状态](../courses/language-models/recurrence/kernel.md)或[混合专家](../courses/language-models/experts/router.md)进入。想先看执行过程，也可选读[一次前向和连续生成](../courses/workloads/index.md)。下面展开各门课的完整规划。
+[Transformer 与现代语言模型](../courses/language-models/index.md)从语言建模讲到[多路残差与层间聚合](../courses/language-models/depth/streams.md)、[多词元预测与扩散语言模型](../courses/language-models/prediction/targets.md)和[多模态表示与对齐](../courses/language-models/multimodal/coordinates.md)。第 41–42 章集中研究 [DeepSeek-V4.1-Flash](../courses/language-models/deepseek/ced.md)，从跨层读取追到[生成与分支恢复](../courses/language-models/deepseek/generate.md)。第 43–45 章用公开数据检验[缩放曲线](../courses/language-models/research/holdout.md)，再做[架构消融](../courses/language-models/research/ablation.md)和[陌生配置分析](../courses/language-models/research/case.md)。研究架构可以从[真实权重](../courses/language-models/checkpoint/groups.md)、[长上下文](../courses/language-models/history/extension.md)、[递推状态](../courses/language-models/recurrence/kernel.md)或[混合专家](../courses/language-models/experts/router.md)进入。想先看执行过程，也可选读[一次前向和连续生成](../courses/workloads/index.md)。下面展开各门课的完整规划。
 
 ## 基础与模型
 
@@ -188,9 +188,9 @@ pageClass: compact-tables book-catalog
 
 **架构成本、消融与独立研究**
 
-43. **缩放定律与模型计算预算**<br><small>宽度、深度与词表的成本 · 激活参数和路由开销 · 模型与数据规模的配比 · 缩放曲线的留出验证</small>
-44. **架构消融与因果归因**<br><small>由感受野构造可区分的输入 · 固定权重与重新训练 · 数据、参数和计算的对照 · 长短序列与分布外检验</small>
-45. **独立分析一份陌生模型配置**<br><small>逐层输入、参数与状态预测 · 参考实现与边界输入 · 精度和质量的证据限制 · 共享关系改变后的重新推导</small>
+43. **缩放定律与模型计算预算**<br><small>计算成本　前反向矩阵乘法 · 词表、上下文与专家选择</small><br><small>规模与数据　受限最优解 · 推理成本 · 语料和预算分档</small><br><small>外推检验　离散最优点与局部插值 · 留出偏差及损失代价</small>
+44. **架构消融与因果归因**<br><small>结构限制　成对输入 · 交叉熵下界 · 表示替换</small><br><small>消融　交叉测试掩码 · 重训与种子差异 · 数据及计算上限</small><br><small>泛化　冲突线索 · 配对干预 · 长度、位置和重复干扰 · 固定表示改变可见副本数</small>
+45. **独立分析一份陌生模型配置**<br><small>陌生配置　提出可区分的 KV 来源假设 · 参数形状和边界预测</small><br><small>参考实现　逐层嵌入 · 文件头对照 · 跨窗口追加与误差传播</small><br><small>改变共享关系　状态与前馈容量联动 · 设计独立对照</small>
 
 </details>
 

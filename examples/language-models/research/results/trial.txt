@@ -1,0 +1,7 @@
+parameters 4464
+matrix FLOPs per sequence 415680 430656 491712
+T d local accuracy / global accuracy
+8 2 1.0 1.0
+16 6 1.0 1.0
+16 7 0.5 1.0
+64 60 0.5 1.0

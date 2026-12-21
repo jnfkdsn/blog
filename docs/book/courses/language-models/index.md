@@ -1,14 +1,14 @@
 ---
 area: 模型与执行
 order: 35
-description: 从句子概率与分词推到 Transformer，训练两层解码器，研究新组合上的预测、采样与搜索、KV 缓存与分块训练，核对 Qwen2.5 的真实权重和生成，再到长上下文、稀疏注意力、Mamba、Gated DeltaNet 与混合模型，研究 MoE、Engram、多路残差、Attention Residuals、MTP 和 LLaDA，再到多模态交互和 DeepSeek-V4.1-Flash 的完整生成与历史恢复。
+description: 从句子概率与分词推到 Transformer，训练两层解码器，研究新组合上的预测、采样与搜索、KV 缓存与分块训练，核对 Qwen2.5 的真实权重和生成，再到长上下文、稀疏注意力、Mamba、Gated DeltaNet 与混合模型，研究 MoE、Engram、多路残差、Attention Residuals、MTP 和 LLaDA，再到多模态交互、DeepSeek-V4.1-Flash 的生成与恢复，最后研究缩放定律、架构消融与陌生模型。
 ---
 
 # Transformer 与现代语言模型
 
 给语言模型一段文字，它能接着写。训练时，我们手里却只有一段段已经写完的文字。模型从哪里得到那么多道「接下来写什么」的题目，又怎样学会给所有可能的答案打分？
 
-[语言模型实验包](../../labs/index.md#language-models)包含前十一个专题的程序与小模型权重。从八条短报算起只需 Python。到第四专题再按需准备外部模型。
+[语言模型实验包](../../labs/index.md#language-models)包含十二个专题的程序、数据与小模型权重。从八条短报算起只需 Python。到第四专题再按需准备外部模型。
 
 这门课从语言模型要学的东西讲起。先用一张计数表和一个能在 CPU 上训练的小网络，弄清一项预测所需的信息。计数表保留了整个前缀，可是新组合常常查不到。小网络能处理新组合，却会因为窗口太短而丢失关键信息。第二专题把问题推远。读完好几条记录才知道要问哪一条，Transformer 怎样找回它？同样是读取前文，读一句话、写一句话和翻译一句话又有什么不同？
 
@@ -29,6 +29,8 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 第十专题把输入从文字扩展到图像和声音。读完一张图，后面的字该取什么位置？一句回答的损失怎么传回图中的不同区域？到了语音对话，模型一边回答还要一边听。理解了新指令，已经发出去的旧回答可能还在播放。
 
 第十一专题把前面分开研究的机制放回同一个模型。DeepSeek-V4.1-Flash 读一篇长记录，后面二十层都可以查找开头的原文。既然共享了这份记忆，为什么还要给每层分别保留最近的上下文？沿一次回答追到下一次输入，就能看出哪些状态可以重建，哪些错误会在几步之后才显现。
+
+第十二专题研究怎样判断一项架构改动的效果。拿到更多计算预算，训练更大的模型和让原模型多读些数据，怎样分配才合适？一个训练好的模型失去全局注意力后答错了，重新用局部窗口训练还有没有机会？最后给出一份隐去名字的配置，先判断它怎样计算，再用检查点文件头和参考实现检验预测。运行分块前向时保留原有层数，缩小模型宽度并使用随机权重。
 
 <span id="从语言建模到多模态交互"></span>
 
@@ -51,6 +53,8 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 想研究视觉语言模型，可以从[图像坐标](./multimodal/coordinates.md)读到[图文监督](./multimodal/supervision.md)。关心语音和实时对话，可以先分清[音频特征与音频码本](./multimodal/audio.md)，再看 [Qwen3-Omni 如何结合音画回答](./multimodal/omni.md)、[离散声码如何变成可播放的波形](./multimodal/waveform.md)，最后研究 [MiniCPM-o 如何在说话时接收新输入](./multimodal/duplex.md)。
 
 要把注意力、短语记忆、专家和残差流放在一起看，可以直接从 [DeepSeek-V4.1-Flash 的因果编码器与解码器](./deepseek/ced.md)进入。熟悉增量推理，可对照[分支快照](./deepseek/restore.md)和[窗口重放](./deepseek/replay.md)的恢复条件。
+
+要独立分析模型，可从[训练计算量](./research/cost.md)、[架构消融](./research/reach.md)或[匿名配置](./research/case.md)开始。希望先检验自己的判断时，读到配置页末尾即可停下，后面三篇再对照实现。
 
 <!-- chapters -->
 
@@ -310,10 +314,32 @@ description: 从句子概率与分词推到 Transformer，训练两层解码器�
 - [第 42 章 · 3　分支恢复需要保存哪些历史，怎样检验恢复结果](./deepseek/restore.md)　交换两条续写的半组状态，追踪一次错误写入为何要到下一次查询才暴露，给出从旧快照恢复前缀的条件。
 - [第 42 章 · 4　从多层感受野推导滑动窗口的精确恢复与有限重放](./deepseek/replay.md)　固定编码器输出和全局记忆，推导恢复末行需要的历史范围，解释为什么一个窗口能装下局部缓存，却未必能重建它。
 
+### 架构成本、消融与独立研究
+
+
+<!-- chapter 43 缩放定律与模型计算预算 -->
+
+- [第 43 章 · 1　从模型参数量估算训练计算量，6ND 计入了什么](./research/cost.md)　从一次线性层的前反向推出 6ND，再把 Qwen2.5 的词表、上下文和 DeepSeek 的路由放回计算量。
+- [第 43 章 · 2　缩放定律怎样分配模型参数与训练词元](./research/allocation.md)　推导损失曲面上的最优模型与数据配比，区分增长指数和每个参数对应的词元数，比较含推理成本时的选择。
+- [第 43 章 · 3　用公开训练记录检验缩放曲线的外推误差](./research/holdout.md)　从两种语料的 114 次公开训练中留出最大预算。用前八档预测第九档，比较模型大小的偏差和选错模型的损失。
+
+<!-- chapter 44 架构消融与因果归因 -->
+
+- [第 44 章 · 1　局部注意力的感受野与无法区分的输入](./research/reach.md)　构造两条只差一个符号的输入，证明局部注意力的损失下界，再交换中间表示，找出影响预测的必经位置。
+- [第 44 章 · 2　注意力消融，固定权重和重新训练分别测到了什么](./research/ablation.md)　两层模型使用相同的初始化和训练样本。交叉替换注意力掩码，区分已训练模型对连接的依赖、结构的表达能力与学习速度。
+- [第 44 章 · 3　用冲突样本检验模型学到的规则](./research/shortcut.md)　让近处的提示有时与答案冲突，再分别改变前缀长度、证据位置和干扰次数，检验模型依赖了哪条线索。
+
+<!-- chapter 45 独立分析一份陌生模型配置 -->
+
+- [第 45 章 · 1　读一份陌生配置，预测每一层的输入与状态](./research/case.md)　从一份匿名的真实文本配置提出有分歧的层间依赖假设，分别预测参数形状、缓存增长和跨窗口追加时的读写行为。
+- [第 45 章 · 2　从权重文件到执行图，哪些层真正生成 KV](./research/shares.md)　对照原始配置、检查点文件头和 Transformers 的文本模型类，找出逐层嵌入、KV 来源与共享层前馈宽度。
+- [第 45 章 · 3　跨窗口追加两行，为什么只验末行会漏掉错误](./research/chunk.md)　在窗口边界一次追加两行，区分注意力可见范围与持续缓存，并把同一个掩码错误分别放到 KV 共享边界的两侧。
+- [第 45 章 · 4　少一层共享，为什么历史变多而参数变少](./research/transfer.md)　把共享层数由 20 改为 19，复算 KV 写入、层间来源与前馈参数，说明还需要什么证据才能比较质量和速度。
+
 <!-- /chapters -->
 
 ## 两篇执行选讲与实验
 
 想先看注意力怎样读前文，可以直接读[Transformer 的一次前向](../workloads/decoder/forward.md)，再跟着[四次调用](../workloads/decoder/generation.md)看分数怎样变成新的输入。那两篇从已经分好的编号开始，用另一套两层模型跟踪计算和缓存。第 9 章的查表模型使用旋转位置嵌入和 17 个词表项，选讲使用绝对位置表和 32 个词表项。两套模型的编号各自独立。
 
-[第 1–4 章的复算程序](../../../../examples/language-models/text/README.md) · [第 5–10 章的实验与权重](../../../../examples/language-models/transformer/README.md) · [第 11–15 章的实验与权重](../../../../examples/language-models/generation/README.md) · [第 16–18 章的程序与实测](../../../../examples/language-models/checkpoint/README.md) · [第 19–23 章的历史表示实验](../../../../examples/language-models/history/README.md) · [第 24–29 章的递推与混合模型实验](../../../../examples/language-models/recurrence/README.md) · [第 30–33 章的路由与条件记忆实验](../../../../examples/language-models/experts/README.md) · [第 34–35 章的层间读取实验](../../../../examples/language-models/depth/README.md) · [第 36–37 章的预测与去噪实验](../../../../examples/language-models/prediction/README.md) · [第 38–40 章的多模态实验](../../../../examples/language-models/multimodal/README.md) · [第 41–42 章的 DeepSeek 主干与状态恢复](../../../../examples/language-models/deepseek/README.md) · [从连续生成到并发请求](../../infra/paths/requests.md) · [模型与推理的完整课程安排](../../infra/curriculum.md)
+[第 1–4 章的复算程序](../../../../examples/language-models/text/README.md) · [第 5–10 章的实验与权重](../../../../examples/language-models/transformer/README.md) · [第 11–15 章的实验与权重](../../../../examples/language-models/generation/README.md) · [第 16–18 章的程序与实测](../../../../examples/language-models/checkpoint/README.md) · [第 19–23 章的历史表示实验](../../../../examples/language-models/history/README.md) · [第 24–29 章的递推与混合模型实验](../../../../examples/language-models/recurrence/README.md) · [第 30–33 章的路由与条件记忆实验](../../../../examples/language-models/experts/README.md) · [第 34–35 章的层间读取实验](../../../../examples/language-models/depth/README.md) · [第 36–37 章的预测与去噪实验](../../../../examples/language-models/prediction/README.md) · [第 38–40 章的多模态实验](../../../../examples/language-models/multimodal/README.md) · [第 41–42 章的 DeepSeek 主干与状态恢复](../../../../examples/language-models/deepseek/README.md) · [第 43–45 章的训练记录、消融与架构分析](../../../../examples/language-models/research/README.md) · [从连续生成到并发请求](../../infra/paths/requests.md) · [模型与推理的完整课程安排](../../infra/curriculum.md)

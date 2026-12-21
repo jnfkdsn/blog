@@ -1,0 +1,15 @@
+shared 20 parameters 4628569344
+owners 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 13 13 13 13 14 13 13 13 13 14 13 13 13 13 14 13 13 13 13 14
+511 9418752 logical retained bytes, BF16
+512 9424896 logical retained bytes, BF16
+513 9431040 logical retained bytes, BF16
+8192 56610816 logical retained bytes, BF16
+shared 19 parameters 4601044480
+owners 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 15 15 15 14 15 15 15 15 14 15 15 15 15 14 15 15 15 15 14
+511 9942016 logical retained bytes, BF16
+512 9948160 logical retained bytes, BF16
+513 9954304 logical retained bytes, BF16
+8192 57134080 logical retained bytes, BF16
+serialized text elements 4647449891
+header: all 600 text tensors checked, elements 4647449891
+outside the parameter list Counter({'buffer': 35, 'k_norm': 20, 'k_proj': 20, 'v_proj': 20})

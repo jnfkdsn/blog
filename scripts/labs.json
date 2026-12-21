@@ -78,6 +78,7 @@
       "language-models/prediction",
       "language-models/multimodal",
       "language-models/deepseek",
+      "language-models/research",
       "shared/__init__.py",
       "shared/models"
     ],

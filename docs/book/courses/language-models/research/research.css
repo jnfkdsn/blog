@@ -1,0 +1,45 @@
+.lm-study {
+  --ink: var(--vp-c-text-1);
+  --faint: var(--vp-c-text-2);
+  --soft: var(--vp-c-bg-soft);
+  --edge: var(--vp-c-divider);
+  --active: #146962;
+  --select: #43599a;
+  --warn: #a35119;
+  padding: clamp(10px, 2.2vw, 20px);
+  margin: 1.6rem 0;
+  border: 1px solid var(--edge);
+  border-radius: 13px;
+  font-size: .91rem;
+  line-height: 1.65;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.dark .lm-study { --active: #74d7c7; --select: #aabfff; --warn: #ffa970 }
+.lm-study .row {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;justify-content:space-between}
+.lm-study .switch {display:flex;gap:5px;flex-wrap:wrap}
+.lm-study button {
+  flex:1 1 auto;
+  color:var(--ink);
+  font:inherit;
+  border-radius:7px;
+  background:var(--soft);
+  border:1px solid transparent;
+  min-height:36px;
+  padding:4px 9px;
+  cursor:pointer;
+}
+.lm-study button[aria-pressed="true"] {background:var(--active);color:var(--vp-c-bg);font-weight:600}
+.lm-study button:disabled {opacity:.55;cursor:default}
+.lm-study button:hover:not(:disabled) {border-color:var(--active)}
+.lm-study :is(input,button):focus-visible {outline:2px solid var(--active);outline-offset:2px}
+.lm-study input[type=range] {accent-color:var(--active);width:100%;min-width:0;height:24px;cursor:pointer}
+.lm-study .readout {background:var(--soft);padding:10px 12px;border-radius:8px}
+.lm-study .label {color:var(--faint);font-size:.86rem}
+.lm-study figcaption {margin-top:.7rem;color:var(--faint);font-size:.86rem;line-height:1.6}
+.lm-study b {font-weight:650}
+@media(max-width:480px){
+  .lm-study, .lm-study figcaption, .lm-study .label {font-size:.81rem}
+  .lm-study .readout {padding:8px}
+  .lm-study button {padding:4px 6px}
+}

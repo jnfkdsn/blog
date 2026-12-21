@@ -22,6 +22,8 @@
 
 把前面的知识放进 [DeepSeek-V4.1-Flash 的一次预测](../courses/language-models/deepseek/ced.md)。后半段网络都能查阅同一份原文，为什么还要为每层保存局部窗口？从[一次分支恢复](../courses/language-models/deepseek/restore.md)可以看到，漏掉一项历史，眼前的预测仍然可能正确。
 
+研究新架构时，可以从[训练预算与规模](../courses/language-models/research/allocation.md)读到[改变注意力范围的消融实验](../courses/language-models/research/ablation.md)。想自己判断一次，可以只打开[一份隐去名字的模型配置](../courses/language-models/research/case.md)，先预测哪些层需要保存历史，再对照执行结果。
+
 ## 从已有权重出发
 
 [大模型推理原理](../courses/inference-systems/index.md)从一次真实续写进入引擎。看[三行输入怎样分给两个请求](../courses/inference-systems/requests/batch.md)，再从[客户端的等待](../courses/inference-systems/requests/latency.md)和[vLLM 的 GPU 记录](../courses/inference-systems/requests/vllm.md)找回每一轮做过的工作。

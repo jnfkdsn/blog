@@ -80,6 +80,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [第 41–42 章的完整模型与状态恢复](../../../examples/language-models/deepseek/README.md)在 CPU 上运行 40 层窄模型，检查跨层共享、分支恢复和单窗口重放。可另取真实检查点中的六段参数，检验第 20 层的投影次序。
 
+[第 43–45 章的架构研究实验](../../../examples/language-models/research/README.md)用标准库拟合两种语料的缩放曲线。用 CPU 重训局部和全局注意力模型，再核对一份陌生配置的参数与 KV 来源。分块对照无需下载完整权重。
+
 ### 大模型推理原理 {#inference}
 
 [对着四次前向读请求](../courses/inference-systems/requests/progress.md)。先用标准库读取真实记录，改变停止条件。继续运行两层模型，检查计分、续写和取消。按[手册](../../../examples/inference-systems/README.md)选择真实权重、GPU 显存实验或 vLLM 记录。

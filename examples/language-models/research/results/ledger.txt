@@ -1,0 +1,10 @@
+Qwen2.5-0.5B attention 1835008 FF 13074432 body 357826560 logits 136134656 matrix count 493961216 model 494032768
+equal linear and causal attention at T = 22969.666666666668
+T 1 linear 2963767296 causal pairs 258048 interaction/linear 0.000087
+T 2048 linear 6069795422208 causal pairs 541430120448 interaction/linear 0.089201
+T 32768 linear 97116726755328 causal pairs 138542692958208 interaction/linear 1.426559
+visible pairs at T=32768 W= 128 4186176
+visible pairs at T=32768 W= 32768 536887296
+one expert 35389440 bank with shared expert 13624934400 selected plus shared 247726080 router 1966080
+forward FLOPs 499384320
+128 rows, distinct experts per row, routed calls 768 min/max distinct routes 6 384
