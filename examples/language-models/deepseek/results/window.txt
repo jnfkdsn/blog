@@ -1,0 +1,11 @@
+two width-2 layers 1 0
+given next input 0: shifted impulse, old rows 2/1 1 0
+length 73 window 4
+tail  1   first 20   last TV 0.02636332   next TV 0.19680984
+tail  4   first 21   last TV 0.029140907   next TV 0.0079333846
+tail  7   first 22   last TV 0.0012430045   next TV 0.0025278917
+tail 16   first 25   last TV 2.4825438e-07   next TV 6.9180689e-07
+tail 31   first None   last TV 3.2856205e-15   next TV 1.6210991e-15
+tail 60   first None   last TV 2.8308519e-16   next TV 1.405126e-16
+tail 61   first None   last TV 0   next TV 0
+tail 73   first None   last TV 0   next TV 0

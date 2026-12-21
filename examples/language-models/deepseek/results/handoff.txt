@@ -1,0 +1,2 @@
+original layer20 input, window, selection match; stream max 0.00000000; last TV 0.00000000
+repeated layer20 input, window, selection match; stream max 0.04397690; last TV 0.00008875

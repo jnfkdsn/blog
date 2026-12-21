@@ -1,0 +1,10 @@
+1024 [512, 512, 512, 1024] 2560 incomplete [] selections [512, 512, 512]
+1025 [512, 512, 512, 1025] 2561 incomplete [2, 8, 14] selections [512, 512, 512]
+1025 states and last selections match, max logit difference 0
+1026 [513, 513, 513, 1026] 2565 incomplete [] selections [512, 512, 512]
+1026 states and last selections match, max logit difference 7.8e-16
+16384 blocks 2048 eligible rows 16384 excluded [] selected 16376? True
+16385 blocks 2049 eligible rows 16377 excluded [16376, 16377, 16378, 16379, 16380, 16381, 16382, 16383] selected 16376? False
+16386 blocks 2049 eligible rows 16378 excluded [16368, 16369, 16370, 16371, 16372, 16373, 16374, 16375] selected 16376? True
+width 5 torch.topk [0, 2, 4] stable [0, 2, 4]
+width 11 torch.topk [1, 2, 4] stable [0, 2, 4]

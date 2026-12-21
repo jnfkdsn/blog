@@ -1,0 +1,11 @@
+length 9 main rows [4, 4, 4, 9]
+branch 雨 both appends match full logits and state
+branch 雪 both appends match full logits and state
+partial   source14 max 1.1355518   TV after 天 0.00000000   after 了 0.19549893
+  selected at layer 14 [0, 2, 3] [0, 2, 4]
+   gate   source14 max 0.4562998   TV after 天 0.00000000   after 了 0.01066444
+  selected at layer 14 [0, 2, 3] [0, 2, 4]
+  index   source14 max 0.0000000   TV after 天 0.00174896   after 了 0.05106934
+ window   source14 max 0.0000000   TV after 天 0.00206749   after 了 0.06695970
+ recent   source14 max 0.2053101   TV after 天 0.00423814   after 了 0.40065328
+replay from the fork or from empty: same prefix

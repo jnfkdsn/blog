@@ -1,0 +1,37 @@
+.ced-figure {
+  --ink: #155e59;
+  --indigo: #425696;
+  --gold: #945125;
+  --tone: var(--vp-c-bg-soft);
+  --muted: var(--vp-c-text-2);
+  font-size: .88rem;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  margin: 1.5rem 0;
+  border: 1px solid var(--vp-c-divider);
+  padding: clamp(10px, 2vw, 18px);
+  border-radius: 12px;
+}
+.ced-figure button {
+  background: var(--tone);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  min-height: 36px;
+  padding: 5px;
+  font-size: inherit;
+  color: inherit;
+  cursor: pointer;
+  flex: 1;
+  line-height: 1.35;
+}
+.ced-figure button:hover {border-color:var(--vp-c-brand-1)}
+.ced-figure button:focus-visible {outline:2px solid var(--vp-c-brand-1);outline-offset:2px}
+.ced-figure button[aria-pressed="true"] {background:var(--ink); color:#fff}
+.ced-figure .switches {display:flex;gap:5px;margin-bottom:13px}
+.ced-figure .strip {background:var(--tone);border-radius:8px;padding:10px;text-align:center}
+.ced-figure .cap {color:var(--muted);font-size:.83rem}
+.ced-figure figcaption {margin-top:12px;color:var(--muted);font-size:.84rem;line-height:1.6}
+@media(max-width:450px){
+ .ced-figure {font-size:.81rem}
+ .ced-figure figcaption,.ced-figure .cap {font-size:.79rem}
+}

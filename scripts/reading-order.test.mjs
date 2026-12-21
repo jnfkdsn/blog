@@ -272,7 +272,8 @@ test('chapter numbers stay distinct from article order and supplementary materia
         'memory', 'credit', 'allocation', 'qwen', 'nemotron', 'propagation', 'intervention', 'payload'].map(n => 'experts/' + n))
       .concat(['streams', 'stability', 'sinkhorn', 'attnres', 'partition', 'twophase'].map(n => 'depth/' + n))
       .concat(['targets', 'module', 'draft', 'objective', 'reverse', 'refresh'].map(n => 'prediction/' + n))
-      .concat(['coordinates', 'fusion', 'supervision', 'audio', 'omni', 'waveform', 'duplex'].map(n => 'multimodal/' + n)))
+      .concat(['coordinates', 'fusion', 'supervision', 'audio', 'omni', 'waveform', 'duplex'].map(n => 'multimodal/' + n))
+      .concat(['ced', 'banks', 'boundary', 'generate', 'append', 'restore', 'replay'].map(n => 'deepseek/' + n)))
   assert.deepEqual(lm.map(p => p.entry.text.split('　')[0]),
     ['第 1 章', '第 2 章', '第 3 章 · 1', '第 3 章 · 2', '第 4 章 · 1', '第 4 章 · 2',
      '第 5 章 · 1', '第 5 章 · 2', '第 6 章 · 1', '第 6 章 · 2', '第 7 章',
@@ -299,7 +300,9 @@ test('chapter numbers stay distinct from article order and supplementary materia
      '第 37 章 · 1', '第 37 章 · 2', '第 37 章 · 3',
      '第 38 章 · 1', '第 38 章 · 2', '第 38 章 · 3',
      '第 39 章',
-     '第 40 章 · 1', '第 40 章 · 2', '第 40 章 · 3'])
+     '第 40 章 · 1', '第 40 章 · 2', '第 40 章 · 3',
+     '第 41 章 · 1', '第 41 章 · 2', '第 41 章 · 3',
+     '第 42 章 · 1', '第 42 章 · 2', '第 42 章 · 3', '第 42 章 · 4'])
   const core = order('traditional-compiler', ['frontend/source-to-function',
     'frontend/tokens', 'frontend/automata', 'frontend/scanner',
     'frontend/prediction', 'frontend/descent', 'frontend/binding-power', 'frontend/diagnostics',
@@ -374,9 +377,9 @@ test('the directory and collapsed chapters only contain published articles', () 
   const dir = 'book/courses/traditional-compiler/'
   const core = catalog.find(c => c.slug === 'traditional-compiler')
   const lm = catalog.find(c => c.slug === 'language-models')
-  assert.equal(lm.articles, 102)
-  assert.equal(lm.scope, '第 1–40 章')
-  assert.equal(lm.chapters, 40)
+  assert.equal(lm.articles, 109)
+  assert.equal(lm.scope, '第 1–42 章')
+  assert.equal(lm.chapters, 42)
   assert.equal(core.articles, 79)
   assert.equal(core.chapters, 23)
   assert.equal(core.scope, '第 1–23 章')

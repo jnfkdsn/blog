@@ -1,0 +1,9 @@
+attn.wkv all 40
+attn.compressor.wkv [2, 8, 14, 20]
+attn.compressor.wgate [2, 8, 14]
+attn.indexer.wk [2, 8, 14, 20]
+attn.indexer.wq_b [2, 8, 14, 20, 24, 28, 32, 36]
+engram.embed [1, 14]
+mtp [0, 1, 2]
+candidate source 20 top 512
+decoder producer layers: [20]

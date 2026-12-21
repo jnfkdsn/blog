@@ -1,0 +1,6 @@
+id 55358 position 0 relative L2 0.0000000
+id 55358 position 1 relative L2 0.0444344
+id 55358 position 1024 relative L2 0.2351827
+id 429 position 0 relative L2 0.0000000
+id 429 position 1 relative L2 0.0682099
+id 429 position 1024 relative L2 0.3824545

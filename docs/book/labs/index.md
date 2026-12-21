@@ -78,6 +78,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [第 38–40 章的多模态实验](../../../examples/language-models/multimodal/README.md)从图像坐标、声音分帧和播放队列开始。可选用真实权重观察图文问答的梯度，检查 Qwen3-Omni 的卷积边界和分块解码后的采样点。
 
+[第 41–42 章的完整模型与状态恢复](../../../examples/language-models/deepseek/README.md)在 CPU 上运行 40 层窄模型，检查跨层共享、分支恢复和单窗口重放。可另取真实检查点中的六段参数，检验第 20 层的投影次序。
+
 ### 大模型推理原理 {#inference}
 
 [对着四次前向读请求](../courses/inference-systems/requests/progress.md)。先用标准库读取真实记录，改变停止条件。继续运行两层模型，检查计分、续写和取消。按[手册](../../../examples/inference-systems/README.md)选择真实权重、GPU 显存实验或 vLLM 记录。

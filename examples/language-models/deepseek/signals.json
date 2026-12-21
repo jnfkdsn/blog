@@ -1,0 +1,68 @@
+{
+  "repo": "deepseek-ai/DeepSeek-V4.1-Flash",
+  "revision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+  "tensors": {
+    "layers.20.attn.compressor.wkv.weight": {
+      "file": "model-00023-of-00048.safetensors",
+      "offset": 4198016,
+      "size": 5242880,
+      "dtype": "BF16",
+      "shape": [
+        512,
+        5120
+      ],
+      "sha256": "13a422c885486ec6c02f7b97af92ba2d918037ce2a7fd5601b9d3e606e2da74b"
+    },
+    "layers.20.attn.compressor.norm.weight": {
+      "file": "model-00023-of-00048.safetensors",
+      "offset": 4196992,
+      "size": 1024,
+      "dtype": "BF16",
+      "shape": [
+        512
+      ],
+      "sha256": "016790941ac54700f833a766568895cd768dd32a6702de7785f1859fa831f2f9"
+    },
+    "layers.20.attn.indexer.wk.weight": {
+      "file": "model-00023-of-00048.safetensors",
+      "offset": 9768832,
+      "size": 131072,
+      "dtype": "BF16",
+      "shape": [
+        128,
+        512
+      ],
+      "sha256": "58be282c2387b7a9e593c015584d1f7d23c9c4429e987b01aa3a3c7f2891f5e6"
+    },
+    "layers.20.attn.indexer.k_norm.weight": {
+      "file": "model-00023-of-00048.safetensors",
+      "offset": 9440896,
+      "size": 256,
+      "dtype": "BF16",
+      "shape": [
+        128
+      ],
+      "sha256": "9a077b7d9215c21e062eb2c3cd928201cd18445a20d56afda18ba42abe7921de"
+    },
+    "embed.weight/55358": {
+      "file": "model-00002-of-00048.safetensors",
+      "offset": 566866272,
+      "size": 10240,
+      "dtype": "BF16",
+      "shape": [
+        5120
+      ],
+      "sha256": "b392e65af6d453dba8207209b7a52f30f8dfada245526c97de6b0ff1c002df95"
+    },
+    "embed.weight/429": {
+      "file": "model-00002-of-00048.safetensors",
+      "offset": 4393312,
+      "size": 10240,
+      "dtype": "BF16",
+      "shape": [
+        5120
+      ],
+      "sha256": "e800a714710d655be2817966730ce1bed1a1fae5a12a4cc03efdf88fbae9dcfa"
+    }
+  }
+}

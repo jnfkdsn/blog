@@ -1,0 +1,17 @@
+vocab 下雨雪了大天止
+p(next | 始下) 0.000859 0.660700 0.327170 0.000438 0.000872 0.000475 0.009485
+same-stage read instead of previous-stage, TV 0.00316064
+input 始下 prefix 始下 cached 2 draw 雨
+input 雨 prefix 始下雨 cached 3 draw 了
+input 了 prefix 始下雨了 cached 4 draw 止
+future substitution: prefix identical within tolerance, last TV 0.632199
+layer 2 main 2 selector 2 [0, 2, 3] experts [3, 5] weights [0.7967, 0.7033]
+layer 14 main 14 selector 14 [0, 2, 3] experts [2, 1] weights [0.7857, 0.7143]
+layer 20 main 20 selector 20 [0, 4, 9] experts [3, 4] weights [0.8203, 0.6797]
+layer 24 main 20 selector 24 [3, 5, 8] experts [3, 6] weights [0.8193, 0.6807]
+layer 25 main 20 selector 24 [3, 5, 8] experts [6, 5] weights [0.7857, 0.7143]
+layer 28 main 20 selector 28 [0, 1, 8] experts [0, 2] weights [0.7627, 0.7373]
+layer 39 main 20 selector 36 [2, 4, 5] experts [6, 4] weights [0.7935, 0.7065]
+layer 24 head 0, local 6-9, global 3/5/8, sink 0.07593 0.26711 0.18197 0.01775 0.16539 0.05510 0.05187 0.18487 global mass 0.27236
+layer 25 head 0, local 6-9, global 3/5/8, sink 0.15676 0.17653 0.11304 0.24686 0.03291 0.09681 0.06568 0.11142 global mass 0.19539
+position 8 local vs global, max difference 2.17815
