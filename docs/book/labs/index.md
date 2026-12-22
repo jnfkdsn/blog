@@ -100,6 +100,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [长历史的存储与读取](../courses/inference-systems/state/error.md)可用 `python3 state/read.py` 对照 48 个查询头与 12 条长文的记录。用 `python3 state/latent.py` 逐头验证 MLA 的两条路径，检查新旧两段结果的归一化。另有[分组打包、选页与真实权重采集](../../../examples/inference-systems/state/README.md)。
 
+[混合模型的历史恢复](../courses/inference-systems/recovery/targets.md)可以先用标准库运行 `python3 recovery/boundaries.py` 和 `python3 recovery/snapshots.py`，再从[快照实验](../../../examples/inference-systems/recovery/README.md)对照 Qwen3.5 的逐层输出与重放计时。
+
 <LabEntry name="inference" />
 
 ### 自己写混批取行程序 {#inference-rows}

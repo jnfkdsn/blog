@@ -1,0 +1,7 @@
+History(t=2, matrix=0, last=2, groups=(), pending=(1, 2)) then 3: (History(t=3, matrix=1, last=3, groups=(6,), pending=()), 10)
+History(t=2, matrix=0, last=2, groups=(), pending=(8, 2)) then 3: (History(t=3, matrix=1, last=3, groups=(13,), pending=()), 17)
+branch at 4 replayed [21, 29] from scratch [21, 29] from 6 [34, 25]
+checked 20480
+direct [0, 2] limit 6 (2, [[6, 4, 3], [2, 2, 2], [2, 2, 2]]) limit 1 (0, [[0, 0, 0], [0, 0, 0]])
+inputs [3, 4, 5, 6] reachable [0, 2, 3, 4, 5, 6]
+inputs [3, 4, 6] reachable [0, 2, 3, 4]

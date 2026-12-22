@@ -1,0 +1,19 @@
+prefix 88 tail 4 anchor bytes 49152 build ms 121.308 matrix, TV, forced TV [0.848951, 0.227218, 0.087939] accuracy 8 / 8 answers ['杭州', '苏州', '苏州', '杭州', '南京', '上海', '上海', '南京']
+prefix 88 tail 16 anchor bytes 196608 build ms 141.403 matrix, TV, forced TV [0.700719, 0.179544, 0.133745] accuracy 8 / 8 answers ['杭州', '苏州', '苏州', '杭州', '南京', '上海', '上海', '南京']
+prefix 88 tail 64 anchor bytes 786432 build ms 199.379 matrix, TV, forced TV [0.554618, 0.138589, 0.123166] accuracy 8 / 8 answers ['杭州', '苏州', '苏州', '杭州', '南京', '上海', '上海', '南京']
+prefix 88 tail 88 anchor bytes 1081344 build ms 260.057 matrix, TV, forced TV [0.0, 0.0, 0.0] accuracy 7 / 8 answers ['杭州', '苏州', '苏州', '杭州', '南京', '哪个', '上海', '南京']
+prefix 408 tail 4 anchor bytes 49152 build ms 125.78 matrix, TV, forced TV [0.92211, 0.157546, 0.161173] accuracy 8 / 8 answers ['杭州', '苏州', '苏州', '杭州', '南京', '上海', '上海', '南京']
+prefix 408 tail 16 anchor bytes 196608 build ms 135.633 matrix, TV, forced TV [0.859906, 0.153216, 0.179585] accuracy 8 / 8 answers ['杭州', '苏州', '苏州', '杭州', '南京', '上海', '上海', '南京']
+prefix 408 tail 64 anchor bytes 786432 build ms 179.692 matrix, TV, forced TV [0.814726, 0.139365, 0.110476] accuracy 8 / 8 answers ['杭州', '苏州', '苏州', '杭州', '南京', '上海', '上海', '南京']
+prefix 408 tail 256 anchor bytes 3145728 build ms 468.142 matrix, TV, forced TV [0.655946, 0.067876, 0.076435] accuracy 8 / 8 answers ['杭州', '苏州', '苏州', '杭州', '南京', '上海', '上海', '南京']
+prefix 408 tail 408 anchor bytes 5013504 build ms 730.45 matrix, TV, forced TV [0.0, 0.0, 0.0] accuracy 8 / 8 answers ['杭州', '苏州', '苏州', '杭州', '南京', '上海', '上海', '南京']
+from 0 bytes 0 save ms 0 to {16: 197.04, 32: 200.339, 48: 217.767, 64: 239.578, 80: 301.045}
+from 16 bytes 10518528 save ms 0.478 to {16: 0.639, 32: 165.572, 48: 199.439, 64: 214.566, 80: 216.645}
+from 32 bytes 10715136 save ms 0.674 to {32: 0.582, 48: 155.547, 64: 170.669, 80: 218.306}
+from 48 bytes 10911744 save ms 0.398 to {48: 0.502, 64: 174.922, 80: 195.916}
+from 64 bytes 11108352 save ms 0.426 to {64: 0.68, 80: 178.642}
+from 80 bytes 11304960 save ms 0.609 to {80: 0.695}
+latest compulsory ms 1509.507 (80,)
+budget 11304960 unit replay rows 240 (48,) unit plan ms 1746.9 best ms 1509.507 (80,) cold ms 3310.997
+latest compulsory ms 576.186 (48, 80)
+budget 22413312 unit replay rows 48 (48, 80) unit plan ms 576.186 best ms 576.186 (48, 80) cold ms 3310.997

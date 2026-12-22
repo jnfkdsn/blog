@@ -1,0 +1,30 @@
+layer 1 end 1 insert (1, 0) P 1 T 1 winner 1 cost 0
+layer 1 end 2 insert (2, 2) pop front 1 P 5 T 9 winner 2 cost 1
+layer 1 end 3 insert (3, 15) P 5 T 9 winner 2 cost 1
+layer 1 end 4 insert (4, 20) pop back 3 P 5 T 9 winner 2 cost 1
+layer 1 end 5 insert (5, 25) pop back 4 P 7 T 19 winner 2 cost 7
+layer 1 end 6 insert (6, 42) P 7 T 19 winner 2 cost 7
+layer 1 end 7 insert (7, 49) pop back 6 pop front 2 P 12 T 54 winner 5 cost 19
+layer 1 end 8 insert (8, 96) pop front 5 P 13 T 62 winner 7 cost 20
+layer 2 end 2 insert (2, 1) P 5 T 9 winner 2 cost 0
+layer 2 end 3 insert (3, 7) P 5 T 9 winner 2 cost 0
+layer 2 end 4 insert (4, 12) pop back 3 P 5 T 9 winner 2 cost 0
+layer 2 end 5 insert (5, 17) pop back 4 pop front 2 P 7 T 19 winner 5 cost 1
+layer 2 end 6 insert (6, 30) P 7 T 19 winner 5 cost 1
+layer 2 end 7 insert (7, 37) pop back 6 pop front 5 P 12 T 54 winner 7 cost 7
+layer 2 end 8 insert (8, 61) P 13 T 62 winner 7 cost 8
+example [0, 1, 4, 0, 0, 2, 0, 5, 1] (8, (2, 7), (15, 11)) (8, (2, 7))
+position 1 fit 25 held 79
+position 2 fit 13 held 67
+position 3 fit 28 held 55
+position 4 fit 29 held 47
+position 5 fit 27 held 36
+position 6 fit 25 held 25
+position 7 fit 23 held 14
+position 8 fit 21 held 3
+fit/held optimal (13, (2,)) (3, (8,))
+last step required 0 0 costs for s=1..8 [79, 67, 55, 47, 36, 25, 14, 3] best 3 (8,)
+last step required 0 1 costs for s=1..8 [79, 67, 55, 47, 36, 25, 14, 91] best 14 (7,)
+last step required 1 1 costs for s=1..8 [79, 67, 58, 47, 36, 25, 14, 91] best 14 (7,)
+exhaustive vs shifted DP and hull 7736 weighted cases vs quadratic DP 120
+n,k 4096 12 pushes and pops (49086, 48886) objective 1273424 positions (352, 671, 978, 1225, 1542, 1871, 2184, 2538, 2854, 3176, 3508, 3809)

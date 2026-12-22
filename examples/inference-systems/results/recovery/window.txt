@@ -1,0 +1,12 @@
+local output inputs [2, 3, 4, 5, 6] hits [] values (72,)
+local resume inputs [3, 4, 5, 6] hits [] values (5, 6, 17, 21)
+one output inputs [3, 4, 5, 6] hits [('kv', 2, 4)] values (72,)
+one resume inputs [3, 4, 5, 6] hits [] values (5, 6, 17, 21)
+two output inputs [4, 5, 6] hits [('kv', 2, 4), ('kv', 2, 5)] values (72,)
+two resume inputs [4, 5, 6] hits [('kv', 2, 5)] values (5, 6, 17, 21)
+shared output inputs [4, 5, 6] hits [] values (36,)
+shared resume inputs [5, 6] hits [] values (5, 6)
+global output inputs [1, 2, 3, 4, 5, 6] hits [] values (88,)
+global resume inputs [1, 2, 3, 4, 5, 6] hits [] values (5, 6, 2, 5, 9, 13, 17, 21)
+stale (72,) expected (82,)
+ready [0, 1, 2, 3, 7, 8, 9]

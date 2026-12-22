@@ -376,3 +376,7 @@ python3 policy_trace.py --dir runs/online --steps
 ## 第 21–23 章　长历史的表示与读取
 
 运行 `python3 state/read.py` 读取 Qwen3 的逐头对照、固定输入与自由生成记录。用 `python3 state/check.py` 核实量化打包和选页的反例，用 `python3 state/latent.py` 检验 MLA 两条计算路径。见[运行环境与实测边界](./state/README.md)。
+
+## 第 24–27 章　混合模型的历史恢复与快照放置
+
+`python3 recovery/window.py` 追踪滑动窗口的输入，`python3 recovery/boundaries.py` 核对分支与共同边界，`python3 recovery/snapshots.py` 对照穷举、区间动态规划和单调凸包。用 `python3 recovery/analysis.py` 复算后缀误差与计时表。四条命令只用标准库。Qwen3.5 逐层故障注入和分组重放见[实验说明](./recovery/README.md)。

@@ -1,0 +1,1282 @@
+{
+  "torch": "2.9.0+cu126",
+  "transformers": "5.8.1",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "hidden": 2048,
+  "dtype": "bfloat16",
+  "experiment": "anchors",
+  "result": [
+    {
+      "question": "甲",
+      "cities": [
+        "杭州",
+        "苏州"
+      ],
+      "target": "杭州",
+      "rows": 88,
+      "query_ids": [
+        97149,
+        96019,
+        133539,
+        98151,
+        3709,
+        96927,
+        110675
+      ],
+      "target_id": 103735,
+      "trials": [
+        {
+          "length": 4,
+          "bytes": 98304,
+          "group_ms": [
+            127.757361,
+            126.990064,
+            134.968922,
+            109.036024,
+            125.660223,
+            94.875903,
+            99.717392
+          ],
+          "matrix_relative": 0.881564057583193,
+          "conv_max": 36.25,
+          "tv": 0.44376471638679504,
+          "forced_tv": 0.31580159068107605,
+          "greedy_id": 103735,
+          "greedy": "杭州",
+          "correct": true
+        },
+        {
+          "length": 16,
+          "bytes": 393216,
+          "group_ms": [
+            108.207966,
+            146.721257,
+            125.046714,
+            120.600467,
+            144.916995,
+            143.199079,
+            139.401237
+          ],
+          "matrix_relative": 0.7260631704324204,
+          "conv_max": 3.625,
+          "tv": 0.3323173522949219,
+          "forced_tv": 0.18674537539482117,
+          "greedy_id": 103735,
+          "greedy": "杭州",
+          "correct": true
+        },
+        {
+          "length": 64,
+          "bytes": 1572864,
+          "group_ms": [
+            115.73323,
+            105.60946,
+            128.246155,
+            106.177916,
+            120.837553,
+            130.35788,
+            152.475152
+          ],
+          "matrix_relative": 0.5747673273831401,
+          "conv_max": 1.578125,
+          "tv": 0.22420737147331238,
+          "forced_tv": 0.20638439059257507,
+          "greedy_id": 103735,
+          "greedy": "杭州",
+          "correct": true
+        },
+        {
+          "length": 88,
+          "bytes": 2162688,
+          "group_ms": [
+            171.661725,
+            123.317861,
+            117.043706,
+            112.440285,
+            119.363623,
+            120.211573,
+            160.583302
+          ],
+          "matrix_relative": 0.0,
+          "conv_max": 0.0,
+          "tv": 0.0,
+          "forced_tv": 0.0,
+          "greedy_id": 103735,
+          "greedy": "杭州",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "question": "乙",
+      "cities": [
+        "杭州",
+        "苏州"
+      ],
+      "target": "苏州",
+      "rows": 88,
+      "query_ids": [
+        97149,
+        96019,
+        133539,
+        98151,
+        3709,
+        97753,
+        110675
+      ],
+      "target_id": 108618,
+      "trials": [
+        {
+          "length": 4,
+          "bytes": 98304,
+          "group_ms": [],
+          "matrix_relative": 0.881564057583193,
+          "conv_max": 36.25,
+          "tv": 0.6689172983169556,
+          "forced_tv": 0.22407688200473785,
+          "greedy_id": 108618,
+          "greedy": "苏州",
+          "correct": true
+        },
+        {
+          "length": 16,
+          "bytes": 393216,
+          "group_ms": [],
+          "matrix_relative": 0.7260631704324204,
+          "conv_max": 3.625,
+          "tv": 0.44164109230041504,
+          "forced_tv": 0.13470417261123657,
+          "greedy_id": 108618,
+          "greedy": "苏州",
+          "correct": true
+        },
+        {
+          "length": 64,
+          "bytes": 1572864,
+          "group_ms": [],
+          "matrix_relative": 0.5747673273831401,
+          "conv_max": 1.578125,
+          "tv": 0.2745717763900757,
+          "forced_tv": 0.10205078125,
+          "greedy_id": 108618,
+          "greedy": "苏州",
+          "correct": true
+        },
+        {
+          "length": 88,
+          "bytes": 2162688,
+          "group_ms": [],
+          "matrix_relative": 0.0,
+          "conv_max": 0.0,
+          "tv": 0.0,
+          "forced_tv": 0.0,
+          "greedy_id": 101857,
+          "greedy": "哪个",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "question": "甲",
+      "cities": [
+        "苏州",
+        "杭州"
+      ],
+      "target": "苏州",
+      "rows": 88,
+      "query_ids": [
+        97149,
+        96019,
+        133539,
+        98151,
+        3709,
+        96927,
+        110675
+      ],
+      "target_id": 108618,
+      "trials": [
+        {
+          "length": 4,
+          "bytes": 98304,
+          "group_ms": [],
+          "matrix_relative": 0.881506985405129,
+          "conv_max": 36.25,
+          "tv": 0.5115058422088623,
+          "forced_tv": 0.31503716111183167,
+          "greedy_id": 108618,
+          "greedy": "苏州",
+          "correct": true
+        },
+        {
+          "length": 16,
+          "bytes": 393216,
+          "group_ms": [],
+          "matrix_relative": 0.7261934554994179,
+          "conv_max": 3.6875,
+          "tv": 0.4047178030014038,
+          "forced_tv": 0.18601438403129578,
+          "greedy_id": 108618,
+          "greedy": "苏州",
+          "correct": true
+        },
+        {
+          "length": 64,
+          "bytes": 1572864,
+          "group_ms": [],
+          "matrix_relative": 0.5747049067204061,
+          "conv_max": 1.5859375,
+          "tv": 0.30312278866767883,
+          "forced_tv": 0.14926138520240784,
+          "greedy_id": 108618,
+          "greedy": "苏州",
+          "correct": true
+        },
+        {
+          "length": 88,
+          "bytes": 2162688,
+          "group_ms": [],
+          "matrix_relative": 0.0,
+          "conv_max": 0.0,
+          "tv": 0.0,
+          "forced_tv": 0.0,
+          "greedy_id": 108618,
+          "greedy": "苏州",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "question": "乙",
+      "cities": [
+        "苏州",
+        "杭州"
+      ],
+      "target": "杭州",
+      "rows": 88,
+      "query_ids": [
+        97149,
+        96019,
+        133539,
+        98151,
+        3709,
+        97753,
+        110675
+      ],
+      "target_id": 103735,
+      "trials": [
+        {
+          "length": 4,
+          "bytes": 98304,
+          "group_ms": [],
+          "matrix_relative": 0.881506985405129,
+          "conv_max": 36.25,
+          "tv": 0.6332200765609741,
+          "forced_tv": 0.23601055145263672,
+          "greedy_id": 103735,
+          "greedy": "杭州",
+          "correct": true
+        },
+        {
+          "length": 16,
+          "bytes": 393216,
+          "group_ms": [],
+          "matrix_relative": 0.7261934554994179,
+          "conv_max": 3.6875,
+          "tv": 0.44847989082336426,
+          "forced_tv": 0.1253618597984314,
+          "greedy_id": 103735,
+          "greedy": "杭州",
+          "correct": true
+        },
+        {
+          "length": 64,
+          "bytes": 1572864,
+          "group_ms": [],
+          "matrix_relative": 0.5747049067204061,
+          "conv_max": 1.5859375,
+          "tv": 0.3145929276943207,
+          "forced_tv": 0.11775823682546616,
+          "greedy_id": 103735,
+          "greedy": "杭州",
+          "correct": true
+        },
+        {
+          "length": 88,
+          "bytes": 2162688,
+          "group_ms": [],
+          "matrix_relative": 0.0,
+          "conv_max": 0.0,
+          "tv": 0.0,
+          "forced_tv": 0.0,
+          "greedy_id": 103735,
+          "greedy": "杭州",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "question": "甲",
+      "cities": [
+        "南京",
+        "上海"
+      ],
+      "target": "南京",
+      "rows": 88,
+      "query_ids": [
+        97149,
+        96019,
+        133539,
+        98151,
+        3709,
+        96927,
+        110675
+      ],
+      "target_id": 100567,
+      "trials": [
+        {
+          "length": 4,
+          "bytes": 98304,
+          "group_ms": [],
+          "matrix_relative": 0.8816057620742553,
+          "conv_max": 36.25,
+          "tv": 0.5250933170318604,
+          "forced_tv": 0.3153897225856781,
+          "greedy_id": 100567,
+          "greedy": "南京",
+          "correct": true
+        },
+        {
+          "length": 16,
+          "bytes": 393216,
+          "group_ms": [],
+          "matrix_relative": 0.7266210682869918,
+          "conv_max": 3.625,
+          "tv": 0.4402587115764618,
+          "forced_tv": 0.18762606382369995,
+          "greedy_id": 100567,
+          "greedy": "南京",
+          "correct": true
+        },
+        {
+          "length": 64,
+          "bytes": 1572864,
+          "group_ms": [],
+          "matrix_relative": 0.5747261566103713,
+          "conv_max": 1.5703125,
+          "tv": 0.34796422719955444,
+          "forced_tv": 0.1514347344636917,
+          "greedy_id": 100567,
+          "greedy": "南京",
+          "correct": true
+        },
+        {
+          "length": 88,
+          "bytes": 2162688,
+          "group_ms": [],
+          "matrix_relative": 0.0,
+          "conv_max": 0.0,
+          "tv": 0.0,
+          "forced_tv": 0.0,
+          "greedy_id": 100567,
+          "greedy": "南京",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "question": "乙",
+      "cities": [
+        "南京",
+        "上海"
+      ],
+      "target": "上海",
+      "rows": 88,
+      "query_ids": [
+        97149,
+        96019,
+        133539,
+        98151,
+        3709,
+        97753,
+        110675
+      ],
+      "target_id": 98817,
+      "trials": [
+        {
+          "length": 4,
+          "bytes": 98304,
+          "group_ms": [],
+          "matrix_relative": 0.8816057620742553,
+          "conv_max": 36.25,
+          "tv": 0.6545670032501221,
+          "forced_tv": 0.24831810593605042,
+          "greedy_id": 98817,
+          "greedy": "上海",
+          "correct": true
+        },
+        {
+          "length": 16,
+          "bytes": 393216,
+          "group_ms": [],
+          "matrix_relative": 0.7266210682869918,
+          "conv_max": 3.625,
+          "tv": 0.47759485244750977,
+          "forced_tv": 0.12202583998441696,
+          "greedy_id": 98817,
+          "greedy": "上海",
+          "correct": true
+        },
+        {
+          "length": 64,
+          "bytes": 1572864,
+          "group_ms": [],
+          "matrix_relative": 0.5747261566103713,
+          "conv_max": 1.5703125,
+          "tv": 0.2997315227985382,
+          "forced_tv": 0.10484718531370163,
+          "greedy_id": 98817,
+          "greedy": "上海",
+          "correct": true
+        },
+        {
+          "length": 88,
+          "bytes": 2162688,
+          "group_ms": [],
+          "matrix_relative": 0.0,
+          "conv_max": 0.0,
+          "tv": 0.0,
+          "forced_tv": 0.0,
+          "greedy_id": 101857,
+          "greedy": "哪个",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "question": "甲",
+      "cities": [
+        "上海",
+        "南京"
+      ],
+      "target": "上海",
+      "rows": 88,
+      "query_ids": [
+        97149,
+        96019,
+        133539,
+        98151,
+        3709,
+        96927,
+        110675
+      ],
+      "target_id": 98817,
+      "trials": [
+        {
+          "length": 4,
+          "bytes": 98304,
+          "group_ms": [],
+          "matrix_relative": 0.8816180065811375,
+          "conv_max": 36.25,
+          "tv": 0.5708976984024048,
+          "forced_tv": 0.3575729727745056,
+          "greedy_id": 98817,
+          "greedy": "上海",
+          "correct": true
+        },
+        {
+          "length": 16,
+          "bytes": 393216,
+          "group_ms": [],
+          "matrix_relative": 0.7264625957846687,
+          "conv_max": 3.5625,
+          "tv": 0.45108717679977417,
+          "forced_tv": 0.20333680510520935,
+          "greedy_id": 98817,
+          "greedy": "上海",
+          "correct": true
+        },
+        {
+          "length": 64,
+          "bytes": 1572864,
+          "group_ms": [],
+          "matrix_relative": 0.5753776699879698,
+          "conv_max": 1.5859375,
+          "tv": 0.3361324667930603,
+          "forced_tv": 0.19665664434432983,
+          "greedy_id": 98817,
+          "greedy": "上海",
+          "correct": true
+        },
+        {
+          "length": 88,
+          "bytes": 2162688,
+          "group_ms": [],
+          "matrix_relative": 0.0,
+          "conv_max": 0.0,
+          "tv": 0.0,
+          "forced_tv": 0.0,
+          "greedy_id": 98817,
+          "greedy": "上海",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "question": "乙",
+      "cities": [
+        "上海",
+        "南京"
+      ],
+      "target": "南京",
+      "rows": 88,
+      "query_ids": [
+        97149,
+        96019,
+        133539,
+        98151,
+        3709,
+        97753,
+        110675
+      ],
+      "target_id": 100567,
+      "trials": [
+        {
+          "length": 4,
+          "bytes": 98304,
+          "group_ms": [],
+          "matrix_relative": 0.8816180065811375,
+          "conv_max": 36.25,
+          "tv": 0.7166395783424377,
+          "forced_tv": 0.23337119817733765,
+          "greedy_id": 100567,
+          "greedy": "南京",
+          "correct": true
+        },
+        {
+          "length": 16,
+          "bytes": 393216,
+          "group_ms": [],
+          "matrix_relative": 0.7264625957846687,
+          "conv_max": 3.5625,
+          "tv": 0.5819536447525024,
+          "forced_tv": 0.1373567134141922,
+          "greedy_id": 100567,
+          "greedy": "南京",
+          "correct": true
+        },
+        {
+          "length": 64,
+          "bytes": 1572864,
+          "group_ms": [],
+          "matrix_relative": 0.5753776699879698,
+          "conv_max": 1.5859375,
+          "tv": 0.3784686326980591,
+          "forced_tv": 0.11116363853216171,
+          "greedy_id": 100567,
+          "greedy": "南京",
+          "correct": true
+        },
+        {
+          "length": 88,
+          "bytes": 2162688,
+          "group_ms": [],
+          "matrix_relative": 0.0,
+          "conv_max": 0.0,
+          "tv": 0.0,
+          "forced_tv": 0.0,
+          "greedy_id": 101857,
+          "greedy": "哪个",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "question": "甲",
+      "cities": [
+        "杭州",
+        "苏州"
+      ],
+      "target": "杭州",
+      "rows": 408,
+      "query_ids": [
+        97149,
+        96019,
+        133539,
+        98151,
+        3709,
+        96927,
+        110675
+      ],
+      "target_id": 103735,
+      "trials": [
+        {
+          "length": 4,
+          "bytes": 98304,
+          "group_ms": [
+            127.780825,
+            110.757316,
+            116.82858,
+            126.001767,
+            105.895341,
+            110.572293,
+            133.399515
+          ],
+          "matrix_relative": 0.9331327981159538,
+          "conv_max": 35.25,
+          "tv": 0.13583818078041077,
+          "forced_tv": 0.2216244339942932,
+          "greedy_id": 103735,
+          "greedy": "杭州",
+          "correct": true
+        },
+        {
+          "length": 16,
+          "bytes": 393216,
+          "group_ms": [
+            114.505156,
+            119.421829,
+            134.989201,
+            100.029223,
+            102.722567,
+            126.491279,
+            128.583713
+          ],
+          "matrix_relative": 0.8594215574294715,
+          "conv_max": 9.625,
+          "tv": 0.1359356939792633,
+          "forced_tv": 0.1952638328075409,
+          "greedy_id": 103735,
+          "greedy": "杭州",
+          "correct": true
+        },
+        {
+          "length": 64,
+          "bytes": 1572864,
+          "group_ms": [
+            117.935676,
+            131.155677,
+            108.972416,
+            111.866461,
+            139.028286,
+            121.752111,
+            104.03142
+          ],
+          "matrix_relative": 0.8080339854010876,
+          "conv_max": 9.125,
+          "tv": 0.13409534096717834,
+          "forced_tv": 0.1660155951976776,
+          "greedy_id": 103735,
+          "greedy": "杭州",
+          "correct": true
+        },
+        {
+          "length": 256,
+          "bytes": 6291456,
+          "group_ms": [
+            136.573151,
+            127.277202,
+            150.725757,
+            153.292505,
+            126.426915,
+            128.071069,
+            139.39722
+          ],
+          "matrix_relative": 0.6425714613657307,
+          "conv_max": 2.09375,
+          "tv": 0.09795182943344116,
+          "forced_tv": 0.16269145905971527,
+          "greedy_id": 103735,
+          "greedy": "杭州",
+          "correct": true
+        },
+        {
+          "length": 408,
+          "bytes": 10027008,
+          "group_ms": [
+            164.550348,
+            192.877512,
+            158.203147,
+            141.924177,
+            138.138288,
+            151.461638,
+            140.888402
+          ],
+          "matrix_relative": 0.0,
+          "conv_max": 0.0,
+          "tv": 0.0,
+          "forced_tv": 0.0,
+          "greedy_id": 103735,
+          "greedy": "杭州",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "question": "乙",
+      "cities": [
+        "杭州",
+        "苏州"
+      ],
+      "target": "苏州",
+      "rows": 408,
+      "query_ids": [
+        97149,
+        96019,
+        133539,
+        98151,
+        3709,
+        97753,
+        110675
+      ],
+      "target_id": 108618,
+      "trials": [
+        {
+          "length": 4,
+          "bytes": 98304,
+          "group_ms": [],
+          "matrix_relative": 0.9331327981159538,
+          "conv_max": 35.25,
+          "tv": 0.5078096985816956,
+          "forced_tv": 0.22372454404830933,
+          "greedy_id": 108618,
+          "greedy": "苏州",
+          "correct": true
+        },
+        {
+          "length": 16,
+          "bytes": 393216,
+          "group_ms": [],
+          "matrix_relative": 0.8594215574294715,
+          "conv_max": 9.625,
+          "tv": 0.47738412022590637,
+          "forced_tv": 0.1623784899711609,
+          "greedy_id": 108618,
+          "greedy": "苏州",
+          "correct": true
+        },
+        {
+          "length": 64,
+          "bytes": 1572864,
+          "group_ms": [],
+          "matrix_relative": 0.8080339854010876,
+          "conv_max": 9.125,
+          "tv": 0.38371866941452026,
+          "forced_tv": 0.16032838821411133,
+          "greedy_id": 108618,
+          "greedy": "苏州",
+          "correct": true
+        },
+        {
+          "length": 256,
+          "bytes": 6291456,
+          "group_ms": [],
+          "matrix_relative": 0.6425714613657307,
+          "conv_max": 2.09375,
+          "tv": 0.18368537724018097,
+          "forced_tv": 0.08956266194581985,
+          "greedy_id": 108618,
+          "greedy": "苏州",
+          "correct": true
+        },
+        {
+          "length": 408,
+          "bytes": 10027008,
+          "group_ms": [],
+          "matrix_relative": 0.0,
+          "conv_max": 0.0,
+          "tv": 0.0,
+          "forced_tv": 0.0,
+          "greedy_id": 108618,
+          "greedy": "苏州",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "question": "甲",
+      "cities": [
+        "苏州",
+        "杭州"
+      ],
+      "target": "苏州",
+      "rows": 408,
+      "query_ids": [
+        97149,
+        96019,
+        133539,
+        98151,
+        3709,
+        96927,
+        110675
+      ],
+      "target_id": 108618,
+      "trials": [
+        {
+          "length": 4,
+          "bytes": 98304,
+          "group_ms": [],
+          "matrix_relative": 0.9333189586424492,
+          "conv_max": 35.25,
+          "tv": 0.14971424639225006,
+          "forced_tv": 0.2182927131652832,
+          "greedy_id": 108618,
+          "greedy": "苏州",
+          "correct": true
+        },
+        {
+          "length": 16,
+          "bytes": 393216,
+          "group_ms": [],
+          "matrix_relative": 0.8600197020150195,
+          "conv_max": 9.5625,
+          "tv": 0.1524072140455246,
+          "forced_tv": 0.1919860988855362,
+          "greedy_id": 108618,
+          "greedy": "苏州",
+          "correct": true
+        },
+        {
+          "length": 64,
+          "bytes": 1572864,
+          "group_ms": [],
+          "matrix_relative": 0.8083504898733381,
+          "conv_max": 9.0625,
+          "tv": 0.14856824278831482,
+          "forced_tv": 0.1913142055273056,
+          "greedy_id": 108618,
+          "greedy": "苏州",
+          "correct": true
+        },
+        {
+          "length": 256,
+          "bytes": 6291456,
+          "group_ms": [],
+          "matrix_relative": 0.643881534203804,
+          "conv_max": 2.125,
+          "tv": 0.11107885837554932,
+          "forced_tv": 0.1311008632183075,
+          "greedy_id": 108618,
+          "greedy": "苏州",
+          "correct": true
+        },
+        {
+          "length": 408,
+          "bytes": 10027008,
+          "group_ms": [],
+          "matrix_relative": 0.0,
+          "conv_max": 0.0,
+          "tv": 0.0,
+          "forced_tv": 0.0,
+          "greedy_id": 108618,
+          "greedy": "苏州",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "question": "乙",
+      "cities": [
+        "苏州",
+        "杭州"
+      ],
+      "target": "杭州",
+      "rows": 408,
+      "query_ids": [
+        97149,
+        96019,
+        133539,
+        98151,
+        3709,
+        97753,
+        110675
+      ],
+      "target_id": 103735,
+      "trials": [
+        {
+          "length": 4,
+          "bytes": 98304,
+          "group_ms": [],
+          "matrix_relative": 0.9333189586424492,
+          "conv_max": 35.25,
+          "tv": 0.4789321720600128,
+          "forced_tv": 0.18187075853347778,
+          "greedy_id": 103735,
+          "greedy": "杭州",
+          "correct": true
+        },
+        {
+          "length": 16,
+          "bytes": 393216,
+          "group_ms": [],
+          "matrix_relative": 0.8600197020150195,
+          "conv_max": 9.5625,
+          "tv": 0.44900643825531006,
+          "forced_tv": 0.15350645780563354,
+          "greedy_id": 103735,
+          "greedy": "杭州",
+          "correct": true
+        },
+        {
+          "length": 64,
+          "bytes": 1572864,
+          "group_ms": [],
+          "matrix_relative": 0.8083504898733381,
+          "conv_max": 9.0625,
+          "tv": 0.40374627709388733,
+          "forced_tv": 0.12277328222990036,
+          "greedy_id": 103735,
+          "greedy": "杭州",
+          "correct": true
+        },
+        {
+          "length": 256,
+          "bytes": 6291456,
+          "group_ms": [],
+          "matrix_relative": 0.643881534203804,
+          "conv_max": 2.125,
+          "tv": 0.2075381875038147,
+          "forced_tv": 0.08584447205066681,
+          "greedy_id": 103735,
+          "greedy": "杭州",
+          "correct": true
+        },
+        {
+          "length": 408,
+          "bytes": 10027008,
+          "group_ms": [],
+          "matrix_relative": 0.0,
+          "conv_max": 0.0,
+          "tv": 0.0,
+          "forced_tv": 0.0,
+          "greedy_id": 103735,
+          "greedy": "杭州",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "question": "甲",
+      "cities": [
+        "南京",
+        "上海"
+      ],
+      "target": "南京",
+      "rows": 408,
+      "query_ids": [
+        97149,
+        96019,
+        133539,
+        98151,
+        3709,
+        96927,
+        110675
+      ],
+      "target_id": 100567,
+      "trials": [
+        {
+          "length": 4,
+          "bytes": 98304,
+          "group_ms": [],
+          "matrix_relative": 0.9334730700736796,
+          "conv_max": 35.25,
+          "tv": 0.126129150390625,
+          "forced_tv": 0.19012710452079773,
+          "greedy_id": 100567,
+          "greedy": "南京",
+          "correct": true
+        },
+        {
+          "length": 16,
+          "bytes": 393216,
+          "group_ms": [],
+          "matrix_relative": 0.859602507412219,
+          "conv_max": 9.5625,
+          "tv": 0.12640492618083954,
+          "forced_tv": 0.19161748886108398,
+          "greedy_id": 100567,
+          "greedy": "南京",
+          "correct": true
+        },
+        {
+          "length": 64,
+          "bytes": 1572864,
+          "group_ms": [],
+          "matrix_relative": 0.8076314531731779,
+          "conv_max": 9.0625,
+          "tv": 0.12808722257614136,
+          "forced_tv": 0.18961958587169647,
+          "greedy_id": 100567,
+          "greedy": "南京",
+          "correct": true
+        },
+        {
+          "length": 256,
+          "bytes": 6291456,
+          "group_ms": [],
+          "matrix_relative": 0.6434293942682147,
+          "conv_max": 2.1875,
+          "tv": 0.10345696657896042,
+          "forced_tv": 0.1314868927001953,
+          "greedy_id": 100567,
+          "greedy": "南京",
+          "correct": true
+        },
+        {
+          "length": 408,
+          "bytes": 10027008,
+          "group_ms": [],
+          "matrix_relative": 0.0,
+          "conv_max": 0.0,
+          "tv": 0.0,
+          "forced_tv": 0.0,
+          "greedy_id": 100567,
+          "greedy": "南京",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "question": "乙",
+      "cities": [
+        "南京",
+        "上海"
+      ],
+      "target": "上海",
+      "rows": 408,
+      "query_ids": [
+        97149,
+        96019,
+        133539,
+        98151,
+        3709,
+        97753,
+        110675
+      ],
+      "target_id": 98817,
+      "trials": [
+        {
+          "length": 4,
+          "bytes": 98304,
+          "group_ms": [],
+          "matrix_relative": 0.9334730700736796,
+          "conv_max": 35.25,
+          "tv": 0.37678900361061096,
+          "forced_tv": 0.2679547965526581,
+          "greedy_id": 98817,
+          "greedy": "上海",
+          "correct": true
+        },
+        {
+          "length": 16,
+          "bytes": 393216,
+          "group_ms": [],
+          "matrix_relative": 0.859602507412219,
+          "conv_max": 9.5625,
+          "tv": 0.33387473225593567,
+          "forced_tv": 0.2077769786119461,
+          "greedy_id": 98817,
+          "greedy": "上海",
+          "correct": true
+        },
+        {
+          "length": 64,
+          "bytes": 1572864,
+          "group_ms": [],
+          "matrix_relative": 0.8076314531731779,
+          "conv_max": 9.0625,
+          "tv": 0.29075196385383606,
+          "forced_tv": 0.17617130279541016,
+          "greedy_id": 98817,
+          "greedy": "上海",
+          "correct": true
+        },
+        {
+          "length": 256,
+          "bytes": 6291456,
+          "group_ms": [],
+          "matrix_relative": 0.6434293942682147,
+          "conv_max": 2.1875,
+          "tv": 0.1728966236114502,
+          "forced_tv": 0.08634006977081299,
+          "greedy_id": 98817,
+          "greedy": "上海",
+          "correct": true
+        },
+        {
+          "length": 408,
+          "bytes": 10027008,
+          "group_ms": [],
+          "matrix_relative": 0.0,
+          "conv_max": 0.0,
+          "tv": 0.0,
+          "forced_tv": 0.0,
+          "greedy_id": 98817,
+          "greedy": "上海",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "question": "甲",
+      "cities": [
+        "上海",
+        "南京"
+      ],
+      "target": "上海",
+      "rows": 408,
+      "query_ids": [
+        97149,
+        96019,
+        133539,
+        98151,
+        3709,
+        96927,
+        110675
+      ],
+      "target_id": 98817,
+      "trials": [
+        {
+          "length": 4,
+          "bytes": 98304,
+          "group_ms": [],
+          "matrix_relative": 0.9333040042609663,
+          "conv_max": 35.25,
+          "tv": 0.16157592833042145,
+          "forced_tv": 0.30347466468811035,
+          "greedy_id": 98817,
+          "greedy": "上海",
+          "correct": true
+        },
+        {
+          "length": 16,
+          "bytes": 393216,
+          "group_ms": [],
+          "matrix_relative": 0.8597277222713972,
+          "conv_max": 9.625,
+          "tv": 0.15675586462020874,
+          "forced_tv": 0.25116291642189026,
+          "greedy_id": 98817,
+          "greedy": "上海",
+          "correct": true
+        },
+        {
+          "length": 64,
+          "bytes": 1572864,
+          "group_ms": [],
+          "matrix_relative": 0.8076723157165631,
+          "conv_max": 9.125,
+          "tv": 0.1554415225982666,
+          "forced_tv": 0.19262026250362396,
+          "greedy_id": 98817,
+          "greedy": "上海",
+          "correct": true
+        },
+        {
+          "length": 256,
+          "bytes": 6291456,
+          "group_ms": [],
+          "matrix_relative": 0.6442039906362562,
+          "conv_max": 2.1875,
+          "tv": 0.11843250691890717,
+          "forced_tv": 0.16093143820762634,
+          "greedy_id": 98817,
+          "greedy": "上海",
+          "correct": true
+        },
+        {
+          "length": 408,
+          "bytes": 10027008,
+          "group_ms": [],
+          "matrix_relative": 0.0,
+          "conv_max": 0.0,
+          "tv": 0.0,
+          "forced_tv": 0.0,
+          "greedy_id": 98817,
+          "greedy": "上海",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "question": "乙",
+      "cities": [
+        "上海",
+        "南京"
+      ],
+      "target": "南京",
+      "rows": 408,
+      "query_ids": [
+        97149,
+        96019,
+        133539,
+        98151,
+        3709,
+        97753,
+        110675
+      ],
+      "target_id": 100567,
+      "trials": [
+        {
+          "length": 4,
+          "bytes": 98304,
+          "group_ms": [],
+          "matrix_relative": 0.9333040042609663,
+          "conv_max": 35.25,
+          "tv": 0.5670022964477539,
+          "forced_tv": 0.23886920511722565,
+          "greedy_id": 100567,
+          "greedy": "南京",
+          "correct": true
+        },
+        {
+          "length": 16,
+          "bytes": 393216,
+          "group_ms": [],
+          "matrix_relative": 0.8597277222713972,
+          "conv_max": 9.625,
+          "tv": 0.5365880727767944,
+          "forced_tv": 0.17916741967201233,
+          "greedy_id": 100567,
+          "greedy": "南京",
+          "correct": true
+        },
+        {
+          "length": 64,
+          "bytes": 1572864,
+          "group_ms": [],
+          "matrix_relative": 0.8076723157165631,
+          "conv_max": 9.125,
+          "tv": 0.49095582962036133,
+          "forced_tv": 0.1769341081380844,
+          "greedy_id": 100567,
+          "greedy": "南京",
+          "correct": true
+        },
+        {
+          "length": 256,
+          "bytes": 6291456,
+          "group_ms": [],
+          "matrix_relative": 0.6442039906362562,
+          "conv_max": 2.1875,
+          "tv": 0.27109313011169434,
+          "forced_tv": 0.11165590584278107,
+          "greedy_id": 100567,
+          "greedy": "南京",
+          "correct": true
+        },
+        {
+          "length": 408,
+          "bytes": 10027008,
+          "group_ms": [],
+          "matrix_relative": 0.0,
+          "conv_max": 0.0,
+          "tv": 0.0,
+          "forced_tv": 0.0,
+          "greedy_id": 100567,
+          "greedy": "南京",
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

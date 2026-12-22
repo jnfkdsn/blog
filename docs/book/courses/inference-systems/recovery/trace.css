@@ -1,0 +1,36 @@
+.vp-doc .restore-fig {
+  margin: 1.6rem 0;
+  padding: clamp(.65rem, 2.5vw, 1.15rem);
+  background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 14px;
+  font: 500 .9rem/1.6 var(--vp-font-family-base);
+  font-variant-numeric: tabular-nums;
+  --sea: #086458;
+  --sand: #854313;
+  --blue: #245086;
+  --water: #d7eee7;
+  --wheat: #fae6cc;
+  --sky: #dae8fc;
+}
+.dark .vp-doc .restore-fig {
+  --sea: #a4f1d7;
+  --sand: #ffd6a3;
+  --blue: #bddaff;
+  --water: #18443f;
+  --wheat: #4c3622;
+  --sky: #213c5d;
+}
+.restore-fig .opts {display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; margin:.75rem 0}
+.restore-fig button {background:var(--vp-c-bg); border:1px solid var(--vp-c-divider); border-radius:.45rem; padding:.27rem .62rem; color:var(--vp-c-text-1); font:inherit; min-height:36px}
+.restore-fig button:hover, .restore-fig button:focus-visible {outline:2px solid var(--sea);outline-offset:1px}
+.restore-fig button[aria-pressed=true] {background:var(--water); color:var(--sea); border-color:currentColor}
+.restore-fig .note {border-left:3px solid var(--sea); background:var(--vp-c-bg); margin:.9rem 0 .5rem; padding:.5rem .75rem}
+.restore-fig .teal {color:var(--sea);background:var(--water)}
+.restore-fig .gold {color:var(--sand);background:var(--wheat)}
+.restore-fig .blue {color:var(--blue);background:var(--sky)}
+.restore-fig figcaption {font-size:.83rem;color:var(--vp-c-text-2);margin-top:.6rem}
+.restore-fig input[type=range] {width:100%; cursor:pointer;accent-color:var(--sea)}
+.restore-fig svg {width:100%;display:block;margin:auto}
+.restore-fig .cells {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.25rem;margin:.28rem 0 .6rem}
+.restore-fig .cells > * {min-width:0; border-radius:.38rem;text-align:center;padding:.28rem 0}

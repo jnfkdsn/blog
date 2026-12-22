@@ -1,0 +1,94 @@
+{
+  "torch": "2.9.0+cu126",
+  "transformers": "5.8.1",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "hidden": 2048,
+  "dtype": "bfloat16",
+  "experiment": "control",
+  "result": {
+    "question": "甲",
+    "cities": [
+      "杭州",
+      "苏州"
+    ],
+    "target": "杭州",
+    "rows": 408,
+    "query_ids": [
+      97149,
+      96019,
+      133539,
+      98151,
+      3709,
+      96927,
+      110675
+    ],
+    "target_id": 103735,
+    "trials": [
+      {
+        "mode": "whole",
+        "matrix_relative": 0.0,
+        "conv_max": 0.0,
+        "tv": 0.0,
+        "forced_tv": 0.0,
+        "greedy_id": 103735,
+        "greedy": "杭州",
+        "correct": true
+      },
+      {
+        "mode": "keep",
+        "tv_vs_keep": 0.0,
+        "matrix_relative": 0.0034601210557222107,
+        "conv_max": 0.125,
+        "tv": 0.0019899813923984766,
+        "forced_tv": 0.0018068141071125865,
+        "greedy_id": 103735,
+        "greedy": "杭州",
+        "correct": true
+      },
+      {
+        "mode": "matrix",
+        "tv_vs_keep": 0.14685337245464325,
+        "matrix_relative": 0.8115224280974161,
+        "conv_max": 8.875,
+        "tv": 0.14692455530166626,
+        "forced_tv": 0.16551686823368073,
+        "greedy_id": 103735,
+        "greedy": "杭州",
+        "correct": true
+      },
+      {
+        "mode": "conv",
+        "tv_vs_keep": 0.00506663927808404,
+        "matrix_relative": 0.035349395203743535,
+        "conv_max": 0.21875,
+        "tv": 0.006398424971848726,
+        "forced_tv": 0.0006742044351994991,
+        "greedy_id": 103735,
+        "greedy": "杭州",
+        "correct": true
+      },
+      {
+        "mode": "both",
+        "tv_vs_keep": 0.13397148251533508,
+        "matrix_relative": 0.8080339854010876,
+        "conv_max": 9.125,
+        "tv": 0.13409534096717834,
+        "forced_tv": 0.1660155951976776,
+        "greedy_id": 103735,
+        "greedy": "杭州",
+        "correct": true
+      },
+      {
+        "mode": "fresh",
+        "tv_vs_keep": 0.13397148251533508,
+        "matrix_relative": 0.8080339854010876,
+        "conv_max": 9.125,
+        "tv": 0.13409534096717834,
+        "forced_tv": 0.1660155951976776,
+        "greedy_id": 103735,
+        "greedy": "杭州",
+        "correct": true
+      }
+    ]
+  }
+}
