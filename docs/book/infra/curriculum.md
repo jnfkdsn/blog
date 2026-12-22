@@ -385,7 +385,7 @@ pageClass: compact-tables book-catalog
 
 ## 推理与服务
 
-先沿[从连续生成到并发请求](./paths/requests.md)看两个请求怎样交替前进。[大模型推理原理](../courses/inference-systems/index.md)有三种读法。想看一次调用，从[第一份请求](../courses/inference-systems/requests/first-token.md)跟到[第四章的真实混批](../courses/inference-systems/requests/vllm.md)。想解释服务停顿，先读计算、存储和调度。想研究算法，可以直接从概率分布进入约束生成与投机解码。
+先沿[从连续生成到并发请求](./paths/requests.md)看两个请求怎样交替前进。[大模型推理原理](../courses/inference-systems/index.md)可以从不同问题读起。想看一次调用，从[第一份请求](../courses/inference-systems/requests/first-token.md)跟到[第四章的真实混批](../courses/inference-systems/requests/vllm.md)。想解释服务停顿，先读计算、存储和调度。长上下文放不下时，可以比较[KV 量化](../courses/inference-systems/state/error.md)、[按查询选择历史](../courses/inference-systems/state/bounds.md)与 [MLA 的缓存表示](../courses/inference-systems/state/absorption.md)，用[长文检索实验](../courses/inference-systems/state/retrieval.md)检验回答有没有改变。后续的生成算法会从概率分布进入约束生成与投机解码。
 
 | 想追踪的过程 | 可以接着读 |
 |---|---|

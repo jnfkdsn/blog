@@ -258,7 +258,9 @@ test('chapter numbers stay distinct from article order and supplementary materia
      'five', 'safety', 'engine', 'recovery', 'cancel', 'load'].map(n => 'schedule/' + n),
     ['flow', 'classic', 'length', 'arrival', 'restart', 'service', 'bound', 'accounting', 'locality',
      'experts', 'mixed-cost', 'layers', 'executor', 'partition', 'reschedule', 'simulation', 'timing',
-     'calibration', 'divergence', 'comparison'].map(n => 'online/' + n)))
+     'calibration', 'divergence', 'comparison'].map(n => 'online/' + n),
+    ['error', 'groups', 'budget', 'pulse', 'bounds', 'mass', 'access', 'retrieval', 'cost',
+     'absorption', 'split', 'tiling'].map(n => 'state/' + n)))
   const lm = order('language-models',
     ['probability', 'bpe', 'teacher-forcing', 'packing', 'embeddings', 'tying'].map(n => 'text/' + n)
       .concat(['paths', 'lookup', 'scores', 'heads', 'position', 'residual', 'ffn', 'decoder',

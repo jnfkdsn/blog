@@ -372,3 +372,7 @@ python3 policy_trace.py --dir runs/online --steps
 [`policies.py`](./policies.py) 中 `Planner` 只能读取本轮就绪视图，无真实停止长度。采集和仿真都要接入相同的规则。替换时保留一种原策略，比较时先对齐请求身份，再看第一个不同的分配。调度若停滞或请求被拒绝，应先查容量与进展，不能使用中断文件比较速度。把这两个测试窗口用于修改策略后，应另选未见窗口进行新检验。
 
 [代码窗口](./cases/later.json)沿用上节 Microsoft Azure 数据的署名和许可，取代码 CSV 第 13–24 条数据，时间改为相对第 13 条的毫秒，摘要按这些原始数据行转 LF 后计算。没有缩短请求或使用原始文本。`wave` 是独立的固定合成负载。
+
+## 第 21–23 章　长历史的表示与读取
+
+运行 `python3 state/read.py` 读取 Qwen3 的逐头对照、固定输入与自由生成记录。用 `python3 state/check.py` 核实量化打包和选页的反例，用 `python3 state/latent.py` 检验 MLA 两条计算路径。见[运行环境与实测边界](./state/README.md)。

@@ -1,0 +1,84 @@
+{
+  "task": "passage_retrieval_en",
+  "dataset": "5e628be450b7e67fb7ae6e201bd6d8f7056f7672",
+  "version": "2e00731f8d0bff23dc4325161044d0ed8af94c1e",
+  "bands": [
+    {
+      "min_length": 10395,
+      "max_length": 11954,
+      "count": 48
+    },
+    {
+      "min_length": 12010,
+      "max_length": 13997,
+      "count": 108
+    },
+    {
+      "min_length": 14038,
+      "max_length": 15653,
+      "count": 44
+    }
+  ],
+  "sample": [
+    {
+      "index": 0,
+      "length": 11454,
+      "sha256": "8bb6ec42a097f13a87d1046d99c4de8561c5af40df77fadea90037e372daeb58"
+    },
+    {
+      "index": 1,
+      "length": 11895,
+      "sha256": "b5368a2df88a8f82345f35b02745688b28752b0d4fb9b7db63528117cfbcc421"
+    },
+    {
+      "index": 8,
+      "length": 10894,
+      "sha256": "cd2e5475b7e9310a55daad9fccb43f1fcd36cec94c65189c2733bc3c0b69b3f9"
+    },
+    {
+      "index": 24,
+      "length": 11415,
+      "sha256": "d315c7b8423e825951c47e9f7e4da11e199193198460721cd719f38859277155"
+    },
+    {
+      "index": 2,
+      "length": 13318,
+      "sha256": "8955ce22bee25df806697785d5b8b8a21a82eaa943e4267854ae9e98c55dcd29"
+    },
+    {
+      "index": 3,
+      "length": 13033,
+      "sha256": "714720077c85d0232163add24a44da8ededdf14f111f13d0dc26f13b5a4c080b"
+    },
+    {
+      "index": 4,
+      "length": 12781,
+      "sha256": "46773d917eb2f7392524d3ace12cef3147d9407913731fd04db44a85a8c3b32d"
+    },
+    {
+      "index": 5,
+      "length": 12541,
+      "sha256": "4605422d2857308fabe6a4d7942e2205e0fc1a41512949dade38026009f1b7c2"
+    },
+    {
+      "index": 9,
+      "length": 14477,
+      "sha256": "9e2c2ee7817c644f3e883997e8c6273e80327207bbf37d13beda9b20a39338c2"
+    },
+    {
+      "index": 13,
+      "length": 14131,
+      "sha256": "27b0690b89ed90230ea47fb2adccf8397950a6f93186e8a69c579adc48289b11"
+    },
+    {
+      "index": 14,
+      "length": 15556,
+      "sha256": "50e08191e3d78185757acb934c630e796a3396a7870e80aaa06a15980b2cdf66"
+    },
+    {
+      "index": 19,
+      "length": 15255,
+      "sha256": "99a15e89561af4f6dd8f09e3b02b445539a285122c994f571a3567b33d35db80"
+    }
+  ]
+}

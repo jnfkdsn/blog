@@ -98,6 +98,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [在线调度与策略比较](../courses/inference-systems/online/reschedule.md)同样使用推理实验包。先用标准库运行 `python3 online_lab.py` 核对服务计量，`python3 expert_cost.py` 分析首层路由。用 `python3 compare.py predict` 独立排程，`python3 intervals.py` 比较同一请求的输出间隔。另在 CPU PyTorch 环境中运行 `python3 layered.py` 验证按层执行。
 
+[长历史的存储与读取](../courses/inference-systems/state/error.md)可用 `python3 state/read.py` 对照 48 个查询头与 12 条长文的记录。用 `python3 state/latent.py` 逐头验证 MLA 的两条路径，检查新旧两段结果的归一化。另有[分组打包、选页与真实权重采集](../../../examples/inference-systems/state/README.md)。
+
 <LabEntry name="inference" />
 
 ### 自己写混批取行程序 {#inference-rows}
