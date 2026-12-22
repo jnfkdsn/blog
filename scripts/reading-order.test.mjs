@@ -274,7 +274,7 @@ test('chapter numbers stay distinct from article order and supplementary materia
       .concat(['targets', 'module', 'draft', 'objective', 'reverse', 'refresh'].map(n => 'prediction/' + n))
       .concat(['coordinates', 'fusion', 'supervision', 'audio', 'omni', 'waveform', 'duplex'].map(n => 'multimodal/' + n))
       .concat(['ced', 'banks', 'boundary', 'generate', 'append', 'restore', 'replay'].map(n => 'deepseek/' + n))
-      .concat(['cost', 'allocation', 'holdout', 'reach', 'ablation', 'shortcut', 'case', 'shares', 'chunk', 'transfer'].map(n => 'research/' + n)))
+      .concat(['cost', 'allocation', 'holdout', 'reach', 'ablation', 'shortcut', 'heads', 'case', 'shares', 'chunk', 'transfer'].map(n => 'research/' + n)))
   assert.deepEqual(lm.map(p => p.entry.text.split('　')[0]),
     ['第 1 章', '第 2 章', '第 3 章 · 1', '第 3 章 · 2', '第 4 章 · 1', '第 4 章 · 2',
      '第 5 章 · 1', '第 5 章 · 2', '第 6 章 · 1', '第 6 章 · 2', '第 7 章',
@@ -305,7 +305,7 @@ test('chapter numbers stay distinct from article order and supplementary materia
      '第 41 章 · 1', '第 41 章 · 2', '第 41 章 · 3',
      '第 42 章 · 1', '第 42 章 · 2', '第 42 章 · 3', '第 42 章 · 4',
      '第 43 章 · 1', '第 43 章 · 2', '第 43 章 · 3',
-     '第 44 章 · 1', '第 44 章 · 2', '第 44 章 · 3',
+     '第 44 章 · 1', '第 44 章 · 2', '第 44 章 · 3', '第 44 章 · 4',
      '第 45 章 · 1', '第 45 章 · 2', '第 45 章 · 3', '第 45 章 · 4'])
   const core = order('traditional-compiler', ['frontend/source-to-function',
     'frontend/tokens', 'frontend/automata', 'frontend/scanner',
@@ -381,7 +381,7 @@ test('the directory and collapsed chapters only contain published articles', () 
   const dir = 'book/courses/traditional-compiler/'
   const core = catalog.find(c => c.slug === 'traditional-compiler')
   const lm = catalog.find(c => c.slug === 'language-models')
-  assert.equal(lm.articles, 119)
+  assert.equal(lm.articles, 120)
   assert.equal(lm.scope, '第 1–45 章')
   assert.equal(lm.chapters, 45)
   assert.equal(core.articles, 79)

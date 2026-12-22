@@ -9,9 +9,11 @@ layer 19 source 14 key rows 513 visible [(0, 511, 512), (0, 512, 513)]
 to 513 cache layers 15 S logical rows 511 S underlying rows 513 F rows 513 max logit diff 4.899e-07
 to 514 cache layers 15 S logical rows 511 S underlying rows 512 F rows 514 max logit diff 5.476e-07
 changed cache (layer, kind, position) after two rows []
-hide column 0 at layer 15 max diff at 511/512/513 0.00012419 0 0
+hide column 0 at layer 15 only for 511, max diff at 511/512/513 0.00012419 0 0
 changed cache (layer, kind, position) after two rows [(14, 'K', 511), (14, 'V', 511)]
-hide column 0 at layer 13 max diff at 511/512/513 0.0016376 1.1193e-05 2.1596e-05
+hide column 0 at layer 13 only for 511, max diff at 511/512/513 0.0016376 1.1193e-05 2.1596e-05
+changed cache (layer, kind, position) after two rows []
+hide column 0 at layer 14 only for 511, max diff at 511/512/513 0.00046239 0 0
 shared 19 named tensors 508 parameters 4601044480
 to 511 cache layers 16 S logical rows 511 S underlying rows 511 F rows 511 max logit diff 4.47e-07
 layer 13 source 13 key rows 513 visible [(0, 511, 512), (1, 512, 512)]
@@ -21,3 +23,5 @@ layer 16 source 15 key rows 513 visible [(0, 511, 512), (1, 512, 512)]
 layer 19 source 14 key rows 513 visible [(0, 511, 512), (0, 512, 513)]
 to 513 cache layers 16 S logical rows 511 S underlying rows 513 F rows 513 max logit diff 4.768e-07
 to 514 cache layers 16 S logical rows 511 S underlying rows 512 F rows 514 max logit diff 3.427e-07
+changed cache (layer, kind, position) after two rows [(15, 'K', 511), (15, 'V', 511)]
+hide column 0 at layer 14 only for 511, max diff at 511/512/513 0.00011329 9.6112e-07 9.8348e-07

@@ -1,11 +1,13 @@
 ---
-updated: 2026-12-21
+updated: 2026-12-22
 description: 沿输入编号、Engram、注意力、专家和四路读出追到词表，推导指数采样，运行一套保留 40 层分工的窄模型。
 keywords: Engram、Single-Pass mHC、MoE、词表投影、指数竞争、Gumbel-max、DSpark
 pageClass: compact-tables
 ---
 
-# 从文本嵌入到下一词元，DeepSeek-V4.1-Flash 的一次生成
+<span id="从文本嵌入到下一词元-deepseek-v4-1-flash-的一次生成"></span>
+
+# DeepSeek-V4.1-Flash 的完整前向与下一词元采样
 
 把「今天下雨了」交给模型。它将按顺序处理多少个位置？在预测下一项时，这五个字里的哪些信息能直接用来查表，哪些必须经过几十层计算才知道？
 

@@ -72,45 +72,49 @@ def compare(c):
             assert keys.size(-2) == 511 and cache.layers[14].keys.size(-2) == end
             start = end
 
-    if c['num_kv_shared_layers'] == 20:
-        # Contrast hiding key 0 after the last writer with doing so before it.
-        def omit_first(module, q, k, v, mask, **kw):
-            if module.layer_idx == target and q.size(2) == 2:
-                assert mask[0, 0, 0, 0] == 0 and mask[0, 0, 1, 0] < -1e4
-                mask = mask.clone()
-                mask[..., 0] = torch.finfo(mask.dtype).min
-            return original(module, q, k, v, mask, **kw)
+    def omit_first(module, q, k, v, mask, **kw):
+        if module.layer_idx == target and q.size(2) == 2:
+            assert mask[0, 0, 0, 0] == 0
+            assert bool(mask[0, 0, 1, 0] == 0) == (target == 14)
+            mask = mask.clone()
+            mask[..., 0, 0] = torch.finfo(mask.dtype).min
+        return original(module, q, k, v, mask, **kw)
 
-        def tail():
-            state = model(x[:, :511], use_cache=True).past_key_values
-            two = model(x[:, 511:513], past_key_values=state, use_cache=True)
-            # Snapshot before the next append. The global layers still start at 0.
-            saved = [(layer.keys.clone(), layer.values.clone())
-                     for layer in two.past_key_values.layers]
-            one = model(x[:, 513:], past_key_values=two.past_key_values, use_cache=True)
-            return torch.cat((two.logits, one.logits), dim=1), saved
+    def tail():
+        state = model(x[:, :511], use_cache=True).past_key_values
+        two = model(x[:, 511:513], past_key_values=state, use_cache=True)
+        # Snapshot before the next append. The global layers still start at 0.
+        saved = [(layer.keys.clone(), layer.values.clone())
+                 for layer in two.past_key_values.layers]
+        one = model(x[:, 513:], past_key_values=two.past_key_values, use_cache=True)
+        return torch.cat((two.logits, one.logits), dim=1), saved
 
-        baseline, before = tail()
-        for target in (15, 13):
-            with patch.object(hf, 'eager_attention_forward', omit_first):
-                wrong, after = tail()
-            changed = []
-            for i, (old, new) in enumerate(zip(before, after)):
-                for name, a, b in zip(('K', 'V'), old, new):
-                    diff = (a-b).abs().amax(dim=(0, 1, 3))
-                    start_pos = 513 - diff.numel()
-                    for row in diff.nonzero().flatten().tolist():
-                        changed.append((i, name, row+start_pos))
-            # The only possible writer downstream of the layer-13 fault is layer 14.
-            expected = [] if target == 15 else [(14, 'K', 511), (14, 'V', 511)]
-            assert len(before) == len(after) == 15 and changed == expected
-            print('changed cache (layer, kind, position) after two rows', changed)
-            delta = (wrong-baseline).abs().amax(dim=(0, 2))
-            assert delta[0] > 1e-5
-            if target == 15:
-                assert (delta[1:] == 0).all()
-            print('hide column 0 at layer', target, 'max diff at 511/512/513',
-                  *['%.5g' % z for z in delta])
+    baseline, before = tail()
+    # The layer-14 query in row 512 is global and must keep seeing column 0.
+    last_writer = len(before) - 1
+    assert last_writer == 34 - c['num_kv_shared_layers']
+    tests = (15, 13, 14) if last_writer == 14 else (14,)
+    for target in tests:
+        with patch.object(hf, 'eager_attention_forward', omit_first):
+            wrong, after = tail()
+        changed = []
+        for i, (old, new) in enumerate(zip(before, after)):
+            for name, a, b in zip(('K', 'V'), old, new):
+                diff = (a-b).abs().amax(dim=(0, 1, 3))
+                start_pos = 513 - diff.numel()
+                for row in diff.nonzero().flatten().tolist():
+                    changed.append((i, name, row+start_pos))
+        # In these tests the fault can reach at most one subsequent writer.
+        expected = [] if target >= last_writer else [
+            (last_writer, 'K', 511), (last_writer, 'V', 511)]
+        assert len(after) == len(before) and changed == expected
+        print('changed cache (layer, kind, position) after two rows', changed)
+        delta = (wrong-baseline).abs().amax(dim=(0, 2))
+        assert delta[0] > 1e-5
+        if target >= last_writer:
+            assert (delta[1:] == 0).all()
+        print('hide column 0 at layer', target, 'only for 511, max diff at 511/512/513',
+              *['%.5g' % z for z in delta])
 
 
 if __name__ == '__main__':

@@ -1,0 +1,19 @@
+visible to heads 0 and 1: 00 10 01 11
+seed 0 correct counts 256 256 192 192 out of 256 merged max abs 9.5367432e-07
+seed 1 correct counts 256 256 256 256 out of 256 merged max abs 7.1525574e-07
+seed 2 correct counts 256 256 256 227 out of 256 merged max abs 7.8678131e-06
+seed 3 correct counts 256 256 256 137 out of 256 merged max abs 7.6293945e-06
+row 1 suffix 8 4 5 1 7 6 7 4 5 9 9 6 4 7 2 10 target 1
+mask 00 logits -3.347692 2.564976 margin 5.912669
+mask 10 logits -3.257482 2.485597 margin 5.743079
+mask 01 logits -3.178503 2.247047 margin 5.425550
+mask 11 logits 2.658548 -2.317296 margin -4.975843
+heads max abs joint minus additive 1.1920929e-07
+after_attention max abs joint minus additive 4.7683716e-07
+before_ff_norm_output max abs joint minus additive 3.0373716
+after_ff max abs joint minus additive 1.4401727
+logits max abs joint minus additive 5.7468405
+LayerNorm scales 1.963042 1.092901 0.936063 0.377376
+fixed scale 00 max abs joint minus additive 2.0861626e-07
+additive margin 5.255960 actual -4.975843
+seed 4 correct counts 256 256 256 255 out of 256 merged max abs 5.4836273e-06

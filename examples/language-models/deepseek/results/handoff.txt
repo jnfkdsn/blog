@@ -1,2 +1,10 @@
+fresh input max abs 4.4409e-16
+fresh window max abs 6.6613e-16
+fresh main KV max abs 5.5511e-16
+fresh index key max abs 7.7716e-16
+fresh attention output max abs 1.249e-16
+fresh selected positions equal on all 10 rows
+next read coefficients max abs 0.00886131
+just after attention write-back max abs 0.07219182
 original layer20 input, window, selection match; stream max 0.00000000; last TV 0.00000000
 repeated layer20 input, window, selection match; stream max 0.04397690; last TV 0.00008875
