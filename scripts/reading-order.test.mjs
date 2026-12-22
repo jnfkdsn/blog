@@ -84,6 +84,8 @@ test('language-model concepts can be found at the section that explains them', (
     merge: ['组内平均', 'MQA', '合并后'], blueprint: ['Qwen2', '滑动窗口', '0.5B'],
     budget: ['持久保存', '读流量', '解码'], weights: ['交换两个编号', 'QKV', '文件中'],
     parity: ['键偏置', '分块', '贪心选择'], continuation: ['分词边界', 'generate', '停止'],
+    project: ['自己的网络', '移植一份权重'], information: ['交叉熵分成三项', '信息损失'],
+    records: ['读出层', '累加状态'], cities: ['交换两个地名', '中间表示'], state: ['跨层共享', '参数表'],
     extension: ['位置插值', 'YaRN'], window: ['感受野', '全局层'],
     latent: ['低秩表示', 'GQA'], absorb: ['权重吸收', '位置相关'], lite: ['真实权重', '归约'],
     selection: ['索引器', '稀疏模式'], teacher: ['稠密预热', '梯度'],
@@ -263,14 +265,14 @@ test('chapter numbers stay distinct from article order and supplementary materia
         'prediction', 'retrieval', 'llama', 'encoder', 'cross'].map(n => 'transformer/' + n))
       .concat(['training', 'coverage', 'likelihood', 'windows', 'sampling', 'beam',
         'cache', 'mask', 'truncation', 'recompute', 'verification'].map(n => 'generation/' + n))
-      .concat(['groups', 'merge', 'blueprint', 'budget', 'weights', 'parity', 'continuation'].map(n => 'checkpoint/' + n))
-      .concat(['extension', 'window', 'latent', 'absorb', 'lite', 'selection', 'teacher',
+      .concat(['groups', 'merge', 'blueprint', 'budget', 'weights', 'parity', 'continuation', 'project'].map(n => 'checkpoint/' + n))
+      .concat(['extension', 'window', 'information', 'latent', 'absorb', 'lite', 'selection', 'teacher',
         'pool', 'visibility', 'sharing', 'reuse'].map(n => 'history/' + n))
       .concat(['kernel', 'softmax', 'response', 'realization', 'steps', 'structured', 'mamba', 'duality', 'blocks', 'delta', 'interpolation', 'gated',
-        'scan', 'triangular', 'boundary', 'hybrid', 'account', 'append', 'fork'].map(n => 'recurrence/' + n))
+        'scan', 'triangular', 'boundary', 'records', 'hybrid', 'account', 'append', 'fork', 'cities'].map(n => 'recurrence/' + n))
       .concat(['router', 'gradient', 'learning', 'granularity', 'capacity', 'balance', 'specialization', 'address',
         'memory', 'credit', 'allocation', 'qwen', 'nemotron', 'propagation', 'intervention', 'payload'].map(n => 'experts/' + n))
-      .concat(['streams', 'stability', 'sinkhorn', 'attnres', 'partition', 'twophase'].map(n => 'depth/' + n))
+      .concat(['streams', 'stability', 'sinkhorn', 'attnres', 'partition', 'twophase', 'state'].map(n => 'depth/' + n))
       .concat(['targets', 'module', 'draft', 'objective', 'reverse', 'refresh'].map(n => 'prediction/' + n))
       .concat(['coordinates', 'fusion', 'supervision', 'audio', 'omni', 'waveform', 'duplex'].map(n => 'multimodal/' + n))
       .concat(['ced', 'banks', 'boundary', 'generate', 'append', 'restore', 'replay'].map(n => 'deepseek/' + n))
@@ -282,21 +284,21 @@ test('chapter numbers stay distinct from article order and supplementary materia
      '第 11 章 · 1', '第 11 章 · 2', '第 12 章 · 1', '第 12 章 · 2', '第 13 章 · 1',
      '第 13 章 · 2', '第 14 章 · 1', '第 14 章 · 2', '第 15 章 · 1', '第 15 章 · 2', '第 15 章 · 3',
      '第 16 章 · 1', '第 16 章 · 2', '第 17 章 · 1', '第 17 章 · 2',
-     '第 18 章 · 1', '第 18 章 · 2', '第 18 章 · 3',
-     '第 19 章 · 1', '第 19 章 · 2', '第 20 章 · 1', '第 20 章 · 2', '第 20 章 · 3',
+     '第 18 章 · 1', '第 18 章 · 2', '第 18 章 · 3', '第 18 章 · 4',
+     '第 19 章 · 1', '第 19 章 · 2', '第 19 章 · 3', '第 20 章 · 1', '第 20 章 · 2', '第 20 章 · 3',
      '第 21 章 · 1', '第 21 章 · 2', '第 22 章 · 1', '第 22 章 · 2', '第 23 章 · 1', '第 23 章 · 2',
      '第 24 章 · 1', '第 24 章 · 2',
      '第 25 章 · 1', '第 25 章 · 2', '第 25 章 · 3', '第 25 章 · 4',
      '第 26 章 · 1', '第 26 章 · 2', '第 26 章 · 3',
      '第 27 章 · 1', '第 27 章 · 2', '第 27 章 · 3',
-     '第 28 章 · 1', '第 28 章 · 2', '第 28 章 · 3',
-     '第 29 章 · 1', '第 29 章 · 2', '第 29 章 · 3', '第 29 章 · 4',
+     '第 28 章 · 1', '第 28 章 · 2', '第 28 章 · 3', '第 28 章 · 4',
+     '第 29 章 · 1', '第 29 章 · 2', '第 29 章 · 3', '第 29 章 · 4', '第 29 章 · 5',
      '第 30 章 · 1', '第 30 章 · 2', '第 30 章 · 3',
      '第 31 章 · 1', '第 31 章 · 2', '第 31 章 · 3', '第 31 章 · 4',
      '第 32 章 · 1', '第 32 章 · 2', '第 32 章 · 3', '第 32 章 · 4',
      '第 33 章 · 1', '第 33 章 · 2', '第 33 章 · 3', '第 33 章 · 4', '第 33 章 · 5',
      '第 34 章 · 1', '第 34 章 · 2', '第 34 章 · 3',
-     '第 35 章 · 1', '第 35 章 · 2', '第 35 章 · 3',
+     '第 35 章 · 1', '第 35 章 · 2', '第 35 章 · 3', '第 35 章 · 4',
      '第 36 章 · 1', '第 36 章 · 2', '第 36 章 · 3',
      '第 37 章 · 1', '第 37 章 · 2', '第 37 章 · 3',
      '第 38 章 · 1', '第 38 章 · 2', '第 38 章 · 3',
@@ -381,7 +383,7 @@ test('the directory and collapsed chapters only contain published articles', () 
   const dir = 'book/courses/traditional-compiler/'
   const core = catalog.find(c => c.slug === 'traditional-compiler')
   const lm = catalog.find(c => c.slug === 'language-models')
-  assert.equal(lm.articles, 120)
+  assert.equal(lm.articles, 125)
   assert.equal(lm.scope, '第 1–45 章')
   assert.equal(lm.chapters, 45)
   assert.equal(core.articles, 79)

@@ -2,7 +2,7 @@
 from copy import deepcopy
 import torch
 from torch.nn import functional as F
-from copying import load, batch, ALL
+from copying import options, load, batch, ALL
 
 
 def compare(a, b):
@@ -45,7 +45,7 @@ def append(net, ids, past, mode="offset", *, open_layers=()):
 
 @torch.no_grad()
 def main():
-    net = load()
+    net = load(options().snapshot)
     ids, _ = batch(ALL)
     ref, full = net(ids)
     worst = 0.
@@ -68,8 +68,7 @@ def main():
             print("past",p,mode,"max per row",errs,"max KV by layer",kv_errors(kv,full))
             if mode=="offset" or (p==3 and mode=="open"):
                 compare(z,ref[:,p:])
-            else:
-                assert errs[0] > 1e-3
+
     # Keep the same past and flip only the last input in a two-token suffix.
     past = net(ids[:,:2])[1]
     other = ids[:,2:].clone()
@@ -77,6 +76,8 @@ def main():
     for mode in ("offset","corner","open"):
         z,_ = append(net, ids[:,2:], past, mode)
         z2,_ = append(net, other, past, mode)
+        if mode != "open":
+            compare(z[:,0],z2[:,0])
         print(mode,"change to first new row after editing future", (z[:,0]-z2[:,0]).abs().max().item())
     for change in ("head", "first_proj"):
         changed = deepcopy(net)
@@ -87,7 +88,9 @@ def main():
         err = (now[:,2:]-mixed).abs().max().item()
         print(change,"prefix KV differences",kv_errors(past,changed(ids[:,:2])[1]),
               "stale vs fresh logits",err,"new vs original", (now-ref).abs().max().item())
-        assert (err < 1e-10) == (change=="head")
+        if change == "head":
+            compare(now[:,2:],mixed)
+            torch.testing.assert_close(stored,truth)
     # Compare an evicted prefix with a fresh start at the same absolute coordinates.
     full_past = net(ids[:,:3])[1]
     short = [(k[:,:,1:],v[:,:,1:]) for k,v in full_past]

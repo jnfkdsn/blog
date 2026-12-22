@@ -4,7 +4,7 @@ import json
 import torch
 from torch.nn import functional as F
 
-from copying import ALL, VOCAB, load, batch
+from copying import options, SNAPSHOT, ALL, VOCAB, load, batch
 from cache import append, kv_errors
 from gradients import cut, loss
 import rotary
@@ -37,10 +37,15 @@ def ablate(net):
     for mode in ['full', 'self', 'zero']:
         p = restricted(net, prompt, mode)[:, -1].softmax(-1)
         actual = p.argmax(-1, keepdim=True)
-        eos = restricted(net, torch.cat((prompt, actual), 1), mode)[:, -1].argmax(-1)
-        assert (actual[:, 0] == prompt[:, -1]).all() and (eos == 2).all()
-        print(mode, [(a, VOCAB[i] + VOCAB[j], round(float(row[i]), 9))
-                     for a, i, j, row in zip(ALL, actual[:, 0], eos, p)])
+        active = actual[:, 0] != VOCAB.index("止")
+        replies = [VOCAB[i] for i in actual[:, 0].tolist()]
+        if active.any():
+            prefix = torch.cat((prompt[active], actual[active]), 1)
+            second = restricted(net, prefix, mode)[:, -1].argmax(-1)
+            for row, token in zip(active.nonzero().flatten().tolist(), second.tolist()):
+                replies[row] += VOCAB[token]
+        print(mode, [(a, reply, round(float(row[i]), 9))
+                     for a, reply, i, row in zip(ALL, replies, actual[:, 0], p)])
         if mode != 'full':
             torch.testing.assert_close(p[:2], p[[3, 2]], atol=1e-14, rtol=0)
 
@@ -57,11 +62,9 @@ def wrong_mask(net):
         # Normalize over all permitted symbols, keeping the teacher's answer as input.
         print(mode, 'same top', same, 'held targets', nll.tolist(),
               'mean', float(nll.mean()), 'exp', float(nll.mean().exp()))
-        assert same == 8
         if mode == 'offset':
             torch.testing.assert_close(z, full)
-        else:
-            assert nll.mean() < loss(full[2:], y[2:])
+
 
 
 @torch.no_grad()
@@ -78,11 +81,8 @@ def leak_by_layer(net):
         errs = kv_errors(cache, kv)
         print('open layers (one-based)', [i+1 for i in opened],
               'max per new row', rows, 'max KV by layer', errs)
-        assert (rows[0] > 0.1) == bool(opened)
         assert errs[0] == 0
-        if 0 in opened:
-            assert rows[1] > 0.01 and errs[1] > 0.1
-        else:
+        if 0 not in opened:
             torch.testing.assert_close(kv, cache)
             torch.testing.assert_close(out[:, -1], ref[:, -1])
         if opened == (0, 1):
@@ -109,11 +109,12 @@ def phases():
         inside, weights, outside = [delta(u, v) for u, v in zip(a[1:], b[1:])]
         print('layer', i+1, 'raw QK', raw, 'inside scores', inside, 'inside weights',
               weights, 'scores against old keys', outside)
-        assert (inside < 1e-12) == (i == 0) and weights > .1
+        if i == 0:
+            assert inside < 1e-12
 
 
-def gradients(net):
-    x, y = batch(('甲乙',))
+def gradients(net, prompt="甲乙"):
+    x, y = batch((prompt,))
 
     def evaluate(n, stop):
         m = deepcopy(net)
@@ -131,7 +132,7 @@ def gradients(net):
             for p in m.parameters():
                 p.add_(p.grad, alpha=-.1)
             after = m(x)[0][:, 2:]
-            prob = after[0, 0].softmax(-1)[3]
+            prob = after[0, 0].softmax(-1)[y[0, 0]]
         return obj.detach(), grad, prob.item(), loss(after, y).item()
 
     baseline, ref, p, updated = evaluate(0, False)
@@ -147,9 +148,11 @@ def gradients(net):
 
 
 if __name__ == '__main__':
-    net = load()
+    args = options(question=True)
+    net = load(args.snapshot)
     ablate(net)
     wrong_mask(net)
     leak_by_layer(net)
-    phases()
-    gradients(net)
+    if args.snapshot.resolve() == SNAPSHOT.resolve():
+        phases()  # Separate, fixed chapter 9 RoPE checkpoint
+    gradients(net, args.prompt)

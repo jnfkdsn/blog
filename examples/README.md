@@ -44,6 +44,10 @@
 | 向量循环的运行时检查 | [Clang 14](./traditional/comparisons/loop_optimization/) · [生成的循环](./traditional/comparisons/loop_optimization/results/add1.ll) | 按手册编译两个版本并运行 `check.c` |
 | 张量程序与虚拟机 | [TVM 0.20.0](./tvm/) · [首次构建](./tvm/results/first_build.txt) | 用支持 LLVM 的 TVM 运行 `python3 first_build.py` |
 
+### 语言模型的独立实验
+
+在[两字任务](./language-models/generation/README.md)中另存自己的权重，用 `practice.py` 比较分块分数、缓存和参数梯度。[两行替换的例外](./language-models/transformer/README.md)可以沿着[感受野与条件熵](./language-models/history/README.md)继续研究。[历史表示与 Qwen3.5](./language-models/recurrence/README.md)包含四种表示的读出训练与真实模型的成对预测。只复算最后一项的胜出次数，在该目录运行 `python3 pairs.py` 即可。
+
 ### 单独取文件时的依赖
 
 - [工作负载](./workloads/decoder/generate.py)和[两字任务](./language-models/generation/copying.py)读取同一份 [MiniDecoder](./shared/models/mini_decoder.py)。这里需要 PyTorch，不需要安装 Triton。位置编码和分组实验还会用到 [Transformer 实现](./language-models/transformer/decoder.py)和[配套权重](./language-models/transformer/results/state.json)。

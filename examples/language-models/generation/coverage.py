@@ -1,5 +1,5 @@
 """Full enumeration. The diagnostic controls deliberately change what is measured."""
-from copying import ALL, HELD, TRAIN, VOCAB, batch, train, load, observe, objective
+from copying import options, ALL, HELD, TRAIN, VOCAB, batch, train, load, observe, objective
 import torch
 from collections import Counter
 
@@ -25,12 +25,13 @@ def study(texts, seeds):
 
 
 if __name__ == "__main__":
+    path = options().snapshot
     seeds = range(32)
     print("columns", ALL, "seeds", seeds)
     for texts in (TRAIN, TRAIN*2, TRAIN+HELD[:1], ALL):
         print("train", texts)
         study(texts, seeds)
-    model = load()
+    model = load(path)
     with torch.no_grad():
         print("mean row NLL on uniform prompts", objective(model, ALL).item())
         x, y = batch(HELD)

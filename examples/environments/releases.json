@@ -1,5 +1,5 @@
 {
-  "edition": "2026-12-17",
+  "edition": "2026-12-22",
   "labs": {
     "traditional": ["py39", "native", "clang14", "mlir"],
     "workshop": ["py39", "native"],
@@ -7,7 +7,7 @@
     "mlir": ["mlir", "mlir-build"],
     "principles": ["torch-cpu", "native", "tvm"],
     "workloads": ["torch-cpu"],
-    "language-models": ["py312", "torch-cpu", "hf-text", "hf-qwen"],
+    "language-models": ["py312", "torch-cpu", "hf-text", "hf-qwen", "lm-weights", "lm-qwen553", "lm-hf581", "lm-omni"],
     "inference": ["py310", "torch-cpu", "hf-qwen", "torch-gpu", "vllm-sync", "qwen3-gpu", "pages-gpu"],
     "inference-rows": ["py310"],
     "gemm": ["py39", "triton", "torch-gpu"],
@@ -62,6 +62,40 @@
       "packages": {"transformers": "4.49.0", "tokenizers": "0.21.4", "huggingface-hub": "0.30.2", "safetensors": "0.5.3"},
       "source": "https://github.com/huggingface/transformers/tree/v4.49.0",
       "model": "https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987"
+    },
+    "lm-weights": {
+      "label": "语言模型局部权重与文件头 · CPU",
+      "extends": "torch-cpu",
+      "models": [
+        "https://huggingface.co/deepseek-ai/DeepSeek-V2-Lite/tree/604d5664dddd88a0433dbae533b7fe9472482de0",
+        "https://huggingface.co/Qwen/Qwen3.6-35B-A3B/tree/345d467b117d1fd5eda9b879a5988de9ae5f47a7",
+        "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16/tree/2dc98e2afe4face0e4ce40972a915c45368bd34a",
+        "https://huggingface.co/deepseek-ai/DeepSeek-V3/tree/e815299b0bcbac849fa540c768ef21845365c9eb",
+        "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/tree/60d8d70770c6776ff598c94bb586a859a38244f1",
+        "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/tree/314113f8a7dadb388215396ba5fbee2c610a04d6"
+      ]
+    },
+    "lm-qwen553": {
+      "label": "Qwen3.5 对照 · Transformers 5.5.3",
+      "extends": "hf-text",
+      "packages": {"huggingface-hub": "1.14.0", "safetensors": "0.7.0"},
+      "model": "https://huggingface.co/Qwen/Qwen3.5-0.8B/tree/2fc06364715b967f1860aea9cf38778875588b17"
+    },
+    "lm-hf581": {
+      "label": "Qwen3.5 与 Gemma 4 · Transformers 5.8.1",
+      "python": "3.12",
+      "packages": {"torch": "2.9.0+cu126", "numpy": "2.2.6", "transformers": "5.8.1", "tokenizers": "0.22.2", "huggingface-hub": "1.14.0", "safetensors": "0.7.0"},
+      "source": "https://github.com/huggingface/transformers/tree/v5.8.1",
+      "models": [
+        "https://huggingface.co/Qwen/Qwen3.5-0.8B/tree/2fc06364715b967f1860aea9cf38778875588b17",
+        "https://huggingface.co/google/gemma-4-E2B/tree/433813a669639fd7eaa83155828e9000ed357d53"
+      ]
+    },
+    "lm-omni": {
+      "label": "图像与音频 · Transformers 5.8.1",
+      "extends": "lm-hf581",
+      "packages": {"pillow": "12.1.1", "jinja2": "3.1.6"},
+      "model": "https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct/tree/26291f793822fb6be9555850f06dfe95f2d7e695"
     },
     "qwen3-gpu": {
       "label": "连续 KV 与 CUDA Graph · Qwen3-1.7B",

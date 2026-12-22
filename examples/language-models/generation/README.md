@@ -16,6 +16,8 @@ python cache.py
 python rotary.py
 python gradients.py
 python diagnostics.py
+python masks.py
+python practice.py
 ```
 
 若单独下载文件，保留下面的相对位置。除 `decoding.py` 与 `rotary.py` 外，各程序通过 [copying.py](./copying.py) 读取同一份解码器定义。`rotary.py` 使用第 9 章的程序与权重。`diagnostics.py` 同时调用本章的缓存、梯度和旋转位置程序。
@@ -29,13 +31,28 @@ examples/
     generation/
       copying.py   coverage.py   scoring.py
       decoding.py  cache.py      rotary.py   gradients.py
-      diagnostics.py
+      diagnostics.py   masks.py   practice.py
       results/copy.json
 ```
 
 可从[课程仓库](https://github.com/jnfkdsn/blog/tree/main/examples)一次取齐上述文件。若只取本章的文件，还需[网络定义](../../shared/models/mini_decoder.py)、[查表模型](../transformer/decoder.py)和[查表权重](../transformer/results/state.json)。
 
-`copying.py --export runs/copy.json` 可以另存新权重，先建 `runs` 目录。程序默认只打印结果，其余程序仍读原来的 `results/copy.json`。改变 PyTorch 版本、默认初始化类型或矩阵乘法后端时，不宜要求训练轨迹逐位相同。
+## 从自己的检查点继续
+
+```bash
+python copying.py --seed 28 --steps 20 --export runs/mine.json
+python scoring.py --snapshot runs/mine.json
+python cache.py --snapshot runs/mine.json
+python gradients.py --snapshot runs/mine.json --prompt 乙甲
+python diagnostics.py --snapshot runs/mine.json --prompt 甲乙
+python practice.py --snapshot runs/mine.json --prompts 甲甲 乙甲
+```
+
+`--export` 会创建缺少的父目录。默认训练 20 步、种子 17。默认读取 `results/copy.json`，实验权重请另存。`--snapshot` 接受同一结构、同一词表的 JSON。`coverage.py` 的前半段仍会自己做四组训练，末尾的均匀计分和改答案实验才读取指定文件。`--prompt` 可以在四条提示中任选一条。它控制 `scoring.py` 的两种续写、`gradients.py` 的跨块梯度和 `diagnostics.py` 的切分实验。`updated p` 指更新后正确首字的概率。汇总的留出题和掩码实验仍按原先的全组输入计算。使用另一份权重时，`diagnostics.py` 略过独立的第 9 章旋转位置实验。
+
+[检查器](./practice.py)把每行分数、每层缓存和各参数梯度与整段参考比较。也可以直接从自己的程序调用 `check(model.eval(), ids, labels, future, kv_heads=2, restored=reloaded.eval())`。`model(ids, past)` 返回本块的词表分数和按层排列的整份 KV，每层是一对形状为 `[批次, KV 头数, 位置数, 头宽]` 的张量。首次 `past=None`。示例参数 2 要换成自己的 KV 头数。`restored` 是可选的独立重载副本。三份输入同形，至少四列，标签已与计分行对齐，忽略项为 -100，末行需要计分。`future` 只改每条输入的最后一项。关闭随机层，保留求导。默认容差适合 CPU 双精度的小模型。
+
+[32 次训练](./masks.py)只要求正确分块与同一模型的整段前向接近。[错误掩码的分差和排名](./results/masks.txt)是观测。换初始化、步数或计算库，训练轨迹与这些数值都会改变。
 
 ## 从哪里开始读输出
 

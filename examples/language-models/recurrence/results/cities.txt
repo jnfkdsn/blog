@@ -1,0 +1,32 @@
+2fc06364715b967f1860aea9cf38778875588b17 2.9.0+cu126 5.8.1 cpu FP32, raw text, no cache
+form tokens pairs n correct>other top1 both-win mean-gap P(correct) P(other)
+example pair 甲住在杭州。乙住在苏州。甲住在 甲住在苏州。乙住在杭州。甲住在
+position 1 2 9 relative L2
+0 0 0.7296191 0.01026653
+3 0 0.5930494 0.02356057
+23 0 0.4141273 0.05999229
+plain 10 16 32 19 19 7 0.17728 0.296189 0.253629
+pair 0 top 103735 target 103735 0.3718846 other 108618 0.2117819 gap 0.563026
+pair 1 top 108618 target 108618 0.3777936 other 103735 0.1986417 gap 0.642845
+  record 1 wins 15 gap 0.55959
+  record 2 wins 4 gap -0.20503
+before 42 16 32 32 32 16 0.80759 0.509178 0.232246
+  record 1 wins 16 gap 1.09447
+  record 2 wins 16 gap 0.52071
+between 42 16 32 31 31 15 1.40130 0.692336 0.21265
+  record 1 wins 15 gap 0.55334
+  record 2 wins 16 gap 2.24926
+after 42 16 32 31 31 15 1.84739 0.753249 0.181243
+  record 1 wins 16 gap 2.95294
+  record 2 wins 15 gap 0.74184
+neutral 14 16 32 27 27 12 1.28543 0.54246 0.181355
+  record 1 wins 16 gap 2.00091
+  record 2 wins 11 gap 0.56995
+rival 14 16 32 32 32 16 2.05496 0.807482 0.129336
+  record 1 wins 16 gap 1.45015
+  record 2 wins 16 gap 2.65977
+stranger 14 16 32 32 32 16 1.00605 0.529653 0.197946
+  record 1 wins 16 gap 1.14368
+  record 2 wins 16 gap 0.86841
+first 17 8 16 15 15 7 0.53434 0.536753 0.31777
+last 17 8 16 7 7 0 -0.07777 0.394122 0.426578

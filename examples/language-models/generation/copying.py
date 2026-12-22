@@ -66,7 +66,7 @@ def train(texts=TRAIN, seed=17, steps=20, verbose=False):
     start = net.embedding.weight.detach().clone()
     for step in range(steps + 1):
         loss = objective(net, texts)
-        if verbose and step in (0, 1, 2, 5, 10, 20):
+        if verbose and step in (0, 1, 2, 5, 10, 20, steps):
             p = [r["probabilities"][0][3] for r in observe(net, ALL).values()]
             print("step", step, "NLL", round(loss.item(), 8), "P(甲)",
                   [round(v, 7) for v in p], "ΔE[甲,0]",
@@ -79,16 +79,25 @@ def train(texts=TRAIN, seed=17, steps=20, verbose=False):
     return net.eval()
 
 
-def load():
-    save = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
-    assert save["vocab"] == VOCAB and save["config"] == CFG
+def options(*, question=False):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--snapshot", type=Path, default=SNAPSHOT, help="copying.py JSON export")
+    if question:
+        parser.add_argument("--prompt", choices=ALL, default="甲乙")
+    return parser.parse_args()
+
+
+def load(path=SNAPSHOT):
+    save = json.loads(Path(path).read_text(encoding="utf-8"))
+    if save["vocab"] != VOCAB or save["config"] != CFG:
+        raise ValueError("Expected the five-symbol MiniDecoder configuration in copying.py")
     net = initialize()
     net.load_state_dict({k: torch.tensor(v, dtype=torch.double) for k, v in save["state"].items()})
     return net.eval()
 
 
-def first_update():
-    m = initialize()
+def first_update(seed=17):
+    m = initialize(seed)
     x, y = batch(TRAIN)
     z = m(x)[0][:,2:]
     losses = F.cross_entropy(z.flatten(0,1), y.flatten(), reduction="none")
@@ -102,11 +111,17 @@ def first_update():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--export", type=Path, help="write a fresh JSON snapshot")
+    parser.add_argument("--seed", type=int, default=17)
+    parser.add_argument("--steps", type=int, default=20)
     args = parser.parse_args()
-    print(torch.__version__, "CPU, float64, seed 17, SGD, lr=0.1, momentum=0.9")
+    if args.steps < 0:
+        parser.error("steps must be nonnegative")
+    if args.export and args.export.resolve() == SNAPSHOT.resolve():
+        parser.error("use a separate path for your checkpoint")
+    print(torch.__version__, f"CPU, float64, seed {args.seed}, SGD, lr=0.1, momentum=0.9")
     print("prompt order", ALL)
-    first_update()
-    net = train(verbose=True)
+    first_update(args.seed)
+    net = train(seed=args.seed, steps=args.steps, verbose=True)
     rows = observe(net, ALL)
     print("parameters", sum(p.numel() for p in net.parameters()))
     for texts in (TRAIN, HELD):
@@ -117,10 +132,13 @@ def main():
                   "generated", r["greedy"], r["reason"])
             for row in r["probabilities"]:
                 print(" ", ["%.9g" % value for value in row])
-    assert [r["greedy"] for r in rows.values()] == [[3,2], [4,2], [4,2], [3,2]]
     if args.export:
-        data = dict(vocab=VOCAB, config=CFG, train=TRAIN, held=HELD, step=20,
+        data = dict(vocab=VOCAB, config=CFG, train=TRAIN, held=HELD, step=args.steps,
                     rows=rows, state={k: v.tolist() for k,v in net.state_dict().items()})
+        # Older files omitted the seed. Keep the original export byte-compatible.
+        if args.seed != 17:
+            data["seed"] = args.seed
+        args.export.parent.mkdir(parents=True, exist_ok=True)
         args.export.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 

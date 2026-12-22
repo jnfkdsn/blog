@@ -2,7 +2,7 @@
 
 第 24–29 章的实验。从语言模型实验包或 blog 仓库根目录进入 `examples/language-models/recurrence`。每个程序的结果都在 [results](./results/) 中。第 24–28 章只用生成的输入和参数，读第 29 章也可以直接对照随包记录。
 
-## 九个 CPU 实验
+## 十个 CPU 实验
 
 本次使用 Python 3.12.4 和 PyTorch 2.7.1+cpu。在独立环境可用 `python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu`。程序用双精度，固定随机种子。不同平台的末几位可能变化。
 
@@ -17,6 +17,7 @@ python ssd.py
 python writes.py
 python constraints.py
 python chunks.py
+python records.py
 ```
 
 | 实验和预存结果 | 值得对照的量 |
@@ -30,6 +31,7 @@ python chunks.py
 | [定向更新](./writes.py) · [结果](./results/writes.txt) | 对照自动求导，改变键夹角和长度。 |
 | [多键约束](./constraints.py) · [结果](./results/constraints.txt) | 只改第三个目标值，再比较在线更新与伪逆解。 |
 | [分块残差](./chunks.py) · [结果](./results/chunks.txt) | 先用同一份 U、W 代入两个入口。逐步、并行前缀、三角求解与预计算比较全部行、出口和梯度。后两组故意截断或清空历史。该程序从同目录的 ssd.py 引用区间乘积。 |
+| [四种历史表示](./records.py) · [结果](./results/records.txt) | 穷举 512 条写入与提问组合，先算同一状态内的最小均方误差，再训练读出层。最后改变核特征，保留次序。 |
 
 ## 可选的 Qwen3.5 文本主干
 
@@ -76,3 +78,16 @@ python compare.py "$MODEL" /tmp/qwen-581.pt
 每版末尾还列出 67 项的对照。把前八项重复八次再接前三项，输出位置 63–66 与先算 63 项、再逐项追加的结果比较。最后单列第 0 层矩阵的最大差。这组输入跨过内部 64 行块长，没有调用带历史的多行路径。
 
 在前面的十项对照中，`state errors` 和框架记录里的 `state max` 只看第 0 层的卷积与矩阵、第 3 层的 K 与 V。逐层输出则覆盖全部 24 层。脚本里的 0.001 是捕捉本组明显分歧的宽松断言。结果文件给出了实际误差。没有测生成速度、长序列精度、图像输入或融合内核。
+
+## 成对地名预测
+
+在本目录运行 `python pairs.py`。仅用标准库，从[256 条原始读数](./results/city-rows.txt)复算[每一侧、同对两侧和换句式后的结果](./results/pairs.txt)。表格没有标题，依次是变体、组内配对编号、交换前后标记、提示、目标城市、全词表最高分编号、目标概率、竞争项概率、两项的对数概率差。列用制表符分开。每对交换两个地名，问句保持不变。
+
+若要重新运行模型，沿用上面的五个文件和 **Transformers 5.8.1** 环境。在本目录执行
+
+```bash
+python cities.py "$MODEL" --details /tmp/my-cities.tsv
+python pairs.py /tmp/my-cities.tsv
+```
+
+[模型程序](./cities.py)读取本地文本主干，使用 CPU、FP32、eager 注意力和四个计算线程。预留数 GB 内存，运行时不下载文件。省略 `--details` 只打印[分组统计与中间表示](./results/cities.txt)。输入是直接拼接的短文本，没有对话模板。提示加答案要重新分词，核对前缀不变且只追加一个编号。若改用多词元地名，需要调整计分方法。换程序版本或运算库后，先比较分词和计分口径，再比较分数。

@@ -1,7 +1,7 @@
 """Score prescribed targets. Count each target once, even with overlapping inputs."""
 from math import exp, log, log2
 import torch
-from copying import batch, load, HELD, VOCAB
+from copying import batch, load, options, HELD, TRAIN, VOCAB
 
 
 def totals(scores, targets):
@@ -35,17 +35,26 @@ def windows(net, text, width, stride, reset=False, verbose=False):
 
 @torch.no_grad()
 def main():
-    net = load()
+    args = options(question=True)
+    net = load(args.snapshot)
     x, gold = batch(HELD)
     z, _ = net(x)
     errors = totals(z[:, 2:], gold)
     print("held-out losses", errors.tolist())
     print("answer PPL", exp(errors[:, 0].mean()), "with EOS", exp(errors.mean()))
-    prompt = x[0:1, :3]
+    # Score the selected continuation against the same full reference as its group.
+    if args.prompt in HELD:
+        row = HELD.index(args.prompt)
+    else:
+        x, _ = batch(TRAIN)
+        z, _ = net(x)
+        row = TRAIN.index(args.prompt)
+    prompt = x[row:row+1, :3]
+    first = z[row, 2].softmax(0)
     for a in (3, 4):
         nxt = torch.cat([prompt, torch.tensor([[a]])], dim=1)
         p = net(nxt)[0][0, -1].softmax(-1)[2].item()
-        print("甲乙 →", VOCAB[a], "then EOS", p, "joint", p*z[0,2].softmax(0)[a].item())
+        print(args.prompt, "→", VOCAB[a], "then EOS", p, "joint", p*first[a].item())
     for name, small, large in [("A", .5, 2), ("B", 2, 1)]:
         print(name, "token", (small+3*large)/4, "sequence", (small+large)/2)
     bits = -log2(3/8)

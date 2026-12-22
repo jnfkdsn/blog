@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-22 语言模型第 19–45 章
+
+补齐[混合模型、局部权重、多模态与参考模型](./README.md#lm-options)的环境。Qwen3.5 的 5.5.3 和 5.8.1 两份结果使用相同的检查点，各有独立入口。局部复算与全模型前向的下载量不同，清单中的模型链接用来确定版本。仅分析随包记录时，无需把模型都下载一遍。
+
 ## 2026-12-17 推理引擎与混批取行
 
 `inference` 和 `inference-rows` 的入口均使用 Python 3.10+ 标准库。两层模型和 Qwen2.5-0.5B 沿用 `torch-cpu` 与 `hf-qwen`，另用 `torch-gpu` 核对随机 BF16 矩阵的投影峰值。为兼容本机已装的 PyTorch 2.9.0+cu126，单独用 [vLLM 0.11.2](https://github.com/vllm-project/vllm/tree/v0.11.2) 验证 V1 同步执行和取消。可用 `--profile vllm-sync` 核对主要依赖。复采只在配套引擎中进行，不能直接和词表投影或 CPU 校验共用一套 PyTorch。具体命令见[参考手册](https://github.com/jnfkdsn/blog/tree/main/examples/inference-systems)。

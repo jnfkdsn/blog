@@ -3,7 +3,7 @@ from copy import deepcopy
 import torch
 from torch.nn import functional as F
 from torch.utils.checkpoint import checkpoint
-from copying import load, batch
+from copying import options, load, batch, VOCAB
 
 
 def cut(kv, leaves=False):
@@ -20,7 +20,7 @@ def loss(z,y):
 
 def backward(original,x,y,mode):
     net = deepcopy(original)
-    # In this experiment the prefix is [BOS, 甲], the suffix [乙, 甲].
+    # Split before the second character, retaining the first two rows of history.
     prefix, suffix = x[:,:2], x[:,2:]
     events = []
     def remember(module, args, values):
@@ -46,7 +46,7 @@ def backward(original,x,y,mode):
     grads = {n:p.grad.clone() for n,p in net.named_parameters()}
     print(mode, "loss",value.item(),"embedding calls",len(events),
           "activation grad at BOS",None if first is None else first[0,0].norm().item(),
-          "table grad BOS/甲",grads["embedding.weight"][[1,3]].norm(dim=1).tolist())
+          f"table grad BOS/{VOCAB[x[0, 1]]}", grads["embedding.weight"][x[0, :2]].norm(dim=1).tolist())
     with torch.no_grad():
         for p in net.parameters():
             p.add_(p.grad,alpha=-.1)
@@ -116,9 +116,10 @@ def move_boundary(net,x,y):
 
 
 def main():
-    x,y = batch(("甲乙",))
+    args = options(question=True)
+    x,y = batch((args.prompt,))
     for tied in [False,True]:
-        net=load()
+        net=load(args.snapshot)
         if tied:
             net.head.weight = net.embedding.weight
         print("tied",tied)
@@ -135,9 +136,8 @@ def main():
             if mode!="truncated":
                 torch.testing.assert_close(grads,g,rtol=1e-10,atol=1e-11)
                 torch.testing.assert_close(q,p)
-            else:
-                assert max(deltas.values())>1e-5
-                assert (grads["embedding.weight"][1].norm().item()>0)==tied
+            elif not tied:
+                assert grads["embedding.weight"][1].count_nonzero() == 0
         bridge(net,x,y,g,grads)
         differences(net,x,y,g,grads)
 

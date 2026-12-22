@@ -1,0 +1,12 @@
+plain wins 19 / 32 both sides 7 / 16
+before wins 32 / 32 both sides 16 / 16
+between wins 31 / 32 both sides 15 / 16
+after wins 31 / 32 both sides 15 / 16
+neutral wins 27 / 32 both sides 12 / 16
+rival wins 32 / 32 both sides 16 / 16
+stranger wins 32 / 32 both sides 16 / 16
+first wins 15 / 16 both sides 7 / 8
+last wins 7 / 16 both sides 0 / 8
+rival stranger joint wins 32 left margin larger 29 of 32
+after before joint wins 31 left margin larger 28 of 32
+first last joint wins 6 left margin larger 11 of 16

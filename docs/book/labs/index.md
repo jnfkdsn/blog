@@ -66,11 +66,13 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 <LabEntry name="language-models" />
 
+可以从第 1 章起准备一份[自己的解码器工程](../courses/language-models/checkpoint/project.md)，在 CPU 上训练、保存、重载自己的权重，比较每行分数、缓存和梯度。想做一次小研究，可从[第 9 章的三条异常](../courses/language-models/transformer/retrieval.md)开始，先记录猜想再做联合干预。
+
 继续做模型实验时，保留整个解压目录。[两字任务](../../../examples/language-models/generation/README.md)和上面的工作负载共用一份小模型定义，训练输入和权重各自独立。用 PyTorch 在 CPU 上运行 `examples/language-models/checkpoint/groups.py`，还能检查[查询头如何共享键值](../../../examples/language-models/checkpoint/results/groups.txt)。到 [Qwen 权重对照](../../../examples/language-models/checkpoint/README.md)再按需下载模型。
 
-[第 19–23 章的六个程序](../../../examples/language-models/history/README.md)可以改变两层注意力的窗口、比较 MLA 的两种算法，或追踪索引器和分组压缩器。只有 DeepSeek-V2-Lite 首层复算需要另取权重。
+[第 19–23 章的七个程序](../../../examples/language-models/history/README.md)可以改变两层注意力的窗口、按可见输入分解预测损失、比较 MLA 的两种算法，或追踪索引器和分组压缩器。只有 DeepSeek-V2-Lite 首层复算需要另取权重。
 
-[第 24–29 章的递推实验](../../../examples/language-models/recurrence/README.md)在 CPU 上求最小状态维度，生成 S4 卷积核，比较线性记忆的在线写入和全局拟合，再验证 Mamba-2 与分块 Delta 更新。要核对真实模型，可另取 Qwen3.5-0.8B 权重，比较整段、追加与分叉的逐层结果。
+[第 24–29 章的递推实验](../../../examples/language-models/recurrence/README.md)在 CPU 上求最小状态维度，生成 S4 卷积核，比较线性记忆的在线写入和全局拟合，再验证 Mamba-2 与分块 Delta 更新。[四种历史表示](../courses/language-models/recurrence/records.md)使用同一批写入，先算读取误差下界，再拟合读出层。对 [Qwen3.5 的 256 条输入](../courses/language-models/recurrence/cities.md)，只用 Python 就能重算成对胜出次数。要重做前向、追加和分叉，再按[实验环境](../../../examples/environments/README.md)准备外部权重。
 
 [第 30–33 章的混合专家与条件记忆实验](../../../examples/language-models/experts/README.md)可以联合训练路由器和专家、改变容量、检查查表冲突与门值。可另取 Qwen3.6 或 Nemotron 3 Super 的局部权重，沿位置追踪地名变化怎样传到路由器，再单独替换一份递推状态。
 

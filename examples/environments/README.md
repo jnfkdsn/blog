@@ -26,7 +26,7 @@ python3 examples/environments/check.py --profile triton
 | `mlir` 多层 IR | `mlir` · mlir-opt 20.1.8 | 读名字绑定只需 Python。构建 C++ 工具、对照 CPU 行为用 `mlir-build` |
 | `principles` 编译通用原理 | `torch-cpu` · FX 图 | CPU Inductor 需要 C++ 编译器，比较 TVM 时再加 `tvm` |
 | `workloads` 工作负载 | `torch-cpu` · 增量解码 | 全前缀重算与 KV 对照使用同一组随机权重 |
-| `language-models` 语言模型 | `py312` · Python 3.12 标准库 | 训练与分组用 `torch-cpu`。框架对照分 `hf-text` 和 `hf-qwen`，只有后者的权重实验需要下载检查点 |
+| `language-models` 语言模型 | `py312` · Python 3.12 标准库 | 训练与分组用 `torch-cpu`，前 18 章的框架对照用 `hf-text` 或 `hf-qwen`。后续按[语言模型选做实验](#lm-options)分别准备局部权重、混合模型、多模态或 Gemma |
 | `inference` 推理原理 | `py310` · 回读请求 | 两层模型用 `torch-cpu`，Qwen2.5 用 `hf-qwen`。投影显存用 `torch-gpu`，外部引擎用 `vllm-sync`，Qwen3 连续前向用 `qwen3-gpu`，分页前向用 `pages-gpu` |
 | `inference-rows` 混批取行 | `py310` · 标准库 | 接回参考工程时再选择模型 |
 | `tvm` 张量编译 | `tvm` · TVM 0.20.0 和 LLVM 14 | 第 2 章加入 `torch-cpu`，第 6、7 章还需要本机 C++ 工具链 |
@@ -51,10 +51,25 @@ python examples/environments/check.py --profile torch-cpu
 
 用 `python examples/workloads/decoder/generate.py` 验证时，先看第一步的 `kv_bytes` 是否为 1536，再查追加后是否每次增加 512。`python examples/language-models/checkpoint/groups.py` 会核对不同头分组下的输出和梯度。两个例子分别随工作负载和语言模型包提供。
 
-语言模型课还有两条选做路线。请分开准备，两个环境分别配合本课 `text/`、`transformer/` 和 `checkpoint/` 中的手册使用。
+语言模型前 18 章有两条框架对照路线。请分开准备，两个环境分别配合本课 `text/`、`transformer/` 和 `checkpoint/` 中的手册使用。
 
 - `hf-qwen` 使用上面的 CPU 环境副本。在新的虚拟环境重做上面的安装，再安装 `transformers==4.49.0 tokenizers==0.21.4 huggingface-hub==0.30.2 safetensors==0.5.3`。只核对结构可先拿配置。使用真实参数时，按 `checkpoint/README.md` 获取基座版本，运行 `common.py` 核验七份文件。权重约 1 GB，加载和前向计算还需要数 GB 内存。
 - `hf-text` 用于 `compare_hf.py` 和 `llama_check.py`。参考机在另一环境运行 `python -m pip install torch==2.9.0+cu126 --index-url https://download.pytorch.org/whl/cu126`，另装 `transformers==5.5.3 tokenizers==0.22.2 numpy==2.2.6`。该包带 CUDA 运行组件，两项对照都在 CPU 上执行，无需下载预训练模型。
+
+<a name="lm-options"></a>
+
+### 语言模型第 19–45 章的选做实验
+
+先运行 `python examples/environments/check.py --profile lm-weights`，或把最后一个名字换成下表对应的环境。当前解释器的版本与依赖由脚本核对。准备模型文件时再按各专题手册核对修订、分片和字节范围。下面各目录都在 `examples/language-models/` 下。
+
+| 选择 | 用在哪里 | 要准备的材料 |
+|---|---|---|
+| `lm-weights` | `history`、`experts`、`depth`、`deepseek` 的局部复算 | 沿用 `torch-cpu`。DeepSeek-V2-Lite、V3、V4-Flash、V4.1-Flash、Qwen3.6 和 Nemotron 各取指定部分。部分下载命令需要 curl。 |
+| `lm-qwen553` | `recurrence` 第 29 章的旧版参考 | 从 `hf-text` 加装 `safetensors==0.7.0 huggingface-hub==1.14.0`。读取 Qwen3.5-0.8B 的同一份分词器、配置及完整权重。 |
+| `lm-hf581` | `recurrence` 的新版参考与地名预测，`research` 第 45 章的 Gemma 4 | 在另一环境沿用上一行的依赖版本，将 Transformers 换为 5.8.1。Gemma 原尺寸读配置和权重文件头，窄模型用随机权重。 |
+| `lm-omni` | `multimodal` 的视觉、语音和音画对齐 | 在 `lm-hf581` 上加装 `pillow==12.1.1 jinja2==3.1.6`。图像和正弦波在本地生成，音频层对照另取 Qwen3-Omni 的指定字节。 |
+
+这几组模型计算都可以在 CPU 上进行。记录中的 PyTorch 2.9.0 来自 cu126 发行包，专题手册也给了 CPU 轮子的安装方法，换轮子后版本检查会报告差异。只分析地名预测的逐题记录或重算公开的训练预算表时，Python 标准库已经够用。
 
 ### 本机编译、Clang 与 MLIR
 
