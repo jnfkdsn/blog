@@ -1,0 +1,4 @@
+same count 2 2 records [(0, 8), (1, 4)] [(1, 4), (2, 8)]
+same value [(0, 8)] [(2, 8)]
+ordered FP32 0.0 regrouped 1.0
+branch 5.0 multiply is NaN True

@@ -1,0 +1,12 @@
+source [0, 3] [0, 3] before
+source [99, 3] [0, 3] after
+reuse [0, 3] [0, 3] before
+reuse [99, 3] [99, 3] after
+copy [0, 3] [0, 3] before
+copy [99, 3] [0, 3] after
+fold select -> ('library', 'x', 'w', 3) ((6, 3), (0, 6))
+split fold select lower -> ('add', ('dots', 'x', 'w'), 3) ((6, 3), (0, 6))
+select fold -> ('affine', 'x', 'w', 3) ((6, 3), (0, 6))
+select fold select -> ('library', 'x', 'w', 3) ((6, 3), (0, 6))
+zero bias -> ('mm', 'x', 'w')
+round trip ('add', ('mm', 'x', 'w'), ('add', 1, 2)) True

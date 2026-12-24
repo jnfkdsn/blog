@@ -1,0 +1,4 @@
+width 1 carry False evaluations 10 [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5]]
+width 2 carry False evaluations 8 [[0, 1, 2], [2, 3, 4], [4, 5]]
+width 5 carry False evaluations 6 [[0, 1, 2, 3, 4, 5]]
+width 2 carry True evaluations 6 [[0, 1, 2], [3, 4], [5]]

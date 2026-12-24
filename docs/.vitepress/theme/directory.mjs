@@ -44,3 +44,18 @@ export function filterDirectory(catalog, query) {
   }
   return Array.from(groups)
 }
+
+// The outline has three links across all courses. Rank articles before
+// truncating so a weaker match from the first course cannot hide a better one.
+export function directReadings(catalog, query) {
+  if (!normalize(query)) return []
+  return filterDirectory(catalog, query)
+    .flatMap(([, courses]) => courses.flatMap(course => course.matches.map(article => ({
+      title: article.sections[0]?.text || article.text,
+      course: article.sections.length ? article.text : course.text,
+      link: article.link + (article.sections.length ? '#' + article.sections[0].id : ''),
+      score: article.score,
+    }))))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+}

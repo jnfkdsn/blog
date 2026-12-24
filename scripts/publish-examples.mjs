@@ -45,7 +45,12 @@ for (const course of [
   'language-models/depth', 'language-models/prediction', 'language-models/multimodal', 'language-models/deepseek',
   'language-models/research', 'shared',
   'inference-systems',
-  'compilation-principles/graphs', 'traditional', 'programming-languages/semantics',
+  'tensor-algebra/coordinates', 'tensor-algebra/reconstruction',
+  'compilation-principles/graphs', 'compilation-principles/tensors',
+  'compilation-principles/transform', 'compilation-principles/schedules',
+  'compilation-principles/storage', 'compilation-principles/versions',
+  'compilation-principles/state', 'compilation-principles/selection',
+  'traditional', 'programming-languages/semantics',
   'mlir/ir-construction', 'mlir/bufferization', 'tvm', 'pytorch-compiler/inductor',
   'triton', 'hardware', 'environments',
 ]) {

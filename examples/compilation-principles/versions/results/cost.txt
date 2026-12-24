@@ -1,0 +1,19 @@
+pair False k 0 add 34 read 68 write 17 total 85
+pair False k 7 add 27 read 61 write 24 total 85
+pair False k 17 add 17 read 51 write 34 total 85
+pair True k 0 add 34 read 68 write 34 total 102
+pair True k 7 add 27 read 61 write 34 total 95
+pair True k 17 add 17 read 51 write 34 total 85
+first strict gain 2
+AABB base ['base', 'base', 'base', 'base'] 40
+AABB compile ['build', 'hit', 'build', 'hit'] 36
+AABB pin ['build', 'hit', 'base', 'base'] 40
+ABAB base ['base', 'base', 'base', 'base'] 40
+ABAB compile ['build', 'build', 'build', 'build'] 52
+ABAB pin ['build', 'base', 'hit', 'base'] 40
+AA--- base ['base', 'base', 'base', 'base', 'base'] 50
+AA--- compile ['build', 'hit', 'base', 'base', 'base'] 51
+AA--- pin ['build', 'hit', 'base', 'base', 'base'] 51
+AA---- base ['base', 'base', 'base', 'base', 'base', 'base'] 60
+AA---- compile ['build', 'hit', 'base', 'base', 'base', 'base'] 62
+AA---- pin ['build', 'hit', 'base', 'base', 'base', 'base'] 62

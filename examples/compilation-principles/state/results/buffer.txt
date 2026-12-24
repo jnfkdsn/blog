@@ -1,0 +1,14 @@
+2.7.1+cpu CPU int64
+input BUFFER b_total total
+input USER_INPUT x None
+output BUFFER_MUTATION add total
+output USER_OUTPUT clone None
+def forward(self, b_total, x):
+    add = torch.ops.aten.add.Tensor(b_total, x);  b_total = x = None
+    clone = torch.ops.aten.clone.default(add)
+    return (add, clone)
+before 0 input 3 next 3 held [3]
+before 3 input -1 next 2 held [3, 2]
+before 2 input 4 next 6 held [3, 2, 6]
+second call with reset state -1
+write last output 99 buffer 6

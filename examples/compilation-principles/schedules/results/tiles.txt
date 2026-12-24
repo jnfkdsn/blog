@@ -1,0 +1,13 @@
+width 16 sizes [16, 1] maxima [47, 0] y[16] -47
+width 8 sizes [8, 8, 1] maxima [41, 47, 0] y[16] -47
+width 4 sizes [4, 4, 4, 4, 1] maxima [41, 10, 13, 47, 0] y[16] -47
+exact (0, 0, [5, -4])
+binary32 (0.0, 1.0, [16777216.0, -16777215.0])
+L.read=0 L.write=5 R.read=5 R.write=1 sum 1
+L.read=0 R.read=0 L.write=5 R.write=-4 sum -4
+L.read=0 R.read=0 R.write=-4 L.write=5 sum 5
+R.read=0 L.read=0 L.write=5 R.write=-4 sum -4
+R.read=0 L.read=0 R.write=-4 L.write=5 sum 5
+R.read=0 R.write=-4 L.read=-4 L.write=1 sum 1
+sum frequencies {1: 2, -4: 2, 5: 2}
+negative tail ([-2, -7], [-3, 0, -5])

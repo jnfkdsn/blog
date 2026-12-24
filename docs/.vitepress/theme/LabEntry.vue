@@ -10,19 +10,30 @@ const environment = computed(() => {
   const key = releases.labs[props.name][0] as keyof typeof releases.profiles
   return releases.profiles[key].label
 })
-const folder = computed(() => 'examples/' + lab.value.include[0])
-const commands = computed(() => 'cd ' + folder.value + '\n' + lab.value.command)
-// Keep flags like --run intact on narrow screens. Copy the original command.
-const tokens = computed(() => commands.value.split(/(\s+)/))
-const feedback = ref('')
-async function copy() {
-  try {
-    await navigator.clipboard.writeText(commands.value)
-    feedback.value = '已复制'
-  } catch {
-    feedback.value = '请手动选择命令'
+const entries = computed(() => {
+  const item = lab.value
+  const first = {
+    title: 'entryTitle' in item ? item.entryTitle : '',
+    folder: item.include[0], command: item.command, expect: item.expect,
   }
-  window.setTimeout(() => { feedback.value = '' }, 2500)
+  const others = 'additionalEntries' in item ? item.additionalEntries : []
+  return [first, ...others].map(entry => {
+    const folder = 'examples/' + entry.folder
+    // Wrap the directory together with cd. Keep flags like --run intact.
+    const tokens = ['cd ' + folder, '\n', ...entry.command.split(/(\s+)/)]
+    return { ...entry, commands: tokens.join(''), tokens,
+      source: 'https://github.com/jnfkdsn/blog/tree/main/' + folder }
+  })
+})
+const feedback = ref<Record<string, string>>({})
+async function copy(folder: string, commands: string) {
+  try {
+    await navigator.clipboard.writeText(commands)
+    feedback.value[folder] = '已复制'
+  } catch {
+    feedback.value[folder] = '请手动选择命令'
+  }
+  window.setTimeout(() => { delete feedback.value[folder] }, 2500)
 }
 </script>
 
@@ -30,15 +41,21 @@ async function copy() {
   <section class="lab-entry" :aria-label="lab.title + '实验包'">
     <div class="lab-row">
       <span class="lab-env">{{ environment }}</span>
-      <a :href="'https://github.com/jnfkdsn/blog/tree/main/' + folder" target="_blank" rel="noreferrer">源码与手册</a>
+      <a v-if="entries.length === 1" :href="entries[0].source" target="_blank" rel="noreferrer">源码与手册</a>
       <a class="lab-zip" :href="withBase('/examples/labs/' + name + '.zip')" download
          :aria-label="'下载' + lab.title + '实验包 ZIP'">下载 ZIP</a>
     </div>
-    <div class="lab-shell">
-      <button type="button" aria-live="polite" @click="copy">{{ feedback || '复制命令' }}</button>
-      <code><template v-for="(part, i) in tokens" :key="i"><span v-if="i % 2 === 0">{{ part }}</span><template v-else>{{ part }}</template></template></code>
+    <div v-for="entry in entries" :key="entry.folder" class="lab-unit">
+      <div v-if="entries.length > 1" class="lab-row">
+        <strong>{{ entry.title }}</strong>
+        <a :href="entry.source" :aria-label="entry.title + '源码与手册'" target="_blank" rel="noreferrer">源码与手册</a>
+      </div>
+      <div class="lab-shell">
+        <button type="button" aria-live="polite" @click="copy(entry.folder, entry.commands)">{{ feedback[entry.folder] || '复制命令' }}</button>
+        <code><template v-for="(part, i) in entry.tokens" :key="i"><span v-if="i % 2 === 0">{{ part }}</span><template v-else>{{ part }}</template></template></code>
+      </div>
+      <div class="lab-expect">{{ entry.expect }}</div>
     </div>
-    <div class="lab-expect">{{ lab.expect }}</div>
   </section>
 </template>
 
@@ -52,6 +69,7 @@ async function copy() {
   font-size: 14px;
 }
 .lab-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 15px; padding: 12px 16px; }
+.lab-unit .lab-row { justify-content: space-between; border-top: 1px solid var(--vp-c-divider); }
 .lab-env { flex: 1 1 190px; color: var(--vp-c-text-2); line-height: 1.6; font-weight: 500; }
 .lab-row a { white-space: nowrap; text-decoration: none; }
 .lab-row a:hover { text-decoration: underline; }
@@ -82,6 +100,8 @@ async function copy() {
   .lab-env { flex-basis: 100%; }
   .lab-row a.lab-zip { margin-left: auto; }
   .lab-shell { display: flex; flex-direction: column; }
+  .lab-shell code { font-size: 12px; }
+  .lab-shell code span:first-child { padding-left: 1.8em; text-indent: -1.8em; }
   .lab-shell button { align-self: flex-end; margin-bottom: 4px; }
 }
 </style>

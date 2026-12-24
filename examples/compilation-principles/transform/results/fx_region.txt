@@ -1,0 +1,71 @@
+2.7.1+cpu CPU
+
+ single (0, 2)
+cycle
+
+ single (1, 2)
+def forward(self, add):
+    amax = add.amax(dim = 1, keepdim = True)
+    sub = add - amax;  add = amax = None
+    return sub
+def forward(self, x, c):
+    add = x + c;  x = c = None
+    fused_0 = self.fused_0(add);  add = None
+    return fused_0
+caller y [0.0, -4.0, -2.0]
+
+ single (0, 1, 2)
+def forward(self, x, c):
+    add = x + c;  x = c = None
+    amax = add.amax(dim = 1, keepdim = True)
+    sub = add - amax;  add = amax = None
+    return sub
+def forward(self, x, c):
+    fused_0 = self.fused_0(x, c);  x = c = None
+    return fused_0
+caller y [0.0, -4.0, -2.0]
+
+ pair (0, 2)
+cycle
+
+ pair (1, 2)
+def forward(self, add):
+    amax = add.amax(dim = 1, keepdim = True)
+    sub = add - amax;  add = amax = None
+    return sub
+def forward(self, x, c):
+    add = x + c;  x = c = None
+    fused_0 = self.fused_0(add)
+    return (fused_0, add)
+caller y, t [0.0, -4.0, -2.0] [3.0, -1.0, 1.0]
+
+ pair (0, 1, 2)
+def forward(self, x, c):
+    add = x + c;  x = c = None
+    amax = add.amax(dim = 1, keepdim = True)
+    sub = add - amax;  amax = None
+    return (add, sub)
+def forward(self, x, c):
+    fused_0 = self.fused_0(x, c);  x = c = None
+    getitem = fused_0[0]
+    getitem_1 = fused_0[1];  fused_0 = None
+    return (getitem_1, getitem)
+caller y, t [0.0, -4.0, -2.0] [3.0, -1.0, 1.0]
+
+pair, row offsets, add and sub: cycle before rewrite
+def forward(self, x, c):
+    add = x + c;  c = None
+    amax_1 = x.amax(dim = 1, keepdim = True)
+    sub_1 = x - amax_1;  x = amax_1 = None
+    return (sub_1, add)
+def forward(self, x, c, amax_1):
+    add = x + c;  c = None
+    sub_1 = x - amax_1;  x = amax_1 = None
+    return (add, sub_1)
+def forward(self, x, c):
+    amax_1 = x.amax(dim = 1, keepdim = True)
+    fused_0 = self.fused_0(x, c, amax_1);  x = c = amax_1 = None
+    getitem = fused_0[0]
+    getitem_1 = fused_0[1];  fused_0 = None
+    return (getitem_1, getitem)
+after rewrite y, t [[-1.0, 0.0], [0.0, -1.0]] [[3.0, 4.0], [-1.0, -2.0]]

@@ -9,7 +9,7 @@ import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
-from package_labs import ENV, LABS, PUBLIC, ROOT, published_files
+from package_labs import ENV, LABS, PUBLIC, ROOT, lab_entries, published_files
 
 
 def require(value, message):
@@ -46,6 +46,10 @@ def verify_archive(key, lab, tmp):
         intro = (Path(tmp) / names[0]).read_text(encoding="utf-8")
         first = ENV["labs"][key][0]
         require(ENV["profiles"][first]["label"] in intro and f"--lab {key}`" in intro, key)
+        for entry in lab_entries(lab):
+            folder = "examples/" + entry["folder"]
+            require(f"]({folder}/README.md)" in intro and f"cd {folder}\n{entry['command']}\n" in intro,
+                    f"{key}: missing manual link or command for {folder}")
         # Compare the actual files used by the commands. Decompress each only once.
         for name in names[1:]:
             source = ROOT / Path(name).relative_to(key)
@@ -76,7 +80,7 @@ def check_lab_index():
             "Qwen revision differs")
     # Check the linked working directory together with the command. The two
     # groups.py examples have different dependencies and teach different things.
-    expected = {(lab["include"][0], lab["command"]) for lab in LABS.values()}
+    expected = {(entry["folder"], entry["command"]) for lab in LABS.values() for entry in lab_entries(lab)}
     expected.update({
         ("traditional/workshop", "python3 finish.py --case critical --trace"),
         ("traditional/workshop", "python3 bridge.py --case count --trace"),
@@ -219,6 +223,8 @@ def main():
         "traditional": ["result=10  calls=[7]"],
         "workshop": [f'"stage": "{name}"' for name in ("scan", "parse", "bind", "run")],
         "semantics": ["dynamic shadow: 11", "big: value 3"],
+        "tensor-algebra": ["Z[2,1] <- Y[2,3] <- X[3,2]", "wrong slice matches source False"],
+        "principles": ["same program, calls 2", "B [[0.5, 7.5], [3.5, 0.5]]"],
         "language-models": ["prefix / finished 1/2 1/8"],
         "inference": ["已知 8 KV 7", "选出 13"],
         "inference-rows": ["three ", "cache ", "boundary ", "no-start "],
@@ -227,8 +233,7 @@ def main():
         "inductor": ["before/output_code.py:57", "after/output_code.py:194"],
     }
     if args.torch:
-        expected.update(principles=["['add', 'output']", "['add[0]', 'add[1]', 'return[1]']"],
-                        workloads=['"kv_bytes": 1536'])
+        expected["workloads"] = ['"kv_bytes": 1536']
     if args.tvm:
         expected["tvm"] = ["bias [0.5, -0.5]", "bias [0.5, 4.0]"]
     if args.mlir:
@@ -265,6 +270,60 @@ def main():
             elif key == "semantics":
                 run(folder, "python3", "effects.py", "--check")
                 run(folder, "python3", "-m", "unittest", "discover")
+            elif key == "tensor-algebra":
+                run(folder, "python3", "-m", "unittest", "test_coordinates")
+                reconstruction = folder.parent / "reconstruction"
+                run(reconstruction, "python3", "-m", "unittest", "test_reconstruction")
+                if args.torch:
+                    require("score 697.0" in run(reconstruction, "python3", "library.py"), key)
+                    require("scatter_add [15, 20, 40]" in run(folder, "python3", "library.py"), key)
+            elif key == "principles":
+                run(folder, "python3", "-m", "unittest", "test_unit")
+                tensors = folder.parent / "tensors"
+                run(tensors, "python3", "-m", "unittest", "test_semantics")
+                transform = folder.parent / "transform"
+                run(transform, "python3", "-m", "unittest", "test_transform")
+                require("reuse [99, 3] [99, 3] after" in run(transform, "python3", "orders.py"), key)
+                schedules = folder.parent / "schedules"
+                run(schedules, "python3", "-m", "unittest", "test_schedules")
+                require("t[0,16] 0 max 47 y[0,16] -47" in run(schedules, "python3", "matrix.py"), key)
+                storage = folder.parent / "storage"
+                run(storage, "python3", "-m", "unittest", "test_storage")
+                require("A[3,1] 99 copy[3,1] 21" in run(storage, "python3", "views.py"), key)
+                versions = folder.parent / "versions"
+                run(versions, "python3", "-m", "unittest", "test_versions")
+                require("at (1,2) 19 x 4 y -2" in run(versions, "python3", "dispatch.py"), key)
+                run(versions, "python3", "read_samples.py")
+                state = folder.parent / "state"
+                selection = folder.parent / "selection"
+                run(state, "python3", "-m", "unittest", "test_state")
+                run(selection, "python3", "-m", "unittest", "test_selection")
+                require("first result still held" in run(state, "python3", "weights.py"), key)
+                require("expired view" in run(selection, "python3", "compact.py"), key)
+                run(selection, "python3", "caller.py", "--preview")
+                if args.native:
+                    run(versions, "python3", "check_native.py")
+                    if args.torch:
+                        run(versions, "python3", "compile_fx.py")
+                        run(versions, "python3", "run_choice.py")
+                    run(schedules, "python3", "native.py")
+                    run(storage, "python3", "host.py")
+                if args.tvm:
+                    run(schedules, "python3", "blocks.py")
+                if args.torch:
+                    run(state, "python3", "buffer.py")
+                    run(state, "python3", "old_weight.py")
+                    run(state, "python3", "unused_gradient.py")
+                    run(state, "python3", "replay.py")
+                    run(selection, "python3", "sum_graph.py")
+                    run(schedules, "python3", "addmm.py")
+                    run(storage, "python3", "torch_views.py")
+                    uses = run(folder, "python3", "uses.py")
+                    require("['add', 'output']" in uses and "['add[0]', 'add[1]', 'return[1]']" in uses, key)
+                    run(folder, "python3", "capture.py")
+                    run(tensors, "python3", "export_shapes.py")
+                    run(tensors, "python3", "tensor_shift.py")
+                    run(transform, "python3", "check_fx.py")
             elif key == "workshop":
                 workshop(folder, output)
             elif key == "mlir":

@@ -50,9 +50,35 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 ### AI 编译通用原理 {#principles}
 
-计算图上的两条边，可能都指向同一个加法。打开[值与使用](../courses/compilation-principles/values.md)，对照只返回一项与同时返回两项的程序，分别数一数读了 t 的节点和参数位置。
+用同一份[生成程序](../courses/compilation-principles/generate.md)给两批文章打分，再让模型多交出一张表。试着在[图上](../courses/compilation-principles/values.md)找全它的用途。最后换一种批量，让一张[跟踪得到的图](../courses/compilation-principles/guards.md)正常运行却算错结果。
+
+第 4–7 章从[一行分数](../courses/compilation-principles/row-maximum.md)出发。换一组输入，让一个[看似多余的加法](../courses/compilation-principles/shift.md)改变结果，再给编译器足够的条件，让它[安全地省去这一步](../courses/compilation-principles/prove-shift.md)。
+
+第 8–9 章在 [FX 图中替换差值](../courses/compilation-principles/fx-rewrite.md)，给[一组计算安排调用次序](../courses/compilation-principles/contraction.md)，再从[生成的 CPU 循环](../courses/compilation-principles/fused-loops.md)查出一格分数求了几遍。用[第三组手册](../../../examples/compilation-principles/transform/README.md)里的旁路任务检验自己的方案。
+
+第 10–12 章从[一个点积](../courses/compilation-principles/reduction-loop.md)生成两套循环。拆开归约，观察[两次更新怎样互相覆盖](../courses/compilation-principles/parallel-updates.md)，再用[第四组实验](../../../examples/compilation-principles/schedules/README.md)比较逐格重算和按组重算。在[实际程序](../courses/compilation-principles/matrix-paths.md)里找出点积何时写成一张表。
+
+第 13–15 章让[两个视图](../courses/compilation-principles/addresses.md)指向同一格，再从[生成的 IR](../courses/compilation-principles/bufferization.md)辨认哪次读取迫使编译器留下旧表。用[第五组实验](../../../examples/compilation-principles/storage/README.md)重放几种复制与覆盖次序，对照[两次 GPU 调用](../courses/compilation-principles/cuda-events.md)。
+
+第 16–17 章的[第六组实验](../../../examples/compilation-principles/versions/README.md)从[六次 PyTorch 调用](../courses/compilation-principles/version-trace.md)读出重编译的条件，再从 FX 图生成自己的 C 函数。用同一批数据检验两种实现，跟着[最后一列的机器指令](../courses/compilation-principles/machine-loop.md)核对源码中的加法究竟做了几次。选做[让编译器交付行最大值](../courses/compilation-principles/materialize.md#compile-peak)，把原来被拒绝的一张图接到实际调用。
+
+第 18 章在[权重更新](../courses/compilation-principles/weights.md)后同时检查两次预测。再试试[第七组手册](../../../examples/compilation-principles/state/README.md)里的连续训练与随机重算，定位第一次观察出差异的位置。
+
+第 19 章从[一列标记](../courses/compilation-principles/stable-selection.md)推到两条 GPU 调用路径。再从[第八组手册](../../../examples/compilation-principles/selection/README.md)进入[结课实践](../courses/compilation-principles/delivery-project.md)，为会保留旧记录的调用者设计实现。
+
+[独立实践](./principles.md)按题目列出要交付的程序、证明和对照记录。也可以先复现课上的实验。下面的 ZIP 收有八组实验，解压后从 `principles/` 目录运行命令，各组的第一步只需 Python 标准库。
 
 <LabEntry name="principles" />
+
+### 张量代数与计算语义 {#tensor-algebra}
+
+在[坐标与归约实验](../../../examples/tensor-algebra/coordinates/README.md)里，先用坐标替换读数，找出一段在常量表上看不出问题的[切片](../courses/tensor-algebra/reindex/compose.md)。再核对三个窗口的[读取记录](../../../examples/tensor-algebra/coordinates/results/bounds.txt)。四个不同的位置怎样提供了八次取值？换成[分段求和和日志拼接](../courses/tensor-algebra/combine/regroup.md)，检查同样的分组在什么时候会改变结果。
+
+三个主实验只用 Python 标准库。可选的 [PyTorch CPU 对照](../../../examples/tensor-algebra/coordinates/results/library.txt)还会逐步核对单精度差分。独立实践[分袋加权求和中的重复读取能否合并](../courses/tensor-algebra/combine/bags.md)配有输入文件，由你决定如何规定接口、证明或反驳改写。
+
+在[线性映射与重建实验](../../../examples/tensor-algebra/reconstruction/README.md)中，给出同样的三个数，分别做[观察的拉回和读数的拟合](../../../examples/tensor-algebra/reconstruction/results/readings.txt)。再用标准库追踪信号穿过窗口的每一格，对比[两种二维滤波](../courses/tensor-algebra/windows/separable.md)的实际乘法次数。可选的 [PyTorch 对照](../../../examples/tensor-algebra/reconstruction/results/library.txt)把窗口累加、转置卷积与自动微分的数值放在一起核对。
+
+<LabEntry name="tensor-algebra" />
 
 ### AI 模型与工作负载分析 {#workloads}
 

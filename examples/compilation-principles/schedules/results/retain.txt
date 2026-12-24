@@ -1,0 +1,6 @@
+budget 0 scalar 34 grouped 34 saved [] calls [0, 1, 2, 0, 1, 2]
+budget 7 scalar 27 grouped 33 saved [2] calls [0, 1, 2, 0, 1]
+budget 8 scalar 26 grouped 26 saved [0] calls [0, 1, 2, 1, 2]
+budget 9 scalar 25 grouped 25 saved [0, 2] calls [0, 1, 2, 1]
+budget 16 scalar 18 grouped 18 saved [0, 1] calls [0, 1, 2, 2]
+budget 17 scalar 17 grouped 17 saved [0, 1, 2] calls [0, 1, 2]

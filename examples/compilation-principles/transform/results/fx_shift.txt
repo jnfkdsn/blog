@@ -1,0 +1,49 @@
+2.7.1+cpu CPU
+
+ single
+users before ['amax', 'sub']
+erase? sub []
+erase? amax []
+erase? add []
+def forward(self, x, c):
+    amax_1 = x.amax(dim = 1, keepdim = True)
+    sub_1 = x - amax_1;  x = amax_1 = None
+    expand = sub_1.expand(2, 2);  sub_1 = None
+    clone = expand.clone();  expand = None
+    return clone
+rewritten [[[-1.0, 0.0], [-1.0, 0.0]]]
+after write [[[9.0, 0.0], [-1.0, 0.0]]]
+offset B original [[0.0, 0.0], [0.0, 0.0]]
+
+ pair
+users before ['amax', 'sub', 'output']
+erase? sub []
+erase? amax []
+erase? add ['output']
+def forward(self, x, c):
+    add = x + c;  c = None
+    amax_1 = x.amax(dim = 1, keepdim = True)
+    sub_1 = x - amax_1;  x = amax_1 = None
+    expand = sub_1.expand(2, 2);  sub_1 = None
+    clone = expand.clone();  expand = None
+    return (clone, add)
+rewritten [[[-1.0, 0.0], [-1.0, 0.0]], [[2.0, 3.0], [-3.0, -2.0]]]
+after write [[[9.0, 0.0], [-1.0, 0.0]], [[2.0, 3.0], [-3.0, -2.0]]]
+offset B original [[0.0, 0.0], [0.0, 0.0]]
+
+ peak
+users before ['amax', 'sub']
+erase? sub []
+erase? amax ['output']
+erase? add ['amax']
+def forward(self, x, c):
+    add = x + c;  c = None
+    amax = add.amax(dim = 1, keepdim = True);  add = None
+    amax_1 = x.amax(dim = 1, keepdim = True)
+    sub_1 = x - amax_1;  x = amax_1 = None
+    expand = sub_1.expand(2, 2);  sub_1 = None
+    clone = expand.clone();  expand = None
+    return (clone, amax)
+rewritten [[[-1.0, 0.0], [-1.0, 0.0]], [[3.0], [-2.0]]]
+after write [[[9.0, 0.0], [-1.0, 0.0]], [[3.0], [-2.0]]]
+offset B original [[0.0, 0.0], [0.0, 0.0]]

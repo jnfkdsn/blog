@@ -1,0 +1,24 @@
+def compute(x, w, b, y):
+    for i in range(2):
+        for j in range(2):
+            s = 0
+            for r in range(3):
+                s += x[i][r] * w[r][j]
+            v = s + b[j]
+            y[i][j] = max(0, v)
+
+A [[0.5, 7.5], [1.5, 0]]
+B [[0.5, 7.5], [3.5, 0.5]]
+same program, calls 2
+def compute(x, w, b, y, t):
+    for i in range(2):
+        for j in range(2):
+            s = 0
+            for r in range(3):
+                s += x[i][r] * w[r][j]
+            v = s + b[j]
+            t[i][j] = v
+            y[i][j] = max(0, v)
+
+A [[0.5, 7.5], [1.5, -3.5]] [[0.5, 7.5], [1.5, 0]]
+C [[0.5, 7.5], [1.5, -5.5]] [[0.5, 7.5], [1.5, 0]]

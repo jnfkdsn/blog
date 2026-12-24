@@ -1,0 +1,20 @@
+s in [0,1] pairs [(8, 1), (4, 4)]
+box N,P (Interval(lo=4, hi=8), Interval(lo=1, hi=4))
+invalid witnesses []
+s in [0,2] pairs [(8, 1), (4, 4), (8, 4)]
+box N,P (Interval(lo=4, hi=8), Interval(lo=1, hi=4))
+invalid witnesses [2]
+target 1 intersection []
+snapshot [0, 10, 2, 12, 4, 14, 6, 16, 8, 9]
+in order [0, 10, 2, 12, 4, 14, 6, 16, 8, 9]
+target 2 intersection [2, 4, 6]
+snapshot [0, 1, 10, 3, 12, 5, 14, 7, 16, 9]
+in order [0, 1, 10, 3, 20, 5, 30, 7, 40, 9]
+offset 16777215 plan subtract only result [-1.0, 0.0]
+offset 16777216 plan keep addition result [0.0, 0.0]
+offset -16777216 plan subtract only result [-1.0, 0.0]
+unsafe rounded upper bound True correct integer test False
+if incorrectly removed [-1.0, 0.0] source [0.0, 0.0]
+before merge True True
+after merge False
+also return t False

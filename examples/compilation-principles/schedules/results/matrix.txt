@@ -1,0 +1,31 @@
+terms [18, -5, -20, 12, 0, -4, 0]
+prefix [0, 18, 13, -7, 5, 5, 1, 1] bias -1
+def kernel(A, W, b):
+    t = [[None] * 17 for _ in range(3)]
+    for i in range(3):
+        for j in range(17):
+            acc = 0
+            for r in range(7):
+                acc += A[i][r] * W[r][j]
+            t[i][j] = acc + b[j]
+    return t
+
+t[0] [20, 41, 23, 5, -24, 10, 5, -13, -42, 5, 13, -16, -34, 26, 47, 18, 0]
+t[0,16] 0 max 47 y[0,16] -47
+def kernel(A, W, b):
+    t = [[None] * 17 for _ in range(3)]
+    for i in range(3):
+        for lo in range(0, 17, 16):
+            size = min(16, 17 - lo)
+            acc = [0] * size
+            for r in range(7):
+                x = A[i][r]
+                for u in range(size):
+                    acc[u] += x * W[r][lo + u]
+            for u in range(size):
+                t[i][lo + u] = acc[u] + b[lo + u]
+    return t
+
+t[0] [20, 41, 23, 5, -24, 10, 5, -13, -42, 5, 13, -16, -34, 26, 47, 18, 0]
+t[0,16] 0 max 47 y[0,16] -47
+empty K [[5, 6, 7], [5, 6, 7]]

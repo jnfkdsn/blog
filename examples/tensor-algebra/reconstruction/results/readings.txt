@@ -1,0 +1,12 @@
+columns [[0, 1, 0], [0, 0, 0], [1, 0, 1]]
+record [7, 5, 7] last - first 0 attainable True
+record [7, 5, 8] last - first 1 attainable False
+pull difference [0, 0, 0]
+pull [4, 5, 6] -> [5, 0, 10]
+standard representative [5, 0, 10] coefficients [5, 0, 10]
+double representative [5, 0, 5] coefficients [5, 0, 10]
+triple representative [5, 0, 10/3] coefficients [5, 0, 10]
+coupled representative [10, -5, 10] coefficients [5, 0, 10]
+fit [5, 0, 5] read back [5, 5, 5] residual [-1, 0, 1]
+dot with each column [0, 0, 0]
+fit consistent record [5, 0, 7]

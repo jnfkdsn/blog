@@ -1,0 +1,13 @@
+2.7.1+cpu cpu
+source (2, 2) [[-1.0, 0.0], [-1.0, 0.0]]
+drop (1, 2) [[-1.0, 0.0]]
+restore (2, 2) [[-1.0, 0.0], [-1.0, 0.0]]
+allclose without shape check True
+same shape False
+first column after one write [9.0, -1.0]
+rows (2, 1) -> (2, 2)
+rows (2, 2) -> (2, 2)
+rows (0, 1) -> (0, 2)
+rows (1, 0) -> (0, 2)
+rows (0, 0) -> (0, 2)
+rounding [[0.0, 0.0]] [[-1.0, 0.0]]

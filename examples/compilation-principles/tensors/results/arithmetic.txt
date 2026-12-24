@@ -1,0 +1,16 @@
+int8 input 100 and 2: narrow product -56 wide product 200
+16777215 -> 16777215 4b7fffff
+16777216 -> 16777216 4b800000
+16777217 -> 16777216 4b800000
+16777218 -> 16777218 4b800001
+16777219 -> 16777220 4b800002
+16777220 -> 16777220 4b800002
+shift 0 scores [0.0, 1.0] differences [-1.0, 0.0]
+shift 16777215 scores [16777215.0, 16777216.0] differences [-1.0, 0.0]
+shift 16777216 scores [16777216.0, 16777216.0] differences [0.0, 0.0]
+two trees (0.0, 1.0)
+already rounded 0.0 before rounding 1
+rounded product then add 0.0
+one rounding -1.4901161193847656e-08
+zeros 00000000 80000000 inf-inf nan nan==nan False
+local absolute error 0.000244140625 after scaling 1.0

@@ -1,0 +1,10 @@
+NVIDIA GeForce RTX 4060 Laptop GPU CUDA runtime headers 12040
+exact B=4 n=7 blocks=2 m=4 capacity=4 host reads m before scatter digest=47
+ (0,8) (2,8) (3,9) (6,8)
+exact B=128 n=129 blocks=2 m=43 capacity=43 host reads m before scatter digest=80410
+exact B=128 n=16384 blocks=128 m=5462 capacity=5462 host reads m before scatter digest=162965185119
+reserve B=4 n=7 blocks=2 m=4 capacity=7 host reads m after consumer digest=47
+ (0,8) (2,8) (3,9) (6,8)
+reserve B=128 n=129 blocks=2 m=43 capacity=129 host reads m after consumer digest=80410
+reserve B=128 n=16384 blocks=128 m=5462 capacity=16384 host reads m after consumer digest=162965185119
+66 calls checked against serial selection

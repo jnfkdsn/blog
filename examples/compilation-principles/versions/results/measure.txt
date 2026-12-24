@@ -1,0 +1,33 @@
+x86_64 3.12.4 11.4.0 -O3 -std=c11 -ffp-contract=off -march=x86-64 -fPIC CPU 0
+model name	: AMD Ryzen 9 7945HX with Radeon Graphics
+samples 13 order seed 1701 ns/call sorted [3,6,9] of 13 (zero-based)
+rows: M N | fixed save | fixed redo | generic save
+build ms row_p17_save_y 38.52
+build ms row_p17_redo_y 38.29
+build ms row_all_save_y 40.69
+cal 2048 17 32349.6/32713.0/32964.9 19032.4/19142.3/19313.3 27976.4/28313.8/28636.3 lower median redo
+build ms row_p256_save_y 30.52
+build ms row_p256_redo_y 33.31
+cal 512 256 105344.9/107072.6/109447.1 111174.6/115131.2/116600.2 117099.8/119747.4/121961.9 lower median save
+build ms row_p4096_save_y 33.95
+build ms row_p4096_redo_y 32.52
+cal 32 4096 98530.0/100075.1/102711.2 103328.6/104463.9/105800.3 99077.1/101823.3/104343.1 lower median save
+frozen vote save
+held 3 17 45.4/46.5/47.5 28.1/28.7/29.1 40.4/41.4/42.5 lower median redo
+build ms row_p19_save_y 30.07
+build ms row_p19_redo_y 28.06
+held 1001 19 10937.5/11001.2/11060.8 7960.8/8017.3/8072.2 12416.6/12548.3/12736.0 lower median redo
+build ms row_p1025_save_y 28.61
+build ms row_p1025_redo_y 30.18
+held 128 1025 95286.6/96653.4/97433.9 95141.8/96995.0/100070.1 94808.5/95505.5/95868.6 lower median save
+build ms row_p65537_save_y 30.64
+build ms row_p65537_redo_y 28.89
+held 2 65537 88398.3/89648.1/90945.3 90947.9/92429.1/93974.2 87809.5/88398.3/89291.4 lower median save
+held 2048 4096 6632957.0/7126421.0/7379681.0 7798599.0/8407731.0/8467144.0 6778164.0/7122476.0/7507494.0 lower median save
+windows: Q cross% | direct | packed
+windows 1 0 4.2/4.3/4.4 234.6/241.3/242.1
+windows 32 0 128.8/129.6/130.1 268.5/269.4/272.6
+windows 32 100 136.2/137.2/138.0 295.8/298.1/304.3
+windows 256 0 1097.3/1101.9/1164.2 617.2/625.2/655.0
+windows 256 100 1121.3/1145.7/1203.9 665.2/675.7/783.5
+windows 512 50 2210.1/2226.7/2281.8 1004.1/1015.0/1025.8

@@ -1,0 +1,14 @@
+table with zero padding [0, 7, 7] loads [0, 1]
+unguarded b [7, 7, 7]
+guarded b [0, 7, 7]
+load before guard: refused -1 requests [-1]
+signal [3, 13, 5, 17, 7, 19, 11, 23, 29]
+[-2, 0, 2] -> [0, 3, 5] sum 8
+[0, 2, 4] -> [3, 5, 7] sum 15
+[2, 4, 6] -> [5, 7, 11] sum 23
+multiplicities {0: 2, 2: 3, 4: 2, 6: 1}
+padding 1 reads 8 distinct 4
+cover width 7
+sum once 26
+sum with multiplicity 46
+sum by rows 46

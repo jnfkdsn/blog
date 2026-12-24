@@ -8,6 +8,7 @@ single t+x
   t.users: ['add']
   positions: ['add[0]']
   add inputs: ['mul', 'x']
+  before recompile: [12, 20]
   z: [9, 15]
 pair t+t
   t.users: ['add', 'output']
@@ -19,8 +20,26 @@ graph():
     %mul : [num_users=2] = call_function[target=operator.mul](args = (%x, 2), kwargs = {})
     %add : [num_users=1] = call_function[target=operator.add](args = (%mul, %mul), kwargs = {})
     return (add, mul)
+  replace all inputs in add: [[6, 10], [6, 10]]
 pair t+x
   t.users: ['output', 'add']
   positions: ['add[0]', 'return[1]']
   add inputs: ['mul', 'x']
+  before recompile: [12, 20]
   z: [9, 15]
+single score users ['relu']
+def forward(self, x, w, b):
+    matmul = x @ w;  x = w = None
+    add = matmul + b;  matmul = b = None
+    relu = torch.relu(add);  add = None
+    return relu
+A [[0.5, 7.5], [1.5, 0.0]]
+B [[0.5, 7.5], [3.5, 0.5]]
+with_bias score users ['relu', 'output']
+def forward(self, x, w, b):
+    matmul = x @ w;  x = w = None
+    add = matmul + b;  matmul = b = None
+    relu = torch.relu(add)
+    return (add, relu)
+A ([[0.5, 7.5], [1.5, -3.5]], [[0.5, 7.5], [1.5, 0.0]])
+B ([[0.5, 7.5], [3.5, 0.5]], [[0.5, 7.5], [3.5, 0.5]])

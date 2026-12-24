@@ -1,0 +1,132 @@
+<row_p17_save_y>:
+    1100:	endbr64
+    1104:	mov    r10,rdi
+    1107:	mov    rdi,QWORD PTR [rsp+0x8]
+    110c:	cmp    rsi,0x11
+    1110:	jne    1341 <row_p17_save_y+0x241>
+    1116:	cmp    rsi,rdx
+    1119:	jne    1341 <row_p17_save_y+0x241>
+    111f:	cmp    rcx,0x1
+    1123:	jne    1341 <row_p17_save_y+0x241>
+    1129:	cmp    r8,0x1
+    112d:	jne    1341 <row_p17_save_y+0x241>
+    1133:	test   r10,r10
+    1136:	je     133e <row_p17_save_y+0x23e>
+    113c:	mov    rcx,r10
+    113f:	mov    rax,QWORD PTR [rsp+0x10]
+    1144:	movq   xmm14,QWORD PTR [rdi]
+    1149:	mov    rdx,r9
+    114c:	shl    rcx,0x4
+    1150:	movss  xmm3,DWORD PTR [rdi+0x30]
+    1155:	mov    r9d,DWORD PTR [rdi+0x34]
+    1159:	add    rcx,r10
+    115c:	movss  xmm13,DWORD PTR [rdi+0x8]
+    1162:	mov    esi,DWORD PTR [rdi+0x3c]
+    1165:	movq   r11,xmm14
+    116a:	movss  xmm12,DWORD PTR [rdi+0xc]
+    1170:	movss  xmm11,DWORD PTR [rdi+0x10]
+    1176:	lea    r8,[rax+rcx*4]
+    117a:	movaps xmm14,xmm3
+    117e:	movss  xmm10,DWORD PTR [rdi+0x14]
+    1184:	movss  xmm9,DWORD PTR [rdi+0x18]
+    118a:	movss  xmm8,DWORD PTR [rdi+0x1c]
+    1190:	movss  xmm7,DWORD PTR [rdi+0x20]
+    1195:	movss  xmm6,DWORD PTR [rdi+0x24]
+    119a:	movss  xmm5,DWORD PTR [rdi+0x28]
+    119f:	movss  xmm4,DWORD PTR [rdi+0x2c]
+    11a4:	mov    ecx,DWORD PTR [rdi+0x38]
+    11a7:	mov    edi,DWORD PTR [rdi+0x40]
+    11aa:	movd   xmm3,edi
+    11ae:	xchg   ax,ax
+    11b0:	movq   xmm0,QWORD PTR [rdx]
+    11b4:	movq   xmm2,r11
+    11b9:	add    rax,0x44
+    11bd:	add    rdx,0x44
+    11c1:	movss  xmm1,DWORD PTR [rdx-0x3c]
+    11c6:	addps  xmm0,xmm2
+    11c9:	addss  xmm1,xmm13
+    11ce:	movaps xmm2,xmm0
+    11d1:	movlps QWORD PTR [rax-0x44],xmm0
+    11d5:	shufps xmm2,xmm2,0xe5
+    11d9:	movaps xmm15,xmm2
+    11dd:	movss  DWORD PTR [rax-0x3c],xmm1
+    11e2:	movss  xmm2,DWORD PTR [rdx-0x4]
+    11e7:	maxss  xmm15,xmm0
+    11ec:	movss  xmm0,DWORD PTR [rdx-0x38]
+    11f1:	addss  xmm2,xmm3
+    11f5:	addss  xmm0,xmm12
+    11fa:	maxss  xmm1,xmm15
+    11ff:	movss  DWORD PTR [rax-0x38],xmm0
+    1204:	movups xmm15,XMMWORD PTR [rax-0x44]
+    1209:	maxss  xmm0,xmm1
+    120d:	movss  xmm1,DWORD PTR [rdx-0x34]
+    1212:	addss  xmm1,xmm11
+    1217:	movss  DWORD PTR [rax-0x34],xmm1
+    121c:	maxss  xmm1,xmm0
+    1220:	movss  xmm0,DWORD PTR [rdx-0x30]
+    1225:	addss  xmm0,xmm10
+    122a:	movss  DWORD PTR [rax-0x30],xmm0
+    122f:	maxss  xmm0,xmm1
+    1233:	movss  xmm1,DWORD PTR [rdx-0x2c]
+    1238:	addss  xmm1,xmm9
+    123d:	movss  DWORD PTR [rax-0x2c],xmm1
+    1242:	maxss  xmm1,xmm0
+    1246:	movss  xmm0,DWORD PTR [rdx-0x28]
+    124b:	addss  xmm0,xmm8
+    1250:	movss  DWORD PTR [rax-0x28],xmm0
+    1255:	maxss  xmm0,xmm1
+    1259:	movss  xmm1,DWORD PTR [rdx-0x24]
+    125e:	addss  xmm1,xmm7
+    1262:	movss  DWORD PTR [rax-0x24],xmm1
+    1267:	maxss  xmm1,xmm0
+    126b:	movss  xmm0,DWORD PTR [rdx-0x20]
+    1270:	addss  xmm0,xmm6
+    1274:	movss  DWORD PTR [rax-0x20],xmm0
+    1279:	maxss  xmm0,xmm1
+    127d:	movss  xmm1,DWORD PTR [rdx-0x1c]
+    1282:	addss  xmm1,xmm5
+    1286:	movss  DWORD PTR [rax-0x1c],xmm1
+    128b:	maxss  xmm1,xmm0
+    128f:	movss  xmm0,DWORD PTR [rdx-0x18]
+    1294:	addss  xmm0,xmm4
+    1298:	movss  DWORD PTR [rax-0x18],xmm0
+    129d:	maxss  xmm0,xmm1
+    12a1:	movss  xmm1,DWORD PTR [rdx-0x14]
+    12a6:	addss  xmm1,xmm14
+    12ab:	movss  DWORD PTR [rax-0x14],xmm1
+    12b0:	maxss  xmm1,xmm0
+    12b4:	movd   xmm0,r9d
+    12b9:	addss  xmm0,DWORD PTR [rdx-0x10]
+    12be:	movss  DWORD PTR [rax-0x10],xmm0
+    12c3:	maxss  xmm0,xmm1
+    12c7:	movd   xmm1,ecx
+    12cb:	addss  xmm1,DWORD PTR [rdx-0xc]
+    12d0:	movss  DWORD PTR [rax-0xc],xmm1
+    12d5:	maxss  xmm1,xmm0
+    12d9:	movd   xmm0,esi
+    12dd:	addss  xmm0,DWORD PTR [rdx-0x8]
+    12e2:	movss  DWORD PTR [rax-0x8],xmm0
+    12e7:	maxss  xmm0,xmm1
+    12eb:	movaps xmm1,xmm2
+    12ee:	maxss  xmm1,xmm0
+    12f2:	movaps xmm0,xmm1
+    12f5:	shufps xmm1,xmm1,0x0
+    12f9:	subps  xmm15,xmm1
+    12fd:	subss  xmm2,xmm0
+    1301:	movups XMMWORD PTR [rax-0x44],xmm15
+    1306:	movups xmm15,XMMWORD PTR [rax-0x34]
+    130b:	movss  DWORD PTR [rax-0x4],xmm2
+    1310:	subps  xmm15,xmm1
+    1314:	movups XMMWORD PTR [rax-0x34],xmm15
+    1319:	movups xmm15,XMMWORD PTR [rax-0x24]
+    131e:	subps  xmm15,xmm1
+    1322:	movups XMMWORD PTR [rax-0x24],xmm15
+    1327:	movups xmm15,XMMWORD PTR [rax-0x14]
+    132c:	subps  xmm15,xmm1
+    1330:	movups XMMWORD PTR [rax-0x14],xmm15
+    1335:	cmp    rax,r8
+    1338:	jne    11b0 <row_p17_save_y+0xb0>
+    133e:	xor    eax,eax
+    1340:	ret
+    1341:	mov    eax,0x1
+    1346:	ret

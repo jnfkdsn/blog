@@ -1,0 +1,14 @@
+overwrite [5, 20, 6]
+add [15, 20, 40]
+prefix [0, 3, 8, 15, 17, 21] segments [8, 0, 13, 0]
+parts [18, 17, 17] total 52
+parts [8, 7, 7] total 32
+means 2 8 whole 5
+means 2 8 whole 7/2
+23 then 04 (10000, 2304)
+sensors [7, 3, 0] rooms [0, 10] direct [0, 10]
+sensors ['ac', 'b', ''] rooms ['', 'acb'] direct ['', 'abc']
+exp 24 exact (16777215, -16777214) rounded (16777215.0, -16777214.0) sum 1.0 endpoints 1.0
+exp 25 exact (33554431, -33554430) rounded (33554432.0, -33554430.0) sum 2.0 endpoints 1.0
+exp 26 exact (67108863, -67108862) rounded (67108864.0, -67108864.0) sum 0.0 endpoints 1.0
+exp 27 exact (134217727, -134217726) rounded (134217728.0, -134217728.0) sum 0.0 endpoints 1.0

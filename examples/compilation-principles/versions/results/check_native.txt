@@ -1,0 +1,1 @@
+504 combinations; retained output, invalid views, bias update and three early rejections OK

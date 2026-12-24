@@ -1,0 +1,13 @@
+expected calls 4175 recommend row_all_save_y
+complete | output y | ran row_all_save_y hit | values OK
+expected calls 4176 recommend row_p17_redo_y
+complete | output y | ran row_p17_redo_y built | values OK
+width only | output y | ran row_p17_save_y built | values OK
+columns | output y | ran row_all_save_y hit | values OK
+width changed | output y | ran row_all_save_y hit | values OK
+two outputs | output yt | ran row_all_save_yt built | values OK
+write only, recommend row_p17_redo_y | output y | ran row_p17_redo_y built | values OK
+write only, recommend row_all_save_y | output y | ran row_all_redo_y built | values OK
+single, length-1 bias [[-1.0, -4.0, 0.0]]
+teaching ABI rejected: invalid shape
+zero stride | output y | ran row_all_save_y hit | values OK

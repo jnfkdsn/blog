@@ -1,0 +1,7 @@
+2.7.1+cpu e2d141dbde55c2a4370fac5165b0561b6af4798b CPU FP32
+graphs 1 sources 1 same w address True
+    extern_kernels.addmm(arg2_1, arg0_1, arg1_1, alpha=1, beta=1, out=buf0)
+    cpp_fused_amax_sub_0(buf0, buf1, buf2)
+    return (buf2, buf0, )
+old after second call t00 max0 y00 20.0 47.0 -27.0
+new t00 max0 y00 14.0 47.0 -33.0

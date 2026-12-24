@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { useData, withBase } from 'vitepress'
 import BookIcon from './BookIcon.vue'
-import { filterDirectory } from './directory.mjs'
+import { directReadings } from './directory.mjs'
 
 const { frontmatter } = useData()
 const query = ref('')
@@ -56,15 +56,7 @@ const courses = computed(() => {
   const slugs = new Set(entries.value.map(e => e.id))
   return frontmatter.value.catalog.filter(c => slugs.has('course-' + c.slug))
 })
-const readings = computed(() => {
-  if (!normalize(query.value)) return []
-  return filterDirectory(courses.value, query.value)
-    .flatMap(([, courses]) => courses.flatMap(course => course.matches.map(article => ({
-      title: article.sections[0]?.text || article.text,
-      course: article.sections.length ? article.text : course.text,
-      link: article.link + (article.sections.length ? '#' + article.sections[0].id : ''),
-    })))).slice(0, 3)
-})
+const readings = computed(() => directReadings(courses.value, query.value))
 
 watch(query, () => { limit.value = 6 })
 function reveal(id: string, focus = false) {

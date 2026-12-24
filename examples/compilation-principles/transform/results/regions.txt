@@ -1,0 +1,18 @@
+t y G ('x', 'b') -> ('t',) G -> m -> y
+t yt G ('x', 'b') -> ('t',) G -> m -> y
+m y G ('t',) -> ('m',) t -> G -> y
+m yt G ('t',) -> ('m',) t -> G -> y
+y y G ('t', 'm') -> ('y',) t -> m -> G
+y yt G ('t', 'm') -> ('y',) t -> m -> G
+tm y G ('x', 'b') -> ('t', 'm') G -> y
+tm yt G ('x', 'b') -> ('t', 'm') G -> y
+ty y G ('x', 'b', 'm') -> ('t', 'y') cycle via t -> m -> y
+ty yt G ('x', 'b', 'm') -> ('t', 'y') cycle via t -> m -> y
+my y G ('t',) -> ('y',) t -> G
+my yt G ('t',) -> ('y',) t -> G
+tmy y G ('x', 'b') -> ('y',) G
+tmy yt G ('x', 'b') -> ('t', 'y') G
+copy ('t0', 'm', 'G')
+alone ('c', 'P', 'b')
+alone ('a', 'Q', 'd')
+together: cycle

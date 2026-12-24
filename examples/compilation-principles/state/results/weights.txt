@@ -1,0 +1,5 @@
+same parameter row True compiled calls 2
+first result still held [[0.5, 7.5], [1.5, 0]]
+current input [[0.5, 1.5], [1.5, 0]]
+old pack [[0.5, 7.5], [1.5, 0]]
+refreshed [[0.5, 1.5], [1.5, 0]] packs for three predictions 2

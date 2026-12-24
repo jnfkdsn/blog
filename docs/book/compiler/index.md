@@ -6,7 +6,17 @@
 
 从[技术全景](../../notes/compile/stack.md)认清模型、编译器、运行时与机器各自的工作。再读 [TVM 的第一次执行](../../notes/compile/tvm/01_execution.md)，对照生成的函数和运行时真正发生的调用。
 
-如果调用者还要取出一个中间结果，原来的优化还能做吗？[AI 编译通用原理](../courses/compilation-principles/index.md)从接口约定讲到图中的值与使用。想看一个模型连续调用时输入怎样改变，可以走[从连续生成到程序复用](./paths/shapes.md)这条路线。
+如果调用者还要取出一个中间结果，原来的优化还能做吗？[AI 编译通用原理](../courses/compilation-principles/index.md)从[一层模型](../courses/compilation-principles/layer.md)出发，写出能重复调用的程序，再检查图里记录了哪些用途、遗漏了哪些执行条件。继续读到[同一行分数的浮点计算](../courses/compilation-principles/shift.md)，可以看到一个简单的代数等式怎样影响编译器的判断。把它用到[图改写](../courses/compilation-principles/pattern.md)后，再从[子图的接口](../courses/compilation-principles/boundary.md)追到生成代码里的两遍扫描。把加法换成点积，还可以[亲手安排循环](../courses/compilation-principles/tile-order.md)，从[四份 CPU 程序](../courses/compilation-principles/matrix-paths.md)辨认中间结果的去向。从[一次覆盖](../courses/compilation-principles/in-place.md)追到[设备上最后一个读者](../courses/compilation-principles/task-order.md)，还能看清原来的空间什么时候才可以交给下一批。
+
+把这些手工做过的决定交给[一段能生成 C 函数的编译程序](../courses/compilation-principles/graph-plan.md)。用[两种调用次序](../courses/compilation-principles/version-cache.md)检验多准备一份专版是否值得。随后追到[跨调用的状态](../courses/compilation-principles/state-transition.md)，最后为[一串动态长度的请求](../courses/compilation-principles/delivery-project.md)设计交付方式。
+
+想看一个模型连续调用时输入怎样改变，可以走[从连续生成到程序复用](./paths/shapes.md)这条路线。
+
+## 判断两种张量写法是否等价
+
+[张量代数与计算语义](../courses/tensor-algebra/index.md)从一张测量表讲起。转置后再切片，每个输出来自哪里？同一个位置被三个窗口读到，能否只算一次？可以先看[读取范围与贡献次数](../courses/tensor-algebra/indirect/windows.md)，再试着[证明一次分段计算成立](../courses/tensor-algebra/combine/summary.md)。也可以独立判断[一项减少重复读取的提议](../courses/tensor-algebra/combine/bags.md)。
+
+同一个位置被读多次，[返回系数时要相加](../courses/tensor-algebra/reconstruction/sum.md)，[从有误差的读数推测原值时却可能要平均](../courses/tensor-algebra/reconstruction/fit.md)。两种计算的区别可以一直追到[窗口展开与转置卷积](../courses/tensor-algebra/windows/transpose.md)。
 
 ## 自己构造编译器
 

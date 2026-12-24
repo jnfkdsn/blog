@@ -1,0 +1,98 @@
+0.20.0 1c60502cfba5ca4ed948e07bf6c064426418187d
+
+ original
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((3, 7), "float32"), W: T.Buffer((7, 17), "float32"), b: T.Buffer((17,), "float32"), t: T.Buffer((3, 17), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        X = T.alloc_buffer((3, 17))
+        for i, j, r in T.grid(3, 17, 7):
+            with T.block("dot"):
+                vi, vj, vr = T.axis.remap("SSR", [i, j, r])
+                T.reads(A[vi, vr], W[vr, vj])
+                T.writes(X[vi, vj])
+                with T.init():
+                    X[vi, vj] = T.float32(0.0)
+                X[vi, vj] = X[vi, vj] + A[vi, vr] * W[vr, vj]
+        for i, j in T.grid(3, 17):
+            with T.block("bias"):
+                vi, vj = T.axis.remap("SS", [i, j])
+                T.reads(X[vi, vj], b[vj])
+                T.writes(t[vi, vj])
+                t[vi, vj] = X[vi, vj] + b[vj]
+51 scores agree. t[0,16] = 0.0
+
+ tiled
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((3, 7), "float32"), W: T.Buffer((7, 17), "float32"), b: T.Buffer((17,), "float32"), t: T.Buffer((3, 17), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        X = T.alloc_buffer((3, 17))
+        for i, j_0, r, j_1 in T.grid(3, 2, 7, 16):
+            with T.block("dot"):
+                vi = T.axis.spatial(3, i)
+                vj = T.axis.spatial(17, j_0 * 16 + j_1)
+                vr = T.axis.reduce(7, r)
+                T.where(j_0 * 16 + j_1 < 17)
+                T.reads(A[vi, vr], W[vr, vj])
+                T.writes(X[vi, vj])
+                with T.init():
+                    X[vi, vj] = T.float32(0.0)
+                X[vi, vj] = X[vi, vj] + A[vi, vr] * W[vr, vj]
+        for i, j in T.grid(3, 17):
+            with T.block("bias"):
+                vi, vj = T.axis.remap("SS", [i, j])
+                T.reads(X[vi, vj], b[vj])
+                T.writes(t[vi, vj])
+                t[vi, vj] = X[vi, vj] + b[vj]
+51 scores agree. t[0,16] = 0.0
+
+ parallel rows, separate initialization
+# from tvm.script import ir as I
+# from tvm.script import tir as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def main(A: T.Buffer((3, 7), "float32"), W: T.Buffer((7, 17), "float32"), b: T.Buffer((17,), "float32"), t: T.Buffer((3, 17), "float32")):
+        T.func_attr({"tir.noalias": T.bool(True)})
+        # with T.block("root"):
+        X = T.alloc_buffer((3, 17))
+        for i in T.parallel(3):
+            for j_0 in range(2):
+                for j_1_init in range(16):
+                    with T.block("dot_init"):
+                        vi = T.axis.spatial(3, i)
+                        vj = T.axis.spatial(17, j_0 * 16 + j_1_init)
+                        T.where(j_0 * 16 + j_1_init < 17)
+                        T.reads()
+                        T.writes(X[vi, vj])
+                        X[vi, vj] = T.float32(0.0)
+                for r, j_1 in T.grid(7, 16):
+                    with T.block("dot_update"):
+                        vi = T.axis.spatial(3, i)
+                        vj = T.axis.spatial(17, j_0 * 16 + j_1)
+                        vr = T.axis.reduce(7, r)
+                        T.where(j_0 * 16 + j_1 < 17)
+                        T.reads(X[vi, vj], A[vi, vr], W[vr, vj])
+                        T.writes(X[vi, vj])
+                        X[vi, vj] = X[vi, vj] + A[vi, vr] * W[vr, vj]
+        for i, j in T.grid(3, 17):
+            with T.block("bias"):
+                vi, vj = T.axis.remap("SS", [i, j])
+                T.reads(X[vi, vj], b[vj])
+                T.writes(t[vi, vj])
+                t[vi, vj] = X[vi, vj] + b[vj]
+51 scores agree. t[0,16] = 0.0
+parallel(r) rejected
+The "parallel" cannot be fulfilled with regard to block tir.Block#0 because some block iter whose block binding contains the loop var is not a data parallel block iter

@@ -35,7 +35,16 @@
 
 | 实验 | 目录与参考记录 | 起点 |
 |---|---|---|
-| 图上的值和使用位置 | [FX 对照](./compilation-principles/graphs/) · [四张图](./compilation-principles/graphs/results/uses.txt) | `python3 uses.py` |
+| AI 编译通用原理第 1–3 章 | [全连接层和计算图](./compilation-principles/graphs/) · [四种捕获结果](./compilation-principles/graphs/results/capture.txt) | `python3 layer.py` |
+| AI 编译通用原理第 4–7 章 | [张量计算与程序分析](./compilation-principles/tensors/) · [两行输出与一行输出](./compilation-principles/tensors/results/tensor_shift.txt) | `python3 coordinates.py` |
+| AI 编译通用原理第 8–9 章 | [图改写与融合边界](./compilation-principles/transform/) · [双输出 CPU 代码](./compilation-principles/transform/results/pair.cpu.txt) | `python3 orders.py` |
+| AI 编译通用原理第 10–12 章 | [循环调度与重算](./compilation-principles/schedules/) · [三份 TensorIR](./compilation-principles/schedules/results/blocks.txt) | `python3 matrix.py` |
+| AI 编译通用原理第 13–15 章 | [地址、覆盖与异步交付](./compilation-principles/storage/) · [设备记录](./compilation-principles/storage/results/events.txt) | `python3 views.py` |
+| AI 编译通用原理第 16–17 章 | [多版本编译与实现选择](./compilation-principles/versions/) · [计时与留出验证](./compilation-principles/versions/results/measure.txt) | `python3 dispatch.py` |
+| AI 编译通用原理第 18 章 | [参数、状态与重算](./compilation-principles/state/) · [随机重算记录](./compilation-principles/state/results/replay.txt) | `python3 weights.py` |
+| AI 编译通用原理第 19 章 | [动态结果与独立交付](./compilation-principles/selection/) · [设备端结果](./compilation-principles/selection/results/device.txt) | `python3 compact.py` |
+| 张量代数第 1–5 章 | [坐标与归约](./tensor-algebra/coordinates/) · [窗口的八次读取](./tensor-algebra/coordinates/results/bounds.txt) · [单精度对照](./tensor-algebra/coordinates/results/library.txt) | `python3 trace_read.py` |
+| 张量代数第 6–10 章 | [线性映射与重建](./tensor-algebra/reconstruction/) · [覆盖与转置](./tensor-algebra/reconstruction/results/windows.txt) · [二维滤波](./tensor-algebra/reconstruction/results/filters.txt) | `python3 readings.py` |
 | 解码与完整前缀重算 | [工作负载](./workloads/decoder/) · [逐步结果](./workloads/decoder/results/trace.json) | `python3 generate.py` |
 | 训练与生成 | [小模型生成](./language-models/generation/) · [Transformer](./language-models/transformer/) | `python3 copying.py` |
 | 分组查询注意力（GQA） | [模型核对](./language-models/checkpoint/) · [分组与梯度](./language-models/checkpoint/results/groups.txt) | `python3 groups.py` 无需下载模型权重 |

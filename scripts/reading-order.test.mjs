@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { createMarkdownRenderer } from 'vitepress'
 import { buildDirectory, readBook, writeAliases } from './book.mjs'
-import { filterDirectory } from '../docs/.vitepress/theme/directory.mjs'
+import { directReadings, filterDirectory } from '../docs/.vitepress/theme/directory.mjs'
 import { tokenize } from './search.mjs'
 import { buildReadingOrder } from './reading-order.mjs'
 
@@ -55,6 +55,29 @@ test('directory links to published sections and ranks introductory lessons above
   assert(find('左结合').some(m => m.link.endsWith('/binding-power.html')))
   assert(!find('支配树').some(m => m.link.endsWith('/control-flow/dominance.html')))
   assert.equal(find('只交回 y').length, 0) // a Python comment, not an outline entry
+  const tensors = catalog.filter(c => c.slug === 'tensor-algebra')
+  for (const [term, path] of Object.entries({
+    读取矩阵: 'linear/', 对偶映射: 'dual/', 加权内积: 'adjoint/',
+    最小二乘: 'reconstruction/', 转置卷积: 'windows/transpose',
+  })) {
+    assert(directReadings(tensors, term).some(r => r.link.includes('/' + path)), term)
+  }
+  const principles = catalog.filter(c => c.slug === 'compilation-principles')
+  for (const [term, lesson] of Object.entries({
+    rank: 'domain', 张量的阶: 'domain', 循环分块: 'tile-domain', 重计算: 'two-passes', matmul: 'lowering',
+    虚拟张量: 'virtual-concat', 峰值空间: 'peak-memory', 任务偏序: 'task-order',
+    编译流程: 'generate', 内存规划: 'arena', 内存复用: 'arena', 数据竞争: 'parallel-updates',
+    自动微分: 'matrix-gradients',
+    盈亏平衡: 'break-even', 重编译代价: 'version-cache', Roofline: 'resource-bounds',
+    激活检查点: 'checkpoint', 重算调度: 'rematerialization', 排他前缀: 'exclusive-prefix',
+    并行前缀和: 'tree-scan', 借用期限: 'selection-storage', 多批筛选: 'delivery-project',
+  })) {
+    assert(directReadings(principles, term)[0]?.link.includes('/' + lesson + '.html'), term)
+  }
+  // A course with two title hits and a weaker third hit precedes this course.
+  const readings = directReadings(catalog, '重计算')
+  assert.equal(readings.length, 3)
+  assert(readings.some(r => r.link.includes('/two-passes.html#')))
   assert(!('sections' in library.catalog[0].lessons[0]))
   assert.deepEqual(filterDirectory(catalog, '  ').flatMap(([, c]) => c.map(x => x.slug)), catalog.map(x => x.slug))
 })
@@ -365,7 +388,41 @@ test('chapter numbers stay distinct from article order and supplementary materia
   order('mlir', ['representations', 'ir-model', 'building-ir', 'values-ssa', 'region-results',
     'loop-carried-values', 'symbols', 'from-tree', 'structured', 'source-to-cpu'].map(n => 'representation/' + n))
   assert(!pages.has('notes/compile/mlir/core/effects.md'))
-  order('compilation-principles', ['contract', 'values'])
+  order('tensor-algebra', [
+    'axes/roles', 'axes/domain', 'axes/empty',
+    'reindex/compose', 'reindex/fibres', 'reindex/ordinal', 'reindex/broadcast',
+    'indirect/gather', 'indirect/bounds', 'indirect/windows', 'indirect/scatter',
+    'reduce/terms', 'reduce/segments', 'reduce/group', 'reduce/winner',
+    'combine/summary', 'combine/state', 'combine/regroup', 'combine/differences', 'combine/queries', 'combine/bags',
+    'linear/differences', 'linear/columns', 'linear/recover',
+    'dual/coefficients', 'dual/constraints', 'dual/basis',
+    'adjoint/pairing', 'adjoint/operator', 'adjoint/composition', 'adjoint/complex',
+    'reconstruction/rank', 'reconstruction/sum', 'reconstruction/fit', 'reconstruction/project',
+    'windows/coverage', 'windows/fold', 'windows/correlation', 'windows/transpose', 'windows/bilinear', 'windows/separable'
+  ])
+  order('compilation-principles', [
+    'layer', 'generate', 'contract', 'calls',
+    'values', 'sharing', 'schedule', 'order',
+    'record', 'guards', 'capture', 'resume',
+    'domain', 'indexing', 'reduction', 'row-maximum', 'argmax',
+    'shape-rules', 'broadcast', 'symbolic', 'mask-shape',
+    'precision', 'rounding', 'shift', 'trees', 'numerical-contract',
+    'facts', 'join', 'interference', 'alias-llvm', 'prove-shift',
+    'pattern', 'fx-rewrite', 'sharing-results', 'rewrite-order', 'rank-proof',
+    'boundary', 'contraction', 'fusion-choices', 'extract', 'fused-loops',
+    'lowering', 'addmm', 'reduction-loop', 'tensor-block',
+    'tile-domain', 'tile-order', 'split-reduction', 'parallel-updates', 'row-join',
+    'producer-placement', 'two-passes', 'output-space', 'grouped-recompute', 'matrix-paths',
+    'addresses', 'view-composition', 'overlap', 'compact-layout', 'virtual-concat',
+    'in-place', 'write-rights', 'bufferization', 'peak-memory', 'arena',
+    'entry', 'return-path', 'task-order', 'cuda-events', 'pipeline-space',
+    'specialization', 'ordered-guards', 'window-versions', 'version-trace', 'graph-plan', 'native-dispatch',
+    'source-cost', 'resource-bounds', 'cpu-comparison', 'machine-loop',
+    'break-even', 'version-cache', 'materialize',
+    'weights', 'state-transition', 'training-step', 'matrix-gradients', 'checkpoint', 'rematerialization',
+    'stable-selection', 'exclusive-prefix', 'tree-scan', 'selection-storage',
+    'device-selection', 'filtered-sum', 'delivery-project'
+  ])
   const semantics = order('programming-languages', [
     'evaluation', 'operational/judgments', 'operational/steps', 'operational/outcomes',
     'operational/agreement', 'functions/binding', 'functions/application', 'functions/closures',

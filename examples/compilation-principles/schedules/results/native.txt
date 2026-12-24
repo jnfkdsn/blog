@@ -1,0 +1,7 @@
+pair False keep 0 adds 34 y[16] -11.0
+pair False keep 7 adds 27 y[16] -11.0
+pair False keep 17 adds 17 y[16] -11.0
+pair True keep 0 adds 34 y[16] -11.0
+pair True keep 7 adds 27 y[16] -11.0
+pair True keep 17 adds 17 y[16] -11.0
+checked 324 calls

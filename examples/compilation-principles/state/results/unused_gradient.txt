@@ -1,0 +1,5 @@
+2.7.1+cpu eager CPU FP32
+source y [[-1.0, 0.0], [-1.0, 0.0]] dx [[-2.0, 2.0]] dc [[0.0], [0.0]] after [[1.75], [-2.625]]
+candidate without guard y [[-1.0, 0.0], [-1.0, 0.0]] dx [[-2.0, 2.0]] dc None after [[2.0], [-3.0]]
+candidate with existing zero y [[-1.0, 0.0], [-1.0, 0.0]] dx [[-2.0, 2.0]] dc [[0.0], [0.0]] after [[1.75], [-2.625]]
+144 cases: y and dx equal; 140 different c updates

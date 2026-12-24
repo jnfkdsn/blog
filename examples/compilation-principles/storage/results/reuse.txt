@@ -1,0 +1,11 @@
+reverse False [8, 12]
+reverse True [15, 12]
+share bias False [[0, -4, -2], [0, -1, -3]]
+share bias True [[0, -4, -2], [0, -4, -2]]
+((2, 8), (6, 1)) [10, 9]
+((6, 1), (2, 8)) [7, 16]
+{'p': (0, 2)} live 2 extent 2
+{'p': (0, 2), 'q': (2, 6)} live 6 extent 6
+{'p': (0, 2), 'q': (2, 6), 'r': (6, 8)} live 8 extent 8
+{'p': (0, 2), 'r': (6, 8)} live 4 extent 8
+{'p': (0, 2), 'r': (6, 8), 's': (8, 13)} live 9 extent 13

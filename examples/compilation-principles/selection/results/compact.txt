@@ -1,0 +1,7 @@
+prefix, length ([0, 1, 1, 2, 3, 3, 3], 4)
+local, counts, bases, length ([0, 1, 1, 2, 0, 0, 0], [3, 1], [0, 3], 4)
+owned [(0, 8), (2, 8), (3, 9), (6, 8)] sum 33
+borrowed [(0, 8), (2, 8), (3, 9), (6, 8)]
+current [(0, 99)] still owned [(0, 8), (2, 8), (3, 9), (6, 8)]
+raw storage, including invalid tail [(0, 99), (2, 8), (3, 9), (6, 8), None, None, None]
+expired view

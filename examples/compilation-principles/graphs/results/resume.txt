@@ -1,0 +1,8 @@
+A resume y11 0 extra -3.5 ['scored']
+A restart y11 0 extra -3.5 ['scored', 'scored']
+B resume y11 0.5 extra None ['scored']
+B restart y11 0.5 extra None ['scored']
+C resume y11 0 extra -5.5 ['scored']
+C restart y11 0 extra -5.5 ['scored', 'scored']
+D resume y11 0 extra None ['scored']
+D restart y11 0 extra None ['scored']

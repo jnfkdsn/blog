@@ -1,0 +1,41 @@
+All times in ns/call. Pair within a round before taking the median difference.
+rows 2048 17 save 32713.031 redo 19142.281
+  median(x-y) 13525.234 y faster 13
+  generic minus redo 9171.46875 first strict gain 4176
+  median(generic-redo) 8944.015625 first strict gain 4282
+  at 4200: separate estimated savings (ms) +0.225
+  at 4200: paired estimated savings (ms) -0.730
+  calls 4175 row_all_save_y
+  calls 4176 row_p17_redo_y
+rows 512 256 save 107072.562 redo 115131.250
+  median(x-y) -6899.625 y faster 1
+rows 32 4096 save 100075.125 redo 104463.875
+  median(x-y) -5030.688 y faster 2
+rows 3 17 save 46.468 redo 28.716
+  median(x-y) 17.903 y faster 13
+  generic minus redo 12.690948486328125 first strict gain 3017488
+  median(generic-redo) 12.841644287109375 first strict gain 2982078
+  at 4200: separate estimated savings (ms) -38.241
+  at 4200: paired estimated savings (ms) -38.241
+  calls 3017487 row_all_save_y
+  calls 3017488 row_p17_redo_y
+rows 1001 19 save 11001.250 redo 8017.297
+  median(x-y) 2941.422 y faster 13
+rows 128 1025 save 96653.438 redo 96995.000
+  median(x-y) 144.812 y faster 8
+rows 2 65537 save 89648.125 redo 92429.125
+  median(x-y) -3296.438 y faster 3
+rows 2048 4096 save 7126421.000 redo 8407731.000
+  median(x-y) -1096615.000 y faster 1
+windows 1 0 direct 4.255 packed 241.274
+  median(x-y) -236.638 y faster 0
+windows 32 0 direct 129.617 packed 269.413
+  median(x-y) -140.201 y faster 0
+windows 32 100 direct 137.191 packed 298.098
+  median(x-y) -160.370 y faster 0
+windows 256 0 direct 1101.913 packed 625.190
+  median(x-y) 480.750 y faster 13
+windows 256 100 direct 1145.667 packed 675.697
+  median(x-y) 450.975 y faster 13
+windows 512 50 direct 2226.712 packed 1014.993
+  median(x-y) 1211.293 y faster 13

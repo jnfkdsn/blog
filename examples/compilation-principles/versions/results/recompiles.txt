@@ -1,0 +1,19 @@
+Recompiling function single in fx_shift.py:17
+triggered by the following guard failure(s):
+- 0/0: tensor 'x' stride mismatch at index 0. expected 17, actual 1
+Recompiling function single in fx_shift.py:17
+triggered by the following guard failure(s):
+- 0/0: tensor 'x' size mismatch at index 1. expected 17, actual 19
+- 0/1: tensor 'x' size mismatch at index 1. expected 17, actual 19
+Recompiling function single in fx_shift.py:17
+triggered by the following guard failure(s):
+- 0/2: tensor 'c' size mismatch at index 0. expected 19, actual 1
+- 0/0: tensor 'x' size mismatch at index 1. expected 17, actual 1
+- 0/1: tensor 'x' size mismatch at index 1. expected 17, actual 1
+Recompiling function single in fx_shift.py:17
+triggered by the following guard failure(s):
+- 0/0: tensor 'x' stride mismatch at index 1. expected 1, actual 3
+Recompiling function single in fx_shift.py:17
+triggered by the following guard failure(s):
+- 0/0: 2 <= x.size()[1]  # t = x + c  # blog/examples/compilation-principles/transform/fx_shift.py:18 in single (user code shown is first use of this value--the guard itself is not due user code but due to 0/1 specialization in the framework; to avoid specialization try torch._dynamo.mark_unbacked(tensor, dim))
+- 0/1: tuple index out of range

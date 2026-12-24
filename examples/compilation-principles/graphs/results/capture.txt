@@ -1,0 +1,28 @@
+PyTorch 2.7.1+cpu cpu
+FX: symbolically traced variables cannot be used as inputs to control flow
+trace warning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+trace: def branch(x: Tensor) -> Tensor:
+  return torch.mul(x, CONSTANTS.c0)
+two rows, first row [6.0, -4.0] source [4.0, -1.0]
+two rows of ones, equal True
+script: def branch(x: Tensor) -> Tensor:
+  if torch.eq((torch.size(x))[0], 1):
+    _0 = torch.mul(x, 2)
+  else:
+    _0 = torch.add(x, 1)
+  return _0
+rows 1 graphs 1 ran 1 first [6.0, -4.0]
+rows 2 graphs 2 ran 2 first [4.0, -1.0]
+rows 1 graphs 2 ran 1 first [8.0, -2.0]
+graph
+1
+def forward(self, L_x_ : torch.Tensor):
+    l_x_ = L_x_
+    mul = l_x_ * 2;  l_x_ = None
+    return (mul,)
+graph
+2
+def forward(self, L_x_ : torch.Tensor):
+    l_x_ = L_x_
+    add = l_x_ + 1;  l_x_ = None
+    return (add,)

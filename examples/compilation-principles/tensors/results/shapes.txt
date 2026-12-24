@@ -1,0 +1,9 @@
+broadcast (2, 3, 4)
+width 0 fixed [(0, 0), (0, 1)] both [(0, 0), (0, 1), (1, 0)]
+width 1 fixed [(1, 1)] both [(1, 1)]
+width 8 fixed [(8, 1), (8, 8)] both [(1, 8), (8, 1), (8, 8)]
+(2, 3, 3, 1, 8) {'product': (2, 1), 'scores': (2, 8), 'max': (2, 1), 'difference': (2, 8)}
+(2, 3, 3, 0, 1) empty reduction axis in score model
+(0, 3, 3, 8, 1) {'product': (0, 8), 'scores': (0, 8), 'max': (0, 1), 'difference': (0, 8)}
+(2, 0, 0, 8, 8) {'product': (2, 8), 'scores': (2, 8), 'max': (2, 1), 'difference': (2, 8)}
+(2, 3, 2, 8, 8) unmatched dot product dimensions

@@ -1,0 +1,3 @@
+center only: horizontal 21,42,63 -> 189; direct / factored [9, 12]
+all outputs: [109, 105, 34, 191, 189, 62, 14, 21, 8] direct / factored [81, 54]
+200 basis images with two filter orders

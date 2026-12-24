@@ -1,0 +1,26 @@
+2.7.1+cpu CPU int64
+Selected
+def forward(self, x, take):
+    index = torch.ops.aten.index.Tensor(x, [take]);  x = take = None
+    sym_size_int = torch.ops.aten.sym_size.int(index, 0)
+    sym_constrain_range_for_size_default = torch.ops.aten.sym_constrain_range_for_size.default(sym_size_int);  sym_constrain_range_for_size_default = None
+    ge = sym_size_int >= 0
+    _assert_scalar_default = torch.ops.aten._assert_scalar.default(ge, "Runtime assertion failed for expression u0 >= 0 on node 'ge'");  ge = _assert_scalar_default = None
+    le = sym_size_int <= 7;  sym_size_int = None
+    _assert_scalar_default_1 = torch.ops.aten._assert_scalar.default(le, "Runtime assertion failed for expression u0 <= 7 on node 'le'");  le = _assert_scalar_default_1 = None
+    sum_1 = torch.ops.aten.sum.default(index);  index = None
+    return (sum_1,)
+x (7,)
+take (7,)
+index (u0,)
+sum_1 ()
+Dense
+def forward(self, x, take):
+    where = torch.ops.aten.where.ScalarOther(take, x, 0);  take = x = None
+    sum_1 = torch.ops.aten.sum.default(where);  where = None
+    return (sum_1,)
+x (7,)
+take (7,)
+where (7,)
+sum_1 ()
+128 masks agree with ordered integer sum

@@ -14,7 +14,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <span id="全书目录"></span>
 
-全书分 8 部，61 门课，共 920 个规划章题。展开课程看专题，点章名查看知识点和阅读材料。想从已有文章开始，可以[按课程阅读](../courses/index.md)，也可以从[方向首页](./index.md)选路线。
+全书分 8 部，61 门课，共 939 个规划章题。展开课程看专题，点章名查看知识点和阅读材料。想从已有文章开始，可以[按课程阅读](../courses/index.md)，也可以从[方向首页](./index.md)选路线。
 
 <CurriculumFinder />
 
@@ -222,151 +222,458 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="course-compilation-principles" class="outline-course" data-keys="AI 编译原理、计算图、Graph IR、中间值、实现选择、融合">
-<summary>AI 编译通用原理 <small>· 10 章</small></summary>
+<details id="course-compilation-principles" class="outline-course" data-keys="AI 编译原理">
+<summary>AI 编译通用原理 <small>· 19 章</small></summary>
 
-可观察行为、图中共享、约束与静态分析、改写与融合、实现选择、存储及动态执行　[进入课程](../courses/compilation-principles/index.md)
+从一段模型构造可调用的程序，推导张量约束、局部改写与融合条件，安排循环与存储，为一类计算自动选择实现，检验版本覆盖与跨调用状态　[进入课程](../courses/compilation-principles/index.md)
 
-<p id="topic-compilation-principles-1" class="outline-topic"><span>模型语义与计算图</span></p>
+<nav class="topic-jumps" aria-label="AI 编译通用原理的专题"><a href="#topic-compilation-principles-1">模型程序与编译边界</a><a href="#topic-compilation-principles-2">张量操作的含义</a><a href="#topic-compilation-principles-3">静态分析与图变换</a><a href="#topic-compilation-principles-4">算子实现与计算调度</a><a href="#topic-compilation-principles-5">存储、调用与执行次序</a><a href="#topic-compilation-principles-6">多版本编译与实现选择</a><a href="#topic-compilation-principles-7">带状态的模型与动态长度输出</a></nav>
 
-<details id="chapter-compilation-principles-1" class="outline-chapter" data-keys="">
-<summary><span>1</span><strong>编译器究竟能改变什么</strong><small>正文</small></summary>
-<p class="chapter-points">程序承诺和实现自由 · 一个零丢掉的值 · 两套系统的返回策略 · 两个输出和一次调用 · 用中间表示推断覆盖条件 · 代价比较 · 并列最高分的位置信息</p>
+<p id="topic-compilation-principles-1" class="outline-topic"><span>模型程序与编译边界</span><a href="#course-compilation-principles">回到课首 ↑</a></p>
 
-- 正文　[编译器究竟能改变什么](../../book/courses/compilation-principles/contract.md)
+<details id="chapter-compilation-principles-1" class="outline-chapter" data-keys="编译流程">
+<summary><span>1</span><strong>从模型函数到可执行程序</strong><small>正文</small></summary>
+<p class="chapter-points"><b>一次模型调用</b>　输入、参数与激活 · 编译时生成的程序与运行时产生的数 · 函数入口、计算函数与返回对象</p>
+<p class="chapter-points"><b>程序约定与实现自由</b>　允许的输入与可观察结果 · 增加一个返回值 · 两个输出能否一次写完 · 如何用两份输入证明必要的信息已经丢失</p>
+<p class="chapter-points"><b>实现的选择</b>　图上的操作、库调用与生成代码 · 正确性、机器支持与代价</p>
 
-</details>
-
-<details id="chapter-compilation-principles-2" class="outline-chapter" data-keys="">
-<summary><span>2</span><strong>计算图中的值与使用</strong><small>正文</small></summary>
-<p class="chapter-points">表达式树与共享子图 · 操作、结果和使用位置 · 多个结果与外部返回 · 拓扑次序和同时存活的值 · 控制流与效果</p>
-
-- 正文　[计算图中的值与使用](../../book/courses/compilation-principles/values.md)
-
-</details>
-
-<p id="topic-compilation-principles-2" class="outline-topic"><span>张量约束与静态分析</span></p>
-
-<details id="chapter-compilation-principles-3" class="outline-chapter" data-keys="形状传播">
-<summary><span>3</span><strong>从张量操作推导约束</strong><small>规划中</small></summary>
-<p class="chapter-points">一条边如何承载整张表 · 逐点、广播与归约 · 形状和类型传播 · 矛盾、未知与运行时检查 · 由数据决定的大小</p>
+- 正文　[从全连接层的计算公式到三重循环](../../book/courses/compilation-principles/layer.md)
+- 正文　[按形状生成并复用计算程序](../../book/courses/compilation-principles/generate.md)
+- 正文　[模型的返回值如何限制编译优化](../../book/courses/compilation-principles/contract.md)
+- 正文　[全连接层的库调用与代码生成](../../book/courses/compilation-principles/calls.md)
 
 </details>
 
-<details id="chapter-compilation-principles-4" class="outline-chapter" data-keys="">
-<summary><span>4</span><strong>取值范围、读写区域与保守分析</strong><small>规划中</small></summary>
-<p class="chapter-points">常量与取值范围 · 读写区域、共享和别名 · 路径汇合后的结论 · 保守分析为什么会放弃某种优化 · 沿一个分支引入反例，说明事实不足和性质不成立的差别</p>
+<details id="chapter-compilation-principles-2" class="outline-chapter" data-keys="计算图、graph ir、使用者">
+<summary><span>2</span><strong>计算图中的值、依赖与执行顺序</strong><small>正文</small></summary>
+<p class="chapter-points">操作、结果与操作数位置 · 返回也是一次使用 · 表达式树与共享子图 · 拓扑次序与值的存活 · 读写、分支和循环带来的次序约束</p>
+
+- 正文　[计算图中的定义、使用与使用者](../../book/courses/compilation-principles/values.md)
+- 正文　[计算图中的共享与重复计算](../../book/courses/compilation-principles/sharing.md)
+- 正文　[拓扑序与中间值的生存期](../../book/courses/compilation-principles/schedule.md)
+- 正文　[内存依赖、控制依赖与循环携带依赖](../../book/courses/compilation-principles/order.md)
 
 </details>
 
-<p id="topic-compilation-principles-3" class="outline-topic"><span>改写与融合</span></p>
+<details id="chapter-compilation-principles-3" class="outline-chapter" data-keys="模型捕获、图捕获、图中断">
+<summary><span>3</span><strong>计算图捕获、路径条件与执行恢复</strong><small>正文</small></summary>
+<p class="chapter-points"><b>程序的边界</b>　模型函数里的张量运算与宿主计算 · 构图、跟踪与显式控制流 · 函数参数、常量与外部状态</p>
+<p class="chapter-points"><b>一次执行能代表哪些输入</b>　形状分支与数据分支 · 一条路径遗漏的行为 · 检查条件与回到宿主执行的位置 · 与下一段图交接的值和写入</p>
 
-<details id="chapter-compilation-principles-5" class="outline-chapter" data-keys="">
-<summary><span>5</span><strong>改写规则与优化次序</strong><small>规划中</small></summary>
-<p class="chapter-points">常量折叠和分解 · 等值计算的合并 · 两个结果能否共用空间 · 规则相互影响 · 改写后重做哪些分析</p>
-
-</details>
-
-<details id="chapter-compilation-principles-6" class="outline-chapter" data-keys="图融合">
-<summary><span>6</span><strong>图融合与中间结果</strong><small>规划中</small></summary>
-<p class="chapter-points">两次计算之间传了什么 · 合成一个函数以后 · 一个值有两个使用者 · 调用者也要取回中间结果 · 估计收益时应该数什么 · 回到一份真实编译产物 · 分别核对融合区域、循环中的生产位置与真实分配</p>
+- 正文　[显式构图与 Python 运算跟踪](../../book/courses/compilation-principles/record.md)
+- 正文　[路径条件与计算图的适用范围](../../book/courses/compilation-principles/guards.md)
+- 正文　[PyTorch 如何捕获带形状分支的程序](../../book/courses/compilation-principles/capture.md)
+- 正文　[数据依赖分支、图中断与执行恢复](../../book/courses/compilation-principles/resume.md)
 
 </details>
 
-<p id="topic-compilation-principles-4" class="outline-topic"><span>从算子实现到运行时</span></p>
+<p id="topic-compilation-principles-2" class="outline-topic"><span>张量操作的含义</span><a href="#course-compilation-principles">回到课首 ↑</a></p>
 
-<details id="chapter-compilation-principles-7" class="outline-chapter" data-keys="">
-<summary><span>7</span><strong>库调用、循环生成与分块执行</strong><small>规划中</small></summary>
-<p class="chapter-points">库接口能实现的范围 · 从下标导出循环 · 归约初值和更新 · 分块、尾部与并行执行 · 目标不支持时的选择 · 把分块写在程序里、放入独立调度或交给后端推导时，还有哪些自由</p>
+<details id="chapter-compilation-principles-4" class="outline-chapter" data-keys="张量的阶、rank">
+<summary><span>4</span><strong>张量算子的索引与归约语义</strong><small>正文</small></summary>
+<p class="chapter-points"><b>一条图边上的整张表</b>　标量、形状、轴与空域 · 逐点取值、转置与广播 · 复合操作的取值关系</p>
+<p class="chapter-points"><b>多项贡献与归约</b>　点积和收缩轴 · 初值、更新与空归约 · 一格减去整行最大值 · 用两行只差一个元素的输入检验依赖</p>
 
-</details>
-
-<details id="chapter-compilation-principles-8" class="outline-chapter" data-keys="物化">
-<summary><span>8</span><strong>从逻辑值到可写存储</strong><small>规划中</small></summary>
-<p class="chapter-points">从坐标到地址 · 视图、复制和可见写入 · 旧值的最后一次读取 · 相邻求和的正序与逆序覆盖 · 函数边界、所有权和释放</p>
-
-</details>
-
-<details id="chapter-compilation-principles-9" class="outline-chapter" data-keys="特化">
-<summary><span>9</span><strong>特化、运行时分派与程序复用</strong><small>规划中</small></summary>
-<p class="chapter-points">已知条件与特化 · 版本选择和检查 · 参数打包、分派与完成 · 新输入能否复用已有程序 · 区分调用返回、数据可读和允许覆盖三个时刻</p>
+- 正文　[张量的形状与坐标域](../../book/courses/compilation-principles/domain.md)
+- 正文　[逐点运算、转置与广播的取值规则](../../book/courses/compilation-principles/indexing.md)
+- 正文　[归约的贡献项、初值与空轴](../../book/courses/compilation-principles/reduction.md)
+- 正文　[减去行最大值时，每个输出依赖哪些输入](../../book/courses/compilation-principles/row-maximum.md)
+- 正文　[argmax 归约如何处理并列最大值](../../book/courses/compilation-principles/argmax.md)
 
 </details>
 
-<p id="topic-compilation-principles-5" class="outline-topic"><span>综合应用与变式</span></p>
+<details id="chapter-compilation-principles-5" class="outline-chapter" data-keys="形状传播、形状推断">
+<summary><span>5</span><strong>形状关系与静态推断</strong><small>正文</small></summary>
+<p class="chapter-points"><b>从局部规则到整张图</b>　矩阵乘的收缩维 · 单向扩展与双向广播 · 长度 0 和 1 · 下游要求怎样约束上游</p>
+<p class="chapter-points"><b>未定的维度</b>　符号相等与条件分支 · 证明成立、证明冲突与尚待检查 · 输入形状能决定的长度与需要看数据的长度</p>
 
-<details id="chapter-compilation-principles-10" class="outline-chapter" data-keys="">
-<summary><span>10</span><strong>筛选与压缩怎样生成动态长度的输出</strong><small>规划中</small></summary>
-<p class="chapter-points">输出协议与稳定顺序 · 把掩码转成计数和位置 · 两种分配办法 · 检查空输入与全不选 · 只返回总和时哪些中间量能够消去 · 由前缀和证明有效位置互异、覆盖与顺序保持</p>
+- 正文　[计算图的形状推断与输入约束](../../book/courses/compilation-principles/shape-rules.md)
+- 正文　[单向扩展、双向广播与反向形状约束](../../book/courses/compilation-principles/broadcast.md)
+- 正文　[torch.export 的符号维度与入口检查](../../book/courses/compilation-principles/symbolic.md)
+- 正文　[布尔筛选的输出长度为何依赖数据](../../book/courses/compilation-principles/mask-shape.md)
+
+</details>
+
+<details id="chapter-compilation-principles-6" class="outline-chapter" data-keys="精度">
+<summary><span>6</span><strong>元素类型、累加与数值语义</strong><small>正文</small></summary>
+<p class="chapter-points"><b>不同位置的类型</b>　存储类型、运算类型、累加器与结果转换 · 窄整数乘加和溢出 · 归约树与舍入次序</p>
+<p class="chapter-points"><b>改写的数值边界</b>　平移一整行后再减最大值 · 有限输入上的舍入反例 · 无穷大、NaN 与并列最大值 · 逐位要求与允许误差的接口</p>
+
+- 正文　[整数点积的乘积、累加与写回类型](../../book/courses/compilation-principles/precision.md)
+- 正文　[FP32 的间距、舍入与融合乘加](../../book/courses/compilation-principles/rounding.md)
+- 正文　[减去行最大值之前，能否消去共同偏移](../../book/courses/compilation-principles/shift.md)
+- 正文　[浮点归约树与求值次序](../../book/courses/compilation-principles/trees.md)
+- 正文　[数值误差界与比较标准](../../book/courses/compilation-principles/numerical-contract.md)
+
+</details>
+
+<p id="topic-compilation-principles-3" class="outline-topic"><span>静态分析与图变换</span><a href="#course-compilation-principles">回到课首 ↑</a></p>
+
+<details id="chapter-compilation-principles-7" class="outline-chapter" data-keys="静态分析、区间分析、别名分析">
+<summary><span>7</span><strong>保守分析、区间推理与存储依赖</strong><small>正文</small></summary>
+<p class="chapter-points"><b>可能取值与必然性质</b>　常量、区间与条件细化 · 合流丢失的关联 · 分析结果适用的程序点</p>
+<p class="chapter-points"><b>读写范围与干扰</b>　元素集合与包围区间 · 共享存储上的偶数格与奇数格 · 可能冲突、真实冲突与补充检查</p>
+
+- 正文　[程序点、可达状态与区间推理](../../book/courses/compilation-principles/facts.md)
+- 正文　[分支合流与丢失的形状关联](../../book/courses/compilation-principles/join.md)
+- 正文　[怎样用读写集合判断存储冲突](../../book/courses/compilation-principles/interference.md)
+- 正文　[LLVM 别名分析与冗余加载消除](../../book/courses/compilation-principles/alias-llvm.md)
+- 正文　[怎样证明消去行偏移不改变 FP32 结果](../../book/courses/compilation-principles/prove-shift.md)
+
+</details>
+
+<details id="chapter-compilation-principles-8" class="outline-chapter" data-keys="图改写">
+<summary><span>8</span><strong>图改写的前提与次序</strong><small>正文</small></summary>
+<p class="chapter-points"><b>局部替换</b>　匹配与条件证明 · 前向改写与求导限制 · 常量折叠、代数消去与结果替换 · 多结果、错误与可见写入 · 公共子表达式能共享到哪一步</p>
+<p class="chapter-points"><b>一组规则的执行</b>　算子分解暴露的新机会 · 丢失的库匹配 · 更新使用关系与失效的分析 · 终止与合流性</p>
+<p class="chapter-points"><b>证明覆盖的输入</b>　切片与动态更新的一维证明和二维反例 · 归约下标的对应关系</p>
+
+- 正文　[图改写的模式、前提与替换范围](../../book/courses/compilation-principles/pattern.md)
+- 正文　[在 PyTorch FX 中替换结果与清理死节点](../../book/courses/compilation-principles/fx-rewrite.md)
+- 正文　[公共子表达式消除与可观察的副作用](../../book/courses/compilation-principles/sharing-results.md)
+- 正文　[常量折叠、算子分解与规则次序](../../book/courses/compilation-principles/rewrite-order.md)
+- 正文　[一维张量的改写证明能否推广到高维](../../book/courses/compilation-principles/rank-proof.md)
+
+</details>
+
+<details id="chapter-compilation-principles-9" class="outline-chapter" data-keys="图融合、融合">
+<summary><span>9</span><strong>子图划分与图融合的合法性</strong><small>正文</small></summary>
+<p class="chapter-points"><b>从图中取出一段程序</b>　跨界输入、内部使用和外部输出 · 多输出融合 · 缩点无环与连续拓扑序 · 多组冲突 · 拆分与复制</p>
+<p class="chapter-points"><b>融合之后还要决定什么</b>　区域接口、生成函数与实际调用 · 同一函数里的多段循环与读写 · 后端拒绝候选的原因</p>
+
+- 正文　[如何确定融合子图的输入和输出](../../book/courses/compilation-principles/boundary.md)
+- 正文　[子图融合的无环条件与拓扑序](../../book/courses/compilation-principles/contraction.md)
+- 正文　[拆分、扩大子图与复制生产者](../../book/courses/compilation-principles/fusion-choices.md)
+- 正文　[用 PyTorch FX 提取子函数并恢复返回顺序](../../book/courses/compilation-principles/extract.md)
+- 正文　[Inductor 融合循环中的重算与写回](../../book/courses/compilation-principles/fused-loops.md)
+
+</details>
+
+<p id="topic-compilation-principles-4" class="outline-topic"><span>算子实现与计算调度</span><a href="#course-compilation-principles">回到课首 ↑</a></p>
+
+<details id="chapter-compilation-principles-10" class="outline-chapter" data-keys="算子降低、matmul、归约初始化">
+<summary><span>10</span><strong>从张量操作到库调用和循环</strong><small>正文</small></summary>
+<p class="chapter-points"><b>选择已有实现</b>　矩阵乘加偏置的库接口 · 数据类型、布局、附加计算与工作区 · 格式转换、分解与后备实现</p>
+<p class="chapter-points"><b>生成实现</b>　从坐标域构造循环 · 归约初始化的位置 · 循环变量与计算坐标 · 计算定义、独立调度与显式块程序</p>
+
+- 正文　[矩阵乘加的实现选择与返回要求](../../book/courses/compilation-principles/lowering.md)
+- 正文　[从 torch.addmm 看矩阵布局与输入复制](../../book/courses/compilation-principles/addmm.md)
+- 正文　[归约循环的生成与循环不变式](../../book/courses/compilation-principles/reduction-loop.md)
+- 正文　[TensorIR 的计算块与循环调度](../../book/courses/compilation-principles/tensor-block.md)
+
+</details>
+
+<details id="chapter-compilation-principles-11" class="outline-chapter" data-keys="循环分块、数据竞争">
+<summary><span>11</span><strong>分块、并行与归约次序</strong><small>正文</small></summary>
+<p class="chapter-points"><b>一次分块的完整推导</b>　整除分解与唯一覆盖 · 尾块的读写保护 · 输出块与归约块 · 部分和的初始化及合并</p>
+<p class="chapter-points"><b>并行执行条件</b>　独立输出与共享更新 · 线程间传递与同步范围 · 片上容量和无法同时驻留的块</p>
+
+- 正文　[列分块怎样覆盖每一列并保护尾块](../../book/courses/compilation-principles/tile-domain.md)
+- 正文　[循环重排与块内复用](../../book/courses/compilation-principles/tile-order.md)
+- 正文　[归约分块与部分和的合并](../../book/courses/compilation-principles/split-reduction.md)
+- 正文　[并行循环的独立性与数据竞争](../../book/courses/compilation-principles/parallel-updates.md)
+- 正文　[跨块归约的同步与驻留条件](../../book/courses/compilation-principles/row-join.md)
+
+</details>
+
+<details id="chapter-compilation-principles-12" class="outline-chapter" data-keys="物化、中间值、重计算">
+<summary><span>12</span><strong>中间值的保存与重算</strong><small>正文</small></summary>
+<p class="chapter-points"><b>计算位置与取值范围</b>　逐点消费、相邻窗口与整行归约 · 内联、按行计算与整表计算 · 计算位置和存储位置的分离</p>
+<p class="chapter-points"><b>两次扫描之间保留什么</b>　逐格重算的工作量与单遍读取的信息下界 · 输出空间暂存 · 多交付一个结果 · 固定分组的存储预算 · 矩阵乘加与逐元素加法的四份生成程序</p>
+
+- 正文　[生产者的计算位置与存储范围](../../book/courses/compilation-principles/producer-placement.md)
+- 正文　[两遍扫描的重算次数与信息下界](../../book/courses/compilation-principles/two-passes.md)
+- 正文　[借用输出空间暂存中间值](../../book/courses/compilation-principles/output-space.md)
+- 正文　[按块重算时的存储预算](../../book/courses/compilation-principles/grouped-recompute.md)
+- 正文　[Inductor 如何保存、重算或覆盖中间结果](../../book/courses/compilation-principles/matrix-paths.md)
+
+</details>
+
+<p id="topic-compilation-principles-5" class="outline-topic"><span>存储、调用与执行次序</span><a href="#course-compilation-principles">回到课首 ↑</a></p>
+
+<details id="chapter-compilation-principles-13" class="outline-chapter" data-keys="步长、视图、虚拟张量">
+<summary><span>13</span><strong>布局、视图与地址映射</strong><small>正文</small></summary>
+<p class="chapter-points"><b>逻辑坐标与物理位置</b>　基址、偏移、步长和元素宽度 · 转置与切片 · 广播产生的重复地址 · 形状相同的两种访问</p>
+<p class="chapter-points"><b>数据搬运的去向</b>　视图、显式复制与消费端重索引 · 连续存储要求 · 多个物理对象组成的逻辑张量</p>
+
+- 正文　[从张量坐标到存储地址](../../book/courses/compilation-principles/addresses.md)
+- 正文　[切片、转置与步长的复合](../../book/courses/compilation-principles/view-composition.md)
+- 正文　[广播、别名与重叠地址](../../book/courses/compilation-principles/overlap.md)
+- 正文　[连续布局、展平与显式复制](../../book/courses/compilation-principles/compact-layout.md)
+- 正文　[拼接的索引映射与虚拟张量](../../book/courses/compilation-principles/virtual-concat.md)
+
+</details>
+
+<details id="chapter-compilation-principles-14" class="outline-chapter" data-keys="原地更新、峰值空间、内存规划、内存复用、缓冲化">
+<summary><span>14</span><strong>原地更新、缓冲化与内存规划</strong><small>正文</small></summary>
+<p class="chapter-points"><b>覆盖一份旧值</b>　外部观察与写权限 · 旧内容的最后一次读取 · 相邻求和的正序、逆序与并行写 · 用输出数组保存中间结果</p>
+<p class="chapter-points"><b>不同对象复用空间</b>　别名与有效生存期 · 临时区、输出与库工作区 · 峰值空间 · 释放与所有权移交</p>
+
+- 正文　[相邻求和的原地更新与迭代方向](../../book/courses/compilation-principles/in-place.md)
+- 正文　[输出暂存、跨行别名与写权限](../../book/courses/compilation-principles/write-rights.md)
+- 正文　[MLIR 缓冲化的原地更新与复制](../../book/courses/compilation-principles/bufferization.md)
+- 正文　[分支执行次序与峰值内存](../../book/courses/compilation-principles/peak-memory.md)
+- 正文　[缓冲区生存期与连续内存分配](../../book/courses/compilation-principles/arena.md)
+
+</details>
+
+<details id="chapter-compilation-principles-15" class="outline-chapter" data-keys="任务偏序、异步执行">
+<summary><span>15</span><strong>主机调用、异步执行与同步</strong><small>正文</small></summary>
+<p class="chapter-points"><b>组装可调用的程序</b>　参数与形状描述 · 输出由谁分配 · 库与生成函数的衔接 · 多个结果的打包</p>
+<p class="chapter-points"><b>从顺序到偏序</b>　提交、依赖和等待 · 传输与计算的重叠 · 函数返回、结果可读与空间可复用的时刻</p>
+
+- 正文　[C 调用中的张量描述符与参数检查](../../book/courses/compilation-principles/entry.md)
+- 正文　[TVM 如何为双输出函数分配并返回结果](../../book/courses/compilation-principles/return-path.md)
+- 正文　[异步任务的偏序与等待条件](../../book/courses/compilation-principles/task-order.md)
+- 正文　[CUDA 跨流同步与读写次序](../../book/courses/compilation-principles/cuda-events.md)
+- 正文　[跨批传输的重叠与缓冲区复用](../../book/courses/compilation-principles/pipeline-space.md)
+
+</details>
+
+<p id="topic-compilation-principles-6" class="outline-topic"><span>多版本编译与实现选择</span><a href="#course-compilation-principles">回到课首 ↑</a></p>
+
+<details id="chapter-compilation-principles-16" class="outline-chapter" data-keys="特化、guard、重编译">
+<summary><span>16</span><strong>特化、守卫与运行时分派</strong><small>正文</small></summary>
+<p class="chapter-points"><b>适用的输入集合</b>　静态与动态维度 · 连续布局与通用步长 · 一个版本覆盖的范围 · 重叠条件、遗漏输入与后备路径</p>
+<p class="chapter-points"><b>一串实际请求</b>　提前编译与按需编译 · 缓存命中与重新编译 · 失败检查前已发生的效果 · 参数更新与假设失效</p>
+<p class="chapter-points"><b>为一类计算自动选择实现</b>　识别归约与逐点计算的组合 · 根据输出约定选择保存或重算 · 生成循环、检查实参并按约定交付</p>
+
+- 正文　[用列数与步长特化循环](../../book/courses/compilation-principles/specialization.md)
+- 正文　[有序分派的安全性与覆盖性](../../book/courses/compilation-principles/ordered-guards.md)
+- 正文　[拼接窗口的分派与缓存条件](../../book/courses/compilation-principles/window-versions.md)
+- 正文　[PyTorch 的版本复用与重编译](../../book/courses/compilation-principles/version-trace.md)
+- 正文　[识别 FX 图中的行归约，选择保存或重算](../../book/courses/compilation-principles/graph-plan.md)
+- 正文　[FX 图的代码生成与 C 函数复用](../../book/courses/compilation-principles/native-dispatch.md)
+
+</details>
+
+<details id="chapter-compilation-principles-17" class="outline-chapter" data-keys="实现选择、关键路径、roofline、盈亏平衡、版本缓存、性能建模">
+<summary><span>17</span><strong>性能建模、测量与版本选择</strong><small>正文</small></summary>
+<p class="chapter-points"><b>比较同一任务的实现</b>　有用计算与重复计算 · 临时空间、逻辑读写与实际流量 · 并行度与关键路径 · 候选的资源限制</p>
+<p class="chapter-points"><b>为一组请求选择版本</b>　准备成本与执行成本 · 盈亏平衡点 · 负载分布与留出测量 · 从预测失误追查遗漏的代价 · 为行最大值扩展编译器（选做）</p>
+
+- 正文　[两遍扫描的工作量与数组读写](../../book/courses/compilation-principles/source-cost.md)
+- 正文　[关键路径、并行度与 Roofline 性能上界](../../book/courses/compilation-principles/resource-bounds.md)
+- 正文　[在 CPU 上比较保存与重算](../../book/courses/compilation-principles/cpu-comparison.md)
+- 正文　[从 x86 反汇编核对实际重算次数](../../book/courses/compilation-principles/machine-loop.md)
+- 正文　[特化的准备成本与盈亏平衡点](../../book/courses/compilation-principles/break-even.md)
+- 正文　[版本缓存、请求次序与重编译代价](../../book/courses/compilation-principles/version-cache.md)
+- 正文　[拼接结果何时值得物化](../../book/courses/compilation-principles/materialize.md)
+
+</details>
+
+<p id="topic-compilation-principles-7" class="outline-topic"><span>带状态的模型与动态长度输出</span><a href="#course-compilation-principles">回到课首 ↑</a></p>
+
+<details id="chapter-compilation-principles-18" class="outline-chapter" data-keys="权重打包、输入梯度、自动微分、激活检查点、重算调度、checkmate">
+<summary><span>18</span><strong>跨调用状态、梯度计算与激活重算</strong><small>正文</small></summary>
+<p class="chapter-points"><b>重新调用同一层</b>　程序、参数内容与打包权重的生存期 · 保留下来的前一次输出 · 同一份代码处理新权重</p>
+<p class="chapter-points"><b>从前向计算到一次更新</b>　状态转移与输出独立性 · 反向需要的旧激活 · 自动微分中零梯度与未使用参数对更新的影响 · 随机状态与检查点 · 重算调度的空间下界 · 训练步交付的结果和新状态 · 连续两步揭露的错误</p>
+
+- 正文　[参数更新后的代码、权重副本与旧输出](../../book/courses/compilation-principles/weights.md)
+- 正文　[可变缓冲区与跨调用的状态传递](../../book/courses/compilation-principles/state-transition.md)
+- 正文　[一次训练更新里的旧参数与输入梯度](../../book/courses/compilation-principles/training-step.md)
+- 正文　[矩阵乘法的反向传播与原地修改检查](../../book/courses/compilation-principles/matrix-gradients.md)
+- 正文　[激活检查点与随机状态的恢复](../../book/courses/compilation-principles/checkpoint.md)
+- 正文　[重算调度与峰值内存的下界](../../book/courses/compilation-principles/rematerialization.md)
+
+</details>
+
+<details id="chapter-compilation-principles-19" class="outline-chapter" data-keys="动态输出、前缀和、排他前缀、流压缩、前缀扫描">
+<summary><span>19</span><strong>稳定筛选与动态输出的交付</strong><small>正文</small></summary>
+<p class="chapter-points"><b>由数据决定长度</b>　紧凑值与有效长度 · 掩码、排他前缀与写入位置 · 树形扫描与块偏移 · 唯一性、完整覆盖与稳定顺序 · 空输入及全不选</p>
+<p class="chapter-points"><b>从算法到接口</b>　先计数再分配和按上界预留 · 重算谓词的条件 · 主机需要长度的时刻与设备交接 · 调用者只要汇总值时的另一份程序 · 多批筛选的独立实践</p>
+
+- 正文　[稳定筛选的顺序语义与并行写入](../../book/courses/compilation-principles/stable-selection.md)
+- 正文　[排他前缀和如何保证稳定写入](../../book/courses/compilation-principles/exclusive-prefix.md)
+- 正文　[并行前缀扫描的树形算法与分块](../../book/courses/compilation-principles/tree-scan.md)
+- 正文　[动态输出的精确分配与借用期限](../../book/courses/compilation-principles/selection-storage.md)
+- 正文　[GPU 筛选中的长度回传与跨流交付](../../book/courses/compilation-principles/device-selection.md)
+- 正文　[筛选与归约融合后，哪些计算可以消失](../../book/courses/compilation-principles/filtered-sum.md)
+- 正文　[结课实践　有限容量下的多批筛选](../../book/courses/compilation-principles/delivery-project.md)
 
 </details>
 
 </details>
 
-<details id="course-tensor-algebra" class="outline-course" data-keys="张量计算、坐标、广播、收缩、重索引">
-<summary>张量代数与计算语义 <small>· 9 章</small></summary>
+<details id="course-tensor-algebra" class="outline-course" data-keys="张量计算">
+<summary>张量代数与计算语义 <small>· 19 章</small></summary>
 
-张量与坐标、重索引、归约、线性与多线性代数、对偶与伴随、收缩、间接访问和组合语义
+坐标与归约、线性映射与信息恢复、对偶与伴随、张量积与分解秩、指标消去、半环和图上的差分　[进入课程](../courses/tensor-algebra/index.md)
 
-<p id="topic-tensor-algebra-1" class="outline-topic"><span>坐标映射与归约</span></p>
+<nav class="topic-jumps" aria-label="张量代数与计算语义的专题"><a href="#topic-tensor-algebra-1">坐标、读取与归约</a><a href="#topic-tensor-algebra-2">线性映射与信息恢复</a><a href="#topic-tensor-algebra-3">多线性映射与张量积</a><a href="#topic-tensor-algebra-4">指标语言与收缩次序</a><a href="#topic-tensor-algebra-5">改变代数与计算条件</a></nav>
 
-<details id="chapter-tensor-algebra-1" class="outline-chapter" data-keys="">
-<summary><span>1</span><strong>坐标、轴与取值函数</strong><small>规划中</small></summary>
-<p class="chapter-points">有限集合和笛卡尔积 · 标量与单元素向量 · 空轴 · 轴的含义为何不能由形状决定</p>
+<p id="topic-tensor-algebra-1" class="outline-topic"><span>坐标、读取与归约</span><a href="#course-tensor-algebra">回到课首 ↑</a></p>
 
-</details>
+<details id="chapter-tensor-algebra-1" class="outline-chapter" data-keys="坐标">
+<summary><span>1</span><strong>数组的坐标域与取值</strong><small>正文</small></summary>
+<p class="chapter-points">同形数组的轴含义与逐点对齐 · 坐标域和取值函数 · 标量、单元素向量与空数组 · 沿空轴求和</p>
 
-<details id="chapter-tensor-algebra-2" class="outline-chapter" data-keys="">
-<summary><span>2</span><strong>重索引与广播</strong><small>规划中</small></summary>
-<p class="chapter-points">由输出坐标反推输入 · 映射复合 · 转置、切片、拼接和重塑 · 长度一与空轴的广播</p>
-
-</details>
-
-<details id="chapter-tensor-algebra-3" class="outline-chapter" data-keys="归约">
-<summary><span>3</span><strong>归约与贡献集合</strong><small>规划中</small></summary>
-<p class="chapter-points">从一个来源到一组贡献 · 初值与单位元 · 空集合和空归约 · 保持顺序的分段合并 · 何时允许改变次序 · 合并重复索引时的计数 · 用非交换的合并操作区分换括号和换顺序</p>
+- 正文　[张量的轴与逐点运算](../../book/courses/tensor-algebra/axes/roles.md)
+- 正文　[形状、坐标域与数组的取值函数](../../book/courses/tensor-algebra/axes/domain.md)
+- 正文　[标量、单元素向量与空数组](../../book/courses/tensor-algebra/axes/empty.md)
 
 </details>
 
-<p id="topic-tensor-algebra-2" class="outline-topic"><span>线性映射与伴随</span></p>
+<details id="chapter-tensor-algebra-2" class="outline-chapter" data-keys="广播、重索引、原像、可逆重排、重塑">
+<summary><span>2</span><strong>重索引、映射复合与可逆性</strong><small>正文</small></summary>
+<p class="chapter-points">转置与切片的下标代入 · 原像、输入恢复与输出可达 · 重塑和拼接的来源映射 · 广播中的长度一与空轴</p>
 
-<details id="chapter-tensor-algebra-4" class="outline-chapter" data-keys="">
-<summary><span>4</span><strong>线性映射与矩阵</strong><small>规划中</small></summary>
-<p class="chapter-points">向量空间和基 · 从基向量的像推导矩阵 · 复合与矩阵乘法 · 换基与坐标约定</p>
-
-</details>
-
-<details id="chapter-tensor-algebra-5" class="outline-chapter" data-keys="伴随、对偶">
-<summary><span>5</span><strong>对偶映射、内积与伴随</strong><small>规划中</small></summary>
-<p class="chapter-points">用线性泛函描述一次观察 · 从对偶映射推到伴随 · 实内积空间中标准正交基下的转置 · 由内积恒等式推导广播的反向求和 · 用重复索引检验原像累加 · 在非正交基下核对转置与伴随的区别</p>
+- 正文　[转置与切片的坐标映射如何复合](../../book/courses/tensor-algebra/reindex/compose.md)
+- 正文　[原像、重复读取与信息恢复](../../book/courses/tensor-algebra/reindex/fibres.md)
+- 正文　[数组重塑与拼接的下标映射](../../book/courses/tensor-algebra/reindex/ordinal.md)
+- 正文　[广播的坐标投影与空轴](../../book/courses/tensor-algebra/reindex/broadcast.md)
 
 </details>
 
-<p id="topic-tensor-algebra-3" class="outline-topic"><span>张量积与指标收缩</span></p>
+<details id="chapter-tensor-algebra-3" class="outline-chapter" data-keys="gather、scatter、滑动窗口">
+<summary><span>3</span><strong>间接索引、滑动窗口与写入冲突</strong><small>正文</small></summary>
+<p class="chapter-points">gather 的两次读取 · 越界语义与下标代入的前提 · 滑动窗口的覆盖次数与区间近似 · scatter 的重复目标与写入规则</p>
 
-<details id="chapter-tensor-algebra-6" class="outline-chapter" data-keys="张量积">
-<summary><span>6</span><strong>从双线性到张量积</strong><small>规划中</small></summary>
-<p class="chapter-points">分别展开两个变量 · 由基向量对构造张量积 · 多线性映射 · 分量和维度 · 从双线性映射到张量积上的线性映射，说明存在性与唯一性</p>
-
-</details>
-
-<details id="chapter-tensor-algebra-7" class="outline-chapter" data-keys="einsum">
-<summary><span>7</span><strong>指标收缩与矩阵链的计算次序</strong><small>规划中</small></summary>
-<p class="chapter-points">配对与自由指标 · 外积、矩阵乘法和一般收缩 · einsum 如何约定求和 · 矩阵链的两种结合次序 · 比较乘法次数和中间规模 · 区分自由指标、求和指标和中间结果的尺寸</p>
+- 正文　[间接索引与 gather 的两次读取](../../book/courses/tensor-algebra/indirect/gather.md)
+- 正文　[越界语义与下标代入的安全条件](../../book/courses/tensor-algebra/indirect/bounds.md)
+- 正文　[滑动窗口的读取范围与覆盖次数](../../book/courses/tensor-algebra/indirect/windows.md)
+- 正文　[scatter 的目标冲突与更新次序](../../book/courses/tensor-algebra/indirect/scatter.md)
 
 </details>
 
-<p id="topic-tensor-algebra-4" class="outline-topic"><span>间接访问与代数结构</span></p>
+<details id="chapter-tensor-algebra-4" class="outline-chapter" data-keys="归约、左折叠、前缀扫描、argmax">
+<summary><span>4</span><strong>归约、前缀扫描与反向累加</strong><small>正文</small></summary>
+<p class="chapter-points">贡献序列、左折叠与空归约 · 分段边界、前缀扫描与区间查询 · 按原像反向累加 · 并列最大值的下标与次数</p>
 
-<details id="chapter-tensor-algebra-8" class="outline-chapter" data-keys="">
-<summary><span>8</span><strong>邻域、间接访问与重复索引</strong><small>规划中</small></summary>
-<p class="chapter-points">卷积的边界与步长 · gather、scatter 和重复索引 · 沿原像累加 · 从复合运算求输入需求</p>
+- 正文　[归约的贡献序列与左折叠](../../book/courses/tensor-algebra/reduce/terms.md)
+- 正文　[分段归约与前缀扫描](../../book/courses/tensor-algebra/reduce/segments.md)
+- 正文　[按原像归约与反向累加](../../book/courses/tensor-algebra/reduce/group.md)
+- 正文　[查表后的 argmax 返回哪个下标](../../book/courses/tensor-algebra/reduce/winner.md)
 
 </details>
 
-<details id="chapter-tensor-algebra-9" class="outline-chapter" data-keys="半环">
-<summary><span>9</span><strong>半环上的张量运算</strong><small>规划中</small></summary>
-<p class="chapter-points">用同一组指标分别做普通乘加、布尔运算与最短路更新 · 半环的分配律和吸收元 · 何时能够跳过缺省项 · 有限精度下需要重审的等式</p>
+<details id="chapter-tensor-algebra-5" class="outline-chapter" data-keys="分段摘要、查询下界">
+<summary><span>5</span><strong>分段合并、等价变换与查询下界</strong><small>正文</small></summary>
+<p class="chapter-points">初值、单位元与归约树 · 分段摘要的充分性与等价类 · 两级分组与次序 · 相邻差分的消去与舍入 · 自适应算法的查询下界</p>
+
+- 正文　[分块归约中的初值与结合律](../../book/courses/tensor-algebra/combine/summary.md)
+- 正文　[怎样判断分段摘要是否足够](../../book/courses/tensor-algebra/combine/state.md)
+- 正文　[两级分组能否合成一次归约](../../book/courses/tensor-algebra/combine/regroup.md)
+- 正文　[相邻差分的消去与浮点反例](../../book/courses/tensor-algebra/combine/differences.md)
+- 正文　[读取范围、值依赖与查询下界](../../book/courses/tensor-algebra/combine/queries.md)
+- 阶段实践一　[分袋加权求和中的重复读取能否合并](../../book/courses/tensor-algebra/combine/bags.md)
+
+</details>
+
+<p id="topic-tensor-algebra-2" class="outline-topic"><span>线性映射与信息恢复</span><a href="#course-tensor-algebra">回到课首 ↑</a></p>
+
+<details id="chapter-tensor-algebra-6" class="outline-chapter" data-keys="读取矩阵">
+<summary><span>6</span><strong>读取矩阵与可辨识的信息</strong><small>正文</small></summary>
+<p class="chapter-points">单点数组与矩阵的列 · 一张表丢掉了哪些变化 · 哪些读数可以同时出现 · 复合读取后的可辨识性 · 固定下标与依赖数据的选择</p>
+
+- 正文　[读取的核与像](../../book/courses/tensor-algebra/linear/differences.md)
+- 正文　[单点数组、基与线性映射的矩阵](../../book/courses/tensor-algebra/linear/columns.md)
+- 正文　[复合读取后还能确定哪些量](../../book/courses/tensor-algebra/linear/recover.md)
+
+</details>
+
+<details id="chapter-tensor-algebra-7" class="outline-chapter" data-keys="对偶">
+<summary><span>7</span><strong>从输出观察推回输入系数</strong><small>正文</small></summary>
+<p class="chapter-points">给各个读数打分 · 同源位置的系数为什么相加 · 两次读取按何种次序推回 · 观察不见的变化与读数约束 · 系数的换基</p>
+
+- 正文　[线性泛函与对偶映射](../../book/courses/tensor-algebra/dual/coefficients.md)
+- 正文　[复合映射的拉回与读数约束](../../book/courses/tensor-algebra/dual/constraints.md)
+- 正文　[向量、矩阵与对偶系数的换基](../../book/courses/tensor-algebra/dual/basis.md)
+
+</details>
+
+<details id="chapter-tensor-algebra-8" class="outline-chapter" data-keys="读取伴随">
+<summary><span>8</span><strong>数组空间的内积与伴随</strong><small>正文</small></summary>
+<p class="chapter-points">点积与 Frobenius 配对 · 从观察系数到代表向量 · 加权误差怎样改变伴随 · 换基与改变内积 · 复数坐标中的共轭</p>
+
+- 正文　[内积与线性泛函的代表向量](../../book/courses/tensor-algebra/adjoint/pairing.md)
+- 正文　[伴随映射与加权内积](../../book/courses/tensor-algebra/adjoint/operator.md)
+- 正文　[伴随的复合、正交与换基](../../book/courses/tensor-algebra/adjoint/composition.md)
+- 正文　[复数内积与共轭转置](../../book/courses/tensor-algebra/adjoint/complex.md)
+
+</details>
+
+<details id="chapter-tensor-algebra-9" class="outline-chapter" data-keys="平均重建">
+<summary><span>9</span><strong>重复读取的伴随与重建</strong><small>正文</small></summary>
+<p class="chapter-points">由原像大小求读取矩阵的秩 · 复制、切片和重复索引的反向累加 · 覆盖次数与左逆 · 不一致的观测与最小二乘 · 投影到可实现的读数</p>
+
+- 正文　[读取矩阵的秩与覆盖范围](../../book/courses/tensor-algebra/reconstruction/rank.md)
+- 正文　[重复索引的伴随与左逆](../../book/courses/tensor-algebra/reconstruction/sum.md)
+- 正文　[不一致读数的最小二乘重建](../../book/courses/tensor-algebra/reconstruction/fit.md)
+- 正文　[正交投影与读取矩阵的广义逆](../../book/courses/tensor-algebra/reconstruction/project.md)
+
+</details>
+
+<details id="chapter-tensor-algebra-10" class="outline-chapter" data-keys="fold、unfold、转置卷积">
+<summary><span>10</span><strong>重叠窗口与卷积的转置</strong><small>正文</small></summary>
+<p class="chapter-points">步长、膨胀和填充决定的窗口 · 窗口展开与重叠相加 · 漏采样时哪些输入无法恢复 · 互相关、卷积与核的方向 · 固定滤波器的转置与输出尺寸 · 当核与信号都能变化 · 一张二维核的两种算法</p>
+
+- 正文　[窗口展开、零填充与覆盖次数](../../book/courses/tensor-algebra/windows/coverage.md)
+- 正文　[窗口展开的伴随与重叠相加](../../book/courses/tensor-algebra/windows/fold.md)
+- 正文　[互相关、卷积与核的方向](../../book/courses/tensor-algebra/windows/correlation.md)
+- 正文　[转置卷积与输出尺寸](../../book/courses/tensor-algebra/windows/transpose.md)
+- 正文　[信号与滤波核的双线性](../../book/courses/tensor-algebra/windows/bilinear.md)
+- 正文　[可分离二维滤波与中间结果复用](../../book/courses/tensor-algebra/windows/separable.md)
+
+</details>
+
+<p id="topic-tensor-algebra-3" class="outline-topic"><span>多线性映射与张量积</span><a href="#course-tensor-algebra">回到课首 ↑</a></p>
+
+<details id="chapter-tensor-algebra-11" class="outline-chapter" data-keys="多线性、张量积">
+<summary><span>11</span><strong>从双线性映射构造张量积</strong><small>规划中</small></summary>
+<p class="chapter-points">从可变滤波器到分别线性 · 为什么拼接两个输入仍不够 · 用基向量对构造空间 · 线性延拓的存在与唯一性 · 泛性质怎样消除选基的影响 · 多个因子的张量积</p>
+
+</details>
+
+<details id="chapter-tensor-algebra-12" class="outline-chapter" data-keys="">
+<summary><span>12</span><strong>张量的坐标与自然收缩</strong><small>规划中</small></summary>
+<p class="chapter-points">从向量与线性泛函构造线性算子 · 对偶因子之间的配对 · 矩阵复合中的中间基如何消去 · 取迹、取对角和内积对坐标的要求 · 映射的张量积与 Kronecker 积</p>
+
+</details>
+
+<details id="chapter-tensor-algebra-13" class="outline-chapter" data-keys="张量秩">
+<summary><span>13</span><strong>简单张量与分解的秩</strong><small>规划中</small></summary>
+<p class="chapter-points">一个外积能表示哪些数组 · 二阶张量的分解秩与矩阵秩 · 展开矩阵给出的秩下界 · 为什么一次矩阵分解还不够 · 可分离滤波器的两种求值 · 双线性算法的乘法次数</p>
+
+</details>
+
+<p id="topic-tensor-algebra-4" class="outline-topic"><span>指标语言与收缩次序</span><a href="#course-tensor-algebra">回到课首 ↑</a></p>
+
+<details id="chapter-tensor-algebra-14" class="outline-chapter" data-keys="einsum">
+<summary><span>14</span><strong>从指标等式读懂 einsum</strong><small>规划中</small></summary>
+<p class="chapter-points">自由指标、约束指标与显式输出 · 共享批轴和跨批求和 · 同一操作数内的对角限制 · 省略号与跨操作数广播 · 空维、标量与输出排列</p>
+
+</details>
+
+<details id="chapter-tensor-algebra-15" class="outline-chapter" data-keys="收缩">
+<summary><span>15</span><strong>收缩中的读取、累加与伴随</strong><small>规划中</small></summary>
+<p class="chapter-points">一次贡献的坐标和三个操作数的读映射 · 由输出映射区分并行轴与归约轴 · 在 Linalg 和循环中定位初值 · 固定其余因子求一个输入的伴随 · 对角嵌入和广播求和</p>
+
+</details>
+
+<details id="chapter-tensor-algebra-16" class="outline-chapter" data-keys="变量消元">
+<summary><span>16</span><strong>多因子收缩与指标消去</strong><small>规划中</small></summary>
+<p class="chapter-points">中间结果要保留哪些指标 · 第三个因子仍要用的下标 · 分配律与局部消去的证明 · 矩阵链的两种计算量 · 多返回值和共享中间结果</p>
+
+</details>
+
+<p id="topic-tensor-algebra-5" class="outline-topic"><span>改变代数与计算条件</span><a href="#course-tensor-algebra">回到课首 ↑</a></p>
+
+<details id="chapter-tensor-algebra-17" class="outline-chapter" data-keys="半环">
+<summary><span>17</span><strong>半环上的矩阵乘法</strong><small>规划中</small></summary>
+<p class="chapter-points">和积、布尔可达性与最短路 · 两个单位元与零的吸收律 · 从两段路径到固定长度的路径 · 矩阵乘法结合律的逐项证明 · 重复路径与幂等性</p>
+
+</details>
+
+<details id="chapter-tensor-algebra-18" class="outline-chapter" data-keys="稀疏支撑">
+<summary><span>18</span><strong>缺省值、稀疏支撑与混合归约</strong><small>规划中</small></summary>
+<p class="chapter-points">跳过缺省项需要的等式 · 候选支撑与抵消后的实际支撑 · 重复项何时能合并 · 求和与取最大值的次序 · 浮点零、无穷与重排的反例</p>
+
+</details>
+
+<details id="chapter-tensor-algebra-19" class="outline-chapter" data-keys="图拉普拉斯">
+<summary><span>19</span><strong>从图上的差分到拉普拉斯算子</strong><small>规划中</small></summary>
+<p class="chapter-points">端点读取与关联矩阵 · 由伴随把边上的量送回顶点 · 能量恒等式与连通分量 · 多通道信号的两种收缩次序 · 改变边的方向、权重或可见输出</p>
 
 </details>
 

@@ -1,0 +1,38 @@
+2.7.1+cpu cpu
+x (s1, 4)
+w (4, s2)
+b (s2,)
+matmul (s1, s2)
+add (s1, s2)
+amax (s1, 1)
+sub (s1, s2)
+ranges {s1: VR[2, 6], s2: VR[2, 9]}
+M,N,P (2, 8, 8) source (2, 8)
+  accepted (2, 8)
+M,N,P (2, 8, 1) source (2, 8)
+  rejected Expected input at *args[2].shape[0] to be equal to 8, but got 1
+M,N,P (4, 1, 8) source (4, 8)
+  rejected Expected input at *args[2].shape[0] to be equal to 1, but got 8
+M,N,P (1, 5, 5) source (1, 5)
+  accepted (1, 5)
+M,N,P (7, 5, 5) source (7, 5)
+  rejected Expected input at *args[0].shape[0] to be <= 6, but got 7
+x (s1, 4)
+take (s1,)
+index (u0, 4)
+ranges {u0: VR[0, 6], s1: VR[2, 6]}
+graph():
+    %x : [num_users=1] = placeholder[target=x]
+    %take : [num_users=1] = placeholder[target=take]
+    %index : [num_users=2] = call_function[target=torch.ops.aten.index.Tensor](args = (%x, [%take]), kwargs = {})
+    %sym_size_int_1 : [num_users=3] = call_function[target=torch.ops.aten.sym_size.int](args = (%index, 0), kwargs = {})
+    %sym_constrain_range_for_size_default : [num_users=0] = call_function[target=torch.ops.aten.sym_constrain_range_for_size.default](args = (%sym_size_int_1,), kwargs = {})
+    %ge : [num_users=1] = call_function[target=operator.ge](args = (%sym_size_int_1, 0), kwargs = {})
+    %_assert_scalar_default : [num_users=0] = call_function[target=torch.ops.aten._assert_scalar.default](args = (%ge, Runtime assertion failed for expression u0 >= 0 on node 'ge'), kwargs = {})
+    %le : [num_users=1] = call_function[target=operator.le](args = (%sym_size_int_1, 6), kwargs = {})
+    %_assert_scalar_default_1 : [num_users=0] = call_function[target=torch.ops.aten._assert_scalar.default](args = (%le, Runtime assertion failed for expression u0 <= 6 on node 'le'), kwargs = {})
+    return (index,)
+000 (0, 4) []
+010 (1, 4) [4.0]
+101 (2, 4) [0.0, 8.0]
+111 (3, 4) [0.0, 4.0, 8.0]

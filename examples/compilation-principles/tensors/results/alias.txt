@@ -1,0 +1,16 @@
+Function: fixed: 3 pointers, 0 call sites
+  NoAlias:	i32* %a, i32* %base
+  NoAlias:	i32* %b, i32* %base
+  NoAlias:	i32* %a, i32* %b
+Function: variable: 3 pointers, 0 call sites
+  NoAlias:	i32* %a, i32* %base
+  MayAlias:	i32* %b, i32* %base
+  MayAlias:	i32* %a, i32* %b
+===== Alias Analysis Evaluator Report =====
+  6 Total Alias Queries Performed
+  4 no alias responses (66.6%)
+  2 may alias responses (33.3%)
+  0 partial alias responses (0.0%)
+  0 must alias responses (0.0%)
+  Alias Analysis Evaluator Pointer Alias Summary: 66%/33%/0%/0%
+  Alias Analysis Mod/Ref Evaluator Summary: no mod/ref!

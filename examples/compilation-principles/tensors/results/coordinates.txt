@@ -1,0 +1,11 @@
+shape () coordinates [()]
+shape (1,) coordinates [(0,)]
+shape (0,) coordinates []
+shape (2, 0) coordinates []
+shape (0, 2) coordinates []
+left, reduction, value, (max, index), difference
+((0, 0), [(0, 0), (0, 1), (0, 2), (0, 3)], 3, (4, 3), -1)
+center [[-1, -5, -2, 0], [-1, 0, -1, -1]]
+transposed t[3, 0] = 4
+even (8, 2) odd (8, 1) merged (8, 1)
+empty block None

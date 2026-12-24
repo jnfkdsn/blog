@@ -11,6 +11,13 @@ if set(ENV["labs"]) != set(LABS):
     raise ValueError("Every download must have a starting profile in examples/environments/releases.json")
 
 
+def lab_entries(lab):
+    """Only explicitly listed units get a reader entry. Other includes can be dependencies."""
+    first = dict(title=lab.get("entryTitle", "本单元手册"), folder=lab["include"][0],
+                 command=lab["command"], expect=lab["expect"])
+    return [first, *lab.get("additionalEntries", [])]
+
+
 def published_files(lab):
     # Recover the original Markdown rather than packaging the browser's .md.txt.
     names = set()
@@ -24,28 +31,36 @@ def published_files(lab):
             if file.is_file() and not any(file.is_relative_to(base) for base in excluded):
                 name = file.relative_to(PUBLIC).as_posix()
                 names.add(name[:-4] if name.endswith(".md.txt") else name)
-    if lab["include"][0] + "/README.md" not in names:
-        raise ValueError(f"Missing manual for {lab['title']}")
+    for entry in lab_entries(lab):
+        if entry["folder"] + "/README.md" not in names:
+            raise ValueError(f"Missing manual for {entry['folder']} in {lab['title']}")
     return sorted(names)
 
 
 def package(key, lab, destination):
-    folder = "examples/" + lab["include"][0]
     first = ENV["labs"][key][0]
+    entries = lab_entries(lab)
+    links = ["[课程实验](https://jnfkdsn.github.io/blog/book/labs/)"]
+    steps = []
+    for entry in entries:
+        folder = "examples/" + entry["folder"]
+        links.append(f"[{entry['title']}]({folder}/README.md)")
+        heading = f"## {entry['title']}\n\n" if len(entries) > 1 else ""
+        steps.append(f"{heading}```sh\ncd {folder}\n{entry['command']}\n```\n\n{entry['expect']}")
+
     intro = f"""# {lab['title']}
 
-[课程实验](https://jnfkdsn.github.io/blog/book/labs/) · [本单元手册]({folder}/README.md)
+{' · '.join(links)}
 
 完整解压。以下命令从这份 README 所在目录运行。第一项实验使用 {ENV['profiles'][first]['label']}。
 
 随包提供 [环境矩阵](examples/environments/README.md)和[版本记录](examples/environments/RELEASES.md)（{ENV['edition']}）。如已装 Python，可先在此运行 `python3 examples/environments/check.py --lab {key}` 检查起步条件。扩展实验另选环境。
 
-```sh
-cd {folder}
-{lab['command']}
-```
-
-{lab['expect']}
+"""
+    if len(entries) > 1:
+        intro += "任选一组开始。切换实验组时，先回到这份 README 所在的目录。\n\n"
+    intro += "\n\n".join(steps)
+    intro += """
 
 保留 examples 内的相对路径。手册中指向 docs 的教材链接和另外的实验可在[完整仓库](https://github.com/jnfkdsn/blog)阅读。工具链和外部模型需另行准备。
 """
