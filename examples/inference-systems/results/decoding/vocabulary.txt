@@ -1,0 +1,15 @@
+base 151643 used 48 EOS 151645
+states 51 budgets 21 missing extra empty eos 0 0 319 80
+minimum including EOS 10 final states [24, 26, 48, 50]
+minimum per document [10, 10, 13, 13]
+shortest witness [4913, 99700, 3252, 104318, 2105, 52801, 2105, 2198, 8863, 788, 22, 92, 151645]
+q 0 token and cost [(90, 11), (4913, 10)]
+q 2 token and cost [(161, 11), (5758, 10), (99700, 9)]
+q 5 token and cost [(1, 9), (788, 9), (3252, 8)]
+q 8 token and cost [(160, 10), (6142, 12), (8519, 9), (42411, 11), (56568, 8), (104318, 10), (108386, 7)]
+start 9 []
+start 10 [(4913, '7b22')]
+start 20 [(90, '7b'), (4913, '7b22')]
+7b22 [(161, 'e5'), (5758, 'e58f'), (99700, 'e58fa5')]
+7b22e5 [(237, '8f')]
+7b22e58fa5 [(1, '22'), (788, '223a'), (3252, '223a22')]

@@ -136,6 +136,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [异步执行与正确性](../courses/inference-systems/inflight/dependencies.md)用 `python3 inflight/ledger.py` 检查页的交接，`python3 inflight/replay.py` 复算批次对照。用 CPU 运行 `python3 inflight/window.py` 让两批工作反序完成，再查[逐行结果与 GPU 实验](../../../examples/inference-systems/inflight/README.md)。
 
+[采样、搜索与结构化生成](../courses/inference-systems/decoding/filters.md)可以在 CPU 上复算四条真实生成路径、检验词元掩码，再把束搜索的父行接回两层分页模型。见[实验说明](../../../examples/inference-systems/decoding/README.md)。
+
 <LabEntry name="inference" />
 
 ### 自己写混批取行程序 {#inference-rows}
