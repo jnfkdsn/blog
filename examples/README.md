@@ -47,6 +47,7 @@
 | 张量代数第 6–10 章 | [线性映射与重建](./tensor-algebra/reconstruction/) · [覆盖与转置](./tensor-algebra/reconstruction/results/windows.txt) · [二维滤波](./tensor-algebra/reconstruction/results/filters.txt) | `python3 readings.py` |
 | 张量代数第 11–13 章 | [张量积与分解](./tensor-algebra/products/) · [展平次序](./tensor-algebra/products/results/maps.txt) · [三乘法](./tensor-algebra/products/results/factors.txt) | `python3 maps.py` |
 | 张量代数第 14–16 章 | [指标与收缩](./tensor-algebra/contractions/) · [三次累加](./tensor-algebra/contractions/results/terms.txt) · [生成循环](./tensor-algebra/contractions/results/loops.mlir) | `python3 labels.py` |
+| 张量代数第 17–19 章 | [路径、稀疏值与图信号](./tensor-algebra/algebras/) · [稀疏与浮点](./tensor-algebra/algebras/results/zeros.txt) · [结课验收](./tensor-algebra/algebras/check_project.py) | `python3 walks.py` |
 | 解码与完整前缀重算 | [工作负载](./workloads/decoder/) · [逐步结果](./workloads/decoder/results/trace.json) | `python3 generate.py` |
 | 训练与生成 | [小模型生成](./language-models/generation/) · [Transformer](./language-models/transformer/) | `python3 copying.py` |
 | 分组查询注意力（GQA） | [模型核对](./language-models/checkpoint/) · [分组与梯度](./language-models/checkpoint/results/groups.txt) | `python3 groups.py` 无需下载模型权重 |

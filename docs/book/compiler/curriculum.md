@@ -691,20 +691,36 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-tensor-algebra-5" class="outline-topic"><span>改变代数与计算条件</span><a href="#course-tensor-algebra">回到课首 ↑</a></p>
 
 <details id="chapter-tensor-algebra-17" class="outline-chapter" data-keys="半环">
-<summary><span>17</span><strong>半环上的矩阵乘法</strong><small>规划中</small></summary>
+<summary><span>17</span><strong>半环上的矩阵乘法</strong><small>正文</small></summary>
 <p class="chapter-points">和积、布尔可达性与最短路 · 两个单位元与零的吸收律 · 从两段路径到固定长度的路径 · 矩阵乘法结合律的逐项证明 · 重复路径与幂等性</p>
+
+- 正文　[固定步数的路径计数、可达性与最小代价](../../book/courses/tensor-algebra/semiring/walks.md)
+- 正文　[半环的两种运算与两个单位元](../../book/courses/tensor-algebra/semiring/laws.md)
+- 正文　[半环矩阵乘法结合律的逐项证明](../../book/courses/tensor-algebra/semiring/associative.md)
+- 正文　[矩阵幂与恰好 k 步的游走](../../book/courses/tensor-algebra/semiring/powers.md)
 
 </details>
 
 <details id="chapter-tensor-algebra-18" class="outline-chapter" data-keys="稀疏支撑">
-<summary><span>18</span><strong>缺省值、稀疏支撑与混合归约</strong><small>规划中</small></summary>
+<summary><span>18</span><strong>缺省值、稀疏支撑与混合归约</strong><small>正文</small></summary>
 <p class="chapter-points">跳过缺省项需要的等式 · 候选支撑与抵消后的实际支撑 · 重复项何时能合并 · 求和与取最大值的次序 · 浮点零、无穷与重排的反例</p>
+
+- 正文　[非零支撑、候选位置与数值抵消](../../book/courses/tensor-algebra/support/pattern.md)
+- 正文　[非零缺省值与重复坐标的解码](../../book/courses/tensor-algebra/support/records.md)
+- 正文　[浮点零何时可以从乘积与归约中省略](../../book/courses/tensor-algebra/support/exceptional.md)
+- 正文　[求和与最大值的交换条件](../../book/courses/tensor-algebra/support/mixed.md)
 
 </details>
 
 <details id="chapter-tensor-algebra-19" class="outline-chapter" data-keys="图拉普拉斯">
-<summary><span>19</span><strong>从图上的差分到拉普拉斯算子</strong><small>规划中</small></summary>
+<summary><span>19</span><strong>从图上的差分到拉普拉斯算子</strong><small>正文</small></summary>
 <p class="chapter-points">端点读取与关联矩阵 · 由伴随把边上的量送回顶点 · 能量恒等式与连通分量 · 多通道信号的两种收缩次序 · 改变边的方向、权重或可见输出</p>
+
+- 正文　[图上的差分、关联矩阵与读数一致性](../../book/courses/tensor-algebra/signals/differences.md)
+- 正文　[差分的伴随与图拉普拉斯的逐点计算](../../book/courses/tensor-algebra/signals/divergence.md)
+- 正文　[能量恒等式、半正定性与拉普拉斯的核](../../book/courses/tensor-algebra/signals/energy.md)
+- 正文　[多通道图信号的收缩次序与可见输出](../../book/courses/tensor-algebra/signals/channels.md)
+- 阶段实践三　[多通道时延相关的实现与验证](../../book/courses/tensor-algebra/signals/project.md)
 
 </details>
 

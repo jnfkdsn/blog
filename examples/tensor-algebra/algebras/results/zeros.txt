@@ -1,0 +1,10 @@
+[1, 1] [1, -1] candidates [0, 1] sum 0
+[1, 1] [1, 1] candidates [0, 1] sum 2
+[1, 0] [0, 1] candidates [] sum 0
+one coordinate, two records 25 13
+default 2 18 18
+inf nan skip 7
+signed zero 00000000 skip 80000000
+order [1.0, 1.0, 0.0]
+shared, separate, common [[1, 0], [0, 1]] (1, 2, [])
+shared, separate, common [[1, 1], [0, 1]] (2, 2, [1])

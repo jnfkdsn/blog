@@ -24,7 +24,7 @@ python3 examples/environments/check.py --profile triton
 | `workshop` 独立工程 | `py39` · Python 3.9+ | 图、优化、分配检查用标准库。第 11 项执行生成代码，另查 `native` |
 | `semantics` 程序语义 | `py310` · Python 3.10+ | 运行求值、代换与测试都用标准库 |
 | `mlir` 多层 IR | `mlir` · mlir-opt 20.1.8 | 读名字绑定只需 Python。构建 C++ 工具、对照 CPU 行为用 `mlir-build` |
-| `tensor-algebra` 张量代数 | `py310` · 坐标、归约、线性映射、窗口重建、滤波、张量分解与指标消元 | `library.py` 用 `torch-cpu` 观察索引、窗口、转置卷积与收缩的伴随。`contractions/lower.py` 使用 `mlir` 的工具与运行库 |
+| `tensor-algebra` 张量代数 | `py310` · 坐标、归约、线性映射、窗口重建、滤波、张量分解、指标消元、半环与图信号 | `library.py` 用 `torch-cpu` 观察索引、窗口、转置卷积与收缩的伴随。结课验收 `algebras/check_project.py` 同用 `torch-cpu`。`contractions/lower.py` 使用 `mlir` 的工具与运行库 |
 | `principles` 编译通用原理 | `py310` · 循环生成、跟踪、张量、分析、调度、地址、事件次序、分派、测量复算、状态、扫描与结课实践 | 捕获、符号形状、FX、矩阵库、检查点和状态导出用 `torch-cpu`，Inductor 另需 C++ 编译器，C 入口和本机计时用 `native`，从 FX 生成 C 还用 `torch-cpu`，计算块用 `tvm`，别名分析用 `clang14` 的 `opt-14`，缓冲化用 `mlir`，实机事件对照与筛选交付用 `cuda` 和 NVIDIA GPU |
 | `workloads` 工作负载 | `torch-cpu` · 增量解码 | 全前缀重算与 KV 对照使用同一组随机权重 |
 | `language-models` 语言模型 | `py312` · Python 3.12 标准库 | 训练与分组用 `torch-cpu`，前 18 章的框架对照用 `hf-text` 或 `hf-qwen`。后续按[语言模型选做实验](#lm-options)分别准备局部权重、混合模型、多模态或 Gemma |

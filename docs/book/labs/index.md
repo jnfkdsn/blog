@@ -82,6 +82,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [指标与收缩实验](../../../examples/tensor-algebra/contractions/README.md)提供一个小型指标解释器。对照 [Python 的十二项乘积](../../../examples/tensor-algebra/contractions/results/terms.txt)和[手写的 Linalg 操作](../../../examples/tensor-algebra/contractions/contraction.mlir)，检查每格结果从哪里取到初值。可选的 PyTorch CPU 程序还会核对三份输入各自的伴随。
 
+[路径与图信号实验](../../../examples/tensor-algebra/algebras/README.md)先问[恰好两步](../courses/tensor-algebra/semiring/powers.md)能到哪里，再追踪[图上的差分](../courses/tensor-algebra/signals/differences.md)。在[结课实践](../courses/tensor-algebra/signals/project.md)中独立实现多通道时延相关、伴随和一项改写，配有[固定输入和验收程序](../../../examples/tensor-algebra/algebras/check_project.py)。
+
 <LabEntry name="tensor-algebra" />
 
 ### AI 模型与工作负载分析 {#workloads}

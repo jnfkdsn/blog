@@ -1,0 +1,5 @@
+count by middle [0, 2, 1, 1] exact 4 repeat 0->1 5 up to 5 padded 6
+reach by middle [False, True, True, True] exact True repeat 0->1 True up to True padded True
+min+ by middle [inf, 6, 10, 8] exact 6 repeat 0->1 6 up to 6 padded 6
+max+ by middle [-inf, 9, 10, 8] exact 10 repeat 0->1 10 up to 10 padded 10
+absent as 0, first mismatch (0, 0) inf vs 0

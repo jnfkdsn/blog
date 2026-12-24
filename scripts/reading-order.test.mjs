@@ -59,6 +59,7 @@ test('directory links to published sections and ranks introductory lessons above
   for (const [term, path] of Object.entries({
     读取矩阵: 'linear/', 对偶映射: 'dual/', 加权内积: 'adjoint/',
     最小二乘: 'reconstruction/', 转置卷积: 'windows/transpose',
+    半环: 'semiring/', 最短路: 'semiring/walks', 稀疏: 'support/', 图拉普拉斯: 'signals/',
     省略号: 'indices/', Linalg: 'contract/', 变量消元: 'eliminate/',
     泛性质: 'product/', Kronecker: 'pair/', 展开秩: 'rank/',
   })) {
@@ -408,7 +409,10 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'rank/matrix', 'rank/unfold', 'rank/border', 'rank/separate', 'rank/bilinear', 'rank/certificate',
     'indices/notation', 'indices/diagonal', 'indices/batch', 'indices/library',
     'contract/reads', 'contract/loops', 'contract/pullback', 'contract/repeat',
-    'eliminate/loss', 'eliminate/boundary', 'eliminate/chain', 'eliminate/galley'
+    'eliminate/loss', 'eliminate/boundary', 'eliminate/chain', 'eliminate/galley',
+    'semiring/walks', 'semiring/laws', 'semiring/associative', 'semiring/powers',
+    'support/pattern', 'support/records', 'support/exceptional', 'support/mixed',
+    'signals/differences', 'signals/divergence', 'signals/energy', 'signals/channels', 'signals/project'
   ])
   order('compilation-principles', [
     'layer', 'generate', 'contract', 'calls',

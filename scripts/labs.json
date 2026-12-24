@@ -48,7 +48,7 @@
   },
   "tensor-algebra": {
     "title": "张量代数与计算语义",
-    "include": ["tensor-algebra/coordinates", "tensor-algebra/reconstruction", "tensor-algebra/products", "tensor-algebra/contractions"],
+    "include": ["tensor-algebra/coordinates", "tensor-algebra/reconstruction", "tensor-algebra/products", "tensor-algebra/contractions", "tensor-algebra/algebras"],
     "entryTitle": "第 1–5 章 · 坐标、读取与归约",
     "additionalEntries": [
       {
@@ -68,6 +68,12 @@
         "folder": "tensor-algebra/contractions",
         "command": "python3 labels.py",
         "expect": "用空轴和重复标签检验每一项的坐标。继续运行 python3 terms.py 跟踪旧值，运行 python3 orders.py 核对不同消元次序。"
+      },
+      {
+        "title": "第 17–19 章 · 路径、稀疏值与图信号",
+        "folder": "tensor-algebra/algebras",
+        "command": "python3 walks.py",
+        "expect": "比较同一张图上的计数、可达性和代价。再运行 python3 zeros.py 和 python3 graph.py，观察抵消、方向和权重。结课项目另有验收器。"
       }
     ],
     "command": "python3 trace_read.py",
