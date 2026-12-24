@@ -48,7 +48,7 @@
   },
   "tensor-algebra": {
     "title": "张量代数与计算语义",
-    "include": ["tensor-algebra/coordinates", "tensor-algebra/reconstruction", "tensor-algebra/products"],
+    "include": ["tensor-algebra/coordinates", "tensor-algebra/reconstruction", "tensor-algebra/products", "tensor-algebra/contractions"],
     "entryTitle": "第 1–5 章 · 坐标、读取与归约",
     "additionalEntries": [
       {
@@ -62,6 +62,12 @@
         "folder": "tensor-algebra/products",
         "command": "python3 maps.py",
         "expect": "先按两种坐标顺序检查六个单位表。再用 python3 factors.py 对照可分离核、单精度舍入与三乘法算法。"
+      },
+      {
+        "title": "第 14–16 章 · 指标与收缩",
+        "folder": "tensor-algebra/contractions",
+        "command": "python3 labels.py",
+        "expect": "用空轴和重复标签检验每一项的坐标。继续运行 python3 terms.py 跟踪旧值，运行 python3 orders.py 核对不同消元次序。"
       }
     ],
     "command": "python3 trace_read.py",

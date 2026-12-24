@@ -59,6 +59,7 @@ test('directory links to published sections and ranks introductory lessons above
   for (const [term, path] of Object.entries({
     读取矩阵: 'linear/', 对偶映射: 'dual/', 加权内积: 'adjoint/',
     最小二乘: 'reconstruction/', 转置卷积: 'windows/transpose',
+    省略号: 'indices/', Linalg: 'contract/', 变量消元: 'eliminate/',
     泛性质: 'product/', Kronecker: 'pair/', 展开秩: 'rank/',
   })) {
     assert(directReadings(tensors, term).some(r => r.link.includes('/' + path)), term)
@@ -404,7 +405,10 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'windows/coverage', 'windows/fold', 'windows/correlation', 'windows/transpose', 'windows/bilinear', 'windows/separable',
     'product/pairs', 'product/universal', 'product/canonical',
     'pair/operators', 'pair/composition', 'pair/trace', 'pair/kronecker',
-    'rank/matrix', 'rank/unfold', 'rank/border', 'rank/separate', 'rank/bilinear', 'rank/certificate'
+    'rank/matrix', 'rank/unfold', 'rank/border', 'rank/separate', 'rank/bilinear', 'rank/certificate',
+    'indices/notation', 'indices/diagonal', 'indices/batch', 'indices/library',
+    'contract/reads', 'contract/loops', 'contract/pullback', 'contract/repeat',
+    'eliminate/loss', 'eliminate/boundary', 'eliminate/chain', 'eliminate/galley'
   ])
   order('compilation-principles', [
     'layer', 'generate', 'contract', 'calls',

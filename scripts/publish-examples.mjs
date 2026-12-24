@@ -45,7 +45,7 @@ for (const course of [
   'language-models/depth', 'language-models/prediction', 'language-models/multimodal', 'language-models/deepseek',
   'language-models/research', 'shared',
   'inference-systems',
-  'tensor-algebra/coordinates', 'tensor-algebra/reconstruction', 'tensor-algebra/products',
+  'tensor-algebra/coordinates', 'tensor-algebra/reconstruction', 'tensor-algebra/products', 'tensor-algebra/contractions',
   'compilation-principles/graphs', 'compilation-principles/tensors',
   'compilation-principles/transform', 'compilation-principles/schedules',
   'compilation-principles/storage', 'compilation-principles/versions',

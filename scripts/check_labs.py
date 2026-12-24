@@ -275,7 +275,9 @@ def main():
                 reconstruction = folder.parent / "reconstruction"
                 run(reconstruction, "python3", "-m", "unittest", "test_reconstruction")
                 run(folder.parent / "products", "python3", "-m", "unittest", "test_products")
+                run(folder.parent / "contractions", "python3", "-m", "unittest", "test_contractions")
                 if args.torch:
+                    require("linear -7.0 full 13.0" in run(folder.parent / "contractions", "python3", "library.py"), key)
                     require("score 697.0" in run(reconstruction, "python3", "library.py"), key)
                     require("scatter_add [15, 20, 40]" in run(folder, "python3", "library.py"), key)
             elif key == "principles":

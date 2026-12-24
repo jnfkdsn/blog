@@ -80,6 +80,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 在[张量积与分解实验](../../../examples/tensor-algebra/products/README.md)里，把同一个小矩阵分别按行、按列展开，弄清六个单位表怎样决定整份变换。再比较[两种复数乘法](../courses/tensor-algebra/rank/bilinear.md)的精确值和单精度结果。独立实践[一次矩阵展开能证明张量的秩吗](../courses/tensor-algebra/rank/certificate.md)要求同时给出分解与排除更短方案的理由。
 
+[指标与收缩实验](../../../examples/tensor-algebra/contractions/README.md)提供一个小型指标解释器。对照 [Python 的十二项乘积](../../../examples/tensor-algebra/contractions/results/terms.txt)和[手写的 Linalg 操作](../../../examples/tensor-algebra/contractions/contraction.mlir)，检查每格结果从哪里取到初值。可选的 PyTorch CPU 程序还会核对三份输入各自的伴随。
+
 <LabEntry name="tensor-algebra" />
 
 ### AI 模型与工作负载分析 {#workloads}

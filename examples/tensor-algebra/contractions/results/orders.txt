@@ -1,0 +1,12 @@
+ij,jk,j->ik (0, 1) keep, sum ('ijk', '')
+ij,jk,j->ik (0, 2) keep, sum ('ij', '')
+ij,jk,j->ik (1, 2) keep, sum ('jk', '')
+ij,jk,j->ik (0, 1, 2) keep, sum ('ik', 'j')
+(10, 100, 5, 50) order, products, first size [('AB', 7500, 50), ('BC', 75000, 5000)]
+(100, 10, 50, 5) order, products, first size [('AB', 75000, 5000), ('BC', 7500, 50)]
+eliminate j -> ['kl', 'lm', 'ik']
+eliminate k -> ['lm', 'il']
+eliminate l -> ['im']
+eliminate j -> ['kl', 'lm', 'ik']
+eliminate l -> ['ik', 'km']
+eliminate k -> ['im']

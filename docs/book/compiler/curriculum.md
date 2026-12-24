@@ -656,20 +656,35 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-tensor-algebra-4" class="outline-topic"><span>指标语言与收缩次序</span><a href="#course-tensor-algebra">回到课首 ↑</a></p>
 
 <details id="chapter-tensor-algebra-14" class="outline-chapter" data-keys="einsum">
-<summary><span>14</span><strong>从指标等式读懂 einsum</strong><small>规划中</small></summary>
+<summary><span>14</span><strong>从指标等式读懂 einsum</strong><small>正文</small></summary>
 <p class="chapter-points">自由指标、约束指标与显式输出 · 共享批轴和跨批求和 · 同一操作数内的对角限制 · 省略号与跨操作数广播 · 空维、标量与输出排列</p>
+
+- 正文　[einsum 的显式输出与有限求和](../../book/courses/tensor-algebra/indices/notation.md)
+- 正文　[重复指标、对角选择与迹](../../book/courses/tensor-algebra/indices/diagonal.md)
+- 正文　[批量矩阵乘法与跨批归约](../../book/courses/tensor-algebra/indices/batch.md)
+- 正文　[PyTorch einsum 的广播、省略号与隐式输出](../../book/courses/tensor-algebra/indices/library.md)
 
 </details>
 
 <details id="chapter-tensor-algebra-15" class="outline-chapter" data-keys="收缩">
-<summary><span>15</span><strong>收缩中的读取、累加与伴随</strong><small>规划中</small></summary>
+<summary><span>15</span><strong>收缩中的读取、累加与伴随</strong><small>正文</small></summary>
 <p class="chapter-points">一次贡献的坐标和三个操作数的读映射 · 由输出映射区分并行轴与归约轴 · 在 Linalg 和循环中定位初值 · 固定其余因子求一个输入的伴随 · 对角嵌入和广播求和</p>
+
+- 正文　[张量收缩的贡献域与索引映射](../../book/courses/tensor-algebra/contract/reads.md)
+- 正文　[从 Linalg 收缩到带初值的循环](../../book/courses/tensor-algebra/contract/loops.md)
+- 正文　[固定两个因子，推导第三个因子的伴随](../../book/courses/tensor-algebra/contract/pullback.md)
+- 正文　[对角嵌入、广播求和与重复输入](../../book/courses/tensor-algebra/contract/repeat.md)
 
 </details>
 
 <details id="chapter-tensor-algebra-16" class="outline-chapter" data-keys="变量消元">
-<summary><span>16</span><strong>多因子收缩与指标消去</strong><small>规划中</small></summary>
+<summary><span>16</span><strong>多因子收缩与指标消去</strong><small>正文</small></summary>
 <p class="chapter-points">中间结果要保留哪些指标 · 第三个因子仍要用的下标 · 分配律与局部消去的证明 · 矩阵链的两种计算量 · 多返回值和共享中间结果</p>
+
+- 正文　[过早求和会丢掉哪些权重信息](../../book/courses/tensor-algebra/eliminate/loss.md)
+- 正文　[因子的外部依赖与局部消元](../../book/courses/tensor-algebra/eliminate/boundary.md)
+- 正文　[矩阵链的括号、乘法次数与中间表](../../book/courses/tensor-algebra/eliminate/chain.md)
+- 正文　[Galley 中的变量消元与稀疏表达式改写](../../book/courses/tensor-algebra/eliminate/galley.md)
 
 </details>
 
