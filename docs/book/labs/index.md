@@ -78,6 +78,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 在[线性映射与重建实验](../../../examples/tensor-algebra/reconstruction/README.md)中，给出同样的三个数，分别做[观察的拉回和读数的拟合](../../../examples/tensor-algebra/reconstruction/results/readings.txt)。再用标准库追踪信号穿过窗口的每一格，对比[两种二维滤波](../courses/tensor-algebra/windows/separable.md)的实际乘法次数。可选的 [PyTorch 对照](../../../examples/tensor-algebra/reconstruction/results/library.txt)把窗口累加、转置卷积与自动微分的数值放在一起核对。
 
+在[张量积与分解实验](../../../examples/tensor-algebra/products/README.md)里，把同一个小矩阵分别按行、按列展开，弄清六个单位表怎样决定整份变换。再比较[两种复数乘法](../courses/tensor-algebra/rank/bilinear.md)的精确值和单精度结果。独立实践[一次矩阵展开能证明张量的秩吗](../courses/tensor-algebra/rank/certificate.md)要求同时给出分解与排除更短方案的理由。
+
 <LabEntry name="tensor-algebra" />
 
 ### AI 模型与工作负载分析 {#workloads}

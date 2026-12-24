@@ -620,20 +620,36 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-tensor-algebra-3" class="outline-topic"><span>多线性映射与张量积</span><a href="#course-tensor-algebra">回到课首 ↑</a></p>
 
 <details id="chapter-tensor-algebra-11" class="outline-chapter" data-keys="多线性、张量积">
-<summary><span>11</span><strong>从双线性映射构造张量积</strong><small>规划中</small></summary>
+<summary><span>11</span><strong>从双线性映射构造张量积</strong><small>正文</small></summary>
 <p class="chapter-points">从可变滤波器到分别线性 · 为什么拼接两个输入仍不够 · 用基向量对构造空间 · 线性延拓的存在与唯一性 · 泛性质怎样消除选基的影响 · 多个因子的张量积</p>
+
+- 正文　[双线性计算与成对乘积](../../book/courses/tensor-algebra/product/pairs.md)
+- 正文　[张量积的构造与泛性质](../../book/courses/tensor-algebra/product/universal.md)
+- 正文　[张量积的换基、换序与结合](../../book/courses/tensor-algebra/product/canonical.md)
 
 </details>
 
 <details id="chapter-tensor-algebra-12" class="outline-chapter" data-keys="">
-<summary><span>12</span><strong>张量的坐标与自然收缩</strong><small>规划中</small></summary>
+<summary><span>12</span><strong>张量的坐标与自然收缩</strong><small>正文</small></summary>
 <p class="chapter-points">从向量与线性泛函构造线性算子 · 对偶因子之间的配对 · 矩阵复合中的中间基如何消去 · 取迹、取对角和内积对坐标的要求 · 映射的张量积与 Kronecker 积</p>
+
+- 正文　[向量与线性泛函怎样组成算子](../../book/courses/tensor-algebra/pair/operators.md)
+- 正文　[自然配对与矩阵乘法的收缩](../../book/courses/tensor-algebra/pair/composition.md)
+- 正文　[取对角线、取迹与双线性型的换基](../../book/courses/tensor-algebra/pair/trace.md)
+- 正文　[映射的张量积与 Kronecker 积](../../book/courses/tensor-algebra/pair/kronecker.md)
 
 </details>
 
 <details id="chapter-tensor-algebra-13" class="outline-chapter" data-keys="张量秩">
-<summary><span>13</span><strong>简单张量与分解的秩</strong><small>规划中</small></summary>
+<summary><span>13</span><strong>简单张量与分解的秩</strong><small>正文</small></summary>
 <p class="chapter-points">一个外积能表示哪些数组 · 二阶张量的分解秩与矩阵秩 · 展开矩阵给出的秩下界 · 为什么一次矩阵分解还不够 · 可分离滤波器的两种求值 · 双线性算法的乘法次数</p>
+
+- 正文　[二阶张量的分解秩与矩阵秩](../../book/courses/tensor-algebra/rank/matrix.md)
+- 正文　[展开矩阵与 CP 秩的下界](../../book/courses/tensor-algebra/rank/unfold.md)
+- 正文　[所有展开都只有秩二，为什么仍需三个简单项](../../book/courses/tensor-algebra/rank/border.md)
+- 正文　[从二维核构造可分离滤波器](../../book/courses/tensor-algebra/rank/separate.md)
+- 正文　[双线性算法的乘法下界](../../book/courses/tensor-algebra/rank/bilinear.md)
+- 阶段实践二　[一次矩阵展开能证明张量的秩吗](../../book/courses/tensor-algebra/rank/certificate.md)
 
 </details>
 

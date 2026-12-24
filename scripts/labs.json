@@ -48,7 +48,7 @@
   },
   "tensor-algebra": {
     "title": "张量代数与计算语义",
-    "include": ["tensor-algebra/coordinates", "tensor-algebra/reconstruction"],
+    "include": ["tensor-algebra/coordinates", "tensor-algebra/reconstruction", "tensor-algebra/products"],
     "entryTitle": "第 1–5 章 · 坐标、读取与归约",
     "additionalEntries": [
       {
@@ -56,6 +56,12 @@
         "folder": "tensor-algebra/reconstruction",
         "command": "python3 readings.py",
         "expect": "比较观察系数、代表向量和重建值，再查残差与三列的点积。运行 python3 windows.py 和 python3 filters.py 核对窗口、转置卷积与两遍滤波。"
+      },
+      {
+        "title": "第 11–13 章 · 张量积与分解",
+        "folder": "tensor-algebra/products",
+        "command": "python3 maps.py",
+        "expect": "先按两种坐标顺序检查六个单位表。再用 python3 factors.py 对照可分离核、单精度舍入与三乘法算法。"
       }
     ],
     "command": "python3 trace_read.py",

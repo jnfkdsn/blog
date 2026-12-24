@@ -1,0 +1,6 @@
+last 15 factors ([-4, 2, -6], [Fraction(1, 1), Fraction(-2, 1), Fraction(-5, 2)])
+last 16 factors None
+first 16777216 direct, by rows (1.0, 1.0)
+first -16777216 direct, by rows (1.0, 0.0)
+int direct, three products ((281474976710655, 33554432), (281474976710655, 33554432))
+f32 direct, three products ((281474976710656.0, 33554432.0), (281474976710656.0, -1.0))
