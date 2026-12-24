@@ -1,7 +1,7 @@
 ---
 description: 将最右切点变成直线，推导两端删除条件、相同查询点的处理和整数实现的复杂度。
 keywords: 单调凸包、Convex Hull Trick、下包络、动态规划优化、双端队列
-updated: 2026-12-22
+updated: 2026-12-25
 pageClass: compact-tables
 ---
 
@@ -9,7 +9,9 @@ pageClass: compact-tables
 import LowerHull from './LowerHull.vue'
 </script>
 
-# 快照放置的单调凸包优化与每层线性时间界
+# 用单调凸包将快照放置算法加速到 O(kn)
+
+<span id="快照放置的单调凸包优化与每层线性时间界"></span>
 
 在[上一张表](./dp.md)里，如果把终点从 7 扩到 8，选在 5 的方案会多付 3，选在 7 的只多付 1。靠右的位置可能起初不合算，却能更便宜地处理后面增加的请求。一旦它赢过左边某个位置，后者还有机会反超吗？
 

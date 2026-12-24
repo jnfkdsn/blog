@@ -158,7 +158,9 @@
       "inference-systems",
       "shared/models/mini_decoder.py",
       "language-models/checkpoint/common.py",
-      "language-models/checkpoint/reader.py"
+      "language-models/checkpoint/reader.py",
+      "language-models/history/mla.py",
+      "language-models/history/lite.py"
     ],
     "exclude": ["inference-systems/workshop"],
     "command": "python3 run.py request",

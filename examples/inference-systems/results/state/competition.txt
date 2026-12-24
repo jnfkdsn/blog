@@ -1,0 +1,10 @@
+line clock, turn 152: [('7', 6589, 412), ('10', 1408, 88), ('11', 160, 10)]
+one frame MiB 1.75
+full active MiB 17.5 saved MiB 0.0 whole frames if repacked 0
+four active MiB 15.09375 saved MiB 2.40625 whole frames if repacked 1
+two active MiB 14.65625 saved MiB 2.84375 whole frames if repacked 1
+free 2 jobs [('7', 1), ('10', 32)] evict []
+free 3 jobs [('7', 1), ('10', 48)] evict []
+free 2 jobs [('7', 1), ('11', 1), ('10', 16)] evict []
+free 3 jobs [('7', 1), ('11', 1), ('10', 32)] evict []
+GPU runs, (eviction turn, valid rows) [(150, 128), (150, 128), (150, 128)]

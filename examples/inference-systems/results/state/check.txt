@@ -2,6 +2,7 @@ row minima: common score shift vs lost score differences OK
 2, 4, 8 bits: storage, offsets, steps, constant groups, packed lanes OK
 signed page bounds before scaling [12.000000953674316, 7.999999523162842] maxima [6.0, 8.0]
 opposite queries choose opposite pages
+same attention, shared page 0 -> 1
 1 dropped mass 0.000999 error 0.001998
 100 dropped mass 0.090909 error 0.181818
 1000 dropped mass 0.5 error 1.0

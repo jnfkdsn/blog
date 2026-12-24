@@ -23,7 +23,7 @@ const sel=computed(()=>rows.value[pick.value-1])
     <b>{{row.cost===best?'最优 ':''}}{{row.cost}}</b>
   </button>
   <div class="note" aria-live="polite">
-    存在 {{pick}}。短请求从 {{sel.a}} 开始，长请求从 {{sel.b}} 开始。<br>
+    快照保存在位置 {{pick}}。短请求从 {{sel.a}} 开始，长请求从 {{sel.b}} 开始。<br>
     (3 − {{sel.a}}) + 11 × (8 − {{sel.b}}) = {{sel.cost}}。
   </div>
   <figcaption>点一行展开计算。橙色为一条短请求，绿色为十一条长请求。要求重算末行时，恰在末行的快照不能作为起点。</figcaption>

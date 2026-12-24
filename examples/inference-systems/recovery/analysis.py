@@ -1,7 +1,7 @@
 """Summarize hybrid.py results and solve the small measured placement problem."""
 from argparse import ArgumentParser
 from functools import lru_cache
-from itertools import combinations
+from itertools import combinations, pairwise
 import json
 from pathlib import Path
 from statistics import mean, median
@@ -20,6 +20,21 @@ def summarize(rows):
                                            for k in ('matrix_relative', 'tv', 'forced_tv')],
                   'accuracy', sum(x['correct'] for x in group), '/', len(group),
                   'answers', [x['greedy'] for x in group])
+
+        changes = []
+        comparisons = 0
+        for i, case in enumerate(cases, 1):
+            for a, b in pairwise(case['trials']):
+                assert a['length'] < b['length']
+                comparisons += 1
+                if b['matrix_relative'] < a['matrix_relative'] and b['tv'] > a['tv']:
+                    changes.append((i, a['length'], b['length']))
+        print('lower matrix error but larger TV', len(changes), '/', comparisons,
+              '(case, from, to)', changes)
+        if n == 408:
+            for t in cases[6]['trials']:
+                print('case 7', t['length'], 'matrix %, TV, answer',
+                      round(t['matrix_relative'] * 100, 4), round(t['tv'], 6), t['greedy'])
 
 
 def ordered_plan(freq, latency, save, sizes, budget):

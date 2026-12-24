@@ -2,11 +2,18 @@ prefix 88 tail 4 anchor bytes 49152 build ms 121.308 matrix, TV, forced TV [0.84
 prefix 88 tail 16 anchor bytes 196608 build ms 141.403 matrix, TV, forced TV [0.700719, 0.179544, 0.133745] accuracy 8 / 8 answers ['杭州', '苏州', '苏州', '杭州', '南京', '上海', '上海', '南京']
 prefix 88 tail 64 anchor bytes 786432 build ms 199.379 matrix, TV, forced TV [0.554618, 0.138589, 0.123166] accuracy 8 / 8 answers ['杭州', '苏州', '苏州', '杭州', '南京', '上海', '上海', '南京']
 prefix 88 tail 88 anchor bytes 1081344 build ms 260.057 matrix, TV, forced TV [0.0, 0.0, 0.0] accuracy 7 / 8 answers ['杭州', '苏州', '苏州', '杭州', '南京', '哪个', '上海', '南京']
+lower matrix error but larger TV 1 / 24 (case, from, to) [(7, 4, 16)]
 prefix 408 tail 4 anchor bytes 49152 build ms 125.78 matrix, TV, forced TV [0.92211, 0.157546, 0.161173] accuracy 8 / 8 answers ['杭州', '苏州', '苏州', '杭州', '南京', '上海', '上海', '南京']
 prefix 408 tail 16 anchor bytes 196608 build ms 135.633 matrix, TV, forced TV [0.859906, 0.153216, 0.179585] accuracy 8 / 8 answers ['杭州', '苏州', '苏州', '杭州', '南京', '上海', '上海', '南京']
 prefix 408 tail 64 anchor bytes 786432 build ms 179.692 matrix, TV, forced TV [0.814726, 0.139365, 0.110476] accuracy 8 / 8 answers ['杭州', '苏州', '苏州', '杭州', '南京', '上海', '上海', '南京']
 prefix 408 tail 256 anchor bytes 3145728 build ms 468.142 matrix, TV, forced TV [0.655946, 0.067876, 0.076435] accuracy 8 / 8 answers ['杭州', '苏州', '苏州', '杭州', '南京', '上海', '上海', '南京']
 prefix 408 tail 408 anchor bytes 5013504 build ms 730.45 matrix, TV, forced TV [0.0, 0.0, 0.0] accuracy 8 / 8 answers ['杭州', '苏州', '苏州', '杭州', '南京', '上海', '上海', '南京']
+lower matrix error but larger TV 6 / 32 (case, from, to) [(1, 4, 16), (2, 16, 64), (3, 4, 16), (4, 16, 64), (5, 4, 16), (7, 4, 16)]
+case 7 4 matrix %, TV, answer 92.2561 0.109137 上海
+case 7 16 matrix %, TV, answer 86.0506 0.174699 上海
+case 7 64 matrix %, TV, answer 81.5122 0.161373 上海
+case 7 256 matrix %, TV, answer 65.6643 0.097267 上海
+case 7 408 matrix %, TV, answer 0.0 0.0 上海
 from 0 bytes 0 save ms 0 to {16: 197.04, 32: 200.339, 48: 217.767, 64: 239.578, 80: 301.045}
 from 16 bytes 10518528 save ms 0.478 to {16: 0.639, 32: 165.572, 48: 199.439, 64: 214.566, 80: 216.645}
 from 32 bytes 10715136 save ms 0.674 to {32: 0.582, 48: 155.547, 64: 170.669, 80: 218.306}

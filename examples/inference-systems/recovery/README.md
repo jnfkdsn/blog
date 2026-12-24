@@ -14,7 +14,7 @@ python3 recovery/analysis.py
 - [window.py](./window.py) 分开指定要恢复的对象和保留值，检查拿到旧 KV 后只送入第 7 行能否继续。将 `sources` 改为 `(1, 1)` 就切换到共享键值。末尾的错误复用保留相同位置，改变了它所依赖的前缀。
 - [boundaries.py](./boundaries.py) 含一个整数递推模型和独立的集合查找。前者在完整执行和分支执行之间核对后继。后者用显式交集核对 20,480 个输入。可删去一项原始输入，观察 `reachable` 中断在哪里。
 - [snapshots.py](./snapshots.py) 可从 `direct` 开始读。接着比较 `place` 和 `linear` 返回的成本，再把两组位置交回 `direct`。整数实现使用 Python 的任意精度，前者适合小链，后者可处理更长的路径。不要带 `-O` 运行，断言是实验的一部分。
-- [analysis.py](./analysis.py) 读取已保存的 `anchors.json` 与 `costs.json`。对五个候选位置同时检查指定最近起点的动态规划与穷举，再允许自由选择更早的起点。可修改 `freq` 并保持键不变，观察两个成本目标何时给出不同位置。已有测量与复算结果在[这里](../results/recovery/analysis.txt)。
+- [analysis.py](./analysis.py) 读取已保存的 `anchors.json` 与 `costs.json`。按前缀长度分别数出重放变长时矩阵误差下降而预测 TV 上升的相邻比较，逐项列出 408 项第 7 题。对五个候选位置同时检查指定最近起点的动态规划与穷举，再允许自由选择更早的起点。可修改 `freq` 并保持键不变，观察两个成本目标何时给出不同位置。对照[复算结果](../results/recovery/analysis.txt)与[在线成本矩阵](https://jnfkdsn.github.io/blog/book/courses/inference-systems/recovery/time.html)，分别确认保存、起点选择与总时间。
 
 ## 在本地权重上运行
 

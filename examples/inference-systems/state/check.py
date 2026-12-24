@@ -75,6 +75,22 @@ def pages():
     print("opposite queries choose opposite pages")
 
 
+def shared_shift():
+    # The two queries see the same keys. Their scaled logits are (4,0)
+    # and (0,3). Changing the second feature shifts only the second head.
+    q = torch.eye(2).unsqueeze(0) * math.sqrt(2)
+    keys = torch.tensor([[[4., 0.], [0., 3.]]]).repeat_interleave(PAGE, dim=1)
+    def trial(k):
+        scores = (q @ k.transpose(-1, -2)) / math.sqrt(2)
+        torch.testing.assert_close(scores[:, :, ::PAGE], upper(q, bounds(k)))
+        return scores.softmax(-1), choose(q, bounds(k), 1).item()
+    before, a = trial(keys)
+    after, b = trial(keys + torch.tensor([0., 2.]))
+    torch.testing.assert_close(before, after, atol=1e-8, rtol=1e-6)
+    assert (a, b) == (0, 1)
+    print("same attention, shared page", a, "->", b)
+
+
 def missing():
     for n in (1, 100, 1000, 10000):
         # One kept value +1. Discard n values -1 each with logit -ln 1000.
@@ -91,4 +107,5 @@ if __name__ == "__main__":
     translation()
     packing()
     pages()
+    shared_shift()
     missing()

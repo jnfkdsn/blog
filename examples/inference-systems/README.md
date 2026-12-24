@@ -375,8 +375,10 @@ python3 policy_trace.py --dir runs/online --steps
 
 ## 第 21–23 章　长历史的表示与读取
 
-运行 `python3 state/read.py` 读取 Qwen3 的逐头对照、固定输入与自由生成记录。用 `python3 state/check.py` 核实量化打包和选页的反例，用 `python3 state/latent.py` 检验 MLA 两条计算路径。见[运行环境与实测边界](./state/README.md)。
+运行 `python3 state/read.py` 读取 Qwen3 的逐头对照、固定输入与自由生成记录。`python3 state/selection.py` 对照三种选页方案，`python3 state/competition.py` 回到引擎中第 152 轮的页竞争。以上只用标准库。
+
+要沿实现读，第 21–22 章的 [Layer.read](./state/collect.py) 接在 [Qwen3 前向](./engine/qwen3.py) 的每层注意力调用处。`python3 state/check.py` 在 CPU 验证量化打包和选页的反例。第 23 章先用 `python3 state/latent.py` 检验 MLA 代数，再用 `python3 state/mla_pages.py` 把 [MLA 读取器](./engine/latent.py) 接到原页池，换页后重查各头结果。见[运行环境与实测边界](./state/README.md)。
 
 ## 第 24–27 章　混合模型的历史恢复与快照放置
 
-`python3 recovery/window.py` 追踪滑动窗口的输入，`python3 recovery/boundaries.py` 核对分支与共同边界，`python3 recovery/snapshots.py` 对照穷举、区间动态规划和单调凸包。用 `python3 recovery/analysis.py` 复算后缀误差与计时表。四条命令只用标准库。Qwen3.5 逐层故障注入和分组重放见[实验说明](./recovery/README.md)。
+`python3 recovery/window.py` 追踪滑动窗口的输入，`python3 recovery/boundaries.py` 核对分支与共同边界，`python3 recovery/snapshots.py` 对照穷举、区间动态规划和单调凸包。用 `python3 recovery/analysis.py` 复算后缀误差与计时表。四条命令只用标准库。Qwen3.5 逐层故障注入和分组重放见[实验说明](./recovery/README.md)。这些程序单独控制模型调用与快照。`serve.py` 仍运行 Qwen3 同步分页路径，未接入量化页替换、MLA 或混合模型的在线恢复。
