@@ -1,0 +1,5 @@
+two readers: valid 2 of 20
+replay (6, 'pending')
+replay (7, 'still in use')
+replay None
+replay (11, 'unknown completion')

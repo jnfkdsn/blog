@@ -128,6 +128,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [混合模型的历史恢复](../courses/inference-systems/recovery/targets.md)可以先用标准库运行 `python3 recovery/boundaries.py` 和 `python3 recovery/snapshots.py`，再从[快照实验](../../../examples/inference-systems/recovery/README.md)对照 Qwen3.5 的逐层输出与重放计时。
 
+[异步执行与正确性](../courses/inference-systems/inflight/dependencies.md)用 `python3 inflight/ledger.py` 检查页的交接，`python3 inflight/replay.py` 复算批次对照。用 CPU 运行 `python3 inflight/window.py` 让两批工作反序完成，再查[逐行结果与 GPU 实验](../../../examples/inference-systems/inflight/README.md)。
+
 <LabEntry name="inference" />
 
 ### 自己写混批取行程序 {#inference-rows}

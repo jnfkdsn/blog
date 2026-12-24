@@ -285,7 +285,9 @@ test('chapter numbers stay distinct from article order and supplementary materia
     ['error', 'groups', 'budget', 'pulse', 'bounds', 'mass', 'access', 'retrieval', 'cost',
      'absorption', 'split', 'tiling'].map(n => 'state/' + n),
     ['targets', 'sources', 'intervals', 'state', 'partial', 'probe', 'common', 'meet', 'lookup',
-     'placement', 'dp', 'hull', 'output', 'drift', 'time', 'suffix', 'anchors'].map(n => 'recovery/' + n)))
+     'placement', 'dp', 'hull', 'output', 'drift', 'time', 'suffix', 'anchors'].map(n => 'recovery/' + n),
+    ['dependencies', 'placeholder', 'cancel', 'orders', 'streams', 'invariance',
+     'draws', 'replay', 'observations', 'audit'].map(n => 'inflight/' + n)))
   const lm = order('language-models',
     ['probability', 'bpe', 'teacher-forcing', 'packing', 'embeddings', 'tying'].map(n => 'text/' + n)
       .concat(['paths', 'lookup', 'scores', 'heads', 'position', 'residual', 'ffn', 'decoder',

@@ -382,3 +382,7 @@ python3 policy_trace.py --dir runs/online --steps
 ## 第 24–27 章　混合模型的历史恢复与快照放置
 
 `python3 recovery/window.py` 追踪滑动窗口的输入，`python3 recovery/boundaries.py` 核对分支与共同边界，`python3 recovery/snapshots.py` 对照穷举、区间动态规划和单调凸包。用 `python3 recovery/analysis.py` 复算后缀误差与计时表。四条命令只用标准库。Qwen3.5 逐层故障注入和分组重放见[实验说明](./recovery/README.md)。这些程序单独控制模型调用与快照。`serve.py` 仍运行 Qwen3 同步分页路径，未接入量化页替换、MLA 或混合模型的在线恢复。
+
+## 第 28–31 章　异步调度与执行记录
+
+标准库可运行 `python3 inflight/orders.py`、`python3 inflight/ledger.py` 和 `python3 inflight/replay.py`。CPU PyTorch 环境下用 `python3 inflight/window.py` 让两批工作反序完成，`python3 inflight/evidence.py` 交出四份不完整记录。再到[实验说明](./inflight/README.md)核对后继查询、设备写入与批次差异。

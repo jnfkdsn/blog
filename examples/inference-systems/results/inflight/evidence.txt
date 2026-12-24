@@ -1,0 +1,16 @@
+case 0 last ids [9, 5]
+  max by row [0.0, 0.0, 0.0] log p(2|4) -3.71922618
+  bad cache []
+  B plus 5 0.0
+case 1 last ids [9, 5]
+  max by row [0.0, 0.256499471, 0.0] log p(2|4) -3.66726708
+  bad cache []
+  B plus 5 0.0
+case 2 last ids [9, 5]
+  max by row [0.0, 0.0, 0.0] log p(2|4) -3.71922618
+  bad cache [['B', 0, 'V', 1.0]]
+  B plus 5 0.063625592
+case 3 last ids [9, 5]
+  max by row [0.0, 'nonfinite', 0.0] log p(2|4) nan
+  bad cache []
+  B plus 5 0.0

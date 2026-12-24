@@ -1,0 +1,13 @@
+OHRND N N drain
+ORHND N N drain
+ORNHD N N drain
+ORNDH N N drain
+ROHND N N -
+RONHD N N -
+RONDH N N -
+RNOHD O O -
+RNODH O O -
+RNDOH N O -
+plan,device,grammar,next 3 7 0 5 end 12 mask before launch 12
+plan,device,grammar,next 3 7 4 5 end 12 mask before launch 16
+plan,device,grammar,next 9 7 4 5 end 14 mask before launch 18
