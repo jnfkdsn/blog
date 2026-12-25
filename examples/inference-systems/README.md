@@ -394,3 +394,7 @@ python3 policy_trace.py --dir runs/online --steps
 ## 第 37–45 章　投机解码
 
 [概率校正、树形验证与双模型计时](./speculation/README.md)共用一个[逐行验证器](./engine/speculative.py)。运行 `python3 speculation/laws.py` 和 `python3 speculation/timing.py` 即可用标准库从序列概率查到真实请求的逐轮进度。用 CPU PyTorch 运行 `python3 speculation/rounds.py` 和 `python3 speculation/tree.py`，验证拒绝之后读出的下一行。
+
+## 第 46–49 章　推理时计算与工具恢复
+
+[多次采样、剪枝与预算](./quality/README.md)使用同一份可以独立判分的真实候选表。用标准库运行 `python3 quality/coverage.py` 和 `python3 quality/allocation.py` 比较覆盖、选择与按时交付。用 CPU PyTorch 运行 `python quality/resume.py`，在页池中暂停两条分支，核对取消、回执、重算和下一行。

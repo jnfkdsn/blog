@@ -1,0 +1,38 @@
+exact 1 1/2 1/2 copied 1/2
+exact 2 3/4 1/2 copied 1/2
+exact 3 7/8 13/32 copied 1/2
+exact 4 15/16 5/16 copied 1/2
+exact 5 31/32 121/512 copied 1/2
+exact 6 63/64 91/512 copied 1/2
+exact 7 127/128 1093/8192 copied 1/2
+exact 8 255/256 205/2048 copied 1/2
+temperature 1.15
+[44, 59] [('2616', -0.0892, False), ('2616', -0.0892, False), ('2616', -0.0892, False), ('2616', -0.0892, False), ('2616', -0.0892, False), ('2616', -0.0892, False), ('2616', -0.0892, False), ('2616', -0.0892, False)]
+1 distinct 256 coverage 215 subset_est 1707/8 {'score': 215, 'vote': 215, 'check': 215}
+2 distinct 285 coverage 223 subset_est 889/4 {'score': 218, 'vote': 215, 'check': 223}
+3 distinct 303 coverage 227 subset_est 3165/14 {'score': 217, 'vote': 215, 'check': 227}
+4 distinct 317 coverage 231 subset_est 8003/35 {'score': 219, 'vote': 217, 'check': 231}
+5 distinct 333 coverage 234 subset_est 12917/56 {'score': 220, 'vote': 217, 'check': 234}
+6 distinct 338 coverage 235 subset_est 6505/28 {'score': 219, 'vote': 217, 'check': 235}
+7 distinct 353 coverage 235 subset_est 935/4 {'score': 219, 'vote': 217, 'check': 235}
+8 distinct 362 coverage 235 subset_est 235 {'score': 219, 'vote': 216, 'check': 235}
+check - score (16, (9, 24))
+wrong answers passing residue test 2
+lost at 8 (vote) 101 [72, 76] ['5520', '5500', '5472', '5472', '5552', '5568', '5583', '5520']
+temperature 2.5
+[44, 59] [('2616', -1.1753, False), ('2636', -3.5901, False), ('7636', -9.0354, True), ('2596', -2.1621, True), ('2616', -1.1753, False), ('2616', -1.1753, False), ('2616', -1.1753, False), ('2615', -3.6253, False)]
+1 distinct 256 coverage 156 subset_est 301/2 {'score': 156, 'vote': 156, 'check': 156}
+2 distinct 398 coverage 196 subset_est 1383/7 {'score': 195, 'vote': 156, 'check': 196}
+3 distinct 511 coverage 219 subset_est 3013/14 {'score': 215, 'vote': 179, 'check': 219}
+4 distinct 612 coverage 226 subset_est 15639/70 {'score': 219, 'vote': 202, 'check': 226}
+5 distinct 707 coverage 229 subset_est 1825/8 {'score': 220, 'vote': 211, 'check': 229}
+6 distinct 795 coverage 232 subset_est 3239/14 {'score': 222, 'vote': 216, 'check': 232}
+7 distinct 881 coverage 233 subset_est 1871/8 {'score': 222, 'vote': 217, 'check': 233}
+8 distinct 972 coverage 236 subset_est 236 {'score': 222, 'vote': 216, 'check': 236}
+check - score (14, (7, 21))
+wrong answers passing residue test 85
+lost at 8 (vote) 19 [57, 86] ['4902', '5922', '4842', '5141', '4862', '4902', '4842', '4842']
+lost at 8 (vote) 99 [69, 94] ['6486', '1529', '6546', '6546', '6404', '7005', '6486', '6546']
+lost at 8 (vote) 237 [42, 88] ['3630', '4536', '3696', '3636', '3696', '3636', '8376', '3636']
+both, cool only, hot only, neither 230 5 6 15
+dev misrank [69, 79] [('5361', -1.39531, True), ('5451', -1.5206, True), ('5361', -1.39531, True), ('5451', -1.5206, True), ('5391', -4.1545, False), ('5361', -1.39531, True), ('5361', -1.39531, True), ('5421', -3.2151, False)] selected 5361

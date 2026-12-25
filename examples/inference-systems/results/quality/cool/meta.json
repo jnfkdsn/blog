@@ -1,0 +1,1 @@
+{"revision":"70d244cc86ccca08cf5af4e1e306ecf908b1ad5e","device":"NVIDIA GeForce RTX 4060 Laptop GPU","torch":"2.9.0+cu126","cuda":"12.6","transformers":"5.5.3","dtype":"bfloat16","temperature":1.15,"digits":[15,16,17,18,19,20,21,22,23,24],"count":8,"tasks_per_group":8}

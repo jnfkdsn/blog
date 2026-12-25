@@ -1,0 +1,17 @@
+read 7 residue tests 20 prob ['261', '260'] 2614 False
+read 7 residue tests 20 value ['261', '260'] 2614 False
+read 7 residue tests 20 joint ['261', '260'] 2614 False
+read 8 residue tests 30 prob ['261', '260'] 2614 False
+read 8 residue tests 30 value ['261', '260'] 2614 False
+read 8 residue tests 30 joint ['261', '260'] 2614 False
+read 9 residue tests 40 prob ['261', '260'] 2614 False
+read 9 residue tests 40 value ['259', '261'] 2596 True
+read 9 residue tests 40 joint ['259', '261'] 2596 True
+read 25 residue tests 200 prob ['261', '260'] 2614 False
+read 25 residue tests 200 value ['259', '268'] 2596 True
+261 prefix 0.564774 conditional 0.072089 joint 0.040714
+260 prefix 0.076434 conditional 0.052351 joint 0.004001
+263 prefix 0.072706 conditional 0.032975 joint 0.002398
+259 prefix 0.066667 conditional 0.979957 joint 0.06533
+268 prefix 0.000569 conditional 0.275886 joint 0.000157
+read 25 residue tests 200 joint ['259', '261'] 2596 True

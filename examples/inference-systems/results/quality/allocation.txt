@@ -1,0 +1,71 @@
+offline: (130, (3, 1)) checked 405
+(1, False, False) (32, 76)
+(1, False, True) (1, 23)
+(1, True, False) (4, 9)
+(1, True, True) (0, 148)
+(2, False, False) (12, 31)
+(2, False, True) (4, 31)
+(2, True, False) (6, 9)
+(2, True, True) (0, 185)
+(3, False, False) (11, 30)
+(3, False, True) (6, 118)
+(3, True, False) (6, 47)
+(3, True, True) (0, 1085)
+threshold [(647, -6060, -100.0), (677, -6510, -4.0), (677, -6665, -2.0), (677, -7810, -1.0), (674, -10175, -0.5), (659, -15360, 0.0)]
+gain [(678, -6665, 0.0), (678, -6665, 0.01), (678, -6665, 0.03), (674, -5820, 0.1)]
+selected {'threshold': -4.0, 'gain': 0.03}
+lead group {'order': [0, 1, 2, 3, 4, 5, 6, 7, 1, 3, 4, 7, 3, 4], 'done': {0: 1, 2: 3, 5: 6, 6: 7, 1: 9, 7: 12, 3: 13, 4: 14}, 'completed': 8, 'correct': 8, 'covered': 8, 'counts': [1, 2, 1, 3, 3, 1, 1, 2], 'answers': ['6156', '2352', '1786', '6630', '3696', '4920', '4554', '3102'], 'partial': 0, 'cost': 70}
+1 fixed {'cost': 1280, 'covered': 156, 'completed': 256, 'correct': 156}
+1 threshold {'cost': 1280, 'covered': 156, 'completed': 256, 'correct': 156}
+1 gain {'cost': 1280, 'covered': 156, 'completed': 256, 'correct': 156}
+oracle 1 156
+threshold -fixed (0, (0, 0))
+gain -fixed (0, (0, 0))
+2 fixed {'cost': 2560, 'covered': 196, 'completed': 256, 'correct': 196}
+2 threshold {'cost': 2240, 'covered': 221, 'completed': 256, 'correct': 221}
+2 gain {'cost': 2275, 'covered': 226, 'completed': 256, 'correct': 226}
+oracle 2 229
+threshold -fixed (25, (16, 35))
+gain -fixed (30, (20, 41))
+3 fixed {'cost': 3840, 'covered': 219, 'completed': 256, 'correct': 219}
+3 threshold {'cost': 2710, 'covered': 234, 'completed': 256, 'correct': 234}
+3 gain {'cost': 2855, 'covered': 234, 'completed': 256, 'correct': 234}
+oracle 3 236
+threshold -fixed (15, (8, 23))
+gain -fixed (15, (8, 23))
+4 fixed {'cost': 5120, 'covered': 226, 'completed': 256, 'correct': 226}
+4 threshold {'cost': 2785, 'covered': 236, 'completed': 256, 'correct': 236}
+4 gain {'cost': 3020, 'covered': 235, 'completed': 256, 'correct': 235}
+oracle 4 236
+threshold -fixed (10, (5, 15))
+gain -fixed (9, (4, 14))
+6 fixed {'cost': 7680, 'covered': 232, 'completed': 256, 'correct': 232}
+6 threshold {'cost': 2785, 'covered': 236, 'completed': 256, 'correct': 236}
+6 gain {'cost': 3030, 'covered': 236, 'completed': 256, 'correct': 236}
+oracle 6 236
+threshold -fixed (4, (1, 8))
+gain -fixed (4, (1, 8))
+8 fixed {'cost': 10240, 'covered': 236, 'completed': 256, 'correct': 236}
+8 threshold {'cost': 2785, 'covered': 236, 'completed': 256, 'correct': 236}
+8 gain {'cost': 3030, 'covered': 236, 'completed': 256, 'correct': 236}
+oracle 8 236
+threshold -fixed (0, (0, 0))
+gain -fixed (0, (0, 0))
+deadline 38 fixed fallback False {'cost': 1216, 'partial': 96, 'covered': 138, 'completed': 0, 'correct': 0}
+deadline 38 fixed fallback True {'cost': 1216, 'partial': 96, 'covered': 138, 'completed': 224, 'correct': 138}
+deadline 38 threshold fallback False {'cost': 1216, 'partial': 96, 'covered': 138, 'completed': 138, 'correct': 138}
+deadline 38 threshold fallback True {'cost': 1216, 'partial': 96, 'covered': 138, 'completed': 224, 'correct': 138}
+deadline 38 gain fallback False {'cost': 1216, 'partial': 96, 'covered': 138, 'completed': 135, 'correct': 135}
+deadline 38 gain fallback True {'cost': 1216, 'partial': 96, 'covered': 138, 'completed': 224, 'correct': 138}
+deadline 98 fixed fallback False {'cost': 3136, 'partial': 96, 'covered': 206, 'completed': 96, 'correct': 84}
+deadline 98 fixed fallback True {'cost': 3136, 'partial': 96, 'covered': 206, 'completed': 256, 'correct': 206}
+deadline 98 threshold fallback False {'cost': 2513, 'partial': 33, 'covered': 230, 'completed': 236, 'correct': 230}
+deadline 98 threshold fallback True {'cost': 2513, 'partial': 33, 'covered': 230, 'completed': 256, 'correct': 230}
+deadline 98 gain fallback False {'cost': 2577, 'partial': 42, 'covered': 231, 'completed': 232, 'correct': 225}
+deadline 98 gain fallback True {'cost': 2577, 'partial': 42, 'covered': 231, 'completed': 256, 'correct': 231}
+deadline 120 fixed fallback False {'cost': 3840, 'partial': 0, 'covered': 219, 'completed': 256, 'correct': 219}
+deadline 120 fixed fallback True {'cost': 3840, 'partial': 0, 'covered': 219, 'completed': 256, 'correct': 219}
+deadline 120 threshold fallback False {'cost': 2710, 'partial': 0, 'covered': 234, 'completed': 256, 'correct': 234}
+deadline 120 threshold fallback True {'cost': 2710, 'partial': 0, 'covered': 234, 'completed': 256, 'correct': 234}
+deadline 120 gain fallback False {'cost': 2855, 'partial': 0, 'covered': 234, 'completed': 256, 'correct': 234}
+deadline 120 gain fallback True {'cost': 2855, 'partial': 0, 'covered': 234, 'completed': 256, 'correct': 234}

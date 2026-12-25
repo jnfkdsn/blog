@@ -1,0 +1,10 @@
+same name stale ready duplicate free 2
+{} {'pages': (4, 3), 'pages_time': 27, 'reuse': 8, 'compute': 7, 'arrival': 16, 'actions': 1, 'top': 27, 'probe': 11}
+{'keep': False} {'pages': (3, 0), 'pages_time': 9, 'reuse': 0, 'compute': 15, 'arrival': 24, 'actions': 1, 'top': 27, 'probe': 11}
+{'case': 0} {'pages': (4, 3), 'pages_time': 27, 'reuse': 12, 'compute': 6, 'arrival': 15, 'actions': 1, 'top': 16, 'probe': 7}
+{'wait': 14} {'pages': (4, 3), 'pages_time': 45, 'reuse': 8, 'compute': 7, 'arrival': 22, 'actions': 1, 'top': 27, 'probe': 11}
+{'wait': 14, 'keep': False} {'pages': (3, 0), 'pages_time': 9, 'reuse': 0, 'compute': 15, 'arrival': 30, 'actions': 1, 'top': 27, 'probe': 11}
+{'changed': True} {'pages': (4, 3), 'pages_time': 27, 'reuse': 0, 'compute': 15, 'arrival': 24, 'actions': 1, 'top': 27, 'probe': 11}
+{'access': False} {'blocked': True, 'actions': 1, 'pages_time': 27}
+{'edit': True} {'pages': (4, 3), 'pages_time': 27, 'reuse': 0, 'compute': 15, 'arrival': 24, 'actions': 1, 'top': 27, 'probe': 11}
+{'retry': True} {'pages': (4, 3), 'pages_time': 27, 'reuse': 8, 'compute': 7, 'arrival': 16, 'actions': 1, 'top': 27, 'probe': 11}

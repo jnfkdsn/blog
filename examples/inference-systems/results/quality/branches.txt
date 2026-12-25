@@ -1,0 +1,20 @@
+width 3 serial False
+['2', '3', '1'] before/peak/after 12 15 14 copied slots 9
+['26', '25', '32'] before/peak/after 13 16 16 copied slots 0
+['261', '260', '263'] before/peak/after 13 16 15 copied slots 3
+peak 16
+width 3 serial True
+['2', '3', '1'] before/peak/after 12 14 14 copied slots 6
+['26', '25', '32'] before/peak/after 13 16 16 copied slots 0
+['261', '260', '263'] before/peak/after 13 15 15 copied slots 2
+peak 16
+width 4 serial False
+['2', '3', '1', '4'] before/peak/after 12 16 15 copied slots 12
+['26', '25', '44', '32'] before/peak/after 14 18 18 copied slots 0
+['261', '260', '263', '259'] before/peak/after 14 17 16 copied slots 3
+peak 18
+width 4 serial True
+['2', '3', '1', '4'] before/peak/after 12 15 15 copied slots 9
+['26', '25', '44', '32'] before/peak/after 14 18 18 copied slots 0
+['261', '260', '263', '259'] before/peak/after 14 16 16 copied slots 2
+peak 18

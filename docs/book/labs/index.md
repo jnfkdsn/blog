@@ -140,6 +140,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [投机解码](../courses/inference-systems/speculation/overlap.md)用 `python3 speculation/laws.py` 验证序列分布，用 `python3 speculation/timing.py` 重建双模型逐轮输出。另有[分页回退、树形注意力、异构分词与验证预算](../../../examples/inference-systems/speculation/README.md)。
 
+[多次采样与推理预算](../courses/inference-systems/quality/hit.md)保留各题的数字分数、两道题的完整搜索树和按时交付记录。运行 `python3 quality/coverage.py` 重建候选，`python3 quality/allocation.py` 比较交付结果。[实验说明](../../../examples/inference-systems/quality/README.md)还提供 CPU 上的工具等待和缓存恢复。
+
 <LabEntry name="inference" />
 
 ### 自己写混批取行程序 {#inference-rows}

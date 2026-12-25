@@ -1,0 +1,31 @@
+1 [(215, 256), (215, 256), (156, 256), (156, 256)] high gain - low fixed -59 (-72, -46)
+2 [(223, 512), (231, 416), (226, 455), (221, 448)] high gain - low fixed 3 (-4, 10)
+3 [(227, 768), (235, 477), (234, 571), (234, 542)] high gain - low fixed 7 (0, 15)
+4 [(231, 1024), (235, 484), (235, 604), (236, 557)] high gain - low fixed 4 (-2, 11)
+6 [(235, 1536), (235, 484), (236, 606), (236, 557)] high gain - low fixed 1 (-4, 6)
+8 [(235, 2048), (235, 484), (236, 606), (236, 557)] high gain - low fixed 1 (-4, 6)
+same gate 2.5 1 attempts 256 rotate 156 gain 156 changes by group (one-based) {} gain - rotate (0, (0, 0))
+same gate 2.5 2 attempts 455 rotate 221 gain 226 changes by group (one-based) {11: 1, 15: 2, 28: 1, 31: 1} gain - rotate (5, (1, 10))
+same gate 2.5 3 attempts 571 rotate 234 gain 234 changes by group (one-based) {} gain - rotate (0, (0, 0))
+same gate 2.5 4 attempts 604 rotate 236 gain 235 changes by group (one-based) {29: -1} gain - rotate (-1, (-3, 0))
+same gate 2.5 6 attempts 606 rotate 236 gain 236 changes by group (one-based) {} gain - rotate (0, (0, 0))
+same gate 2.5 8 attempts 606 rotate 236 gain 236 changes by group (one-based) {} gain - rotate (0, (0, 0))
+same gate 1.15 1 attempts 256 rotate 215 gain 215 changes by group (one-based) {} gain - rotate (0, (0, 0))
+same gate 1.15 2 attempts 416 rotate 233 gain 231 changes by group (one-based) {2: -1, 10: -1, 27: -1, 29: 1} gain - rotate (-2, (-6, 2))
+same gate 1.15 3 attempts 477 rotate 235 gain 235 changes by group (one-based) {} gain - rotate (0, (0, 0))
+same gate 1.15 4 attempts 484 rotate 235 gain 235 changes by group (one-based) {} gain - rotate (0, (0, 0))
+same gate 1.15 6 attempts 484 rotate 235 gain 235 changes by group (one-based) {} gain - rotate (0, (0, 0))
+same gate 1.15 8 attempts 484 rotate 235 gain 235 changes by group (one-based) {} gain - rotate (0, (0, 0))
+fit check 1792 fixed 82 lost 0
+fit score 1792 fixed 74 lost 1
+fit vote 1792 fixed 67 lost 8
+57 x 86 check [('4902', -1.6177), ('4902', -1.6177), ('4902', -1.6177), ('4902', -1.6177), ('4902', -1.6177), ('4902', -1.6177), ('4902', -1.6177), ('4902', -1.6177)]
+test check 1792 fixed 80 lost 0
+57 x 86 score [('4902', -1.6177), ('4902', -1.6177), ('4842', -1.4888), ('4842', -1.4888), ('4842', -1.4888), ('4842', -1.4888), ('4842', -1.4888), ('4842', -1.4888)]
+test score 1792 fixed 74 lost 8
+57 x 86 vote [('4902', -1.6177), ('4902', -1.6177), ('4902', -1.6177), ('4902', -1.6177), ('4902', -1.6177), ('4902', -1.6177), ('4902', -1.6177), ('4842', -1.4888)]
+test vote 1792 fixed 68 lost 8
+interrupted group 9
+fixed ([0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7], {0: 17, 1: 18, 2: 19, 3: 20, 4: 21, 5: 22, 6: 23, 7: 24}, {'completed': 3, 'correct': 2, 'covered': 5, 'counts': [3, 3, 3, 2, 2, 2, 2, 2], 'answers': ['3956', '5369', '7310', None, None, None, None, None], 'partial': 3, 'cost': 98}, {'completed': 8, 'correct': 5, 'covered': 5, 'counts': [3, 3, 3, 2, 2, 2, 2, 2], 'answers': ['3956', '5369', '7310', '4224', '2728', '6956', '9977', '1890'], 'partial': 3, 'cost': 98})
+threshold ([0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 3, 6, 0, 1, 3, 6, 1, 1], {2: 3, 4: 5, 5: 6, 7: 8, 0: 13, 3: 15, 6: 16, 1: 18}, {'completed': 8, 'correct': 8, 'covered': 8, 'counts': [3, 5, 1, 3, 1, 1, 3, 1], 'answers': ['3956', '5429', '7310', '2064', '2728', '6956', '3577', '1890'], 'partial': 0, 'cost': 90}, {'completed': 8, 'correct': 8, 'covered': 8, 'counts': [3, 5, 1, 3, 1, 1, 3, 1], 'answers': ['3956', '5429', '7310', '2064', '2728', '6956', '3577', '1890'], 'partial': 0, 'cost': 90})
+gain ([0, 1, 2, 3, 4, 5, 6, 7, 1, 3, 3, 6, 1, 6, 1, 1, 0, 0, 0, 0, 0, 0, 0], {2: 3, 4: 5, 5: 6, 7: 8, 3: 11, 6: 14, 1: 16, 0: 23}, {'completed': 7, 'correct': 7, 'covered': 8, 'counts': [4, 5, 1, 3, 1, 1, 3, 1], 'answers': [None, '5429', '7310', '2064', '2728', '6956', '3577', '1890'], 'partial': 3, 'cost': 98}, {'completed': 8, 'correct': 8, 'covered': 8, 'counts': [4, 5, 1, 3, 1, 1, 3, 1], 'answers': ['3956', '5429', '7310', '2064', '2728', '6956', '3577', '1890'], 'partial': 3, 'cost': 98})

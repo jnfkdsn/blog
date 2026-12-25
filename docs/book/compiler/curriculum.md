@@ -6909,26 +6909,44 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p id="topic-inference-systems-9" class="outline-topic"><span>推理时计算扩展与答案质量</span><a href="#course-inference-systems">回到课首 ↑</a></p>
 
 <details id="chapter-inference-systems-46" class="outline-chapter" data-keys="best-of-n">
-<summary><span>46</span><strong>多次采样与 Best-of-N 的收益</strong><small>规划中</small></summary>
+<summary><span>46</span><strong>多次采样与 Best-of-N 的收益</strong><small>正文</small></summary>
 <p class="chapter-points">至少一个正确答案的概率 · 相关候选与重复样本 · 知道答案和实际选中答案 · 边际收益</p>
+
+- 正文　[从单次正确率推导多次采样的覆盖率与 pass@k](../../book/courses/inference-systems/quality/hit.md)
+- 正文　[Best-of-N、答案投票与验证器的高分错误](../../book/courses/inference-systems/quality/rank.md)
+- 正文　[Qwen3 多次采样实测，温度和选择规则分别改变了什么](../../book/courses/inference-systems/quality/samples.md)
 
 </details>
 
 <details id="chapter-inference-systems-47" class="outline-chapter" data-keys="">
-<summary><span>47</span><strong>验证器误排与树搜索</strong><small>规划中</small></summary>
+<summary><span>47</span><strong>验证器误排与树搜索</strong><small>正文</small></summary>
 <p class="chapter-points">结果和过程分数 · 分支扩展与剪枝 · 共享历史的存储成本 · 长度偏差与验证器失准</p>
+
+- 正文　[结果验证器、过程奖励与前缀的续写价值](../../book/courses/inference-systems/quality/verifiers.md)
+- 正文　[树搜索在哪一步剪掉了正确答案](../../book/courses/inference-systems/quality/beam.md)
+- 正文　[束搜索的 KV 共享、尾页复制与扩展成本](../../book/courses/inference-systems/quality/storage.md)
 
 </details>
 
 <details id="chapter-inference-systems-48" class="outline-chapter" data-keys="">
-<summary><span>48</span><strong>动态计算分配与停止决策</strong><small>规划中</small></summary>
+<summary><span>48</span><strong>动态计算分配与停止决策</strong><small>正文</small></summary>
 <p class="chapter-points">难度信息从哪里来 · 追加一次计算的条件价值 · 早停、超时与预算泄漏 · 留出集上的质量成本曲线</p>
+
+- 正文　[给定总预算，多道题怎样分配尝试次数](../../book/courses/inference-systems/quality/budget.md)
+- 正文　[从当前答案估计追加一次的价值与停止条件](../../book/courses/inference-systems/quality/stopping.md)
+- 正文　[在留出题上比较固定次数、置信早停与动态追加](../../book/courses/inference-systems/quality/holdout.md)
+- 正文　[截止前能交付几份正确答案，取决于何时允许停止](../../book/courses/inference-systems/quality/deadline.md)
 
 </details>
 
 <details id="chapter-inference-systems-49" class="outline-chapter" data-keys="">
-<summary><span>49</span><strong>多轮工具调用与暂停恢复</strong><small>规划中</small></summary>
+<summary><span>49</span><strong>多轮工具调用与暂停恢复</strong><small>正文</small></summary>
 <p class="chapter-points">任务图和请求树 · 工具等待与缓存保留 · 恢复时重新分词和权限变化 · 分支取消与任务完成</p>
+
+- 正文　[多轮工具调用的任务图、请求树与完成条件](../../book/courses/inference-systems/quality/tasks.md)
+- 正文　[工具结果插入对话后，KV Cache 能复用到哪个词元](../../book/courses/inference-systems/quality/boundary.md)
+- 正文　[等待工具时保留还是释放 KV，如何计算实际代价](../../book/courses/inference-systems/quality/resume.md)
+- 正文　[模型可以重算，怎样避免工具副作用重复执行](../../book/courses/inference-systems/quality/receipts.md)
 
 </details>
 
