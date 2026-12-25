@@ -573,7 +573,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 </details>
 
 <details id="chapter-tensor-algebra-7" class="outline-chapter" data-keys="对偶">
-<summary><span>7</span><strong>从输出观察推回输入系数</strong><small>正文</small></summary>
+<summary><span>7</span><strong>线性泛函、对偶映射与换基</strong><small>正文</small></summary>
 <p class="chapter-points">给各个读数打分 · 同源位置的系数为什么相加 · 两次读取按何种次序推回 · 观察不见的变化与读数约束 · 系数的换基</p>
 
 - 正文　[线性泛函与对偶映射](../../book/courses/tensor-algebra/dual/coefficients.md)
@@ -601,6 +601,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 - 正文　[重复索引的伴随与左逆](../../book/courses/tensor-algebra/reconstruction/sum.md)
 - 正文　[不一致读数的最小二乘重建](../../book/courses/tensor-algebra/reconstruction/fit.md)
 - 正文　[正交投影与读取矩阵的广义逆](../../book/courses/tensor-algebra/reconstruction/project.md)
+- 阶段实践二　[混合测量的伴随与最小二乘重建](../../book/courses/tensor-algebra/reconstruction/measurement.md)
 
 </details>
 
@@ -649,7 +650,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 - 正文　[所有展开都只有秩二，为什么仍需三个简单项](../../book/courses/tensor-algebra/rank/border.md)
 - 正文　[从二维核构造可分离滤波器](../../book/courses/tensor-algebra/rank/separate.md)
 - 正文　[双线性算法的乘法下界](../../book/courses/tensor-algebra/rank/bilinear.md)
-- 阶段实践二　[一次矩阵展开能证明张量的秩吗](../../book/courses/tensor-algebra/rank/certificate.md)
+- 阶段实践三　[一次矩阵展开能证明张量的秩吗](../../book/courses/tensor-algebra/rank/certificate.md)
 
 </details>
 
@@ -679,12 +680,13 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <details id="chapter-tensor-algebra-16" class="outline-chapter" data-keys="变量消元">
 <summary><span>16</span><strong>多因子收缩与指标消去</strong><small>正文</small></summary>
-<p class="chapter-points">中间结果要保留哪些指标 · 第三个因子仍要用的下标 · 分配律与局部消去的证明 · 矩阵链的两种计算量 · 多返回值和共享中间结果</p>
+<p class="chapter-points">中间结果要保留哪些指标 · 第三个因子仍要用的下标 · 分配律与局部消去的证明 · 矩阵链的动态规划与计算树 · 共享指标的分布与稀疏基数估计 · 多返回值和共享中间结果</p>
 
 - 正文　[过早求和会丢掉哪些权重信息](../../book/courses/tensor-algebra/eliminate/loss.md)
 - 正文　[因子的外部依赖与局部消元](../../book/courses/tensor-algebra/eliminate/boundary.md)
 - 正文　[矩阵链的括号、乘法次数与中间表](../../book/courses/tensor-algebra/eliminate/chain.md)
 - 正文　[Galley 中的变量消元与稀疏表达式改写](../../book/courses/tensor-algebra/eliminate/galley.md)
+- 选讲　[从共享指标的分布估计稀疏中间结果](../../book/courses/tensor-algebra/eliminate/estimate.md)
 
 </details>
 
@@ -709,6 +711,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 - 正文　[非零缺省值与重复坐标的解码](../../book/courses/tensor-algebra/support/records.md)
 - 正文　[浮点零何时可以从乘积与归约中省略](../../book/courses/tensor-algebra/support/exceptional.md)
 - 正文　[求和与最大值的交换条件](../../book/courses/tensor-algebra/support/mixed.md)
+- 阶段实践四　[稀疏计算的合法性与代价](../../book/courses/tensor-algebra/support/practice.md)
 
 </details>
 
@@ -720,7 +723,8 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 - 正文　[差分的伴随与图拉普拉斯的逐点计算](../../book/courses/tensor-algebra/signals/divergence.md)
 - 正文　[能量恒等式、半正定性与拉普拉斯的核](../../book/courses/tensor-algebra/signals/energy.md)
 - 正文　[多通道图信号的收缩次序与可见输出](../../book/courses/tensor-algebra/signals/channels.md)
-- 阶段实践三　[多通道时延相关的实现与验证](../../book/courses/tensor-algebra/signals/project.md)
+- 正文　[课程总结 · 一张窗口表可以省到什么程度](../../book/courses/tensor-algebra/signals/synthesis.md)
+- 阶段实践五　[多通道时延相关的实现与验证](../../book/courses/tensor-algebra/signals/project.md)
 
 </details>
 

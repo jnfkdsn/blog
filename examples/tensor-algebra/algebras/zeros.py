@@ -41,5 +41,5 @@ if __name__ == '__main__':
     print('signed zero', bits(rounded(-0.+rounded(0.*1.))), 'skip', bits(-0.))
     v = 2**24
     print('order', [accumulate(xs) for xs in ([v, 0, -v, 1], [v, -v, 1], [v, 1, -v])])
-    for a in [[[1, 0], [0, 1]], [[1, 1], [0, 1]]]:
+    for a in [[[0, 2], [1, 1]], [[0, 1], [2, 1]], [[1, 0], [0, 1]], [[1, 1], [0, 1]]]:
         print('shared, separate, common', a, choice(a))

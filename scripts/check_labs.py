@@ -278,6 +278,7 @@ def main():
                 run(folder.parent / "contractions", "python3", "-m", "unittest", "test_contractions")
                 run(folder.parent / "algebras", "python3", "-m", "unittest", "test_algebras")
                 if args.torch:
+                    run(folder.parent / "algebras", "python3", "-m", "unittest", "test_driver")
                     require("fixed pairings OK" in run(folder.parent / "algebras", "python3", "check_project.py", "--audit"), key)
                     require("linear -7.0 full 13.0" in run(folder.parent / "contractions", "python3", "library.py"), key)
                     require("score 697.0" in run(reconstruction, "python3", "library.py"), key)

@@ -76,13 +76,13 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 三个主实验只用 Python 标准库。可选的 [PyTorch CPU 对照](../../../examples/tensor-algebra/coordinates/results/library.txt)还会逐步核对单精度差分。独立实践[分袋加权求和中的重复读取能否合并](../courses/tensor-algebra/combine/bags.md)配有输入文件，由你决定如何规定接口、证明或反驳改写。
 
-在[线性映射与重建实验](../../../examples/tensor-algebra/reconstruction/README.md)中，给出同样的三个数，分别做[观察的拉回和读数的拟合](../../../examples/tensor-algebra/reconstruction/results/readings.txt)。再用标准库追踪信号穿过窗口的每一格，对比[两种二维滤波](../courses/tensor-algebra/windows/separable.md)的实际乘法次数。可选的 [PyTorch 对照](../../../examples/tensor-algebra/reconstruction/results/library.txt)把窗口累加、转置卷积与自动微分的数值放在一起核对。
+在[线性映射与重建实验](../../../examples/tensor-algebra/reconstruction/README.md)中，给出同样的三个数，分别做[观察的拉回和读数的拟合](../../../examples/tensor-algebra/reconstruction/results/readings.txt)。再用标准库追踪信号穿过窗口的每一格，对比[两种二维滤波](../courses/tensor-algebra/windows/separable.md)的实际乘法次数。可选的 [PyTorch 对照](../../../examples/tensor-algebra/reconstruction/results/library.txt)把窗口累加、转置卷积与自动微分的数值放在一起核对。[混合测量的伴随与最小二乘重建](../courses/tensor-algebra/reconstruction/measurement.md)请你换一台无法直接按原像分组的仪器，独立检验两种返回规则。
 
 在[张量积与分解实验](../../../examples/tensor-algebra/products/README.md)里，把同一个小矩阵分别按行、按列展开，弄清六个单位表怎样决定整份变换。再比较[两种复数乘法](../courses/tensor-algebra/rank/bilinear.md)的精确值和单精度结果。独立实践[一次矩阵展开能证明张量的秩吗](../courses/tensor-algebra/rank/certificate.md)要求同时给出分解与排除更短方案的理由。
 
-[指标与收缩实验](../../../examples/tensor-algebra/contractions/README.md)提供一个小型指标解释器。对照 [Python 的十二项乘积](../../../examples/tensor-algebra/contractions/results/terms.txt)和[手写的 Linalg 操作](../../../examples/tensor-algebra/contractions/contraction.mlir)，检查每格结果从哪里取到初值。可选的 PyTorch CPU 程序还会核对三份输入各自的伴随。
+[指标与收缩实验](../../../examples/tensor-algebra/contractions/README.md)提供一个小型指标解释器。对照 [Python 的十二项乘积](../../../examples/tensor-algebra/contractions/results/terms.txt)和[手写的 Linalg 操作](../../../examples/tensor-algebra/contractions/contraction.mlir)，检查每格结果从哪里取到初值。可选的 PyTorch CPU 程序还会核对三份输入各自的伴随。再用标准库从[代价表恢复矩阵链](../courses/tensor-algebra/eliminate/chain.md)，对照[两组稀疏输入](../courses/tensor-algebra/eliminate/estimate.md)判断何时应该改变计算次序。
 
-[路径与图信号实验](../../../examples/tensor-algebra/algebras/README.md)先问[恰好两步](../courses/tensor-algebra/semiring/powers.md)能到哪里，再追踪[图上的差分](../courses/tensor-algebra/signals/differences.md)。在[结课实践](../courses/tensor-algebra/signals/project.md)中独立实现多通道时延相关、伴随和一项改写，配有[固定输入和验收程序](../../../examples/tensor-algebra/algebras/check_project.py)。
+[路径与图信号实验](../../../examples/tensor-algebra/algebras/README.md)先问[恰好两步](../courses/tensor-algebra/semiring/powers.md)能到哪里，再追踪[图上的差分](../courses/tensor-algebra/signals/differences.md)。[稀疏计算实践](../courses/tensor-algebra/support/practice.md)请你选择半环和输入分布，审查跳过与合并记录的条件。在[结课实践](../courses/tensor-algebra/signals/project.md)中独立实现多通道时延相关、伴随和一项改写，配有[固定输入和验收程序](../../../examples/tensor-algebra/algebras/check_project.py)。
 
 <LabEntry name="tensor-algebra" />
 

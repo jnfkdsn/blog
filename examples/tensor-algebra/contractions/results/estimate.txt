@@ -1,0 +1,8 @@
+swap False inputs 5 5 16
+AB: bound 20 products 17 entries 16
+BC: products 20 entries 8
+(AB)C 17 + 64 = 81 A(BC) 20 + 20 = 40
+swap True inputs 5 5 16
+AB: bound 20 products 8 entries 7
+BC: products 20 entries 8
+(AB)C 8 + 28 = 36 A(BC) 20 + 20 = 40

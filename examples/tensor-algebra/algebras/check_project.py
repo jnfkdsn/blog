@@ -47,14 +47,19 @@ def require(condition, message):
 
 
 def layout(t):
-    return (t.shape, t.stride(), t.storage_offset(), t.dtype, t.device, t.data_ptr())
+    storage = t.untyped_storage()
+    return (t.shape, t.stride(), t.storage_offset(), t.dtype, t.device, t.data_ptr(),
+            storage.nbytes(), storage.data_ptr())
 
 
 def invoke(fn, args, expected, tag):
-    copies = [(t, t.clone(), layout(t)) for t in args if torch.is_tensor(t)]
+    # Empty tensors can all report data_ptr() == 0. Keep the actual storage
+    # alive and also snapshot its size, which can change in place.
+    copies = [(t, t.clone(), layout(t), t.untyped_storage()) for t in args if torch.is_tensor(t)]
     got = fn(*args)
-    for t, original, before in copies:
-        require(layout(t) == before, f'{tag}: modified input layout or storage')
+    for t, original, before, storage in copies:
+        require(t.untyped_storage() is storage and layout(t) == before,
+                f'{tag}: modified input layout or storage')
         require(torch.equal(t, original), f'{tag}: modified an input')
     require(torch.is_tensor(got), f'{tag}: return one tensor')
     require((got.shape, got.dtype, got.device) == (expected.shape, expected.dtype, expected.device),

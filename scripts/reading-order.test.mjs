@@ -57,6 +57,8 @@ test('directory links to published sections and ranks introductory lessons above
   assert.equal(find('只交回 y').length, 0) // a Python comment, not an outline entry
   const tensors = catalog.filter(c => c.slug === 'tensor-algebra')
   for (const [term, path] of Object.entries({
+    等价关系: 'combine/state', 求和顺序: 'semiring/associative', 对偶空间: 'dual/coefficients',
+    度统计: 'eliminate/estimate', 混合测量: 'reconstruction/measurement',
     读取矩阵: 'linear/', 对偶映射: 'dual/', 加权内积: 'adjoint/',
     最小二乘: 'reconstruction/', 转置卷积: 'windows/transpose',
     半环: 'semiring/', 最短路: 'semiring/walks', 稀疏: 'support/', 图拉普拉斯: 'signals/',
@@ -404,17 +406,17 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'linear/differences', 'linear/columns', 'linear/recover',
     'dual/coefficients', 'dual/constraints', 'dual/basis',
     'adjoint/pairing', 'adjoint/operator', 'adjoint/composition', 'adjoint/complex',
-    'reconstruction/rank', 'reconstruction/sum', 'reconstruction/fit', 'reconstruction/project',
+    'reconstruction/rank', 'reconstruction/sum', 'reconstruction/fit', 'reconstruction/project', 'reconstruction/measurement',
     'windows/coverage', 'windows/fold', 'windows/correlation', 'windows/transpose', 'windows/bilinear', 'windows/separable',
     'product/pairs', 'product/universal', 'product/canonical',
     'pair/operators', 'pair/composition', 'pair/trace', 'pair/kronecker',
     'rank/matrix', 'rank/unfold', 'rank/border', 'rank/separate', 'rank/bilinear', 'rank/certificate',
     'indices/notation', 'indices/diagonal', 'indices/batch', 'indices/library',
     'contract/reads', 'contract/loops', 'contract/pullback', 'contract/repeat',
-    'eliminate/loss', 'eliminate/boundary', 'eliminate/chain', 'eliminate/galley',
+    'eliminate/loss', 'eliminate/boundary', 'eliminate/chain', 'eliminate/galley', 'eliminate/estimate',
     'semiring/walks', 'semiring/laws', 'semiring/associative', 'semiring/powers',
-    'support/pattern', 'support/records', 'support/exceptional', 'support/mixed',
-    'signals/differences', 'signals/divergence', 'signals/energy', 'signals/channels', 'signals/project'
+    'support/pattern', 'support/records', 'support/exceptional', 'support/mixed', 'support/practice',
+    'signals/differences', 'signals/divergence', 'signals/energy', 'signals/channels', 'signals/synthesis', 'signals/project'
   ])
   order('compilation-principles', [
     'layer', 'generate', 'contract', 'calls',
