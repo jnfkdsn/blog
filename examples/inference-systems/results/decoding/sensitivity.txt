@@ -1,0 +1,13 @@
+tiny 1.0 (0.60000024, 0.29999982, 0.09999994) (0.59999976, 0.30000018, 0.10000006)
+TV 4.8e-07
+tiny 0.9 (0.6666668889, 0.3333331111, 0.0) (0.59999976, 0.30000018, 0.10000006)
+TV 0.10000006
+full TV 0.0026186499 common-u disagreement 0.0249465944
+solo first two [(3837, 0.8969221366), (11, 0.0573383139)]
+eight first two [(3837, 0.8946062008), (11, 0.057190261)]
+old lower bound 0.01798621
+raw top scores [(3837, 24.125, 24.125), (11, 21.375, 21.375)]
+top-p 0.89 sizes 1 1 TV 0.0 common-u disagreement 0.0
+top-p 0.896 sizes 1 2 TV 0.0600866502 common-u disagreement 0.0600866502
+eight kept [(3837, 0.9399133498), (11, 0.0600866502)] TV ratio 22.94566
+top-p 0.9 sizes 2 2 TV 0.0 common-u disagreement 0.0

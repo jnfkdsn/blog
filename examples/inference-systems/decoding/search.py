@@ -58,7 +58,10 @@ def edges(prefix):
     raise AssertionError(prefix)
 
 
-def decode(objective,width,early=True,limit=4):
+def search_many(objective,width,k,early=True,limit=4,trace=None):
+    """Keep k completed paths separately. This fixture is defined to depth four."""
+    if width<1 or k<1 or not 1<=limit<=4:
+        raise ValueError("invalid width, return count or limit")
     def rank(item):
         path,value=item
         return (-objective(value,len(path)),path)
@@ -74,18 +77,42 @@ def decode(objective,width,early=True,limit=4):
             for x,p in row.items():
                 (done if x=='_' else next_live).append((s+x,value+log(p)))
         live=sorted(next_live,key=rank)[:width]
-        done.sort(key=rank)
+        done=sorted(done,key=rank)[:k]
+        if trace is not None:
+            trace.append((done.copy(),live.copy()))
         # All three objectives below are nondecreasing in length at fixed logp.
-        if early and done and all(-rank(done[0])[0]>objective(v,limit) for _,v in live):
+        if early and len(done)==k and all(-rank(done[-1])[0]>objective(v,limit) for _,v in live):
             break
         if not live:
             break
-    if not done:
-        return None,counts
-    return done[0][0],counts
+    return [s for s,_ in done],counts
+
+
+def decode(objective,width,early=True,limit=4):
+    outputs,counts=search_many(objective,width,1,early,limit)
+    return outputs[0] if outputs else None,counts
+
+
+def compare_return_counts():
+    def raw(v,n): return v
+    trace=[]
+    best,counts=search_many(raw,2,2,trace=trace)
+    done,live=trace[1]
+    show=lambda row:[(s,round(exp(v),7)) for s,v in row]
+    print('round 2 done',show(done),'live',show(live))
+    assert [s for s,_ in done]==['_','b_']
+    assert done[0][1]>live[0][1]>done[1][1]
+    assert best==['_','axx_'] and counts==[1,2,1,1]
+    assert search_many(raw,2,1)==(['_'],[1])
+    print('B=2 K=1',search_many(raw,2,1),'K=2',show(trace[-1][0]))
+    # Both early stopping and the unpruned reference use the same terminal rule.
+    for k in range(1,7):
+        for f in (raw,lambda v,n:v/n,lambda v,n:v+.1*min(n,6)):
+            assert search_many(f,2,k)[0]==search_many(f,100,k,False)[0]
 
 
 if __name__=='__main__':
+    compare_return_counts()
     for f in (lambda v,n:v,lambda v,n:v/n,lambda v,n:v+.1*min(n,6)):
         best,counts=decode(f,2)
         assert best==decode(f,100,False)[0]

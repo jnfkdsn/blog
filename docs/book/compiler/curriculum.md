@@ -6420,7 +6420,7 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 多请求与性能模型、在线调度、混合状态恢复、跨轮依赖、约束生成与投机证明、推理预算　[进入课程](../courses/inference-systems/index.md)
 
-<nav class="topic-jumps" aria-label="大模型推理原理的专题"><a href="#topic-inference-systems-1">自回归生成与推理引擎</a><a href="#topic-inference-systems-2">推理性能模型</a><a href="#topic-inference-systems-3">分页存储与跨请求共享</a><a href="#topic-inference-systems-4">迭代调度与资源竞争</a><a href="#topic-inference-systems-5">长上下文的访问、压缩与状态恢复</a><a href="#topic-inference-systems-6">多批次在途时的状态与正确性</a><a href="#topic-inference-systems-7">采样、搜索与结构化生成</a><a href="#topic-inference-systems-8">投机解码的理论与算法</a><a href="#topic-inference-systems-9">推理时计算扩展与答案质量</a><a href="#topic-inference-systems-10">跨模型的推理分析</a></nav>
+<nav class="topic-jumps" aria-label="大模型推理原理的专题"><a href="#topic-inference-systems-1">自回归生成与推理引擎</a><a href="#topic-inference-systems-2">推理性能模型</a><a href="#topic-inference-systems-3">分页存储与跨请求共享</a><a href="#topic-inference-systems-4">迭代调度与资源竞争</a><a href="#topic-inference-systems-5">长上下文的访问、压缩与状态恢复</a><a href="#topic-inference-systems-6">异步推理的状态管理与正确性</a><a href="#topic-inference-systems-7">采样、搜索与结构化生成</a><a href="#topic-inference-systems-8">投机解码的理论与算法</a><a href="#topic-inference-systems-9">推理时计算扩展与答案质量</a><a href="#topic-inference-systems-10">跨模型的推理分析</a></nav>
 
 <p id="topic-inference-systems-1" class="outline-topic"><span>自回归生成与推理引擎</span><a href="#course-inference-systems">回到课首 ↑</a></p>
 
@@ -6650,103 +6650,172 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p id="topic-inference-systems-5" class="outline-topic"><span>长上下文的访问、压缩与状态恢复</span><a href="#course-inference-systems">回到课首 ↑</a></p>
 
 <details id="chapter-inference-systems-21" class="outline-chapter" data-keys="">
-<summary><span>21</span><strong>KV 量化与注意力误差传播</strong><small>规划中</small></summary>
+<summary><span>21</span><strong>KV 量化与注意力误差传播</strong><small>正文</small></summary>
 <p class="chapter-points">键误差怎样改变相对分数 · 值误差的加权传播 · 分组尺度与近期高精度区 · 容量收益和长序列质量</p>
+
+- 正文　[KV 量化如何改变注意力分布和输出](../../book/courses/inference-systems/state/error.md)
+- 正文　[KV 分组量化的尺度、整数打包与高精度尾部](../../book/courses/inference-systems/state/groups.md)
+- 正文　[同位宽、同容量和同等误差要求下的 KV 量化比较](../../book/courses/inference-systems/state/budget.md)
+- 正文　[一次键读取误差怎样进入后续位置的 KV Cache](../../book/courses/inference-systems/state/pulse.md)
 
 </details>
 
 <details id="chapter-inference-systems-22" class="outline-chapter" data-keys="">
-<summary><span>22</span><strong>历史淘汰与按查询选择 KV 页</strong><small>规划中</small></summary>
+<summary><span>22</span><strong>历史淘汰与按查询选择 KV 页</strong><small>正文</small></summary>
 <p class="chapter-points">丢弃、保留与按需读 · 页内键的坐标界 · 选择代价和漏掉的概率质量 · 固定后续输入的误差比较</p>
+
+- 正文　[按查询选择 KV 页与页内键的点积上界](../../book/courses/inference-systems/state/bounds.md)
+- 正文　[遗漏的注意力概率质量与输出误差上界](../../book/courses/inference-systems/state/mass.md)
+- 正文　[按需读取、永久淘汰与 KV 页索引的开销](../../book/courses/inference-systems/state/access.md)
+- 正文　[LongBench 段落检索中的固定输入与自由生成](../../book/courses/inference-systems/state/retrieval.md)
+- 正文　[Qwen3 长历史的缓存驻留、显存峰值与解码时间](../../book/courses/inference-systems/state/cost.md)
 
 </details>
 
 <details id="chapter-inference-systems-23" class="outline-chapter" data-keys="mla">
-<summary><span>23</span><strong>MLA 的潜向量缓存与两阶段计算</strong><small>规划中</small></summary>
+<summary><span>23</span><strong>MLA 的潜向量缓存与两阶段计算</strong><small>正文</small></summary>
 <p class="chapter-points">低秩投影与位置分量 · 解压和权重吸收的等式 · 预填充和解码的不同中间量 · KV 字节与实际读放大</p>
+
+- 正文　[MLA 解码如何用一份缓存提供键和值](../../book/courses/inference-systems/state/absorption.md)
+- 正文　[分块预填充如何合并旧历史与新输入](../../book/courses/inference-systems/state/split.md)
+- 正文　[MLA 预填充与解码的计算量和重复读取](../../book/courses/inference-systems/state/tiling.md)
 
 </details>
 
 <details id="chapter-inference-systems-24" class="outline-chapter" data-keys="">
-<summary><span>24</span><strong>滑动窗口与跨层共享的重放范围</strong><small>规划中</small></summary>
+<summary><span>24</span><strong>滑动窗口与跨层共享的重放范围</strong><small>正文</small></summary>
 <p class="chapter-points">局部感受野怎样跨层扩张 · 已保存的中间表示 · 共享源层和截断边界 · 反向追踪仍需重放的行</p>
+
+- 正文　[重算末行与恢复滑动窗口需要哪些输入](../../book/courses/inference-systems/recovery/targets.md)
+- 正文　[跨层共享时，怎样确定每一份 KV 的保留范围](../../book/courses/inference-systems/recovery/sources.md)
+- 正文　[滑动窗口缓存支持哪些前缀恢复位置](../../book/courses/inference-systems/recovery/intervals.md)
 
 </details>
 
 <details id="chapter-inference-systems-25" class="outline-chapter" data-keys="">
-<summary><span>25</span><strong>递推快照与未完成的压缩组</strong><small>规划中</small></summary>
+<summary><span>25</span><strong>递推快照与未完成的压缩组</strong><small>正文</small></summary>
 <p class="chapter-points">可寻址历史和递推状态 · 短卷积、部分组与边界索引 · 快照恢复所需的输入 · 错用更新状态的反例</p>
+
+- 正文　[递推状态的续算、回退与末行读出](../../book/courses/inference-systems/recovery/state.md)
+- 正文　[短卷积、未满压缩组与快照的完整性](../../book/courses/inference-systems/recovery/partial.md)
+- 正文　[Qwen3.5 快照恢复实验与首个错误层的定位](../../book/courses/inference-systems/recovery/probe.md)
 
 </details>
 
 <details id="chapter-inference-systems-26" class="outline-chapter" data-keys="">
-<summary><span>26</span><strong>混合模型的共同恢复点</strong><small>规划中</small></summary>
+<summary><span>26</span><strong>混合模型的共同恢复点</strong><small>正文</small></summary>
 <p class="chapter-points">各层可继续的位置集合 · 页对齐与最长交集 · 候选缩短的终止性和最优性 · 直接命中和重放后恢复</p>
+
+- 正文　[混合模型为何需要共同恢复点](../../book/courses/inference-systems/recovery/common.md)
+- 正文　[用前驱查询寻找最大的共同恢复点](../../book/courses/inference-systems/recovery/meet.md)
+- 正文　[vLLM 的混合缓存查找与命中后的精确重放](../../book/courses/inference-systems/recovery/lookup.md)
 
 </details>
 
 <details id="chapter-inference-systems-27" class="outline-chapter" data-keys="">
-<summary><span>27</span><strong>有限容量下的快照放置</strong><small>规划中</small></summary>
+<summary><span>27</span><strong>有限容量下的快照放置</strong><small>正文</small></summary>
 <p class="chapter-points"><b>从成本到最优算法</b>　匹配深度与区间代价 · 动态规划和最优位置回溯 · 单调凸包加速</p>
 <p class="chapter-points"><b>哪些假设会改变结果</b>　末位分数与可用起点 · 负载漂移、在线准入与驱逐 · 精确恢复与近似后缀重放</p>
 
+- 正文　[快照放置的成本模型与等距放置的最优条件](../../book/courses/inference-systems/recovery/placement.md)
+- 正文　[用区间动态规划求最小重放量并回溯快照位置](../../book/courses/inference-systems/recovery/dp.md)
+- 正文　[用单调凸包将快照放置算法加速到 O(kn)](../../book/courses/inference-systems/recovery/hull.md)
+- 正文　[末行分数如何改变快照的最优位置](../../book/courses/inference-systems/recovery/output.md)
+- 正文　[前缀匹配分布的变化与快照准入、驱逐策略](../../book/courses/inference-systems/recovery/drift.md)
+- 正文　[按重放行数和按实测时间放置快照](../../book/courses/inference-systems/recovery/time.md)
+- 正文　[从截断误差到 SuffixReplay 的分组重放](../../book/courses/inference-systems/recovery/suffix.md)
+- 正文　[Qwen3.5 后缀重放的状态误差与预测质量](../../book/courses/inference-systems/recovery/anchors.md)
+
 </details>
 
-<p id="topic-inference-systems-6" class="outline-topic"><span>多批次在途时的状态与正确性</span><a href="#course-inference-systems">回到课首 ↑</a></p>
+<p id="topic-inference-systems-6" class="outline-topic"><span>异步推理的状态管理与正确性</span><a href="#course-inference-systems">回到课首 ↑</a></p>
 
 <details id="chapter-inference-systems-28" class="outline-chapter" data-keys="">
-<summary><span>28</span><strong>异步调度的依赖与占位输入</strong><small>规划中</small></summary>
+<summary><span>28</span><strong>异步调度的依赖与占位输入</strong><small>正文</small></summary>
 <p class="chapter-points">宿主准备与设备执行的偏序 · 已知形状和未知编号 · 依赖上一轮的掩码 · 最早可启动的工作</p>
+
+- 正文　[异步调度能提前到哪一步](../../book/courses/inference-systems/inflight/dependencies.md)
+- 正文　[占位输入如何取得上一批的采样结果](../../book/courses/inference-systems/inflight/placeholder.md)
 
 </details>
 
 <details id="chapter-inference-systems-29" class="outline-chapter" data-keys="">
-<summary><span>29</span><strong>取消、迟到写入与安全回收</strong><small>规划中</small></summary>
+<summary><span>29</span><strong>取消、迟到写入与安全回收</strong><small>正文</small></summary>
 <p class="chapter-points">请求世代和批次快照 · 逻辑撤销与物理排空 · 最后读者和晚到写入 · 错误复用的最短事件序列</p>
+
+- 正文　[取消请求后，谁还持有缓存页](../../book/courses/inference-systems/inflight/cancel.md)
+- 正文　[迟到写入与缓存页的安全回收](../../book/courses/inference-systems/inflight/orders.md)
+- 正文　[用两条 CUDA 流复现取消后的 KV 覆盖](../../book/courses/inference-systems/inflight/streams.md)
 
 </details>
 
 <details id="chapter-inference-systems-30" class="outline-chapter" data-keys="批次不变性">
-<summary><span>30</span><strong>批次不变性与随机采样的复现</strong><small>规划中</small></summary>
+<summary><span>30</span><strong>批次不变性与随机采样的复现</strong><small>正文</small></summary>
 <p class="chapter-points">固定输入和自由生成 · 行号、随机数流与归约次序 · 逐位一致、数值接近与同分布 · 训练端重算对照</p>
+
+- 正文　[批次不变性与浮点计算次序](../../book/courses/inference-systems/inflight/invariance.md)
+- 正文　[随机数流怎样跟随请求与生成位置](../../book/courses/inference-systems/inflight/draws.md)
+- 正文　[从首次采样分叉到训练端的对数概率重算](../../book/courses/inference-systems/inflight/replay.md)
 
 </details>
 
 <details id="chapter-inference-systems-31" class="outline-chapter" data-keys="">
-<summary><span>31</span><strong>从一份执行记录验证推理状态</strong><small>规划中</small></summary>
+<summary><span>31</span><strong>如何验证推理结果与缓存状态</strong><small>正文</small></summary>
 <p class="chapter-points">逐行重算与首个分歧 · 可见范围和写入历史 · 乱序、分叉和回退 · 仅看末词或缓存会遗漏什么</p>
+
+- 正文　[逐行分数、缓存内容与后继查询能发现哪些错误](../../book/courses/inference-systems/inflight/observations.md)
+- 正文　[从事件记录验证请求交付与页的安全交接](../../book/courses/inference-systems/inflight/audit.md)
 
 </details>
 
 <p id="topic-inference-systems-7" class="outline-topic"><span>采样、搜索与结构化生成</span><a href="#course-inference-systems">回到课首 ↑</a></p>
 
 <details id="chapter-inference-systems-32" class="outline-chapter" data-keys="">
-<summary><span>32</span><strong>采样分布与随机数流</strong><small>规划中</small></summary>
-<p class="chapter-points">温度与截断的次序 · Top-k、Top-p 和归一化 · 请求独立推进与分支随机源 · 有限样本的分布检验</p>
+<summary><span>32</span><strong>采样分布与随机数流</strong><small>正文</small></summary>
+<p class="chapter-points">温度与截断的次序 · Top-k、Top-p 和归一化 · 截断边界与数值稳定性 · 请求独立推进与分支随机源 · 有限样本的分布检验</p>
+
+- 正文　[温度、Top-k 与 Top-p 如何共同决定采样分布](../../book/courses/inference-systems/decoding/filters.md)
+- 正文　[Top-p 截断如何放大数值误差](../../book/courses/inference-systems/decoding/sensitivity.md)
+- 正文　[自回归采样的分布检验与分支独立性](../../book/courses/inference-systems/decoding/testing.md)
 
 </details>
 
 <details id="chapter-inference-systems-33" class="outline-chapter" data-keys="">
-<summary><span>33</span><strong>束搜索 Beam Search 与分支管理</strong><small>规划中</small></summary>
-<p class="chapter-points">累积对数概率与贪心反例 · 同一父节点的两个孩子与缓存重排 · 长度偏置和停止条件 · 共享前缀的实际开销</p>
+<summary><span>33</span><strong>束搜索 Beam Search 与分支管理</strong><small>正文</small></summary>
+<p class="chapter-points">累积对数概率与贪心反例 · 同一父节点的两个孩子与缓存重排 · 长度偏置、返回数量和停止条件 · 共享前缀的实际开销</p>
+
+- 正文　[束搜索的路径分数与候选剪枝](../../book/courses/inference-systems/decoding/beam.md)
+- 正文　[束搜索的长度归一化与提前停止条件](../../book/courses/inference-systems/decoding/stopping.md)
+- 正文　[束搜索的父行重排与 KV 尾页复制](../../book/courses/inference-systems/decoding/branches.md)
 
 </details>
 
 <details id="chapter-inference-systems-34" class="outline-chapter" data-keys="结构化输出">
-<summary><span>34</span><strong>从合法字符串到可行的词元</strong><small>规划中</small></summary>
+<summary><span>34</span><strong>从合法字符串到可行的词元</strong><small>正文</small></summary>
 <p class="chapter-points">字节、字符与词元边界 · 正则语言与自动机 · 词表树和后继集合 · EOS 与无合法后继</p>
+
+- 正文　[字节自动机与有长度限制的词元掩码](../../book/courses/inference-systems/decoding/automaton.md)
+- 正文　[受长度限制的 JSON 生成与词元路径选择](../../book/courses/inference-systems/decoding/fields.md)
 
 </details>
 
 <details id="chapter-inference-systems-35" class="outline-chapter" data-keys="">
-<summary><span>35</span><strong>上下文无关文法的增量解析</strong><small>规划中</small></summary>
-<p class="chapter-points">栈与可继续的前缀 · 跨词元产生式 · 公共前缀、回退和分支 · 掩码缓存和语法状态同步</p>
+<summary><span>35</span><strong>上下文无关文法的增量解析</strong><small>正文</small></summary>
+<p class="chapter-points">栈与可继续的前缀 · 产生式、返回位置与空转移 · 跨规则词元 · 公共前缀、回退和分支 · 掩码缓存和语法状态同步</p>
+
+- 正文　[嵌套结构的增量解析与多条候选栈](../../book/courses/inference-systems/decoding/stack.md)
+- 正文　[从产生式到增量解析器的调用栈](../../book/courses/inference-systems/decoding/parser.md)
+- 正文　[语法掩码的缓存、回退与分支同步](../../book/courses/inference-systems/decoding/masks.md)
 
 </details>
 
 <details id="chapter-inference-systems-36" class="outline-chapter" data-keys="">
-<summary><span>36</span><strong>局部掩码与整句条件分布</strong><small>规划中</small></summary>
-<p class="chapter-points">合法后缀概率 · 条件转移的推导 · 局部重归一化的偏差 · 有界长度下的精确枚举</p>
+<summary><span>36</span><strong>局部掩码与整句条件分布</strong><small>正文</small></summary>
+<p class="chapter-points">合法后缀概率 · 条件转移的推导 · 局部重归一化的偏差 · 有界长度下的路径计数与概率求和</p>
+
+- 正文　[局部掩码与整句条件分布的差别](../../book/courses/inference-systems/decoding/condition.md)
+- 正文　[Qwen3 生成同一文本的多条路径与终止概率](../../book/courses/inference-systems/decoding/paths.md)
+- 正文　[同一段 JSON 的词元路径数与生成概率](../../book/courses/inference-systems/decoding/spellings.md)
 
 </details>
 

@@ -129,6 +129,31 @@ def verify(vocab,eos,words,limits):
     return m
 
 
+def path_counts(word,vocab,limit):
+    """Count ID paths for exactly one byte string; EOS consumes the final step."""
+    table,final,_,_=compile_tokens([word],vocab)
+
+    @lru_cache(None)
+    def count(q,r):
+        if r<=0:
+            return 0
+        # Different token IDs may lead to the same successor. Count every edge.
+        return int(q in final)+sum(count(j,r-1) for j in table[q].values())
+
+    # Independent forward DP by byte substrings, without automaton transitions.
+    multiplicity={}
+    for piece in vocab.values():
+        multiplicity[piece]=multiplicity.get(piece,0)+1
+    exact=[0]
+    layer=[1]+[0]*len(word)
+    for r in range(1,limit+1):
+        exact.append(layer[-1])  # finish now, using an EOS
+        assert sum(exact)==count(0,r)
+        layer=[sum(layer[j]*multiplicity.get(word[j:i],0) for j in range(i))
+               for i in range(len(word)+1)]
+    return exact
+
+
 def run():
     words=list(documents())
     for w in words:
@@ -159,6 +184,9 @@ def run():
     assert b''.join(vocab[i] for i in witness)==goal
     assert len(witness)+1==need(0)
     print('shortest witness',witness+[eos])
+    exact=path_counts(goal,vocab,20)
+    for r in [10,13,14,20]:
+        print('budget',r,'exact',exact[r],'at most',sum(exact[:r+1]))
     for q in [0,2,5,8]:
         print('q',q,'token and cost',sorted((x,1+m[3](j)) for x,j in m[0][q].items()))
     def show(ids):

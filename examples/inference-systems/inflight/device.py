@@ -97,7 +97,21 @@ def exchange(net, tokens):
                 successor=logits.argmax(-1).tolist())
 
 
-def study(net, tokens):
+def save_scores(path, inputs, x, eight):
+    # Dictionary encoding is lossless: no rounding beyond the original BF16.
+    rows = [z.cpu().tolist() for z in (x, eight)]
+    values = sorted(set(rows[0]).union(rows[1]))
+    index = {v:i for i,v in enumerate(values)}
+    data = {"inputs":inputs, "values":values}
+    for key,row in zip(("solo","eight"),rows):
+        ids = [index[v] for v in row]
+        data[key] = [ids[j:j+128] for j in range(0,len(ids),128)]
+    with Path(path).open("w") as out:
+        json.dump(data,out,allow_nan=False,separators=(',',':'))
+        out.write("\n")
+
+
+def study(net, tokens, scores_file=None):
     # The same prefix is scored by the same full-forward function throughout.
     # Only request count, order, or neighbor varies. Project just the last row.
     def scores(rows):
@@ -116,6 +130,8 @@ def study(net, tokens):
             eight = y.clone()
         elif label in ('swap','other'):
             runs[label+'_vs_pair'] = compare(pair,y)
+    if scores_file is not None:
+        save_scores(scores_file, tokens, x, eight)
     # Keep the exact tensor used for runs["eight"].
     p,q = [z.double().cpu().softmax(-1).cumsum(0) for z in (x,eight)]
     i = int((p-q).abs().argmax())
@@ -142,7 +158,7 @@ def study(net, tokens):
 
 
 @torch.inference_mode()
-def main(path):
+def main(path, scores_file=None):
     net,_,meta = load(path)
     tok = AutoTokenizer.from_pretrained(path,local_files_only=True)
     texts = ["河水从山间流向平原。太阳落山之后，", "图书馆今天借出了七本关于天文的书。"]
@@ -152,9 +168,14 @@ def main(path):
     with sdpa_kernel(SDPBackend.FLASH_ATTENTION):
         result = dict(meta={k:meta[k] for k in ('device','revision','cuda','torch','transformers')},
                       texts=texts,inputs=inputs,exchange=exchange(net,inputs),
-                      reuse=reuse(net,*inputs),batch=study(net,inputs))
+                      reuse=reuse(net,*inputs),batch=study(net,inputs,scores_file))
     print(json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False))
 
 
 if __name__=='__main__':
-    main(Path(sys.argv[1]))
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("model",type=Path)
+    parser.add_argument("--scores",type=Path,help="save both full score vectors for the CPU study")
+    args = parser.parse_args()
+    main(args.model,args.scores)

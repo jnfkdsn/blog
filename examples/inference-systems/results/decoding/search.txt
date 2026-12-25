@@ -12,6 +12,8 @@
 (20, 20, 19, 16, 24, 1) 3 ['C0', 'A0', 'A1'] [2, 0, 0]
 scores -0.79851 -0.91629 -0.22907 -0.26754
 length and reward bounds OK
+round 2 done [('_', 0.45), ('b_', 0.15)] live [('ax', 0.38)]
+B=2 K=1 (['_'], [1]) K=2 [('_', 0.45), ('axx_', 0.34295)]
 best _ rounds 1 rows per round [1] total rows 1
 best axx_ rounds 4 rows per round [1, 2, 1, 1] total rows 5
 best axx_ rounds 4 rows per round [1, 2, 1, 1] total rows 5

@@ -1,0 +1,8 @@
+original accepted
+unchosen_nan rejected
+same_winner rejected
+removed rejected
+duplicate rejected
+no_intervention rejected
+hidden_change rejected (unexpected intervention at step 11)
+duplicate prefix rejected

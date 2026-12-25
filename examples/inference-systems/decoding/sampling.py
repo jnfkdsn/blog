@@ -2,6 +2,7 @@
 from math import log,exp,fsum,sqrt,isfinite
 from random import Random
 from collections import Counter
+from bisect import bisect_left
 
 
 def select(scores, allowed, temperature, k, p):
@@ -14,9 +15,12 @@ def select(scores, allowed, temperature, k, p):
     weights = [exp((scores[i]-scores[order[0]])/temperature) for i in order]
     if p < 1:
         target = fsum(weights)*p
-        end = next(k for k in range(1,len(weights)+1) if fsum(weights[:k]) >= target)
+        # Compare stable sums even close to the boundary. Avoid summing every prefix.
+        end = 1 + bisect_left(range(1,len(weights)+1), target,
+                              key=lambda n: fsum(weights[:n]))
         weights = weights[:end]
-    return {i:w/fsum(weights) for i,w in zip(order,weights) if w>0}
+    total = fsum(weights)
+    return {i:w/total for i,w in zip(order,weights) if w>0}
 
 
 def draw(dist, u):

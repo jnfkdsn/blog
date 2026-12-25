@@ -1,16 +1,20 @@
 case 0 last ids [9, 5]
-  max by row [0.0, 0.0, 0.0] log p(2|4) -3.71922618
+  max by row [3.33066907e-16, 0.0, 0.0] log p(2|4) -3.71922618
   bad cache []
-  B plus 5 0.0
+  B plus 5 2.22044605e-16 pass True
 case 1 last ids [9, 5]
-  max by row [0.0, 0.256499471, 0.0] log p(2|4) -3.66726708
+  max by row [3.33066907e-16, 0.256499471, 0.0] log p(2|4) -3.66726708
   bad cache []
-  B plus 5 0.0
+  B plus 5 2.22044605e-16 pass True
 case 2 last ids [9, 5]
-  max by row [0.0, 0.0, 0.0] log p(2|4) -3.71922618
+  max by row [3.33066907e-16, 0.0, 0.0] log p(2|4) -3.71922618
   bad cache [['B', 0, 'V', 1.0]]
-  B plus 5 0.063625592
+  B plus 5 0.0636255922 pass False
 case 3 last ids [9, 5]
-  max by row [0.0, 'nonfinite', 0.0] log p(2|4) nan
+  max by row [3.33066907e-16, 'nonfinite', 0.0] log p(2|4) nan
   bad cache []
-  B plus 5 0.0
+  B plus 5 2.22044605e-16 pass True
+case 4 last ids [9, 5]
+  max by row [3.33066907e-16, 0.0, 0.0] log p(2|4) -3.71922618
+  bad cache [['B', 0, 'V', 1.00000008e-10]]
+  B plus 5 6.35358433e-12 pass False

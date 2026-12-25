@@ -293,8 +293,8 @@ test('chapter numbers stay distinct from article order and supplementary materia
      'placement', 'dp', 'hull', 'output', 'drift', 'time', 'suffix', 'anchors'].map(n => 'recovery/' + n),
     ['dependencies', 'placeholder', 'cancel', 'orders', 'streams', 'invariance',
      'draws', 'replay', 'observations', 'audit'].map(n => 'inflight/' + n),
-    ['filters', 'testing', 'beam', 'stopping', 'branches', 'automaton',
-     'fields', 'stack', 'masks', 'condition', 'paths'].map(n => 'decoding/' + n)))
+    ['filters', 'sensitivity', 'testing', 'beam', 'stopping', 'branches', 'automaton',
+     'fields', 'stack', 'parser', 'masks', 'condition', 'paths', 'spellings'].map(n => 'decoding/' + n)))
   const lm = order('language-models',
     ['probability', 'bpe', 'teacher-forcing', 'packing', 'embeddings', 'tying'].map(n => 'text/' + n)
       .concat(['paths', 'lookup', 'scores', 'heads', 'position', 'residual', 'ffn', 'decoder',

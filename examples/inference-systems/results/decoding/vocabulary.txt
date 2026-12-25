@@ -3,6 +3,10 @@ states 51 budgets 21 missing extra empty eos 0 0 319 80
 minimum including EOS 10 final states [24, 26, 48, 50]
 minimum per document [10, 10, 13, 13]
 shortest witness [4913, 99700, 3252, 104318, 2105, 52801, 2105, 2198, 8863, 788, 22, 92, 151645]
+budget 10 exact 0 at most 0
+budget 13 exact 3 at most 3
+budget 14 exact 33 at most 36
+budget 20 exact 12001 at most 26410
 q 0 token and cost [(90, 11), (4913, 10)]
 q 2 token and cost [(161, 11), (5758, 10), (99700, 9)]
 q 5 token and cost [(1, 9), (788, 9), (3252, 8)]

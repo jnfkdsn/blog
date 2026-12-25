@@ -385,8 +385,8 @@ python3 policy_trace.py --dir runs/online --steps
 
 ## 第 28–31 章　异步调度与执行记录
 
-标准库可运行 `python3 inflight/orders.py`、`python3 inflight/ledger.py` 和 `python3 inflight/replay.py`。CPU PyTorch 环境下用 `python3 inflight/window.py` 让两批工作反序完成，`python3 inflight/evidence.py` 交出四份不完整记录。再到[实验说明](./inflight/README.md)核对后继查询、设备写入与批次差异。
+标准库可运行 `python3 inflight/orders.py`、`python3 inflight/ledger.py` 和 `python3 inflight/replay.py`。CPU PyTorch 环境下用 `python3 inflight/window.py` 让两批工作反序完成，`python3 inflight/evidence.py` 显示五份记录的末行编号。加 `--reveal` 后可以定位超出容差却被舍入为零的那次写入。再到[实验说明](./inflight/README.md)核对后继查询、设备写入与批次差异。
 
 ## 第 32–36 章　采样、搜索与结构化生成
 
-[这一组实验](./decoding/README.md)可以从 `python3 decoding/condition.py` 开始。先看相同的合法文本在两种生成规则下各占多少概率，再核对词表、解析栈和束搜索的父行。`python3 decoding/branches.py` 需要 CPU PyTorch，实际调用两层模型和页池。重采集 Qwen3 分数需要本地权重与 CUDA。
+[这一组实验](./decoding/README.md)可以从 `python3 decoding/condition.py` 开始。先看相同的合法文本在两种生成规则下各占多少概率，再核对词表、解析栈和束搜索的父行。`python3 decoding/sensitivity.py` 直接用随包保存的完整分数复算第 30、32 章的分歧概率与 Top-p 截断，`python3 decoding/parser.py` 输出词元 788 的调用栈，`python3 decoding/controls.py` 检查改动后的实验记录能否被拒绝。以上命令只用 Python 标准库。`python3 decoding/branches.py` 需要 CPU PyTorch，实际调用两层模型和页池。重新采集 Qwen3 分数需要本地权重与 CUDA。
