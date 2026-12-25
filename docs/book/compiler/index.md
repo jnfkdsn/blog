@@ -28,6 +28,10 @@
 
 想把“算出了同样的结果”说得更严谨，可以进入[编程语言与程序语义](../courses/programming-languages/index.md)，从[求值推导](../courses/programming-languages/operational/judgments.md)走到[代换与环境的对应](../courses/programming-languages/functions/readback.md)。接着沿[同一位置上的两次写入](../courses/programming-languages/effects/commute.md)推导交换条件，再看[循环向量化](../courses/traditional-compiler/optimization/vectorization.md)如何处理可能重叠的内存。
 
+## 分析哪些执行可能发生
+
+[程序分析与优化](../courses/program-analysis/index.md)先在[倒计数的循环头](../courses/program-analysis/states/collect.md)收集真正到达的状态，再把[到达定义](../courses/program-analysis/flow/definitions.md)写成方程。用[工作队列](../courses/program-analysis/fixed/worklist.md)求解后，两条路各自都能算出 3，为什么[合流后只剩未知](../courses/program-analysis/paths/correlation.md)？可以用[配套实验](../labs/index.md#program-analysis)把三种答案放在一起核查。
+
 ## 深入一个系统
 
 - [TVM](../../notes/compile/tvm/index.md) 从模型、张量调度一路走到执行与源码修改。

@@ -14,7 +14,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <span id="全书目录"></span>
 
-全书分 8 部，61 门课，共 939 个规划章题。展开课程看专题，点章名查看知识点和阅读材料。想从已有文章开始，可以[按课程阅读](../courses/index.md)，也可以从[方向首页](./index.md)选路线。
+全书分 8 部，61 门课，共 948 个规划章题。展开课程看专题，点章名查看知识点和阅读材料。想从已有文章开始，可以[按课程阅读](../courses/index.md)，也可以从[方向首页](./index.md)选路线。
 
 <CurriculumFinder />
 
@@ -1376,42 +1376,70 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="course-program-analysis" class="outline-course" data-keys="数据流、活跃性、支配、别名分析、抽象解释、程序分析、抽象域、固定点、不动点、内存依赖、函数摘要">
-<summary>程序分析与优化 <small>· 27 章</small></summary>
+<details id="course-program-analysis" class="outline-course" data-keys="支配、抽象解释、程序分析、抽象域、内存依赖">
+<summary>程序分析与优化 <small>· 36 章</small></summary>
 
-抽象解释与固定点、SSA 与全局优化、指针和内存依赖、跨过程分析、投机前提、可验证的分析原型
+从可达状态推导数据流方程和抽象解释，构造 SSA 和循环优化，分析指针、内存与跨过程行为，研究按需和增量求解，让分析结果实际改变程序　[进入课程](../courses/program-analysis/index.md)
 
-<nav class="topic-jumps" aria-label="程序分析与优化的专题"><a href="#topic-program-analysis-1">路径、方程与固定点</a><a href="#topic-program-analysis-2">抽象解释与数值域</a><a href="#topic-program-analysis-3">稀疏传播与全局优化</a><a href="#topic-program-analysis-4">指针、别名与内存依赖</a><a href="#topic-program-analysis-5">跨过程推理与静态信息的边界</a><a href="#topic-program-analysis-6">实现一项分析并研究它</a></nav>
+<nav class="topic-jumps" aria-label="程序分析与优化的专题"><a href="#topic-program-analysis-1">路径、方程与固定点</a><a href="#topic-program-analysis-2">抽象解释与数值域</a><a href="#topic-program-analysis-3">稀疏传播与全局优化</a><a href="#topic-program-analysis-4">表达式放置与循环优化</a><a href="#topic-program-analysis-5">指针、别名与内存依赖</a><a href="#topic-program-analysis-6">跨过程推理与静态信息的边界</a><a href="#topic-program-analysis-7">按需求解、增量维护与分析精度</a><a href="#topic-program-analysis-8">实现一项分析并研究它</a></nav>
 
 <p id="topic-program-analysis-1" class="outline-topic"><span>路径、方程与固定点</span><a href="#course-program-analysis">回到课首 ↑</a></p>
 
-<details id="chapter-program-analysis-1" class="outline-chapter" data-keys="">
-<summary><span>1</span><strong>可达状态与收集语义</strong><small>规划中</small></summary>
-<p class="chapter-points">程序点、环境、可达状态与收集语义 · 空集合和未知输入 · 可能性质与必然性质如何量化</p>
+<details id="chapter-program-analysis-1" class="outline-chapter" data-keys="收集语义">
+<summary><span>1</span><strong>可达状态与收集语义</strong><small>正文</small></summary>
+<p class="chapter-points">程序点与执行状态 · 有限执行前缀与循环中的可达性 · 从一步转移构造集合方程 · 空集、未知输入与失败出口 · 可能性质与必然性质的量词 · 当前值、执行前缀与定义来源</p>
+
+- 正文　[程序点与执行状态](../../book/courses/program-analysis/states/points.md)
+- 正文　[有限执行前缀与收集语义](../../book/courses/program-analysis/states/collect.md)
+- 正文　[可达状态方程与最小性](../../book/courses/program-analysis/states/closure.md)
+- 正文　[当前值与到达定义的区别](../../book/courses/program-analysis/states/origins.md)
 
 </details>
 
-<details id="chapter-program-analysis-2" class="outline-chapter" data-keys="">
-<summary><span>2</span><strong>正向与反向数据流分析</strong><small>规划中</small></summary>
-<p class="chapter-points">到达定义、活跃变量、可用表达式 · 正反方向和边界条件 · 一个回边为何要求重复访问 · φ 的使用落在哪条边</p>
+<details id="chapter-program-analysis-2" class="outline-chapter" data-keys="数据流、活跃性、非常忙表达式、预期表达式、到达定义">
+<summary><span>2</span><strong>正向与反向数据流分析</strong><small>正文</small></summary>
+<p class="chapter-points">从最近一次赋值推导到达定义 · 从未来的使用反推活跃性 · 可用表达式与必求值表达式（Very Busy Expressions） · 入口、出口和空路径 · 无限路径与必求值条件 · 固定初态与所有输入的步数上界 · φ 操作数在哪条边上活跃</p>
+
+- 正文　[到达定义与基本块的生成、消去集合](../../book/courses/program-analysis/flow/definitions.md)
+- 正文　[活跃变量与反向数据流方程](../../book/courses/program-analysis/flow/liveness.md)
+- 正文　[φ 操作数的沿边使用](../../book/courses/program-analysis/flow/edges.md)
+- 正文　[可用表达式与必求值表达式](../../book/courses/program-analysis/flow/expressions.md)
+- 正文　[无限路径、必求值与等待步数](../../book/courses/program-analysis/flow/futures.md)
 
 </details>
 
 <details id="chapter-program-analysis-3" class="outline-chapter" data-keys="">
-<summary><span>3</span><strong>偏序与合流</strong><small>规划中</small></summary>
-<p class="chapter-points">按包含或信息量选定方向 · 上下界、格与乘积 · 不可达、尚未处理、可达但未知 · 验证一次合并是否保守</p>
+<summary><span>3</span><strong>偏序、格与合流</strong><small>正文</small></summary>
+<p class="chapter-points">从包含关系构造上确界 · 必然事实的对偶次序 · 常量格与乘积 · 整个状态不可达与某个值未知 · 尚未处理的依赖</p>
+
+- 正文　[偏序、上下界与数据流合流](../../book/courses/program-analysis/order/joins.md)
+- 正文　[常量格、乘积与不可达状态](../../book/courses/program-analysis/order/product.md)
+- 正文　[传递函数的单调性与语义保证](../../book/courses/program-analysis/order/monotone.md)
 
 </details>
 
-<details id="chapter-program-analysis-4" class="outline-chapter" data-keys="">
-<summary><span>4</span><strong>不动点的存在与计算</strong><small>规划中</small></summary>
-<p class="chapter-points">单调映射与完备格 · 从底开始的迭代 · 有限高度下的终止及最小性证明 · 公平工作队列与强连通分量 · 区分不动点存在、迭代逼近与有限步停止的条件</p>
+<details id="chapter-program-analysis-4" class="outline-chapter" data-keys="固定点、不动点">
+<summary><span>4</span><strong>不动点的存在与计算</strong><small>正文</small></summary>
+<p class="chapter-points">完备格与最小不动点定理 · 从底迭代、连续性与无限链 · 有限高度下的终止与最小性 · 工作队列的公平性与代价 · 强连通分量和访问次序</p>
+
+- 正文　[最小不动点与归纳不变式](../../book/courses/program-analysis/fixed/existence.md)
+- 正文　[从底迭代、有限高度与连续性](../../book/courses/program-analysis/fixed/iteration.md)
+- 正文　[工作队列、依赖通知与方程复核](../../book/courses/program-analysis/fixed/worklist.md)
+- 正文　[迭代代价、逆后序与强连通分量](../../book/courses/program-analysis/fixed/cost.md)
 
 </details>
 
-<details id="chapter-program-analysis-5" class="outline-chapter" data-keys="mop、mfp">
-<summary><span>5</span><strong>路径合流解与数据流方程解</strong><small>规划中</small></summary>
-<p class="chapter-points">沿路径连续传递再合流的 MOP · 逐块解方程的 MFP · 在明确的序约定下比较两解 · 分配律与不可达块的处理 · 非分配反例与不可行路径的区别 · 公平迭代中换序能改变什么</p>
+<details id="chapter-program-analysis-5" class="outline-chapter" data-keys="停机问题、可判定性、数据流方程、mop、mfp">
+<summary><span>5</span><strong>路径合流解与数据流方程解</strong><small>正文</small></summary>
+<p class="chapter-points">沿路径传递后合流的 MOP · 逐块求出的 MFP 与对偶约定 · 单调性给出的包含关系 · 分配律何时保证相等 · 合流丢失关联与不可行路径</p>
+<p class="chapter-points"><b>静态分析的可判定性与近似</b>　从停机问题归约到可达性与活跃性 · 有限状态与状态空间增长 · 保守回答与优化机会</p>
+
+- 正文　[常量传播在合流处丢失的变量关系](../../book/courses/program-analysis/paths/correlation.md)
+- 正文　[不可行路径与重复分支条件](../../book/courses/program-analysis/paths/feasibility.md)
+- 正文　[路径合流解 MOP 与方程解 MFP](../../book/courses/program-analysis/paths/solutions.md)
+- 正文　[分配律何时保证 MOP 与 MFP 相等](../../book/courses/program-analysis/paths/distributivity.md)
+- 正文　[静态分析的可判定性与保守近似](../../book/courses/program-analysis/paths/limits.md)
+- 正文　[独立实践 · 为一次表达式移动查找依据](../../book/courses/program-analysis/paths/practice.md)
 
 </details>
 
@@ -1419,151 +1447,217 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <details id="chapter-program-analysis-6" class="outline-chapter" data-keys="galois 连接">
 <summary><span>6</span><strong>抽象、具体化与 Galois 连接</strong><small>规划中</small></summary>
-<p class="chapter-points">从集合映到性质 · Galois 连接的两个方向 · 最佳抽象何时存在 · 由具体语义推一个抽象传递函数</p>
+<p class="chapter-points">具体集合的最佳覆盖 · 伴随条件的两个方向 · 实数与整数上的开区间覆盖 · 最佳正确近似与复合传递的精度</p>
 
 </details>
 
 <details id="chapter-program-analysis-7" class="outline-chapter" data-keys="">
-<summary><span>7</span><strong>局部可靠性怎样推出整体保证</strong><small>规划中</small></summary>
-<p class="chapter-points">证明常量、加法和条件分支覆盖所有后继 · 用路径长度归纳 · 归纳不变式与精度损失 · 把机器整数当数学整数的反例</p>
+<summary><span>7</span><strong>局部可靠性与归纳不变式</strong><small>规划中</small></summary>
+<p class="chapter-points">指令后继与抽象传递 · 分支过滤、错误和未建模操作 · 对执行前缀归纳 · 用独立检查器复核候选不变式 · 可靠性与精度</p>
 
 </details>
 
 <details id="chapter-program-analysis-8" class="outline-chapter" data-keys="区间分析、widening">
 <summary><span>8</span><strong>区间、拓宽与收窄</strong><small>规划中</small></summary>
-<p class="chapter-points">顺序与分支上的区间运算 · 无限上升链 · 循环头的 widening、阈值与 narrowing · 终止的代价和无法恢复的界</p>
+<p class="chapter-points">整数区间的算术与条件 · 回边上的上升链 · 拓宽点、延迟与阈值 · 收窄能恢复哪些界 · 再验归纳条件</p>
 
 </details>
 
-<details id="chapter-program-analysis-9" class="outline-chapter" data-keys="同余分析">
+<details id="chapter-program-analysis-9" class="outline-chapter" data-keys="同余分析、约化积">
 <summary><span>9</span><strong>同余与组合域</strong><small>规划中</small></summary>
-<p class="chapter-points">用余数描述步长 · 同余类合流、平移与常量乘 · 区间和同余互相削减不可能值 · 从元素下标转为字节地址</p>
+<p class="chapter-points">同余类的合流与交 · 平移、缩放与步长 · 区间与同余的约化积 · 从元素下标推出字节地址的约束</p>
 
 </details>
 
-<details id="chapter-program-analysis-10" class="outline-chapter" data-keys="">
-<summary><span>10</span><strong>关系域与路径敏感性</strong><small>规划中</small></summary>
-<p class="chapter-points">两个变量各自取值与二者之差 · 差分约束闭包 · 八边形域与凸多面体的表达能力 · 分裂状态、合并预算与精度</p>
+<details id="chapter-program-analysis-10" class="outline-chapter" data-keys="dbm、八边形域">
+<summary><span>10</span><strong>关系域与差分约束</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>差分约束与闭包</b>　独立范围与变量差值 · 差分约束矩阵、闭包与负环 · 赋值、遗忘与合流</p>
+<p class="chapter-points"><b>关系域的表达能力</b>　八边形域的强闭包与整数收紧 · 仿射等式与凸多面体能保留什么</p>
+
+</details>
+
+<details id="chapter-program-analysis-11" class="outline-chapter" data-keys="路径敏感">
+<summary><span>11</span><strong>谓词、路径分区与精度</strong><small>规划中</small></summary>
+<p class="chapter-points">形状合流中的伪反例 · 以控制历史或值谓词区分状态 · 谓词抽象和不可行路径 · 循环中分区的合并预算 · 表示关系与保留析取</p>
+
+</details>
+
+<details id="chapter-program-analysis-12" class="outline-chapter" data-keys="knownbits">
+<summary><span>12</span><strong>机器整数与已知位分析</strong><small>规划中</small></summary>
+<p class="chapter-points">定宽加法、回绕和有符号比较 · 陷阱与溢出前提 · 已知零位和一位 · 移位与算术的位级传递 · 同一操作数出现两次</p>
 
 </details>
 
 <p id="topic-program-analysis-3" class="outline-topic"><span>稀疏传播与全局优化</span><a href="#course-program-analysis">回到课首 ↑</a></p>
 
-<details id="chapter-program-analysis-11" class="outline-chapter" data-keys="">
-<summary><span>11</span><strong>从稠密数据流到 SSA 稀疏传播</strong><small>可参阅</small></summary>
-<p class="chapter-points">稀疏依赖图 · 合流与可执行边 · 稠密求解与按使用者重访 · 稀疏传播仍可能丢失的路径关系</p>
+<details id="chapter-program-analysis-13" class="outline-chapter" data-keys="">
+<summary><span>13</span><strong>从稠密数据流到 SSA 稀疏传播</strong><small>可参阅</small></summary>
+<p class="chapter-points">程序点事实与值事实 · 从方程提取依赖图 · 合流边与新的使用者 · 对照全图扫描与依赖重访 · 哪些状态不能只挂在值上</p>
 
 参阅　[数据流事实的传播与收敛](../../notes/compile/mlir/compiler/analysis/dataflow.md)
 
 </details>
 
-<details id="chapter-program-analysis-12" class="outline-chapter" data-keys="sccp">
-<summary><span>12</span><strong>条件常量传播 SCCP</strong><small>规划中</small></summary>
-<p class="chapter-points">可达边和值共同迭代 · 未知条件与常量分支 · 两个分支值相同和仅有一条可执行边的区别 · 映射到 MLIR 的区域结果 · 分开值与边的工作队列 · 循环中新到达的边怎样使常量失效</p>
+<details id="chapter-program-analysis-14" class="outline-chapter" data-keys="sccp">
+<summary><span>14</span><strong>稀疏条件常量传播（SCCP）</strong><small>规划中</small></summary>
+<p class="chapter-points">可执行边和值的联合迭代 · 新边激活 φ 与旧值退化 · 两个分支值相同和单边可达 · 未决分支的处理 · 从 CFG 到区域结果</p>
 
 </details>
 
-<details id="chapter-program-analysis-13" class="outline-chapter" data-keys="adce">
-<summary><span>13</span><strong>控制依赖与激进死代码消除</strong><small>规划中</small></summary>
-<p class="chapter-points">后支配与多出口 · 从可观察效果反向标记 · ADCE、切片和分支保留 · 死结果与可能不终止的循环</p>
+<details id="chapter-program-analysis-15" class="outline-chapter" data-keys="">
+<summary><span>15</span><strong>使用点的条件事实与检查消除</strong><small>规划中</small></summary>
+<p class="chapter-points">从已检查的索引到支配区域内的已知谓词 · 边上的范围收紧 · 重复测试与相关条件 · 循环重入、合流和事实失效 · 检查失败时的可观察行为</p>
 
 </details>
 
-<details id="chapter-program-analysis-14" class="outline-chapter" data-keys="gvn">
-<summary><span>14</span><strong>全局值编号 GVN</strong><small>规划中</small></summary>
-<p class="chapter-points">表达式同余、支配与可用性 · 合流两侧值相同却没有可直接使用的支配定义 · 读取内存和浮点语义带来的限制</p>
+<details id="chapter-program-analysis-16" class="outline-chapter" data-keys="adce、后支配">
+<summary><span>16</span><strong>控制依赖与激进死代码消除</strong><small>规划中</small></summary>
+<p class="chapter-points">多出口图的后支配 · 从后支配边界到控制依赖 · 后向切片与 ADCE · 保留必要的分支 · 无结果的调用与不终止循环</p>
 
 </details>
 
-<details id="chapter-program-analysis-15" class="outline-chapter" data-keys="pre">
-<summary><span>15</span><strong>部分冗余消除 PRE</strong><small>规划中</small></summary>
-<p class="chapter-points">可用与预期表达式 · 沿边插入和消除 · 延迟代码移动与临时值生存期 · 让一个原本不会发生的错误提前暴露</p>
+<details id="chapter-program-analysis-17" class="outline-chapter" data-keys="gvn">
+<summary><span>17</span><strong>全局值编号 GVN</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>同余类的构造</b>　局部值编号与支配树遍历 · 表达式同余和语义标志 · 循环中的乐观值编号与等价类细化</p>
+<p class="chapter-points"><b>代表值的选择</b>　可用表达式缺少支配定义时 · φ 合并已有结果 · 读内存的值编号</p>
 
 </details>
 
-<details id="chapter-program-analysis-16" class="outline-chapter" data-keys="">
-<summary><span>16</span><strong>循环中的代码移动</strong><small>可参阅</small></summary>
-<p class="chapter-points">不变表达式、必执行和可投机 · 零次循环 · 强度削弱及归纳变量替换 · 分析失效与重新构造</p>
+<p id="topic-program-analysis-4" class="outline-topic"><span>表达式放置与循环优化</span><a href="#course-program-analysis">回到课首 ↑</a></p>
+
+<details id="chapter-program-analysis-18" class="outline-chapter" data-keys="pre、延迟代码移动">
+<summary><span>18</span><strong>部分冗余消除 PRE</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>部分冗余从哪里来</b>　完全冗余与部分冗余 · 可用性与预期性方程 · 沿边补算、关键边拆分与 φ</p>
+<p class="chapter-points"><b>延迟代码移动</b>　安全性与最早位置 · 可推迟性与最晚位置 · 临时量生存期与动态求值次数</p>
+<p class="chapter-points"><b>SSA 上的稀疏 PRE</b>　表达式合流、重命名与下安全性 · 两种放置算法的实现与行为核对</p>
+
+</details>
+
+<details id="chapter-program-analysis-19" class="outline-chapter" data-keys="licm">
+<summary><span>19</span><strong>循环不变式外提 LICM</strong><small>可参阅</small></summary>
+<p class="chapter-points">自然循环、预头和退出边 · 递归识别不变计算 · 必执行与可投机 · 零次循环、提前失败与读写干扰 · 改写后的分析维护</p>
 
 参阅　[CSE、DCE 与 LICM 的合法性](../../notes/compile/mlir/compiler/analysis/legality.md)
 
 </details>
 
-<p id="topic-program-analysis-4" class="outline-topic"><span>指针、别名与内存依赖</span><a href="#course-program-analysis">回到课首 ↑</a></p>
-
-<details id="chapter-program-analysis-17" class="outline-chapter" data-keys="">
-<summary><span>17</span><strong>存储对象与读写区域的抽象</strong><small>规划中</small></summary>
-<p class="chapter-points">分配点、字段、数组段与未知对象 · 地址、对象与读写区域 · 重叠、相等与包含 · 从 may-alias 到可消除一次读的条件</p>
+<details id="chapter-program-analysis-20" class="outline-chapter" data-keys="强度削弱">
+<summary><span>20</span><strong>归纳变量与强度削弱</strong><small>规划中</small></summary>
+<p class="chapter-points">从 φ 提取递推式 · 用加法递推替代循环内的乘法 · 跨迭代等价与退出值 · 末次多算一步的溢出 · 归纳变量消除与代价</p>
 
 </details>
 
-<details id="chapter-program-analysis-18" class="outline-chapter" data-keys="指针分析、指向分析、andersen、steensgaard">
-<summary><span>18</span><strong>基于包含约束与合一的指针分析</strong><small>规划中</small></summary>
-<p class="chapter-points"><b>从赋值到指向关系</b>　取址、复制与间接读写 · 一条新边如何触发旧约束</p>
-<p class="chapter-points"><b>两种近似</b>　Andersen 的包含约束与集合传播 · Steensgaard 的合一与等价类 · 在相同指针程序上比较求解成本和额外别名</p>
+<p id="topic-program-analysis-5" class="outline-topic"><span>指针、别名与内存依赖</span><a href="#course-program-analysis">回到课首 ↑</a></p>
+
+<details id="chapter-program-analysis-21" class="outline-chapter" data-keys="别名分析">
+<summary><span>21</span><strong>存储对象与读写区域的抽象</strong><small>规划中</small></summary>
+<p class="chapter-points">位置、分配点、字段与数组段 · 访问起点和字节范围 · 可能别名、必然别名与部分重叠 · 未知来源与对象生命周期</p>
 
 </details>
 
-<details id="chapter-program-analysis-19" class="outline-chapter" data-keys="">
-<summary><span>19</span><strong>指针分析的敏感性与强更新</strong><small>规划中</small></summary>
-<p class="chapter-points">流、字段和调用上下文 · 单个抽象分配点可能代表多个对象 · 强弱更新合法性 · 逃逸如何限制栈上分配</p>
+<details id="chapter-program-analysis-22" class="outline-chapter" data-keys="指针分析、指向分析、andersen">
+<summary><span>22</span><strong>Andersen 指针分析与包含约束</strong><small>规划中</small></summary>
+<p class="chapter-points">取址、复制、间接读取和写入 · 动态增加包含边 · 新事实与旧约束的双向触发 · 差量传播与环合并 · 最小解和代价</p>
 
 </details>
 
-<details id="chapter-program-analysis-20" class="outline-chapter" data-keys="mod/ref、memoryssa">
-<summary><span>20</span><strong>调用效果与 MemorySSA</strong><small>可参阅</small></summary>
-<p class="chapter-points">Mod/Ref、别名查询与保守未知调用 · MemoryDef、MemoryUse、MemoryPhi · 沿支配关系查可能覆盖本次读的写</p>
+<details id="chapter-program-analysis-23" class="outline-chapter" data-keys="steensgaard">
+<summary><span>23</span><strong>Steensgaard 指针分析与合一</strong><small>规划中</small></summary>
+<p class="chapter-points">位置类型与指向的目标 · 条件合一和待处理约束 · 并查集、递归结构与代表元 · 与包含法比较额外别名和工作量</p>
+
+</details>
+
+<details id="chapter-program-analysis-24" class="outline-chapter" data-keys="强更新、逃逸分析">
+<summary><span>24</span><strong>分析敏感性、强更新与逃逸</strong><small>规划中</small></summary>
+<p class="chapter-points">流、字段与上下文敏感性 · 单元素指向集与唯一对象 · 强更新和弱更新 · 堆摘要、逃逸与栈上分配的条件</p>
+
+</details>
+
+<details id="chapter-program-analysis-25" class="outline-chapter" data-keys="mod/ref、memoryssa">
+<summary><span>25</span><strong>调用效果与 MemorySSA</strong><small>可参阅</small></summary>
+<p class="chapter-points">Mod/Ref 和未知调用 · MemoryDef、MemoryUse 与 MemoryPhi · 沿内存版本查找可能改写本次读取的定义 · 别名信息怎样改变查询结果</p>
 
 参阅　[别名、效果与内存依赖](../../notes/compile/mlir/compiler/analysis/alias_effects.md)
 
 </details>
 
-<details id="chapter-program-analysis-21" class="outline-chapter" data-keys="">
-<summary><span>21</span><strong>用内存依赖消除读写</strong><small>可参阅</small></summary>
-<p class="chapter-points">重复读取消除、存储转发和无用写入 · 部分覆盖、重叠切片与异步最后使用 · 从指针到张量旧值的语义差别</p>
+<details id="chapter-program-analysis-26" class="outline-chapter" data-keys="dse">
+<summary><span>26</span><strong>借助内存依赖消除读写</strong><small>可参阅</small></summary>
+<p class="chapter-points"><b>消除读取</b>　重复读取消除与存储转发 · gather 的索引重读和旧值复用</p>
+<p class="chapter-points"><b>删除写入</b>　所有后继路径上的无用写入 · 部分覆盖、异常与可见出口</p>
+<p class="chapter-points"><b>存储版本与生命周期</b>　重叠视图和张量旧值 · 异步任务的最后使用</p>
 
 参阅　[One-Shot Bufferization 的决策](../../notes/compile/mlir/compiler/memory/one_shot.md) · [同一目标和坐标能保证什么](../../notes/compile/npu-ir/insert_slice_transfer.md#_5-1-相同的目标与坐标)
 
 </details>
 
-<p id="topic-program-analysis-5" class="outline-topic"><span>跨过程推理与静态信息的边界</span><a href="#course-program-analysis">回到课首 ↑</a></p>
+<p id="topic-program-analysis-6" class="outline-topic"><span>跨过程推理与静态信息的边界</span><a href="#course-program-analysis">回到课首 ↑</a></p>
 
-<details id="chapter-program-analysis-22" class="outline-chapter" data-keys="过程间分析、跨过程分析">
-<summary><span>22</span><strong>调用图和摘要</strong><small>规划中</small></summary>
-<p class="chapter-points">实参与形参、返回与副作用 · 间接调用的候选 · 递归分量中的联合求解 · 外部函数缺少定义时保留的事实</p>
-
-</details>
-
-<details id="chapter-program-analysis-23" class="outline-chapter" data-keys="ifds">
-<summary><span>23</span><strong>调用上下文、可实现路径与 IFDS</strong><small>规划中</small></summary>
-<p class="chapter-points"><b>调用和返回配对</b>　跨调用点误接的反例 · 调用串、按输入摘要与上下文合并</p>
-<p class="chapter-points"><b>IFDS</b>　有限事实集上的分配函数 · 从单点作用到展开图 · 零事实、调用边与摘要边 · 可实现路径可达性 · 不满足前提的例子</p>
+<details id="chapter-program-analysis-27" class="outline-chapter" data-keys="过程间分析、跨过程分析、函数摘要">
+<summary><span>27</span><strong>调用图和摘要</strong><small>规划中</small></summary>
+<p class="chapter-points">实参、形参与返回值 · 可见副作用与缺少函数体的外部调用 · 间接调用和指向关系 · 递归分量中的联合不动点</p>
 
 </details>
 
-<details id="chapter-program-analysis-24" class="outline-chapter" data-keys="">
-<summary><span>24</span><strong>函数特化与反馈</strong><small>规划中</small></summary>
-<p class="chapter-points">内联与复制版本 · 守卫覆盖和通用回退 · 剖面只给热度，哪些前提必须检查 · 已发生可见写入后不能随意从入口重来</p>
+<details id="chapter-program-analysis-28" class="outline-chapter" data-keys="">
+<summary><span>28</span><strong>调用上下文与可实现路径</strong><small>规划中</small></summary>
+<p class="chapter-points">两个调用点之间的错误返回 · 栈匹配与尚未返回的调用 · 调用串、按输入记忆与函数摘要 · 上下文合并的代价</p>
 
 </details>
 
-<p id="topic-program-analysis-6" class="outline-topic"><span>实现一项分析并研究它</span><a href="#course-program-analysis">回到课首 ↑</a></p>
-
-<details id="chapter-program-analysis-25" class="outline-chapter" data-keys="">
-<summary><span>25</span><strong>同一合流点上的路径枚举、迭代与 SCCP</strong><small>规划中</small></summary>
-<p class="chapter-points">从 7 与 9 的共同性质推导低位 · 让一条边不可达 · 构造一个区间域无法保留变量关系的问题 · 对比路径枚举、工作队列和实际 SCCP · 比较正向合并事实与按某个使用点反查必要路径时访问的程序范围</p>
-
-</details>
-
-<details id="chapter-program-analysis-26" class="outline-chapter" data-keys="">
-<summary><span>26</span><strong>从低位分析到条件消除</strong><small>规划中</small></summary>
-<p class="chapter-points">定义允许删除低位检查的条件 · 未知操作和循环回边 · 插入改写、更新使用者、清除失效事实 · 保留一例刻意拒绝的程序</p>
+<details id="chapter-program-analysis-29" class="outline-chapter" data-keys="ifds、ide">
+<summary><span>29</span><strong>IFDS 与跨过程数据流求解</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>从分配律到图可达性</b>　有限事实集 · 展开图与零事实 · 调用、返回和绕过调用</p>
+<p class="chapter-points"><b>递归制表</b>　路径边与摘要边 · 正确性与复杂度 · 不满足分配律的传递</p>
+<p class="chapter-points"><b>从 IFDS 到 IDE</b>　边函数、复合与合流</p>
 
 </details>
 
-<details id="chapter-program-analysis-27" class="outline-chapter" data-keys="">
-<summary><span>27</span><strong>从论文命题到可检验结果</strong><small>规划中</small></summary>
-<p class="chapter-points">固定语义，分别改变域和求解顺序 · 统计漏掉的合法机会、编译时间和内存 · 用小域穷举找不可靠规则 · 换一类程序检验精度提升能否迁移</p>
+<details id="chapter-program-analysis-30" class="outline-chapter" data-keys="pgo">
+<summary><span>30</span><strong>函数特化与剖面反馈</strong><small>规划中</small></summary>
+<p class="chapter-points">内联、常量实参与版本复制 · 热度和静态保证 · 守卫、通用回退与覆盖范围 · 已有副作用时的去优化与状态恢复</p>
+
+</details>
+
+<p id="topic-program-analysis-7" class="outline-topic"><span>按需求解、增量维护与分析精度</span><a href="#course-program-analysis">回到课首 ↑</a></p>
+
+<details id="chapter-program-analysis-31" class="outline-chapter" data-keys="按需分析">
+<summary><span>31</span><strong>按需分析与查询代价</strong><small>规划中</small></summary>
+<p class="chapter-points">从一个使用点确定依赖 · 反向追踪依赖与正向求解 · 循环查询的记忆和收敛 · 预算耗尽时的保守回答 · 多次查询何时值得预计算</p>
+
+</details>
+
+<details id="chapter-program-analysis-32" class="outline-chapter" data-keys="增量分析">
+<summary><span>32</span><strong>程序改写后的增量数据流分析</strong><small>规划中</small></summary>
+<p class="chapter-points">依赖变化、失效与重算 · 新增路径和删除路径的不对称性 · 环内残留事实 · 受影响分量的重新求解 · 与整图重算的差分验证</p>
+
+</details>
+
+<details id="chapter-program-analysis-33" class="outline-chapter" data-keys="传递函数合成">
+<summary><span>33</span><strong>抽象传递函数的精度与合成</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>精度上限</b>　枚举有限位宽的最佳结果 · 独立规则的交 · 输入间关联的影响</p>
+<p class="chapter-points"><b>合成与验证</b>　描述候选规则的语言 · 反例引导的搜索与验证 · 生成成本和运行成本</p>
+
+</details>
+
+<p id="topic-program-analysis-8" class="outline-topic"><span>实现一项分析并研究它</span><a href="#course-program-analysis">回到课首 ↑</a></p>
+
+<details id="chapter-program-analysis-34" class="outline-chapter" data-keys="连续分组">
+<summary><span>34</span><strong>控制流合流后的已知位、数值范围与连续分组</strong><small>规划中</small></summary>
+<p class="chapter-points">对照具体执行、路径解与稀疏迭代 · 常量未知时的共同低位 · 区域合流与形状谓词 · 连续组缩短后重新推导整除性 · 解释工具输出的限度</p>
+
+</details>
+
+<details id="chapter-program-analysis-35" class="outline-chapter" data-keys="冗余检查">
+<summary><span>35</span><strong>利用程序分析消除冗余检查</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>从事实到改写</b>　证明使用点的检查冗余 · 对齐之外的范围和掩码 · 改写和更新使用者 · 必须保留的检查</p>
+<p class="chapter-points"><b>循环 gather 综合实验</b>　范围检查与索引复用 · 重叠视图和调用摘要 · 被调函数改变后的失效与重算 · 对照返回、失败与副作用</p>
+
+</details>
+
+<details id="chapter-program-analysis-36" class="outline-chapter" data-keys="优化收益">
+<summary><span>36</span><strong>程序分析的精度、优化收益与实验设计</strong><small>规划中</small></summary>
+<p class="chapter-points">从论文命题区分域、规则、求解器与优化使用者 · 构造反例和独立基准 · 衡量机会、编译时间和空间 · 在第二类程序上检查迁移 · 从通用算法进入实际框架</p>
 
 </details>
 

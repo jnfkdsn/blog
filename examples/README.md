@@ -19,6 +19,7 @@
 | 自己的前端要接收哪些输入 | [独立工程](./traditional/workshop/) | `python3 check.py --list` |
 | 每次进入循环头从哪里读值 | [独立工程](./traditional/workshop/) · [第 4–6 项手册](./traditional/workshop/BRIDGE.md) | `python3 bridge.py --case count --trace` |
 | 走回边时哪一个值会被覆盖 | [独立工程](./traditional/workshop/) · [后端手册](./traditional/workshop/MACHINE.md) | `python3 finish.py --case critical --trace` |
+| 两条路都算出 3，合流后能确定吗 | [程序分析与优化](./program-analysis/dataflow/) · [逐路径与方程记录](./program-analysis/dataflow/results/run.txt) | `python3 lab.py` |
 | 函数返回后还能读到哪个 x | [程序语义](./programming-languages/semantics/) | `python3 examples.py --check` |
 | 一句话的前缀概率和结束概率 | [文本建模](./language-models/text/) | `python3 reports.py` |
 | 第四次选择后有多少格历史 | [大模型推理原理](./inference-systems/) | `python3 run.py request` |

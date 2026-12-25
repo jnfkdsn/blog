@@ -1,0 +1,82 @@
+0 E.0 {'n': 1}
+1 H.0 {'n': 1}
+2 H.1 {'c': True, 'n': 1}
+3 B.0 {'c': True, 'n': 1}
+4 B.1 {'c': True, 'n': 0}
+5 H.0 {'c': True, 'n': 0}
+6 H.1 {'c': False, 'n': 0}
+7 R.0 {'c': False, 'n': 0}
+8 ('return', 0) {'c': False, 'n': 0}
+origin [True] J.1 x, writes: {7} {L.0}
+origin [False] J.1 x, writes: {7} {R.0}
+origin [True, False] J.1 x, writes: {7} {L.0, R.0}
+count [0] 5 tagged states
+H.0 n, writes: {0} {arg}
+B.0 n, writes: {} {}
+R.0 n, writes: {0} {arg}
+count [0, 2] 18 tagged states
+H.0 n, writes: {0, 1, 2} {B.0, arg}
+B.0 n, writes: {1, 2} {B.0, arg}
+R.0 n, writes: {0} {B.0, arg}
+count [-1, 0, 2] 23 tagged states
+H.0 n, writes: {-1, 0, 1, 2} {B.0, arg}
+B.0 n, writes: {1, 2} {B.0, arg}
+R.0 n, writes: {-1, 0} {B.0, arg}
+CFG only: H -> B -> H -> ... (no exit required by edges)
+checked J.0 y, writes: {7, 9} {L.0, R.0}
+checked J.1 y, writes: {7} {L.0}
+ normal CFG writes {L.0, R.0}
+ terminal outcomes [('overflow', 'J.0'), ('return', 7)]
+synchronous evaluations 16 changes 7 enqueued 0
+ audit: -
+queue evaluations 7 changes 6 enqueued 7
+  E + {n@arg} | H B R
+  H + {c@H.0, n@arg} | B R
+  B + {c@H.0, n@B.0} | R H
+  R + {c@H.0, n@arg} | H
+  H + {c@H.0, n@B.0, n@arg} | B R
+  B = {c@H.0, n@B.0} | R
+  R + {c@H.0, n@B.0, n@arg} | -
+ audit: -
+B before H evaluations 6 changes 5 enqueued 6
+  E + {n@arg} | B H R
+  B + {n@B.0} | H R
+  H + {c@H.0, n@B.0, n@arg} | R B
+  R + {c@H.0, n@B.0, n@arg} | B
+  B + {c@H.0, n@B.0} | H
+  H = {c@H.0, n@B.0, n@arg} | -
+ audit: -
+omit B->H evaluations 4 changes 4 enqueued 4
+  E + {n@arg} | H B R
+  H + {c@H.0, n@arg} | B R
+  B + {c@H.0, n@B.0} | R
+  R + {c@H.0, n@arg} | -
+ audit: H
+  H {c@H.0, n@arg} requires {c@H.0, n@B.0, n@arg}
+count excluded {} live IN
+  B {n}
+  E {n}
+  H {n}
+  R {n}
+spin excluded {D} live IN
+  B {x}
+  E {b, x}
+  H {b, x}
+  R {}
+sum J.1 z concrete {3} from {J.0}
+  E -> L -> J z = 3
+  E -> R -> J z = 3
+ MOP 3 MFP ?
+ CFG writes {J.0}
+repeat T.0 x concrete {1} from {L.0}
+  E -> L -> J -> T x = 1
+  E -> R -> J -> T x = 2
+ MOP ? MFP ?
+ CFG writes {L.0, R.0}
+repeat F.0 x concrete {2} from {R.0}
+  E -> L -> J -> F x = 1
+  E -> R -> J -> F x = 2
+ MOP ? MFP ?
+ CFG writes {L.0, R.0}
+zero x samples [-2147483648, -1, 0, 1, 2147483647]
+ sampled z {0} MOP ? MFP ?

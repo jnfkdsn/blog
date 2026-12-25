@@ -223,6 +223,7 @@ def main():
         "traditional": ["result=10  calls=[7]"],
         "workshop": [f'"stage": "{name}"' for name in ("scan", "parse", "bind", "run")],
         "semantics": ["dynamic shadow: 11", "big: value 3"],
+        "program-analysis": ["H.0 n, writes: {0, 1, 2}", "audit: H", "MOP 3 MFP ?", "MOP ? MFP ?"],
         "tensor-algebra": ["Z[2,1] <- Y[2,3] <- X[3,2]", "wrong slice matches source False"],
         "principles": ["same program, calls 2", "B [[0.5, 7.5], [3.5, 0.5]]"],
         "language-models": ["prefix / finished 1/2 1/8"],
@@ -270,6 +271,8 @@ def main():
             elif key == "semantics":
                 run(folder, "python3", "effects.py", "--check")
                 run(folder, "python3", "-m", "unittest", "discover")
+            elif key == "program-analysis":
+                run(folder, "python3", "-m", "unittest", "test_dataflow")
             elif key == "tensor-algebra":
                 run(folder, "python3", "-m", "unittest", "test_coordinates")
                 reconstruction = folder.parent / "reconstruction"

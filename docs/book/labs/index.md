@@ -38,6 +38,14 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 <LabEntry name="semantics" />
 
+### 程序分析与优化 {#program-analysis}
+
+在[倒计数的块图](../../../examples/program-analysis/dataflow/graphs/count.json)上收集状态，追踪一次写入如何沿回边到达循环头。在[求解器](../../../examples/program-analysis/dataflow/equations.py)里漏掉一次依赖通知，再把最终结果代回方程。最后对照[逐路径与逐块求解](../courses/program-analysis/paths/correlation.md)，判断信息在哪里丢失。
+
+[实验手册](../../../examples/program-analysis/dataflow/README.md) · [运行记录](../../../examples/program-analysis/dataflow/results/run.txt) · [独立实践 · 为一次表达式移动查找依据](../courses/program-analysis/paths/practice.md)
+
+<LabEntry name="program-analysis" />
+
 ### MLIR 与多层中间表示 {#mlir}
 
 回到[选择分支](../courses/mlir/representation/region-results.md)。先看[结构化的选择](../../../examples/mlir/ir-construction/results/choose.mlir)，再看[展开后的控制流](../../../examples/mlir/ir-construction/results/choose-cf.mlir)。两条路径都能把结果交到出口，交接的位置有何变化？

@@ -46,6 +46,12 @@
     "command": "mlir-opt results/choose.mlir --convert-scf-to-cf",
     "expect": "在 choose_scf 里找到两条通向同一块的 cf.br。一条传入加一后的结果，另一条传入原值。"
   },
+  "program-analysis": {
+    "title": "程序分析与优化",
+    "include": ["program-analysis/dataflow"],
+    "command": "python3 lab.py",
+    "expect": "在 H.0 对照 n 的值与定义。queue 显示漏通知时的方程差异，paths 比较逐路径答案与逐块合流的结果。"
+  },
   "tensor-algebra": {
     "title": "张量代数与计算语义",
     "include": ["tensor-algebra/coordinates", "tensor-algebra/reconstruction", "tensor-algebra/products", "tensor-algebra/contractions", "tensor-algebra/algebras"],

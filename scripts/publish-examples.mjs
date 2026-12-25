@@ -50,7 +50,7 @@ for (const course of [
   'compilation-principles/transform', 'compilation-principles/schedules',
   'compilation-principles/storage', 'compilation-principles/versions',
   'compilation-principles/state', 'compilation-principles/selection',
-  'traditional', 'programming-languages/semantics',
+  'traditional', 'programming-languages/semantics', 'program-analysis/dataflow',
   'mlir/ir-construction', 'mlir/bufferization', 'tvm', 'pytorch-compiler/inductor',
   'triton', 'hardware', 'environments',
 ]) {

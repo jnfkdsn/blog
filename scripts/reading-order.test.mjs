@@ -55,6 +55,14 @@ test('directory links to published sections and ranks introductory lessons above
   assert(find('左结合').some(m => m.link.endsWith('/binding-power.html')))
   assert(!find('支配树').some(m => m.link.endsWith('/control-flow/dominance.html')))
   assert.equal(find('只交回 y').length, 0) // a Python comment, not an outline entry
+  const analyses = catalog.filter(c => c.slug === 'program-analysis')
+  for (const [term, path] of Object.entries({
+    收集语义: 'states/collect', 必求值表达式: 'flow/expressions', 预期表达式: 'flow/expressions', 乘积格: 'order/product',
+    工作队列: 'fixed/worklist', 不可行路径: 'paths/feasibility', 分配律: 'paths/distributivity',
+  })) {
+    const hits = filterDirectory(analyses, term).flatMap(([, courses]) => courses.flatMap(c => c.matches))
+    assert(hits.some(m => m.link.endsWith('/' + path + '.html')), term)
+  }
   const tensors = catalog.filter(c => c.slug === 'tensor-algebra')
   for (const [term, path] of Object.entries({
     等价关系: 'combine/state', 求和顺序: 'semiring/associative', 对偶空间: 'dual/coefficients',
@@ -402,6 +410,13 @@ test('chapter numbers stay distinct from article order and supplementary materia
   order('mlir', ['representations', 'ir-model', 'building-ir', 'values-ssa', 'region-results',
     'loop-carried-values', 'symbols', 'from-tree', 'structured', 'source-to-cpu'].map(n => 'representation/' + n))
   assert(!pages.has('notes/compile/mlir/core/effects.md'))
+  order('program-analysis', [
+    'states/points', 'states/collect', 'states/closure', 'states/origins',
+    'flow/definitions', 'flow/liveness', 'flow/edges', 'flow/expressions', 'flow/futures',
+    'order/joins', 'order/product', 'order/monotone',
+    'fixed/existence', 'fixed/iteration', 'fixed/worklist', 'fixed/cost',
+    'paths/correlation', 'paths/feasibility', 'paths/solutions', 'paths/distributivity', 'paths/limits', 'paths/practice',
+  ])
   order('tensor-algebra', [
     'axes/roles', 'axes/domain', 'axes/empty',
     'reindex/compose', 'reindex/fibres', 'reindex/ordinal', 'reindex/broadcast',

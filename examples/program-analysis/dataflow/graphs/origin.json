@@ -1,0 +1,10 @@
+{
+  "entry": "E",
+  "params": [["b","bool"]],
+  "blocks": {
+    "E": [["br","b","L","R"]],
+    "L": [["set","x",7], ["jump","J"]],
+    "R": [["set","x",7], ["jump","J"]],
+    "J": [["set","b",false], ["ret","x"]]
+  }
+}
