@@ -9,7 +9,9 @@ pageClass: compact-tables
 import PrefixProbe from './PrefixProbe.vue'
 </script>
 
-# 同一条 Qwen3 提示单独解码和混批时，为什么从第五个词元分叉
+# Qwen3 混批解码的首处分歧与分阶段重放
+
+<span id="同一条-qwen3-提示单独解码和混批时-为什么从第五个词元分叉"></span>
 
 上一节有两组看似矛盾的结果。对山谷描写，四种执行方法在单请求实验中逐词一致。在四条请求一起执行时，四种方法也逐词一致。可是把同一个方法在两组里的回答并排放，开头却是这样。
 

@@ -22,7 +22,39 @@ def scan(p):
     return answers
 
 
+def output_value():
+    # Root always gives one output. E denotes EOS. Termination and the cap
+    # both remove the benefit of having the last token's logits.
+    for limit in (2,1):
+        for only in ("E","A"):
+            hit = extra = F(0)
+            for first,prob in (("E",F(3,5)),("A",F(2,5))):
+                if first==only:
+                    hit += prob
+                    if first!="E" and limit>1:
+                        extra += prob
+            print("limit",limit,"keep",only,"hit",hit,"emitted",1+extra)
+    # Nonempty paths stop on E or after two outputs. Check all valid subtrees.
+    nodes = ("A","E","AA","AE")
+    for a,b in product((F(i,4) for i in range(5)),repeat=2):
+        paths = {"AA":a*b,"AE":a*(1-b),"E":1-a}
+        weights = {s:sum(p for y,p in paths.items() if y.startswith(s) and len(y)>len(s))
+                   for s in nodes}
+        order = sorted(nodes,key=lambda s:(-weights[s],len(s),s))
+        def count(selected):
+            def run(path):
+                for i in range(1,len(path)+1):
+                    if path[:i] not in selected or i==len(path):
+                        return i
+            return sum(p*run(y) for y,p in paths.items())
+        for size in range(len(nodes)+1):
+            best = max(count(v) for v in combinations(nodes,size) if all(z[0] in v for z in v))
+            assert best==1+sum(weights[s] for s in order[:size])==count(order[:size])
+    print("terminal-aware checks",25*5)
+
+
 def main():
+    output_value()
     half=F(1,2)
     rows=("A0","A1","B0","B1")
     p=dict(zip(rows,[F(x,8) for x in (1,3,3,1)]))

@@ -1,0 +1,145 @@
+roots, menus, judgments 32 229 497
+1 1 proposal reachable 3 solved 3 cost [72, 0, 12250]
+1 1 judge reachable 3 solved 3 cost [72, 72, 16392]
+1 2 proposal reachable 3 solved 3 cost [72, 0, 12250]
+1 2 judge reachable 3 solved 3 cost [72, 72, 16392]
+1 4 proposal reachable 3 solved 3 cost [72, 0, 12250]
+1 4 judge reachable 3 solved 3 cost [72, 72, 16392]
+2 1 proposal reachable 7 solved 3 cost [72, 0, 12228]
+2 1 judge reachable 7 solved 2 cost [72, 144, 20771]
+2 2 proposal reachable 7 solved 4 cost [112, 0, 18188]
+2 2 judge reachable 7 solved 3 cost [112, 218, 30804]
+2 4 proposal reachable 7 solved 7 cost [127, 0, 20374]
+2 4 judge reachable 7 solved 7 cost [127, 246, 34413]
+3 1 proposal reachable 14 solved 3 cost [72, 0, 12228]
+3 1 judge reachable 14 solved 3 cost [72, 216, 25135]
+3 2 proposal reachable 14 solved 4 cost [112, 0, 18190]
+3 2 judge reachable 14 solved 6 cost [112, 327, 37581]
+3 4 proposal reachable 14 solved 7 cost [160, 0, 25234]
+3 4 judge reachable 14 solved 9 cost [160, 458, 51518]
+4 1 proposal reachable 19 solved 3 cost [72, 0, 12228]
+solved [15, 18, 25] lost (task,level) [(1, 1), (3, 1), (6, 1), (8, 1), (9, 1), (12, 1), (13, 1), (14, 1), (17, 1), (21, 1), (23, 2), (27, 1), (28, 2), (30, 1), (31, 2), (32, 1)]
+still solvable at loss [17, 27, 30, 32]
+4 1 judge reachable 19 solved 3 cost [72, 285, 29130]
+solved [15, 23, 25] lost (task,level) [(1, 1), (3, 1), (6, 1), (8, 1), (9, 2), (12, 1), (13, 1), (14, 2), (17, 2), (18, 1), (21, 1), (27, 1), (28, 3), (30, 1), (31, 2), (32, 1)]
+still solvable at loss [1, 3, 27, 30, 32]
+4 2 proposal reachable 19 solved 4 cost [112, 0, 18190]
+4 2 judge reachable 19 solved 4 cost [112, 433, 43483]
+4 4 proposal reachable 19 solved 7 cost [191, 0, 30017]
+4 4 judge reachable 19 solved 10 cost [191, 705, 70167]
+last only 1 rated 32 mean margin -0.13672 hit 3 won 3 positive 7 false positive 7 has 24 7 of which lost 7
+last only 2 rated 64 mean margin 0.27734 hit 4 won 2 positive 14 false positive 12 has 24 14 of which lost 12
+last only 3 rated 95 mean margin 0.41406 hit 7 won 3 positive 15 false positive 12 has 24 15 of which lost 12
+last only 4 rated 126 mean margin 0.49219 hit 7 won 3 positive 16 false positive 13 has 24 15 of which lost 12
+task 1
+(2, 4, 9, 9) proposal top 4 width 1 cost (2, 0, 299)
+level 1 from (2, 4, 9, 9) 9/9=1 to (1, 2, 4) path -0.2581 margin -1.125 possible False reachable False keep
+level 1 from (2, 4, 9, 9) 2*9=18 to (4, 9, 18) path -2.6331 margin -0.5 possible False reachable False prune
+level 1 from (2, 4, 9, 9) 2+4=6 to (6, 9, 9) path -2.8831 margin -0.25 possible True reachable False prune
+level 1 from (2, 4, 9, 9) 4+9=13 to (2, 9, 13) path -3.2581 margin -1.25 possible True reachable True prune
+level 2 from (1, 2, 4) 2*4=8 to (1, 8) path -1.0352 margin -0.625 possible False reachable False keep
+level 2 from (1, 2, 4) 2+4=6 to (1, 6) path -1.5352 margin -0.625 possible False reachable False prune
+level 2 from (1, 2, 4) 1*2=2 to (2, 4) path -2.4102 margin -0.25 possible False reachable False prune
+level 2 from (1, 2, 4) 1+2=3 to (3, 4) path -3.0352 margin 0.0 possible False reachable False prune
+solutions []
+(2, 4, 9, 9) judge top 4 width 1 cost (2, 8, 741)
+level 1 from (2, 4, 9, 9) 9/9=1 to (1, 2, 4) path -0.2581 margin -1.125 possible False reachable False prune
+level 1 from (2, 4, 9, 9) 2*9=18 to (4, 9, 18) path -2.6331 margin -0.5 possible False reachable False prune
+level 1 from (2, 4, 9, 9) 2+4=6 to (6, 9, 9) path -2.8831 margin -0.25 possible True reachable False keep
+level 1 from (2, 4, 9, 9) 4+9=13 to (2, 9, 13) path -3.2581 margin -1.25 possible True reachable True prune
+level 2 from (6, 9, 9) 9/9=1 to (1, 6) path -3.0756 margin -0.625 possible False reachable False keep
+level 2 from (6, 9, 9) 9*9=81 to (6, 81) path -5.5756 margin -0.625 possible False reachable False prune
+level 2 from (6, 9, 9) 6*9=54 to (9, 54) path -6.0756 margin -0.625 possible False reachable False prune
+level 2 from (6, 9, 9) 9-6=3 to (3, 9) path -6.5756 margin -0.75 possible False reachable False prune
+solutions []
+audit: three-card states and all ranks leading to a winning pair
+(1, 2, 4) prune []
+(4, 9, 18) prune []
+(6, 9, 9) keep [(5, '6+9=15'), (6, '9+9=18')]
+(2, 9, 13) prune [(1, '2+9=11'), (3, '9+13=22'), (5, '2+13=15')]
+task 18
+(2, 3, 5, 9) proposal top 4 width 1 cost (2, 0, 379)
+level 1 from (2, 3, 5, 9) 2*3=6 to (5, 6, 9) path -1.3307 margin -1.125 possible True reachable True keep
+level 1 from (2, 3, 5, 9) 3*5=15 to (2, 9, 15) path -1.7057 margin -1.0 possible False reachable False prune
+level 1 from (2, 3, 5, 9) 2*5=10 to (3, 9, 10) path -1.9557 margin -0.75 possible False reachable False prune
+level 1 from (2, 3, 5, 9) 9/3=3 to (2, 3, 5) path -2.7057 margin -1.25 possible False reachable False prune
+level 2 from (5, 6, 9) 9-5=4 to (4, 6) path -2.5712 margin -0.375 possible True reachable True keep
+level 2 from (5, 6, 9) 6+9=15 to (5, 15) path -2.9462 margin -1.0 possible False reachable False prune
+level 2 from (5, 6, 9) 5+9=14 to (6, 14) path -3.0712 margin -0.75 possible False reachable False prune
+level 2 from (5, 6, 9) 9-6=3 to (3, 5) path -3.5712 margin -0.625 possible False reachable False prune
+solutions ['2*3=6 -> 9-5=4 -> 4*6=24']
+(2, 3, 5, 9) judge top 4 width 1 cost (2, 8, 854)
+level 1 from (2, 3, 5, 9) 2*3=6 to (5, 6, 9) path -1.3307 margin -1.125 possible True reachable True prune
+level 1 from (2, 3, 5, 9) 3*5=15 to (2, 9, 15) path -1.7057 margin -1.0 possible False reachable False prune
+level 1 from (2, 3, 5, 9) 2*5=10 to (3, 9, 10) path -1.9557 margin -0.75 possible False reachable False keep
+level 1 from (2, 3, 5, 9) 9/3=3 to (2, 3, 5) path -2.7057 margin -1.25 possible False reachable False prune
+level 2 from (3, 9, 10) 9-3=6 to (6, 10) path -2.3741 margin -0.5 possible False reachable False keep
+level 2 from (3, 9, 10) 3+9=12 to (10, 12) path -3.9991 margin -0.75 possible False reachable False prune
+level 2 from (3, 9, 10) 9/3=3 to (3, 10) path -4.9991 margin -0.5 possible False reachable False prune
+level 2 from (3, 9, 10) 9*10=90 to (3, 90) path -5.2491 margin -0.75 possible False reachable False prune
+solutions []
+audit: three-card states and all ranks leading to a winning pair
+(5, 6, 9) prune [(1, '9-5=4')]
+(2, 9, 15) prune []
+(3, 9, 10) keep []
+(2, 3, 5) prune []
+task 23
+(3, 7, 7, 8) proposal top 4 width 1 cost (2, 0, 293)
+level 1 from (3, 7, 7, 8) 3*8=24 to (7, 7, 24) path -0.6768 margin 0.375 possible True reachable True keep
+level 1 from (3, 7, 7, 8) 7/7=1 to (1, 3, 8) path -1.0518 margin -0.75 possible True reachable True prune
+level 1 from (3, 7, 7, 8) 8-7=1 to (1, 3, 7) path -2.9268 margin -1.125 possible True reachable False prune
+level 1 from (3, 7, 7, 8) 7*8=56 to (3, 7, 56) path -4.0518 margin -0.75 possible True reachable True prune
+level 2 from (7, 7, 24) 7+7=14 to (14, 24) path -1.272 margin 0.625 possible False reachable False keep
+level 2 from (7, 7, 24) 7/7=1 to (1, 24) path -2.272 margin 1.5 possible True reachable True prune
+level 2 from (7, 7, 24) 7*24=168 to (7, 168) path -2.772 margin -0.875 possible True reachable True prune
+level 2 from (7, 7, 24) 7+24=31 to (7, 31) path -3.022 margin -1.5 possible True reachable True prune
+solutions []
+(3, 7, 7, 8) judge top 4 width 1 cost (2, 8, 753)
+level 1 from (3, 7, 7, 8) 3*8=24 to (7, 7, 24) path -0.6768 margin 0.375 possible True reachable True keep
+level 1 from (3, 7, 7, 8) 7/7=1 to (1, 3, 8) path -1.0518 margin -0.75 possible True reachable True prune
+level 1 from (3, 7, 7, 8) 8-7=1 to (1, 3, 7) path -2.9268 margin -1.125 possible True reachable False prune
+level 1 from (3, 7, 7, 8) 7*8=56 to (3, 7, 56) path -4.0518 margin -0.75 possible True reachable True prune
+level 2 from (7, 7, 24) 7+7=14 to (14, 24) path -1.272 margin 0.625 possible False reachable False prune
+level 2 from (7, 7, 24) 7/7=1 to (1, 24) path -2.272 margin 1.5 possible True reachable True keep
+level 2 from (7, 7, 24) 7*24=168 to (7, 168) path -2.772 margin -0.875 possible True reachable True prune
+level 2 from (7, 7, 24) 7+24=31 to (7, 31) path -3.022 margin -1.5 possible True reachable True prune
+solutions ['3*8=24 -> 7/7=1 -> 1*24=24']
+audit: three-card states and all ranks leading to a winning pair
+(7, 7, 24) keep [(2, '7/7=1'), (3, '7*24=168'), (4, '7+24=31'), (6, '24-7=17')]
+(1, 3, 8) prune [(1, '3*8=24'), (8, '1*3=3')]
+(1, 3, 7) prune [(6, '1+7=8')]
+(3, 7, 56) prune [(4, '56/7=8'), (7, '3*56=168')]
+task 28
+(2, 3, 4, 4, 9) proposal top 4 width 1 cost (3, 0, 610)
+level 1 from (2, 3, 4, 4, 9) 4/4=1 to (1, 2, 3, 9) path -0.8677 margin -0.25 possible True reachable True keep
+level 1 from (2, 3, 4, 4, 9) 4*4=16 to (2, 3, 9, 16) path -1.4927 margin -0.25 possible True reachable True prune
+level 1 from (2, 3, 4, 4, 9) 4*9=36 to (2, 3, 4, 36) path -2.1177 margin 0.125 possible True reachable True prune
+level 1 from (2, 3, 4, 4, 9) 2+9=11 to (3, 4, 4, 11) path -2.9927 margin -0.5 possible True reachable True prune
+level 2 from (1, 2, 3, 9) 9/3=3 to (1, 2, 3) path -1.773 margin -1.0 possible False reachable False keep
+level 2 from (1, 2, 3, 9) 1+3=4 to (2, 4, 9) path -2.148 margin -1.25 possible False reachable False prune
+level 2 from (1, 2, 3, 9) 2-1=1 to (1, 3, 9) path -3.773 margin -1.0 possible True reachable False prune
+level 2 from (1, 2, 3, 9) 3+9=12 to (1, 2, 12) path -3.898 margin -0.5 possible True reachable True prune
+level 3 from (1, 2, 3) 2*3=6 to (1, 6) path -1.9327 margin -0.625 possible False reachable False keep
+level 3 from (1, 2, 3) 3-2=1 to (1, 1) path -4.3077 margin -0.125 possible False reachable False prune
+level 3 from (1, 2, 3) 3-1=2 to (2, 2) path -5.5577 margin 0.375 possible False reachable False prune
+level 3 from (1, 2, 3) 2-1=1 to (1, 3) path -5.6827 margin -1.0 possible False reachable False prune
+solutions []
+(2, 3, 4, 4, 9) judge top 4 width 1 cost (3, 12, 1440)
+level 1 from (2, 3, 4, 4, 9) 4/4=1 to (1, 2, 3, 9) path -0.8677 margin -0.25 possible True reachable True prune
+level 1 from (2, 3, 4, 4, 9) 4*4=16 to (2, 3, 9, 16) path -1.4927 margin -0.25 possible True reachable True prune
+level 1 from (2, 3, 4, 4, 9) 4*9=36 to (2, 3, 4, 36) path -2.1177 margin 0.125 possible True reachable True keep
+level 1 from (2, 3, 4, 4, 9) 2+9=11 to (3, 4, 4, 11) path -2.9927 margin -0.5 possible True reachable True prune
+level 2 from (2, 3, 4, 36) 36/2=18 to (3, 4, 18) path -3.4986 margin -0.75 possible True reachable True prune
+level 2 from (2, 3, 4, 36) 36/4=9 to (2, 3, 9) path -3.6236 margin -1.125 possible True reachable True prune
+level 2 from (2, 3, 4, 36) 3*4=12 to (2, 12, 36) path -3.8736 margin -0.25 possible True reachable True keep
+level 2 from (2, 3, 4, 36) 36/3=12 to (2, 4, 12) path -3.9986 margin -0.25 possible True reachable True prune
+level 3 from (2, 12, 36) 36-12=24 to (2, 24) path -4.4748 margin 1.25 possible False reachable False keep
+level 3 from (2, 12, 36) 2*36=72 to (12, 72) path -5.9748 margin -0.25 possible False reachable False prune
+level 3 from (2, 12, 36) 12+36=48 to (2, 48) path -6.3498 margin 0.0 possible True reachable True prune
+level 3 from (2, 12, 36) 36/12=3 to (2, 3) path -6.7248 margin -0.75 possible False reachable False prune
+solutions []
+audit: three-card states and all ranks leading to a winning pair
+(3, 4, 18) prune [(1, '18/3=6'), (4, '4*18=72')]
+(2, 3, 9) prune [(3, '3+9=12')]
+(2, 12, 36) keep [(3, '12+36=48')]
+(2, 4, 12) prune [(2, '4*12=48'), (9, '12/2=6'), (11, '4-2=2')]

@@ -1,6 +1,8 @@
 single-step pairs 225 coverage differs 144
 wrong (Fraction(5, 8), Fraction(3, 8)) correct (Fraction(3, 4), Fraction(1, 4))
 conditional pairs 625 stale branch failures 500
+race fresh 1/2 0 1/4 1/4
+race coupled 1/2 0 0 1/2
 trajectories 80000 outcomes 10 max error 0.0011875 bound 0.0068924
 (0, 0, 0) 0.046875 3656
 (0, 0, 1) 0.09375 7594

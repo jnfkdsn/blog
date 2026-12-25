@@ -28,12 +28,14 @@ class Session:
     def begin(self, draft):
         if self.closed or self.work or not self.w.active(self.owner):
             raise ValueError("request unavailable")
+        # A proposer may return a single-use iterator or fail between tokens.
+        # Acquire no page references until we have an immutable input.
+        ids = (self.tokens[-1],*draft)
+        at = self.ready().length
+        assert at == len(self.tokens)-1
         self.serial += 1
         work = ("attempt",self.serial)
         self.pool.fork(self.owner,work)
-        at = self.pool.current(work).length
-        assert at == len(self.tokens)-1
-        ids = (self.tokens[-1],*draft)
         try:
             t = self.pool.reserve(work,len(ids),self.pages.copy)
         except Exception:
@@ -42,21 +44,40 @@ class Session:
         self.work = Batch(self.serial,(Job(work,at,ids,t),))
         return self.work
 
-    def finish(self, batch, scores, remaining, eos=None, proposal=None, rng=None):
-        # Only after the backend confirms all accesses to batch have finished.
+    def _job(self, batch):
         if self.work is None or self.work is not batch:
             raise ValueError("stale completion")
         j, = batch.jobs
+        return j
+
+    def abort(self, batch):
+        """Failure completion. Caller must first confirm the final device access."""
+        j = self._job(batch)
+        self.pool.finish(j.owner, j.draft, abort=True)
+        self.pool.drop(j.owner)
         self.work = None
-        self.pool.finish(j.owner,j.draft)
+
+    def finish(self, batch, scores, remaining, eos=None, proposal=None, rng=None):
+        # Only after the backend confirms all accesses to batch have finished.
+        j = self._job(batch)
+        if not self.w.active(self.owner):
+            self.abort(batch)
+            return None
         try:
-            if not self.w.active(self.owner):
-                return None
+            if not torch.isfinite(scores).all():
+                raise ArithmeticError("nonfinite scores")
             if proposal is None:
                 rows = scores.argmax(-1).tolist()
             else:
                 rows = [dict(enumerate(row)) for row in scores.softmax(-1).tolist()]
             picked = verify(j.ids[1:],rows,remaining,eos,proposal=proposal,rng=rng)
+        except BaseException:
+            self.abort(batch)
+            raise
+
+        self.pool.finish(j.owner,j.draft)
+        self.work = None
+        try:
             # Publish only the verified length. A partial last page stays allocated.
             self.pool.drop(self.owner)
             self.pool.fork(j.owner,self.owner,j.start+picked.keep)
@@ -75,9 +96,14 @@ class Session:
         if not self.closed:
             assert t.length == len(self.tokens)-1
         net = self.pages.model
-        history = self.pages.history(t,t.length)
-        _, ref = net(torch.tensor([self.tokens[:t.length]]))
-        cache_error(history,ref)
+        if t.length:
+            history = self.pages.history(t,t.length)
+            _, ref = net(torch.tensor([self.tokens[:t.length]]))
+            cache_error(history,ref)
+        else:
+            # A one-token prompt is entirely pending.
+            assert not t.pages
+            history = None
         if not self.closed:
             out, _ = net(torch.tensor([[self.tokens[-1]]]),history)
             full, _ = net(torch.tensor([self.tokens]))
@@ -88,9 +114,15 @@ class Session:
 def checked(session,draft,limit,eos=None,q=None,rng=None):
     base = session.tokens.copy()
     b = session.begin(draft)
-    _, scores = session.pages.execute(b)
-    gold,_ = session.pages.model(torch.tensor([base+list(draft)]))
-    error(scores,gold[0,len(base)-1:],"every verifier row")
+    try:
+        _, scores = session.pages.execute(b)
+        gold,_ = session.pages.model(torch.tensor([base+list(b.jobs[0].ids[1:])]))
+        error(scores,gold[0,len(base)-1:],"every verifier row")
+    except BaseException:
+        # MiniPages runs synchronously on CPU. An enqueue error or timeout on
+        # an asynchronous backend alone would NOT authorize this release.
+        session.abort(b)
+        raise
     result = session.finish(b,scores,limit,eos,q,rng)
     nxt = session.check()
     return result,scores.argmax(-1).tolist(),nxt

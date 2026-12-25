@@ -12,6 +12,15 @@ width 3 expanded 10 leaves 30 pruned 259 score 2616 check 2614
 width 4 expanded 13 leaves 40 pruned None score 2616 check 2596
 width 10 expanded 31 leaves 100 pruned None score 2616 check 2596
 width 1000 expanded 1111 leaves 10000 pruned None score 2616 check 2596
+top error, correct 0.31626302497166364 0.06533039082553396
+draws 1 hit 0.06533039 winner 0.0653303908 change next 0.0197391568
+draws 2 hit 0.12639272 winner 0.0850695476 change next -0.00192026647
+draws 3 hit 0.18346583 winner 0.0831492812 change next -0.0108467199
+draws 4 hit 0.23681032 winner 0.0723025613 change next -0.0133120451
+draws 8 hit 0.41754152 winner 0.0263761861 change next -0.00694445307
+draws 16 hit 0.66074212 winner 0.00182402981 change next -0.000546984903
+draws 32 hit 0.88490409 winner 4.99605118e-06 change next -1.56639254e-06
+draws 64 hit 0.98675293 winner 2.70518846e-11 change next -8.55264894e-12
 incremental [0.800869, 0.147702, 0.989955, 0.982748] 0.1150814
 full [0.813788, 0.083014, 0.986837, 0.979957] 0.06533039
 probability at least one in 8 0.41754152

@@ -33,6 +33,20 @@ def columns(j):
     return rows({(b,a):w for (a,b),w in j.items()})
 
 
+def race():
+    # Equal residual weights: only the relative order of two i.i.d. exponentials
+    # matters. Each of the two strict orders has probability 1/2.
+    for reuse in (False, True):
+        chosen = Counter()
+        for draft_order, fresh_order in product("CD",repeat=2):
+            proposed = "A" if draft_order=="C" else "B"
+            fallback = draft_order if reuse else fresh_order
+            chosen[proposed if proposed=="A" else fallback] += F(1,4)
+        row = tuple(chosen[t] for t in "ABCD")
+        assert row == ((F(1,2),0,0,F(1,2)) if reuse else (F(1,2),0,F(1,4),F(1,4)))
+        print("race", "coupled" if reuse else "fresh", *(str(v) for v in row))
+
+
 def exact():
     grid = [tuple(F(x,4) for x in xs) for xs in product(range(5),repeat=3) if sum(xs)==4]
     different = 0
@@ -103,6 +117,7 @@ def law(h=(),weight=1.):
 
 if __name__=="__main__":
     exact()
+    race()
     observed = Counter()
     gen,verify_rng = Random(127),Random(139)
     n = 80000

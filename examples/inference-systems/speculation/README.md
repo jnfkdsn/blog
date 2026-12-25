@@ -26,9 +26,9 @@ python3 speculation/budget.py
 
 以上也只需标准库。
 
-- [laws](./laws.py) 用有理数核对单步分布、条件转移与错误路径，再实际调用[验证器](../engine/speculative.py)，对照含 EOS 和长度上限的十种结果。[记录](../results/speculation/laws.txt)
+- [laws](./laws.py) 用有理数核对单步分布、条件转移、随机数复用与错误路径，再实际调用[验证器](../engine/speculative.py)，对照含 EOS 和长度上限的十种结果。[记录](../results/speculation/laws.txt)
 - [choices](./choices.py) 枚举同一父节点下不放回的两次尝试。另有多种拼法、两个预测头、Markov 修正和整块配对的独立算例。[记录](../results/speculation/choices.txt)
-- [selection](./selection.py) 穷举合法子树和目标路径，计算估错分支权重的损失，再把独立命中与接受分开。[记录](../results/speculation/selection.txt)
+- [selection](./selection.py) 穷举合法子树和目标路径，对比包含 EOS 的覆盖长度和新增输出，计算估错分支权重的损失，再把独立命中与接受分开。[记录](../results/speculation/selection.txt)
 - [budget](./budget.py) 核对固定总行数与整批选档，再只给一条请求的验证行加价。改动成本前可先预测是否还会选同一档。最后的反例用两项提议说明事后选择的概率偏差。[记录](../results/speculation/budget.txt)
 
 [上游对照](../results/speculation/upstream.txt)另取 [DeepInfer 5393484](https://github.com/deepseek-ai/DeepInfer/tree/5393484725695547dbe5e84f28688ea5b11ea762)，在 CPU 用固定输入调用 `mtp_varlen.hpp` 的单实例调度和 `schedule_mtp_varlen.py` 的 PyTorch 参考函数。上半段为两条请求和四组曲线或置信变化，下半段为包括换序、新请求、填充槽的参考函数记录。上游环境和作者的隔离驱动不属于下载包，`budget.py` 不依赖它们。成本均为算例。
@@ -39,8 +39,11 @@ python3 speculation/budget.py
 
 ```bash
 python3 speculation/rounds.py
+python3 speculation/recovery.py
 python3 speculation/tree.py
 ```
+
+[recovery](./recovery.py) 在已缓存长度 0、2、3 下，分别让前向、参照对比和验证失败。另让草稿迭代到一半中断，再用一次性迭代器重试。按[十二次记录](../results/speculation/recovery.txt)核对页表引用和空闲页数能否恢复，同一请求能否重试，旧完成能否误收新页，再检查下一次读取。程序在同步 CPU 上运行。异步设备需要另外确认最后一次访问完成。
 
 [rounds](./rounds.py) 复用第 28–31 章的页池与两层模型。先比较两个都交付 29、17 却有不同有效长度的请求，再看随机验证六轮中的待输入词。`Session.check` 比较逐层历史和下一行，最后一次尝试还会在途取消并重开同名请求。[记录](../results/speculation/rounds.txt)
 

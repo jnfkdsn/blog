@@ -6939,7 +6939,7 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p class="chapter-points">已计算、已验证和已交付的位置 · 无效 KV 的释放 · 混合模型的回退与重放 · 贪心比较与分布检验</p>
 
 - 正文　[一次验证结束后，KV Cache 应该保留到哪里](../../book/courses/inference-systems/speculation/commit.md)
-- 正文　[在分页引擎里执行多轮验证、取消与重试](../../book/courses/inference-systems/speculation/session.md)
+- 正文　[投机验证的分页提交、取消与异常恢复](../../book/courses/inference-systems/speculation/session.md)
 - 正文　[混合注意力模型怎样撤销错误草稿](../../book/courses/inference-systems/speculation/hybrid.md)
 
 </details>
@@ -6985,8 +6985,8 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p class="chapter-points">从接受长度到实际提交数 · 由条件接受率求尾概率和 · 补抽与提前结束 · 草稿、验证和回退耗时 · 并行资源与串行关键路径</p>
 
 - 正文　[从条件接受率推导每轮进度和加速条件](../../book/courses/inference-systems/speculation/progress.md)
-- 正文　[Qwen3 双模型实测，少调用 18 次为什么几乎没有加速](../../book/courses/inference-systems/speculation/device.md)
-- 正文　[同一条 Qwen3 提示单独解码和混批时，为什么从第五个词元分叉](../../book/courses/inference-systems/speculation/prefix.md)
+- 正文　[Qwen3 双模型投机解码的起草成本与加速条件](../../book/courses/inference-systems/speculation/device.md)
+- 正文　[Qwen3 混批解码的首处分歧与分阶段重放](../../book/courses/inference-systems/speculation/prefix.md)
 
 </details>
 
@@ -6995,7 +6995,7 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p class="chapter-points">DSpark 置信度与动态验证长度 · 条件通过率与边际收益 · 等行成本下的交换论证 · 变成本和分桶下的反例 · 新请求、同分与预算校准</p>
 
 - 正文　[多请求怎样分配验证行，什么时候应该换一个执行档位](../../book/courses/inference-systems/speculation/allocation.md)
-- 正文　[借助置信度选择验证长度，为什么不能事后挑最优前缀](../../book/courses/inference-systems/speculation/adaptive.md)
+- 正文　[动态验证长度与投机采样的选择偏差](../../book/courses/inference-systems/speculation/adaptive.md)
 - 正文　[DeepInfer 如何确定整批预算并分给各条请求](../../book/courses/inference-systems/speculation/deepinfer.md)
 
 </details>
@@ -7013,12 +7013,14 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 </details>
 
 <details id="chapter-inference-systems-47" class="outline-chapter" data-keys="">
-<summary><span>47</span><strong>验证器误排与树搜索</strong><small>正文</small></summary>
-<p class="chapter-points">结果和过程分数 · 分支扩展与剪枝 · 共享历史的存储成本 · 长度偏差与验证器失准</p>
+<summary><span>47</span><strong>过程验证、前缀估值与树搜索</strong><small>正文</small></summary>
+<p class="chapter-points">结果和过程分数 · 分支扩展与剪枝 · 共享历史的存储成本 · 局面估值与多步搜索 · 验证器失准与最优采样次数</p>
 
 - 正文　[结果验证器、过程奖励与前缀的续写价值](../../book/courses/inference-systems/quality/verifiers.md)
 - 正文　[树搜索在哪一步剪掉了正确答案](../../book/courses/inference-systems/quality/beam.md)
 - 正文　[束搜索的 KV 共享、尾页复制与扩展成本](../../book/courses/inference-systems/quality/storage.md)
+- 正文　[过程评分如何改变多步推理的搜索路径](../../book/courses/inference-systems/quality/process.md)
+- 正文　[从完整概率树推导 Best-of-N 的最优采样次数](../../book/courses/inference-systems/quality/odds.md)
 
 </details>
 

@@ -54,6 +54,25 @@ def solutions():
                   [round(p,6) for p in probs], round(math.prod(probs),8))
 
 
+def selection_curve(leaves, answer):
+    # Sample i.i.d. from the saved tree, with a fixed ranking for final selection.
+    order = sorted(leaves,key=lambda s:(-leaves[s],s))
+    assert order[:2]==["2616",answer] and leaves[order[0]]>leaves[order[1]]>leaves[order[2]]
+    assert next(s for s in order if int(s)%9==int(answer)%9)==answer
+    a,p = (leaves[s] for s in order[:2])
+    print("top error, correct",a,p)
+    # Independently evolve three events: saw top error, winning, neither.
+    lost,won,empty = 0.,0.,1.
+    for n in range(1,65):
+        lost,won,empty = lost+(1-lost)*a, won*(1-a)+empty*p, empty*(1-a-p)
+        hit = 1-(1-p)**n
+        assert abs(won-((1-a)**n-(1-a-p)**n))<1e-14
+        assert abs(1-lost-won-empty)<1e-14
+        if n in (1,2,3,4,8,16,32,64):
+            print("draws",n,"hit",round(hit,8),"winner",format(won,".9g"),
+                  "change next",format(empty*p-won*a,".9g"))
+
+
 def complete(path, factors, temp):
     data = json.loads(path.read_text())
     assert data["factors"] == list(factors) and len(data["scores"]) == 1111
@@ -71,6 +90,7 @@ def complete(path, factors, temp):
         for w in (1,2,3,4,10,1000):
             candidates, _, _ = beam(scores, factors, temp, w, trace=w==4)
             assert all(p[s]==v for s,v in candidates.items())
+        selection_curve(p,answer)
         compare_execution(scores,temp)
         print("probability at least one in 8",round(1-(1-p[answer])**8,8))
     else:

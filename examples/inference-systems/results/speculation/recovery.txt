@@ -1,0 +1,12 @@
+draft iterator prefix 0 no fork, retry (7,) after cancel 24
+execute prefix 0 free before/during/abort 24 22 24 attempts 1 2 commit (7,) KV 1 successor 7 after cancel 24
+compare prefix 0 free before/during/abort 24 22 24 attempts 1 2 commit (7,) KV 1 successor 7 after cancel 24
+verify prefix 0 free before/during/abort 24 22 24 attempts 1 2 commit (7,) KV 1 successor 7 after cancel 24
+draft iterator prefix 2 no fork, retry (29, 17, 2) after cancel 24
+execute prefix 2 free before/during/abort 23 21 23 attempts 1 2 commit (29, 17, 2) KV 5 successor 13 after cancel 24
+compare prefix 2 free before/during/abort 23 21 23 attempts 1 2 commit (29, 17, 2) KV 5 successor 13 after cancel 24
+verify prefix 2 free before/during/abort 23 21 23 attempts 1 2 commit (29, 17, 2) KV 5 successor 13 after cancel 24
+draft iterator prefix 3 no fork, retry (17,) after cancel 24
+execute prefix 3 free before/during/abort 22 20 22 attempts 1 2 commit (17,) KV 4 successor 2 after cancel 24
+compare prefix 3 free before/during/abort 22 20 22 attempts 1 2 commit (17,) KV 4 successor 2 after cancel 24
+verify prefix 3 free before/during/abort 22 20 22 attempts 1 2 commit (17,) KV 4 successor 2 after cancel 24
