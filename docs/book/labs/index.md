@@ -138,6 +138,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [采样、搜索与结构化生成](../courses/inference-systems/decoding/filters.md)可以在 CPU 上复算四条真实生成路径、检验词元掩码，再把束搜索的父行接回两层分页模型。见[实验说明](../../../examples/inference-systems/decoding/README.md)。
 
+[投机解码](../courses/inference-systems/speculation/overlap.md)用 `python3 speculation/laws.py` 验证序列分布，用 `python3 speculation/timing.py` 重建双模型逐轮输出。另有[分页回退、树形注意力、异构分词与验证预算](../../../examples/inference-systems/speculation/README.md)。
+
 <LabEntry name="inference" />
 
 ### 自己写混批取行程序 {#inference-rows}

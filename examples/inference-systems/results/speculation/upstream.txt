@@ -1,0 +1,9 @@
+C++ paired schedule (normal, costlier bucket 4, changed recent A, empty curve) [(2, 2), (1, 1), (3, 1), (3, 3)]
+fixed total vs PyTorch reference, two graph cost tables: 405
+B premium 3/4 original (2, 2) 29/30 variant (1, 3) 25/24 best over all totals (1, 3)
+B premium 0 original (2, 2) 29/24 variant (1, 3) 25/24 best over all totals (2, 2)
+torch 2.7.1+cpu CPU. Cost units are synthetic, not device measurements.
+case=0 total_q=6 q=[3, 2, 1, 1] inclusive_end=[3, 5, 6, 7]
+case=1 total_q=4 q=[2, 1, 1, 1] inclusive_end=[2, 3, 4, 5]
+case=2 total_q=9 q=[3, 3, 3, 1] inclusive_end=[3, 6, 9, 10]
+torch=2.7.1+cpu device=cpu checked=21

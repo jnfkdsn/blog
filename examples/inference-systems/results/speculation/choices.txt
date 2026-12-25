@@ -1,0 +1,11 @@
+two-step law {'AA': Fraction(1, 4), 'BB': Fraction(3, 4)} mean accepted {'step': Fraction(5, 6), 'block': Fraction(1, 1)}
+225 pairs; stage 1, stage 2, final repair {1: Fraction(3, 4), 2: Fraction(1, 8), 3: Fraction(1, 8)}
+wrong second target {0: Fraction(5, 16), 1: Fraction(5, 16), 2: Fraction(3, 8)}
+same marginals, diagonal 3/4 1/2
+P(0|00), P(0|10) 3/4 1/4
+P(0|00), P(0|10) 1/4 3/4
+previous 0 Markov [0.75, 0.25]
+previous 1 Markov [0.25, 0.75]
+proposal after mapping {'ab': Fraction(3, 4), 'c': Fraction(1, 4)} mean acceptance 3/4
+one spelling as denominator would keep ab with probability 1
+empty mapping, correct vs missing normalization 1/2 3/4

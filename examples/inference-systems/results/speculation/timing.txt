@@ -1,0 +1,45 @@
+requests 0
+base0 rounds 24 first_diff [None] KV bytes 6078464 peak MiB 4434.72
+counts {'rows': 24, 'unused': 0, 'accepted': 0, 'uncommitted_kv': 0, 'committed': 24, 'requests': 24} accepted histogram {0: 24}
+ms median 814.193 range 727.878 1337.438 stages [0.201, 811.051, 2.706] with prefill 844.251 tokens/s 29.48 time ratio 1.0
+model1 rounds 12 first_diff [None] KV bytes 12156928 peak MiB 4440.52
+counts {'rows': 24, 'unused': 0, 'accepted': 12, 'uncommitted_kv': 0, 'committed': 24, 'requests': 12} accepted histogram {1: 12}
+ms median 874.269 range 777.789 1019.957 stages [422.519, 449.711, 1.879] with prefill 928.801 tokens/s 27.45 time ratio 0.9313
+model3 rounds 6 first_diff [None] KV bytes 12156928 peak MiB 4440.52
+counts {'rows': 24, 'unused': 0, 'accepted': 18, 'uncommitted_kv': 0, 'committed': 24, 'requests': 6} accepted histogram {3: 6}
+ms median 813.546 range 774.583 921.617 stages [592.698, 220.062, 0.724] with prefill 879.32 tokens/s 29.5 time ratio 1.0008
+lookup3 rounds 7 first_diff [None] KV bytes 6078464 peak MiB 4434.72
+counts {'rows': 25, 'unused': 1, 'accepted': 17, 'uncommitted_kv': 1, 'committed': 24, 'requests': 7} accepted histogram {0: 1, 2: 1, 3: 5}
+ms median 289.116 range 267.134 358.853 stages [1.254, 286.945, 0.833] with prefill 327.812 tokens/s 83.01 time ratio 2.8161
+requests 1
+base0 rounds 24 first_diff [None] KV bytes 4816896 peak MiB 4432.87
+counts {'rows': 24, 'unused': 0, 'accepted': 0, 'uncommitted_kv': 0, 'committed': 24, 'requests': 24} accepted histogram {0: 24}
+ms median 1022.728 range 871.206 1062.754 stages [0.215, 1019.488, 2.762] with prefill 1078.773 tokens/s 23.47 time ratio 1.0
+model1 rounds 16 first_diff [None] KV bytes 9633792 peak MiB 4437.46
+counts {'rows': 32, 'unused': 8, 'accepted': 9, 'uncommitted_kv': 7, 'committed': 24, 'requests': 16} accepted histogram {0: 7, 1: 9}
+ms median 1433.317 range 1265.662 1662.311 stages [690.293, 739.909, 2.928] with prefill 1512.653 tokens/s 16.74 time ratio 0.7135
+model3 rounds 12 first_diff [None] KV bytes 9633792 peak MiB 4437.8
+counts {'rows': 45, 'unused': 21, 'accepted': 13, 'uncommitted_kv': 20, 'committed': 24, 'requests': 12} accepted histogram {0: 5, 1: 3, 2: 2, 3: 2}
+ms median 1677.56 range 1591.459 1698.512 stages [1210.057, 465.179, 2.199] with prefill 1747.327 tokens/s 14.31 time ratio 0.6097
+lookup3 rounds 24 first_diff [None] KV bytes 4816896 peak MiB 4433.21
+counts {'rows': 41, 'unused': 17, 'accepted': 0, 'uncommitted_kv': 17, 'committed': 24, 'requests': 24} accepted histogram {0: 24}
+ms median 920.427 range 824.045 1014.135 stages [1.761, 915.785, 2.63] with prefill 952.844 tokens/s 26.07 time ratio 1.1111
+requests 0,1,2,3
+base0 rounds 24 first_diff [None, None, None, None] KV bytes 22593536 peak MiB 4455.04
+counts {'rows': 96, 'unused': 0, 'accepted': 0, 'uncommitted_kv': 0, 'committed': 96, 'requests': 96} accepted histogram {0: 96}
+ms median 1159.149 range 1010.893 1175.825 stages [0.22, 1152.769, 5.886] with prefill 1205.587 tokens/s 82.82 time ratio 1.0
+model1 rounds 15 first_diff [None, None, None, None] KV bytes 45187072 peak MiB 4476.94
+counts {'rows': 106, 'unused': 10, 'accepted': 43, 'uncommitted_kv': 10, 'committed': 96, 'requests': 53} accepted histogram {0: 10, 1: 43}
+ms median 1390.952 range 1313.143 1549.942 stages [662.033, 721.627, 7.131] with prefill 1491.659 tokens/s 69.02 time ratio 0.8333
+model3 rounds 10 first_diff [None, None, None, None] KV bytes 45187072 peak MiB 4476.94
+counts {'rows': 119, 'unused': 23, 'accepted': 66, 'uncommitted_kv': 23, 'committed': 96, 'requests': 30} accepted histogram {0: 6, 1: 1, 2: 4, 3: 19}
+ms median 1800.783 range 1755.535 1903.954 stages [1316.823, 480.805, 3.048] with prefill 1910.703 tokens/s 53.31 time ratio 0.6437
+lookup3 rounds 24 first_diff [None, None, None, None] KV bytes 22593536 peak MiB 4455.04
+counts {'rows': 147, 'unused': 51, 'accepted': 41, 'uncommitted_kv': 50, 'committed': 96, 'requests': 56} accepted histogram {0: 37, 1: 5, 2: 6, 3: 8}
+ms median 983.879 range 936.944 1175.241 stages [5.09, 972.999, 5.528] with prefill 1026.678 tokens/s 97.57 time ratio 1.1781
+cross batch base0 valley common 4 next [18493] [65101]
+cross batch model1 valley common 4 next [18493] [65101]
+cross batch model3 valley common 4 next [18493] [65101]
+cross batch lookup3 valley common 4 next [18493] [65101]
+valley model3 1 rounds 12 accepted 13
+valley model3 0,1,2,3 rounds 10 accepted 14

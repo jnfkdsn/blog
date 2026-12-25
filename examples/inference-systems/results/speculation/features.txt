@@ -1,0 +1,6 @@
+P(v|s) exact marginal weighted TV 0.163532
+state first / next with target features / next with estimated features 0.189506 0.169097 0.159885
+token first / next with target features / next with estimated features 0.036818 0.026515 0.026515
+both first / next with target features / next with estimated features 0.02954 0.023088 0.024801
+u 29 proposed 11 target 17 overlap 0.973672
+u 13 proposed 9 target 9 overlap 0.969377

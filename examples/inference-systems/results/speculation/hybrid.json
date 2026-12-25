@@ -1,0 +1,77 @@
+{
+  "model": "qwen3_5_text",
+  "layers": 24,
+  "torch": "2.9.0+cu126",
+  "transformers": "5.8.1",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "prompt": [
+    105090,
+    102423,
+    95726,
+    97127,
+    98151,
+    1710,
+    101642,
+    96838,
+    95952,
+    3709,
+    111197,
+    98428,
+    104018,
+    96680,
+    99957,
+    106025,
+    99956,
+    3709,
+    104439,
+    112044,
+    115866,
+    108776,
+    1710,
+    99937,
+    115192,
+    3709,
+    97279,
+    108836,
+    95726,
+    101846,
+    124964,
+    96206
+  ],
+  "proposal": [
+    96106,
+    1710
+  ],
+  "committed": [
+    96106,
+    3709
+  ],
+  "snapshot_bytes": {
+    "conv_states": 884736,
+    "recurrent_states": 9437184,
+    "keys": 196608,
+    "values": 196608
+  },
+  "successor": {
+    "none": {
+      "different_layers": 0,
+      "top": 99937,
+      "tv": 0.0
+    },
+    "recurrent_states": {
+      "different_layers": 24,
+      "top": 99937,
+      "tv": 0.05648859962821007
+    },
+    "conv_states": {
+      "different_layers": 24,
+      "top": 99937,
+      "tv": 0.6628080606460571
+    },
+    "both": {
+      "different_layers": 24,
+      "top": 99937,
+      "tv": 0.6463049054145813
+    }
+  }
+}

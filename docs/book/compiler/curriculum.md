@@ -6822,57 +6822,87 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p id="topic-inference-systems-8" class="outline-topic"><span>投机解码的理论与算法</span><a href="#course-inference-systems">回到课首 ↑</a></p>
 
 <details id="chapter-inference-systems-37" class="outline-chapter" data-keys="投机解码">
-<summary><span>37</span><strong>投机采样的接受概率与正确性</strong><small>规划中</small></summary>
+<summary><span>37</span><strong>投机采样的接受概率与正确性</strong><small>正文</small></summary>
 <p class="chapter-points"><b>单步投机采样</b>　目标分布与提议分布 · 重合概率质量和接受概率 · 直接重抽的偏差与残差分布</p>
 <p class="chapter-points"><b>从单个词到整条序列</b>　支持集不交与分布相同 · 固定已提交前缀的条件分布 · 序列概率的链式证明</p>
+
+- 正文　[投机采样的接受概率与残差分布](../../book/courses/inference-systems/speculation/overlap.md)
+- 正文　[投机采样为何能保持整条序列的分布](../../book/courses/inference-systems/speculation/sequence.md)
 
 </details>
 
 <details id="chapter-inference-systems-38" class="outline-chapter" data-keys="">
-<summary><span>38</span><strong>多步投机解码与并行验证</strong><small>规划中</small></summary>
+<summary><span>38</span><strong>多步投机解码与并行验证</strong><small>正文</small></summary>
 <p class="chapter-points">候选序列与目标行的错位 · 首次拒绝和替代词 · 全接受后的额外采样 · EOS 与长度上限</p>
+
+- 正文　[并行验证中，哪一行预测哪个草稿词元](../../book/courses/inference-systems/speculation/rows.md)
+- 正文　[投机验证器怎样使用提议概率和目标分数](../../book/courses/inference-systems/speculation/sampling.md)
 
 </details>
 
 <details id="chapter-inference-systems-39" class="outline-chapter" data-keys="">
-<summary><span>39</span><strong>投机解码的状态提交与回退</strong><small>规划中</small></summary>
+<summary><span>39</span><strong>投机解码的状态提交与回退</strong><small>正文</small></summary>
 <p class="chapter-points">已计算、已验证和已交付的位置 · 无效 KV 的释放 · 混合模型的回退与重放 · 贪心比较与分布检验</p>
+
+- 正文　[一次验证结束后，KV Cache 应该保留到哪里](../../book/courses/inference-systems/speculation/commit.md)
+- 正文　[在分页引擎里执行多轮验证、取消与重试](../../book/courses/inference-systems/speculation/session.md)
+- 正文　[混合注意力模型怎样撤销错误草稿](../../book/courses/inference-systems/speculation/hybrid.md)
 
 </details>
 
 <details id="chapter-inference-systems-40" class="outline-chapter" data-keys="">
-<summary><span>40</span><strong>树形投机解码与验证掩码</strong><small>规划中</small></summary>
+<summary><span>40</span><strong>树形投机解码与验证掩码</strong><small>正文</small></summary>
 <p class="chapter-points">共享祖先和候选分支 · 树形注意力与位置编号 · 候选选择和校正规则 · 路径提交与旁支释放</p>
+
+- 正文　[树形注意力如何并行验证互斥的候选分支](../../book/courses/inference-systems/speculation/mask.md)
+- 正文　[树上如何选路，不放回的候选怎样校正](../../book/courses/inference-systems/speculation/siblings.md)
 
 </details>
 
 <details id="chapter-inference-systems-41" class="outline-chapter" data-keys="">
-<summary><span>41</span><strong>独立草稿、自投机与异构词表</strong><small>规划中</small></summary>
+<summary><span>41</span><strong>独立草稿、自投机与异构词表</strong><small>正文</small></summary>
 <p class="chapter-points">小模型的提议分布 · 早退与层跳过 · 不同分词下的字符串对齐 · 支持集、验证单位与保证范围</p>
+
+- 正文　[独立草稿模型、历史匹配与自投机早退](../../book/courses/inference-systems/speculation/draft.md)
+- 正文　[异构词表下的文本对齐与提议概率](../../book/courses/inference-systems/speculation/tokens.md)
 
 </details>
 
 <details id="chapter-inference-systems-42" class="outline-chapter" data-keys="">
-<summary><span>42</span><strong>Medusa、EAGLE 与多词元预测</strong><small>规划中</small></summary>
-<p class="chapter-points">多头候选与组合 · 特征预测和条件信息 · MTP 的训练目标与实际草稿 · 候选分数和校正规则的区别</p>
+<summary><span>42</span><strong>Medusa、EAGLE 与多词元预测</strong><small>正文</small></summary>
+<p class="chapter-points">多头候选与组合 · 特征预测和条件信息 · MTP 的训练目标与实际草稿 · DSpark 多层条件与并行草稿的 Markov 修正 · 候选分数和校正规则的区别</p>
+
+- 正文　[Medusa 多头预测与 EAGLE 的特征自回归](../../book/courses/inference-systems/speculation/heads.md)
+- 正文　[从串接 MTP 到 DSpark 的并行草稿与 Markov 修正](../../book/courses/inference-systems/speculation/mtp.md)
 
 </details>
 
 <details id="chapter-inference-systems-43" class="outline-chapter" data-keys="">
-<summary><span>43</span><strong>动态候选树的构造与剪枝</strong><small>规划中</small></summary>
+<summary><span>43</span><strong>动态候选树的构造与剪枝</strong><small>正文</small></summary>
 <p class="chapter-points">目标路径的覆盖长度 · 候选覆盖与投机接受 · 闭合的祖先集合 · 固定行预算的扩展策略 · 校准误差与树形验证开销</p>
+
+- 正文　[固定验证行数时，怎样剪出覆盖更长的候选树](../../book/courses/inference-systems/speculation/coverage.md)
+- 正文　[候选覆盖率、投机接受率与整块验证](../../book/courses/inference-systems/speculation/coupling.md)
 
 </details>
 
 <details id="chapter-inference-systems-44" class="outline-chapter" data-keys="">
-<summary><span>44</span><strong>投机解码的有效进度与加速边界</strong><small>规划中</small></summary>
-<p class="chapter-points">从接受长度到实际提交数 · 尾概率和、补抽与提前结束 · 草稿、验证和回退耗时 · 并行资源与串行关键路径</p>
+<summary><span>44</span><strong>投机解码的有效进度与加速边界</strong><small>正文</small></summary>
+<p class="chapter-points">从接受长度到实际提交数 · 由条件接受率求尾概率和 · 补抽与提前结束 · 草稿、验证和回退耗时 · 并行资源与串行关键路径</p>
+
+- 正文　[从条件接受率推导每轮进度和加速条件](../../book/courses/inference-systems/speculation/progress.md)
+- 正文　[Qwen3 双模型实测，少调用 18 次为什么几乎没有加速](../../book/courses/inference-systems/speculation/device.md)
+- 正文　[同一条 Qwen3 提示单独解码和混批时，为什么从第五个词元分叉](../../book/courses/inference-systems/speculation/prefix.md)
 
 </details>
 
 <details id="chapter-inference-systems-45" class="outline-chapter" data-keys="">
-<summary><span>45</span><strong>多请求的动态验证预算</strong><small>规划中</small></summary>
-<p class="chapter-points">条件通过率与边际收益 · 等行成本下的交换论证 · 变成本和分桶下的反例 · 新请求、同分与预算校准</p>
+<summary><span>45</span><strong>多请求的动态验证预算</strong><small>正文</small></summary>
+<p class="chapter-points">DSpark 置信度与动态验证长度 · 条件通过率与边际收益 · 等行成本下的交换论证 · 变成本和分桶下的反例 · 新请求、同分与预算校准</p>
+
+- 正文　[多请求怎样分配验证行，什么时候应该换一个执行档位](../../book/courses/inference-systems/speculation/allocation.md)
+- 正文　[借助置信度选择验证长度，为什么不能事后挑最优前缀](../../book/courses/inference-systems/speculation/adaptive.md)
+- 正文　[DeepInfer 如何确定整批预算并分给各条请求](../../book/courses/inference-systems/speculation/deepinfer.md)
 
 </details>
 

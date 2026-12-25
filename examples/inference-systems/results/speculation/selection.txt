@@ -1,0 +1,6 @@
+tree (['A', 'B', 'A1', 'B0', 'A0', 'B1'], {'A': Fraction(1, 2), 'B': Fraction(1, 2), 'A0': Fraction(1, 8), 'A1': Fraction(3, 8), 'B0': Fraction(3, 8), 'B1': Fraction(1, 8)}) frontier [Fraction(0, 1), Fraction(1, 2), Fraction(1, 1), Fraction(11, 8), Fraction(7, 4), Fraction(15, 8), Fraction(2, 1)]
+checked 875
+misrank ['A', 'B', 'A0'] actual 9/8
+independent hit 1/2 coupled acceptance 1
+survival [Fraction(3, 4), Fraction(1, 2), Fraction(1, 4)] mean accepted 3/2 unlimited mean emitted 5/2
+three iid using mean conditional rate 61019/46656

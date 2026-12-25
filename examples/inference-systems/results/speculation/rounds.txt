@@ -1,0 +1,17 @@
+[13, 17] limit 3 eos None rows [29, 9, 1] commit (29,) replace accepted 0 KV 3 pages 2 pending 29 successor 17
+[29, 13] limit 3 eos None rows [29, 17, 2] commit (29, 17) replace accepted 1 KV 4 pages 2 pending 17 successor 2
+[29, 17] limit 3 eos None rows [29, 17, 2] commit (29, 17, 2) limit accepted 2 KV 5 pages 3 pending None successor None
+[29, 17] limit 4 eos None rows [29, 17, 2] commit (29, 17, 2) bonus accepted 2 KV 5 pages 3 pending 2 successor 13
+[29, 17] limit 1 eos None rows [29, 17, 2] commit (29,) limit accepted 1 KV 4 pages 2 pending None successor None
+[29, 17] limit 3 eos 17 rows [29, 17, 2] commit (29, 17) eos accepted 2 KV 5 pages 3 pending None successor None
+[29, 13] limit 3 eos 17 rows [29, 17, 2] commit (29, 17) eos accepted 1 KV 4 pages 2 pending None successor None
+[29, 17, 2] limit 5 eos None rows [29, 17, 2, 13] commit (29, 17, 2, 13) bonus accepted 3 KV 6 pages 3 pending 13 successor 19
+[29, 13, 2] limit 4 eos None rows [29, 17, 2, 13] commit (29, 17) replace accepted 1 KV 4 pages 2 pending 17 successor 2
+[29, 17, 2] limit 4 eos 29 rows [29, 17, 2, 13] commit (29,) eos accepted 1 KV 4 pages 2 pending None successor None
+sample [6, 28, 26] (6, 11) replace published 4 next argmax 20
+sample [18, 19, 19] (18, 19, 19, 13) bonus published 8 next argmax 3
+sample [19, 7, 23] (19, 7, 4) replace published 11 next argmax 20
+sample [3, 22, 30] (20,) replace published 12 next argmax 22
+sample [30, 25, 20] (22,) replace published 13 next argmax 31
+sample [6, 24, 7] (6,) limit published 15 next argmax None
+late completion discarded, duplicate rejected, all pages returned

@@ -390,3 +390,7 @@ python3 policy_trace.py --dir runs/online --steps
 ## 第 32–36 章　采样、搜索与结构化生成
 
 [这一组实验](./decoding/README.md)可以从 `python3 decoding/condition.py` 开始。先看相同的合法文本在两种生成规则下各占多少概率，再核对词表、解析栈和束搜索的父行。`python3 decoding/sensitivity.py` 直接用随包保存的完整分数复算第 30、32 章的分歧概率与 Top-p 截断，`python3 decoding/parser.py` 输出词元 788 的调用栈，`python3 decoding/controls.py` 检查改动后的实验记录能否被拒绝。以上命令只用 Python 标准库。`python3 decoding/branches.py` 需要 CPU PyTorch，实际调用两层模型和页池。重新采集 Qwen3 分数需要本地权重与 CUDA。
+
+## 第 37–45 章　投机解码
+
+[概率校正、树形验证与双模型计时](./speculation/README.md)共用一个[逐行验证器](./engine/speculative.py)。运行 `python3 speculation/laws.py` 和 `python3 speculation/timing.py` 即可用标准库从序列概率查到真实请求的逐轮进度。用 CPU PyTorch 运行 `python3 speculation/rounds.py` 和 `python3 speculation/tree.py`，验证拒绝之后读出的下一行。
