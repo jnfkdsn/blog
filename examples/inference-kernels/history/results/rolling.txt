@@ -1,0 +1,10 @@
+5 4 True 58 reads, max error 1.1102230246251565e-16
+128 4 True 304 reads, max error 1.1102230246251565e-16
+128 128 False 304 reads, max error 2.7755575615628914e-17
+position 6 missing overlap difference 0.0
+position 7 missing overlap difference 0.0
+position 8 missing overlap difference 0.0
+position 9 missing overlap difference 0.0
+position 10 missing overlap difference 0.0
+position 11 missing overlap difference 0.009017753264675021
+rollback to length 7 stale positions [2, 3]

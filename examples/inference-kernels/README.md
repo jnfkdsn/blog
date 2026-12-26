@@ -1,4 +1,4 @@
-# 大模型推理算子与 GPU 优化 · 第 1–23 章
+# 大模型推理算子与 GPU 优化 · 第 1–27 章
 
 解压后进入 `examples/inference-kernels`。起步只需 Python 3.10 或更高版本，下面的命令都在这个目录运行。计时和机器码是各自条件下的记录。
 
@@ -157,6 +157,57 @@ cd ..
 ```
 
 `sweep.py real` 只分析真实模型第 0 层的前七条，`--audit` 单独核对重放的中间状态和网格，`bridge.py smol` 对照八条与拆成两组四条，`bridge.py qwen` 实际替换 28 层读取，`--cross` 交叉选用前后两轮的自动与修改计划。桥接程序同时导入推理原理的分页和连续引擎，需准备两个模块的依赖。SmolLM2 实验最多要求启动时有 3500 MiB 空闲显存，Qwen3 完整替换预检为 5500 MiB。阈值是本机实验留量，模型分片、运行时和设备不同会改变峰值。所有输入均为教学构造，不作为自然语言质量评测。
+
+## 第 24–27 章的 MLA、稀疏读取与状态更新
+
+在 `examples/inference-kernels/history` 目录运行。本专题的设备记录可在没有 GPU 时逐项检查。下面这些命令只依赖 Python 标准库。
+
+```bash
+cd history
+python3 read.py
+python3 plan.py
+python3 selection.py
+python3 window.py
+python3 rolling.py
+```
+
+`read.py` 从 `results` 的计时样本取中位数，再从 PTX、SASS 和 Nsight Compute 计数复算矩阵工作。观察 16×16 的 1,703,936 与 16×32 的 1,114,112。文件名中的 `g16b32` 表示头组高度为 16，键块宽度为 32，`.ttgir` 为去除本地路径的编译产物，对应的同名 `.txt` 保留 cubin 摘要和全部静态矩阵指令。`finish8.ttgir` 对应八段合并，`loads.txt` 是主内核和合并内核的全局加载指令，配合 `read.py` 可复算每一项的加载扇区。`plan.py` 输出两套调度的边界和前缀和。`selection.py` 保留位置选择的同分约定。`window.py` 枚举先覆盖再读时会缺失的旧行。`rolling.py` 比较逐通道在线归约和按组重算，故意丢弃的一组贡献会在位置 11 才暴露。独立实践另建自己的程序。
+
+### 不同精度下的数学参照
+
+下面两条需 PyTorch，作者用 2.9.0。`routes.py` 默认用小矩阵。`packed.py` 在 CPU 对有限输入编码 FP8、FP4 两种行，再逐字节恢复，验证双缓存与一次归一化。第一行输出给出了布局混用的反例。同一页数据里的 448 会被读成 56。数值见 `results/packed.txt`。不需要安装 FlashMLA。
+
+```bash
+python3 routes.py
+python3 packed.py
+```
+
+首层权重实验需要 [DeepSeek-V2-Lite 固定版本](https://huggingface.co/deepseek-ai/DeepSeek-V2-Lite/tree/604d5664dddd88a0433dbae533b7fe9472482de0)的 `model-00001-of-000004.safetensors`。`--lite` 可传本地分片文件，也可指向做模型课实验时留下的三段 `v2-*.bin` 目录。脚本按字节偏移读取，检查 SHA-256，不自动下载。仅复算 CPU 双精度时省略 `--gpu`。完整模型、其他层和权重均不随包提供。
+
+### GPU 与采集
+
+沿用本课 `kernels-gpu` 环境，作者用 RTX 4060 Laptop 8 GiB、Triton 3.5.0、PyTorch 2.9.0+cu126。建议至少留 3.2 GiB 空闲。新结果另存，保留随书 `results`。`gather.py` 输入为合成的 128 头查询、32,768 项历史和 2,048 项入选表。`footprint.py` 冻结同一份选择，改变排序、预搬运和每块形状。`pool.py` 测非重叠逐通道归约，不含投影和完整模型。每种程序都检查结果，时间未承诺跨设备重现。
+
+```bash
+mkdir -p ../runs/history
+python3 routes.py --lite "$LITE" --gpu > ../runs/history/routes.json
+python3 gather.py > ../runs/history/gather.json
+python3 footprint.py > ../runs/history/footprint.json
+python3 pool.py > ../runs/history/pool.json
+python3 footprint.py --ncu ../runs/history/profile
+```
+
+先让 `LITE` 指向上述文件或范围目录，没有权重时跳过第一项设备测量。最后一条需 Nsight Compute 与设备计数权限，测八次完整读取，不含选取、排序或复制。用空目录收集，`--ncu 目录 --read` 可重读已有报告。每个 case 用预热后的范围重放，未锁频或清缓存。`timing.py` 单独测图重放。若改动编译参数，核对本机实际共享内存上限再运行。这里的 Triton 实验不会调用 FlashMLA 的专用前向。
+
+### 可选的 FlashMLA 计划生成实验
+
+下载 [旧版稠密计划源码](https://github.com/deepseek-ai/FlashMLA/blob/ba89a3466e9470ad08ab39738d4e7bb66989e1e7/csrc/kernels/smxx/decode/get_decoding_sched_meta/get_decoding_sched_meta.cu)与[新版稀疏计划源码](https://github.com/deepseek-ai/FlashMLA/blob/98cea9223f942d0dac14e19a7151da860207d169/csrc/cuda_kernels/smxx/decode/get_decoding_sched_meta/get_decoding_sched_meta.cu)的原始 .cu 文本，分别存放在自己的两个文件里。命令按稠密、稀疏的次序接收文件路径。
+
+```bash
+python3 meta_device.py /path/to/dense.cu /path/to/sparse.cu
+```
+
+程序核对调度函数文本摘要，在临时目录内用 nvcc 重新编译调度函数。使用独立参数和取整、断言、选举实现，移除线程块簇启动限制，输入人为指定的分区数。检查两个计划中有工作的记录，忽略对齐填充。作者以 CUDA Toolkit 12.4 在 SM89 上核对，结果见 `results/meta.txt`。没有运行 SM90a 或 SM100f 专用注意力。
 
 ## 在 GPU 上重做
 

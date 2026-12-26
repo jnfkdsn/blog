@@ -1,0 +1,8 @@
+dense (15, [[(0, 0, 3, 0), (1, 0, 2, 0)], [(1, 2, 12, 1)], [(1, 12, 16, 2), (2, 0, 1, 0)], [(2, 1, 4, 1)]], [0, 1, 4, 6])
+same table capacity, shorter row (15, [[(0, 0, 3, 0), (1, 0, 2, 0)], [(1, 2, 12, 1)], [(1, 12, 15, 2), (2, 0, 2, 0)], [(2, 2, 4, 1)]], [0, 1, 4, 6])
+empty local part (6, [[(0, 0, 1, 0)], [(0, 1, 2, 1)], [], [], [], [], [], []], [0, 2])
+native boundary kernel Config API shape arch
+sparse boundary checked subset OK layout layout
+sparse (128, 512) no split
+sparse (128, 576) (6, [[(0, 0, 1, 0)], [(0, 1, 2, 1)], [(0, 2, 3, 2)], [(1, 0, 1, 0)], [], [], [], [], [], [], [], [], [], [], [], []], [0, 3, 4])
+375 plans checked, two visible lengths per request

@@ -1,0 +1,5 @@
+page bytes 33792 channel 0, wrong layout 56.0 correct 448.0
+8 bits, row bytes 528 slots [8, 3, 5, -1] first byte 0xf9
+4 bits, row bytes 288 slots [0, 5, -1] first byte 0xb2
+packed vs original max output change 0.09949790931552249 LSE without sink 1.3895862912005095
+merged vs joint max 2.220446049250313e-16

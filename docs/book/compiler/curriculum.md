@@ -4312,28 +4312,48 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 <p id="topic-inference-kernels-6" class="outline-topic"><span>压缩历史与稀疏访问</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
 
 <details id="chapter-inference-kernels-24" class="outline-chapter" data-keys="">
-<summary><span>24</span><strong>MLA 的投影吸收与恢复键值的成本分界</strong><small>规划中</small></summary>
+<summary><span>24</span><strong>MLA 的投影吸收与恢复键值的成本分界</strong><small>正文</small></summary>
 <p class="chapter-points"><b>两条等价路径</b>　低秩历史、解耦位置项和原始缩放 · 吸收到查询和输出的矩阵结合律</p>
 <p class="chapter-points"><b>哪些维度决定选择</b>　查询行、历史长度、潜在维和头数 · 新生成与常驻中间量 · 预填充和解码的分界</p>
+
+- 正文　[MLA 的键投影和值投影为什么能分别吸收](../../book/courses/inference-kernels/history/absorb.md)
+- 正文　[恢复键值与直接读潜向量的计算分界](../../book/courses/inference-kernels/history/boundary.md)
+- 正文　[用 DeepSeek-V2-Lite 首层检验四条 MLA 计算路径](../../book/courses/inference-kernels/history/routes.md)
 
 </details>
 
 <details id="chapter-inference-kernels-25" class="outline-chapter" data-keys="flashmla">
-<summary><span>25</span><strong>FlashMLA 的稠密解码与分段合并</strong><small>规划中</small></summary>
+<summary><span>25</span><strong>FlashMLA 的稠密解码与分段合并</strong><small>正文</small></summary>
 <p class="chapter-points">从模型张量到实际缓存格式 · 头分组、页宽与类型限制 · 调度元数据和跨请求工作划分 · 单段直接写出与多段合并 · 用不支持的形状验证路径边界</p>
+
+- 正文　[FlashMLA 稠密解码的缓存布局与查询头重排](../../book/courses/inference-kernels/history/dense.md)
+- 正文　[FlashMLA 怎样把长短请求分给同一批线程块](../../book/courses/inference-kernels/history/schedule.md)
+- 正文　[稠密 MLA 的页内流水、局部输出与分段合并](../../book/courses/inference-kernels/history/reduce.md)
+- 正文　[在 Triton 中实现 576 维 MLA 分段读取](../../book/courses/inference-kernels/history/kernel.md)
 
 </details>
 
 <details id="chapter-inference-kernels-26" class="outline-chapter" data-keys="">
-<summary><span>26</span><strong>稀疏注意力的索引生成与 FlashMLA 稀疏内核</strong><small>规划中</small></summary>
+<summary><span>26</span><strong>稀疏注意力的索引生成与 FlashMLA 稀疏内核</strong><small>正文</small></summary>
 <p class="chapter-points"><b>谁决定读哪些位置</b>　索引得分、Top-k、重复与无效位 · 与原模型的等价条件</p>
 <p class="chapter-points"><b>不规则搬运</b>　逻辑位置到物理槽位 · 相同选择数下的局部性 · 独立版本的打包格式、附加缓存和执行限制</p>
+
+- 正文　[稀疏注意力怎样从索引分数得到物理槽号](../../book/courses/inference-kernels/history/selection.md)
+- 正文　[索引排序、紧凑搬运与稀疏注意力的完整成本](../../book/courses/inference-kernels/history/locality.md)
+- 正文　[从矩阵指令计数发现稀疏读取中的重复计算](../../book/courses/inference-kernels/history/tiles.md)
+- 正文　[FlashMLA 稀疏解码的 FP8 主缓存与 FP4 附加缓存](../../book/courses/inference-kernels/history/packed.md)
+- 正文　[FlashMLA 如何调度、搬运和消费两组稀疏索引](../../book/courses/inference-kernels/history/sparse.md)
 
 </details>
 
 <details id="chapter-inference-kernels-27" class="outline-chapter" data-keys="">
-<summary><span>27</span><strong>滑动窗口与压缩组的增量更新</strong><small>规划中</small></summary>
+<summary><span>27</span><strong>滑动窗口与压缩组的增量更新</strong><small>正文</small></summary>
 <p class="chapter-points">环形缓冲和跨界窗口 · 尚未凑满的压缩组 · 原始与压缩历史并存 · 覆盖前最后一个读者 · 对分支、回退和下一次查询做边界检验</p>
+
+- 正文　[滑动窗口批量追加时，环形槽何时可以覆盖](../../book/courses/inference-kernels/history/ring.md)
+- 正文　[未完成的压缩组需要保存哪些中间量](../../book/courses/inference-kernels/history/pool.md)
+- 正文　[从一次分叉和回退检验历史状态是否完整](../../book/courses/inference-kernels/history/branch.md)
+- 阶段实践四　[为分支续写设计可回退的窗口与压缩状态](../../book/courses/inference-kernels/history/practice.md)
 
 </details>
 
