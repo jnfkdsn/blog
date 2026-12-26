@@ -1,6 +1,6 @@
 ---
 description: 把条件、短路求值和循环写成基本块。试着让一侧提前返回，观察谁还会执行下一句。
-keywords: CFG、control flow graph、求值顺序、后缀表达式、回填、backpatching、终结指令、short circuit
+keywords: CFG、control flow graph、求值顺序、后缀表达式、回填、backpatching、终结指令、短路、短路求值、short circuit
 title: 从表达式到控制流图
 updated: 2026-12-16
 pageClass: compact-tables

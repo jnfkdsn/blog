@@ -32,6 +32,8 @@
 
 [程序分析与优化](../courses/program-analysis/index.md)先在[倒计数的循环头](../courses/program-analysis/states/collect.md)收集真正到达的状态，再把[到达定义](../courses/program-analysis/flow/definitions.md)写成方程。用[工作队列](../courses/program-analysis/fixed/worklist.md)求解后，两条路各自都能算出 3，为什么[合流后只剩未知](../courses/program-analysis/paths/correlation.md)？可以用[配套实验](../labs/index.md#program-analysis)把三种答案放在一起核查。
 
+[抽象解释](../courses/program-analysis/abstraction/maps.md)进一步研究怎样判断分析结果是否可靠。沿同一个[步长循环](../courses/program-analysis/intervals/loop.md)，可以看到区间为何多算了一个下标，又怎样用[同余](../courses/program-analysis/strides/reduction.md)排除它。最后对照[LLVM 的已知位计算](../courses/program-analysis/machine/products.md)，直接测量规则的精度。
+
 ## 深入一个系统
 
 - [TVM](../../notes/compile/tvm/index.md) 从模型、张量调度一路走到执行与源码修改。

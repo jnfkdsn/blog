@@ -1,0 +1,5 @@
+interval.json R->bounds i=13 gives 13
+missing.json E->H missing 0 | R->bounds i=13 gives 13
+stride.json proved
+top.json R->bounds i=-1 gives -1
+true.json B->H i=9 gives 13

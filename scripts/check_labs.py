@@ -273,6 +273,7 @@ def main():
                 run(folder, "python3", "-m", "unittest", "discover")
             elif key == "program-analysis":
                 run(folder, "python3", "-m", "unittest", "test_dataflow")
+                run(folder.parent / "abstract", "python3", "-m", "unittest", "test_abstract")
             elif key == "tensor-algebra":
                 run(folder, "python3", "-m", "unittest", "test_coordinates")
                 reconstruction = folder.parent / "reconstruction"

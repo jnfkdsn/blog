@@ -1,10 +1,10 @@
 {
-  "edition": "2026-12-25",
+  "edition": "2026-12-26",
   "labs": {
     "traditional": ["py39", "native", "clang14", "mlir"],
     "workshop": ["py39", "native"],
     "semantics": ["py310"],
-    "program-analysis": ["py39"],
+    "program-analysis": ["py39", "clang14"],
     "mlir": ["mlir", "mlir-build"],
     "tensor-algebra": ["py310", "torch-cpu", "mlir"],
     "principles": ["py310", "torch-cpu", "native", "tvm", "clang14", "mlir", "cuda"],

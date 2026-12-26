@@ -1,0 +1,8 @@
+LLVM 14.0.0 support / i4
+add cases 6561 known 7692 exact 6561
+mul cases 6561 known 9020 exact 5120
+square cases 81 known 191 exact 40
+2 mod 4 x 2 mod 4, SelfMultiply=0 zero=3 one=4
+2 mod 4 x 2 mod 4, SelfMultiply=1 zero=3 one=4
+unknown x unknown, SelfMultiply=0 zero=0 one=0
+unknown x unknown, SelfMultiply=1 zero=2 one=0

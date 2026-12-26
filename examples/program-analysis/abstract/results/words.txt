@@ -1,0 +1,16 @@
+252 integer exit 252 63
+252 checked exit 252 63
+252 wrap exit 252 63
+253 integer exit 256 64
+253 checked overflow 252 64
+253 wrap repeat 0 64
+addition 0??1 00?1 ???0
+add matches best on all 6561 pairs
+low known 5044 exact 2792
+high known 796 exact 1733
+meet known 5562 exact 2973
+best known 10657 exact 6561
+strictly better than either 29
+independent ????
+square ??0?
+inputs ??10 ??10 meet ??00 independent ?100 square 0100

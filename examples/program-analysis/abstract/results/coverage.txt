@@ -1,0 +1,4 @@
+interval coverage pairs 176
+zero: old ? new 0 empty None
+[(0, 0), (1, 1)] difference hull (0, 0)
+[(0, 0), (0, 1), (1, 0), (1, 1)] difference hull (-1, 1)

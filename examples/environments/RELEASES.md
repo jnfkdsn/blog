@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-26 程序分析与优化第 6–12 章
+
+[抽象解释与数值域](../program-analysis/abstract/README.md)在 CPython 3.12.4 上重放候选检查、分区与四位枚举。选做的 [KnownBits 对照](../program-analysis/abstract/known_llvm.cpp)另用 Clang++ 和 LLVM 14.0.0 开发库，直接检查库函数的[返回掩码](../program-analysis/abstract/results/llvm.txt)。
+
 ## 2026-12-25 程序分析与优化第 1–5 章
 
 [路径与方程实验](../program-analysis/dataflow/README.md)复用 `py39`。在 CPython 3.12.4 上对照带标签的状态、同步迭代、工作队列和路径枚举。[记录](../program-analysis/dataflow/results/run.txt)包括一处有意漏发通知的反例。

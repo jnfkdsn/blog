@@ -48,7 +48,16 @@
   },
   "program-analysis": {
     "title": "程序分析与优化",
-    "include": ["program-analysis/dataflow"],
+    "include": ["program-analysis/dataflow", "program-analysis/abstract"],
+    "entryTitle": "第 1–5 章 · 路径、方程与固定点",
+    "additionalEntries": [
+      {
+        "title": "第 6–12 章 · 抽象解释与数值域",
+        "folder": "program-analysis/abstract",
+        "command": "python3 loop.py",
+        "expect": "同一循环先报下标 13，加入同余后检查通过。运行 python3 checker.py 可单独比较五份候选。"
+      }
+    ],
     "command": "python3 lab.py",
     "expect": "在 H.0 对照 n 的值与定义。queue 显示漏通知时的方程差异，paths 比较逐路径答案与逐块合流的结果。"
   },

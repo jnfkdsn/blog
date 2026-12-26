@@ -1,0 +1,27 @@
+A ((8, 1), (4, 4))
+box 20 violations 14 real []
+columns 4 violations 1 real []
+difference 20 violations 14 real []
+hull 2 violations 0 real []
+points 2 violations 0 real []
+B ((8, 1), (4, 4), (8, 4))
+box 20 violations 14 real [(8, 4)]
+columns 4 violations 1 real [(8, 4)]
+difference 20 violations 14 real [(8, 4)]
+hull 11 violations 9 real [(8, 4)]
+points 3 violations 1 real [(8, 4)]
+C ((9, 1), (5, 5))
+box 25 violations 19 real []
+columns 4 violations 1 real []
+difference 25 violations 19 real []
+hull 5 violations 3 real []
+points 2 violations 0 real []
+loop [(8, 1), (4, 4), (12, 1), (4, 4)]
+one box 1 parts 36 pairs 26 violations
+one hull 1 parts 10 pairs 4 violations
+early/late box 2 parts 36 pairs 26 violations
+early/late hull 2 parts 3 pairs 0 violations
+parity box 2 parts 6 pairs 0 violations
+parity hull 2 parts 6 pairs 0 violations
+each box 4 parts 3 pairs 0 violations
+each hull 4 parts 3 pairs 0 violations

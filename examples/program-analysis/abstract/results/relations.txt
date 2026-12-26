@@ -1,0 +1,17 @@
+x-z <= 5 via (('z', 'y', 2), ('y', 'x', 3))
+z-x <= -5 accepts (0,2,5) True
+z-x <= -6 cycle (('x', 'z', -6), ('z', 'y', 2), ('y', 'x', 3)), weight -1
+forget y [('z', 'x', 5)]
+y := z+1 [('z', 'y', 1), ('z', 'x', 5), ('y', 'z', -1), ('y', 'x', 4)]
+y := y+1 [('z', 'y', 3), ('z', 'x', 5), ('y', 'x', 2)]
+joined [('z', 'y', 4), ('z', 'x', 5), ('y', 'x', 3)]
+history closed
+ widened (1, inf) closed (1, 1)
+ widened (inf, 1) closed (2, 1)
+ widened (2, inf) closed (2, 2)
+ widened (inf, 2) closed (3, 2)
+history raw
+ widened (1, inf) closed (1, 1)
+ widened (inf, inf) closed (inf, inf)
+ widened (inf, inf) closed (inf, inf)
+ widened (inf, inf) closed (inf, inf)

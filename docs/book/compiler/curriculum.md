@@ -1446,45 +1446,84 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-program-analysis-2" class="outline-topic"><span>抽象解释与数值域</span><a href="#course-program-analysis">回到课首 ↑</a></p>
 
 <details id="chapter-program-analysis-6" class="outline-chapter" data-keys="galois 连接">
-<summary><span>6</span><strong>抽象、具体化与 Galois 连接</strong><small>规划中</small></summary>
+<summary><span>6</span><strong>抽象、具体化与 Galois 连接</strong><small>正文</small></summary>
 <p class="chapter-points">具体集合的最佳覆盖 · 伴随条件的两个方向 · 实数与整数上的开区间覆盖 · 最佳正确近似与复合传递的精度</p>
+
+- 正文　[抽象与具体化，怎样比较分析精度](../../book/courses/program-analysis/abstraction/maps.md)
+- 正文　[最小覆盖与 Galois 连接](../../book/courses/program-analysis/abstraction/cover.md)
+- 正文　[从具体语义推导最佳正确近似](../../book/courses/program-analysis/abstraction/transfer.md)
+- 正文　[逐条最优与整段最优的差距](../../book/courses/program-analysis/abstraction/compose.md)
 
 </details>
 
 <details id="chapter-program-analysis-7" class="outline-chapter" data-keys="">
-<summary><span>7</span><strong>局部可靠性与归纳不变式</strong><small>规划中</small></summary>
+<summary><span>7</span><strong>局部可靠性与归纳不变式</strong><small>正文</small></summary>
 <p class="chapter-points">指令后继与抽象传递 · 分支过滤、错误和未建模操作 · 对执行前缀归纳 · 用独立检查器复核候选不变式 · 可靠性与精度</p>
+
+- 正文　[抽象传递怎样覆盖正常边与失败边](../../book/courses/program-analysis/invariants/edges.md)
+- 正文　[逐边归纳为何能覆盖任意次循环](../../book/courses/program-analysis/invariants/induction.md)
+- 正文　[独立检查器与不可达的反例](../../book/courses/program-analysis/invariants/checking.md)
+- 正文　[检查失败的三种含义](../../book/courses/program-analysis/invariants/precision.md)
 
 </details>
 
 <details id="chapter-program-analysis-8" class="outline-chapter" data-keys="区间分析、widening">
-<summary><span>8</span><strong>区间、拓宽与收窄</strong><small>规划中</small></summary>
+<summary><span>8</span><strong>区间、拓宽与收窄</strong><small>正文</small></summary>
 <p class="chapter-points">整数区间的算术与条件 · 回边上的上升链 · 拓宽点、延迟与阈值 · 收窄能恢复哪些界 · 再验归纳条件</p>
+
+- 正文　[整数区间的算术与条件过滤](../../book/courses/program-analysis/intervals/arithmetic.md)
+- 正文　[步长循环的区间方程与最小解](../../book/courses/program-analysis/intervals/loop.md)
+- 正文　[拓宽、循环切点与阈值选择](../../book/courses/program-analysis/intervals/widening.md)
+- 正文　[收窄能恢复哪些界](../../book/courses/program-analysis/intervals/narrowing.md)
 
 </details>
 
 <details id="chapter-program-analysis-9" class="outline-chapter" data-keys="同余分析、约化积">
-<summary><span>9</span><strong>同余与组合域</strong><small>规划中</small></summary>
+<summary><span>9</span><strong>同余与组合域</strong><small>正文</small></summary>
 <p class="chapter-points">同余类的合流与交 · 平移、缩放与步长 · 区间与同余的约化积 · 从元素下标推出字节地址的约束</p>
+
+- 正文　[整数同余域与步长的合流](../../book/courses/program-analysis/strides/congruences.md)
+- 正文　[同余类的交与仿射变换](../../book/courses/program-analysis/strides/intersection.md)
+- 正文　[区间与同余的约化积](../../book/courses/program-analysis/strides/reduction.md)
+- 正文　[从下标同余到字节地址对齐](../../book/courses/program-analysis/strides/alignment.md)
 
 </details>
 
 <details id="chapter-program-analysis-10" class="outline-chapter" data-keys="dbm、八边形域">
-<summary><span>10</span><strong>关系域与差分约束</strong><small>规划中</small></summary>
+<summary><span>10</span><strong>关系域与差分约束</strong><small>正文</small></summary>
 <p class="chapter-points"><b>差分约束与闭包</b>　独立范围与变量差值 · 差分约束矩阵、闭包与负环 · 赋值、遗忘与合流</p>
 <p class="chapter-points"><b>关系域的表达能力</b>　八边形域的强闭包与整数收紧 · 仿射等式与凸多面体能保留什么</p>
+
+- 正文　[从变量范围到差分约束矩阵](../../book/courses/program-analysis/relations/differences.md)
+- 正文　[最短路闭包、负环与差分约束的可满足性](../../book/courses/program-analysis/relations/closure.md)
+- 正文　[差分约束的条件过滤、变量遗忘与赋值](../../book/courses/program-analysis/relations/updates.md)
+- 正文　[差分约束的合流与共同上界](../../book/courses/program-analysis/relations/joins.md)
+- 正文　[八边形域的强闭包与整数收紧](../../book/courses/program-analysis/relations/octagons.md)
+- 正文　[仿射等式、凸多面体与关系域的选择](../../book/courses/program-analysis/relations/hulls.md)
 
 </details>
 
 <details id="chapter-program-analysis-11" class="outline-chapter" data-keys="路径敏感">
-<summary><span>11</span><strong>谓词、路径分区与精度</strong><small>规划中</small></summary>
+<summary><span>11</span><strong>谓词、路径分区与精度</strong><small>正文</small></summary>
 <p class="chapter-points">形状合流中的伪反例 · 以控制历史或值谓词区分状态 · 谓词抽象和不可行路径 · 循环中分区的合并预算 · 表示关系与保留析取</p>
+
+- 正文　[广播检查中的形状关联与伪反例](../../book/courses/program-analysis/partition/shapes.md)
+- 正文　[谓词抽象、赋值与不可行路径](../../book/courses/program-analysis/partition/predicates.md)
+- 正文　[轨迹分区与控制历史的保留](../../book/courses/program-analysis/partition/history.md)
+- 正文　[循环的分区预算与反例可行性](../../book/courses/program-analysis/partition/budget.md)
 
 </details>
 
 <details id="chapter-program-analysis-12" class="outline-chapter" data-keys="knownbits">
-<summary><span>12</span><strong>机器整数与已知位分析</strong><small>规划中</small></summary>
+<summary><span>12</span><strong>机器整数与已知位分析</strong><small>正文</small></summary>
 <p class="chapter-points">定宽加法、回绕和有符号比较 · 陷阱与溢出前提 · 已知零位和一位 · 移位与算术的位级传递 · 同一操作数出现两次</p>
+
+- 正文　[定宽整数的回绕、比较与循环终止](../../book/courses/program-analysis/machine/words.md)
+- 正文　[溢出检查、LLVM 的无回绕标志与 poison](../../book/courses/program-analysis/machine/overflow.md)
+- 正文　[已知位域的两个掩码与移位规则](../../book/courses/program-analysis/machine/masks.md)
+- 正文　[加法的进位集合与最佳已知位](../../book/courses/program-analysis/machine/carry.md)
+- 正文　[乘法规则的精度、组合与同一操作数](../../book/courses/program-analysis/machine/products.md)
+- 正文　[独立实践 · 为有条件更新的下标构造不变式](../../book/courses/program-analysis/machine/practice.md)
 
 </details>
 

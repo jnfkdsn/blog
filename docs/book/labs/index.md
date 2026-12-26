@@ -44,6 +44,10 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [实验手册](../../../examples/program-analysis/dataflow/README.md) · [运行记录](../../../examples/program-analysis/dataflow/results/run.txt) · [独立实践 · 为一次表达式移动查找依据](../courses/program-analysis/paths/practice.md)
 
+第二组保留同一套队列，换成区间与同余。把[看似正确的上界](../../../examples/program-analysis/abstract/inputs/true.json)交给[检查器](../../../examples/program-analysis/abstract/checker.py)，再用[实测记录](../../../examples/program-analysis/abstract/results/loop.txt)找出回边上多出的 13。也可以独立试验形状分区和四位乘法。
+
+[第 6–12 章手册](../../../examples/program-analysis/abstract/README.md) · [分区记录](../../../examples/program-analysis/abstract/results/partition.txt) · [已知位与 LLVM](../../../examples/program-analysis/abstract/results/llvm.txt) · [独立实践 · 为有条件更新的下标构造不变式](../courses/program-analysis/machine/practice.md)
+
 <LabEntry name="program-analysis" />
 
 ### MLIR 与多层中间表示 {#mlir}
