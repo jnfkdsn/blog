@@ -1,0 +1,46 @@
+A
+  br v0 L R
+L
+  jump J
+R
+  jump K
+K
+  jump J
+J
+  v = phi [1, K] [0, L]
+  ret v
+delayed FIFO omit None phi many
+edge A->L
+edge A->R
+edge L->J
+edge R->K
+J v pending -> 0
+edge K->J
+J v 0 -> many
+delayed FIFO omit edge phi 0
+edge A->L
+edge A->R
+edge L->J
+edge R->K
+J v pending -> 0
+edge K->J
+delayed runs [0, 1]
+later FIFO omit None phi many exit True
+later FIFO omit edge phi many exit True
+later FIFO omit value phi many exit True
+later LIFO omit None phi many exit True
+later LIFO omit edge phi many exit True
+later LIFO omit value phi 0 exit True
+edge A->B1
+B1 t0.1 pending -> pending
+B1 v0.1 pending -> pending
+A v0.2 pending -> 0
+complete pending branches
+edge B1->B2
+edge B1->B3
+edge B2->B1
+B1 v0.1 pending -> 0
+B1 t0.1 pending -> True
+B2 v0.3 pending -> pending
+B2 t1.1 pending -> 1
+B2 v0.3 pending -> 1

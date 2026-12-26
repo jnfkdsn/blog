@@ -1,0 +1,128 @@
+fn same(c: bool) -> i32 {
+    var y: i32 = 7
+    if c { y = 7 }
+    return y
+}
+
+fn differ(c: bool) -> i32 {
+    var y: i32 = 7
+    if c { y = 9 }
+    return y
+}
+
+fn gate(x: i32) -> i32 {
+    if x < 0 { return outside(-1) }
+    if x < 100 {
+        if x < 128 { return x }
+        return outside(128)
+    }
+    return outside(100)
+}
+
+fn corner(x: i32) -> i32 {
+    if x < 100 { outside(1) }
+    if x < 128 { return x }
+    return outside(128)
+}
+
+fn again(x: i32) -> i32 {
+    var i: i32 = x
+    while i < 2 { i = i + 1 }
+    return i
+}
+
+fn changed(a: [i32], b: [i32]) -> i32 {
+    if a[0] < 100 {
+        b[0] = 120
+        if a[0] < 100 { return 1 }
+        return 2
+    }
+    return 3
+}
+
+fn quiet(c: bool, x: i32) -> i32 {
+    if c { var tmp: bool = x < 4 }
+    return x
+}
+
+fn sound(c: bool, x: i32) -> i32 {
+    if c { outside(x) }
+    return x
+}
+
+fn risk(c: bool, x: i32) -> i32 {
+    if c { var tmp: i32 = x + 1 }
+    return x
+}
+
+fn choose(c: bool) -> i32 {
+    var y: i32 = 3
+    if c { y = 5 }
+    return y
+}
+
+fn two(c: bool, d: bool, x: i32) -> i32 {
+    if c {
+        if d { outside(x) }
+    } else { return 8 }
+    return 9
+}
+
+fn wait(c: bool) -> i32 {
+    while c { }
+    return 7
+}
+
+fn twins(n: i32) -> i32 {
+    var i: i32 = 0
+    var j: i32 = 0
+    while i < n {
+        i = i + 1
+        j = j + 1
+    }
+    return j - i
+}
+
+fn apart(n: i32) -> i32 {
+    var i: i32 = 0
+    var j: i32 = 0
+    while i < n {
+        i = i + 1
+        j = j + 2
+    }
+    return j - i
+}
+
+fn partial(c: bool, x: i32) -> i32 {
+    if c { outside(x + 1) }
+    else { outside(x) }
+    return x + 1
+}
+
+fn useless(c: bool, x: i32) -> i32 {
+    while c { x = x * 1 }
+    return 7
+}
+
+fn unchanged(a: [i32], c: bool) -> i32 {
+    var y: i32 = a[0]
+    if c { y = 0 }
+    return a[0] - y
+}
+
+fn reread(a: [i32], b: [i32], c: bool) -> i32 {
+    var y: i32 = a[0]
+    if c { b[0] = 120 }
+    return a[0] - y
+}
+
+fn touch(b: [i32]) -> i32 {
+    b[0] = 120
+    return 0
+}
+
+fn caller(a: [i32], b: [i32]) -> i32 {
+    var y: i32 = a[0]
+    touch(b)
+    return a[0] - y
+}

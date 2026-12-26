@@ -1531,35 +1531,67 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-program-analysis-3" class="outline-topic"><span>稀疏传播与全局优化</span><a href="#course-program-analysis">回到课首 ↑</a></p>
 
 <details id="chapter-program-analysis-13" class="outline-chapter" data-keys="">
-<summary><span>13</span><strong>从稠密数据流到 SSA 稀疏传播</strong><small>可参阅</small></summary>
+<summary><span>13</span><strong>从稠密数据流到 SSA 稀疏传播</strong><small>正文</small></summary>
 <p class="chapter-points">程序点事实与值事实 · 从方程提取依赖图 · 合流边与新的使用者 · 对照全图扫描与依赖重访 · 哪些状态不能只挂在值上</p>
+
+- 正文　[程序点环境与 SSA 值上的事实](../../book/courses/program-analysis/sparse/locations.md)
+- 正文　[稠密方程怎样化成定义上的方程](../../book/courses/program-analysis/sparse/projection.md)
+- 正文　[从方程的读取关系构造稀疏工作队列](../../book/courses/program-analysis/sparse/dependencies.md)
+- 正文　[稀疏求解的工作量与精度对照](../../book/courses/program-analysis/sparse/cost.md)
 
 参阅　[数据流事实的传播与收敛](../../notes/compile/mlir/compiler/analysis/dataflow.md)
 
 </details>
 
 <details id="chapter-program-analysis-14" class="outline-chapter" data-keys="sccp">
-<summary><span>14</span><strong>稀疏条件常量传播（SCCP）</strong><small>规划中</small></summary>
+<summary><span>14</span><strong>稀疏条件常量传播（SCCP）</strong><small>正文</small></summary>
 <p class="chapter-points">可执行边和值的联合迭代 · 新边激活 φ 与旧值退化 · 两个分支值相同和单边可达 · 未决分支的处理 · 从 CFG 到区域结果</p>
+
+- 正文　[可执行边与常量的联合不动点](../../book/courses/program-analysis/conditional/system.md)
+- 正文　[循环 φ 的首次常量与回边退化](../../book/courses/program-analysis/conditional/backedge.md)
+- 正文　[φ 的两类重算通知与未决分支](../../book/courses/program-analysis/conditional/events.md)
+- 正文　[从稳定的常量事实到删边与 φ 修复](../../book/courses/program-analysis/conditional/rewrite.md)
+- 正文　[MLIR 区域结果的常量传播与合流位置](../../book/courses/program-analysis/conditional/regions.md)
 
 </details>
 
 <details id="chapter-program-analysis-15" class="outline-chapter" data-keys="">
-<summary><span>15</span><strong>使用点的条件事实与检查消除</strong><small>规划中</small></summary>
+<summary><span>15</span><strong>使用点的条件事实与检查消除</strong><small>正文</small></summary>
 <p class="chapter-points">从已检查的索引到支配区域内的已知谓词 · 边上的范围收紧 · 重复测试与相关条件 · 循环重入、合流和事实失效 · 检查失败时的可观察行为</p>
+
+- 正文　[边支配与使用点的已知谓词](../../book/courses/program-analysis/predicates/edge-dominance.md)
+- 正文　[区间沿边过滤与冗余检查消除](../../book/courses/program-analysis/predicates/filter.md)
+- 正文　[重复测试、相关条件与谓词分区](../../book/courses/program-analysis/predicates/correlation.md)
+- 正文　[循环重入、别名写入与检查结果的有效期](../../book/courses/program-analysis/predicates/validity.md)
 
 </details>
 
 <details id="chapter-program-analysis-16" class="outline-chapter" data-keys="adce、后支配">
-<summary><span>16</span><strong>控制依赖与激进死代码消除</strong><small>规划中</small></summary>
+<summary><span>16</span><strong>控制依赖与激进死代码消除</strong><small>正文</small></summary>
 <p class="chapter-points">多出口图的后支配 · 从后支配边界到控制依赖 · 后向切片与 ADCE · 保留必要的分支 · 无结果的调用与不终止循环</p>
+
+- 正文　[多出口控制流图上的后支配](../../book/courses/program-analysis/control/postdominance.md)
+- 正文　[从后支配边界推导控制依赖](../../book/courses/program-analysis/control/dependence.md)
+- 正文　[从可观察行为构造后向切片](../../book/courses/program-analysis/control/marking.md)
+- 正文　[活跃 φ 如何保留前驱选择](../../book/courses/program-analysis/control/selection.md)
+- 正文　[删除死分支与修复 SSA](../../book/courses/program-analysis/control/redirection.md)
+- 正文　[不终止循环与无用的递推](../../book/courses/program-analysis/control/nontermination.md)
 
 </details>
 
 <details id="chapter-program-analysis-17" class="outline-chapter" data-keys="gvn">
-<summary><span>17</span><strong>全局值编号 GVN</strong><small>规划中</small></summary>
+<summary><span>17</span><strong>全局值编号 GVN</strong><small>正文</small></summary>
 <p class="chapter-points"><b>同余类的构造</b>　局部值编号与支配树遍历 · 表达式同余和语义标志 · 循环中的乐观值编号与等价类细化</p>
 <p class="chapter-points"><b>代表值的选择</b>　可用表达式缺少支配定义时 · φ 合并已有结果 · 读内存的值编号</p>
+
+- 正文　[值编号与表达式同余](../../book/courses/program-analysis/numbering/congruence.md)
+- 正文　[沿支配树寻找可用的代表值](../../book/courses/program-analysis/numbering/dominance.md)
+- 正文　[表达式处处可用，为何仍需要 φ](../../book/courses/program-analysis/numbering/representatives.md)
+- 正文　[读取的值编号与内存版本](../../book/courses/program-analysis/numbering/memory.md)
+- 正文　[循环中的乐观值编号与等价类细化](../../book/courses/program-analysis/numbering/refinement.md)
+- 正文　[稳定同余类的正确性与代表替换](../../book/courses/program-analysis/numbering/induction.md)
+- 正文　[研究选读 · GVN 的完备性针对哪些等式](../../book/courses/program-analysis/numbering/herbrand.md)
+- 正文　[独立实践 · 在多层合流中复用已有计算](../../book/courses/program-analysis/numbering/practice.md)
 
 </details>
 

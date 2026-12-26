@@ -63,6 +63,9 @@ test('directory links to published sections and ranks introductory lessons above
     'Galois connection': 'abstraction/cover', '归纳上界': 'intervals/comparison',
     'Galois 连接': 'abstraction/cover', 归纳不变式: 'invariants/induction', 循环不变式: 'intervals/loop', 拓宽: 'intervals/widening',
     约化积: 'strides/reduction', 负环: 'relations/closure', 最短路: 'relations/closure', 轨迹分区: 'partition/history', KnownBits: 'machine/masks',
+    稀疏分析: 'sparse/projection', SCCP: 'conditional/system', 边支配: 'predicates/edge-dominance',
+    ADCE: 'control/marking', 控制依赖: 'control/dependence', GVN: 'numbering/dominance',
+    内存版本: 'numbering/memory', Herbrand: 'numbering/herbrand',
   })) {
     const hits = filterDirectory(analyses, term).flatMap(([, courses]) => courses.flatMap(c => c.matches))
     assert(hits.some(m => m.link.endsWith('/' + path + '.html')), term)
@@ -429,6 +432,11 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'relations/differences', 'relations/closure', 'relations/updates', 'relations/joins', 'relations/octagons', 'relations/hulls',
     'partition/shapes', 'partition/predicates', 'partition/history', 'partition/budget',
     'machine/words', 'machine/overflow', 'machine/masks', 'machine/carry', 'machine/products', 'machine/practice',
+    'sparse/locations', 'sparse/projection', 'sparse/dependencies', 'sparse/cost',
+    'conditional/system', 'conditional/backedge', 'conditional/events', 'conditional/rewrite', 'conditional/regions',
+    'predicates/edge-dominance', 'predicates/filter', 'predicates/correlation', 'predicates/validity',
+    'control/postdominance', 'control/dependence', 'control/marking', 'control/selection', 'control/redirection', 'control/nontermination',
+    'numbering/congruence', 'numbering/dominance', 'numbering/representatives', 'numbering/memory', 'numbering/refinement', 'numbering/induction', 'numbering/herbrand', 'numbering/practice',
   ])
   order('tensor-algebra', [
     'axes/roles', 'axes/domain', 'axes/empty',

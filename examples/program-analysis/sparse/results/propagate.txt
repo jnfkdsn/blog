@@ -1,0 +1,165 @@
+route sweeps 2 edges 4 definitions sweep/FIFO/LIFO 16 8 12
+  v1.1 all edges / conditional many 7
+  v0.1 at exits {'A': '5', 'B1': '5', 'B2': '5', 'B3': '5', 'B4': '5', 'B5': '5'}
+later sweeps 3 edges 4 definitions sweep/FIFO/LIFO 15 10 14
+share sweeps 2 edges 4 definitions sweep/FIFO/LIFO 12 6 10
+siblings sweeps 2 edges 4 definitions sweep/FIFO/LIFO 10 5 7
+unused sweeps 2 edges 0 definitions sweep/FIFO/LIFO 20 10 16
+exact sweeps 2 edges 0 definitions sweep/FIFO/LIFO 6 3 4
+same before
+A
+  set v1.2 7
+  br v0 B1 B2
+B1
+  set v1.3 7
+  jump B3
+B2
+  jump B3
+B3
+  v1.1 = phi [v1.3, B1] [v1.2, B2]
+  ret v1.1
+edges [('A', 'B1'), ('A', 'B2'), ('B1', 'B3'), ('B2', 'B3')]
+after
+A
+  set v1.2 7
+  br v0 B1 B2
+B1
+  set v1.3 7
+  jump B3
+B2
+  jump B3
+B3
+  ret 7
+returns [7, 7]
+differ before
+A
+  set v1.2 7
+  br v0 B1 B2
+B1
+  set v1.3 9
+  jump B3
+B2
+  jump B3
+B3
+  v1.1 = phi [v1.3, B1] [v1.2, B2]
+  ret v1.1
+edges [('A', 'B1'), ('A', 'B2'), ('B1', 'B3'), ('B2', 'B3')]
+after
+A
+  set v1.2 7
+  br v0 B1 B2
+B1
+  set v1.3 9
+  jump B3
+B2
+  jump B3
+B3
+  v1.1 = phi [9, B1] [7, B2]
+  ret v1.1
+returns [7, 9]
+route before
+A
+  add t0.1 2 3
+  set v0.1 t0.1
+  set v1.2 1
+  jump B1
+B1
+  lt t1.1 4 v0.1
+  br t1.1 B2 B3
+B2
+  set v1.3 7
+  jump B3
+B3
+  v1.1 = phi [v1.2, B1] [v1.3, B2]
+  lt t2.1 v1.1 5
+  br t2.1 B4 B5
+B4
+  call t3.1 99
+  ret t3.1
+B5
+  add t4.1 v1.1 1
+  ret t4.1
+edges [('A', 'B1'), ('B1', 'B2'), ('B2', 'B3'), ('B3', 'B5')]
+after
+A
+  set t0.1 5
+  set v0.1 5
+  set v1.2 1
+  jump B1
+B1
+  set t1.1 True
+  jump B2
+B2
+  set v1.3 7
+  jump B3
+B3
+  set t2.1 False
+  jump B5
+B5
+  set t4.1 8
+  ret 8
+returns [8]
+later before
+A
+  set v0.2 0
+  jump B1
+B1
+  v0.1 = phi [v0.2, A] [v0.3, B2]
+  lt t0.1 v0.1 2
+  br t0.1 B2 B3
+B2
+  add t1.1 v0.1 1
+  set v0.3 t1.1
+  jump B1
+B3
+  ret v0.1
+FIFO
+A v0.2 pending -> 0
+edge A->B1
+B1 v0.1 pending -> 0
+B1 t0.1 pending -> True
+edge B1->B2
+B2 t1.1 pending -> 1
+B2 v0.3 pending -> 1
+edge B2->B1
+B1 v0.1 0 -> many
+B1 t0.1 True -> many
+B2 t1.1 1 -> many
+edge B1->B3
+B2 v0.3 1 -> many
+B1 v0.1 many -> many
+LIFO
+edge A->B1
+B1 t0.1 pending -> pending
+B1 v0.1 pending -> pending
+A v0.2 pending -> 0
+B1 v0.1 pending -> 0
+B1 t0.1 pending -> True
+edge B1->B2
+edge B2->B1
+B1 v0.1 0 -> 0
+B2 v0.3 pending -> pending
+B2 t1.1 pending -> 1
+B2 v0.3 pending -> 1
+B1 v0.1 0 -> many
+B2 t1.1 1 -> many
+B2 v0.3 1 -> many
+B1 v0.1 many -> many
+B1 t0.1 True -> many
+edge B1->B3
+edges [('A', 'B1'), ('B1', 'B2'), ('B1', 'B3'), ('B2', 'B1')]
+after
+A
+  set v0.2 0
+  jump B1
+B1
+  v0.1 = phi [0, A] [v0.3, B2]
+  lt t0.1 v0.1 2
+  br t0.1 B2 B3
+B2
+  add t1.1 v0.1 1
+  set v0.3 t1.1
+  jump B1
+B3
+  ret v0.1
+returns [2]

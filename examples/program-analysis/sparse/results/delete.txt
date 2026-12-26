@@ -1,0 +1,251 @@
+two
+A
+  br v0 B1 B2
+B1
+  br v1 B3 B4
+B2
+  ret 8
+B3
+  call t0.1 v2
+  jump B5
+B4
+  jump B5
+B5
+  ret 9
+A post ['A', 'Exit'] parent Exit controlled by []
+B1 post ['B1', 'B5', 'Exit'] parent B5 controlled by [('A', 'B1')]
+B2 post ['B2', 'Exit'] parent Exit controlled by [('A', 'B2')]
+B3 post ['B3', 'B5', 'Exit'] parent B5 controlled by [('B1', 'B3')]
+B4 post ['B4', 'B5', 'Exit'] parent B5 controlled by [('B1', 'B4')]
+B5 post ['B5', 'Exit'] parent Exit controlled by [('A', 'B1')]
+marked [('A', 0), ('B1', 0), ('B2', 0), ('B3', 0), ('B5', 0)]
+redirect {}
+A
+  br v0 B1 B2
+B1
+  br v1 B3 B4
+B2
+  ret 8
+B3
+  call t0.1 v2
+  jump B5
+B4
+  jump B5
+B5
+  ret 9
+quiet
+A
+  br v0 B1 B2
+B1
+  lt t0.1 v1 4
+  set v2.1 t0.1
+  jump B3
+B2
+  jump B3
+B3
+  ret v1
+A post ['A', 'B3', 'Exit'] parent B3 controlled by []
+B1 post ['B1', 'B3', 'Exit'] parent B3 controlled by [('A', 'B1')]
+B2 post ['B2', 'B3', 'Exit'] parent B3 controlled by [('A', 'B2')]
+B3 post ['B3', 'Exit'] parent Exit controlled by []
+marked [('B3', 0)]
+redirect {'A': 'B3'}
+A
+  jump B3
+B3
+  ret v1
+sound
+A
+  br v0 B1 B2
+B1
+  call t0.1 v1
+  jump B3
+B2
+  jump B3
+B3
+  ret v1
+A post ['A', 'B3', 'Exit'] parent B3 controlled by []
+B1 post ['B1', 'B3', 'Exit'] parent B3 controlled by [('A', 'B1')]
+B2 post ['B2', 'B3', 'Exit'] parent B3 controlled by [('A', 'B2')]
+B3 post ['B3', 'Exit'] parent Exit controlled by []
+marked [('A', 0), ('B1', 0), ('B3', 0)]
+redirect {}
+A
+  br v0 B1 B2
+B1
+  call t0.1 v1
+  jump B3
+B2
+  jump B3
+B3
+  ret v1
+risk
+A
+  br v0 B1 B2
+B1
+  add t0.1 v1 1
+  set v2.1 t0.1
+  jump B3
+B2
+  jump B3
+B3
+  ret v1
+A post ['A', 'B3', 'Exit'] parent B3 controlled by []
+B1 post ['B1', 'B3', 'Exit'] parent B3 controlled by [('A', 'B1')]
+B2 post ['B2', 'B3', 'Exit'] parent B3 controlled by [('A', 'B2')]
+B3 post ['B3', 'Exit'] parent Exit controlled by []
+marked [('A', 0), ('B1', 0), ('B3', 0)]
+redirect {}
+A
+  br v0 B1 B2
+B1
+  add t0.1 v1 1
+  jump B3
+B2
+  jump B3
+B3
+  ret v1
+choose
+A
+  set v1.2 3
+  br v0 B1 B2
+B1
+  set v1.3 5
+  jump B3
+B2
+  jump B3
+B3
+  v1.1 = phi [v1.3, B1] [v1.2, B2]
+  ret v1.1
+A post ['A', 'B3', 'Exit'] parent B3 controlled by []
+B1 post ['B1', 'B3', 'Exit'] parent B3 controlled by [('A', 'B1')]
+B2 post ['B2', 'B3', 'Exit'] parent B3 controlled by [('A', 'B2')]
+B3 post ['B3', 'Exit'] parent Exit controlled by []
+marked [('A', 0), ('A', 1), ('B1', 0), ('B1', 1), ('B2', 0), ('B3', 'v1.1'), ('B3', 0)]
+redirect {}
+A
+  set v1.2 3
+  br v0 B1 B2
+B1
+  set v1.3 5
+  jump B3
+B2
+  jump B3
+B3
+  v1.1 = phi [v1.3, B1] [v1.2, B2]
+  ret v1.1
+unused
+A
+  add t0.1 v1 0
+  set v2.1 t0.1
+  lt t1.1 v2.1 4
+  set v3.1 t1.1
+  call t2.1 3
+  add t3.1 v1 1
+  set v4.1 t3.1
+  addr t4.1 v0 0
+  load t5.1 t4.1
+  set v5.1 t5.1
+  ret 9
+A post ['A', 'Exit'] parent Exit controlled by []
+marked [('A', 10), ('A', 4), ('A', 5), ('A', 7)]
+redirect {}
+A
+  call t2.1 3
+  add t3.1 v1 1
+  addr t4.1 v0 0
+  ret 9
+wait
+A
+  jump B1
+B1
+  br v0 B2 B3
+B2
+  jump B1
+B3
+  ret 7
+A post ['A', 'B1', 'B3', 'Exit'] parent B1 controlled by []
+B1 post ['B1', 'B3', 'Exit'] parent B3 controlled by [('B1', 'B2')]
+B2 post ['B1', 'B2', 'B3', 'Exit'] parent B1 controlled by [('B1', 'B2')]
+B3 post ['B3', 'Exit'] parent Exit controlled by []
+marked [('A', 0), ('B1', 0), ('B2', 0), ('B3', 0)]
+redirect {}
+A
+  jump B1
+B1
+  br v0 B2 B3
+B2
+  jump B1
+B3
+  ret 7
+useless
+A
+  jump B1
+B1
+  v1.1 = phi [v1, A] [v1.2, B2]
+  br v0 B2 B3
+B2
+  mul t0.1 v1.1 1
+  set v1.2 t0.1
+  jump B1
+B3
+  ret 7
+A post ['A', 'B1', 'B3', 'Exit'] parent B1 controlled by []
+B1 post ['B1', 'B3', 'Exit'] parent B3 controlled by [('B1', 'B2')]
+B2 post ['B1', 'B2', 'B3', 'Exit'] parent B1 controlled by [('B1', 'B2')]
+B3 post ['B3', 'Exit'] parent Exit controlled by []
+marked [('A', 0), ('B1', 0), ('B2', 2), ('B3', 0)]
+redirect {}
+A
+  jump B1
+B1
+  br v0 B2 B3
+B2
+  jump B1
+B3
+  ret 7
+same ADCE redirect {}
+A
+  set v1.2 7
+  br v0 B1 B2
+B1
+  set v1.3 7
+  jump B3
+B2
+  jump B3
+B3
+  v1.1 = phi [v1.3, B1] [v1.2, B2]
+  ret v1.1
+same SCCP then ADCE redirect {'A': 'B3'}
+A
+  jump B3
+B3
+  ret 7
+differ ADCE redirect {}
+A
+  set v1.2 7
+  br v0 B1 B2
+B1
+  set v1.3 9
+  jump B3
+B2
+  jump B3
+B3
+  v1.1 = phi [v1.3, B1] [v1.2, B2]
+  ret v1.1
+differ SCCP then ADCE redirect {}
+A
+  br v0 B1 B2
+B1
+  jump B3
+B2
+  jump B3
+B3
+  v1.1 = phi [9, B1] [7, B2]
+  ret v1.1
+quiet False 2147483647 (2147483647, (), ())
+quiet True 2147483647 (2147483647, (), ())
+sound False 2147483647 (2147483647, (), ())
+sound True 2147483647 (2147483647, (2147483647,), ())
+risk False 2147483647 (2147483647, (), ())
+risk True 2147483647 ('overflow', (), ())

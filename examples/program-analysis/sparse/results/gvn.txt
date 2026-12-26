@@ -1,0 +1,297 @@
+share
+A
+  add t0.1 v1 1
+  set v2.1 t0.1
+  br v0 B1 B2
+B1
+  add t1.1 v1 1
+  call t2.1 t1.1
+  jump B3
+B2
+  jump B3
+B3
+  add t3.1 v1 1
+  sub t4.1 t3.1 v2.1
+  ret t4.1
+local [('A', 't0.1', 'compute', ('expr', 0)), ('B1', 't1.1', 'compute', ('expr', 0)), ('B3', 't3.1', 'compute', ('expr', 0)), ('B3', 't4.1', 'compute', ('expr', 1))]
+dom [('A', 't0.1', 'compute', ('expr', 0)), ('B1', 't1.1', 'reuse', 't0.1'), ('B3', 't3.1', 'reuse', 't0.1'), ('B3', 't4.1', 'compute', ('expr', 1))]
+join [('A', 't0.1', 'compute', ('expr', 0)), ('B1', 't1.1', 'reuse', 't0.1'), ('B3', 't3.1', 'reuse', 't0.1'), ('B3', 't4.1', 'compute', ('expr', 1))]
+A
+  add t0.1 v1 1
+  set v2.1 t0.1
+  br v0 B1 B2
+B1
+  call t2.1 t0.1
+  jump B3
+B2
+  jump B3
+B3
+  sub t4.1 t0.1 v2.1
+  ret t4.1
+original vs join 12
+(False, 8) (0, (), ())
+(True, 2147483647) ('overflow', (), ())
+siblings
+A
+  br v0 B1 B2
+B1
+  add t0.1 v1 1
+  call t1.1 t0.1
+  jump B3
+B2
+  add t2.1 v1 1
+  call t3.1 t2.1
+  jump B3
+B3
+  add t4.1 v1 1
+  ret t4.1
+local [('B1', 't0.1', 'compute', ('expr', 0)), ('B2', 't2.1', 'compute', ('expr', 0)), ('B3', 't4.1', 'compute', ('expr', 0))]
+dom [('B1', 't0.1', 'compute', ('expr', 0)), ('B2', 't2.1', 'compute', ('expr', 0)), ('B3', 't4.1', 'compute', ('expr', 0))]
+join [('B1', 't0.1', 'compute', ('expr', 0)), ('B2', 't2.1', 'compute', ('expr', 0)), ('B3', 't4.1', 'phi', {'B1': 't0.1', 'B2': 't2.1'})]
+A
+  br v0 B1 B2
+B1
+  add t0.1 v1 1
+  call t1.1 t0.1
+  jump B3
+B2
+  add t2.1 v1 1
+  call t3.1 t2.1
+  jump B3
+B3
+  t4.1 = phi [t0.1, B1] [t2.1, B2]
+  ret t4.1
+original vs join 12
+(False, 8) (9, (9,), ())
+(True, 2147483647) ('overflow', (), ())
+partial
+A
+  br v0 B1 B2
+B1
+  add t0.1 v1 1
+  call t1.1 t0.1
+  jump B3
+B2
+  call t2.1 v1
+  jump B3
+B3
+  add t3.1 v1 1
+  ret t3.1
+local [('B1', 't0.1', 'compute', ('expr', 0)), ('B3', 't3.1', 'compute', ('expr', 0))]
+dom [('B1', 't0.1', 'compute', ('expr', 0)), ('B3', 't3.1', 'compute', ('expr', 0))]
+join [('B1', 't0.1', 'compute', ('expr', 0)), ('B3', 't3.1', 'compute', ('expr', 0))]
+A
+  br v0 B1 B2
+B1
+  add t0.1 v1 1
+  call t1.1 t0.1
+  jump B3
+B2
+  call t2.1 v1
+  jump B3
+B3
+  add t3.1 v1 1
+  ret t3.1
+original vs join 12
+(False, 8) (9, (8,), ())
+(True, 2147483647) ('overflow', (), ())
+changed
+A
+  addr t0.1 v0 0
+  load t1.1 t0.1
+  lt t2.1 t1.1 100
+  br t2.1 B1 B2
+B1
+  addr t3.1 v1 0
+  store t3.1 120
+  addr t4.1 v0 0
+  load t5.1 t4.1
+  lt t6.1 t5.1 100
+  br t6.1 B3 B4
+B2
+  ret 3
+B3
+  ret 1
+B4
+  ret 2
+local [('A', 't2.1', 'compute', ('expr', 0)), ('B1', 't6.1', 'compute', ('expr', 1))]
+dom [('A', 't2.1', 'compute', ('expr', 0)), ('B1', 't6.1', 'compute', ('expr', 1))]
+join [('A', 't2.1', 'compute', ('expr', 0)), ('B1', 't6.1', 'compute', ('expr', 1))]
+A
+  addr t0.1 v0 0
+  load t1.1 t0.1
+  lt t2.1 t1.1 100
+  br t2.1 B1 B2
+B1
+  addr t3.1 v1 0
+  store t3.1 120
+  addr t4.1 v0 0
+  load t5.1 t4.1
+  lt t6.1 t5.1 100
+  br t6.1 B3 B4
+B2
+  ret 3
+B3
+  ret 1
+B4
+  ret 2
+wrong representative: t0.1 unavailable at B3:1
+unchanged before load numbering
+A
+  addr t0.1 v0 0
+  load t1.1 t0.1
+  set v2.2 t1.1
+  br v1 B1 B2
+B1
+  set v2.3 0
+  jump B3
+B2
+  jump B3
+B3
+  v2.1 = phi [v2.3, B1] [v2.2, B2]
+  load t3.1 t0.1
+  sub t4.1 t3.1 v2.1
+  ret t4.1
+A t1.1 ('t0.1', 'i32', 'entry') reuse None
+B3 t3.1 ('t0.1', 'i32', 'entry') reuse t1.1
+A
+  addr t0.1 v0 0
+  load t1.1 t0.1
+  set v2.2 t1.1
+  br v1 B1 B2
+B1
+  set v2.3 0
+  jump B3
+B2
+  jump B3
+B3
+  v2.1 = phi [v2.3, B1] [v2.2, B2]
+  sub t4.1 t1.1 v2.1
+  ret t4.1
+c False (0, (), ((42,),))
+c True (42, (), ((42,),))
+reread before load numbering
+A
+  addr t0.1 v0 0
+  load t1.1 t0.1
+  set v3.1 t1.1
+  br v2 B1 B2
+B1
+  addr t2.1 v1 0
+  store t2.1 120
+  jump B3
+B2
+  jump B3
+B3
+  load t4.1 t0.1
+  sub t5.1 t4.1 v3.1
+  ret t5.1
+A t1.1 ('t0.1', 'i32', 'entry') reuse None
+B3 t4.1 ('t0.1', 'i32', ('join', 'B3')) reuse None
+A
+  addr t0.1 v0 0
+  load t1.1 t0.1
+  set v3.1 t1.1
+  br v2 B1 B2
+B1
+  addr t2.1 v1 0
+  store t2.1 120
+  jump B3
+B2
+  jump B3
+B3
+  load t4.1 t0.1
+  sub t5.1 t4.1 v3.1
+  ret t5.1
+c False (0, (), ((42,), (42,)))
+c True (78, (), ((120,), (120,)))
+caller [('A', 't1.1', ('t0.1', 'i32', 'entry'), None), ('A', 't4.1', ('t0.1', 'i32', ('effect', 'A', 3)), None)]
+A
+  addr t0.1 v0 0
+  load t1.1 t0.1
+  set v2.1 t1.1
+  invoke t2.1 touch v1
+  load t4.1 t0.1
+  sub t5.1 t4.1 v2.1
+  ret t5.1
+shared True 42 (78, (), ((120,), (120,)))
+shared False 42 (0, (), ((42,), (120,)))
+shared True -2147483648 ('overflow', (), ((120,), (120,)))
+twins
+A
+  set v1.2 0
+  set v2.2 0
+  jump B1
+B1
+  v1.1 = phi [v1.2, A] [v1.3, B2]
+  v2.1 = phi [v2.2, A] [v2.3, B2]
+  lt t0.1 v1.1 v0
+  br t0.1 B2 B3
+B2
+  add t1.1 v1.1 1
+  set v1.3 t1.1
+  add t2.1 v2.1 1
+  set v2.3 t2.1
+  jump B1
+B3
+  sub t3.1 v2.1 v1.1
+  ret t3.1
+0 same add/copy/phi True True True
+reuse {'v2.2': 'v1.2', 'v2.1': 'v1.1', 't2.1': 't1.1', 'v2.3': 'v1.3'}
+A
+  set v1.2 0
+  jump B1
+B1
+  v1.1 = phi [v1.2, A] [v1.3, B2]
+  lt t0.1 v1.1 v0
+  br t0.1 B2 B3
+B2
+  add t1.1 v1.1 1
+  set v1.3 t1.1
+  jump B1
+B3
+  sub t3.1 v1.1 v1.1
+  ret t3.1
+n=3 (0, (), ())
+apart
+A
+  set v1.2 0
+  set v2.2 0
+  jump B1
+B1
+  v1.1 = phi [v1.2, A] [v1.3, B2]
+  v2.1 = phi [v2.2, A] [v2.3, B2]
+  lt t0.1 v1.1 v0
+  br t0.1 B2 B3
+B2
+  add t1.1 v1.1 1
+  set v1.3 t1.1
+  add t2.1 v2.1 2
+  set v2.3 t2.1
+  jump B1
+B3
+  sub t3.1 v2.1 v1.1
+  ret t3.1
+0 same add/copy/phi True True True
+1 same add/copy/phi False True True
+2 same add/copy/phi False False True
+3 same add/copy/phi False False False
+reuse {'v2.2': 'v1.2'}
+A
+  set v1.2 0
+  jump B1
+B1
+  v1.1 = phi [v1.2, A] [v1.3, B2]
+  v2.1 = phi [v1.2, A] [v2.3, B2]
+  lt t0.1 v1.1 v0
+  br t0.1 B2 B3
+B2
+  add t1.1 v1.1 1
+  set v1.3 t1.1
+  add t2.1 v2.1 2
+  set v2.3 t2.1
+  jump B1
+B3
+  sub t3.1 v2.1 v1.1
+  ret t3.1
+n=3 (3, (), ())

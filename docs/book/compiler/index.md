@@ -34,6 +34,8 @@
 
 [抽象解释](../courses/program-analysis/abstraction/maps.md)进一步研究怎样判断分析结果是否可靠。沿同一个[步长循环](../courses/program-analysis/intervals/loop.md)，可以看到区间为何多算了一个下标，又怎样用[同余](../courses/program-analysis/strides/reduction.md)排除它。最后对照[LLVM 的已知位计算](../courses/program-analysis/machine/products.md)，直接测量规则的精度。
 
+[稀疏传播与全局优化](../courses/program-analysis/sparse/locations.md)回到教学编译器。跟着一条回边重算 φ，再从调用和失败出发[判断分支能否删除](../courses/program-analysis/control/marking.md)。当两路都算过同一表达式，还要找到[合流处能用的定义](../courses/program-analysis/numbering/representatives.md)。
+
 ## 深入一个系统
 
 - [TVM](../../notes/compile/tvm/index.md) 从模型、张量调度一路走到执行与源码修改。

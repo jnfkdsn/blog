@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-26 程序分析与优化第 13–17 章
+
+[稀疏传播与全局优化](../program-analysis/sparse/README.md)使用同包的教学编译器和区间域，在 CPython 3.12.4 上对照求解与 SSA 改写。选做的[区域常量传播](../program-analysis/sparse/results/regions.mlir)使用 MLIR 20.1.8 的 `--sccp`，[分支消除](../program-analysis/sparse/results/branches.ll)单独使用 LLVM 14.0.0 的 `-passes=adce`。
+
 ## 2026-12-26 程序分析与优化第 6–12 章
 
 [抽象解释与数值域](../program-analysis/abstract/README.md)在 CPython 3.12.4 上重放候选检查、分区与四位枚举。选做的 [KnownBits 对照](../program-analysis/abstract/known_llvm.cpp)另用 Clang++ 和 LLVM 14.0.0 开发库，直接检查库函数的[返回掩码](../program-analysis/abstract/results/llvm.txt)。
