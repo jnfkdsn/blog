@@ -81,6 +81,9 @@ test('directory links to published sections and ranks introductory lessons above
     按需分析: 'demand/query', 按需查询: 'demand/query', 按需强更新: 'demand/supa', 依赖闭包: 'demand/closure', SUPA: 'demand/supa',
     增量数据流: 'incremental/stale', 增量求解: 'incremental/stale', 强连通分量: 'incremental/components', IncIDFA: 'incremental/incidfa',
     反例引导: 'synthesis/counterexamples', 部分积: 'synthesis/products', NiceToMeetYou: 'synthesis/research',
+    合流点: 'join/paths', DataFlowSolver: 'join/mlir', AxisInfo: 'join/groups', 形状谓词: 'join/shapes', 索引复用: 'gather/alias',
+    范围检查消除: 'gather/range', 差分执行: 'gather/replay', 访存向量化: 'gather/width',
+    数组越界检查: 'research/abcd', ABCD: 'research/abcd', 结课研究: 'research/practice',
   })) {
     const hits = filterDirectory(analyses, term).flatMap(([, courses]) => courses.flatMap(c => c.matches))
     assert(hits.some(m => m.link.endsWith('/' + path + '.html')), term)
@@ -468,6 +471,9 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'demand/query', 'demand/closure', 'demand/cycles', 'demand/budget', 'demand/cost', 'demand/supa',
     'incremental/stale', 'incremental/region', 'incremental/components', 'incremental/edits', 'incremental/incidfa', 'incremental/widening',
     'synthesis/specification', 'synthesis/language', 'synthesis/counterexamples', 'synthesis/selection', 'synthesis/suffix', 'synthesis/products', 'synthesis/monotonicity', 'synthesis/research',
+    'join/paths', 'join/parity', 'join/iteration', 'join/mlir', 'join/minimum', 'join/shapes', 'join/groups',
+    'gather/observations', 'gather/range', 'gather/alias', 'gather/lowering', 'gather/revision', 'gather/replay', 'gather/width',
+    'research/question', 'research/opportunities', 'research/transfer', 'research/cost', 'research/abcd', 'research/framework', 'research/practice',
   ])
   order('tensor-algebra', [
     'axes/roles', 'axes/domain', 'axes/empty',

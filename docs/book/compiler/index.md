@@ -44,6 +44,8 @@
 
 只问一次读取，能否[只算与它有关的方程](../courses/program-analysis/demand/closure.md)？程序改动后，[哪些分量的答案仍能保留](../courses/program-analysis/incremental/components.md)？若重算也得不到需要的事实，还可以[给乘法合成更精确的规则](../courses/program-analysis/synthesis/specification.md)，再与 [LLVM 的已知位实现](../courses/program-analysis/synthesis/suffix.md)对照。
 
+最后从 [MLIR 区域合流](../courses/program-analysis/join/mlir.md)与 [Triton 连续分组](../courses/program-analysis/join/groups.md)走到[循环 gather 的检查消除](../courses/program-analysis/gather/observations.md)。改一次写入，追踪哪些指令必须恢复。再研究[更精确的分析能省多少次检查](../courses/program-analysis/research/opportunities.md)，独立[实现并检验一项优化](../courses/program-analysis/research/practice.md)。
+
 ## 深入一个系统
 
 - [TVM](../../notes/compile/tvm/index.md) 从模型、张量调度一路走到执行与源码修改。

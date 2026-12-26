@@ -1,0 +1,20 @@
+fn put(dst: [i32], v: i32) -> i32 {
+    dst[0] = v
+    return 0
+}
+
+fn scan(data: [i32], idx: [i32], dst: [i32], count: i32, bias: i32) -> i32 {
+    var i: i32 = 0
+    while i < count {
+        var k: i32 = idx[i]
+        if k < 0 { return i }
+        if k < 3 {
+            put(dst, i + bias)
+            outside(data[idx[i]])
+        } else {
+            return i
+        }
+        i = i + 1
+    }
+    return i
+}

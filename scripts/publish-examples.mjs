@@ -54,7 +54,7 @@ for (const course of [
   'compilation-principles/transform', 'compilation-principles/schedules',
   'compilation-principles/storage', 'compilation-principles/versions',
   'compilation-principles/state', 'compilation-principles/selection',
-  'traditional', 'programming-languages/semantics', 'program-analysis/dataflow', 'program-analysis/abstract', 'program-analysis/sparse', 'program-analysis/placement', 'program-analysis/memory', 'program-analysis/calls', 'program-analysis/precision',
+  'traditional', 'programming-languages/semantics', 'program-analysis/dataflow', 'program-analysis/abstract', 'program-analysis/sparse', 'program-analysis/placement', 'program-analysis/memory', 'program-analysis/calls', 'program-analysis/precision', 'program-analysis/project',
   'mlir/ir-construction', 'mlir/bufferization', 'tvm', 'pytorch-compiler/inductor',
   'triton', 'hardware', 'environments',
 ]) {

@@ -68,6 +68,10 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [第 31–33 章手册](../../../examples/program-analysis/precision/README.md) · [查询工作量](../../../examples/program-analysis/precision/results/demand.txt) · [十次编辑](../../../examples/program-analysis/precision/results/update.txt) · [规则选择](../../../examples/program-analysis/precision/results/search.txt) · [LLVM 对照](../../../examples/program-analysis/precision/results/llvm.txt)
 
+[实现一项分析并研究它](../courses/program-analysis/join/paths.md)从低位传播走到[可执行的 SSA 改写](../courses/program-analysis/gather/lowering.md)。只移动一次写入，观察哪些检查须恢复。再为同一份乘法分析更换三种检查，分开统计[确定位数与实际机会](../courses/program-analysis/research/opportunities.md)。
+
+[第 34–36 章手册](../../../examples/program-analysis/project/README.md) · [MLIR 执行](../../../examples/program-analysis/project/results/framework.txt) · [Triton 分组](../../../examples/program-analysis/project/results/axis.txt) · [改写前后](../../../examples/program-analysis/project/results/optimize.txt) · [差分执行](../../../examples/program-analysis/project/results/replay.txt) · [精度与收益](../../../examples/program-analysis/project/results/study.txt) · [结课独立实践](../courses/program-analysis/research/practice.md)
+
 <LabEntry name="program-analysis" />
 
 ### MLIR 与多层中间表示 {#mlir}

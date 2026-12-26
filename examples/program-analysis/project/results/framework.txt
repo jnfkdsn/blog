@@ -1,0 +1,51 @@
+LLVM version 20.1.8
+low 3 changes 4
+same residues=2 bound=1 -> one
+odd residues=2 bound=1 -> one
+mixed residues=3 bound=1 -> keep
+dead residues=2 bound=1 -> one
+step1 residues=3 bound=2 -> keep
+step2 residues=2 bound=2 -> one
+low original cases 72 mismatches 0
+low sccp cases 72 mismatches 0
+low mode3 cases 72 mismatches 0
+minimum 0 changes 0
+right99 residues=3 bound=2 -> keep
+left99 residues=3 bound=2 -> keep
+left100 residues=3 bound=2 -> keep
+through_join residues=3 bound=2 -> keep
+correlated residues=3 bound=2 -> keep
+before_join residues=3 bound=2 -> keep
+minimum 1 changes 1
+right99 residues=3 bound=1 -> one
+left99 residues=3 bound=2 -> keep
+left100 residues=3 bound=2 -> keep
+through_join residues=3 bound=2 -> keep
+correlated residues=3 bound=2 -> keep
+before_join residues=3 bound=2 -> keep
+minimum 2 changes 3
+right99 residues=3 bound=1 -> one
+left99 residues=3 bound=1 -> one
+left100 residues=3 bound=2 -> keep
+through_join residues=3 bound=2 -> keep
+correlated residues=3 bound=2 -> keep
+before_join residues=3 bound=1 -> one
+minimum 3 changes 4
+right99 residues=3 bound=1 -> one
+left99 residues=3 bound=1 -> one
+left100 residues=3 bound=2 -> keep
+through_join residues=3 bound=1 -> one
+correlated residues=3 bound=2 -> keep
+before_join residues=3 bound=1 -> one
+minimum original cases 39 mismatches 0
+minimum mode0 cases 39 mismatches 0
+minimum mode1 cases 39 mismatches 0
+minimum mode2 cases 39 mismatches 0
+minimum mode3 cases 39 mismatches 0
+sides 3 changes 1
+both residues=2 bound=1 -> one
+sides original cases 2 mismatches 0
+sides mode3 cases 2 mismatches 0
+triton-opt LLVM (http://llvm.org/):   LLVM version 23.0.0git   Optimized build with assertions.
+selected 2 2
+joined 2 2

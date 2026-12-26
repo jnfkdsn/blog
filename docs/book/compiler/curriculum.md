@@ -1825,21 +1825,45 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-program-analysis-8" class="outline-topic"><span>实现一项分析并研究它</span><a href="#course-program-analysis">回到课首 ↑</a></p>
 
 <details id="chapter-program-analysis-34" class="outline-chapter" data-keys="连续分组">
-<summary><span>34</span><strong>控制流合流后的已知位、数值范围与连续分组</strong><small>规划中</small></summary>
+<summary><span>34</span><strong>控制流合流后的已知位、数值范围与连续分组</strong><small>正文</small></summary>
 <p class="chapter-points">对照具体执行、路径解与稀疏迭代 · 常量未知时的共同低位 · 区域合流与形状谓词 · 连续组缩短后重新推导整除性 · 解释工具输出的限度</p>
+
+- 正文　[常量传播在合流处丢掉了什么](../../book/courses/program-analysis/join/paths.md)
+- 正文　[已知位合流与奇偶性的精确投影](../../book/courses/program-analysis/join/parity.md)
+- 正文　[循环回边上的已知位与稀疏迭代](../../book/courses/program-analysis/join/iteration.md)
+- 正文　[在 MLIR 中传播区域结果并改写按位与](../../book/courses/program-analysis/join/mlir.md)
+- 正文　[有符号最小值的上界与合流处的相关性](../../book/courses/program-analysis/join/minimum.md)
+- 正文　[形状条件合流与切片的范围证明](../../book/courses/program-analysis/join/shapes.md)
+- 正文　[Triton AxisInfo 的连续性合流与组首整除性](../../book/courses/program-analysis/join/groups.md)
 
 </details>
 
 <details id="chapter-program-analysis-35" class="outline-chapter" data-keys="冗余检查">
-<summary><span>35</span><strong>利用程序分析消除冗余检查</strong><small>规划中</small></summary>
+<summary><span>35</span><strong>利用程序分析消除冗余检查</strong><small>正文</small></summary>
 <p class="chapter-points"><b>从事实到改写</b>　证明使用点的检查冗余 · 对齐之外的范围和掩码 · 改写和更新使用者 · 必须保留的检查</p>
 <p class="chapter-points"><b>循环 gather 综合实验</b>　范围检查与索引复用 · 重叠视图和调用摘要 · 被调函数改变后的失效与重算 · 对照返回、失败与副作用</p>
+
+- 正文　[循环 gather 的执行顺序与可观察行为](../../book/courses/program-analysis/gather/observations.md)
+- 正文　[从循环头的 φ 到两次索引访问的范围证明](../../book/courses/program-analysis/gather/range.md)
+- 正文　[写入摘要、视图重叠与调用后的索引范围](../../book/courses/program-analysis/gather/alias.md)
+- 正文　[在 SSA 上替换重读并消除已证明冗余的检查](../../book/courses/program-analysis/gather/lowering.md)
+- 正文　[被调函数修改后的分析失效与代码恢复](../../book/courses/program-analysis/gather/revision.md)
+- 正文　[差分执行与错误复用的反例](../../book/courses/program-analysis/gather/replay.md)
+- 正文　[从偏移整除性到宽读取的对齐、边界与掩码](../../book/courses/program-analysis/gather/width.md)
 
 </details>
 
 <details id="chapter-program-analysis-36" class="outline-chapter" data-keys="优化收益">
-<summary><span>36</span><strong>程序分析的精度、优化收益与实验设计</strong><small>规划中</small></summary>
+<summary><span>36</span><strong>程序分析的精度、优化收益与实验设计</strong><small>正文</small></summary>
 <p class="chapter-points">从论文命题区分域、规则、求解器与优化使用者 · 构造反例和独立基准 · 衡量机会、编译时间和空间 · 在第二类程序上检查迁移 · 从通用算法进入实际框架</p>
+
+- 正文　[把分析精度写成可以检验的优化命题](../../book/courses/program-analysis/research/question.md)
+- 正文　[从确定位数到可删除的检查](../../book/courses/program-analysis/research/opportunities.md)
+- 正文　[最精确的乘法结果为何仍会漏掉下游优化](../../book/courses/program-analysis/research/transfer.md)
+- 正文　[分析耗时、存储开销与实际少执行的指令](../../book/courses/program-analysis/research/cost.md)
+- 正文　[ABCD 的按需边界检查消除与效果评估](../../book/courses/program-analysis/research/abcd.md)
+- 正文　[边界检查未被消除，问题出在分析还是改写](../../book/courses/program-analysis/research/framework.md)
+- 正文　[独立实践 · 实现一项分析并检验优化效果](../../book/courses/program-analysis/research/practice.md)
 
 </details>
 

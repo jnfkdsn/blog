@@ -1,0 +1,8 @@
+old [0, 4] [16]
+common 2 2 starts [0, 4] [16, 18]
+wrong divisor 4 fails at [18]
+0 20 0 20 1111 [(16, 64, True, True, True), (18, 72, True, True, True)]
+4 20 0 20 1111 [(16, 68, False, True, True), (18, 76, False, True, True)]
+0 21 1 20 1111 [(16, 148, False, True, True), (18, 156, False, True, True)]
+0 20 0 19 1110 [(16, 64, True, True, True), (18, 72, True, False, False)]
+0 20 0 20 1101 [(16, 64, True, True, True), (18, 72, True, True, False)]

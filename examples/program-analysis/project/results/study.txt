@@ -1,0 +1,30 @@
+old known 5562
+ends known 9020
+parts known 10334
+best-product known 10657
+even programs 6561 runs 65536 always pass 3645 28672
+  old 2241 12544
+  ends 3645 28672
+  parts 3645 28672
+  best-product 3645 28672
+  parts vs ends: gained 0 lost 0
+row programs 6561 runs 65536 always pass 792 2688
+  old 370 1032
+  ends 535 1632
+  parts 703 2420
+  best-product 792 2688
+  parts vs ends: gained 168 lost 0
+  witness ?1?1 1010 product ??10 0?10
+next programs 6561 runs 65536 always pass 778 2584
+  old 308 740
+  ends 493 1424
+  parts 661 2232
+  best-product 721 2416
+  parts vs ends: gained 168 lost 0
+  witness ?1?1 1010 product ??10 0?10
+  lost between operations ('1?1?', '11?1', [0, 2, 3, 4, 6, 7], '????', '????')
+row and next gains 156 common
+row only 12
+  example 0011 011? [2, 5] ???? 0???
+next only 12
+  example 0001 010? [4, 5] 0??? 010?

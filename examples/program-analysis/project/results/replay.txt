@@ -1,0 +1,23 @@
+overlap 0 1500 fail 0 checks 4788 1026 loads 3762 2736
+overlap 2 1500 fail 150 checks 5370 2430 loads 4005 4005
+small bias 0 1000 fail 0 checks 3192 684 loads 2508 1824
+small bias 2 1000 fail 0 checks 3720 840 loads 2880 2880
+one trip 0 750 fail 0 checks 1050 225 loads 825 600
+one trip 2 750 fail 0 checks 1050 225 loads 825 600
+separate 0 1500 fail 0 checks 4788 1026 loads 3762 2736
+separate 2 1500 fail 0 checks 4788 1026 loads 3762 2736
+short 0 1500 fail 0 checks 4788 1026 loads 3762 2736
+short 2 1500 fail 675 checks 1800 675 loads 1125 1125
+same start 0 1500 fail 0 checks 4788 1026 loads 3762 3762
+same start 2 1500 fail 45 checks 4815 2070 loads 3735 3735
+old reuse with all checks {'event': 300, 'failure': 150}
+bias 1 source Observation(result=2, events=(10, 30), cells=(8, 0, 2, 2, 8, 8, 8)) checks 8 loads 6
+bias 1 updated Observation(result=2, events=(10, 30), cells=(8, 0, 2, 2, 8, 8, 8)) checks 4 loads 6
+bias 1 stale Observation(result=2, events=(10, 20), cells=(8, 0, 2, 2, 8, 8, 8)) checks 8 loads 4
+bias 2 source Observation(result='bounds', events=(10,), cells=(8, 0, 3, 2, 8, 8, 8)) checks 8 loads 5
+bias 2 updated Observation(result='bounds', events=(10,), cells=(8, 0, 3, 2, 8, 8, 8)) checks 4 loads 5
+bias 2 stale Observation(result=2, events=(10, 30), cells=(8, 0, 3, 2, 8, 8, 8)) checks 8 loads 4
+small bias version eligible False fallback Observation(result='bounds', events=(10,), cells=(8, 0, 3, 2, 8, 8, 8))
+same start j=2 inferred (0, 4)
+  bias 1 Observation(result='bounds', events=(10, 10), cells=(8, 0, 0, 3, 8, 8, 8))
+  bias 2 Observation(result=2, events=(10, 10), cells=(8, 0, 0, 3, 8, 8, 8))

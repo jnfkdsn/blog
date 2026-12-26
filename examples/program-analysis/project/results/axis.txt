@@ -1,0 +1,13 @@
+groups.mlir:4:8: remark: %0 = tt.make_range {end = 20 : i32, start = 16 : i32} : tensor<4xi32> => contiguity = [4], divisibility = [16], constancy = [1], constant_value = <none>
+  %b = tt.make_range {start = 16 : i32, end = 20 : i32} : tensor<4xi32>
+       ^
+groups.mlir:5:15: remark: %1 = arith.select %arg1, %arg0, %0 : tensor<4xi32> => contiguity = [2], divisibility = [2], constancy = [1], constant_value = <none>
+  %selected = arith.select %choose, %a, %b : tensor<4xi32>
+              ^
+groups.mlir:6:13: remark: %2 = scf.if %arg1 -> (tensor<4xi32>) {
+  scf.yield %arg0 : tensor<4xi32>
+} else {
+  scf.yield %0 : tensor<4xi32>
+} => contiguity = [2], divisibility = [2], constancy = [1], constant_value = <none>
+  %joined = scf.if %choose -> tensor<4xi32> {
+            ^

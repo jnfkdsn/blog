@@ -48,7 +48,7 @@
   },
   "program-analysis": {
     "title": "程序分析与优化",
-    "include": ["program-analysis/dataflow", "program-analysis/abstract", "program-analysis/sparse", "program-analysis/placement", "program-analysis/memory", "program-analysis/calls", "program-analysis/precision", "traditional/comparisons/llvm/memory-join.ll", "traditional/toycc", "traditional/programs/scalar.toy"],
+    "include": ["program-analysis/dataflow", "program-analysis/abstract", "program-analysis/sparse", "program-analysis/placement", "program-analysis/memory", "program-analysis/calls", "program-analysis/precision", "program-analysis/project", "traditional/comparisons/llvm/memory-join.ll", "traditional/toycc", "traditional/programs/scalar.toy"],
     "entryTitle": "第 1–5 章 · 路径、方程与固定点",
     "additionalEntries": [
       {
@@ -86,6 +86,12 @@
         "folder": "program-analysis/precision",
         "command": "python3 demand.py",
         "expect": "比较过早缓存和稳定后的 L。末尾连续给出 5、6、0 行预算。再用 python3 update.py 重放图编辑，用 python3 search.py 合成乘法规则。"
+      },
+      {
+        "title": "第 34–36 章 · 实现一项分析并研究它",
+        "folder": "program-analysis/project",
+        "command": "python3 replay.py",
+        "expect": "对比修改前后的检查和读取次数。旧决定即使恢复全部检查，仍有 300 次事件错误、150 次漏报。再运行 python3 study.py 比较三种检查。"
       }
     ],
     "command": "python3 lab.py",

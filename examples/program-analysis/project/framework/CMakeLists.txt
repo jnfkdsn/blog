@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.20)
+project(program_analysis LANGUAGES C CXX)
+find_package(MLIR REQUIRED CONFIG)
+add_executable(merge_facts merge_facts.cpp)
+target_compile_features(merge_facts PRIVATE cxx_std_17)
+target_include_directories(merge_facts SYSTEM PRIVATE ${LLVM_INCLUDE_DIRS} ${MLIR_INCLUDE_DIRS})
+add_definitions(${LLVM_DEFINITIONS})
+if(NOT LLVM_ENABLE_RTTI)
+  target_compile_options(merge_facts PRIVATE -fno-rtti)
+endif()
+target_link_libraries(merge_facts PRIVATE MLIRAnalysis MLIRTransforms MLIRFuncDialect
+  MLIRSCFDialect MLIRParser MLIRArithDialect MLIRControlFlowDialect)
