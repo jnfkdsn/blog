@@ -113,6 +113,18 @@ class Equations(unittest.TestCase):
         self.assertEqual(list(bad), ["H"])
         self.assertEqual(bad["H"][1] - bad["H"][0], {("n", "B.0")})
 
+    def test_schedules_mask_missing_notification(self):
+        g = load("count")
+        s = System(g, Reaching(g))
+        reference = rounds(s).values
+        failed = set()
+        for order in permutations(s.order):
+            r = worklist(s, omit=("B", "H"), order=order)
+            self.assertEqual(set(s.audit(r.values)), set() if r.values == reference else {"H"})
+            if r.values != reference:
+                failed.add("".join(order))
+        self.assertEqual(failed, {"EHBR", "EHRB", "ERHB", "REHB"})
+
     def test_correlation(self):
         g = load("sum")
         a = Constants(g)

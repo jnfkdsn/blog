@@ -63,6 +63,31 @@ spin excluded {D} live IN
   E {b, x}
   H {b, x}
   R {}
+EHBR pops EHBR audit H differs
+EHRB pops EHRB audit H differs
+EBHR pops EBHRB audit - matches
+EBRH pops EBRHBR audit - matches
+ERHB pops ERHBR audit H differs
+ERBH pops ERBHBR audit - matches
+HEBR pops HEBRHBR audit - matches
+HERB pops HERBHBR audit - matches
+HBER pops HBERHBR audit - matches
+HBRE pops HBREHBR audit - matches
+HREB pops HREBHBR audit - matches
+HRBE pops HRBEHBR audit - matches
+BEHR pops BEHRB audit - matches
+BERH pops BERHBR audit - matches
+BHER pops BHERBHBR audit - matches
+BHRE pops BHREBHBR audit - matches
+BREH pops BREHBR audit - matches
+BRHE pops BRHEBRHBR audit - matches
+REHB pops REHBR audit H differs
+REBH pops REBHBR audit - matches
+RHEB pops RHEBRHBR audit - matches
+RHBE pops RHBERHBR audit - matches
+RBEH pops RBEHBR audit - matches
+RBHE pops RBHEBRHBR audit - matches
+matches 20 differs 4 EHBR EHRB ERHB REHB
 sum J.1 z concrete {3} from {J.0}
   E -> L -> J z = 3
   E -> R -> J z = 3

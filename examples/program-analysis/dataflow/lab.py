@@ -1,5 +1,6 @@
 """Run from this directory with Python 3.9+."""
 import argparse
+from itertools import permutations
 from cfg import LIMIT, collect, load
 from equations import Constants, Live, Reaching, System, path_outputs, rounds, worklist
 
@@ -72,6 +73,25 @@ def fmt(order):
     return " ".join(order) or "-"
 
 
+def schedules():
+    """Keep the CFG and FIFO policy fixed, permute only the initial queue."""
+    g = load("count")
+    s = System(g, Reaching(g))
+    reference = rounds(s).values
+    correct, failed = 0, []
+    for order in permutations(s.order):
+        run = worklist(s, order=order, omit=("B", "H"))
+        bad = s.audit(run.values)
+        same = run.values == reference
+        print("".join(order), "pops", "".join(step[0] for step in run.trace),
+              "audit", fmt(bad), "matches" if same else "differs")
+        if same:
+            correct += 1
+        else:
+            failed.append("".join(order))
+    print("matches", correct, "differs", len(failed), *failed)
+
+
 def queue():
     g = load("count")
     s = System(g, Reaching(g))
@@ -117,10 +137,11 @@ def paths():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("experiment", nargs="?", default="all",
-                        choices=["trace", "collect", "checked", "queue", "paths", "zero", "all"])
+                        choices=["trace", "collect", "checked", "queue", "schedules", "paths", "zero", "all"])
     parser.add_argument("n", nargs="?", type=int, default=1)
     opt = parser.parse_args()
     for cmd, action in [("trace", lambda: trace(opt.n)), ("collect", observations),
-                        ("checked", checked), ("queue", queue), ("paths", paths), ("zero", zero)]:
+                        ("checked", checked), ("queue", queue), ("schedules", schedules),
+                        ("paths", paths), ("zero", zero)]:
         if opt.experiment in (cmd, "all"):
             action()

@@ -59,6 +59,8 @@ test('directory links to published sections and ranks introductory lessons above
   for (const [term, path] of Object.entries({
     收集语义: 'states/collect', 必求值表达式: 'flow/expressions', 预期表达式: 'flow/expressions', 乘积格: 'order/product',
     工作队列: 'fixed/worklist', 不可行路径: 'paths/feasibility', 分配律: 'paths/distributivity',
+    'Floyd-Warshall': 'relations/closure', 'Knaster-Tarski': 'fixed/existence', 不动点定理: 'fixed/existence',
+    'Galois connection': 'abstraction/cover', '归纳上界': 'intervals/comparison',
     'Galois 连接': 'abstraction/cover', 归纳不变式: 'invariants/induction', 循环不变式: 'intervals/loop', 拓宽: 'intervals/widening',
     约化积: 'strides/reduction', 负环: 'relations/closure', 最短路: 'relations/closure', 轨迹分区: 'partition/history', KnownBits: 'machine/masks',
   })) {
@@ -422,7 +424,7 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'paths/correlation', 'paths/feasibility', 'paths/solutions', 'paths/distributivity', 'paths/limits', 'paths/practice',
     'abstraction/maps', 'abstraction/cover', 'abstraction/transfer', 'abstraction/compose',
     'invariants/edges', 'invariants/induction', 'invariants/checking', 'invariants/precision',
-    'intervals/arithmetic', 'intervals/loop', 'intervals/widening', 'intervals/narrowing',
+    'intervals/arithmetic', 'intervals/loop', 'intervals/widening', 'intervals/narrowing', 'intervals/comparison',
     'strides/congruences', 'strides/intersection', 'strides/reduction', 'strides/alignment',
     'relations/differences', 'relations/closure', 'relations/updates', 'relations/joins', 'relations/octagons', 'relations/hulls',
     'partition/shapes', 'partition/predicates', 'partition/history', 'partition/budget',

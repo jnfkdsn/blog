@@ -3,6 +3,8 @@ import {ref, computed} from 'vue'
 import StudyFigure from '../StudyFigure.vue'
 
 const nodes = ['E','H','B','R']
+const orders = ['EHBR', 'EBHR', 'HEBR']
+const order = ref(orders[0])
 const fail=ref(false)
 const count=ref(3)
 const deps:Record<string,string[]>={E:['H'],H:['B','R'],B:['H'],R:[]}
@@ -13,7 +15,7 @@ function rhs(p:string, x:Record<string,string[]>) {
   return x.H
 }
 const history=computed(()=>{
-  const q=nodes.slice()
+  const q=order.value.split('')
   const x:Record<string,string[]>={E:[],H:[],B:[],R:[]}
   const snap=(action:string)=>({action, q:q.slice(),x:{...x}})
   const log=[snap('尚未求值，各块先排一次。')]
@@ -24,7 +26,7 @@ const history=computed(()=>{
     x[p]=v
     const added=changed?deps[p].filter(t=>!q.includes(t)&&!(fail.value&&p==='B'&&t==='H')):[]
     q.push(...added)
-    const msg=!changed?'结果未变。':fail.value&&p==='B'?'结果改变，故意漏掉对 H 的通知。':added.length?'结果改变，追加 '+added.join('、')+'。':'结果改变，无需追加任务。'
+    const msg=!changed?'结果未变。':fail.value&&p==='B'?'结果改变，故意不通知 H。':added.length?'结果改变，追加 '+added.join('、')+'。':'结果改变，无需追加任务。'
     log.push(snap(p+'　'+msg))
   }
   return log
@@ -38,6 +40,10 @@ const bad=computed(()=>nodes.filter(p=>String(state.value.x[p])!==String(rhs(p,s
     <div class="controls">
       <button :aria-pressed="!fail" @click="mode(false)">正常通知</button>
       <button :aria-pressed="fail" @click="mode(true)">漏掉 B → H</button>
+    </div>
+    <div class="controls" role="group" aria-label="初始队列">
+      <span>初始队列</span>
+      <button v-for="o of orders" :key="o" :aria-pressed="o===order" @click="count=0; order=o">{{ o }}</button>
     </div>
     <div class="sheet">
       <div class="line"><b>待算</b><span class="mono">{{state.q.join(' · ')||'空'}}</span></div>

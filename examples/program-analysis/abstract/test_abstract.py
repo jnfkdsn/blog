@@ -11,6 +11,7 @@ import relations as rel
 import partition as p
 import words as w
 import loop
+import compare
 
 
 class Candidates(unittest.TestCase):
@@ -61,6 +62,37 @@ class Candidates(unittest.TestCase):
             loop.heads(limit=None)
         for before,after in [((0,16),(0,16)), ((0,inf),(0,13))]:
             self.assertEqual(d.narrow(before,loop.next_head(before,10)),after)
+
+
+class Comparisons(unittest.TestCase):
+    def test_paths_before_and_after_join(self):
+        rows = compare.layers()
+        self.assertEqual(rows["C"], {"H": {0, 4, 8, 12}, "B": {0, 4, 8}, "R": {12}})
+        self.assertEqual(rows["alpha(C)"], {"H": (0, 12), "B": (0, 8), "R": (12, 12)})
+        self.assertEqual(rows["MOP"], rows["alpha(C)"])
+        self.assertEqual(rows["MFP"], {"H": (0, 13), "B": (0, 9), "R": (10, 13)})
+        self.assertEqual(rows["U"], {"H": (0, inf), "B": (0, 9), "R": (10, inf)})
+        system = loop.Loop()
+        self.assertEqual(system.rhs("B", rows["MOP"]), (0, 9))
+        self.assertEqual(system.rhs("H", rows["U"]), (0, 13))
+        for p in system.order:
+            self.assertEqual(system.rhs(p, rows["MFP"]), rows["MFP"][p])
+
+    def test_reduction_changes_the_back_edge(self):
+        runs = compare.products()
+        self.assertEqual(runs["interval"], {"H": (0, 16), "B": (0, 6), "R": (7, 16)})
+        self.assertEqual(runs["congruence"], dict.fromkeys(loop.Loop.order, d.Class(0, 4)))
+        for name in ("after", "product"):
+            self.assertEqual(compare.members(runs[name]["B"]), [0, 4])
+        self.assertEqual(compare.members(runs["after"]["R"]), [8, 12, 16])
+        self.assertEqual(compare.members(runs["product"]["R"]), [8, 12])
+        self.assertEqual(compare.members(runs["product"]["H"]), [0, 4, 8, 12])
+        for name in ("interval", "congruence", "product"):
+            system = compare.DoubleLoop(name)
+            for p in system.order:
+                self.assertEqual(system.rhs(p, runs[name]), runs[name][p])
+        for p, values in compare.collect(7, 2).items():
+            self.assertTrue(values <= set(compare.members(runs["product"][p])))
 
 
 class Numeric(unittest.TestCase):
@@ -136,6 +168,9 @@ class Relations(unittest.TestCase):
         raw=rel.alternating(20,False)
         self.assertEqual([b for _,b in closed],[(k//2+1,(k+1)//2) for k in range(1,21)])
         self.assertEqual(raw[1:], [((inf,inf),(inf,inf))]*19)
+        self.assertEqual(closed[0], raw[0])
+        self.assertEqual(closed[1][1], (2, 1))
+        self.assertEqual(raw[1][1], (inf, inf))
 
     def test_join(self):
         b=rel.State("zyx",[("z","y",4),("y","x",1)])

@@ -1,0 +1,26 @@
+/* Keep the method name readable beside H, B and R on small screens. */
+@media (max-width: 540px) {
+  .pa-results table {
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+  }
+  .pa-results table :is(th, td) {
+    font-size: 14px;
+    line-height: 1.55;
+    padding: 7px 5px;
+    word-break: normal;
+  }
+  .pa-results table :is(th, td):first-child {
+    min-width: 5em;
+    text-wrap: balance;
+  }
+  .pa-results table :is(th, td) code {
+    white-space: nowrap;
+    font-size: 0.9em;
+  }
+}
+@media (min-width: 350px) and (max-width: 540px) {
+  .pa-points th {
+    white-space: nowrap;
+  }
+}

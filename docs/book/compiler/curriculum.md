@@ -1469,12 +1469,13 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <details id="chapter-program-analysis-8" class="outline-chapter" data-keys="区间分析、widening">
 <summary><span>8</span><strong>区间、拓宽与收窄</strong><small>正文</small></summary>
-<p class="chapter-points">整数区间的算术与条件 · 回边上的上升链 · 拓宽点、延迟与阈值 · 收窄能恢复哪些界 · 再验归纳条件</p>
+<p class="chapter-points">整数区间的算术与条件 · 回边上的上升链 · 拓宽点、延迟与阈值 · 收窄能恢复哪些界 · 收集语义、MOP、MFP 与归纳上界</p>
 
 - 正文　[整数区间的算术与条件过滤](../../book/courses/program-analysis/intervals/arithmetic.md)
 - 正文　[步长循环的区间方程与最小解](../../book/courses/program-analysis/intervals/loop.md)
 - 正文　[拓宽、循环切点与阈值选择](../../book/courses/program-analysis/intervals/widening.md)
 - 正文　[收窄能恢复哪些界](../../book/courses/program-analysis/intervals/narrowing.md)
+- 正文　[从收集语义到 MOP、MFP 与归纳上界](../../book/courses/program-analysis/intervals/comparison.md)
 
 </details>
 

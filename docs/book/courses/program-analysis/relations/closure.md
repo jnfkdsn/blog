@@ -1,7 +1,7 @@
 ---
 title: 最短路闭包、负环与差分约束的可满足性
 description: 由路径相加推出 Floyd–Warshall 更新。用势函数构造整数解，再证明每个有限最短距离都能单独取到。
-keywords: 差分约束、最短路、Floyd–Warshall、负环、可满足性、规范化
+keywords: 差分约束、最短路、Floyd–Warshall、Floyd-Warshall、负环、可满足性、规范化
 ---
 
 # 最短路闭包、负环与差分约束的可满足性
