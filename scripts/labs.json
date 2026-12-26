@@ -48,7 +48,7 @@
   },
   "program-analysis": {
     "title": "程序分析与优化",
-    "include": ["program-analysis/dataflow", "program-analysis/abstract", "program-analysis/sparse", "traditional/toycc", "traditional/programs/scalar.toy"],
+    "include": ["program-analysis/dataflow", "program-analysis/abstract", "program-analysis/sparse", "program-analysis/placement", "traditional/toycc", "traditional/programs/scalar.toy"],
     "entryTitle": "第 1–5 章 · 路径、方程与固定点",
     "additionalEntries": [
       {
@@ -62,6 +62,12 @@
         "folder": "program-analysis/sparse",
         "command": "python3 lab.py propagate",
         "expect": "在 later 中对照扫描、两种队列的 15、10、14 次定义求值。换用 faults、guards、delete、gvn，检查通知、谓词、分支和复用。"
+      },
+      {
+        "title": "第 18–20 章 · 表达式放置与循环优化",
+        "folder": "program-analysis/placement",
+        "command": "python3 lab.py edges",
+        "expect": "对照两次相同的溢出为何留下不同的调用记录。换用 lazy、sparse、hoist、stride，检查 PRE 的放置、读取外提和递推退出。"
       }
     ],
     "command": "python3 lab.py",

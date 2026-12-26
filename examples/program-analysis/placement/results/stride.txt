@@ -1,0 +1,105 @@
+A
+  set i.3 v0
+  lt first.1 i.3 v1
+  br first.1 I R
+I
+  mul m.1 3 i.3
+  add v.2 m.1 1
+  jump B
+B
+  i.1 = phi [i.3, I] [i.4, S]
+  v.1 = phi [v.2, I] [v.3, S]
+  call x.1 v.1
+  jump N
+N
+  add j.1 i.1 1
+  lt more.1 j.1 v1
+  br more.1 S X
+S
+  set i.4 j.1
+  add v.3 v.1 3
+  jump B
+X
+  set i.5 j.1
+  jump R
+R
+  i.2 = phi [i.3, A] [i.5, X]
+  ret i.2
+input (0, 4)
+source     (4, (1, 4, 7, 10), ())  add=8 mul=4 lt=5
+  path A B1 B2 B1 B2 B1 B2 B1 B2 B1 B3
+guarded    (4, (1, 4, 7, 10), ())  add=8 mul=1 lt=5
+  path A I B N S B N S B N S B N X R
+stale      (3, (1, 4, 7, 10), ())  add=8 mul=1 lt=5
+  path A I B N S B N S B N S B N X R
+input (2147483647, 2147483647)
+source     (2147483647, (), ())  lt=1
+  path A B1 B3
+guarded    (2147483647, (), ())  lt=1
+  path A R
+first      ('overflow', (), ())  mul=1
+  path A
+input (715827882, 715827883)
+source     (715827883, (2147483647,), ())  add=2 mul=1 lt=2
+  path A B1 B2 B1 B3
+guarded    (715827883, (2147483647,), ())  add=2 mul=1 lt=2
+  path A I B N X R
+last       ('overflow', (2147483647,), ())  add=3 mul=1 lt=1
+  path A I B N
+stale      (715827882, (2147483647,), ())  add=2 mul=1 lt=2
+  path A I B N X R
+input (715827882, 715827884)
+source     ('overflow', (2147483647,), ())  add=2 mul=2 lt=2
+  path A B1 B2 B1 B2
+guarded    ('overflow', (2147483647,), ())  add=3 mul=1 lt=2
+  path A I B N S
+input (-715827883, -715827882)
+source     ('overflow', (), ())  mul=1 lt=1
+  path A B1 B2
+guarded    ('overflow', (), ())  mul=1 lt=1
+  path A I
+A
+  set i.3 v0
+  lt first.1 i.3 v1
+  br first.1 I R
+I
+  mul m.1 3 i.3
+  add v.2 m.1 1
+  jump B
+B
+  i.1 = phi [i.3, I] [i.4, S]
+  v.1 = phi [v.2, I] [v.3, S]
+  call x.1 v.1
+  lt keep.1 i.1 v2
+  br keep.1 N R
+N
+  add j.1 i.1 1
+  lt more.1 j.1 v1
+  br more.1 S X
+S
+  set i.4 j.1
+  add v.3 v.1 3
+  jump B
+X
+  set i.5 j.1
+  jump R
+R
+  i.2 = phi [i.3, A] [i.1, B] [i.5, X]
+  ret i.2
+input (2, 5, 3)
+source     (3, (7, 10), ())  add=3 mul=2 lt=4
+  path A H B N H B R
+guarded    (3, (7, 10), ())  add=3 mul=1 lt=4
+  path A I B N S B R
+input (2, 5, 9)
+source     (5, (7, 10, 13), ())  add=6 mul=3 lt=7
+  path A H B N H B N H B N H R
+guarded    (5, (7, 10, 13), ())  add=6 mul=1 lt=7
+  path A I B N S B N S B N X R
+stale      (4, (7, 10, 13), ())  add=6 mul=1 lt=7
+  path A I B N S B N S B N X R
+input (5, 5, 9)
+source     (5, (), ())  lt=1
+  path A H R
+guarded    (5, (), ())  lt=1
+  path A R

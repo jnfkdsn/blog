@@ -1,0 +1,38 @@
+fn ordered(n: i32, x: i32) -> i32 {
+    var i: i32 = 0
+    while i < n {
+        outside(i)
+        outside(x + 1)
+        i = i + 1
+    }
+    return i
+}
+
+fn access(n: i32, a: [i32]) -> i32 {
+    var i: i32 = 0
+    while i < n {
+        outside(i)
+        outside(a[0])
+        i = i + 1
+    }
+    return i
+}
+
+fn rewrite(n: i32, a: [i32], b: [i32]) -> i32 {
+    var i: i32 = 0
+    while i < n {
+        outside(a[0])
+        b[0] = i
+        i = i + 1
+    }
+    return i
+}
+
+fn stride(start: i32, n: i32) -> i32 {
+    var i: i32 = start
+    while i < n {
+        outside(3 * i + 1)
+        i = i + 1
+    }
+    return i
+}

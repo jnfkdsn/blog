@@ -22,6 +22,7 @@
 | 两条路都算出 3，合流后能确定吗 | [程序分析与优化](./program-analysis/dataflow/) · [逐路径与方程记录](./program-analysis/dataflow/results/run.txt) | `python3 lab.py` |
 | 真实上界为何被拒绝，怎样检查一个不变式 | [抽象解释与数值域](./program-analysis/abstract/) · [区间和同余](./program-analysis/abstract/results/loop.txt) | `python3 loop.py` |
 | 两路都算过加法，合流处能否复用 | [稀疏传播与全局优化](./program-analysis/sparse/) · [值编号记录](./program-analysis/sparse/results/gvn.txt) | `python3 lab.py propagate` |
+| 哪次加法可以挪，最后一轮还要更新吗 | [表达式放置与循环优化](./program-analysis/placement/) · [递推与退出](./program-analysis/placement/results/stride.txt) | `python3 lab.py edges` |
 | 函数返回后还能读到哪个 x | [程序语义](./programming-languages/semantics/) | `python3 examples.py --check` |
 | 一句话的前缀概率和结束概率 | [文本建模](./language-models/text/) | `python3 reports.py` |
 | 第四次选择后有多少格历史 | [大模型推理原理](./inference-systems/) | `python3 run.py request` |

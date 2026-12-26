@@ -1,0 +1,46 @@
+*** IR Dump Before Loop Strength Reduction (loop-reduce) ***
+; Preheader:
+pre:                                              ; preds = %entry
+  %bias = mul i32 %x, %y
+  br label %loop
+
+; Loop:
+loop:                                             ; preds = %loop, %pre
+  %i = phi i64 [ 0, %pre ], [ %j, %loop ]
+  %a = phi i32 [ 0, %pre ], [ %b, %loop ]
+  %offset = mul i64 %i, 3
+  %addr = getelementptr i32, i32* %p, i64 %offset
+  %value = load i32, i32* %addr, align 4
+  %term = add i32 %value, %bias
+  %b = add i32 %a, %term
+  %j = add nuw nsw i64 %i, 1
+  %more = icmp ult i64 %j, %n
+  br i1 %more, label %loop, label %exit
+
+; Exit blocks
+exit:                                             ; preds = %loop
+  %sum = phi i32 [ %b, %loop ]
+  br label %end
+*** IR Dump After Loop Strength Reduction (loop-reduce) ***
+; Preheader:
+pre:                                              ; preds = %entry
+  %bias = mul i32 %x, %y
+  br label %loop
+
+; Loop:
+loop:                                             ; preds = %loop, %pre
+  %lsr.iv = phi i32* [ %scevgep, %loop ], [ %p, %pre ]
+  %i = phi i64 [ 0, %pre ], [ %j, %loop ]
+  %a = phi i32 [ 0, %pre ], [ %b, %loop ]
+  %value = load i32, i32* %lsr.iv, align 4
+  %term = add i32 %value, %bias
+  %b = add i32 %a, %term
+  %j = add nuw nsw i64 %i, 1
+  %scevgep = getelementptr i32, i32* %lsr.iv, i64 3
+  %more = icmp ult i64 %j, %n
+  br i1 %more, label %loop, label %exit
+
+; Exit blocks
+exit:                                             ; preds = %loop
+  %sum = phi i32 [ %b, %loop ]
+  br label %end

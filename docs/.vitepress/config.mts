@@ -10,7 +10,7 @@ import aliases from '../../scripts/book-aliases.json'
 import { buildReadingOrder } from '../../scripts/reading-order.mjs'
 
 // Keep course source downloads as static files in links and the client router.
-process.env.VITE_EXTRA_EXTENSIONS = [process.env.VITE_EXTRA_EXTENSIONS, 'py', 'c', 'cpp', 's', 'toy', 'll', 'mlir', 'cu', 'ttir', 'ttgir', 'llir', 'ptx', 'csv'].filter(Boolean).join(',')
+process.env.VITE_EXTRA_EXTENSIONS = [process.env.VITE_EXTRA_EXTENSIONS, 'py', 'c', 'cpp', 's', 'sh', 'toy', 'll', 'mlir', 'cu', 'ttir', 'ttgir', 'llir', 'ptx', 'csv'].filter(Boolean).join(',')
 
 const examplesDir = fileURLToPath(new URL('../../examples/', import.meta.url))
 const pytorchSourcesDir = fileURLToPath(new URL('../../.sources/pytorch/', import.meta.url))

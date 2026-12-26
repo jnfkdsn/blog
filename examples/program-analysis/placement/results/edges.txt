@@ -1,0 +1,76 @@
+siblings
+A
+  br v0 B1 B2
+B1
+  add t0.1 v1 1
+  call t1.1 t0.1
+  jump B3
+B2
+  add t2.1 v1 1
+  call t3.1 t2.1
+  jump B3
+B3
+  t4.1 = phi [t0.1, B1] [t2.1, B2]
+  ret t4.1
+source     (9, (9,), ())  add=2
+  path A B1 B3
+complete   (9, (9,), ())  add=1
+  path A B1 B3
+source     ('overflow', (), ())  add=1
+  path A B2
+complete   ('overflow', (), ())  add=1
+  path A B2
+partial
+A
+  br v0 B1 B2
+B1
+  add t0.1 v1 1
+  call t1.1 t0.1
+  jump B3
+B2
+  call t2.1 v1
+  add extra v1 1
+  jump B3
+B3
+  t3.1 = phi [t0.1, B1] [extra, B2]
+  ret t3.1
+source     (9, (9,), ())  add=2
+  path A B1 B3
+complete   (9, (9,), ())  add=1
+  path A B1 B3
+before     (9, (9,), ())  add=1
+  path A B1 B3
+source     ('overflow', (2147483647,), ())  add=1
+  path A B2 B3
+complete   ('overflow', (2147483647,), ())  add=1
+  path A B2
+before     ('overflow', (), ())  add=1
+  path A B2
+critical
+A
+  br v0 L R
+L
+  add a.1 v1 1
+  call p.1 a.1
+  set mark.2 1
+  jump J
+R
+  call q.1 v1
+  set mark.3 2
+  br v2 R_J Z
+J
+  mark.1 = phi [mark.2, L] [mark.3, R_J]
+  v.1 = phi [a.1, L] [extra, R_J]
+  call u.1 mark.1
+  ret v.1
+Z
+  ret -1
+R_J
+  add extra v1 1
+  jump J
+source     (-1, (2147483647,), ())  -
+  path A R Z
+split      (-1, (2147483647,), ())  -
+  path A R Z
+both       ('overflow', (2147483647,), ())  add=1
+  path A R

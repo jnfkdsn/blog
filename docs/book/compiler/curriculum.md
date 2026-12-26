@@ -1598,24 +1598,47 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-program-analysis-4" class="outline-topic"><span>表达式放置与循环优化</span><a href="#course-program-analysis">回到课首 ↑</a></p>
 
 <details id="chapter-program-analysis-18" class="outline-chapter" data-keys="pre、延迟代码移动">
-<summary><span>18</span><strong>部分冗余消除 PRE</strong><small>规划中</small></summary>
+<summary><span>18</span><strong>部分冗余消除 PRE</strong><small>正文</small></summary>
 <p class="chapter-points"><b>部分冗余从哪里来</b>　完全冗余与部分冗余 · 可用性与预期性方程 · 沿边补算、关键边拆分与 φ</p>
 <p class="chapter-points"><b>延迟代码移动</b>　安全性与最早位置 · 可推迟性与最晚位置 · 临时量生存期与动态求值次数</p>
 <p class="chapter-points"><b>SSA 上的稀疏 PRE</b>　表达式合流、重命名与下安全性 · 两种放置算法的实现与行为核对</p>
 
+- 正文　[部分冗余消除 PRE 与沿边补算](../../book/courses/program-analysis/placement/checked.md)
+- 正文　[关键边拆分与 φ 的入边修复](../../book/courses/program-analysis/placement/critical.md)
+- 正文　[可用性与预期性的数据流方程](../../book/courses/program-analysis/placement/boundaries.md)
+- 正文　[延迟代码移动的起点 · 最早安全放置](../../book/courses/program-analysis/placement/earliest.md)
+- 正文　[可推迟性、最晚放置与孤立计算](../../book/courses/program-analysis/placement/latest.md)
+- 正文　[延迟代码移动为何能同时减少求值和缩短生存期](../../book/courses/program-analysis/placement/optimality.md)
+- 正文　[循环中的预期性与零次执行](../../book/courses/program-analysis/placement/loop-demand.md)
+- 正文　[SSA PRE 的表达式合流与重命名](../../book/courses/program-analysis/placement/rename.md)
+- 正文　[稀疏 PRE 的下安全性、插入决定与最终 SSA](../../book/courses/program-analysis/placement/decisions.md)
+
 </details>
 
 <details id="chapter-program-analysis-19" class="outline-chapter" data-keys="licm">
-<summary><span>19</span><strong>循环不变式外提 LICM</strong><small>可参阅</small></summary>
+<summary><span>19</span><strong>循环不变式外提 LICM</strong><small>正文</small></summary>
 <p class="chapter-points">自然循环、预头和退出边 · 递归识别不变计算 · 必执行与可投机 · 零次循环、提前失败与读写干扰 · 改写后的分析维护</p>
+
+- 正文　[自然循环、回边与循环预头](../../book/courses/program-analysis/motion/natural.md)
+- 正文　[循环不变计算的递归识别与外提顺序](../../book/courses/program-analysis/motion/invariants.md)
+- 正文　[外提的执行安全性 · 可投机、必执行与失败次序](../../book/courses/program-analysis/motion/safety.md)
+- 正文　[循环中的地址检查、加载与别名干扰](../../book/courses/program-analysis/motion/loads.md)
+- 正文　[外提后的分析维护与 LLVM LICM](../../book/courses/program-analysis/motion/maintenance.md)
 
 参阅　[CSE、DCE 与 LICM 的合法性](../../notes/compile/mlir/compiler/analysis/legality.md)
 
 </details>
 
 <details id="chapter-program-analysis-20" class="outline-chapter" data-keys="强度削弱">
-<summary><span>20</span><strong>归纳变量与强度削弱</strong><small>规划中</small></summary>
+<summary><span>20</span><strong>归纳变量与强度削弱</strong><small>正文</small></summary>
 <p class="chapter-points">从 φ 提取递推式 · 用加法递推替代循环内的乘法 · 跨迭代等价与退出值 · 末次多算一步的溢出 · 归纳变量消除与代价</p>
+
+- 正文　[从循环头 φ 提取归纳变量的递推式](../../book/courses/program-analysis/induction/recurrences.md)
+- 正文　[强度削弱与受保护的递推更新](../../book/courses/program-analysis/induction/strength.md)
+- 正文　[最后一次递增、提前退出与出口 φ](../../book/courses/program-analysis/induction/exits.md)
+- 正文　[归纳变量消除与循环测试的替换](../../book/courses/program-analysis/induction/elimination.md)
+- 正文　[LLVM 循环强度削弱与目标机寻址代价](../../book/courses/program-analysis/induction/cost.md)
+- 正文　[独立实践 · 实现一次有失败风险的 SSA 变换](../../book/courses/program-analysis/induction/practice.md)
 
 </details>
 

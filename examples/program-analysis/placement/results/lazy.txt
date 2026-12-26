@@ -1,0 +1,295 @@
+== mixed
+av changes A W | P R | K L RJ | J | U
+down changes K Z | HZ R WZ | A H | NH UH | N
+early changes A W | P R | K RJ
+delay changes A LJ N UH WZ | H J NH R Z | B HZ K U
+isolated changes H J | LJ NH RJ UH | L N U | B
+av B H HZ LJ N NH UH WZ Z
+down B J L LJ P RJ U W
+early A K P R RJ W
+first P RJ W
+delay L P RJ W
+latest L RJ W
+isolated A HZ K P R W WZ Z
+save L RJ  replace B L U
+A
+  set i.3 0
+  br v1 P R
+P
+  call log.1 -1
+  jump L
+L
+  add h.2 v0 1
+  call event.1 h.2
+  jump LJ
+R
+  br v2 RJ K
+K
+  set v0.1 0
+  jump W
+W
+  add t.1 v0.1 1
+  call event.2 t.1
+  jump WZ
+J
+  h.1 = phi [h.2, LJ] [h.3, RJ]
+  jump U
+U
+  call event.3 h.1
+  jump UH
+H
+  i.1 = phi [i.4, NH] [i.3, UH]
+  lt again.1 i.1 v3
+  br again.1 B HZ
+B
+  call event.4 h.1
+  jump N
+N
+  add i.4 i.1 1
+  jump NH
+Z
+  i.2 = phi [i.1, HZ] [i.3, WZ]
+  ret i.2
+LJ
+  jump J
+RJ
+  add h.3 v0 1
+  jump J
+UH
+  jump H
+NH
+  jump H
+WZ
+  jump Z
+HZ
+  jump Z
+(8, True, False, 2) -> (2, (-1, 9, 9, 9, 9))   adds 4 -> 1   path A P L LJ J U UH H B N NH H B N NH H HZ Z
+(8, False, True, 0) -> (0, (9,))   adds 1 -> 1   path A R RJ J U UH H HZ Z
+(8, False, False, 3) -> (0, (1,))   adds 1 -> 1   path A R K W WZ Z
+== exit-use
+av changes A | AH | H | B W
+down changes Z
+early changes A
+delay changes N Z | NH | H | B W
+isolated changes H | AH NH | N | B
+av N NH Z
+down A AH B H N NH W
+early A
+first A
+delay A AH
+latest AH
+isolated A W Z
+save AH  replace B W
+A
+  set i.2 0
+  jump AH
+H
+  i.1 = phi [i.2, AH] [i.3, NH]
+  lt again.1 i.1 v3
+  br again.1 B W
+B
+  call event.1 h.1
+  jump N
+N
+  add i.3 i.1 1
+  jump NH
+W
+  call event.2 h.1
+  jump Z
+Z
+  ret i.1
+AH
+  add h.1 v0 1
+  jump H
+NH
+  jump H
+(8, True, False, 2) -> (2, (9, 9, 9))   adds 3 -> 1   path A AH H B N NH H B N NH H W Z
+(8, False, True, 0) -> (0, (9,))   adds 1 -> 1   path A AH H W Z
+(8, False, False, 3) -> (3, (9, 9, 9, 9))   adds 4 -> 1   path A AH H B N NH H B N NH H B N NH H W Z
+== zero-trip
+av changes A | AH | H | B W | Z
+down changes Z | W | H | AH NH | A N
+early changes A | AH | H | B W | Z
+delay changes A N | AH NH | H | W | Z
+isolated changes -
+av N NH
+down B
+early A AH B H W Z
+first B
+delay B
+latest B
+isolated A AH B H N NH W Z
+save -  replace -
+A
+  set i.2 0
+  jump AH
+H
+  i.1 = phi [i.2, AH] [i.3, NH]
+  lt again.1 i.1 v3
+  br again.1 B W
+B
+  add t.1 v0 1
+  call event.1 t.1
+  jump N
+N
+  add i.3 i.1 1
+  jump NH
+W
+  jump Z
+Z
+  ret i.1
+AH
+  jump H
+NH
+  jump H
+(8, True, False, 2) -> (2, (9, 9))   adds 2 -> 2   path A AH H B N NH H B N NH H W Z
+(8, False, True, 0) -> (0, ())   adds 0 -> 0   path A AH H W Z
+(8, False, False, 3) -> (3, (9, 9, 9))   adds 3 -> 3   path A AH H B N NH H B N NH H B N NH H W Z
+== bypass
+av changes A | L R | RJ | J | JZ U | Z
+down changes Z | JZ UZ | J | LJ RJ | R | A
+early changes A | L R | RJ | J | JZ U | Z
+delay changes A LJ UZ | J R Z | JZ RJ
+isolated changes -
+av LJ UZ
+down L U
+early A J JZ L R RJ U Z
+first L U
+delay L U
+latest L U
+isolated A J JZ L LJ R RJ U UZ Z
+save -  replace -
+A
+  set i.1 0
+  br v1 L R
+L
+  add t.1 v0 1
+  call event.1 t.1
+  jump LJ
+R
+  jump RJ
+J
+  br v2 U JZ
+U
+  add t.2 v0 1
+  call event.2 t.2
+  jump UZ
+Z
+  ret i.1
+LJ
+  jump J
+RJ
+  jump J
+JZ
+  jump Z
+UZ
+  jump Z
+(8, True, False, 2) -> (0, (9,))   adds 1 -> 1   path A L LJ J JZ Z
+(8, False, True, 0) -> (0, (9,))   adds 1 -> 1   path A R RJ J U UZ Z
+(8, False, False, 3) -> (0, ())   adds 0 -> 0   path A R RJ J JZ Z
+(8, True, True, 0) -> (0, (9, 9))   adds 2 -> 2   path A L LJ J U UZ Z
+compare optimal / speculative (8, True, True, 0) (0, (9, 9)) 2 1
+compare optimal / speculative (8, False, False, 0) (0, ()) 0 1
+== wait
+av changes A CJ | J L P | C D JM | DJ M | U
+down changes C Z | P | A
+early changes A CJ | L P | C D
+delay changes A LM Z | M P | C U
+isolated changes M | JM LM | L
+av LM Z
+down CJ D DJ J JM L LM M U
+early A C CJ D L P
+first CJ D L
+delay CJ D DJ J JM L
+latest JM L
+isolated A C CJ D DJ J P U Z
+save JM L  replace L U
+A
+  set i.1 0
+  br v1 L P
+L
+  add h.2 v0 1
+  call event.1 h.2
+  jump LM
+P
+  br v2 C D
+C
+  set v0.2 0
+  jump CJ
+D
+  jump DJ
+J
+  v0.1 = phi [v0.2, CJ] [v0, DJ]
+  jump JM
+M
+  h.1 = phi [h.3, JM] [h.2, LM]
+  jump U
+U
+  call event.2 h.1
+  jump Z
+Z
+  ret i.1
+CJ
+  jump J
+DJ
+  jump J
+LM
+  jump M
+JM
+  add h.3 v0.1 1
+  jump M
+(8, True, False, 2) -> (0, (9, 9))   adds 2 -> 1   path A L LM M U Z
+(8, False, True, 0) -> (0, (1,))   adds 1 -> 1   path A P C CJ J JM M U Z
+(8, False, False, 3) -> (0, (9,))   adds 1 -> 1   path A P D DJ J JM M U Z
+== relay
+av changes A CJ | J L P | C D JM LM | M | U
+down changes C Z | P | A
+early changes A CJ | L P | C D
+delay changes A DJ Z | J P | C JM | M | U
+isolated changes M | JM LM | J | CJ DJ | D
+av DJ Z
+down CJ D DJ J JM L LM M U
+early A C CJ D L P
+first CJ D L
+delay CJ D L LM
+latest CJ D LM
+isolated A C L P U Z
+save CJ D LM  replace D U
+A
+  set i.1 0
+  br v1 L P
+L
+  jump LM
+P
+  br v2 C D
+C
+  set v0.1 0
+  jump CJ
+D
+  add h.5 v0 1
+  call event.1 h.5
+  jump DJ
+J
+  h.1 = phi [h.4, CJ] [h.5, DJ]
+  jump JM
+M
+  h.2 = phi [h.1, JM] [h.3, LM]
+  jump U
+U
+  call event.2 h.2
+  jump Z
+Z
+  ret i.1
+CJ
+  add h.4 v0.1 1
+  jump J
+DJ
+  jump J
+LM
+  add h.3 v0 1
+  jump M
+JM
+  jump M
+(8, True, False, 2) -> (0, (9,))   adds 1 -> 1   path A L LM M U Z
+(8, False, True, 0) -> (0, (1,))   adds 1 -> 1   path A P C CJ J JM M U Z
+(8, False, False, 3) -> (0, (9, 9))   adds 2 -> 1   path A P D DJ J JM M U Z

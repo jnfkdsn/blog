@@ -1,0 +1,31 @@
+Printing analysis 'Scalar Evolution Analysis' for function 'sample':
+Classifying expressions for: @sample
+  %bias = mul i32 %x, %y
+  -->  (%x * %y) U: full-set S: full-set
+  %i = phi i64 [ 0, %pre ], [ %j, %loop ]
+  -->  {0,+,1}<nuw><nsw><%loop> U: [0,-9223372036854775808) S: [0,-9223372036854775808)		Exits: (-1 + %n)		LoopDispositions: { %loop: Computable }
+  %a = phi i32 [ 0, %pre ], [ %b, %loop ]
+  -->  %a U: full-set S: full-set		Exits: <<Unknown>>		LoopDispositions: { %loop: Variant }
+  %offset = mul i64 %i, 3
+  -->  {0,+,3}<%loop> U: full-set S: full-set		Exits: (-3 + (3 * %n))		LoopDispositions: { %loop: Computable }
+  %addr = getelementptr i32, i32* %p, i64 %offset
+  -->  {%p,+,12}<%loop> U: full-set S: full-set		Exits: (-12 + (12 * %n) + %p)		LoopDispositions: { %loop: Computable }
+  %value = load i32, i32* %addr, align 4
+  -->  %value U: full-set S: full-set		Exits: <<Unknown>>		LoopDispositions: { %loop: Variant }
+  %term = add i32 %value, %bias
+  -->  ((%x * %y) + %value) U: full-set S: full-set		Exits: <<Unknown>>		LoopDispositions: { %loop: Variant }
+  %b = add i32 %a, %term
+  -->  ((%x * %y) + %value + %a) U: full-set S: full-set		Exits: <<Unknown>>		LoopDispositions: { %loop: Variant }
+  %j = add nuw nsw i64 %i, 1
+  -->  {1,+,1}<nuw><nsw><%loop> U: [1,-9223372036854775808) S: [1,-9223372036854775808)		Exits: %n		LoopDispositions: { %loop: Computable }
+  %sum = phi i32 [ %b, %loop ]
+  -->  %sum U: full-set S: full-set
+  %r = phi i32 [ 0, %entry ], [ %sum, %exit ]
+  -->  %r U: full-set S: full-set
+Determining loop execution counts for: @sample
+Loop %loop: backedge-taken count is (-1 + %n)
+Loop %loop: max backedge-taken count is -2
+Loop %loop: Predicated backedge-taken count is (-1 + %n)
+ Predicates:
+
+Loop %loop: Trip multiple is 1

@@ -1,0 +1,112 @@
+two latches Pre [[('B', 'x.1')], [('B', 'small.1')]]
+A
+  br v0 D E
+D
+  set i.2 0
+  jump Pre
+E
+  set i.3 1
+  jump Pre
+H
+  i.1 = phi [i.4, L] [init, Pre] [i.5, R]
+  lt more.1 i.1 v1
+  br more.1 B Z
+B
+  br small.1 L R
+L
+  call p.1 i.1
+  add i.4 i.1 1
+  jump H
+R
+  add i.5 i.1 1
+  call q.1 i.5
+  jump H
+Z
+  ret i.1
+Pre
+  init = phi [i.2, D] [i.3, E]
+  add x.1 v2 0
+  lt small.1 x.1 8
+  jump H
+source     (3, (0, 1, 2), ())  add=6 lt=7
+  path A D H B L H B L H B L H Z
+moved      (3, (0, 1, 2), ())  add=4 lt=5
+  path A D Pre H B L H B L H B L H Z
+ordered
+n = 0
+source     (0, (), ())  lt=1
+  path A B1 B3
+moved      (0, (), ())  lt=1
+  path A B1 B3
+speculate  ('overflow', (), ())  add=1
+  path A
+n = 1
+source     ('overflow', (0,), ())  add=1 lt=1
+  path A B1 B2
+moved      ('overflow', (0,), ())  add=1 lt=1
+  path A B1 B2
+speculate  ('overflow', (), ())  add=1
+  path A
+access
+n = 0
+source     (0, (), ((),))  lt=1
+  path A B1 B3
+moved      (0, (), ((),))  lt=1
+  path A B1 B3
+speculate  ('bounds', (), ((),))  addr=1
+  path A
+n = 1
+source     ('bounds', (0,), ((),))  lt=1 addr=1
+  path A B1 B2
+moved      ('bounds', (0,), ((),))  lt=1 addr=1
+  path A B1 B2
+speculate  ('bounds', (), ((),))  addr=1
+  path A
+guarded loop, write = False Pre [[('B', 'p.1')], [('B', 'x.1')]]
+A
+  set i.3 0
+  lt first.1 i.3 v0
+  br first.1 Pre Z
+B
+  i.1 = phi [i.4, B] [i.3, Pre]
+  call y.1 x.1
+  add i.4 i.1 1
+  lt more.1 i.4 v0
+  br more.1 B Z
+Z
+  i.2 = phi [i.3, A] [i.4, B]
+  ret i.2
+Pre
+  addr p.1 v1 0
+  load x.1 p.1
+  jump B
+source     (3, (7, 7, 7), ((7,),))  add=3 lt=4 addr=3 load=3
+  path A B B B Z
+moved      (3, (7, 7, 7), ((7,),))  add=3 lt=4 addr=1 load=1
+  path A Pre B B B Z
+guarded loop, write = True Pre [[('B', 'p.1')]]
+A
+  set i.3 0
+  lt first.1 i.3 v0
+  br first.1 Pre Z
+B
+  i.1 = phi [i.4, B] [i.3, Pre]
+  load x.1 p.1
+  call y.1 x.1
+  addr q.1 v2 0
+  store q.1 i.1
+  add i.4 i.1 1
+  lt more.1 i.4 v0
+  br more.1 B Z
+Z
+  i.2 = phi [i.3, A] [i.4, B]
+  ret i.2
+Pre
+  addr p.1 v1 0
+  jump B
+source     (3, (7, 0, 1), ((2,), (2,)))  add=3 lt=4 addr=6 load=3
+  path A B B B Z
+moved      (3, (7, 0, 1), ((2,), (2,)))  add=3 lt=4 addr=4 load=3
+  path A Pre B B B Z
+alias      (3, (7, 7, 7), ((2,), (2,)))  add=3 lt=4 addr=4 load=1
+  path A Pre B B B Z

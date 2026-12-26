@@ -275,6 +275,7 @@ def main():
                 run(folder, "python3", "-m", "unittest", "test_dataflow")
                 run(folder.parent / "abstract", "python3", "-m", "unittest", "test_abstract")
                 run(folder.parent / "sparse", "python3", "-m", "unittest", "test_sparse")
+                run(folder.parent / "placement", "python3", "-m", "unittest", "test_placement")
             elif key == "tensor-algebra":
                 run(folder, "python3", "-m", "unittest", "test_coordinates")
                 reconstruction = folder.parent / "reconstruction"

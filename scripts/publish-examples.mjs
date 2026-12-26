@@ -20,6 +20,8 @@ function copySelected(from, to) {
     const dst = join(to, entry.name.endsWith('.md') ? `${entry.name}.txt` : entry.name)
     if (entry.isDirectory()) copySelected(src, dst)
     else if (entry.isFile() && (extensions.has(extname(entry.name)) ||
+      (src === join(root, 'examples/program-analysis/placement/llvm.sh')) ||
+      (from === join(root, 'examples/program-analysis/placement/results') && ['lift.s', 'scale2.s'].includes(entry.name)) ||
       (src === join(root, 'examples/traditional/workshop/host/caller.s')) ||
       (from === join(root, 'examples/traditional/runtime') && ['hand.s', 'outside.s', 'probe.s'].includes(entry.name)))) {
       mkdirSync(dirname(dst), { recursive: true })
@@ -50,7 +52,7 @@ for (const course of [
   'compilation-principles/transform', 'compilation-principles/schedules',
   'compilation-principles/storage', 'compilation-principles/versions',
   'compilation-principles/state', 'compilation-principles/selection',
-  'traditional', 'programming-languages/semantics', 'program-analysis/dataflow', 'program-analysis/abstract', 'program-analysis/sparse',
+  'traditional', 'programming-languages/semantics', 'program-analysis/dataflow', 'program-analysis/abstract', 'program-analysis/sparse', 'program-analysis/placement',
   'mlir/ir-construction', 'mlir/bufferization', 'tvm', 'pytorch-compiler/inductor',
   'triton', 'hardware', 'environments',
 ]) {

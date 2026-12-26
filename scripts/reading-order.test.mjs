@@ -66,6 +66,9 @@ test('directory links to published sections and ranks introductory lessons above
     稀疏分析: 'sparse/projection', SCCP: 'conditional/system', 边支配: 'predicates/edge-dominance',
     ADCE: 'control/marking', 控制依赖: 'control/dependence', GVN: 'numbering/dominance',
     内存版本: 'numbering/memory', Herbrand: 'numbering/herbrand',
+    部分冗余消除: 'placement/checked', 延迟代码移动: 'placement/earliest', SSAPRE: 'placement/rename',
+    循环预头: 'motion/natural', 投机执行: 'motion/safety', 归纳变量消除: 'induction/elimination',
+    强度削弱: 'induction/strength', 循环不变代码外提: 'motion/natural', 稀疏部分冗余消除: 'placement/rename',
   })) {
     const hits = filterDirectory(analyses, term).flatMap(([, courses]) => courses.flatMap(c => c.matches))
     assert(hits.some(m => m.link.endsWith('/' + path + '.html')), term)
@@ -437,6 +440,9 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'predicates/edge-dominance', 'predicates/filter', 'predicates/correlation', 'predicates/validity',
     'control/postdominance', 'control/dependence', 'control/marking', 'control/selection', 'control/redirection', 'control/nontermination',
     'numbering/congruence', 'numbering/dominance', 'numbering/representatives', 'numbering/memory', 'numbering/refinement', 'numbering/induction', 'numbering/herbrand', 'numbering/practice',
+    'placement/checked', 'placement/critical', 'placement/boundaries', 'placement/earliest', 'placement/latest', 'placement/optimality', 'placement/loop-demand', 'placement/rename', 'placement/decisions',
+    'motion/natural', 'motion/invariants', 'motion/safety', 'motion/loads', 'motion/maintenance',
+    'induction/recurrences', 'induction/strength', 'induction/exits', 'induction/elimination', 'induction/cost', 'induction/practice',
   ])
   order('tensor-algebra', [
     'axes/roles', 'axes/domain', 'axes/empty',

@@ -48,9 +48,13 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [第 6–12 章手册](../../../examples/program-analysis/abstract/README.md) · [分区记录](../../../examples/program-analysis/abstract/results/partition.txt) · [已知位与 LLVM](../../../examples/program-analysis/abstract/results/llvm.txt) · [独立实践 · 为有条件更新的下标构造不变式](../courses/program-analysis/machine/practice.md)
 
-第三组从[教学编译器的源码输入](../../../examples/traditional/programs/scalar.toy)开始，读出 SSA，追踪回边何时改变一个常量。随后改写图，检查调用、失败和返回，再判断两条路径上的已有结果能不能合并。三组共用一个下载包，请保留解压后的目录结构。
+第三组从[教学编译器的源码输入](../../../examples/traditional/programs/scalar.toy)开始，读出 SSA，追踪回边何时改变一个常量。随后改写图，检查调用、失败和返回，再判断两条路径上的已有结果能不能合并。各组共用一个下载包，请保留解压后的目录结构。
 
 [第 13–17 章手册](../../../examples/program-analysis/sparse/README.md) · [故障记录](../../../examples/program-analysis/sparse/results/faults.txt) · [分支消除](../../../examples/program-analysis/sparse/results/delete.txt) · [值编号](../../../examples/program-analysis/sparse/results/gvn.txt) · [独立实践 · 在多层合流中复用已有计算](../courses/program-analysis/numbering/practice.md)
+
+在同一张图上比较延迟代码移动与稀疏 PRE，再给循环预头和末次递推各放一次可能失败的计算。比较实际求值次数，也看失败之前已经交付了哪些结果。
+
+[第 18–20 章手册](../../../examples/program-analysis/placement/README.md) · [稀疏放置记录](../../../examples/program-analysis/placement/results/sparse.txt) · [LLVM 后端对照](../../../examples/program-analysis/placement/results/backend.txt) · [独立实践 · 有失败风险的变换](../courses/program-analysis/induction/practice.md)
 
 <LabEntry name="program-analysis" />
 
