@@ -1,0 +1,40 @@
+NVIDIA GeForce RTX 4060 Laptop GPU 2.9.0+cu126 5.8.1
+text 0 0 patches 0 rows 0 total 24 next - feature KiB 0 KV KiB 288 红
+  fresh ms min/median/max 112.80 122.57 195.65
+wide 256 384 patches 384 rows 96 total 122 next 38 feature KiB 192 KV KiB 1464 红
+  fresh ms min/median/max 2802.56 4212.61 10027.65
+  vision ms min/median/max 2614.06 4281.75 5471.24
+  hit ms min/median/max 124.07 217.75 347.85
+square 384 384 patches 576 rows 144 total 170 next 38 feature KiB 288 KV KiB 2040 红
+  fresh ms min/median/max 3758.29 6581.73 7362.18
+  vision ms min/median/max 3813.72 6347.46 7633.79
+  hit ms min/median/max 110.91 207.99 304.92
+strip 256 576 patches 576 rows 144 total 170 next 44 feature KiB 288 KV KiB 2040 红
+  fresh ms min/median/max 4321.81 6108.04 7234.84
+  vision ms min/median/max 4430.32 6205.97 7053.57
+  hit ms min/median/max 119.03 237.49 343.99
+blue 256 384 patches 384 rows 96 total 122 next 38 feature KiB 192 KV KiB 1464 蓝
+  fresh ms min/median/max 2603.28 3134.77 5400.00
+  vision ms min/median/max 2739.99 2852.65 5023.67
+  hit ms min/median/max 116.15 152.81 377.03
+  stale 红 TV 0.962319
+wide state dtypes ['torch.bfloat16']
+  P(top) [0.999994307284888, 0.9999958502413301], P(id 186901) [8.484413676952836e-16, 2.781936436594635e-15]
+  next 38 -> 122, TV 1.55e-06, max logit change 1.187500, top [248046, 248046]
+  P(top) [0.999994307284888, 0.9999953229976082], P(id 243584) [1.2415440358018544e-16, 6.856464321799186e-17]
+  next 38 -> 44, TV 1.09e-06, max logit change 0.718750, top [248046, 248046]
+square state dtypes ['torch.bfloat16']
+  P(top) [0.9999829985451347, 0.9999837546295253], P(id 112611) [3.2986197200702283e-12, 1.5252674586944394e-11]
+  next 38 -> 170, TV 1.57e-06, max logit change 1.406250, top [248046, 248046]
+  P(top) [0.9999829985451347, 0.9999808721896594], P(id 243584) [1.4432310623063307e-15, 8.89146973080586e-16]
+  next 38 -> 44, TV 2.22e-06, max logit change 0.609375, top [248046, 248046]
+strip state dtypes ['torch.bfloat16']
+  P(top) [0.9999964643760901, 0.9999966751633912], P(id 112611) [6.29561068110592e-13, 3.737876954739477e-12]
+  next 44 -> 170, TV 3.66e-07, max logit change 1.531250, top [248046, 248046]
+  P(top) [0.9999964643760901, 0.9999963443752306], P(id 158450) [2.1119421033349143e-16, 4.910411919470052e-16]
+  next 44 -> 38, TV 1.26e-07, max logit change 0.593750, top [248046, 248046]
+blue state dtypes ['torch.bfloat16']
+  P(top) [0.999984023546677, 0.9999885778857321], P(id 161380) [1.4127671873496257e-14, 3.537865678840226e-14]
+  next 38 -> 122, TV 4.56e-06, max logit change 1.167969, top [248046, 248046]
+  P(top) [0.999984023546677, 0.9999846101404757], P(id 243584) [4.6588117126263634e-15, 1.8531483527257925e-15]
+  next 38 -> 44, TV 5.9e-07, max logit change 0.796875, top [248046, 248046]

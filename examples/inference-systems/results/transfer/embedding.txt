@@ -1,0 +1,11 @@
+lengths [14, 11, 50, 77] query 31 dim 512
+useful rows, pairs 152 8746
+common prefix 10 embedding/layer1/final max gap [0.0, 0.327021, 1.065838]
+single rows 152 pairs 8746 scores 0.408310 0.453379 0.647521 0.551706
+  order 3 4 2 1 margin 0.095814 L2 shifts 0.00e+00 0.00e+00 0.00e+00 0.00e+00
+one rows 308 pairs 23716 scores 0.408310 0.453379 0.647521 0.551706
+  order 3 4 2 1 margin 0.095814 L2 shifts 6.70e-07 6.66e-07 0.00e+00 0.00e+00
+two rows 182 pairs 12250 scores 0.408310 0.453379 0.647521 0.551706
+  order 3 4 2 1 margin 0.095814 L2 shifts 0.00e+00 6.67e-07 0.00e+00 0.00e+00
+open_pad rows 308 pairs 23716 scores 0.390747 0.415015 0.671048 0.551706
+  order 3 4 2 1 margin 0.119342 L2 shifts 6.73e-01 7.67e-01 5.64e-01 0.00e+00

@@ -1,0 +1,32 @@
+one KV position 40960 B, append 320 KiB
+matrices 690 MiB, linear GFLOP 5.78813952
+history 256 MiB 80 attention GFLOP 0.25264128
+history 4096 MiB 1280 attention GFLOP 4.02751488
+positions 165833 one step 40 can finish in order 39 all at capacity 20
+first finish needs 163878 vs 167975 for one extra request
+bytes 723642240 ratio 2.55844
+1 eager short long even split mix 27.250 24.757 23.878 27.867 29.400
+  L/S 0.909, predicted 69.717 ms, error 181.6%, pass False
+  even/mix gap 23.1%, pass False, split/mix gap 5.5%
+  split - even 3.989 ms
+  post hoc arithmetic forecast 44.278 ms, signed deviation 78.8%
+1 graph short long even split mix 5.818 15.296 10.118 8.871 8.835
+  L/S 2.629, predicted 14.885 ms, error 2.7%, pass True
+  even/mix gap 14.5%, pass False, split/mix gap 0.4%
+  split - even -1.248 ms
+  post hoc arithmetic forecast 9.454 ms, signed deviation -38.2%
+  split max TV 0.020047 changed winners (one-based) [(3, 18, 30)]
+2 eager short long even split mix 26.654 33.750 21.725 24.740 26.345
+  L/S 1.266, predicted 68.192 ms, error 102.1%, pass False
+  even/mix gap 21.3%, pass False, split/mix gap 6.5%
+  split - even 3.015 ms
+  post hoc arithmetic forecast 43.310 ms, signed deviation 28.3%
+2 graph short long even split mix 5.972 13.642 10.232 8.893 8.916
+  L/S 2.284, predicted 15.279 ms, error 12.0%, pass True
+  even/mix gap 14.8%, pass False, split/mix gap 0.3%
+  split - even -1.338 ms
+  post hoc arithmetic forecast 9.704 ms, signed deviation -28.9%
+  split max TV 0.020047 changed winners (one-based) [(3, 18, 30)]
+reference full [84, 318] step [84, 449] max TV 0.0194326
+reference full [84, 449] step [84, 449] max TV 1.25312e-06
+attention 0 {'layer': 0, 'changed': 686, 'max_abs': 0.0001220703125} layers with differences 32

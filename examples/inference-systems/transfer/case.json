@@ -1,0 +1,46 @@
+{
+  "alpha": {
+    "layers": 32,
+    "width": 960,
+    "query_heads": 15,
+    "kv_heads": 5,
+    "head_dim": 64,
+    "ffn": 2560,
+    "vocab": 49152,
+    "tied": true,
+    "bytes": 2,
+    "requests": 8,
+    "history": [
+      256,
+      4096
+    ],
+    "append": 1,
+    "capacity_gib": 7,
+    "context": 8192
+  },
+  "beta": {
+    "layers": 24,
+    "width": 2048,
+    "full_zero_based": [
+      2,
+      6,
+      10,
+      14,
+      18,
+      21
+    ],
+    "query_heads": 32,
+    "kv_heads": 8,
+    "head_dim": 64,
+    "conv_slots": 3,
+    "dense_layers": 2,
+    "dense_ffn": 7168,
+    "experts": 32,
+    "top": 4,
+    "expert_ffn": 1792,
+    "checkpoint_bytes": 16679862528,
+    "bytes": 2,
+    "requests": 8,
+    "history": 4096
+  }
+}

@@ -7049,14 +7049,25 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p id="topic-inference-systems-10" class="outline-topic"><span>跨模型的推理分析</span><a href="#course-inference-systems">回到课首 ↑</a></p>
 
 <details id="chapter-inference-systems-50" class="outline-chapter" data-keys="">
-<summary><span>50</span><strong>从模型配置预测推理瓶颈</strong><small>规划中</small></summary>
+<summary><span>50</span><strong>从模型配置预测推理瓶颈</strong><small>正文</small></summary>
 <p class="chapter-points">相同解码行数与不同历史长度 · 稠密、混合与专家模型的工作量 · 容量约束与单步时间估计 · 预测失效的第一项假设</p>
+
+- 正文　[只看模型配置，能预测一次解码的哪些成本](../../book/courses/inference-systems/transfer/case.md)
+- 正文　[从 GQA 解码的矩阵形状估算显存、算量和单步时间](../../book/courses/inference-systems/transfer/capacity.md)
+- 正文　[用 SmolLM2 实测检验解码时间预测](../../book/courses/inference-systems/transfer/measure.md)
+- 正文　[拆分注意力批次后，为什么贪心解码换了一个词元](../../book/courses/inference-systems/transfer/split.md)
+- 正文　[混合专家模型的状态、激活参数与权重换入量](../../book/courses/inference-systems/transfer/routing.md)
 
 </details>
 
 <details id="chapter-inference-systems-51" class="outline-chapter" data-keys="">
-<summary><span>51</span><strong>生成、嵌入与多模态推理的边界</strong><small>规划中</small></summary>
+<summary><span>51</span><strong>生成、嵌入与多模态推理的边界</strong><small>正文</small></summary>
 <p class="chapter-points">编码与批量嵌入的完成条件 · 图像编码与跨模态状态 · 固定迭代和逐词生成 · 跨任务的有效工作量与交付单位</p>
+
+- 正文　[批量嵌入怎样计算、复用和交付文档向量](../../book/courses/inference-systems/transfer/embedding.md)
+- 正文　[视觉特征缓存能省去哪些计算，怎样验证命中正确](../../book/courses/inference-systems/transfer/vision.md)
+- 正文　[固定步数去噪与逐词生成，增加一步各改变了什么](../../book/courses/inference-systems/transfer/denoise.md)
+- 正文　[文本、向量和去噪请求怎样比较按时交付量](../../book/courses/inference-systems/transfer/delivery.md)
 
 </details>
 

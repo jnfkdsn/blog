@@ -1,0 +1,27 @@
+D population W2 0.1437679
+plan 1 V deadline 100
+B delay 20 first -
+C delay 42 first -
+V delay 108 first 38
+D delay 82 first -
+on time B D
+class weights (E,V,D)=(.25,.50,.25) 0.375
+plan 1 V deadline 110
+B delay 20 first -
+C delay 42 first -
+V delay 108 first 38
+D delay 82 first -
+on time B V D
+plan 2 V deadline 100
+B delay 39 first -
+C delay 26 first -
+V delay 95 first 57
+D delay 102 first -
+on time C V
+class weights (E,V,D)=(.25,.50,.25) 0.625
+plan 2 V deadline 110
+B delay 39 first -
+C delay 26 first -
+V delay 95 first 57
+D delay 102 first -
+on time C V

@@ -1,0 +1,20 @@
+expert MiB 21 all routed FFNs 14784
+KV bytes per position 12288
+conv KiB per request 216
+30 18 5 14
+30 20 1 7
+25 4 13 24
+17 21 27 30
+2 21 12 25
+2 31 19 7
+17 20 27 14
+24 20 30 2
+row 3 at cutoff 24 1.0015845462032136 21 1.001399599526025 margin 0.00018494667718860214
+repeat assignments 32 unique 4 weights MiB 84
+  peak 8 on [5, 14, 18, 30]
+  first 0 resident used [5] missing 3 transfer MiB 63
+  first 8 resident used [14] missing 3 transfer MiB 63
+different assignments 32 unique 18 weights MiB 378
+  peak 4 on [30]
+  first 0 resident used [1, 2, 4, 5, 7] missing 13 transfer MiB 273
+  first 8 resident used [12, 13, 14] missing 15 transfer MiB 315

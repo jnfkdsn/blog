@@ -398,3 +398,7 @@ python3 policy_trace.py --dir runs/online --steps
 ## 第 46–49 章　推理时计算与工具恢复
 
 [多次采样、剪枝与预算](./quality/README.md)使用同一份可以独立判分的真实候选表。用标准库运行 `python3 quality/coverage.py` 和 `python3 quality/allocation.py` 比较覆盖、选择与按时交付。用 CPU PyTorch 运行 `python quality/resume.py`，在页池中暂停两条分支，核对取消、回执、重算和下一行。
+
+## 第 50–51 章　跨模型的预测与交付
+
+从[两份配置](./transfer/case.json)或 `python3 transfer/forecast.py` 开始。先保留对工作量和单步时间的预测，再按[实验说明](./transfer/README.md)打开计时和路由记录。嵌入、视觉特征、固定步数去噪与交付记录可以分别复算。所有复算只需 Python 标准库，重采原始观测时再按需选择模型。

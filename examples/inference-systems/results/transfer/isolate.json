@@ -1,0 +1,168 @@
+{
+  "revision": "f8027fd0eaeea54caa13c31d31b9fdc459c38b49",
+  "torch": "2.9.0+cu126",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "history": 2176,
+  "layers": [
+    {
+      "layer": 0,
+      "changed": 686,
+      "max_abs": 0.0001220703125
+    },
+    {
+      "layer": 1,
+      "changed": 760,
+      "max_abs": 0.00390625
+    },
+    {
+      "layer": 2,
+      "changed": 794,
+      "max_abs": 0.00390625
+    },
+    {
+      "layer": 3,
+      "changed": 725,
+      "max_abs": 0.00390625
+    },
+    {
+      "layer": 4,
+      "changed": 660,
+      "max_abs": 0.001953125
+    },
+    {
+      "layer": 5,
+      "changed": 371,
+      "max_abs": 0.001953125
+    },
+    {
+      "layer": 6,
+      "changed": 357,
+      "max_abs": 0.001953125
+    },
+    {
+      "layer": 7,
+      "changed": 454,
+      "max_abs": 0.001953125
+    },
+    {
+      "layer": 8,
+      "changed": 437,
+      "max_abs": 0.001953125
+    },
+    {
+      "layer": 9,
+      "changed": 308,
+      "max_abs": 0.00390625
+    },
+    {
+      "layer": 10,
+      "changed": 341,
+      "max_abs": 0.001953125
+    },
+    {
+      "layer": 11,
+      "changed": 439,
+      "max_abs": 0.001953125
+    },
+    {
+      "layer": 12,
+      "changed": 427,
+      "max_abs": 0.00390625
+    },
+    {
+      "layer": 13,
+      "changed": 508,
+      "max_abs": 0.00390625
+    },
+    {
+      "layer": 14,
+      "changed": 412,
+      "max_abs": 0.0078125
+    },
+    {
+      "layer": 15,
+      "changed": 443,
+      "max_abs": 0.00390625
+    },
+    {
+      "layer": 16,
+      "changed": 521,
+      "max_abs": 0.0078125
+    },
+    {
+      "layer": 17,
+      "changed": 460,
+      "max_abs": 0.0078125
+    },
+    {
+      "layer": 18,
+      "changed": 364,
+      "max_abs": 0.015625
+    },
+    {
+      "layer": 19,
+      "changed": 358,
+      "max_abs": 0.00390625
+    },
+    {
+      "layer": 20,
+      "changed": 366,
+      "max_abs": 0.0078125
+    },
+    {
+      "layer": 21,
+      "changed": 286,
+      "max_abs": 0.015625
+    },
+    {
+      "layer": 22,
+      "changed": 343,
+      "max_abs": 0.0078125
+    },
+    {
+      "layer": 23,
+      "changed": 237,
+      "max_abs": 0.00390625
+    },
+    {
+      "layer": 24,
+      "changed": 570,
+      "max_abs": 0.0078125
+    },
+    {
+      "layer": 25,
+      "changed": 308,
+      "max_abs": 0.00390625
+    },
+    {
+      "layer": 26,
+      "changed": 296,
+      "max_abs": 0.00390625
+    },
+    {
+      "layer": 27,
+      "changed": 433,
+      "max_abs": 0.015625
+    },
+    {
+      "layer": 28,
+      "changed": 438,
+      "max_abs": 0.015625
+    },
+    {
+      "layer": 29,
+      "changed": 375,
+      "max_abs": 0.03125
+    },
+    {
+      "layer": 30,
+      "changed": 200,
+      "max_abs": 0.03125
+    },
+    {
+      "layer": 31,
+      "changed": 333,
+      "max_abs": 0.0078125
+    }
+  ]
+}
