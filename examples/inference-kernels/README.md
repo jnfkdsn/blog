@@ -7,6 +7,8 @@ python3 trace.py
 python3 layout.py
 python3 report.py
 python3 report.py results/repeat.json
+python3 survey.py --longest
+python3 read_occupancy.py
 python3 read_submit.py
 python3 read_nsys.py
 python3 read_counters.py
@@ -41,7 +43,7 @@ nvcc -std=c++17 -O3 -arch=sm_89 -lineinfo -Xcompiler=-fPIC -shared rotate.cu -o 
 python3 rotate.py > runs/cycle.json
 ```
 
-`rotate.py` 固定 4096 行轮换 1、4、8、16、32 份输入。`results/cycle1.json` 与 `results/cycle2.json` 的 samples 为每种份数下的 16 轮事件时间，单位为每次启动的微秒。可以在同一套编译选项下对两个共享库运行 `cuobjdump -sass` 核对 `row_sum<1>` 的机器代码。`results/device.txt` 对应 `device.cu` 的属性查询。
+`rotate.py` 固定 4096 行轮换 1、4、8、16、32 份输入。当前版本在计时前分别提交 1 到 A+1 次，保证 A 份输入都在末次输出时核对一次，最后还检查回绕。两份旧样本采集时只预检 1、A、A+1 次，计时方法相同。`results/cycle1.json` 与 `results/cycle2.json` 的 samples 为每种份数下的 16 轮事件时间，单位为每次启动的微秒。可以在同一套编译选项下对两个共享库运行 `cuobjdump -sass` 核对 `row_sum<1>` 的机器代码。`results/device.txt` 对应 `device.cu` 的属性查询。
 
 检查可选版本用 `python3 ../environments/check.py --list` 查看当前工具提供的选项。选择其他设备时改成该 CUDA 工具链支持的目标架构，确认 PyTorch、Triton 和显卡驱动都支持它。不要把 sm_89 的寄存器、布局、占用上限或时间作为通过标准。输入只有一张卡，默认设备，当前流。`bench.py` 起步要求至少 1 GiB 可用显存，样本按正反次序成对取，每组 16 对。计时时单独运行，不要同时做剖析。
 
@@ -64,8 +66,12 @@ nsys profile --sample=none --cpuctxsw=none --trace=cuda,nvtx \
   --capture-range=cudaProfilerApi --capture-range-end=stop \
   -o runs/submit python3 submit.py trace
 nsys stats --report cuda_api_sum,cuda_gpu_kern_sum runs/submit.nsys-rep
+python3 survey.py --sqlite runs/submit.sqlite > runs/survey.json
+python3 survey.py --input runs/survey.json --longest
 python3 read_nsys.py runs/submit.sqlite
 ```
+
+`python3 survey.py` 读的是随包的 `results/survey.json`。先用 `--longest` 看同步，再试 `--range python`、`--range cpp` 或 `--range outside`。`--id 203` 只看一次配对。JSON 里 markers 是主机区间的 [开始，结束]，api 和 gpu 事件的 start、ns 分别是相对同一零点的开始时间和持续时间，单位都是纳秒。gpu 中 kind=2 是这里的设备到主机拷贝。`--sqlite` 从此程序的单线程记录另导出一份，不按内核名过滤。`--input` 读取自己的导出文件，支持相同的排序和筛选。其他程序可能有并发线程、重叠区间、图启动和一个调用对应多个设备活动，不能直接套用这个配对方法。
 
 `results/submit1.json` 与 `submit2.json` 是无采集器的两轮结果，wall_us 为一组 16 次提交到流同步返回的微秒数。`results/submission.json` 从 PyTorch 轨迹筛选，`results/nsys.json` 从 Nsight Systems 2026.1.3 的 SQLite 导出中筛选。两者的 api、gpu、sync 都存 [相对本组标记起点的纳秒数，持续纳秒数]。id 为当前进程内的关联号。读取器针对示例的单进程、单流和指定版本，若记录格式不同，先检查事件名、单位与 CUDA 设备轨道。早期版本若只有主机调用，可以直接读取存档。
 
@@ -94,6 +100,34 @@ ncu --replay-mode app-range --cache-control none --clock-control none \
 - `results/ncu.json` 是 26 份独立报告的计数摘录。保留了实际的指标名、整数和目标信息。各指标均为 `.sum`，分别以请求、32 字节扇区和字节计。前两条读取脚本的输入是程序轨迹，这里的输入是硬件报告。请勿将不同采集的时间戳或计数器逐次拼在一起。
 - `small` 对应 `one.py`。单 warp 行和，8 行满长。offset 按 FP32 元素计。第一轮先 0 后 1，第二轮相反，六项指标共三遍。读数包括行长。`--export` 保存的报告可用上述 `-i` 导出。`read_counters.py` 也能读同样格式的单条目标 CSV，使用英文列名和基本单位。
 - `working_set` 对应 `probe_cycle.py`。arrays 可选 1、4、8、16、32，每份 4 MiB。先运行 64 次。single 为第 65 次，flush 为同一位置将 `--cache-control` 改为 `all` 的单份对照，range 为标记内连续 160 次。只采两项 L2 读计数，每份报告实际只需一轮。每组检查最后的行和。不要将单次观测乘以 160 代替整段采集。
+
+## 第 6 章的线程束分工与调度
+
+`python3 read_occupancy.py` 只用标准库。先复算 `timings.json` 与 `repeat.json` 中的 4096 行，再读新增的 `paired1.json`、`paired2.json` 和 `schedulers.json`。w1 和 w4 分别让一个和四个 warp 归约同一行，independent 让一个块的四个 warp 各算一行。资源按每线程寄存器、每块静态共享字节和每 SM 驻留块上限排列。orders 是 18 组计时的执行顺序，每组每个实现各出现一次，event_us 按组记录每次启动的平均微秒。
+
+重跑要先按前文编出 `runs/rows.so`。新内核单独编译。没有采集工具也可以先做三种分工的计时。
+
+```bash
+nvcc -std=c++17 -O3 -arch=sm_89 -lineinfo -Xcompiler=-fPIC -shared independent.cu -o runs/independent.so
+python3 occupancy.py time > runs/paired.json
+python3 read_occupancy.py runs/paired.json
+```
+
+若要复采，先选一个实现和一组指标。这里的 48 是这台设备每个 SM 的最大 warp 数，换卡要按自己的设备更改编译目标与上限。`occupancy.py` 的三种采集入口都只标记预热后的 150 次启动。`results/cuda-w4.sass.txt` 为 `runs/rows.so` 中四束版的反汇编。
+
+```bash
+work=sm__ctas_launched.sum,sm__warps_active.sum,sm__cycles_active.sum
+work=$work,smsp__inst_executed.sum,smsp__inst_executed_op_shared_ld.sum,smsp__inst_executed_op_shared_st.sum
+slots=smsp__cycles_active.sum,smsp__warps_active.sum,smsp__warps_eligible.sum,smsp__issue_active.sum
+stall=smsp__warps_active.sum,smsp__warps_issue_stalled_barrier.sum
+cost=smsp__inst_executed.sum,smsp__cycles_active.sum,smsp__issue_active.sum,smsp__cycles_elapsed.sum
+ncu --replay-mode app-range --cache-control none --clock-control none \
+    --metrics "$slots" --export runs/slots-w4 python3 occupancy.py w4
+ncu -i runs/slots-w4.ncu-rep --print-units base --csv > runs/slots-w4.csv
+python3 read_occupancy.py runs/slots-w4.csv 48
+```
+
+换参数时也换报告路径。`schedulers.json` 每个实现有 3 份 work 和各 2 份 slots、stall、cost，共 27 份单遍报告。各组独立采集。work 计算占用率与共享指令数，slots 看活跃、就绪与发射，stall 检查屏障等待，cost 用同一份报告计算每行指令数和子分区活动周期。各组故意保留原指标全名和整数。第一份 w4/work 的块数与启动几何不符，复算会提示这一次。不要用不同次采集的分子和分母拼一个百分比。
 
 ## 可选的注意力对照
 

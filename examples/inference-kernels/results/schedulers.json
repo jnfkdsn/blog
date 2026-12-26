@@ -1,0 +1,212 @@
+{
+ "config": {
+  "device": "RTX 4060 Laptop GPU",
+  "ncu": "2024.1.1",
+  "cc": "8.9",
+  "max_warps_per_sm": 48,
+  "rows": 4096,
+  "repeat": 150,
+  "mode": "app-range",
+  "cache_control": "none",
+  "clock_control": "none",
+  "passes_per_report": 1
+ },
+ "w1": {
+  "work": [
+   {
+    "sm__ctas_launched.sum": 614400,
+    "sm__cycles_active.sum": 52894580,
+    "sm__warps_active.sum": 804603222,
+    "smsp__inst_executed.sum": 47923200,
+    "smsp__inst_executed_op_shared_ld.sum": 0,
+    "smsp__inst_executed_op_shared_st.sum": 0
+   },
+   {
+    "sm__ctas_launched.sum": 614400,
+    "sm__cycles_active.sum": 53065160,
+    "sm__warps_active.sum": 804408969,
+    "smsp__inst_executed.sum": 47923200,
+    "smsp__inst_executed_op_shared_ld.sum": 0,
+    "smsp__inst_executed_op_shared_st.sum": 0
+   },
+   {
+    "sm__ctas_launched.sum": 614400,
+    "sm__cycles_active.sum": 52918157,
+    "sm__warps_active.sum": 802644338,
+    "smsp__inst_executed.sum": 47923200,
+    "smsp__inst_executed_op_shared_ld.sum": 0,
+    "smsp__inst_executed_op_shared_st.sum": 0
+   }
+  ],
+  "slots": [
+   {
+    "smsp__cycles_active.sum": 202102534,
+    "smsp__issue_active.sum": 48203340,
+    "smsp__warps_active.sum": 820297796,
+    "smsp__warps_eligible.sum": 62534512
+   },
+   {
+    "smsp__cycles_active.sum": 197240518,
+    "smsp__issue_active.sum": 48211375,
+    "smsp__warps_active.sum": 792661756,
+    "smsp__warps_eligible.sum": 62708664
+   }
+  ],
+  "stall": [
+   {
+    "smsp__warps_active.sum": 812764881,
+    "smsp__warps_issue_stalled_barrier.sum": 0
+   },
+   {
+    "smsp__warps_active.sum": 813421783,
+    "smsp__warps_issue_stalled_barrier.sum": 0
+   }
+  ],
+  "cost": [
+   {
+    "smsp__cycles_active.sum": 199370415,
+    "smsp__cycles_elapsed.sum": 722613088,
+    "smsp__inst_executed.sum": 47923200,
+    "smsp__issue_active.sum": 48201662
+   },
+   {
+    "smsp__cycles_active.sum": 202755435,
+    "smsp__cycles_elapsed.sum": 1248878528,
+    "smsp__inst_executed.sum": 47923200,
+    "smsp__issue_active.sum": 48208249
+   }
+  ]
+ },
+ "w4": {
+  "work": [
+   {
+    "sm__ctas_launched.sum": 614380,
+    "sm__cycles_active.sum": 98786356,
+    "sm__warps_active.sum": 3618882684,
+    "smsp__inst_executed.sum": 194765829,
+    "smsp__inst_executed_op_shared_ld.sum": 614400,
+    "smsp__inst_executed_op_shared_st.sum": 2457600
+   },
+   {
+    "sm__ctas_launched.sum": 614400,
+    "sm__cycles_active.sum": 98477324,
+    "sm__warps_active.sum": 3604605867,
+    "smsp__inst_executed.sum": 194764800,
+    "smsp__inst_executed_op_shared_ld.sum": 614400,
+    "smsp__inst_executed_op_shared_st.sum": 2457600
+   },
+   {
+    "sm__ctas_launched.sum": 614400,
+    "sm__cycles_active.sum": 99399321,
+    "sm__warps_active.sum": 3642816782,
+    "smsp__inst_executed.sum": 194764800,
+    "smsp__inst_executed_op_shared_ld.sum": 614400,
+    "smsp__inst_executed_op_shared_st.sum": 2457600
+   }
+  ],
+  "slots": [
+   {
+    "smsp__cycles_active.sum": 393871235,
+    "smsp__issue_active.sum": 195672284,
+    "smsp__warps_active.sum": 3592444419,
+    "smsp__warps_eligible.sum": 420545666
+   },
+   {
+    "smsp__cycles_active.sum": 391375936,
+    "smsp__issue_active.sum": 195671944,
+    "smsp__warps_active.sum": 3564409754,
+    "smsp__warps_eligible.sum": 420591761
+   }
+  ],
+  "stall": [
+   {
+    "smsp__warps_active.sum": 3573773899,
+    "smsp__warps_issue_stalled_barrier.sum": 150185694
+   },
+   {
+    "smsp__warps_active.sum": 3589303822,
+    "smsp__warps_issue_stalled_barrier.sum": 150226405
+   }
+  ],
+  "cost": [
+   {
+    "smsp__cycles_active.sum": 395871248,
+    "smsp__cycles_elapsed.sum": 1283418144,
+    "smsp__inst_executed.sum": 194764800,
+    "smsp__issue_active.sum": 195644692
+   },
+   {
+    "smsp__cycles_active.sum": 393465889,
+    "smsp__cycles_elapsed.sum": 822327552,
+    "smsp__inst_executed.sum": 194764800,
+    "smsp__issue_active.sum": 195655292
+   }
+  ]
+ },
+ "independent": {
+  "work": [
+   {
+    "sm__ctas_launched.sum": 153600,
+    "sm__cycles_active.sum": 31305216,
+    "sm__warps_active.sum": 1204677514,
+    "smsp__inst_executed.sum": 50995200,
+    "smsp__inst_executed_op_shared_ld.sum": 0,
+    "smsp__inst_executed_op_shared_st.sum": 0
+   },
+   {
+    "sm__ctas_launched.sum": 153600,
+    "sm__cycles_active.sum": 31577664,
+    "sm__warps_active.sum": 1214698908,
+    "smsp__inst_executed.sum": 50995200,
+    "smsp__inst_executed_op_shared_ld.sum": 0,
+    "smsp__inst_executed_op_shared_st.sum": 0
+   },
+   {
+    "sm__ctas_launched.sum": 153600,
+    "sm__cycles_active.sum": 32563207,
+    "sm__warps_active.sum": 1250735039,
+    "smsp__inst_executed.sum": 50995200,
+    "smsp__inst_executed_op_shared_ld.sum": 0,
+    "smsp__inst_executed_op_shared_st.sum": 0
+   }
+  ],
+  "slots": [
+   {
+    "smsp__cycles_active.sum": 133992558,
+    "smsp__issue_active.sum": 51853182,
+    "smsp__warps_active.sum": 1282840003,
+    "smsp__warps_eligible.sum": 118311798
+   },
+   {
+    "smsp__cycles_active.sum": 128629361,
+    "smsp__issue_active.sum": 51852490,
+    "smsp__warps_active.sum": 1234296295,
+    "smsp__warps_eligible.sum": 118490212
+   }
+  ],
+  "stall": [
+   {
+    "smsp__warps_active.sum": 1232664219,
+    "smsp__warps_issue_stalled_barrier.sum": 0
+   },
+   {
+    "smsp__warps_active.sum": 1206687309,
+    "smsp__warps_issue_stalled_barrier.sum": 0
+   }
+  ],
+  "cost": [
+   {
+    "smsp__cycles_active.sum": 130902568,
+    "smsp__cycles_elapsed.sum": 1501187680,
+    "smsp__inst_executed.sum": 50995200,
+    "smsp__issue_active.sum": 51840948
+   },
+   {
+    "smsp__cycles_active.sum": 125954699,
+    "smsp__cycles_elapsed.sum": 710130368,
+    "smsp__inst_executed.sum": 50995200,
+    "smsp__issue_active.sum": 51843596
+   }
+  ]
+ }
+}

@@ -1,0 +1,1000 @@
+{
+ "markers": {
+  "python": [
+   563502,
+   1025545
+  ],
+  "cpp": [
+   1268054,
+   1572298
+  ]
+ },
+ "api": [
+  {
+   "id": 188,
+   "start": 0,
+   "ns": 15396,
+   "name": "cuProfilerStart"
+  },
+  {
+   "id": 191,
+   "start": 150384,
+   "ns": 74515,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 196,
+   "start": 240345,
+   "ns": 233052,
+   "name": "cudaStreamSynchronize"
+  },
+  {
+   "id": 203,
+   "start": 658120,
+   "ns": 30247,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 209,
+   "start": 707475,
+   "ns": 9467,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 215,
+   "start": 730522,
+   "ns": 10800,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 221,
+   "start": 751815,
+   "ns": 7528,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 227,
+   "start": 769436,
+   "ns": 7682,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 233,
+   "start": 787621,
+   "ns": 8369,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 239,
+   "start": 806083,
+   "ns": 8646,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 245,
+   "start": 824576,
+   "ns": 7149,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 251,
+   "start": 841479,
+   "ns": 6564,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 257,
+   "start": 858136,
+   "ns": 7600,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 263,
+   "start": 875244,
+   "ns": 7518,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 269,
+   "start": 893224,
+   "ns": 7528,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 275,
+   "start": 926014,
+   "ns": 9508,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 281,
+   "start": 952425,
+   "ns": 8124,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 287,
+   "start": 971451,
+   "ns": 6811,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 293,
+   "start": 988272,
+   "ns": 6760,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 296,
+   "start": 998119,
+   "ns": 19764,
+   "name": "cudaStreamSynchronize"
+  },
+  {
+   "id": 306,
+   "start": 1075639,
+   "ns": 12287,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 320,
+   "start": 1117271,
+   "ns": 10585,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 326,
+   "start": 1144912,
+   "ns": 25570,
+   "name": "cudaMemcpyAsync"
+  },
+  {
+   "id": 327,
+   "start": 1170852,
+   "ns": 30595,
+   "name": "cudaStreamSynchronize"
+  },
+  {
+   "id": 334,
+   "start": 1219550,
+   "ns": 9539,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 339,
+   "start": 1232299,
+   "ns": 24647,
+   "name": "cudaStreamSynchronize"
+  },
+  {
+   "id": 346,
+   "start": 1302178,
+   "ns": 9323,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 347,
+   "start": 1311789,
+   "ns": 11364,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 348,
+   "start": 1323358,
+   "ns": 7405,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 349,
+   "start": 1330969,
+   "ns": 8472,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 350,
+   "start": 1339656,
+   "ns": 6390,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 351,
+   "start": 1346241,
+   "ns": 6636,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 352,
+   "start": 1353082,
+   "ns": 6277,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 353,
+   "start": 1359564,
+   "ns": 4975,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 354,
+   "start": 1364795,
+   "ns": 6759,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 355,
+   "start": 1371759,
+   "ns": 6852,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 356,
+   "start": 1378837,
+   "ns": 5323,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 357,
+   "start": 1384365,
+   "ns": 5908,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 358,
+   "start": 1390498,
+   "ns": 6411,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 359,
+   "start": 1397114,
+   "ns": 6298,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 360,
+   "start": 1403617,
+   "ns": 6082,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 361,
+   "start": 1409914,
+   "ns": 4831,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 364,
+   "start": 1417576,
+   "ns": 150958,
+   "name": "cudaStreamSynchronize"
+  },
+  {
+   "id": 374,
+   "start": 1589755,
+   "ns": 12041,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 388,
+   "start": 1614668,
+   "ns": 9703,
+   "name": "cudaLaunchKernel"
+  },
+  {
+   "id": 394,
+   "start": 1630792,
+   "ns": 15949,
+   "name": "cudaMemcpyAsync"
+  },
+  {
+   "id": 395,
+   "start": 1647059,
+   "ns": 18790,
+   "name": "cudaStreamSynchronize"
+  }
+ ],
+ "gpu": [
+  {
+   "id": 191,
+   "start": 473321,
+   "ns": 2720,
+   "name": "vectorized_elementwise_kernel",
+   "op": "FillFunctor",
+   "stream": 7,
+   "grid": [
+    1,
+    1,
+    1
+   ],
+   "block": [
+    128,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 203,
+   "start": 761842,
+   "ns": 3670,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 209,
+   "start": 772131,
+   "ns": 3277,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 215,
+   "start": 777931,
+   "ns": 3277,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 221,
+   "start": 814139,
+   "ns": 3277,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 227,
+   "start": 819906,
+   "ns": 3277,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 233,
+   "start": 840812,
+   "ns": 3277,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 239,
+   "start": 856279,
+   "ns": 3277,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 245,
+   "start": 876234,
+   "ns": 3244,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 251,
+   "start": 886098,
+   "ns": 3276,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 257,
+   "start": 915425,
+   "ns": 3277,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 263,
+   "start": 921094,
+   "ns": 3244,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 269,
+   "start": 952911,
+   "ns": 3211,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 275,
+   "start": 990987,
+   "ns": 3244,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 281,
+   "start": 996755,
+   "ns": 3276,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 287,
+   "start": 1018250,
+   "ns": 3277,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 293,
+   "start": 1035322,
+   "ns": 3244,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 306,
+   "start": 1128547,
+   "ns": 2982,
+   "name": "vectorized_elementwise_kernel",
+   "op": "CompareEqFunctor",
+   "stream": 7,
+   "grid": [
+    1,
+    1,
+    1
+   ],
+   "block": [
+    128,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 320,
+   "start": 1167639,
+   "ns": 6685,
+   "name": "reduce_kernel",
+   "op": "and_kernel_cuda",
+   "stream": 7,
+   "grid": [
+    1,
+    1,
+    1
+   ],
+   "block": [
+    8,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 326,
+   "start": 1219347,
+   "ns": 1998,
+   "name": "Memcpy",
+   "stream": 7,
+   "bytes": 1,
+   "kind": 2
+  },
+  {
+   "id": 334,
+   "start": 1276854,
+   "ns": 2425,
+   "name": "vectorized_elementwise_kernel",
+   "op": "FillFunctor",
+   "stream": 7,
+   "grid": [
+    1,
+    1,
+    1
+   ],
+   "block": [
+    128,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 346,
+   "start": 1369718,
+   "ns": 3244,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 347,
+   "start": 1375387,
+   "ns": 3310,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 348,
+   "start": 1418510,
+   "ns": 3244,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 349,
+   "start": 1424310,
+   "ns": 3309,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 350,
+   "start": 1453211,
+   "ns": 3277,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 351,
+   "start": 1459437,
+   "ns": 3244,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 352,
+   "start": 1465269,
+   "ns": 3244,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 353,
+   "start": 1470971,
+   "ns": 3277,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 354,
+   "start": 1476640,
+   "ns": 3277,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 355,
+   "start": 1504427,
+   "ns": 3277,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 356,
+   "start": 1514585,
+   "ns": 3277,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 357,
+   "start": 1541291,
+   "ns": 3244,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 358,
+   "start": 1547058,
+   "ns": 3244,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 359,
+   "start": 1553087,
+   "ns": 3244,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 360,
+   "start": 1558822,
+   "ns": 3211,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 361,
+   "start": 1586576,
+   "ns": 3277,
+   "name": "row_sum",
+   "op": "",
+   "stream": 7,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    32,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 374,
+   "start": 1650113,
+   "ns": 2916,
+   "name": "vectorized_elementwise_kernel",
+   "op": "CompareEqFunctor",
+   "stream": 7,
+   "grid": [
+    1,
+    1,
+    1
+   ],
+   "block": [
+    128,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 388,
+   "start": 1665055,
+   "ns": 4981,
+   "name": "reduce_kernel",
+   "op": "and_kernel_cuda",
+   "stream": 7,
+   "grid": [
+    1,
+    1,
+    1
+   ],
+   "block": [
+    8,
+    1,
+    1
+   ]
+  },
+  {
+   "id": 394,
+   "start": 1684159,
+   "ns": 3965,
+   "name": "Memcpy",
+   "stream": 7,
+   "bytes": 1,
+   "kind": 2
+  }
+ ]
+}

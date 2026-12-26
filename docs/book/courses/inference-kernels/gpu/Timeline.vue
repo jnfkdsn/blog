@@ -37,7 +37,7 @@ const name=k=>k.name.includes('combine')?'合并':k.name.includes('split')?'分�
   <div class="options"><button v-for="(k,i) in kernels" :key="k.correlation" :aria-pressed="i===picked" @click="picked=i">{{i+1}} · {{name(k)}}</button></div>
   <div class="answer" aria-live="polite">关联号 <b>{{focus.correlation}}</b> · 流 {{focus.stream}} · {{focus.grid.join(' × ')}} 块<br/>主机启动 {{fmt(send.t)}}–{{fmt(send.t+send.dur)}}<br/>设备执行 {{fmt(focus.t)}}–{{fmt(focus.t+focus.dur)}}</div>
  </div>
- <figcaption>各段以第一次 SDPA 调用开始为零点，图中截去第一次启动前的大部分主机工作。高亮同一次启动与执行。两张图的横轴范围不同。</figcaption>
+ <figcaption>各段以第一次 SDPA 调用开始为零点，图中截去第一次启动前的大部分主机工作。高亮同一次启动与执行。跨轨道相差几微秒的事件，仅凭位置难以判定先后。两张图的横轴范围不同。</figcaption>
 </figure>
 </template>
 <style scoped>

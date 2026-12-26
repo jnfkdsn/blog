@@ -4020,12 +4020,15 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 </details>
 
 <details id="chapter-inference-kernels-6" class="outline-chapter" data-keys="">
-<summary><span>6</span><strong>GPU 计时、性能计数器与误差来源</strong><small>正文</small></summary>
-<p class="chapter-points">流内事件和端到端墙钟 · 预热、首次加载和测量扰动 · 从时间线识别拷贝、空隙与重叠 · PyTorch Profiler、Nsight Systems 与 NVTX · 从 CUDA 指令到 Nsight Compute 的全局加载、L2 与显存计数</p>
+<summary><span>6</span><strong>GPU 性能剖析、计时与硬件计数器</strong><small>正文</small></summary>
+<p class="chapter-points">流内事件和端到端墙钟 · 预热、首次加载和测量扰动 · 从整份报告确定目标区间 · PyTorch Profiler、Nsight Systems 与 NVTX · 重叠与跨轨道时间误差</p>
+<p class="chapter-points"><b>从指令到硬件计数</b>　Nsight Compute 的全局加载、L2 与显存计数 · 占用率、就绪与发射 · 每行指令数和屏障等待</p>
 
 - 正文　[GPU 计时里的执行时间、提交间隙与同步等待](../../book/courses/inference-kernels/gpu/timing.md)
-- 正文　[从 CPU 与 GPU 时间线定位内核之间的空隙](../../book/courses/inference-kernels/gpu/profiling.md)
+- 正文　[从一份 GPU 性能报告定位值得优化的执行区间](../../book/courses/inference-kernels/gpu/report.md)
+- 正文　[用 PyTorch Profiler 与 Nsight Systems 分析内核提交间隙](../../book/courses/inference-kernels/gpu/profiling.md)
 - 正文　[用 Nsight Compute 核对全局加载、L2 读取和显存流量](../../book/courses/inference-kernels/gpu/counters.md)
+- 正文　[理论占用率提高后，行归约为什么反而变慢](../../book/courses/inference-kernels/gpu/occupancy.md)
 
 </details>
 
@@ -4047,7 +4050,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 <details id="chapter-inference-kernels-8" class="outline-chapter" data-keys="">
 <summary><span>8</span><strong>线性层从 GEMV 到 GEMM 的复用变化</strong><small>规划中</small></summary>
 <p class="chapter-points">投影的 M、N、K 来自哪些模型维度 · 融合 QKV 和门控投影 · 权重、激活与输出流量 · 有效行与填充行 · 算术强度的交点</p>
-<p class="chapter-points"><b>直接实现</b>　逐输出点积与重复取数 · 从一行解码换到多行投影</p>
+<p class="chapter-points"><b>直接实现</b>　逐输出点积与重复取数 · 从一行解码换到多行投影 · 按有效输出核算 FP32 指令与计算吞吐</p>
 
 </details>
 
@@ -4056,12 +4059,13 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 <p class="chapter-points"><b>从点积构造分块内核</b>　CTA 协作搬运与共享复用 · 线程级输出小块与多路累加 · 尾块与同步</p>
 <p class="chapter-points"><b>从线程到矩阵指令</b>　warp 分块与操作数片段 · 共享布局与指令约束 · 累加器分布</p>
 <p class="chapter-points"><b>从同步实现到流水</b>　生产、等待、消费和释放 · 多缓冲的资源上限 · 写回重排、类型转换和尾处理融合</p>
+<p class="chapter-points"><b>核对瓶颈</b>　矩阵通路与发射 · 长短记分牌等待的依赖来源 · 寄存器与共享存储压力</p>
 
 </details>
 
 <details id="chapter-inference-kernels-10" class="outline-chapter" data-keys="">
 <summary><span>10</span><strong>小矩阵的 Split-K 与 Stream-K 调度</strong><small>规划中</small></summary>
-<p class="chapter-points">切输出维与切归约维 · 局部和、工作区及二次归约 · 按 K 迭代分配整网格工作 · 尾波、跨块依赖与确定性 · 找出增加并行度反而变慢的形状</p>
+<p class="chapter-points">切输出维与切归约维 · 局部和、工作区及二次归约 · 按 K 迭代分配整网格工作 · 尾波、跨块依赖与确定性 · 用时间线分开尾波、局部计算与合并 · 找出增加并行度反而变慢的形状</p>
 
 </details>
 
@@ -4076,7 +4080,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 
 <details id="chapter-inference-kernels-12" class="outline-chapter" data-keys="">
 <summary><span>12</span><strong>残差连接、RMSNorm 与门控激活的融合</strong><small>规划中</small></summary>
-<p class="chapter-points">归约前后谁还需要原值 · 保留残差输出时的最低读写量 · 行宽超过片上空间时重读还是分段 · SwiGLU 的逐元素部分能否并入投影尾部</p>
+<p class="chapter-points">归约前后谁还需要原值 · 保留残差输出时的最低读写量 · 实测节省的流量与新增寄存器、溢出 · 行宽超过片上空间时重读还是分段 · SwiGLU 的逐元素部分能否并入投影尾部</p>
 
 </details>
 
@@ -4118,7 +4122,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 <details id="chapter-inference-kernels-18" class="outline-chapter" data-keys="">
 <summary><span>18</span><strong>FlashAttention-3 与 4 的异步流水和瓶颈变化</strong><small>规划中</small></summary>
 <p class="chapter-points"><b>FlashAttention-3 与 Hopper</b>　线程束分工与 TMA 搬运 · WGMMA 与 Softmax 的重叠 · 缓冲区何时能覆盖</p>
-<p class="chapter-points"><b>FlashAttention-4 与 Blackwell</b>　累加结果与张量内存 · 指数吞吐、搬运和重缩放 · 从资源时序重推流水</p>
+<p class="chapter-points"><b>FlashAttention-4 与 Blackwell</b>　累加结果与张量内存 · 指数吞吐、搬运和重缩放 · 从资源时序重推流水 · 用设备时序检验重叠和等待</p>
 
 </details>
 
@@ -4126,14 +4130,14 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 
 <details id="chapter-inference-kernels-19" class="outline-chapter" data-keys="split-kv">
 <summary><span>19</span><strong>GQA 解码的头间复用与 Split-KV 并行</strong><small>规划中</small></summary>
-<p class="chapter-points">一行查询能分给多少块 · 共享 KV 头与查询行打包 · 长历史的拆分和局部结果布局 · 额外的合并读写 · 从短历史到长历史选择切分数</p>
+<p class="chapter-points">一行查询能分给多少块 · 共享 KV 头与查询行打包 · 长历史的拆分和局部结果布局 · 额外的合并读写 · 给定切分数估计可用并行度与合并成本</p>
 
 </details>
 
 <details id="chapter-inference-kernels-20" class="outline-chapter" data-keys="">
-<summary><span>20</span><strong>批量变化如何影响 PyTorch Flash Attention 的内核选择与数值结果</strong><small>规划中</small></summary>
-<p class="chapter-points"><b>从形状算出启动网格</b>　单步 GQA 的内部换维 · 候选分段与波次估计 · 用未见过的批量检验预测</p>
-<p class="chapter-points"><b>固定 Q、K、V 对照</b>　普通前向与分段合并 · 控制上游误差 · 七条请求填充至八条后的启动、用时与误差 · 从首层差异回到生成结果</p>
+<summary><span>20</span><strong>怎样为解码注意力选择更快的 Split-KV 分段数</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>固定输入改变分段</b>　强制选择与实际启动 · 段内计算、工作区和合并的代价 · 从局部统计量定位首个数值差异</p>
+<p class="chapter-points"><b>设计与检验分派策略</b>　PyTorch 默认选择与可行候选实测 · 时间模型与选择成本 · 用未参与拟合的形状检验收益和退化</p>
 
 </details>
 
@@ -4216,7 +4220,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 <details id="chapter-inference-kernels-32" class="outline-chapter" data-keys="">
 <summary><span>32</span><strong>专家负载分布与 Grouped GEMM 的并行度</strong><small>规划中</small></summary>
 <p class="chapter-points">有效行、预留容量与实际计算块 · 固定填充、分组调度和块稀疏表示 · 负载偏斜、整波与长尾 · 从路由直方图预测工作分配</p>
-<p class="chapter-points"><b>设计任务调度器</b>　静态映射 · 持久线程块与动态领取 · 任务粒度、领取代价和最后一个专家的完工时间</p>
+<p class="chapter-points"><b>设计任务调度器</b>　静态映射 · 持久线程块与动态领取 · 任务粒度、领取代价和最后一个专家的完工时间 · 从任务记录核对长尾</p>
 
 </details>
 
@@ -4281,7 +4285,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 
 <details id="chapter-inference-kernels-42" class="outline-chapter" data-keys="">
 <summary><span>42</span><strong>替换一个推理算子并验证整层与整轮收益</strong><small>规划中</small></summary>
-<p class="chapter-points">在未调过的形状上预报分派和瓶颈 · 在实验副本改库的分段决策或自写内核的工作划分 · 保持历史和输出要求不变 · 计入计划与转换 · 判断整层和整轮是否值得采用</p>
+<p class="chapter-points">在未调过的形状上预报分派和瓶颈 · 在实验副本改库的分段决策或自写内核的工作划分 · 保持历史和输出要求不变 · 计入计划与转换 · 用多流依赖与关键路径判断整层和整轮是否值得采用</p>
 
 </details>
 

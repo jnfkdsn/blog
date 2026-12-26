@@ -9,9 +9,9 @@ pageClass: compact-tables
 import Submission from './Submission.vue'
 </script>
 
-# 从 CPU 与 GPU 时间线定位内核之间的空隙
+# 用 PyTorch Profiler 与 Nsight Systems 分析内核提交间隙
 
-把 16 次行归约从 Python 循环移进 C++，GPU 仍然执行 16 次同样的内核。在一份没有开采集器的记录里，同步等到最后一个结果的时间中位数从 268 微秒降到 153 微秒。省下的时间在哪里？
+把 16 次行归约从 Python 循环移进 C++，GPU 仍然执行 16 次同样的内核。从开始提交这 16 次计算，到最后一次流同步返回，整组工作的墙钟时间中位数从 268 微秒降到 153 微秒。这是关闭采集器后测得的结果。省下的时间在哪里？
 
 计时告诉我们变化有多大。性能剖析（profiling）保留更多信息，帮助我们解释变化。对于这个问题，第一份有用的材料是一张**时间线**。它能同时展示主机何时提交工作、GPU 何时执行，以及主机在哪一步等结果。等定位到内核里面的问题，再用 [Nsight Compute](./counters.md) 观察执行指令和访存。
 
@@ -104,6 +104,8 @@ nsys stats --report cuda_api_sum,cuda_gpu_kern_sum runs/submit.nsys-rep
 |---|---:|---:|---:|
 | [进程一](../../../../../examples/inference-kernels/results/submit1.json) | 267.72 μs | 152.60 μs | 30 / 32 |
 | [进程二](../../../../../examples/inference-kernels/results/submit2.json) | 259.66 μs | 160.27 μs | 31 / 32 |
+
+每一对都用 Python 组的时间减去 C++ 组的时间，再取 32 个差值的中位数。两个进程中，每组工作分别节省了 106.10 和 99.37 微秒。直接用两列中位数相减会拆散同一轮里的两次测量，得到的数值也不同。
 
 这里可以采用一次进入库、连续提交的方案。删去的是重复跨语言调用以及随调用发生的检查和准备，内核本体没有改。不能把两列中位数的差称为“Python 解释器耗时”，也不能要求它恰好等于采集时少掉的 44.494 微秒间隔。
 

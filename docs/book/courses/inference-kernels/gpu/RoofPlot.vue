@@ -14,7 +14,7 @@ const adjust=e=>i.value=2**Number(e.target.value)
  <figure class="ker roof"><div class="panel">
   <div class="top">两种速率对算术强度的约束 <span class="label">双对数坐标</span></div>
   <div class="options"><button v-for="s in ['原校准','带宽减半','算力减半']" :key="s" :aria-pressed="mode===s" @click="mode=s">{{s}}</button></div>
-  <svg viewBox="0 0 360 253" role="img" aria-label="Roofline 参照线，低强度时斜率由带宽决定，越过交点后受计算速率限制">
+  <svg viewBox="0 0 360 253" role="img" aria-label="Roofline 参照线，双对数坐标中低强度斜线的高度由带宽决定，越过交点后受计算速率限制">
    <text x="50" y="15">计算速率（GFLOP/s）</text>
    <g v-for="v in [16,64,256,1024,4096,16384]" :key="v">
     <line :x1="x(.125)" :x2="x(256)" :y1="y(v)" :y2="y(v)" stroke="var(--edge)"/>

@@ -32,7 +32,9 @@ def verify(arrays,count):
 
 
 for size in sizes:
-    for count in (1,size,size+1):
+    # Each array must supply the last result once. Then check the wrap to zero.
+    for count in range(1,size+2):
+        y.fill_(torch.nan)
         run(size,count)
         verify(size,count)
     start.record()
