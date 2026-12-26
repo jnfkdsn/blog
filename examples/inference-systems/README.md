@@ -402,3 +402,7 @@ python3 policy_trace.py --dir runs/online --steps
 ## 第 50–51 章　跨模型的预测与交付
 
 从[两份配置](./transfer/case.json)或 `python3 transfer/forecast.py` 开始。先保留对工作量和单步时间的预测，再按[实验说明](./transfer/README.md)打开计时和路由记录。嵌入、视觉特征、固定步数去噪与交付记录可以分别复算。所有复算只需 Python 标准库，重采原始观测时再按需选择模型。
+
+## 综合实验与独立研究
+
+[研究手册](./research/README.md)把验证行与物理页、单步和序列概率、采样与交付放回同一组实验。用 `python3 research/joint.py`、`python3 research/drift.py` 和 `python3 research/release.py` 复算，再用 `python3 research/verify_batch.py` 对照两层 CPU 模型的提交和后续预测。另有适合自选输入的配对检查工具。

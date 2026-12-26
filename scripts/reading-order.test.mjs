@@ -309,8 +309,8 @@ test('chapter numbers stay distinct from article order and supplementary materia
      'fields', 'stack', 'parser', 'masks', 'condition', 'paths', 'spellings'].map(n => 'decoding/' + n),
     ['overlap', 'sequence', 'rows', 'sampling', 'commit', 'session', 'hybrid', 'mask', 'siblings',
      'draft', 'tokens', 'heads', 'mtp', 'coverage', 'coupling', 'progress', 'device', 'prefix',
-     'allocation', 'adaptive', 'deepinfer'].map(n => 'speculation/' + n),
-    ['hit', 'rank', 'samples', 'verifiers', 'beam', 'storage', 'process', 'odds', 'budget', 'stopping', 'holdout',
+     'allocation', 'joint', 'adaptive', 'deepinfer'].map(n => 'speculation/' + n),
+    ['hit', 'rank', 'samples', 'verifiers', 'beam', 'storage', 'process', 'odds', 'drift', 'budget', 'stopping', 'holdout',
      'deadline', 'tasks', 'boundary', 'resume', 'receipts'].map(n => 'quality/' + n),
     ['case', 'capacity', 'measure', 'split', 'routing', 'embedding', 'vision', 'denoise',
      'delivery'].map(n => 'transfer/' + n)))

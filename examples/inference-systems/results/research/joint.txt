@@ -1,0 +1,19 @@
+capacity 4 busy False free 1 choice None
+(2, 3) gain 4 pages 3 rollback
+(3, 2) gain 137/32 pages 4 rollback
+capacity 5 busy False free 2 choice (2, 1)
+(2, 3) gain 4 pages 3 rollback
+(3, 2) gain 137/32 pages 4 rollback
+capacity 6 busy False free 3 choice (2, 3)
+(2, 3) gain 4 pages 3 fits
+(3, 2) gain 137/32 pages 4 rollback
+capacity 7 busy False free 4 choice (3, 2)
+(2, 3) gain 4 pages 3 fits
+(3, 2) gain 137/32 pages 4 fits
+capacity 7 busy True free 3 choice (2, 3)
+(2, 3) gain 4 pages 3 fits
+(3, 2) gain 137/32 pages 4 rollback
+retired (3, 2)
+feasible greedy 191/64 optimum (1, 3) 53/16
+plans given first A/B [(1, 3), (3, 1)] P(output A) 7/8
+plans given first A/B [(1, 3), (1, 3)] P(output A) 3/4

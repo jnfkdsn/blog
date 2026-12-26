@@ -1,0 +1,18 @@
+pages 1 hold False p 1 mass 6 /10 run A/B/- A_KV 1 B_delay 1 hits_AB 01
+pages 1 hold False p 1 mass 4 /10 run A/A/B A_KV 2 B_delay 2 hits_AB 10
+on-time A B mean 0.4 0.6 0.5 B_delay 1.4
+pages 1 hold False p 0.55 mass 6 /10 run A/B/- A_KV 1 B_delay 1 hits_AB 01
+pages 1 hold False p 0.55 mass 4 /10 run A/B/- A_KV 1 B_delay 1 hits_AB 01
+on-time A B mean 0.0 1.0 0.5 B_delay 1.0
+pages 1 hold True p 1 mass 6 /10 run A/-/B A_KV 1 B_delay 2 hits_AB 00
+pages 1 hold True p 1 mass 4 /10 run A/A/B A_KV 2 B_delay 2 hits_AB 10
+on-time A B mean 0.4 0.0 0.2 B_delay 2.0
+pages 1 hold True p 0.55 mass 6 /10 run A/-/B A_KV 1 B_delay 2 hits_AB 00
+pages 1 hold True p 0.55 mass 4 /10 run A/-/B A_KV 1 B_delay 2 hits_AB 00
+on-time A B mean 0.0 0.0 0.0 B_delay 2.0
+pages 2 hold False p 1 mass 6 /10 run A/B/- A_KV 1 B_delay 1 hits_AB 01
+pages 2 hold False p 1 mass 4 /10 run A/AB/- A_KV 2 B_delay 1 hits_AB 11
+on-time A B mean 0.4 1.0 0.7 B_delay 1.0
+pages 2 hold False p 0.55 mass 6 /10 run A/B/- A_KV 1 B_delay 1 hits_AB 01
+pages 2 hold False p 0.55 mass 4 /10 run A/B/- A_KV 1 B_delay 1 hits_AB 01
+on-time A B mean 0.0 1.0 0.5 B_delay 1.0

@@ -156,6 +156,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [跨模型的推理分析](../courses/inference-systems/transfer/case.md)从两份配置起步。`python3 transfer/forecast.py` 只显示题面，`--short` 提供短批计时，`--reveal` 检验预测。[实验说明](../../../examples/inference-systems/transfer/README.md)还提供批量嵌入、视觉缓存与去噪的独立入口。
 
+[结课独立研究](./inference-research.md)提供[验证行与页预算](../courses/inference-systems/speculation/joint.md)、[完整序列概率](../courses/inference-systems/quality/drift.md)和生成长度影响其他请求的实验。可以自选研究问题，用[配对检查程序](../../../examples/inference-systems/research/README.md)核对新负载下的观测。
+
 <LabEntry name="inference" />
 
 ### 自己写混批取行程序 {#inference-rows}

@@ -7032,9 +7032,10 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 <details id="chapter-inference-systems-45" class="outline-chapter" data-keys="">
 <summary><span>45</span><strong>多请求的动态验证预算</strong><small>正文</small></summary>
-<p class="chapter-points">DSpark 置信度与动态验证长度 · 条件通过率与边际收益 · 等行成本下的交换论证 · 变成本和分桶下的反例 · 新请求、同分与预算校准</p>
+<p class="chapter-points">DSpark 置信度与动态验证长度 · 条件通过率与边际收益 · 等行成本下的交换论证 · 临时页与行数的联合约束 · 变成本和分桶下的反例 · 新请求、同分与预算校准</p>
 
 - 正文　[多请求怎样分配验证行，什么时候应该换一个执行档位](../../book/courses/inference-systems/speculation/allocation.md)
+- 正文　[投机解码如何同时分配验证行与 KV 缓存页](../../book/courses/inference-systems/speculation/joint.md)
 - 正文　[动态验证长度与投机采样的选择偏差](../../book/courses/inference-systems/speculation/adaptive.md)
 - 正文　[DeepInfer 如何确定整批预算并分给各条请求](../../book/courses/inference-systems/speculation/deepinfer.md)
 
@@ -7054,13 +7055,14 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 <details id="chapter-inference-systems-47" class="outline-chapter" data-keys="">
 <summary><span>47</span><strong>过程验证、前缀估值与树搜索</strong><small>正文</small></summary>
-<p class="chapter-points">结果和过程分数 · 分支扩展与剪枝 · 共享历史的存储成本 · 局面估值与多步搜索 · 验证器失准与最优采样次数</p>
+<p class="chapter-points">结果和过程分数 · 分支扩展与剪枝 · 共享历史的存储成本 · 局面估值与多步搜索 · 验证器失准与最优采样次数 · 序列分布误差与答案覆盖率</p>
 
 - 正文　[结果验证器、过程奖励与前缀的续写价值](../../book/courses/inference-systems/quality/verifiers.md)
 - 正文　[树搜索在哪一步剪掉了正确答案](../../book/courses/inference-systems/quality/beam.md)
 - 正文　[束搜索的 KV 共享、尾页复制与扩展成本](../../book/courses/inference-systems/quality/storage.md)
 - 正文　[过程评分如何改变多步推理的搜索路径](../../book/courses/inference-systems/quality/process.md)
 - 正文　[从完整概率树推导 Best-of-N 的最优采样次数](../../book/courses/inference-systems/quality/odds.md)
+- 正文　[从单步概率误差到整条序列的总变差与答案覆盖率](../../book/courses/inference-systems/quality/drift.md)
 
 </details>
 

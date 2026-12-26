@@ -1,0 +1,9 @@
+unit,case,arm,value
+w0,A,base,0
+w0,A,new,1
+w1,A,base,1
+w1,A,new,0
+w1,B,base,0
+w1,B,new,1
+w2,C,base,1
+w2,C,new,0
