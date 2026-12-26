@@ -1,10 +1,23 @@
 CPython 3.12.4 x86_64
 one build, milliseconds
-oracle 16.789
-generate and verify 1343.353
-three selections 17.607
-microseconds per pair; median of twelve sweeps after one warmup
-ends 3.736 sweeps 3.956 3.93 3.619 3.651 3.717 3.825 4.807 3.562 3.691 3.756 3.787 3.559
-guards 11.268 sweeps 11.942 11.063 11.182 11.31 11.026 11.264 11.647 11.224 11.192 11.273 11.286 11.354
-products 15.297 sweeps 15.904 15.182 15.073 15.16 15.578 15.513 15.416 15.025 15.141 15.799 15.387 15.206
-both-orders 28.113 sweeps 29.297 27.935 28.033 28.296 28.122 28.104 27.514 27.667 27.96 28.166 28.32 29.241
+oracle 26.615
+generate and verify 2163.924
+three selections 24.478
+warmup ends guards products both-orders
+round 1 ends guards both-orders products
+round 2 guards products ends both-orders
+round 3 products both-orders guards ends
+round 4 both-orders ends products guards
+round 5 ends products guards both-orders
+round 6 products both-orders ends guards
+round 7 both-orders guards products ends
+round 8 guards ends both-orders products
+round 9 ends both-orders products guards
+round 10 both-orders guards ends products
+round 11 guards products both-orders ends
+round 12 products ends guards both-orders
+microseconds per pair, median of twelve sweeps after one warmup
+ends 6.294 sweeps 5.856 5.353 13.15 5.25 5.576 6.164 6.424 6.138 6.682 8.081 7.406 14.4
+guards 19.834 sweeps 18.08 16.311 25.913 16.372 16.567 18.958 19.378 20.29 21.199 26.751 44.191 23.365
+products 26.717 sweeps 21.168 23.261 24.571 20.755 22.296 27.567 26.513 26.927 26.922 41.572 33.772 35.093
+both-orders 46.927 sweeps 39.36 44.315 44.434 46.113 44.811 49.768 47.072 46.781 51.432 55.218 64.688 75.94

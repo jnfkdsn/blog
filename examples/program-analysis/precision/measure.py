@@ -6,6 +6,15 @@ from rules import Rule, combined
 from search import cases, certify, grammar, stages
 
 
+def orders(names):
+    """Three balanced four-round blocks. Only the four named plans are timed."""
+    a,b,c,d = names
+    for row in ((a,b,c,d), (a,c,d,b), (a,d,b,c)):
+        for i in range(4):
+            # Across the four starts each ordered pair occurs once as neighbors.
+            yield tuple(row[(i+j) % 4] for j in (0,1,3,2))
+
+
 def report():
     print(platform.python_implementation(), platform.python_version(), platform.machine())
     start = perf_counter()
@@ -23,16 +32,20 @@ def report():
     plans["both-orders"] = [Rule("add", ("ab",)), Rule("add", ("ba",))]
     names = list(plans)
     samples = {name: [] for name in names}
-    for i in range(-1, 12):
-        for name in names[i%3:]+names[:i%3]:
+    schedule = list(orders(names))
+    print("warmup", *names)
+    for i, order in enumerate(schedule,1):
+        print("round", i, *order)
+    for i, order in enumerate([names] + schedule):
+        for name in order:
             chosen = plans[name]
             start = perf_counter()
             for a,b in jobs:
                 combined(chosen, a, b)
             elapsed = perf_counter()-start
-            if i >= 0:
+            if i:
                 samples[name].append(elapsed * 1e6 / len(jobs))
-    print("microseconds per pair; median of twelve sweeps after one warmup")
+    print("microseconds per pair, median of twelve sweeps after one warmup")
     for name, group in samples.items():
         print(name, round(median(group), 3), "sweeps", *(round(x, 3) for x in group))
 

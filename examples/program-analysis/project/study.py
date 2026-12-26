@@ -44,22 +44,38 @@ def deliver(z,mask,omit):
     return z
 
 
+def partition(always, removed):
+    """Attribute missed proofs by program identity for the next client."""
+    ends, parts, tight = (removed[k] for k in ("ends","parts","best-product"))
+    # Check containment for this client. Counts alone would not justify subtraction.
+    assert ends <= parts <= tight <= always
+    rule = tight - parts
+    representation = always - tight
+    assert rule.isdisjoint(representation) and rule | representation == always - parts
+    return rule, representation
+
+
 def study():
     data = list(cases())
     plans = {m:[predict(a,b,m) for a,b,_ in data] for m in ("old","ends","parts")}
     plans["best-product"] = [goal for _,_,goal in data]
     for m,patterns in plans.items():
         print(m,"known",sum(count(t.zero|t.one) for t in patterns))
+    def size(i):
+        x,y,_ = data[i]
+        return len(x.values())*len(y.values()),str(x),str(y)
+
     gains = {}
     for label,offset,mask in CLIENTS:
         rows = {m:[0,0] for m in plans}
         removed = {m:set() for m in plans}
-        truth, samples, dynamic, lost = 0,0,0,None
+        always, samples, dynamic, lost = set(),0,0,None
         for i,(a,b,_) in enumerate(data):
             values = [(x*y+offset)%16 for x,y in product(a.values(),b.values())]
             exact = best(values)
             all_pass = all((v & mask)==0 for v in values)
-            truth += all_pass
+            if all_pass:
+                always.add(i)
             dynamic += len(values)*all_pass
             samples += len(values)
             for m,table in plans.items():
@@ -74,7 +90,7 @@ def study():
                 assert all(deliver(z,mask,omit)==deliver(z,mask,False) for z in values)
                 if m=="best-product" and all_pass and not omit and lost is None:
                     lost = (str(a),str(b),sorted(set(values)),str(table[i]),str(bits))
-        print(label,"programs",len(data),"runs",samples,"always pass",truth,dynamic)
+        print(label,"programs",len(data),"runs",samples,"always pass",len(always),dynamic)
         for m,v in rows.items():
             print(" ",m,*v)
         more = removed["parts"] - removed["ends"]
@@ -88,15 +104,22 @@ def study():
         if lost:
             print("  lost between operations",lost)
 
+        if label == "next":
+            rule, representation = partition(always, removed)
+            print("  missed",len(always - removed["parts"]),
+                  "rule",len(rule),"representation",len(representation))
+            for kind, group in (("rule",rule),("representation",representation)):
+                i = min(group,key=size)
+                a,b,goal = data[i]
+                products = sorted({x*y%16 for x,y in product(a.values(),b.values())})
+                print(" ",kind,a,b,products,"parts",plans["parts"][i],"best",goal)
+
     common = gains["row"] & gains["next"]
     print("row and next gains",len(common),"common")
     for label in ("row","next"):
         unique = gains[label] - common
         print(label,"only",len(unique))
         if unique:
-            def size(i):
-                x,y,_ = data[i]
-                return len(x.values())*len(y.values()),str(x),str(y)
             i = min(unique,key=size)
             a,b,_ = data[i]
             print("  example",a,b,sorted({x*y%16 for x,y in product(a.values(),b.values())}),

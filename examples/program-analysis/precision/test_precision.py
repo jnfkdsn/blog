@@ -1,6 +1,7 @@
 import unittest
 from itertools import product
 
+from measure import orders
 from demand import Session, remember_too_early
 from monotone import brittle, covers
 from observed import execute, program, redirect
@@ -139,6 +140,20 @@ class Updates(unittest.TestCase):
         for method, updated in ((regional,True),(by_component,False)):
             _, cost = method(old,new,full(old)[0])
             self.assertEqual("Q" in cost.cleared, updated)
+
+
+class Timing(unittest.TestCase):
+    def test_balanced_schedule(self):
+        methods = ("ends", "guards", "products", "both-orders")
+        rows = list(orders(methods))
+        self.assertEqual(len(rows),12)
+        for i in range(4):
+            self.assertCountEqual([row[i] for row in rows],methods*3)
+        for x,y in product(methods, repeat=2):
+            if x==y:
+                continue
+            self.assertEqual(sum(row.index(x)<row.index(y) for row in rows),6)
+            self.assertEqual(sum(row.index(x)+1==row.index(y) for row in rows),3)
 
 
 class Transformers(unittest.TestCase):

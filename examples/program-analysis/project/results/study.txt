@@ -23,6 +23,9 @@ next programs 6561 runs 65536 always pass 778 2584
   parts vs ends: gained 168 lost 0
   witness ?1?1 1010 product ??10 0?10
   lost between operations ('1?1?', '11?1', [0, 2, 3, 4, 6, 7], '????', '????')
+  missed 117 rule 60 representation 57
+  rule 0011 0?10 [2, 6] parts ??10 best 0?10
+  representation 000? 1111 [0, 15] parts ???? best ????
 row and next gains 156 common
 row only 12
   example 0011 011? [2, 5] ???? 0???

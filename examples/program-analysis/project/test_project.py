@@ -6,7 +6,7 @@ from groups import merge, inspect, starts
 from source import CASES, Contract, compile_input, summary
 from optimize import lower, rewrite, Builder
 from machine import dispatch, execute, model, original
-from study import Bits, predict, cases, transform, sound, discharge, best
+from study import partition, Bits, predict, cases, transform, sound, discharge, best
 
 
 class Joins(unittest.TestCase):
@@ -135,6 +135,23 @@ class Edits(unittest.TestCase):
 
 
 class Metrics(unittest.TestCase):
+    def test_next_partition(self):
+        accepted = set()
+        removed = {m:set() for m in ("ends","parts","best-product")}
+        for a,b,goal in cases():
+            key = (str(a), str(b))
+            if all((x*y+1)%16 < 8 for x,y in product(a.values(),b.values())):
+                accepted.add(key)
+            for m,group in removed.items():
+                mask = goal if m=="best-product" else predict(a,b,m)
+                if discharge(transform(mask,1),8):
+                    group.add(key)
+        rule, representation = partition(accepted, removed)
+        self.assertEqual((len(accepted),len(rule),len(representation)),(778,60,57))
+        self.assertIn(("0011","0?10"),rule)
+        self.assertIn(("000?","1111"),representation)
+        self.assertIn(("1?1?","11?1"),representation)
+
     def test_missing_carry_relation(self):
         a,b=Bits(0,10),Bits(0,13)
         values = [x*y for x,y in product(a.values(),b.values())]

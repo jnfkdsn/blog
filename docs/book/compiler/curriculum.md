@@ -1859,7 +1859,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 - 正文　[把分析精度写成可以检验的优化命题](../../book/courses/program-analysis/research/question.md)
 - 正文　[从确定位数到可删除的检查](../../book/courses/program-analysis/research/opportunities.md)
-- 正文　[最精确的乘法结果为何仍会漏掉下游优化](../../book/courses/program-analysis/research/transfer.md)
+- 正文　[乘积的最佳已知位为何仍不足以消除后续检查](../../book/courses/program-analysis/research/transfer.md)
 - 正文　[分析耗时、存储开销与实际少执行的指令](../../book/courses/program-analysis/research/cost.md)
 - 正文　[ABCD 的按需边界检查消除与效果评估](../../book/courses/program-analysis/research/abcd.md)
 - 正文　[边界检查未被消除，问题出在分析还是改写](../../book/courses/program-analysis/research/framework.md)

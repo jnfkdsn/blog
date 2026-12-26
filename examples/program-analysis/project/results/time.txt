@@ -1,7 +1,20 @@
 CPython 3.12.4 x86_64 6561 pairs
-old omit 370 ms median 15.417 traced retained/peak 7073 8257
-  15.872 15.285 15.416 15.328 15.46 15.685 15.752 15.431 15.392 15.418 15.389 15.126
-ends omit 535 ms median 21.493 traced retained/peak 7073 8377
-  22.649 21.852 21.168 21.194 21.921 22.065 21.224 21.355 21.477 21.226 21.509 23.702
-parts omit 703 ms median 87.67 traced retained/peak 7073 9033
-  89.09 88.504 86.706 86.127 85.861 87.347 86.697 88.075 93.732 87.994 87.343 88.257
+warmup old ends parts
+round 1 old ends parts
+round 2 old parts ends
+round 3 ends old parts
+round 4 ends parts old
+round 5 parts old ends
+round 6 parts ends old
+round 7 parts ends old
+round 8 parts old ends
+round 9 ends parts old
+round 10 ends old parts
+round 11 old parts ends
+round 12 old ends parts
+old omit 370 ms median 16.229 traced retained/peak 7073 8257
+  16.953 15.505 15.959 16.301 17.226 17.766 16.171 16.107 16.287 16.288 16.146 16.124
+ends omit 535 ms median 22.16 traced retained/peak 7073 8377
+  23.015 21.728 22.005 22.046 22.196 22.272 22.087 22.71 23.233 22.293 22.123 22.021
+parts omit 703 ms median 91.247 traced retained/peak 7073 9033
+  91.245 88.437 91.249 90.214 92.266 91.75 91.858 92.037 113.129 90.242 90.617 90.343

@@ -1,4 +1,5 @@
 """Measure only transfer and selection of an upper-bound check, CPython CPU."""
+from itertools import permutations
 import platform
 from statistics import median
 from time import perf_counter_ns
@@ -16,13 +17,17 @@ def report():
     rows = [(a,b) for a,b,_ in cases()]
     print(platform.python_implementation(),platform.python_version(),platform.machine(),len(rows),"pairs")
     samples = {m:[] for m in METHODS}
-    for round_id in range(-1,12):
-        k = round_id%3
-        for m in METHODS[k:]+METHODS[:k]:
+    orders = list(permutations(METHODS))
+    schedule = orders + orders[::-1]
+    print("warmup", *METHODS)
+    for i,order in enumerate(schedule,1):
+        print("round", i, *order)
+    for round_id,order in enumerate([METHODS] + schedule):
+        for m in order:
             start = perf_counter_ns()
             decisions = compile_rows(rows,m)
             dt = perf_counter_ns()-start
-            if round_id>=0:
+            if round_id:
                 samples[m].append(dt/1e6)
             del decisions
     for m,times in samples.items():

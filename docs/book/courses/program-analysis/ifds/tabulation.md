@@ -53,6 +53,16 @@ done    use(v)
 
 ## 在记录里看谁先到达
 
+两种到达次序在同一次运行中就能看到。下面按先进先出的工作表逐步处理 `chain`。保留初始路径边，再只看携带 raw、p、ret、u 或 v 的路径边。实现还传播零事实，所以图里的相邻两步之间可能隔着几次只处理零的出队。
+
+<script setup>
+import TabulationSteps from './TabulationSteps.vue'
+</script>
+
+<TabulationSteps />
+
+停在第 4 步。`paths` 已经有了通往 B 的路径边，`prefixes[B,u]` 却还没有内容。前者在**入队时**写入，后者要等**出队处理调用时**才登记。于是这一步虽然为 A、B 都造出了摘要，只有 A 的摘要能接到现成的前缀上。再走一步，B 的前缀该去查哪一行？
+
 `python3 ifds.py` 最后列出 [chain 的两次通知](../../../../../examples/program-analysis/calls/results/ifds.txt)。先略去零事实自己的传播。
 
 ```text

@@ -16,6 +16,16 @@ description: 从具体执行推导数据流方程，研究静态分析能证明�
 
 [从程序点读起](./states/points.md) · [分章阅读](#分章阅读) · [实验与独立实践](../../labs/index.md#program-analysis) · [全课规划](../../compiler/curriculum.md#course-program-analysis)
 
+## 按学习目标选读
+
+第一次系统学习，可以从第 1 章顺读到第 36 章。八个专题里，前两个建立理论，接下来三个研究实际优化，最后三个把同一类问题带到跨函数、增量求解和独立研究中。已有一些编译经验，也可以沿一个问题选读。
+
+**静态分析理论**　[第 1–12 章](./states/points.md) → [第 28–29 章](./contexts/returns.md) → [第 31–33 章](./demand/query.md)。先分清具体执行、逐路径的答案与迭代得到的答案，再看分配律怎样支持跨函数求解。读完试着解释，缩小求解范围、复用旧答案、提高单条规则的精度，分别改变了什么。若不熟悉调用摘要，从[第 27 章](./summaries/effects.md)读起。遇到稀疏依赖时补[第 13 章](./sparse/locations.md)。
+
+**开发编译器优化**　[第 1–7 章](./states/points.md) → [第 13–20 章](./sparse/locations.md) → [第 21–27 章](./locations/objects.md) → [第 35 章](./gather/observations.md)。从复用一个标量表达式，到消除一次内存读取，最后让同一段循环在被调函数改动后恢复必要的指令。涉及范围与整数回绕时补[第 8 章](./intervals/arithmetic.md)和[第 12 章](./machine/words.md)，跟踪修改时补[第 32 章](./incremental/stale.md)。
+
+**改进 AI 编译器的分析**　[第 6–12 章](./abstraction/maps.md) → [第 13–15 章](./sparse/locations.md) → [第 31–36 章](./demand/query.md)。用形状、已知位和分组信息追查一次漏优化。若还分不清路径解与方程解，先读[第 1–5 章](./states/points.md)。到循环 gather 时，按需回看[值编号](./numbering/congruence.md)、[内存依赖](./memory-ssa/effects.md)、[读取转发](./accesses/forward.md)与[调用摘要](./summaries/effects.md)。
+
 ## 路径、方程与固定点
 
 第 1 章先问[怎样记录一次到达](./states/collect.md)。第 2 章把过去的写入和未来的读取分别写成方程。若想弄清为什么“每条路都成立”有时需要两种解，可以从[无限路径上的等待](./flow/futures.md)读到第 4 章的[最小不动点](./fixed/existence.md)。
@@ -66,9 +76,17 @@ description: 从具体执行推导数据流方程，研究静态分析能证明�
 
 ## 实现一项分析并研究它
 
+最后三章沿着三组实验交替展开。可以顺着章号读，也可以在图中选一组，跟着一项事实从分析一直读到优化结果。三个实验各有自己的程序和实现。
+
+<script setup>
+import ResearchMap from './ResearchMap.vue'
+</script>
+
+<ResearchMap />
+
 第 34 章研究[常量消失后仍然确定的低位](./join/paths.md)，把一项分析接到 [MLIR 的控制流和改写](./join/mlir.md)，再从 [Triton 里新出现的组首](./join/groups.md)推导整除条件。第 35 章让教学编译器[删掉重读和检查](./gather/lowering.md)。只改被调函数的一行，重新编译时就得[恢复其中一些指令](./gather/revision.md)。
 
-第 36 章从[同一份分析换三种检查](./research/opportunities.md)看精度怎样影响收益。再读 [ABCD 的按需边界证明](./research/abcd.md)，辨认论文里的百分比究竟在数什么。[结课独立实践](./research/practice.md)请你选择一处优化，用另一类程序检验自己对它的解释。[第八组实验](../../labs/index.md#program-analysis)提供完整的共同实验和原始记录。
+第 35 章末回到[宽读取需要的条件](./gather/width.md)。第 36 章先取出[第 33 章的乘法规则](./synthesis/products.md)，从[同一份分析换三种检查](./research/opportunities.md)看精度怎样影响收益。再读 [ABCD 的按需边界证明](./research/abcd.md)，辨认论文里的百分比究竟在数什么。[结课独立实践](./research/practice.md)请你选择一处优化，用另一类程序检验自己对它的解释。[第八组实验](../../labs/index.md#program-analysis)提供完整的共同实验和原始记录。
 
 ## 分章阅读
 
@@ -381,7 +399,7 @@ description: 从具体执行推导数据流方程，研究静态分析能证明�
 - [第 34 章 · 4　在 MLIR 中传播区域结果并改写按位与](./join/mlir.md)　用 MLIR 的稀疏数据流接口分析 scf.if 与 scf.for，对照 SCCP、改写后 IR 和运行结果。
 - [第 34 章 · 5　有符号最小值的上界与合流处的相关性](./join/minimum.md)　从只认右侧常量的规则逐步走到使用块参数事实，分清匹配、传播和变量间关联的损失。
 - [第 34 章 · 6　形状条件合流与切片的范围证明](./join/shapes.md)　把两个分支传来的长度和起点作为一对，比较区间、差约束与直接传播形状谓词。
-- [第 34 章 · 7　Triton AxisInfo 的连续性合流与组首整除性](./join/groups.md)　从新出现的组首 18 推导连续组缩短时的整除性，核对 Triton 的 select 和区域合流。
+- [第 34 章 · 7　Triton AxisInfo 的连续性合流与组首整除性](./join/groups.md)　从新组首 18 推导重新分组的整除性，核对 Triton 实现，再用查询的答案集合判断合流丢失了什么。
 
 <!-- chapter 35 利用程序分析消除冗余检查 -->
 
@@ -397,7 +415,7 @@ description: 从具体执行推导数据流方程，研究静态分析能证明�
 
 - [第 36 章 · 1　把分析精度写成可以检验的优化命题](./research/question.md)　固定算术、输入和改写，区分事实的精度、可用的证明、实际改写与最终执行。
 - [第 36 章 · 2　从确定位数到可删除的检查](./research/opportunities.md)　在 6,561 个输入模式对上分别执行偶数和上界检查，比较静态机会与按执行次数加权的收益。
-- [第 36 章 · 3　最精确的乘法结果为何仍会漏掉下游优化](./research/transfer.md)　在乘法与检查之间插入模加，找出被中间已知位重新引入的值，并用具体反例定位精度上限。
+- [第 36 章 · 3　乘积的最佳已知位为何仍不足以消除后续检查](./research/transfer.md)　在 117 个未能删除的检查中，区分改进乘法规则能补回的 60 个与必须改变传递信息的 57 个。
 - [第 36 章 · 4　分析耗时、存储开销与实际少执行的指令](./research/cost.md)　从计时范围、临时分配和检查执行计数推导一次优化何时可能回本，说明尚未测得的量。
 - [第 36 章 · 5　ABCD 的按需边界检查消除与效果评估](./research/abcd.md)　沿不等式图回推一次数组上界查询，解释 φ 和循环的证明义务，再读论文的动态检查消除率。
 - [第 36 章 · 6　边界检查未被消除，问题出在分析还是改写](./research/framework.md)　用相同的形状约束与不同的使用者追溯一次漏优化，再把证据分别放回 MLIR、教学编译器与 Triton 的实现。
