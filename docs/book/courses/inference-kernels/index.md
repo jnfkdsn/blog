@@ -22,7 +22,7 @@ description: 从真实解码追到 GPU 指令。用 CUDA 与 Triton 实现同一
 
 ## 矩阵内核怎样接入真实模型
 
-[Qwen3 的首层](./matrix/projections.md)里，七次投影启动了十个 GPU 内核。先把矩阵乘法拆回[一个线程的点积](./matrix/dot.md)，再逐步改变谁来取数据、谁持有结果、谁负责最后一次相加。读到 [Tensor Core 的片段](./matrix/fragments.md)与[异步流水](./matrix/pipeline.md)时，可以逐项检查自己的内核与库所做的不同选择。
+[Qwen3 的首层](./matrix/projections.md)里，七次投影启动了十个 GPU 内核。先把矩阵乘法拆回[一个线程的点积](./matrix/dot.md)，再逐步改变谁来取数据、谁持有结果、谁负责最后一次相加。读到 [Tensor Core 的片段](./matrix/fragments.md)与[异步流水](./matrix/pipeline.md)时，可以逐项检查自己的内核与库所做的不同选择。把它们放进[同一场投影实验](./matrix/contest.md)，再看 64 行时选中的实现[为什么输在 79 行](./matrix/transfer.md)。
 
 把投影放回模型，一次局部修改就可能改变整行数据的生存期和地址。沿[残差支路](./fusion/residual.md)、[键值写入](./fusion/pages.md)和[词表计分](./fusion/rows.md)追到下一个消费者，再[为两条输出要求不同的请求实现计分](./fusion/practice.md)。设备记录、CUDA 与 Triton 源码收在同一个配套工程的 `projection` 目录里。
 
@@ -30,7 +30,7 @@ description: 从真实解码追到 GPU 指令。用 CUDA 与 Triton 实现同一
 
 [单行解码的读取下界](./attention/traffic.md)解释为什么历史越长就越难省去访存。预填充时，[查询和键值的循环次序](./attention/loops.md)却能决定同一批数据要读多少遍。两种执行依赖同一件事，先独立处理一段历史，再用[一份向量和一个对数归一化常数](./attention/combine.md)把它和其他段合起来。
 
-回到第一章的请求，[固定七条输入改变分段数](./decoding/fixed.md)，检查什么选择真的更快。再给两条请求安排不同数量的新行，追踪 [FlashInfer 的计划](./decoding/plan.md)和 [FlexAttention 能跳过的块](./decoding/blockmask.md)。学完可自己为[共享前缀与滑窗追加](./decoding/practice.md)设计一次计算。
+回到第一章的请求，[固定七条输入改变分段数](./decoding/fixed.md)，检查什么选择真的更快。用[整数规则](./decoding/integer.md)重现离线模型的选择，再把分派开销计入普通调用。再给两条请求安排不同数量的新行，追踪 [FlashInfer 的计划](./decoding/plan.md)和 [FlexAttention 能跳过的块](./decoding/blockmask.md)。学完可自己为[共享前缀与滑窗追加](./decoding/practice.md)设计一次计算。
 
 ## 课程正文
 
@@ -107,7 +107,10 @@ description: 从真实解码追到 GPU 指令。用 CUDA 与 Triton 实现同一
 <!-- chapter 11 从 cuBLASLt 到定制矩阵内核的选择 -->
 
 - [第 11 章 · 1　怎样向 cuBLASLt 描述投影并实测候选算法](./matrix/library.md)　在行主序张量上构造列主序描述符，分开候选推荐、工作区限制、首次调用和稳定计时。
-- [第 11 章 · 2　Triton 分组、CUTLASS 主循环与预打包成本](./matrix/selection.md)　用一个无效的分组改动识别计时噪声，再从真实 QKV 和门控投影估算预打包摊销。
+- [第 11 章 · 2　Triton 的任务顺序与 CUTLASS 的矩阵分块](./matrix/selection.md)　用任务编号检验 L2 复用的解释，再从两种可执行的 CUTLASS 分块推导寄存器与共享存储需求。
+- [第 11 章 · 3　定制矩阵内核何时值得替代库实现](./matrix/contest.md)　在相同精度、输出地址、工作区上限和图重放边界下，对照手写 CUDA、Split-K、Stream-K、Triton、CUTLASS 与 cuBLASLt。
+- [第 11 章 · 4　矩阵内核的选择能否迁移到新的行数](./matrix/transfer.md)　在三组留出形状上检验最近行数规则，用计数解释尾块浪费，再追踪一次库候选的分段变化。
+- [第 11 章 · 5　合并 QKV 和门控投影，预打包权重多久能回本](./matrix/packing.md)　比较真实 QKV 和门控投影，将权重打包、重复投影和输出拼接计入同一笔成本。
 
 ### 逐行算子与融合边界
 
@@ -120,7 +123,7 @@ description: 从真实解码追到 GPU 指令。用 CUDA 与 Triton 实现同一
 
 <!-- chapter 13 旋转位置编码与 KV 写入的地址计算 -->
 
-- [第 13 章 · 1　RoPE 怎样配对通道，为什么要先做 QK 归一化](./fusion/rotation.md)　从二维旋转推导相对位置、分半与交错布局，检验带逐通道增益的归一化能否和旋转交换。
+- [第 13 章 · 1　Qwen3 的 RoPE 通道配对与 QK 归一化顺序](./fusion/rotation.md)　从二维旋转推导相对位置、分半与交错布局，检验带逐通道增益的归一化能否和旋转交换。
 - [第 13 章 · 2　从批内行号到 KV Cache 的物理写入地址](./fusion/pages.md)　用打乱的 18 行输入推导非连续 QKV 视图、逻辑位置、物理槽和 GQA 头索引。
 - [第 13 章 · 3　用下一次真实查询区分 KV 错写和旋转舍入误差](./fusion/consume.md)　把地址检查、未分配槽保护和注意力输出对照起来，用关闭浮点收缩的实验定位数值差异。
 
@@ -157,6 +160,7 @@ description: 从真实解码追到 GPU 指令。用 CUDA 与 Triton 实现同一
 - [第 18 章 · 1　Hopper 的 TMA 搬运、WGMMA 与共享内存缓冲](./attention/hopper.md)　沿一块键和值的生命周期，分清数据到达、矩阵运算完成和允许覆盖三种不同的同步条件。
 - [第 18 章 · 2　FlashAttention-3 如何重叠矩阵运算与 Softmax](./attention/overlap.md)　将两级流水拆成启动、稳态和排空，追踪哪一轮的输出需要重缩放，并用 H100 消融结果检查推断。
 - [第 18 章 · 3　FlashAttention-4 在 Blackwell 上怎样分配张量内存和指数计算](./attention/blackwell.md)　从两次乘法、共享内存和指数吞吐重算周期下界，解释 TMEM 覆盖、条件重缩放和软件指数。
+- [第 18 章 · 4　FlashAttention-4 的双查询块流水与 TMEM 生存期](./attention/tmem.md)　跟踪两个查询块与三个键值块，判断分数何时能被覆盖、旧输出何时能累加、最后一次值乘法由谁等完。
 
 ### 变长解码、分页与可编程注意力
 
@@ -168,10 +172,11 @@ description: 从真实解码追到 GPU 指令。用 CUDA 与 Triton 实现同一
 
 <!-- chapter 20 怎样为解码注意力选择更快的 Split-KV 分段数 -->
 
-- [第 20 章 · 1　固定七条请求，强制改变 Split-KV 分段数](./decoding/fixed.md)　用同一份首层输入分离 PyTorch 默认分派、教学内核的启发式基线、工作区和完整调用时间。
+- [第 20 章 · 1　固定输入时，Split-KV 分段数怎样影响执行时间](./decoding/fixed.md)　用同一份首层输入分离 PyTorch 默认分派、教学内核的启发式基线、工作区和完整调用时间。
 - [第 20 章 · 2　从局部 LSE 重放合并，定位分段计算的数值差异](./decoding/replay.md)　按真实键区间复算段内向量、合并和 BF16 写出，并区分固定上游的单层比较和放开反馈的模型比较。
 - [第 20 章 · 3　从最长历史段、尾波与工作区建立选段模型](./decoding/policy.md)　在计时前确定可行集合，拟合每段代价和工作集变化，再封存六组未见输入的预测。
 - [第 20 章 · 4　用未参与拟合的形状检验选段收益和分派开销](./decoding/heldout.md)　对比默认规则、预测和独立选出的参考候选，复测最坏退化，计入在线决策与调用成本。
+- [第 20 章 · 5　如何把 Split-KV 时间预测器化成整数选段规则](./decoding/integer.md)　利用波数与段长的整数性质，把七项预测器化成同选择的整数规则，比较决策时间和两轮实际调用。
 
 <!-- chapter 21 变长分页注意力的索引与因果边界 -->
 
@@ -189,7 +194,8 @@ description: 从真实解码追到 GPU 指令。用 CUDA 与 Triton 实现同一
 
 - [第 23 章 · 1　FlexAttention 的分数修改、可见性与分页坐标](./decoding/flex.md)　把滑动窗口、全局前缀和相对位置偏置分别写成 score_mod 与 mask_mod，并在物理页序列上还原逻辑位置。
 - [第 23 章 · 2　BlockMask 如何把可见位置变成可跳过的块](./decoding/blockmask.md)　用同一份逻辑历史改变物理页排列，推算全满、部分与全空块，核对旧掩码复用和编译后的工作网格。
-- [第 23 章 · 3　FlexAttention 生成内核与专用分页内核的成本分界](./decoding/templates.md)　从共享内存超限追到真实计算块，比较掩码构造、布局整理、普通提交和不同层数上的摊销。
+- [第 23 章 · 3　从 BlockMask 推导 FlexAttention 内层循环和矩阵指令数](./decoding/counts.md)　从物理页、稀疏索引和计算分块推导动态工作量，用生成代码和硬件计数核对。
+- [第 23 章 · 4　分页滑窗注意力的三种实现与 BlockMask 构建成本](./decoding/templates.md)　比较三条执行路径，分开掩码构造、布局整理、普通提交和不同层数上的摊销。
 - [阶段实践三　为共享前缀和滑窗追加实现一条可验证的注意力路径](./decoding/practice.md)　从空程序构造自己的分块或分页方案，检验当前向量、续写状态和执行成本，保留一组未用于选择的请求。
 
 <!-- /chapters -->

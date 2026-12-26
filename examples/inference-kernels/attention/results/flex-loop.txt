@@ -1,0 +1,387 @@
+PyTorch 2.9.0+cu126 / Inductor / triton_tem_fused_0 / width 385
+From a generated file, original line numbers on the left. Not standalone. See PyTorch license below.
+
+...
+  11  num_stages=2,
+  12  num_warps=8,
+
+...
+  19      BLOCK_M : tl.constexpr = 32
+  20      BLOCK_N : tl.constexpr = 64
+  21      PRESCALE_QK : tl.constexpr = False
+  22      ROWS_GUARANTEED_SAFE : tl.constexpr = False
+  23      BLOCKS_ARE_CONTIGUOUS : tl.constexpr = False
+  24      WRITE_DQ : tl.constexpr = True
+  25      OUTPUT_LOGSUMEXP : tl.constexpr = False
+  26      OUTPUT_MAX : tl.constexpr = False
+  27      FLOAT32_PRECISION : tl.constexpr = 'ieee'
+  28      IS_DIVISIBLE : tl.constexpr = True
+  29      SM_SCALE : tl.constexpr = 0.08838834764831843
+  30      GQA_SHARED_HEADS : tl.constexpr = 2
+  31      HAS_FULL_BLOCKS : tl.constexpr = True
+  32      QK_HEAD_DIM : tl.constexpr = 128
+  33      QK_HEAD_DIM_ROUNDED : tl.constexpr = 128
+  34      V_HEAD_DIM : tl.constexpr = 128
+  35      V_HEAD_DIM_ROUNDED : tl.constexpr = 128
+  36      SAFE_HEAD_DIM : tl.constexpr = True
+  37      USE_TMA : tl.constexpr = False
+  38      SPARSE_Q_BLOCK_SIZE : tl.constexpr = 128
+  39      SPARSE_KV_BLOCK_SIZE : tl.constexpr = 128
+  40      INDEX_DTYPE : tl.constexpr = tl.int32
+
+...
+  89      ZQ = 1
+  90      HQ = 16
+  91      Q_LEN = 384
+  92      ZKV = 1
+  93      KV_LEN = 4224
+  94
+  95      MATMUL_PRECISION = Q.dtype.element_ty
+  96
+  97      q_start = tl.program_id(0).to(INDEX_DTYPE)
+  98      off_zq = tl.program_id(1).to(INDEX_DTYPE)
+  99      off_hq = tl.program_id(2).to(INDEX_DTYPE)
+ 100
+ 101      # We support two cases for batch dimension. a) (ZKV == ZQ) where off_zkv = off_zq.
+ 102      # b) (ZKV == 1 and ZQ > 1) where KV is broadcasted along the batch dimension and off_zkv=0.
+ 103      off_zkv = off_zq % ZKV
+ 104      off_hkv = off_hq // GQA_SHARED_HEADS
+ 105      off_g = off_hq % GQA_SHARED_HEADS
+
+...
+ 120      SPARSE_Z = 1
+ 121      SPARSE_HQ = 1
+ 122
+ 123      sparse_idx_z = off_zq % SPARSE_Z
+ 124      sparse_idx_hq = off_hq % SPARSE_HQ
+ 125
+ 126      SPARSE_Q_MULTIPLE: tl.constexpr = (SPARSE_Q_BLOCK_SIZE // BLOCK_M)
+ 127      SPARSE_KV_MULTIPLE: tl.constexpr = (SPARSE_KV_BLOCK_SIZE // BLOCK_N)
+ 128
+ 129      stride_kv_num_blks_h = 3
+ 130      stride_kv_idx_h = 99
+ 131      stride_kv_idx_m = 33
+ 132
+ 133      # initialize pointer to m and l
+ 134      m_i = tl.zeros([BLOCK_M], dtype=tl.float32) - float("inf")
+ 135      l_i = tl.zeros([BLOCK_M], dtype=tl.float32)
+ 136      acc = tl.zeros([BLOCK_M, V_HEAD_DIM_ROUNDED], dtype=tl.float32)
+ 137
+ 138      offs_m = q_start * BLOCK_M + tl.arange(0, BLOCK_M)
+ 139
+ 140      # KV_IDX and KV_NUM_BLKS are always contiguous.
+ 141      sparse_hz_offset = sparse_idx_z * SPARSE_HQ + sparse_idx_hq
+ 142      sparse_kv_num_blks_offset = sparse_hz_offset * stride_kv_num_blks_h + q_start // SPARSE_Q_MULTIPLE
+ 143      sparse_kv_idx_offset = sparse_hz_offset * stride_kv_idx_h + (q_start // SPARSE_Q_MULTIPLE) * stride_kv_idx_m  # noqa: B950
+ 144      offs_m = q_start * BLOCK_M + tl.arange(0, BLOCK_M)
+ 145      offs_k = tl.arange(0, QK_HEAD_DIM_ROUNDED)
+ 146      q = load_checked_2d(Q, offs_m, offs_k, stride_qm, stride_qk, IS_DIVISIBLE, SAFE_HEAD_DIM, Q_LEN, QK_HEAD_DIM)
+ 147
+ 148      # ~~~~~~~~~~~~~~ normal blocks ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ 149      # We don't know anything "special" about these blocks, so we need to apply
+ 150      # both score_mod and mask_mod to it
+ 151      kv_indices = KV_IDX + sparse_kv_idx_offset
+ 152      kv_start = tl.load(kv_indices) * SPARSE_KV_BLOCK_SIZE # first kv block we're loading
+ 153      kv_num_blocks = tl.load(KV_NUM_BLKS + sparse_kv_num_blks_offset)
+ 154      block_n_end = tl.minimum(kv_num_blocks * SPARSE_KV_MULTIPLE, tl.maximum(tl.cdiv(KV_LEN, BLOCK_N), 1))
+ 155
+ 156
+ 157      # K and V pointers will be passed directly to forward_inner
+ 158
+ 159      offs_n = kv_start + tl.arange(0, BLOCK_N)
+ 160
+ 161
+ 162      acc, l_i, m_i = forward_inner(
+ 163          arg_Q, arg_K, arg_V, arg_LSE, arg_MAX, arg_KV_NUM_BLKS, arg_KV_IDX, arg_FULL_KV_NUM_BLKS, arg_FULL_KV_IDX, in_ptr9, out_ptr0,
+ 164          q, K, V,
+ 165          desc_k, desc_v, Q_LEN, KV_LEN,
+ 166          acc, l_i, m_i,
+ 167          off_zq, off_hq, offs_m[:, None], offs_n[None, :],
+ 168          kv_start,
+ 169          kv_indices, kv_num_blocks,
+ 170          0, block_n_end,
+ 171          MATMUL_PRECISION,
+ 172          stride_kk, stride_kn, stride_vn, stride_vk,
+ 173          IS_FULL_BLOCKS=False,
+ 174      )
+ 175
+ 176      # ~~~~~~~~~~~~~~ "full" blocks ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ 177      # We know these blocks are guaranteed to be "full", so we don't need to
+ 178      # apply mask_mod to them - only score_mod
+ 179      if HAS_FULL_BLOCKS:
+ 180          # FULL_KV_IDX and FULL_KV_NUM_BLKS are always contiguous.
+ 181          kv_indices = FULL_KV_IDX + sparse_kv_idx_offset
+ 182          kv_start = tl.load(kv_indices) * SPARSE_KV_BLOCK_SIZE # first kv block we're loading
+ 183          kv_num_blocks = tl.load(FULL_KV_NUM_BLKS + sparse_kv_num_blks_offset)
+ 184          block_n_end = tl.minimum(kv_num_blocks * SPARSE_KV_MULTIPLE, tl.maximum(tl.cdiv(KV_LEN, BLOCK_N), 1))
+ 185          # K and V pointers will be passed directly to forward_inner
+ 186          offs_n = kv_start + tl.arange(0, BLOCK_N)
+ 187
+ 188          acc, l_i, m_i = forward_inner(
+ 189              arg_Q, arg_K, arg_V, arg_LSE, arg_MAX, arg_KV_NUM_BLKS, arg_KV_IDX, arg_FULL_KV_NUM_BLKS, arg_FULL_KV_IDX, in_ptr9, out_ptr0,
+ 190              q, K, V,
+ 191              desc_k, desc_v, Q_LEN, KV_LEN,
+ 192              acc, l_i, m_i,
+ 193              off_zq, off_hq, offs_m[:, None], offs_n[None, :],
+ 194              kv_start,
+ 195              kv_indices, kv_num_blocks,
+ 196              0, block_n_end,
+ 197              MATMUL_PRECISION,
+ 198              stride_kk, stride_kn, stride_vn, stride_vk,
+ 199              IS_FULL_BLOCKS=True,
+ 200          )
+ 201
+
+...
+ 240  def get_offset_for_next_block(
+ 241      loop_iter, col_indices, total_blocks,
+ 242      SPARSE_BLOCK, SPARSE_BLOCK_MULTIPLE, BLOCK,
+ 243      BLOCKS_ARE_CONTIGUOUS: tl.constexpr
+ 244  ):
+ 245      if BLOCKS_ARE_CONTIGUOUS:
+ 246          return BLOCK
+ 247      cur_block_idx = loop_iter // SPARSE_BLOCK_MULTIPLE
+ 248      cur_block = tl.load(col_indices + cur_block_idx, eviction_policy="evict_last")
+ 249      next_block = tl.load(col_indices + cur_block_idx + 1, eviction_policy="evict_last", mask=cur_block_idx + 1 < total_blocks)
+ 250      needs_jump = (loop_iter + 1) % SPARSE_BLOCK_MULTIPLE == 0
+ 251      jump_to_block = (next_block - cur_block ) * SPARSE_BLOCK - (SPARSE_BLOCK_MULTIPLE - 1) * BLOCK
+ 252      offset = jump_to_block * needs_jump + (1 - needs_jump) * BLOCK
+ 253      return offset
+
+...
+ 342      kv_base_offset = kv_start + kv_offset
+ 343
+ 344      # Load K as [BLOCK_N, QK_HEAD_DIM_ROUNDED] then transpose to [QK_HEAD_DIM_ROUNDED, BLOCK_N]
+ 345      offs_k = tl.arange(0, QK_HEAD_DIM_ROUNDED)
+ 346      offs_n_load = kv_base_offset + tl.arange(0, BLOCK_N)
+ 347      k = load_checked_2d(K, offs_n_load, offs_k, stride_kn, stride_kk, IS_DIVISIBLE, SAFE_HEAD_DIM, KV_LEN, QK_HEAD_DIM)
+ 348
+ 349      k = tl.trans(k)
+ 350      # -- compute qk ---
+ 351      qk = tl.dot(q, k, input_precision=FLOAT32_PRECISION) # TODO: use cuda matmul when q_len <= 2.
+ 352      if not PRESCALE_QK:
+ 353          qk *= SM_SCALE
+ 354      # ~~~~~~~~~~~~~~~~~~~ Apply score modification  ~~~~~~~~~~~~~~~~~~~
+ 355      # If this is the last block of a non divisible seqlen, we still need to load [BLOCK_M, BLOCK_N] elements,
+ 356      # which is larger than the actual number of elements. To avoid access memory out of bound,
+ 357      # we need to mask out the elements that are out of Q_LEN & KV_LEN.
+ 358      m = get_bounded_indices(offs_m, Q_LEN if CHECK_BLOCK_BOUNDARY else None)
+ 359      n = get_bounded_indices(offs_n, KV_LEN if CHECK_BLOCK_BOUNDARY else None)
+ 360
+ 361      tmp0 = (qk)
+ 362      tmp1 = tmp0.to(tl.float32)
+ 363      tmp2 = (m)
+ 364      tmp3 = tl.full([1], 128, tl.int32)
+ 365      tmp4 = tmp2 < tmp3
+ 366      tmp5 = tl.full([1], 897, tl.int32)
+ 367      tmp6 = tmp2 + tmp5
+ 368      tmp7 = tl.full([1], 2689, tl.int32)
+ 369      tmp8 = tmp2 + tmp7
+ 370      tmp9 = tl.where(tmp4, tmp6, tmp8)
+ 371      tmp10 = tmp4 == 0
+ 372      tmp11 = tmp10.to(tl.int64)
+ 373      tmp12 = (n)
+ 374      tmp13 = tl.full([1], 16, tl.int32)
+ 375      tmp14 = tl.where((tmp12 < 0) != (tmp13 < 0), tl.where(tmp12 % tmp13 != 0, tmp12 // tmp13 - 1, tmp12 // tmp13), tmp12 // tmp13)
+ 376      tmp15 = tl.load(in_ptr9 + tmp14 + 264*tmp11)
+ 377      tmp16 = tmp15 * tmp13
+ 378      tmp17 = (tmp12 % tmp13)
+ 379      tmp18 = tl.full([1], 0, tl.int32)
+ 380      tmp19 = tmp17 != tmp18
+ 381      tmp20 = (libdevice.signbit(tmp17) != 0) if (tmp17).dtype is tl.float32 else tmp17 < 0
+ 382      tmp21 = (libdevice.signbit(tmp13) != 0) if (tmp13).dtype is tl.float32 else tmp13 < 0
+ 383      tmp22 = tmp20 != tmp21
+ 384      tmp23 = tmp19 & tmp22
+ 385      tmp24 = tmp17 + tmp13
+ 386      tmp25 = tl.where(tmp23, tmp24, tmp17)
+ 387      tmp26 = tmp16 + tmp25
+ 388      tmp27 = tmp9 - tmp26
+ 389      tmp28 = tmp27.to(tl.float32)
+ 390      tmp29 = 0.00390625
+ 391      tmp30 = tmp28 * tmp29
+ 392      tmp31 = tmp1 - tmp30
+ 393      post_mod_scores = tmp31
+ 394
+ 395
+ 396      if CHECK_BLOCK_BOUNDARY:
+ 397          # Mask out the elements that are out of the KV_LEN for non divisible seqlen.
+ 398          post_mod_scores = tl.where(offs_n < KV_LEN, post_mod_scores, float("-inf"))
+ 399
+ 400      if not IS_FULL_BLOCKS:
+ 401          tmp32 = (m)
+
+...
+ 430          tmp61 = tl.full([1], 385, tl.int32)
+ 431          tmp62 = tmp58 < tmp61
+ 432          tmp63 = tmp51 < tmp38
+ 433          tmp64 = tmp62 | tmp63
+ 434          tmp65 = tmp60 & tmp64
+ 435          mask_mod_output = tmp65
+ 436
+ 437
+ 438          if CHECK_BLOCK_BOUNDARY:
+ 439              mask_mod_output = tl.where(offs_n < KV_LEN, mask_mod_output, False)
+ 440          # apply mask for partially unmasked blocks
+ 441          post_mod_scores = tl.where(mask_mod_output, post_mod_scores, float("-inf"))
+ 442
+ 443      if not PRESCALE_QK:
+
+...
+ 459      # NB: For headdim=256, it's faster to move it back down to after m_i =
+ 460      # m_ij
+ 461      l_i = l_i * alpha + tl.sum(p, 1)
+ 462      # # -- scale and update acc --
+ 463      acc = acc * alpha[:, None]
+ 464      # Calculate offsets for V loading - reuse kv_base_offset from K loading
+ 465      offs_v = tl.arange(0, V_HEAD_DIM_ROUNDED)
+ 466      v = load_checked_2d(V, offs_n_load, offs_v, stride_vn, stride_vk, IS_DIVISIBLE, SAFE_HEAD_DIM, KV_LEN, V_HEAD_DIM)
+ 467      acc = tl.dot(p.to(MATMUL_PRECISION), v, acc, input_precision=FLOAT32_PRECISION)
+ 468
+ 469      # -- update m_i
+
+...
+ 519
+ 520      SPARSE_KV_MULTIPLE: tl.constexpr = (SPARSE_KV_BLOCK_SIZE // BLOCK_N)
+ 521      RCP_LN2: tl.constexpr = 1.44269504
+ 522
+ 523      if PRESCALE_QK:
+ 524          q = (q * SM_SCALE * RCP_LN2).to(MATMUL_PRECISION)
+ 525
+ 526      kv_offset = 0
+ 527
+ 528      # loop over k, v and update accumulator until block_n_end
+ 529      for start_n in range(block_n_start, block_n_end):
+ 530          # Here IS_DIVISIBLE acts are the start_n = tl.multiple_of(start_n, BLOCK_N) from triton_fused_attention.
+ 531          if IS_DIVISIBLE:
+ 532              acc, l_i, m_i = forward_block_mn(
+ 533                  arg_Q, arg_K, arg_V, arg_LSE, arg_MAX, arg_KV_NUM_BLKS, arg_KV_IDX, arg_FULL_KV_NUM_BLKS, arg_FULL_KV_IDX, in_ptr9, out_ptr0,
+ 534                  q, K, V, desc_k, desc_v, Q_LEN, KV_LEN,
+ 535                  # accumulated values
+ 536                  acc, l_i, m_i,
+ 537                  # Offsets
+ 538                  off_z, off_h, offs_m, offs_n,
+ 539                  # Offsets needed for TMA loads
+ 540                  kv_start,
+ 541                  kv_offset,
+ 542                  MATMUL_PRECISION, RCP_LN2,
+ 543                  # Strides for K and V
+ 544                  stride_kk, stride_kn, stride_vn, stride_vk,
+ 545                  IS_FULL_BLOCKS,
+ 546              )
+ 547          else:
+ 548              # Benchmark shows even we applied mod & mask to each block for non divisible seqlen,
+ 549              # it's on par or slightly faster than only applying to the last block in fwd.
+ 550              # However, we choose different strategy for bwd, where we only apply mod & mask
+ 551              # to the last block because it's faster a lot.
+ 552              acc, l_i, m_i = forward_block_mn(
+ 553                  arg_Q, arg_K, arg_V, arg_LSE, arg_MAX, arg_KV_NUM_BLKS, arg_KV_IDX, arg_FULL_KV_NUM_BLKS, arg_FULL_KV_IDX, in_ptr9, out_ptr0,
+ 554                  q, K, V, desc_k, desc_v, Q_LEN, KV_LEN,
+ 555                  # accumulated values
+ 556                  acc, l_i, m_i,
+ 557                  # Offsets
+ 558                  off_z, off_h, offs_m, offs_n,
+ 559                  # Offsets needed for TMA loads
+ 560                  kv_start,
+ 561                  kv_offset,
+ 562                  MATMUL_PRECISION, RCP_LN2,
+ 563                  # Strides for K and V
+ 564                  stride_kk, stride_kn, stride_vn, stride_vk,
+ 565                  IS_FULL_BLOCKS, CHECK_BLOCK_BOUNDARY=True,
+ 566              )
+ 567
+ 568
+ 569
+ 570          offset = get_offset_for_next_block(
+ 571              start_n, kv_indices, kv_num_blocks,
+ 572              SPARSE_KV_BLOCK_SIZE, SPARSE_KV_MULTIPLE, BLOCK_N, BLOCKS_ARE_CONTIGUOUS
+ 573          )
+ 574
+ 575          offs_n = offs_n + offset
+ 576          kv_offset += offset
+ 577
+ 578
+
+From PyTorch:
+
+Copyright (c) 2016-     Facebook, Inc            (Adam Paszke)
+Copyright (c) 2014-     Facebook, Inc            (Soumith Chintala)
+Copyright (c) 2011-2014 Idiap Research Institute (Ronan Collobert)
+Copyright (c) 2012-2014 Deepmind Technologies    (Koray Kavukcuoglu)
+Copyright (c) 2011-2012 NEC Laboratories America (Koray Kavukcuoglu)
+Copyright (c) 2011-2013 NYU                      (Clement Farabet)
+Copyright (c) 2006-2010 NEC Laboratories America (Ronan Collobert, Leon Bottou, Iain Melvin, Jason Weston)
+Copyright (c) 2006      Idiap Research Institute (Samy Bengio)
+Copyright (c) 2001-2004 Idiap Research Institute (Ronan Collobert, Samy Bengio, Johnny Mariethoz)
+
+From Caffe2:
+
+Copyright (c) 2016-present, Facebook Inc. All rights reserved.
+
+All contributions by Facebook:
+Copyright (c) 2016 Facebook Inc.
+
+All contributions by Google:
+Copyright (c) 2015 Google Inc.
+All rights reserved.
+
+All contributions by Yangqing Jia:
+Copyright (c) 2015 Yangqing Jia
+All rights reserved.
+
+All contributions by Kakao Brain:
+Copyright 2019-2020 Kakao Brain
+
+All contributions by Cruise LLC:
+Copyright (c) 2022 Cruise LLC.
+All rights reserved.
+
+All contributions by Tri Dao:
+Copyright (c) 2024 Tri Dao.
+All rights reserved.
+
+All contributions by Arm:
+Copyright (c) 2021, 2023-2024 Arm Limited and/or its affiliates
+
+All contributions from Caffe:
+Copyright(c) 2013, 2014, 2015, the respective contributors
+All rights reserved.
+
+All other contributions:
+Copyright(c) 2015, 2016 the respective contributors
+All rights reserved.
+
+Caffe2 uses a copyright model similar to Caffe: each contributor holds
+copyright over their contributions to Caffe2. The project versioning records
+all such contribution and copyright details. If a contributor wants to further
+mark their specific copyright on a particular contribution, they should
+indicate their copyright solely in the commit message of the change when it is
+committed.
+
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+3. Neither the names of Facebook, Deepmind Technologies, NYU, NEC Laboratories America
+   and IDIAP Research Institute nor the names of its contributors may be
+   used to endorse or promote products derived from this software without
+   specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.

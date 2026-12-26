@@ -1,0 +1,49 @@
+contest.py, M=64 N=4096 K=2048; SM89, X/W FP16, Y FP32.
+Triton g1, groups.cubin SHA256 a902e3cb2588b2774a3d6d4db7165e60f3ac8dc600c3a322ade10f41cd56d533
+num_warps=4 num_stages=3. Excerpts with original line numbers / instruction addresses.
+groups.ptx, layout change and stores:
+ 323 	st.shared.v4.b32 	[%r294], {%r307, %r308, %r309, %r310};
+ 324 	st.shared.v4.b32 	[%r294+512], {%r311, %r312, %r313, %r314};
+ 325 	bar.sync 	0;
+ 326 	and.b32 	%r295, %r7, 112;
+ 327 	shl.b32 	%r296, %r282, 2;
+ 328 	and.b32 	%r297, %r14, 512;
+ 329 	setp.eq.b32 	%p11, %r11, 0;
+ 330 	selp.b32 	%r298, 0, 1056, %p11;
+ 331 	or.b32 	%r299, %r295, %r296;
+ 332 	xor.b32 	%r300, %r299, %r298;
+ 333 	or.b32 	%r301, %r300, %r297;
+ 334 	add.s32 	%r302, %r84, %r301;
+ 335 	ld.shared.v4.b32 	{%r257, %r258, %r261, %r262}, [%r302];
+ 336 	xor.b32 	%r303, %r301, 64;
+ 337 	add.s32 	%r304, %r84, %r303;
+ 338 	ld.shared.v4.b32 	{%r259, %r260, %r263, %r264}, [%r304+2048];
+ 339 	bar.sync 	0;
+ 340 	st.shared.v4.b32 	[%r294], {%r315, %r316, %r317, %r318};
+ 341 	st.shared.v4.b32 	[%r294+512], {%r319, %r320, %r321, %r322};
+ 342 	bar.sync 	0;
+ 343 	ld.shared.v4.b32 	{%r265, %r266, %r269, %r270}, [%r302];
+ 344 	ld.shared.v4.b32 	{%r267, %r268, %r271, %r272}, [%r304+2048];
+ 345 	// begin inline asm
+ 346 	@%p7 st.global.v4.b32 [ %rd39 + 0 ], { %r257, %r258, %r259, %r260 };
+ 347 	// end inline asm
+ 348 	// begin inline asm
+ 349 	@%p7 st.global.v4.b32 [ %rd40 + 0 ], { %r261, %r262, %r263, %r264 };
+ 350 	// end inline asm
+ 351 	// begin inline asm
+ 352 	@%p7 st.global.v4.b32 [ %rd41 + 0 ], { %r265, %r266, %r267, %r268 };
+ 353 	// end inline asm
+ 354 	// begin inline asm
+ 355 	@%p7 st.global.v4.b32 [ %rd42 + 0 ], { %r269, %r270, %r271, %r272 };
+
+groups.cubin (STG):
+/*0ee0*/ @!P1 STG.E.128 [R2.64], R4 ;
+/*0f00*/ @!P1 STG.E.128 [R16.64], R24 ;
+/*0f60*/ @!P1 STG.E.128 [R18.64], R8 ;
+/*0fa0*/ STG.E.128 [R20.64], R12 ;
+
+tiles.so (CUDA two, matrix<2,0>, STG):
+/*20a0*/ @!P4 STG.E [R6.64], R12 ;
+/*20b0*/ @!P0 STG.E [R6.64+0x4], R13 ;
+/*20d0*/ @!P1 STG.E [R18.64], R14 ;
+/*20e0*/ @!P3 STG.E [R18.64+0x4], R15 ;

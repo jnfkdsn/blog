@@ -1,0 +1,41 @@
+{
+  "calls": 12,
+  "samples": {
+    "16": {
+      "l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum": 18874368,
+      "l1tex__t_requests_pipe_lsu_mem_global_op_ld.sum": 1572864,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 25165824,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 786432,
+      "sm__ctas_launched.sum": 3072,
+      "sm__inst_executed_pipe_tensor.sum": 3145728,
+      "smsp__inst_executed.sum": 86851584
+    },
+    "24": {
+      "l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum": 0,
+      "l1tex__t_requests_pipe_lsu_mem_global_op_ld.sum": 1572864,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 37748736,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 786432,
+      "sm__ctas_launched.sum": 3072,
+      "sm__inst_executed_pipe_tensor.sum": 3145728,
+      "smsp__inst_executed.sum": 86827008
+    },
+    "32": {
+      "l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum": 56623104,
+      "l1tex__t_requests_pipe_lsu_mem_global_op_ld.sum": 1572864,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 25165824,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 786432,
+      "sm__ctas_launched.sum": 3072,
+      "sm__inst_executed_pipe_tensor.sum": 3145728,
+      "smsp__inst_executed.sum": 86851584
+    },
+    "40": {
+      "l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum": 0,
+      "l1tex__t_requests_pipe_lsu_mem_global_op_ld.sum": 1572864,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 37748736,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 786432,
+      "sm__ctas_launched.sum": 3072,
+      "sm__inst_executed_pipe_tensor.sum": 3145728,
+      "smsp__inst_executed.sum": 86827116
+    }
+  }
+}

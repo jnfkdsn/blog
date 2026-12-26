@@ -1,0 +1,86 @@
+{
+  "target": "NVIDIA GeForce RTX 4060 Laptop GPU SM89, torch 2.9.0+cu126, Triton 3.5.0, cuobjdump 12.4",
+  "prefill": {
+    "64": {
+      "producer": "forward.py: run(8,8,1024,1024,0,64,64), skip=True",
+      "dtype": "BF16",
+      "Q_K_V": [
+        8,
+        1024,
+        64
+      ],
+      "BLOCK_M": 64,
+      "BLOCK_N": 64,
+      "grid": [
+        16,
+        8
+      ],
+      "cubin_sha256": "81e581a5c4b0969a8381088a409a40af0bee4f618cf1906f3993c42cd5c7b29b",
+      "triton_key": "7c6e46d6cac15a1cb8a7ec4b0815266e8b7fcf4e32b622715d311a1f74c9ca0e",
+      "stages": 2,
+      "warps": 4,
+      "shared": 24576,
+      "ttgir": "prefill-64.ttgir",
+      "sass": "prefill-64.sass.txt",
+      "static_hmma": 64,
+      "static_bar_sync_defer": 6
+    },
+    "32": {
+      "producer": "forward.py: run(8,8,1024,1024,0,64,32), skip=True",
+      "dtype": "BF16",
+      "Q_K_V": [
+        8,
+        1024,
+        64
+      ],
+      "BLOCK_M": 32,
+      "BLOCK_N": 64,
+      "grid": [
+        32,
+        8
+      ],
+      "cubin_sha256": "78b1df20b17c8b9b6e19f841508623a2e4d0b27f21c8ab2c48bf3b66bf16ad96",
+      "triton_key": "7723f88eba6d1ceb3c1e30d390401ce379049072160ba1521dfc5449973550bf",
+      "stages": 2,
+      "warps": 4,
+      "shared": 24576,
+      "ttgir": "prefill-32.ttgir",
+      "sass": "prefill-32.sass.txt",
+      "static_hmma": 32,
+      "static_bar_sync_defer": 13
+    }
+  },
+  "flex": {
+    "producer": "flex_counts.py linear / scatter, shared compiled template for width 385",
+    "source": "flex-loop.txt",
+    "generated_py_sha256": "6fcb4c9b55e3691cafeda09396dc697dc9f56e92bf716405af95fe3f83ecffa3",
+    "Q": [
+      1,
+      16,
+      384,
+      128
+    ],
+    "K_V": [
+      1,
+      8,
+      4224,
+      128
+    ],
+    "dtype": "BF16",
+    "grid": [
+      12,
+      1,
+      16
+    ],
+    "sparse_block": [
+      128,
+      128
+    ],
+    "compute_tile": [
+      32,
+      64
+    ],
+    "warps": 8,
+    "stages": 2
+  }
+}

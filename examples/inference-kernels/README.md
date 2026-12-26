@@ -51,6 +51,23 @@ python3 sample.py one two edge
 python3 sample.py narrow separate wide reload
 ```
 
+### 第 11 章的统一选型与留出检验
+
+在 `projection` 运行 `python3 compare.py`，只用标准库读取随书记录。试着先只看 `results/contest_train.json`。`samples_us` 的每个数是四次重放、共 48 次完整投影的单次均值。`graphs` 的每项按顺序保存一个投影内的内核名节选、网格、线程块、每线程寄存器与共享字节。`config` 的各列依次是 ID、tile、分段数、流水级别 ID、归约方案、swizzle、自定义选项和实际工作区字节，准确顺序见 `library.cu`。`selection.json` 是看到 `contest_test.json` 之前按最近行数选定的三项。最后的计数复算按 SM89 的矩阵指令形状进行。
+
+重做设备实验需要上面编好的 `tiles.so` 和 `library.so`，另用 CUTLASS 4.2.1 头文件。本次取自已安装的 `flashinfer-python==0.5.2`，也可将 `INC` 直接设为含 `cutlass/version.h` 的 include 目录。使用同一环境，保持库、工作区和程序版本不变，采集启动轨迹需要 CUPTI。两条选型命令在新进程分别运行。
+
+```bash
+INC=$(python3 -c 'from importlib.util import find_spec; from pathlib import Path; print(Path(find_spec("flashinfer").origin).parent/"data/cutlass/include")')
+nvcc -std=c++17 -arch=sm_89 -O3 -lineinfo -shared -Xcompiler=-fPIC -I"$INC" cutlass.cu -o ../runs/cutlass.so
+python3 contest.py train
+python3 contest.py test
+```
+
+若有 Nsight Compute 权限，可在同一目录运行 `python3 contest_counts.py`，再用 `python3 compare.py ../runs` 连同本次计数复算。`--read` 只让采集脚本重读已有的本地报告。每份报告覆盖一张 12 次投影的图。图录制和预热都在区间外。其他设备或库版本可能改变推荐项，若新形状缺少封存的序号，程序报告该项不可用。
+
+`results/g1-64.ttgir` 与 `results/writeback.txt` 对应 64 行、`g1` 的矩阵布局和写回指令，后者同时保留自写双缓冲的标量写。要核对加载一侧，可在 `projection` 运行 `python3 pitch.py`。它在临时目录分别把共享行距改成 16、24、32、40，复用先前编译的 `library.so`、`cutlass.so`，为 SM89 重编 `tiles.cu` 副本，分别采集同一份双缓冲投影图。脚本复用 `../runs/pitch-*.ncu-rep`，换设备或改代码后请移走旧报告。`python3 compare.py` 会从随书的 `results/pitch.json` 恢复每请求扇区数与共享加载冲突。硬件计数不构成时长排名。
+
 ### 从 Qwen3-1.7B 实际权重取得输入
 
 继续在 `projection` 目录。可直接复用推理原理实验中相同版本的 `Q3` 路径。否则在本地准备模型文件，权重和完整轨迹不随包分发。采集使用 Transformers 4.57.3、BF16、SDPA、单卡，19 个固定编号见 `layer.py`。权重与运行空间需要数 GiB 空闲显存。仅复算已有结果无需下载。
@@ -70,7 +87,7 @@ cd ..
 
 `layer.py` 用真实模型首层的实参重放并核对输出。设备轨迹从算子关联号匹配 CPU 标记，若环境无法采集形状或关联，先用已附数据。`fuse.py` 先测规则输入与极宽行，再检查真实残差和门控。`history.py` 从真实投影组成非连续视图，对比后继查询并改变浮点收缩设置。`vocab.py` 用 28 层计算出的隐藏状态给两个目标计分，另在计时外导出分数检查分片统计和前五名。独立实践需要自己实现新的预测行选择和跨页输入。
 
-`paired.py` 另按每档 20 组交替提交，在 `groups` 保存每组四段的单次均值和差值。`common.py` 的每个 `samples_us` 元素是一轮连续调用的平均微秒数。预热后打乱每轮各方案的先后次序，正文报告九轮中位数。CUDA 事件之间可能包含主机提交不及时的空隙。`schedule.json` 与 `layer.json` 的时间取自各自带采集器的单次轨迹，不能拼成同一次执行。`counters.json` 中除 `scalar-*` 外都是 32 次调用的总数。`instructions.txt` 为本机编译结果节选。更换模型或工具链后不要把这些编号、误差和时间当成自动验收阈值。
+`paired.py` 另按每档 20 组交替提交，在 `groups` 保存每组四段的单次均值和差值。`common.py` 的每个 `samples_us` 元素是一轮连续调用的平均微秒数。预热后打乱每轮各方案的先后次序，除统一选型的 15 轮外，常规投影报告九轮中位数。CUDA 事件之间可能包含主机提交不及时的空隙。`schedule.json` 与 `layer.json` 的时间取自各自带采集器的单次轨迹，不能拼成同一次执行。`counters.json` 中除 `scalar-*` 外都是 32 次调用的总数。`instructions.txt` 为本机编译结果节选。更换模型或工具链后不要把这些编号、误差和时间当成自动验收阈值。
 
 ## 第 15–23 章的注意力实验
 
@@ -82,6 +99,12 @@ python3 attention/read.py 1 3 49
 python3 attention/read.py 3 1 49
 python3 attention/read.py 9 1 49
 ```
+
+### 从生成代码复算工作量
+
+`attention/results/compilation.json` 把输入形状和编译配置对应到文件。两份 `prefill-*.ttgir` 保留完整 IR，仅将绝对路径换成相对路径。`prefill-*.sass.txt` 保留 cuobjdump 给出的地址和相关指令，地址跳跃处省略其他操作。`flex-loop.txt` 节选窗口 385 的 Inductor 前向，保留原行号及许可。`flex.sass.txt` 另列两种窗口的加载、矩阵运算与关键跳转。配合 `python3 attention/read.py` 可以从 `#mma` 的布局、静态指令与块列表逐步核对实际动态计数。
+
+`python3 attention/handoff.py` 用有理数计算三块键值，分别检查正确校正、延迟校正与漏掉最后一段。它只检查第 18 章的数学依赖，无需 Blackwell。`python3 attention/simplify.py` 对照随书预测器和整数程序。加 `--time` 时另测 11 轮本地 CPU 选择，写出 `runs/selector_cpu.json`。
 
 ### 无需模型的设备实验
 
@@ -98,6 +121,8 @@ python3 flex.py
 - `paged.py` 先验证带毒页池的两种寻址，再比较预收集、临时收集与直接页访问。`flex.py` 用同一个 `Pool` 生成规则输入，先分别计时第一次调用，随后运行无采集器的普通调用。需要 `torch.compile` 和本机可写的编译缓存。生成文件中的 `BLOCK_M`、`BLOCK_N` 与掩码中的 `BLOCK_SIZE` 分别描述计算块和稀疏索引块。若同名缓存已热，首次调用时间会变。
 - `plan.py` 还需要 `flashinfer-python==0.5.2`、可加载的 FA2 扩展或匹配的 CUDA 构建环境。执行 `python3 plan.py` 和 `python3 plan.py --wide` 分别验证四行与 9+1 行。程序会在 `../runs` 生成安装包的计划方法副本和差异，保持安装目录不动。实验版只修改普通模式的自动选择。读取私有工作区字段和六项图容量的断言限本版本和 24 SM。换环境请先看 `results/plan.json`，重新核对布局与网格后再改探针。
 
+可选的 `python3 flex_counts.py` 在窗口 385 的两种布局和打散窗口 129 上各做一次 Nsight Compute 区间采集。每份覆盖热身后的八次前向，排除编译、整理输入和建表。输出 `../runs/flex_counts.json`。`--read` 可重读本地报告。若想检查自己生成的模板，执行前把 `TORCHINDUCTOR_CACHE_DIR` 和 `TRITON_CACHE_DIR` 各指到新的空目录。
+
 ### 选择段数的独立试验
 
 以下仍在 `attention`，适用于上面这张 24 SM 设备与固定头形状，支持 CUDA 图重放、PyTorch Flash SDPA 和 profiler。最少预留 1600 MiB 空闲显存。工作区预算只限制单个方案的局部状态，程序另持有输入、参照、其他候选与捕获图。
@@ -110,6 +135,10 @@ python3 cost.py
 ```
 
 先在训练形状上拟合，把预测写到 `../runs/frozen.json`，再读另六组的时间。`us` 是第一次挑选对手的样本，`fresh` 是选定后的复测，单位 µs。`actual`、`lib` 和 `launch` 中 profiler 的 `time` 只用于查看该次采集中的执行，不能和普通计时混用。`cost.py` 在普通调用中加入选择开销。可在不重跑设备的情况下用 `python3 policy.py results/train.json` 由发布的样本重新拟合。另行运行 `python3 repeat.py` 会固定**随书**的策略和参考候选，假设相同软件与设备能复现源数据和误差，不会读取你新训练的策略。这六组已用于讲解，自己改策略后请另留输入检验。
+
+复现整数化那一节请单独运行 `python3 cost.py --integer`。这个模式固定读取 `attention/results/frozen.json`，不套用新拟合的系数。每次实测写 `../runs/dispatch.json`，第二次执行前先另存前一次的结果。随书的 `dispatch.json` 和 `dispatch_repeat.json` 为两次独立进程，每项有 13 个单次均值，每个均值覆盖连续 32 次含选择的普通调用及末尾同步。
+
+在 `attention` 执行 `python3 sensitivity.py` 可用 NumPy 重做 16 次删去一组训练形状的拟合。用的是随书原始时间，结果落在 `../runs/sensitivity.json`。对照 `results/sensitivity.json` 的 `removed`、`small` 与 `picks`，分别看去掉的形状、两条请求 65 个键的选择、六组较长输入的选择。此处不把重新拟合的系数送入整数规则。
 
 ### 接入模型和上一门课的分页引擎
 

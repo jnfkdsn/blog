@@ -1,0 +1,53 @@
+{
+  "calls": 12,
+  "samples": {
+    "compare-64-two": {
+      "dram__bytes_read.sum": 14248960,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 37748736,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 786432,
+      "sm__ctas_launched.sum": 3072,
+      "sm__inst_executed_pipe_tensor.sum": 3145728,
+      "smsp__inst_executed.sum": 86827008
+    },
+    "compare-64-cut64": {
+      "dram__bytes_read.sum": 1195520,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 12582912,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 393216,
+      "sm__ctas_launched.sum": 768,
+      "sm__inst_executed_pipe_tensor.sum": 3145728,
+      "smsp__inst_executed.sum": 17842176
+    },
+    "compare-64-cut128": {
+      "dram__bytes_read.sum": 4748928,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 9437184,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 393216,
+      "sm__ctas_launched.sum": 384,
+      "sm__inst_executed_pipe_tensor.sum": 6291456,
+      "smsp__inst_executed.sum": 17261568
+    },
+    "compare-64-g1": {
+      "dram__bytes_read.sum": 9600,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 18874368,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 393216,
+      "sm__ctas_launched.sum": 1536,
+      "sm__inst_executed_pipe_tensor.sum": 3145728,
+      "smsp__inst_executed.sum": 23998464
+    },
+    "compare-79-cut64": {
+      "dram__bytes_read.sum": 19362816,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 20348928,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 485376,
+      "sm__ctas_launched.sum": 1536,
+      "sm__inst_executed_pipe_tensor.sum": 6291456,
+      "smsp__inst_executed.sum": 35678208
+    },
+    "compare-79-g1": {
+      "dram__bytes_read.sum": 264960,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 26640384,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 485376,
+      "sm__ctas_launched.sum": 2304,
+      "sm__inst_executed_pipe_tensor.sum": 4718592,
+      "smsp__inst_executed.sum": 36049920
+    }
+  }
+}

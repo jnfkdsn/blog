@@ -125,7 +125,28 @@ def block_counts(order,width):
     return counts
 
 
+def audit_artifacts():
+    folder=Path(__file__).parent/'results'
+    for m,cfg in load('compilation')['prefill'].items():
+        ir=(folder/cfg['ttgir']).read_text()
+        layout=next(s for s in ir.splitlines() if s.startswith('#mma = '))
+        sass=(folder/cfg['sass']).read_text()
+        hmma=sass.count("HMMA.16816.F32.BF16")
+        bars=sass.count("BAR.SYNC.DEFER")
+        assert hmma==cfg['static_hmma'] and bars==cfg['static_bar_sync_defer']
+        assert hmma*cfg['warps']==2*int(m)*64*64//2048
+        print(m,layout,'HMMA',hmma,'BAR',bars)
+    print('CPU us',{k:round(median(v),4) for k,v in load('selector_cpu')['us'].items()})
+    for tag in ('dispatch','dispatch_repeat'):
+        for row in load(tag)['cases']:
+            ts=row['wall']
+            delta=[o-i for o,i in zip(ts['online'],ts['integer'],strict=True)]
+            print(tag,(row['b'],row['n']),{k:round(median(v),3) for k,v in ts.items()},
+                  'paired savings us',round(median(delta),3),'wins',sum(d>0 for d in delta))
+
+
 def check():
+    audit_artifacts()
     scalar()
     counts=load('observe')
     for key,n in [('skip',1088),('full',2048)]:
@@ -156,6 +177,17 @@ def check():
     for which in ['linear','scatter','narrow']:
         val=load('flex')[which]
         assert val['matrix']==block_counts(val['order'],val['width'])
+        profile=load('flex_counts')
+        counters=profile['samples'][which]
+        cells=sum(x>0 for row in val['matrix'] for x in row)
+        tiles=cells*(128//32)*(128//64)*16
+        expected=tiles*2*32*64*128//2048*profile['calls']
+        assert counters['sm__ctas_launched.sum']==profile['calls']*12*16
+        assert counters['sm__inst_executed_pipe_tensor.sum']==expected
+        lists=4*16*sum(n>0 for counts in (val['counts']['partial'],val['counts']['full']) for n in counts)
+        sectors=49152+1024*tiles+64*tiles+32*192+8*tiles+8*(tiles-2*lists)
+        assert counters['l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum']==profile['calls']*sectors
+        print(which,'nonempty',cells,'tiles per call',tiles,'tensor total',expected,'load sectors/call',sectors)
         us=val['samples']
         for layers in [2,7,28]:
             deltas=[layers*(a-b)-c for a,b,c in zip(us['score'],us['sparse'],us['index'],strict=True)]

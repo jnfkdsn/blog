@@ -55,8 +55,12 @@ m, den, num = update(tl.where(visible, score, -float("inf")), v, m, den, num)
 
 ## 行块缩小后，四个 warp 的分工也变了
 
-在启动前设置环境变量 `TRITON_CACHE_DIR` 指向空目录，运行前向程序后，按 `prefill.cubin` 与实验输出的二进制内容匹配，查看同目录的 `prefill.ttgir`。64 行版本的矩阵布局写着 `warpsPerCTA = [4, 1]`。四个 warp 沿行分工，同一行的最大值和指数和都能在一个 warp 内求出。
+[64 行 TTGIR](../../../../../examples/inference-kernels/attention/results/prefill-64.ttgir) 与 [32 行 TTGIR](../../../../../examples/inference-kernels/attention/results/prefill-32.ttgir) 都来自上面的因果跳块版本。不要只搜索第一个 `warpsPerCTA`。在 32 行文件的开头，普通的 `#blocked` 布局也写着 `[4, 1]`。找到计算分数的 `tt.dot`，沿结果类型或操作数里的 `parent = #mma` 回到文件开头，看 `#ttg.nvidia_mma` 的定义。
+
+64 行版本的矩阵布局写着 `warpsPerCTA = [4, 1]`。四个 warp 沿行分工，同一行的最大值和指数和都能在一个 warp 内求出。
 
 32 行版本改成了 `[1, 4]`。同一行的分数分散在四个 warp 中，行归约需要交换数据。第二次矩阵乘法中，四个 warp 各算一部分输出列，每一部分又都要用到这一行的完整权重。沿第二个 `tt.dot` 的左操作数往前找，能看到权重经过 `ttg.local_alloc` 暂存在共享内存中，再按新布局读出。
 
-用 `cuobjdump -sass` 查看两个跳块版本，`BAR.SYNC.DEFER` 分别出现在 6 和 13 个静态位置。循环里的同一处可以执行多次，不能按这两个数相减估计多等了多少周期。缩小行块同时改变了读取次数和块内协作，仅凭这一对计时也无法拆出两者各自的代价。[第 5 章的驻留估算](../gpu/residency.md)只能回答能放下多少块，还要看每块到底做了多少工作。
+[64 行机器码节选](../../../../../examples/inference-kernels/attention/results/prefill-64.sass.txt)和 [32 行机器码节选](../../../../../examples/inference-kernels/attention/results/prefill-32.sass.txt)保留了所有 HMMA 和块同步指令的偏移。行数减半，每次循环里的矩阵工作也减半，静态 HMMA 从 64 处减到 32 处。`BAR.SYNC.DEFER` 却分别出现在 6 和 13 个静态位置。循环里的同一处可以执行多次，不能按这两个数相减估计多等了多少周期。缩小行块同时改变了读取次数和块内协作，仅凭这一对计时也无法拆出两者各自的代价。[第 5 章的驻留估算](../gpu/residency.md)只能回答能放下多少块，还要看每块到底做了多少工作。
+
+复现时先把 `TRITON_CACHE_DIR` 指向空目录，再运行 `attention/forward.py`。用 `runs/prefill-32-True.cubin` 的内容逐字节匹配缓存中的 `prefill.cubin`，取同目录的 `prefill.ttgir`，用 `cuobjdump -sass` 反汇编。两个版本的[输入、编译配置与二进制摘要](../../../../../examples/inference-kernels/attention/results/compilation.json)都随包提供。编译器变动后可以重复这套核对，布局和指令数也可能跟着变。

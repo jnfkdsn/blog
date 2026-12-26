@@ -1,21 +1,13 @@
 ---
-description: 从共享内存超限追到真实计算块，比较掩码构造、布局整理、普通提交和不同层数上的摊销。
-keywords: FlexAttention、Triton、Inductor、分块、编译成本、掩码复用
+description: 比较三条执行路径，分开掩码构造、布局整理、普通提交和不同层数上的摊销。
+keywords: FlexAttention、Triton、Inductor、滑窗、编译成本、掩码复用
 updated: 2026-12-26
 pageClass: compact-tables
 ---
 
-# FlexAttention 生成内核与专用分页内核的成本分界
+# 分页滑窗注意力的三种实现与 BlockMask 构建成本
 
-一张 `BlockMask` 有三行、三十三列大格。若每格恰好由一个线程块执行，顺序页应该启动 18 块，打散后 59 块。实际观察，两次主网格都是 `[12,1,16]`。要理解这件事，需要沿着程序从规则走进编译器生成的循环。
-
-## 三种块大小，三种不同的约束
-
-页池里每页容纳 16 个键，决定地址怎样翻译。掩码每格高宽都是 128，决定多少位置可以用一项元数据表示。真正矩阵运算一次处理多少行、多少列，还受片上容量约束。
-
-第一次用 `torch.compile(flex_attention, fullgraph=True, dynamic=False)`，本机 PyTorch 2.9 生成的默认候选查询高 128、键宽 64、三级流水。编译准备启动时报告需要 167936 字节共享内存，硬件上限 101376 字节。这是单块资源超限，释放模型权重也解决不了。
-
-[改用的配置](../../../../../examples/inference-kernels/attention/flex.py)保留掩码格大小，只指定 `BLOCK_M=32`、`BLOCK_N=64`、`num_stages=2`。一格沿行再分四份，沿列再分两份。在这一版本生成的前向中，每个线程块处理 32 行查询，384 行给出 12 个行块。另两维为一个框架批次和 16 个查询头。每块从相应的稀疏列表里取出要访问的列，网格尺寸没有体现内层循环长短。对照[模板代码](https://github.com/pytorch/pytorch/blob/0fabc3ba44823f257e70ce397d989c8de5e362c1/torch/_inductor/kernel/flex_attention.py)和[启动记录](../../../../../examples/inference-kernels/attention/results/flex.json)时，要从 `launch` 或 `score_launch` 中选实际注意力核，后者前面还有辅助启动。
+打散页以后，按物理列分块的模板要做三倍多的矩阵工作。滑动窗口在逻辑序列上却仍是一段连续区间。倘若先在逻辑序列上选块，等确定要读哪些位置之后再查页表，物理页的顺序还会这样影响计算量吗？
 
 ## 同一窗口规则下的三条执行路径
 

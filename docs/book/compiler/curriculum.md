@@ -4162,10 +4162,13 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 <details id="chapter-inference-kernels-11" class="outline-chapter" data-keys="">
 <summary><span>11</span><strong>从 cuBLASLt 到定制矩阵内核的选择</strong><small>正文</small></summary>
 <p class="chapter-points"><b>库能看见的输入</b>　布局、步长、对齐、精度、工作区和尾处理 · 候选算法与测量</p>
-<p class="chapter-points"><b>改一项实现</b>　用 Triton 改分块或分组顺序 · 用 CUTLASS 对照主循环与尾处理 · 预打包成本要摊到多少次调用</p>
+<p class="chapter-points"><b>内核选择与复用</b>　Triton 分组与 CUTLASS 分块 · 统一比较手写 CUDA、分段、模板和库 · 用留出形状检验选择 · 预打包的摊销</p>
 
 - 正文　[怎样向 cuBLASLt 描述投影并实测候选算法](../../book/courses/inference-kernels/matrix/library.md)
-- 正文　[Triton 分组、CUTLASS 主循环与预打包成本](../../book/courses/inference-kernels/matrix/selection.md)
+- 正文　[Triton 的任务顺序与 CUTLASS 的矩阵分块](../../book/courses/inference-kernels/matrix/selection.md)
+- 正文　[定制矩阵内核何时值得替代库实现](../../book/courses/inference-kernels/matrix/contest.md)
+- 正文　[矩阵内核的选择能否迁移到新的行数](../../book/courses/inference-kernels/matrix/transfer.md)
+- 正文　[合并 QKV 和门控投影，预打包权重多久能回本](../../book/courses/inference-kernels/matrix/packing.md)
 
 </details>
 
@@ -4185,7 +4188,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 <summary><span>13</span><strong>旋转位置编码与 KV 写入的地址计算</strong><small>正文</small></summary>
 <p class="chapter-points">相邻与分半旋转 · 位置、头编号和页内偏移 · QK 归一化的先后次序 · 向量化与非连续视图 · 写入融合后如何用下一次查询检查历史</p>
 
-- 正文　[RoPE 怎样配对通道，为什么要先做 QK 归一化](../../book/courses/inference-kernels/fusion/rotation.md)
+- 正文　[Qwen3 的 RoPE 通道配对与 QK 归一化顺序](../../book/courses/inference-kernels/fusion/rotation.md)
 - 正文　[从批内行号到 KV Cache 的物理写入地址](../../book/courses/inference-kernels/fusion/pages.md)
 - 正文　[用下一次真实查询区分 KV 错写和旋转舍入误差](../../book/courses/inference-kernels/fusion/consume.md)
 
@@ -4240,11 +4243,12 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 <details id="chapter-inference-kernels-18" class="outline-chapter" data-keys="">
 <summary><span>18</span><strong>FlashAttention-3 与 4 的异步流水和瓶颈变化</strong><small>正文</small></summary>
 <p class="chapter-points"><b>FlashAttention-3 与 Hopper</b>　线程束分工与 TMA 搬运 · WGMMA 与 Softmax 的重叠 · 缓冲区何时能覆盖</p>
-<p class="chapter-points"><b>FlashAttention-4 与 Blackwell</b>　累加结果与张量内存 · 指数吞吐、搬运和重缩放 · 从资源时序重推流水 · 用设备时序检验重叠和等待</p>
+<p class="chapter-points"><b>FlashAttention-4 与 Blackwell</b>　累加结果与张量内存 · 指数吞吐、搬运和重缩放 · 双查询块与 TMEM 生存期 · 对照源码交接和论文消融</p>
 
 - 正文　[Hopper 的 TMA 搬运、WGMMA 与共享内存缓冲](../../book/courses/inference-kernels/attention/hopper.md)
 - 正文　[FlashAttention-3 如何重叠矩阵运算与 Softmax](../../book/courses/inference-kernels/attention/overlap.md)
 - 正文　[FlashAttention-4 在 Blackwell 上怎样分配张量内存和指数计算](../../book/courses/inference-kernels/attention/blackwell.md)
+- 正文　[FlashAttention-4 的双查询块流水与 TMEM 生存期](../../book/courses/inference-kernels/attention/tmem.md)
 
 </details>
 
@@ -4262,12 +4266,13 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 <details id="chapter-inference-kernels-20" class="outline-chapter" data-keys="">
 <summary><span>20</span><strong>怎样为解码注意力选择更快的 Split-KV 分段数</strong><small>正文</small></summary>
 <p class="chapter-points"><b>固定输入改变分段</b>　强制选择与实际启动 · 段内计算、工作区和合并的代价 · 从局部统计量定位首个数值差异</p>
-<p class="chapter-points"><b>设计与检验分派策略</b>　PyTorch 默认选择与可行候选实测 · 时间模型与选择成本 · 用未参与拟合的形状检验收益和退化</p>
+<p class="chapter-points"><b>设计与检验分派策略</b>　PyTorch 默认选择与可行候选实测 · 时间模型与选择成本 · 用留出形状检验收益和退化 · 排序化简和含分派的整段计时</p>
 
-- 正文　[固定七条请求，强制改变 Split-KV 分段数](../../book/courses/inference-kernels/decoding/fixed.md)
+- 正文　[固定输入时，Split-KV 分段数怎样影响执行时间](../../book/courses/inference-kernels/decoding/fixed.md)
 - 正文　[从局部 LSE 重放合并，定位分段计算的数值差异](../../book/courses/inference-kernels/decoding/replay.md)
 - 正文　[从最长历史段、尾波与工作区建立选段模型](../../book/courses/inference-kernels/decoding/policy.md)
 - 正文　[用未参与拟合的形状检验选段收益和分派开销](../../book/courses/inference-kernels/decoding/heldout.md)
+- 正文　[如何把 Split-KV 时间预测器化成整数选段规则](../../book/courses/inference-kernels/decoding/integer.md)
 
 </details>
 
@@ -4294,11 +4299,12 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 
 <details id="chapter-inference-kernels-23" class="outline-chapter" data-keys="">
 <summary><span>23</span><strong>FlexAttention 的掩码表达与块稀疏执行</strong><small>正文</small></summary>
-<p class="chapter-points">score_mod 和 mask_mod 的语义 · 全空、全满和部分可见块 · BlockMask 构造与更新成本 · 将页映射带入索引 · 模板生成与专用内核的对照</p>
+<p class="chapter-points">score_mod 和 mask_mod 的语义 · 全空、全满和部分可见块 · BlockMask 构造与更新成本 · 将页映射带入索引 · 由生成循环推算指令并采集验证 · 模板生成与专用内核的对照</p>
 
 - 正文　[FlexAttention 的分数修改、可见性与分页坐标](../../book/courses/inference-kernels/decoding/flex.md)
 - 正文　[BlockMask 如何把可见位置变成可跳过的块](../../book/courses/inference-kernels/decoding/blockmask.md)
-- 正文　[FlexAttention 生成内核与专用分页内核的成本分界](../../book/courses/inference-kernels/decoding/templates.md)
+- 正文　[从 BlockMask 推导 FlexAttention 内层循环和矩阵指令数](../../book/courses/inference-kernels/decoding/counts.md)
+- 正文　[分页滑窗注意力的三种实现与 BlockMask 构建成本](../../book/courses/inference-kernels/decoding/templates.md)
 - 阶段实践三　[为共享前缀和滑窗追加实现一条可验证的注意力路径](../../book/courses/inference-kernels/decoding/practice.md)
 
 </details>
@@ -4416,7 +4422,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 
 <details id="chapter-inference-kernels-40" class="outline-chapter" data-keys="">
 <summary><span>40</span><strong>批次不变性与浮点归约的可复现性</strong><small>规划中</small></summary>
-<p class="chapter-points">同批重复、变批对齐与跨平台容差 · 固定分段、树形归约和原子更新 · 逐层排除索引错误 · 确定性实现的代价</p>
+<p class="chapter-points">同批重复、变批对齐与跨平台容差 · 固定分段、树形归约和原子更新 · 接续第 22 章的交叉替换，定位第一处层间偏差与后继分布变化 · 逐层排除索引错误 · 确定性实现的代价</p>
 
 </details>
 

@@ -32,6 +32,19 @@ def features(b,n,s,c):
             b*n/1024 if 1280*b*n > 32*2**20 else 0)
 
 
+def integer(b,n):
+    """Ordering only, for results/frozen.json. Do not reuse for another fit."""
+    blocks = (n+63)//64
+    best = (5*b+95)//96 * blocks
+    pick = 1
+    stop = min(16, LIMIT//(b*15*65*4))
+    for s in range(2,stop+1):
+        cost = ((5*b*s+95)//96) * ((blocks+s-1)//s)
+        if cost < best:
+            best,pick = cost,s
+    return pick
+
+
 def fit(records):
     import numpy as np
     rows=[(r['b'],r['n'],int(s),median(ts)) for r in records for s,ts in r['us'].items()]

@@ -9,7 +9,7 @@ pageClass: compact-tables
 import SplitTimes from './SplitTimes.vue'
 </script>
 
-# 固定七条请求，强制改变 Split-KV 分段数
+# 固定输入时，Split-KV 分段数怎样影响执行时间
 
 [第 7 章](../gpu/attention.md)的一次填充，让七条请求变成八条，注意力也从五段变成单段。能从这个现象判断“七条时直接用单段会更快”吗？
 

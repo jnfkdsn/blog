@@ -7,7 +7,7 @@ lib = ct.CDLL(str(ROOT / 'tiles.so'))
 lib.run.argtypes = [ct.c_int] + [ct.c_void_p]*4 + [ct.c_int]*6 + [ct.c_void_p]
 
 class Product:
-    def __init__(self, name, x, w, parts=1):
+    def __init__(self, name, x, w, parts=1, *, out=None, scratch=None):
         m,k = x.shape
         n,d = w.shape
         tiles = ((n+31)//32) * ((m+31)//32)
@@ -23,8 +23,13 @@ class Product:
             assert a.device.index==torch.cuda.current_device()
             assert a.dtype==(torch.float32 if kind<4 else torch.float16)
         self.x,self.w = x,w
-        self.y = torch.full((m,n),torch.nan,device=x.device)
-        self.tmp = torch.full((slots,1024),torch.nan,device=x.device)
+        def target(t, shape):
+            if t is None:
+                return torch.full(shape,torch.nan,device=x.device,dtype=torch.float32)
+            assert t.shape==shape and t.is_contiguous() and t.device==x.device and t.dtype==torch.float32
+            return t
+        self.y = target(out,(m,n))
+        self.tmp = target(scratch,(slots,1024))
         self.args = (kind,x.data_ptr(),w.data_ptr(),self.y.data_ptr(),self.tmp.data_ptr(),m,n,k,parts)
 
     def __call__(self, repeat=1, phase=0):

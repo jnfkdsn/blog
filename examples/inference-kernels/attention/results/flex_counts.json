@@ -1,0 +1,26 @@
+{
+  "calls": 8,
+  "samples": {
+    "linear": {
+      "dram__bytes_read.sum": 14879872,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 20742144,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 393216,
+      "sm__ctas_launched.sum": 1536,
+      "sm__inst_executed_pipe_tensor.sum": 4718592
+    },
+    "scatter": {
+      "dram__bytes_read.sum": 34926976,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 67117056,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 393216,
+      "sm__ctas_launched.sum": 1536,
+      "sm__inst_executed_pipe_tensor.sum": 15466496
+    },
+    "narrow": {
+      "dram__bytes_read.sum": 26664832,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 47898624,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 393216,
+      "sm__ctas_launched.sum": 1536,
+      "sm__inst_executed_pipe_tensor.sum": 11010048
+    }
+  }
+}
