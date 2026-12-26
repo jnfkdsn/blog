@@ -1,0 +1,3 @@
+NVIDIA GeForce RTX 4060 Laptop GPU sm_89  SMs 24  warp size 32
+per SM: threads 1536  blocks 24  registers 65536  shared bytes 102400
+driver reservation per block (bytes) 1024  L2 (bytes) 33554432

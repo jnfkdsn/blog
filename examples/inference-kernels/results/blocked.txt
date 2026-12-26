@@ -1,0 +1,14 @@
+NVIDIA GeForce RTX 4060 Laptop GPU 2.9.0+cu126 3.5.0
+offset stride warps variant group shared_B regs/thread last_row_mod32 scalar_sector_model
+0 256 1 default 4 0 16 0 (128, 32)
+0 256 1 generic 1 0 16 0 (32, 32)
+0 256 4 default 2 16 16 0 (64, 32)
+0 256 4 generic 1 16 16 0 (32, 32)
+1 256 1 default 1 0 16 4 (40, 33)
+1 256 1 generic 1 0 16 4 (40, 33)
+1 256 4 default 1 16 16 4 (40, 33)
+1 256 4 generic 1 16 16 4 (40, 33)
+1 257 1 default 1 0 16 0 (32, 32)
+1 257 1 generic 1 0 16 0 (32, 32)
+1 257 4 default 1 16 16 0 (32, 32)
+1 257 4 generic 1 16 16 0 (32, 32)

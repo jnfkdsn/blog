@@ -228,6 +228,7 @@ def main():
         "principles": ["same program, calls 2", "B [[0.5, 7.5], [3.5, 0.5]]"],
         "language-models": ["prefix / finished 1/2 1/8"],
         "inference": ["已知 8 KV 7", "选出 13"],
+        "inference-kernels": ["flash_fwd_splitkv_combine_kernel", "changed 686 of 7680"],
         "inference-rows": ["three ", "cache ", "boundary ", "no-start "],
         "hardware": ["y[3] before / after early overwrite = 16 24"],
         "gemm": ["TTGIR copies=0 ", "TTGIR copies=6 ", "PTX=9", "TTIR identical"],

@@ -38,6 +38,10 @@
 
 也可以直接读[从连续生成到并发请求](./paths/requests.md)。只需要会读向量和矩阵运算。用两层小模型算出一个新 token，再跟着第二条请求进来，区分真正保存的内容和提前分配的空间。无需先学编译器，也不要求先训练出自己的模型。
 
+## 从一次解码进入 GPU
+
+[大模型推理算子与 GPU 优化](../courses/inference-kernels/index.md)沿着同一层注意力找到[实际执行的内核](../courses/inference-kernels/gpu/trace.md)。从逐行归约开始，自己算[线程读到哪些地址](../courses/inference-kernels/gpu/layout.md)、[一个 SM 能放下多少块](../courses/inference-kernels/gpu/residency.md)，再用[两次计时](../courses/inference-kernels/gpu/scale.md)检验性能预测。[配套实验](../labs/index.md#inference-kernels)保留设备记录，也可在本地编译和改写。
+
 ## 换一条入口
 
 - **想拆开一层网络**　从[一次前向](../courses/workloads/decoder/forward.md)追踪一行输入。再看[旋转位置嵌入](../courses/language-models/transformer/position.md)怎样改变注意力打分，以及 [RMSNorm](../courses/language-models/transformer/residual.md)怎样调整残差流。

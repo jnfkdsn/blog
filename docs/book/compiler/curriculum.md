@@ -14,7 +14,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <span id="全书目录"></span>
 
-全书分 8 部，61 门课，共 948 个规划章题。展开课程看专题，点章名查看知识点和阅读材料。想从已有文章开始，可以[按课程阅读](../courses/index.md)，也可以从[方向首页](./index.md)选路线。
+全书分 8 部，62 门课，共 996 个规划章题。展开课程看专题，点章名查看知识点和阅读材料。想从已有文章开始，可以[按课程阅读](../courses/index.md)，也可以从[方向首页](./index.md)选路线。
 
 <CurriculumFinder />
 
@@ -3926,6 +3926,332 @@ Jaxpr、抽象求值与函数变换、StableHLO、XLA 高层优化与目标执�
 
 </details>
 
+<details id="course-inference-kernels" class="outline-course" data-keys="推理算子">
+<summary>大模型推理算子与 GPU 优化 <small>· 42 章</small></summary>
+
+GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态、MoE 和低精度的推导、实现与整轮验证　[进入课程](../courses/inference-kernels/index.md)
+
+<nav class="topic-jumps" aria-label="大模型推理算子与 GPU 优化的专题"><a href="#topic-inference-kernels-1">一次推理在 GPU 上怎样执行</a><a href="#topic-inference-kernels-2">矩阵乘法与小批量解码</a><a href="#topic-inference-kernels-3">逐行算子与融合边界</a><a href="#topic-inference-kernels-4">注意力的分块算法与硬件流水</a><a href="#topic-inference-kernels-5">变长解码、分页与可编程注意力</a><a href="#topic-inference-kernels-6">压缩历史与稀疏访问</a><a href="#topic-inference-kernels-7">递推状态、扫描与分块并行</a><a href="#topic-inference-kernels-8">MoE 路由与专家矩阵乘法</a><a href="#topic-inference-kernels-9">低精度表示与真实执行代价</a><a href="#topic-inference-kernels-10">在新负载和新设备上检验优化</a></nav>
+
+<p id="topic-inference-kernels-1" class="outline-topic"><span>一次推理在 GPU 上怎样执行</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
+
+<details id="chapter-inference-kernels-1" class="outline-chapter" data-keys="">
+<summary><span>1</span><strong>从一次解码追到 GPU 内核</strong><small>正文</small></summary>
+<p class="chapter-points"><b>模型调用</b>　预填充、单步与多行验证 · 有效输入与词表投影行 · 一层的张量形状和存储</p>
+<p class="chapter-points"><b>设备轨迹</b>　主机提交、流与内核 · 八条请求合批与分批时的内核选择 · 内核启动记录能解释哪些数值差异</p>
+
+- 正文　[解码一步，GPU 要读写哪些张量](../../book/courses/inference-kernels/gpu/decode.md)
+- 正文　[从 PyTorch 注意力调用追到 GPU 内核](../../book/courses/inference-kernels/gpu/trace.md)
+
+</details>
+
+<details id="chapter-inference-kernels-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>线程、线程块与 SM 的执行分工</strong><small>正文</small></summary>
+<p class="chapter-points"><b>给输出元素分配线程</b>　CUDA 启动与线程索引 · Triton 程序实例与块内元素 · 尾部谓词</p>
+<p class="chapter-points"><b>从线程束到指令</b>　活跃线程与分歧 · 线程块调度 · 就绪线程束与指令发射</p>
+
+- 正文　[从一行一个线程到一行一个线程块](../../book/courses/inference-kernels/gpu/threads.md)
+- 正文　[线程束怎样在 SM 上执行指令](../../book/courses/inference-kernels/gpu/issue.md)
+- 正文　[Triton 怎样把一行元素交给一组线程](../../book/courses/inference-kernels/gpu/block.md)
+
+</details>
+
+<details id="chapter-inference-kernels-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>从线程地址推导全局内存事务</strong><small>正文</small></summary>
+<p class="chapter-points">步长、首地址与向量宽度 · 一个 warp 访问哪些扇区 · 同样字节数下的错位与跨行 · 从生成指令核对元素归属 · 重复读取、L1、L2 与显存流量</p>
+
+- 正文　[从线程地址计算一次访存需要多少个扇区](../../book/courses/inference-kernels/gpu/sectors.md)
+- 正文　[从 Triton 布局和加载指令还原每个线程的地址](../../book/courses/inference-kernels/gpu/layout.md)
+
+</details>
+
+<details id="chapter-inference-kernels-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>片上数据共享与并行归约</strong><small>正文</small></summary>
+<p class="chapter-points">寄存器局部和 · shuffle 的参与集合 · 跨 warp 的共享内存与屏障 · bank 冲突和广播 · 非二次幂长度、空片与归约顺序 · 改变 num_warps 后核对归约代码</p>
+
+- 正文　[用 warp shuffle 合并线程的部分和](../../book/courses/inference-kernels/gpu/shuffle.md)
+- 正文　[跨 warp 归约如何使用共享内存和屏障](../../book/courses/inference-kernels/gpu/shared.md)
+
+</details>
+
+<details id="chapter-inference-kernels-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>资源限制、驻留与尾波</strong><small>正文</small></summary>
+<p class="chapter-points"><b>一个 SM 能接受几个块</b>　寄存器与分配粒度 · 共享内存、线程和块上限 · 占用率、溢出与延迟隐藏</p>
+<p class="chapter-points"><b>整个网格能否铺开</b>　并行任务不足 · 整波和尾波 · 长短任务的完工时间</p>
+
+- 正文　[一个 SM 能同时驻留多少个线程块](../../book/courses/inference-kernels/gpu/residency.md)
+- 正文　[网格规模、尾波与长短不一的任务](../../book/courses/inference-kernels/gpu/waves.md)
+
+</details>
+
+<details id="chapter-inference-kernels-6" class="outline-chapter" data-keys="">
+<summary><span>6</span><strong>GPU 计时、性能计数器与误差来源</strong><small>正文</small></summary>
+<p class="chapter-points">流内事件和端到端墙钟 · 预热、首次加载和测量扰动 · 从时间线识别拷贝、空隙与重叠 · PyTorch Profiler、Nsight Systems 与 NVTX · 从 CUDA 指令到 Nsight Compute 的全局加载、L2 与显存计数</p>
+
+- 正文　[GPU 计时里的执行时间、提交间隙与同步等待](../../book/courses/inference-kernels/gpu/timing.md)
+- 正文　[从 CPU 与 GPU 时间线定位内核之间的空隙](../../book/courses/inference-kernels/gpu/profiling.md)
+- 正文　[用 Nsight Compute 核对全局加载、L2 读取和显存流量](../../book/courses/inference-kernels/gpu/counters.md)
+
+</details>
+
+<details id="chapter-inference-kernels-7" class="outline-chapter" data-keys="">
+<summary><span>7</span><strong>用 Roofline 估计推理算子的时间下界</strong><small>正文</small></summary>
+<p class="chapter-points"><b>选定边界</b>　有效运算与实际发出的指令 · 算术强度与最低读写量 · 同精度同形状的带宽和算力校准</p>
+<p class="chapter-points"><b>模型的失效条件</b>　小网格、依赖链、特殊函数与提交开销 · 更换输入检验瓶颈解释 · 清缓存与应用复放 · 单次采样和连续区间的 L2 对照</p>
+
+- 正文　[Roofline 如何从运算量和访存量估计时间下界](../../book/courses/inference-kernels/gpu/roofline.md)
+- 正文　[把行数增加一半，归约时间会怎样变化](../../book/courses/inference-kernels/gpu/scale.md)
+- 正文　[用 Nsight Compute 测量连续运行时的 L2 缓存行为](../../book/courses/inference-kernels/gpu/cache.md)
+- 正文　[七条请求填充到八条，注意力为什么换了内核](../../book/courses/inference-kernels/gpu/attention.md)
+- 阶段实践一　[为变长输入实现逐行平方和](../../book/courses/inference-kernels/gpu/practice.md)
+
+</details>
+
+<p id="topic-inference-kernels-2" class="outline-topic"><span>矩阵乘法与小批量解码</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
+
+<details id="chapter-inference-kernels-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>线性层从 GEMV 到 GEMM 的复用变化</strong><small>规划中</small></summary>
+<p class="chapter-points">投影的 M、N、K 来自哪些模型维度 · 融合 QKV 和门控投影 · 权重、激活与输出流量 · 有效行与填充行 · 算术强度的交点</p>
+<p class="chapter-points"><b>直接实现</b>　逐输出点积与重复取数 · 从一行解码换到多行投影</p>
+
+</details>
+
+<details id="chapter-inference-kernels-9" class="outline-chapter" data-keys="">
+<summary><span>9</span><strong>从分块矩阵乘法到 Tensor Core 内核</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>从点积构造分块内核</b>　CTA 协作搬运与共享复用 · 线程级输出小块与多路累加 · 尾块与同步</p>
+<p class="chapter-points"><b>从线程到矩阵指令</b>　warp 分块与操作数片段 · 共享布局与指令约束 · 累加器分布</p>
+<p class="chapter-points"><b>从同步实现到流水</b>　生产、等待、消费和释放 · 多缓冲的资源上限 · 写回重排、类型转换和尾处理融合</p>
+
+</details>
+
+<details id="chapter-inference-kernels-10" class="outline-chapter" data-keys="">
+<summary><span>10</span><strong>小矩阵的 Split-K 与 Stream-K 调度</strong><small>规划中</small></summary>
+<p class="chapter-points">切输出维与切归约维 · 局部和、工作区及二次归约 · 按 K 迭代分配整网格工作 · 尾波、跨块依赖与确定性 · 找出增加并行度反而变慢的形状</p>
+
+</details>
+
+<details id="chapter-inference-kernels-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>从 cuBLASLt 到定制矩阵内核的选择</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>库能看见的输入</b>　布局、步长、对齐、精度、工作区和尾处理 · 候选算法与测量</p>
+<p class="chapter-points"><b>改一项实现</b>　用 Triton 改分块或分组顺序 · 用 CUTLASS 对照主循环与尾处理 · 预打包成本要摊到多少次调用</p>
+
+</details>
+
+<p id="topic-inference-kernels-3" class="outline-topic"><span>逐行算子与融合边界</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
+
+<details id="chapter-inference-kernels-12" class="outline-chapter" data-keys="">
+<summary><span>12</span><strong>残差连接、RMSNorm 与门控激活的融合</strong><small>规划中</small></summary>
+<p class="chapter-points">归约前后谁还需要原值 · 保留残差输出时的最低读写量 · 行宽超过片上空间时重读还是分段 · SwiGLU 的逐元素部分能否并入投影尾部</p>
+
+</details>
+
+<details id="chapter-inference-kernels-13" class="outline-chapter" data-keys="">
+<summary><span>13</span><strong>旋转位置编码与 KV 写入的地址计算</strong><small>规划中</small></summary>
+<p class="chapter-points">相邻与分半旋转 · 位置、头编号和页内偏移 · QK 归一化的先后次序 · 向量化与非连续视图 · 写入融合后如何用下一次查询检查历史</p>
+
+</details>
+
+<details id="chapter-inference-kernels-14" class="outline-chapter" data-keys="">
+<summary><span>14</span><strong>词表投影、归一化与采样的访存开销</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>所需输出决定计算范围</b>　末行选择、逐位置计分和候选验证 · 全词表写出与分片投影</p>
+<p class="chapter-points"><b>能保留哪些统计量</b>　目标分数和归一化常数 · 分块 Top-k 与并列规则 · 精确采样、截断和跨块合并的条件</p>
+
+</details>
+
+<p id="topic-inference-kernels-4" class="outline-topic"><span>注意力的分块算法与硬件流水</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
+
+<details id="chapter-inference-kernels-15" class="outline-chapter" data-keys="">
+<summary><span>15</span><strong>精确注意力的中间矩阵与 I/O 复杂度</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>计算图和存储模型</b>　分数与概率矩阵 · 输入输出的必需访问 · 两级存储中的分块上界</p>
+<p class="chapter-points"><b>下界的前提</b>　标准矩阵乘法、快存容量和头维 · 大小缓存的不同区间 · 单行精确解码的读写下界 · 返回注意力权重的代价</p>
+
+</details>
+
+<details id="chapter-inference-kernels-16" class="outline-chapter" data-keys="">
+<summary><span>16</span><strong>在线 Softmax 与分块注意力的合并公式</strong><small>规划中</small></summary>
+<p class="chapter-points">局部最大值、指数和与加权和 · 合并算子的单位元和结合律 · 已归一化输出与 LSE 的转换 · 整块不可见、整行为空和对数底 · 舍入误差的传播</p>
+
+</details>
+
+<details id="chapter-inference-kernels-17" class="outline-chapter" data-keys="flashattention">
+<summary><span>17</span><strong>FlashAttention 的循环次序与并行分工</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>从递推到实现</b>　片上容量约束 · 选择驻留的张量 · 因果对角与尾块</p>
+<p class="chapter-points"><b>FlashAttention-2</b>　沿查询行并行 · 切 K 与切 Q 的 warp 通信 · 延迟归一化 · 从标量参照写出分块前向</p>
+
+</details>
+
+<details id="chapter-inference-kernels-18" class="outline-chapter" data-keys="">
+<summary><span>18</span><strong>FlashAttention-3 与 4 的异步流水和瓶颈变化</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>FlashAttention-3 与 Hopper</b>　线程束分工与 TMA 搬运 · WGMMA 与 Softmax 的重叠 · 缓冲区何时能覆盖</p>
+<p class="chapter-points"><b>FlashAttention-4 与 Blackwell</b>　累加结果与张量内存 · 指数吞吐、搬运和重缩放 · 从资源时序重推流水</p>
+
+</details>
+
+<p id="topic-inference-kernels-5" class="outline-topic"><span>变长解码、分页与可编程注意力</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
+
+<details id="chapter-inference-kernels-19" class="outline-chapter" data-keys="split-kv">
+<summary><span>19</span><strong>GQA 解码的头间复用与 Split-KV 并行</strong><small>规划中</small></summary>
+<p class="chapter-points">一行查询能分给多少块 · 共享 KV 头与查询行打包 · 长历史的拆分和局部结果布局 · 额外的合并读写 · 从短历史到长历史选择切分数</p>
+
+</details>
+
+<details id="chapter-inference-kernels-20" class="outline-chapter" data-keys="">
+<summary><span>20</span><strong>批量变化如何影响 PyTorch Flash Attention 的内核选择与数值结果</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>从形状算出启动网格</b>　单步 GQA 的内部换维 · 候选分段与波次估计 · 用未见过的批量检验预测</p>
+<p class="chapter-points"><b>固定 Q、K、V 对照</b>　普通前向与分段合并 · 控制上游误差 · 七条请求填充至八条后的启动、用时与误差 · 从首层差异回到生成结果</p>
+
+</details>
+
+<details id="chapter-inference-kernels-21" class="outline-chapter" data-keys="">
+<summary><span>21</span><strong>变长分页注意力的索引与因果边界</strong><small>规划中</small></summary>
+<p class="chapter-points">查询行边界和 KV 页边界 · 右下对齐因果掩码 · 末页、共享前缀和离散物理页 · 收集后调用与原地按页读取 · 用错误分组检验参照</p>
+
+</details>
+
+<details id="chapter-inference-kernels-22" class="outline-chapter" data-keys="flashinfer">
+<summary><span>22</span><strong>FlashInfer 的批次计划、工作区和内核执行</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>沿源码读一条路径</b>　后端条件 · 长短请求分工和分段元数据 · 暂存、执行和合并</p>
+<p class="chapter-points"><b>计划的有效范围</b>　跨层复用 · 换批、换页和尾长变化 · 固定切分与图重放的不同条件</p>
+
+</details>
+
+<details id="chapter-inference-kernels-23" class="outline-chapter" data-keys="">
+<summary><span>23</span><strong>FlexAttention 的掩码表达与块稀疏执行</strong><small>规划中</small></summary>
+<p class="chapter-points">score_mod 和 mask_mod 的语义 · 全空、全满和部分可见块 · BlockMask 构造与更新成本 · 将页映射带入索引 · 模板生成与专用内核的对照</p>
+
+</details>
+
+<p id="topic-inference-kernels-6" class="outline-topic"><span>压缩历史与稀疏访问</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
+
+<details id="chapter-inference-kernels-24" class="outline-chapter" data-keys="">
+<summary><span>24</span><strong>MLA 的投影吸收与恢复键值的成本分界</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>两条等价路径</b>　低秩历史、解耦位置项和原始缩放 · 吸收到查询和输出的矩阵结合律</p>
+<p class="chapter-points"><b>哪些维度决定选择</b>　查询行、历史长度、潜在维和头数 · 新生成与常驻中间量 · 预填充和解码的分界</p>
+
+</details>
+
+<details id="chapter-inference-kernels-25" class="outline-chapter" data-keys="flashmla">
+<summary><span>25</span><strong>FlashMLA 的稠密解码与分段合并</strong><small>规划中</small></summary>
+<p class="chapter-points">从模型张量到实际缓存格式 · 头分组、页宽与类型限制 · 调度元数据和跨请求工作划分 · 单段直接写出与多段合并 · 用不支持的形状验证路径边界</p>
+
+</details>
+
+<details id="chapter-inference-kernels-26" class="outline-chapter" data-keys="">
+<summary><span>26</span><strong>稀疏注意力的索引生成与 FlashMLA 稀疏内核</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>谁决定读哪些位置</b>　索引得分、Top-k、重复与无效位 · 与原模型的等价条件</p>
+<p class="chapter-points"><b>不规则搬运</b>　逻辑位置到物理槽位 · 相同选择数下的局部性 · 独立版本的打包格式、附加缓存和执行限制</p>
+
+</details>
+
+<details id="chapter-inference-kernels-27" class="outline-chapter" data-keys="">
+<summary><span>27</span><strong>滑动窗口与压缩组的增量更新</strong><small>规划中</small></summary>
+<p class="chapter-points">环形缓冲和跨界窗口 · 尚未凑满的压缩组 · 原始与压缩历史并存 · 覆盖前最后一个读者 · 对分支、回退和下一次查询做边界检验</p>
+
+</details>
+
+<p id="topic-inference-kernels-7" class="outline-topic"><span>递推状态、扫描与分块并行</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
+
+<details id="chapter-inference-kernels-28" class="outline-chapter" data-keys="">
+<summary><span>28</span><strong>从线性递推到并行前缀扫描</strong><small>规划中</small></summary>
+<p class="chapter-points">仿射状态变换和保序复合 · 工作量、跨度与临时空间 · 选择性扫描和分段重置 · 稠密状态转移为何可能抵消并行收益</p>
+
+</details>
+
+<details id="chapter-inference-kernels-29" class="outline-chapter" data-keys="">
+<summary><span>29</span><strong>Mamba-2 的块内计算与跨块状态传递</strong><small>规划中</small></summary>
+<p class="chapter-points">半可分矩阵与因果分块 · 块内乘法、块末状态和跨块贡献 · 序列边界与变长块 · 增量更新还需保留的卷积历史</p>
+
+</details>
+
+<details id="chapter-inference-kernels-30" class="outline-chapter" data-keys="">
+<summary><span>30</span><strong>Gated DeltaNet 的三角求解与逐步更新内核</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>从 rank-one 更新到分块求解</b>　门控前缀积、残差与三角依赖 · 恢复每行输出和末态 · 下溢与重缩放</p>
+<p class="chapter-points"><b>沿 Flash Linear Attention 读代码</b>　块内计算、状态传播和输出 · 单步融合与原地覆盖 · 不完整块和请求复用</p>
+
+</details>
+
+<p id="topic-inference-kernels-8" class="outline-topic"><span>MoE 路由与专家矩阵乘法</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
+
+<details id="chapter-inference-kernels-31" class="outline-chapter" data-keys="">
+<summary><span>31</span><strong>从 Top-k 路由构造专家输入</strong><small>规划中</small></summary>
+<p class="chapter-points">路由对的计数、前缀和与散布 · 一条输入的多个副本 · 空专家与尾部对齐 · 逆置换、门控权重和确定性合并</p>
+
+</details>
+
+<details id="chapter-inference-kernels-32" class="outline-chapter" data-keys="">
+<summary><span>32</span><strong>专家负载分布与 Grouped GEMM 的并行度</strong><small>规划中</small></summary>
+<p class="chapter-points">有效行、预留容量与实际计算块 · 固定填充、分组调度和块稀疏表示 · 负载偏斜、整波与长尾 · 从路由直方图预测工作分配</p>
+<p class="chapter-points"><b>设计任务调度器</b>　静态映射 · 持久线程块与动态领取 · 任务粒度、领取代价和最后一个专家的完工时间</p>
+
+</details>
+
+<details id="chapter-inference-kernels-33" class="outline-chapter" data-keys="deepgemm">
+<summary><span>33</span><strong>DeepGEMM 的分组布局与设备调度</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>读一个 FP8 分组内核</b>　编码、分组尺度和累加语义 · 连续、前缀和与掩码布局 · 尺度与操作数地址</p>
+<p class="chapter-points"><b>调度与选型</b>　实际行数和预期行数 · 按块定位专家及权重 · 调度器与手写映射对照 · 无效位置、对齐约定与回退</p>
+
+</details>
+
+<details id="chapter-inference-kernels-34" class="outline-chapter" data-keys="">
+<summary><span>34</span><strong>MoE 整层执行中的重排、融合与等待</strong><small>规划中</small></summary>
+<p class="chapter-points">路由、门控投影、下投影与合并 · 同一排序能否跨两次乘法复用 · 重排和反向散布开销 · 专家批次分段到达时的就绪条件 · 交给专家并行课的输入</p>
+
+</details>
+
+<p id="topic-inference-kernels-9" class="outline-topic"><span>低精度表示与真实执行代价</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
+
+<details id="chapter-inference-kernels-35" class="outline-chapter" data-keys="">
+<summary><span>35</span><strong>权重量化的分组、打包与反量化矩阵乘法</strong><small>规划中</small></summary>
+<p class="chapter-points">对称与非对称编码 · INT4 位序、分组轴、尺度字节和尾部 · 融合解包与提前还原 · Marlin 的访存与工作划分 · 小批量交点</p>
+
+</details>
+
+<details id="chapter-inference-kernels-36" class="outline-chapter" data-keys="">
+<summary><span>36</span><strong>激活异常值与逐行动态量化</strong><small>规划中</small></summary>
+<p class="chapter-points">等价的通道缩放与校准范围 · SmoothQuant 的误差迁移 · 每行归约、量化和重读 · TileKernels 的尺度布局与设备分支 · INT8 乘加、溢出和精度回退</p>
+
+</details>
+
+<details id="chapter-inference-kernels-37" class="outline-chapter" data-keys="">
+<summary><span>37</span><strong>块缩放 FP8 与 FP4 矩阵内核</strong><small>规划中</small></summary>
+<p class="chapter-points">数值格式和饱和 · 尺度粒度及布局变换 · 沿归约维变化的尺度为何不能移到最后 · 分段累加、指令支持与模拟路径 · 回到专家矩阵乘法</p>
+
+</details>
+
+<details id="chapter-inference-kernels-38" class="outline-chapter" data-keys="低精度 kv">
+<summary><span>38</span><strong>低精度 KV Cache 的追加与注意力读取</strong><small>规划中</small></summary>
+<p class="chapter-points">键和值的量化轴 · 残留高精度区和跨页尺度组 · 逐步追加与重编码 · 融合解量化与中间张量 · 在固定显存下重算有效容量</p>
+
+</details>
+
+<details id="chapter-inference-kernels-39" class="outline-chapter" data-keys="">
+<summary><span>39</span><strong>从单层数值偏差追到生成质量</strong><small>规划中</small></summary>
+<p class="chapter-points">固定前缀和相同激活 · 分别替换权重、激活、历史与通信格式 · 异常层定位与选择性回退 · 分布距离、采样轨迹与任务指标 · 与实际调用路径核对</p>
+
+</details>
+
+<p id="topic-inference-kernels-10" class="outline-topic"><span>在新负载和新设备上检验优化</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
+
+<details id="chapter-inference-kernels-40" class="outline-chapter" data-keys="">
+<summary><span>40</span><strong>批次不变性与浮点归约的可复现性</strong><small>规划中</small></summary>
+<p class="chapter-points">同批重复、变批对齐与跨平台容差 · 固定分段、树形归约和原子更新 · 逐层排除索引错误 · 确定性实现的代价</p>
+
+</details>
+
+<details id="chapter-inference-kernels-41" class="outline-chapter" data-keys="">
+<summary><span>41</span><strong>从内核访存与流水推导硬件需求</strong><small>规划中</small></summary>
+<p class="chapter-points">分层流量、资源时序与实测上限 · 只改一个硬件参数的敏感性分析 · 另一代 GPU 或另一种加速器的指令、布局与回退 · 硬件预测怎样被推翻</p>
+
+</details>
+
+<details id="chapter-inference-kernels-42" class="outline-chapter" data-keys="">
+<summary><span>42</span><strong>替换一个推理算子并验证整层与整轮收益</strong><small>规划中</small></summary>
+<p class="chapter-points">在未调过的形状上预报分派和瓶颈 · 在实验副本改库的分段决策或自写内核的工作划分 · 保持历史和输出要求不变 · 计入计划与转换 · 判断整层和整轮是否值得采用</p>
+
+</details>
+
+</details>
+
 <details id="course-polyhedral" class="outline-course" data-keys="循环优化、多面体、Polyhedral、依赖分析、多面体编译、仿射调度、整数集合、调度树">
 <summary>循环变换与多面体编译 <small>· 10 章</small></summary>
 
@@ -7351,126 +7677,172 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 </details>
 
 <details id="course-inference-optimization" class="outline-course" data-keys="推理编译">
-<summary>推理优化与编译 <small>· 18 章</small></summary>
+<summary>推理图编译与运行时执行 <small>· 24 章</small></summary>
 
-算子选择、低精度、图分段、形状特化、CUDA Graph 与端到端验证
+有状态捕获、图分段、形状特化、算子计划、CUDA Graph、异步执行、部署与两轮全模型追踪
 
-<nav class="topic-jumps" aria-label="推理优化与编译的专题"><a href="#topic-inference-optimization-1">模型执行与算子选择</a><a href="#topic-inference-optimization-2">低精度执行与融合</a><a href="#topic-inference-optimization-3">从动态图到可重放程序</a><a href="#topic-inference-optimization-4">跨层优化的验证</a></nav>
+<nav class="topic-jumps" aria-label="推理图编译与运行时执行的专题"><a href="#topic-inference-optimization-1">从请求批次到模型执行</a><a href="#topic-inference-optimization-2">捕获有状态的动态推理程序</a><a href="#topic-inference-optimization-3">图分区、代码生成与实现选择</a><a href="#topic-inference-optimization-4">计划复用与 CUDA Graph 重放</a><a href="#topic-inference-optimization-5">多批次在途时的正确性与性能</a><a href="#topic-inference-optimization-6">部署选择与跨层验证</a></nav>
 
-<p id="topic-inference-optimization-1" class="outline-topic"><span>模型执行与算子选择</span><a href="#course-inference-optimization">回到课首 ↑</a></p>
+<p id="topic-inference-optimization-1" class="outline-topic"><span>从请求批次到模型执行</span><a href="#course-inference-optimization">回到课首 ↑</a></p>
 
 <details id="chapter-inference-optimization-1" class="outline-chapter" data-keys="">
-<summary><span>1</span><strong>一次前向的模型图与设备轨迹</strong><small>规划中</small></summary>
-<p class="chapter-points">解码器的输入和输出 · 宿主调度与图外采样 · 生成内核、库与专用算子 · 从调用次数识别重复工作</p>
+<summary><span>1</span><strong>从两轮请求到一份模型调用记录</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>请求进度</b>　命中前缀、新输入、待采样行与退出请求 · 请求身份、逻辑位置和批内行的对应</p>
+<p class="chapter-points"><b>一次完整前向</b>　模型主干、词表投影、采样和下一次提交 · 给定时间线上的主机与设备活动</p>
 
 </details>
 
 <details id="chapter-inference-optimization-2" class="outline-chapter" data-keys="">
-<summary><span>2</span><strong>推理 GEMM 的形状与实现选择</strong><small>规划中</small></summary>
-<p class="chapter-points">从矩阵向量积到矩阵乘法 · 小批量与归约并行 · 融合投影与权重重排 · 填充比例与有效吞吐</p>
+<summary><span>2</span><strong>持久状态、输入缓冲和可观察的写入</strong><small>规划中</small></summary>
+<p class="chapter-points">模型参数与 KV 页 · 形状、步长、存储偏移和别名 · 有效读写域、暂存区与失效行 · 通过后继调用识别静默覆盖</p>
 
 </details>
 
-<details id="chapter-inference-optimization-3" class="outline-chapter" data-keys="flashattention">
-<summary><span>3</span><strong>FlashAttention 的分块与在线归一化</strong><small>规划中</small></summary>
-<p class="chapter-points">注意力中间矩阵的访存代价 · 最大值与归一化因子的递推 · 因果分块与片上存储 · 与标准实现的数值比较</p>
+<details id="chapter-inference-optimization-3" class="outline-chapter" data-keys="">
+<summary><span>3</span><strong>从算子调用到流上的执行依赖</strong><small>规划中</small></summary>
+<p class="chapter-points">函数调用、启动与完成 · 库函数、定制算子和生成代码 · 流内顺序和跨流事件 · 依赖图、资源冲突与关键路径 · 多个调用共用一次提交时怎样读轨迹</p>
 
 </details>
 
-<details id="chapter-inference-optimization-4" class="outline-chapter" data-keys="split-kv">
-<summary><span>4</span><strong>变长解码与 Split-KV 并行</strong><small>规划中</small></summary>
-<p class="chapter-points">分页索引与序列边界 · 长历史的分段和归约 · GQA 的头间复用 · 并行度与中间结果开销</p>
+<p id="topic-inference-optimization-2" class="outline-topic"><span>捕获有状态的动态推理程序</span><a href="#course-inference-optimization">回到课首 ↑</a></p>
+
+<details id="chapter-inference-optimization-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>TorchDynamo 捕获的前向图与守卫</strong><small>规划中</small></summary>
+<p class="chapter-points">把一次 Python 前向交给后端 · FX 节点、图输入和模块参数 · 从日志恢复守卫 · 同一模型两次调用何时复用已有程序</p>
 
 </details>
 
-<details id="chapter-inference-optimization-5" class="outline-chapter" data-keys="flashinfer">
-<summary><span>5</span><strong>FlashInfer 的注意力计划与执行</strong><small>规划中</small></summary>
-<p class="chapter-points">保留页表的批次描述 · 计划生成与工作区 · 掩码和后端选择 · 批次变化后的计划更新</p>
+<details id="chapter-inference-optimization-5" class="outline-chapter" data-keys="">
+<summary><span>5</span><strong>断图、控制流与设备到主机的同步</strong><small>规划中</small></summary>
+<p class="chapter-points">Python 分支依赖哪些值 · 取回标量、图外采样和停止条件 · 断图前后的继续执行 · 用重复捕获、显式控制流或保留图外逻辑处理变化</p>
 
 </details>
-
-<p id="topic-inference-optimization-2" class="outline-topic"><span>低精度执行与融合</span><a href="#course-inference-optimization">回到课首 ↑</a></p>
 
 <details id="chapter-inference-optimization-6" class="outline-chapter" data-keys="">
-<summary><span>6</span><strong>权重量化与低比特矩阵乘法</strong><small>规划中</small></summary>
-<p class="chapter-points">分组、打包和尺度布局 · 反量化的位置 · 权重带宽与解包成本 · 小批量下的内核选择</p>
+<summary><span>6</span><strong>符号维度、形状约束与重新特化</strong><small>规划中</small></summary>
+<p class="chapter-points">行数、序列数和历史长度怎样进入程序 · 取整、整除与大小为一的维度 · 动态输出和数据相关约束 · 从失败守卫构造最小反例</p>
 
 </details>
 
 <details id="chapter-inference-optimization-7" class="outline-chapter" data-keys="">
-<summary><span>7</span><strong>激活量化与混合精度推理</strong><small>规划中</small></summary>
-<p class="chapter-points">异常通道与校准分布 · 逐 token 动态尺度 · 累加与输出精度 · 硬件支持和回退路径</p>
+<summary><span>7</span><strong>自定义注意力算子的缓存写入与副作用</strong><small>规划中</small></summary>
+<p class="chapter-points">从已有视图读取新 KV · 修改声明和抽象张量 · 图中没有返回值的写操作 · 函数式化后的状态输出与调用方责任</p>
 
 </details>
 
-<details id="chapter-inference-optimization-8" class="outline-chapter" data-keys="低精度 kv">
-<summary><span>8</span><strong>低精度 KV Cache 的读写内核</strong><small>规划中</small></summary>
-<p class="chapter-points">追加位置的尺度更新 · 残留高精度区 · 分页布局与向量读取 · 相同容量下的可用上下文</p>
+<p id="topic-inference-optimization-3" class="outline-topic"><span>图分区、代码生成与实现选择</span><a href="#course-inference-optimization">回到课首 ↑</a></p>
+
+<details id="chapter-inference-optimization-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>推理图的合法切分与边界代价</strong><small>规划中</small></summary>
+<p class="chapter-points">捕获中断、后端分区和重放分段 · 穿过切口的值、别名和依赖 · 中间张量物化与消失的融合机会 · 线性链最优切分及共享子图的反例 · 缓存写入跨过切口后还能否重排或消除</p>
 
 </details>
 
 <details id="chapter-inference-optimization-9" class="outline-chapter" data-keys="">
-<summary><span>9</span><strong>归一化、位置编码与算子融合</strong><small>规划中</small></summary>
-<p class="chapter-points">残差与 RMSNorm 的数据依赖 · RoPE 和 KV 写入 · 中间张量消除 · 寄存器压力与融合边界</p>
+<summary><span>9</span><strong>Inductor 的算子融合与生成代码</strong><small>规划中</small></summary>
+<p class="chapter-points">捕获图、分解图和包装函数 · 从依赖判断残差与归一化能否融合 · 在生成代码中定位循环、临时张量和启动 · 对照外部调用和状态回写 · 用下一轮读取检验变换</p>
 
 </details>
-
-<p id="topic-inference-optimization-3" class="outline-topic"><span>从动态图到可重放程序</span><a href="#course-inference-optimization">回到课首 ↑</a></p>
 
 <details id="chapter-inference-optimization-10" class="outline-chapter" data-keys="">
-<summary><span>10</span><strong>TorchDynamo 图捕获与推理图分段</strong><small>规划中</small></summary>
-<p class="chapter-points">守卫、断图和重编译 · 后端主动分区 · 自定义操作与副作用 · 图内外的状态依赖</p>
+<summary><span>10</span><strong>库调用、内核模板和定制算子的分派</strong><small>规划中</small></summary>
+<p class="chapter-points">一次投影为何走外部库 · 编译时模板选择与运行时再分派 · 工作区、布局转换和输出精度 · 改变一次形状后分辨重新编译与库内部换核</p>
 
 </details>
 
-<details id="chapter-inference-optimization-11" class="outline-chapter" data-keys="形状分桶">
-<summary><span>11</span><strong>动态形状特化与分桶</strong><small>规划中</small></summary>
-<p class="chapter-points">有效行数、历史长度和符号维 · 静态特化的复用域 · 分桶边界与填充代价 · 首次编译的摊销</p>
+<details id="chapter-inference-optimization-11" class="outline-chapter" data-keys="">
+<summary><span>11</span><strong>编译缓存、预热与冷启动的成本</strong><small>规划中</small></summary>
+<p class="chapter-points">前端守卫、图缓存、目标代码和调优记录 · 进程内复用、跨进程装载和版本失效 · 编译与加载的摊销条件 · 冷请求分位数和预热预算</p>
 
 </details>
 
-<details id="chapter-inference-optimization-12" class="outline-chapter" data-keys="">
-<summary><span>12</span><strong>Inductor 代码生成与库调用</strong><small>规划中</small></summary>
-<p class="chapter-points">分解、融合与调度 · 包装代码和外部库 · Triton 内核与启动参数 · 编译缓存的命中条件</p>
+<details id="chapter-inference-optimization-12" class="outline-chapter" data-keys="形状分桶">
+<summary><span>12</span><strong>动态批次的分桶与特化策略</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>选择哪些形状值得常驻</b>　从轨迹提取需求分布 · 填充、变体数量和首次成本 · 一维最优分桶与区间费用</p>
+<p class="chapter-points"><b>编译变体选择和运行时分派</b>　合法候选、常驻预算与分派信息 · 同样行数的不同最优实现 · 按余数特化与代价分派 · 七条请求是否值得填充至八条</p>
+<p class="chapter-points"><b>检验策略</b>　负载漂移、特征成本与淘汰条件 · 用未见请求复测</p>
 
 </details>
 
-<details id="chapter-inference-optimization-13" class="outline-chapter" data-keys="cuda graph">
-<summary><span>13</span><strong>CUDA Graph 捕获与重放</strong><small>规划中</small></summary>
-<p class="chapter-points">提交开销与重放收益 · 持久地址和可变内容 · 捕获安全与内存池 · 整图、分段和普通执行</p>
+<p id="topic-inference-optimization-4" class="outline-topic"><span>计划复用与 CUDA Graph 重放</span><a href="#course-inference-optimization">回到课首 ↑</a></p>
+
+<details id="chapter-inference-optimization-13" class="outline-chapter" data-keys="">
+<summary><span>13</span><strong>变长注意力的计划更新与工作区寿命</strong><small>规划中</small></summary>
+<p class="chapter-points">同一可执行程序下的不同页表 · 哪些变化要更新元数据、重排任务或重新分配 · 计划构造能否进入捕获 · 多层复用和在途计划并存</p>
 
 </details>
 
-<details id="chapter-inference-optimization-14" class="outline-chapter" data-keys="">
-<summary><span>14</span><strong>异步流水与主机设备重叠</strong><small>规划中</small></summary>
-<p class="chapter-points">准备下一批的输入依赖 · 流、事件和缓冲区寿命 · 结果回收与延迟采样 · 从时间线区分等待和隐藏</p>
+<details id="chapter-inference-optimization-14" class="outline-chapter" data-keys="cuda graph">
+<summary><span>14</span><strong>CUDA Graph 的流捕获、实例化与重放</strong><small>规划中</small></summary>
+<p class="chapter-points">一串启动如何成为设备执行图 · 节点参数和地址绑定 · 换存储与改内容的差异 · 实例化、上传和重复提交 · 参数更新与重新捕获的边界</p>
 
 </details>
 
-<p id="topic-inference-optimization-4" class="outline-topic"><span>跨层优化的验证</span><a href="#course-inference-optimization">回到课首 ↑</a></p>
-
-<details id="chapter-inference-optimization-15" class="outline-chapter" data-keys="">
-<summary><span>15</span><strong>变长验证与多分支执行</strong><small>规划中</small></summary>
-<p class="chapter-points">投机验证的候选行 · 合法填充与副作用 · 动态接受长度对重放的限制 · 回退后的可读状态</p>
+<details id="chapter-inference-optimization-15" class="outline-chapter" data-keys="执行重放">
+<summary><span>15</span><strong>整图、分段重放与普通执行的选择</strong><small>规划中</small></summary>
+<p class="chapter-points">捕获安全、动态任务数和图外操作 · 给定输入描述选择执行模式 · 分段间如何传值 · 空闲图、重放次数和提交成本 · 与框架编译分别开关 · 对读 vLLM 和 TensorRT-LLM 的图复用条件</p>
 
 </details>
 
 <details id="chapter-inference-optimization-16" class="outline-chapter" data-keys="">
-<summary><span>16</span><strong>异构后端的执行路径与精度</strong><small>规划中</small></summary>
-<p class="chapter-points">同一逻辑批次的硬件布局 · 设备专用算子与回退 · 格式转换及同步开销 · 误差与端到端差异</p>
+<summary><span>16</span><strong>图内存池与输出缓冲的复用条件</strong><small>规划中</small></summary>
+<p class="chapter-points">捕获期间的分配和持久地址 · 输出视图何时失效 · 图间共享内存池的顺序约束 · 高水位、碎片和常驻预算 · 两次重放覆盖前一轮结果的反例</p>
 
 </details>
 
+<p id="topic-inference-optimization-5" class="outline-topic"><span>多批次在途时的正确性与性能</span><a href="#course-inference-optimization">回到课首 ↑</a></p>
+
 <details id="chapter-inference-optimization-17" class="outline-chapter" data-keys="">
-<summary><span>17</span><strong>相邻两轮推理的全模型追踪</strong><small>规划中</small></summary>
-<p class="chapter-points"><b>两轮请求的进度表</b>　成员增删与批内位置 · 缓存映射和填充行</p>
-<p class="chapter-points"><b>一次完整的设备执行</b>　分图到设备调用的逐层对应 · 外部库和专用 Attention · 从 logits 到下一轮输入</p>
+<summary><span>17</span><strong>异步拷贝、流间事件与双缓冲</strong><small>规划中</small></summary>
+<p class="chapter-points">锁页内存和异步提交 · 下一批的输入依赖 · 用读写区间放置事件 · 从延迟推导最少缓冲份数 · 重叠、争用与时间线上的等待</p>
 
 </details>
 
 <details id="chapter-inference-optimization-18" class="outline-chapter" data-keys="">
-<summary><span>18</span><strong>前缀缓存与形状分桶的联合实验</strong><small>规划中</small></summary>
-<p class="chapter-points">原始配置与两项优化的四组对照 · 命中率和实际计算量 · 稳态收益与冷启动 · 到达分布变化后的服务指标</p>
+<summary><span>18</span><strong>混合批次的合法填充与结果回收</strong><small>规划中</small></summary>
+<p class="chapter-points">行表重排与真实输出索引 · 隐藏的 KV 写入、随机数消耗与归约参与者 · 独立废弃槽或掩码 · 取消后在途操作和旧结果归属</p>
+
+</details>
+
+<details id="chapter-inference-optimization-19" class="outline-chapter" data-keys="">
+<summary><span>19</span><strong>投机验证的动态接受长度与状态提交</strong><small>规划中</small></summary>
+<p class="chapter-points">验证树展开为行 · 候选掩码与静态上限 · 接受、拒绝和提前结束的写入集合 · 分离设备结果、可见进度与提交 · 固定随机输入核对后继分布</p>
+
+</details>
+
+<details id="chapter-inference-optimization-20" class="outline-chapter" data-keys="">
+<summary><span>20</span><strong>递推状态、专家路由与多模态输入的动态执行</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>状态更新</b>　逐步覆盖与回退所需的副本</p>
+<p class="chapter-points"><b>专家分派</b>　同形状的任务数与临时空间变化</p>
+<p class="chapter-points"><b>多模态输入</b>　变长视觉或语音前缀怎样进入解码器</p>
+<p class="chapter-points"><b>切换执行方式</b>　决定更新计划、切换变体或回退时要保留什么</p>
+
+</details>
+
+<p id="topic-inference-optimization-6" class="outline-topic"><span>部署选择与跨层验证</span><a href="#course-inference-optimization">回到课首 ↑</a></p>
+
+<details id="chapter-inference-optimization-21" class="outline-chapter" data-keys="">
+<summary><span>21</span><strong>导出、提前编译与推理引擎的形状范围</strong><small>规划中</small></summary>
+<p class="chapter-points">导出模型的输入约束和状态接口 · AOTInductor 的交付物 · TensorRT 的优化配置、执行上下文和插件边界 · 首次成本转移到何处 · 超出范围时如何处理</p>
+
+</details>
+
+<details id="chapter-inference-optimization-22" class="outline-chapter" data-keys="">
+<summary><span>22</span><strong>异构设备的布局转换、精度与回退代价</strong><small>规划中</small></summary>
+<p class="chapter-points">同一逻辑批次交给不同后端 · 算子能力与实际执行位置 · 跨设备搬运、格式重排与同步 · 首个偏离位置和整轮结果 · 能否迁移原有编译策略</p>
+
+</details>
+
+<details id="chapter-inference-optimization-23" class="outline-chapter" data-keys="">
+<summary><span>23</span><strong>从请求表到设备轨迹的两轮全模型追踪</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>逐层恢复调用</b>　形状、守卫、计划、分段和设备活动 · 词表取行、采样、输出与下一轮</p>
+<p class="chapter-points"><b>建立归因</b>　版本与调用者 · 对齐未捕获和重放的结果 · 每次只替换一项决策 · 哪一处变化影响关键路径</p>
+
+</details>
+
+<details id="chapter-inference-optimization-24" class="outline-chapter" data-keys="">
+<summary><span>24</span><strong>前缀缓存与形状分桶的联合实验</strong><small>规划中</small></summary>
+<p class="chapter-points">前缀命中后仍需计算的位置 · 单独开启和同时开启 · 差中之差与相同桶反例 · 分开核算首次、稳态、驻留与排队 · 换一组到达和长度分布检验结论</p>
 
 </details>
 

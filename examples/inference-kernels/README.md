@@ -1,0 +1,115 @@
+# 大模型推理算子与 GPU 优化 · 第 1–7 章
+
+解压后进入 `examples/inference-kernels`。起步只需 Python 3.10 或更高版本，下面的命令都在这个目录运行。计时和机器码是各自条件下的记录。
+
+```bash
+python3 trace.py
+python3 layout.py
+python3 report.py
+python3 report.py results/repeat.json
+python3 read_submit.py
+python3 read_nsys.py
+python3 read_counters.py
+python3 practice.py
+```
+
+- 第 1 章的 `trace.py` 读 `results/first.json`，从两段各自归零的时间线查 40 块和 40+8 块。只收录框架注意力、CUDA 提交、设备内核和同步事件，时间单位为微秒。权重来自 SmolLM2-360M，修订见 source 字段。沿用《大模型推理原理》拆组实验的受控编号序列。历史 2176 加新位置，首层输入固定。采集与结果拼接分开。无须下载模型或安装上一门课。
+- 第 2–4 章按顺序看 `rows.cu` 的 serial 与 row_sum，再看 `blocked.py`。`layout.py` 枚举标量指令的地址。可调用 `sectors(97,1,4,1)` 预测只读 97 列时触及多少个扇区。`results/o0_s256_w1_default` 等前缀依次标示起始偏移、行距、warp 数和特化。TTGIR 和 PTX 只将文件定位中的绝对路径改为文件名，`.sass.txt` 为机器指令转储。
+- 第 5 章看 `results/native.txt`，五列依次是 warp 数、额外动态共享字节、每线程寄存器、静态共享字节和每 SM 可驻留块数。预留额外字节只查询占用率接口。`results/blocked.txt` 是 Triton 版本的独立输出。
+- 第 6–7 章用 `report.py` 对照两个进程的原始样本。每个数组的两个数是每次启动摊到的事件微秒、同步墙钟微秒。内层重复次数见 repeat。copy 和 fma 是两个独立的校准程序。最后一列只计错位慢于对齐的配对数。第一次可以遮住末尾三行，先按 65536 行的结果预测 98304 行。
+
+## 在 GPU 上重做
+
+本轮环境为 Linux x86-64 / WSL2、Python 3.12、RTX 4060 Laptop、PyTorch 2.9.0+cu126、Triton 3.5.0，CUDA Toolkit 12.4.131。沿用推理编译实验的固定版本以便核对内核分派。CUDA 编译和指令转储需要 nvcc 与 cuobjdump，额外采集需要可用的 CUPTI。仅运行 `blocked.py` 不必编译 CUDA 示例。
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install torch==2.9.0 --index-url https://download.pytorch.org/whl/cu126
+python3 -m pip install triton==3.5.0
+python3 ../environments/check.py --profile kernels-gpu
+mkdir -p runs
+nvcc -arch=sm_89 device.cu -o runs/device
+runs/device
+nvcc -std=c++17 -O3 -arch=sm_89 -lineinfo -Xcompiler=-fPIC -shared rows.cu -o runs/rows.so
+python3 runner.py
+python3 blocked.py --dump
+cuobjdump -sass runs/o1_s256_w1_generic/row.cubin
+python3 bench.py > runs/local.json
+python3 report.py runs/local.json
+nvcc -std=c++17 -O3 -arch=sm_89 -lineinfo -Xcompiler=-fPIC -shared rotate.cu -o runs/cycle.so
+python3 rotate.py > runs/cycle.json
+```
+
+`rotate.py` 固定 4096 行轮换 1、4、8、16、32 份输入。`results/cycle1.json` 与 `results/cycle2.json` 的 samples 为每种份数下的 16 轮事件时间，单位为每次启动的微秒。可以在同一套编译选项下对两个共享库运行 `cuobjdump -sass` 核对 `row_sum<1>` 的机器代码。`results/device.txt` 对应 `device.cu` 的属性查询。
+
+检查可选版本用 `python3 ../environments/check.py --list` 查看当前工具提供的选项。选择其他设备时改成该 CUDA 工具链支持的目标架构，确认 PyTorch、Triton 和显卡驱动都支持它。不要把 sm_89 的寄存器、布局、占用上限或时间作为通过标准。输入只有一张卡，默认设备，当前流。`bench.py` 起步要求至少 1 GiB 可用显存，样本按正反次序成对取，每组 16 对。计时时单独运行，不要同时做剖析。
+
+```bash
+python3 trace.py --capture > runs/synthetic.json
+python3 trace.py runs/synthetic.json
+```
+
+`--capture` 保持相同形状，使用随机输入和指定的 Flash 后端。结果中 source 为 synthetic。注意力数值不应与模型样本比较。设备不支持这条路径时直接读存档。
+
+## 第 6 章的时间线与独立计时
+
+下列命令分开执行，分别用 PyTorch Profiler 和 Nsight Systems 采集，独立比较 16 次启动的同步墙钟。`runs/` 保留在本地。完整轨迹可能包含本机路径和环境信息，交给他人前先检查。
+
+```bash
+python3 submit.py time
+python3 submit.py kineto
+python3 read_submit.py runs/submit.json
+nsys profile --sample=none --cpuctxsw=none --trace=cuda,nvtx \
+  --capture-range=cudaProfilerApi --capture-range-end=stop \
+  -o runs/submit python3 submit.py trace
+nsys stats --report cuda_api_sum,cuda_gpu_kern_sum runs/submit.nsys-rep
+python3 read_nsys.py runs/submit.sqlite
+```
+
+`results/submit1.json` 与 `submit2.json` 是无采集器的两轮结果，wall_us 为一组 16 次提交到流同步返回的微秒数。`results/submission.json` 从 PyTorch 轨迹筛选，`results/nsys.json` 从 Nsight Systems 2026.1.3 的 SQLite 导出中筛选。两者的 api、gpu、sync 都存 [相对本组标记起点的纳秒数，持续纳秒数]。id 为当前进程内的关联号。读取器针对示例的单进程、单流和指定版本，若记录格式不同，先检查事件名、单位与 CUDA 设备轨道。早期版本若只有主机调用，可以直接读取存档。
+
+## 第 6–7 章的硬件计数
+
+实测环境是上述设备、WSL 驱动 617.71 和 Nsight Compute 2024.1.1。没有性能计数器权限可直接 `python3 read_counters.py`。复采时使用同一终端设置下列变量，输出名换成尚未使用的路径。指标名和区间能力因版本与设备而异。
+
+```bash
+l2=lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum
+l2=$l2,lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum
+m=l1tex__t_requests_pipe_lsu_mem_global_op_ld.sum
+m=$m,l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum
+m=$m,lts__t_sectors_srcunit_tex_op_read.sum,$l2,dram__bytes_read.sum
+ncu --kernel-name regex:row_sum --launch-count 1 --replay-mode kernel \
+    --cache-control all --clock-control none --metrics "$m" \
+    --export runs/aligned python3 one.py 0
+ncu -i runs/aligned.ncu-rep --print-units base --csv > runs/aligned.csv
+python3 read_counters.py runs/aligned.csv
+ncu --kernel-name regex:row_sum --launch-skip 64 --launch-count 1 \
+    --replay-mode application --cache-control none --clock-control none \
+    --metrics "$l2" --print-units base python3 probe_cycle.py 4
+ncu --replay-mode app-range --cache-control none --clock-control none \
+    --metrics "$l2" --print-units base python3 probe_cycle.py 4 --range
+```
+
+- `results/ncu.json` 是 26 份独立报告的计数摘录。保留了实际的指标名、整数和目标信息。各指标均为 `.sum`，分别以请求、32 字节扇区和字节计。前两条读取脚本的输入是程序轨迹，这里的输入是硬件报告。请勿将不同采集的时间戳或计数器逐次拼在一起。
+- `small` 对应 `one.py`。单 warp 行和，8 行满长。offset 按 FP32 元素计。第一轮先 0 后 1，第二轮相反，六项指标共三遍。读数包括行长。`--export` 保存的报告可用上述 `-i` 导出。`read_counters.py` 也能读同样格式的单条目标 CSV，使用英文列名和基本单位。
+- `working_set` 对应 `probe_cycle.py`。arrays 可选 1、4、8、16、32，每份 4 MiB。先运行 64 次。single 为第 65 次，flush 为同一位置将 `--cache-control` 改为 `all` 的单份对照，range 为标记内连续 160 次。只采两项 L2 读计数，每份报告实际只需一轮。每组检查最后的行和。不要将单次观测乘以 160 代替整段采集。
+
+## 可选的注意力对照
+
+`python3 seven.py` 使用随机 BF16 输入比较 7 条与填充至 8 条，设备需支持相应的 Flash SDPA、CUPTI 和 CUDA Graph。这里会核对计算路径、前七条结果以及第八条的写入，分别测量直接调用与图重放。`results/padding.txt`、`results/padding2.txt` 是真实首层的两份记录，末行 JSON 是按采集顺序排列的 32 对原始样本，每对按七条、八条保存，单位为每次调用的微秒。输入不同，数值差异也会不同。
+
+想用相同权重复采时，另取[推理原理的读者工程](https://github.com/jnfkdsn/blog/tree/main/examples/inference-systems)，按其中 [transfer 目录的第 50 章说明](https://github.com/jnfkdsn/blog/tree/main/examples/inference-systems/transfer)准备 `lm-hf581` 环境与本地 SmolLM2-360M 目录。修订 `f8027fd0eaeea54caa13c31d31b9fdc459c38b49`，读取前核对权重文件摘要。需要超过 3 GiB 空闲显存，不会在这里下载权重。下面将两个下载包各自的 `examples` 目录下的课程文件夹放到一起。也可通过 `--transfer` 指向另一工程的 `inference-systems/transfer`。
+
+```bash
+python3 ../environments/check.py --profile lm-hf581
+python3 seven.py --weights "$SMOL_DIR" --timeline > runs/first.json
+python3 trace.py runs/first.json
+python3 seven.py --weights "$SMOL_DIR"
+```
+
+上面的时间线比较八条和两组四条。最后一条命令会把第八项单独清零，比较七条与八条。图重放使用固定地址。结束前将第八项改为全一，检查这项确实参与了计算且另外七条输出不动。采集器、驱动和设备可能影响关联号、时长及分派，不能把参考时间写成断言。
+
+## 自己实现平方和
+
+新建 `mine.py`，定义 `run(x, lengths, out)`。用自己的 CUDA 或 Triton 内核把每行有效前缀的平方和写进 out。输入为任意一行 0 至 256 个有效元素、列步长 1 的 FP32 视图，lengths 为连续 int32，out 为连续 FP32，均已在同一 CUDA 设备上。保留输入。运行 `python3 practice.py --module mine`。检查器会改变首地址、行距、长度和无效列。读者还要补一组输入并核对自己的分工、资源预测和测量方法。小整数使这些特定样本可以逐项精确比较。

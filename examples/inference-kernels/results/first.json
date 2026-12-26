@@ -1,0 +1,194 @@
+{
+ "source": "SmolLM2-360M f8027fd0eaeea54caa13c31d31b9fdc459c38b49 layer 0",
+ "torch": "2.9.0+cu126",
+ "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+ "shapes": [
+  [
+   8,
+   15,
+   1,
+   64
+  ],
+  [
+   8,
+   5,
+   2177,
+   64
+  ],
+  [
+   8,
+   5,
+   2177,
+   64
+  ]
+ ],
+ "together": [
+  {
+   "t": 0.0,
+   "dur": 3494.929,
+   "name": "aten::scaled_dot_product_attention",
+   "correlation": null
+  },
+  {
+   "t": 3402.03,
+   "dur": 61.268,
+   "name": "cudaLaunchKernel",
+   "correlation": 47
+  },
+  {
+   "t": 3534.823,
+   "dur": 151.092,
+   "name": "flash_fwd_kernel",
+   "correlation": 47,
+   "grid": [
+    1,
+    8,
+    5
+   ],
+   "block": [
+    128,
+    1,
+    1
+   ],
+   "stream": 7,
+   "registers": 255
+  },
+  {
+   "t": 3570.895,
+   "dur": 116.614,
+   "name": "cudaDeviceSynchronize",
+   "correlation": 64
+  },
+  {
+   "t": 3717.797,
+   "dur": 1.152,
+   "name": "cudaDeviceSynchronize",
+   "correlation": 68
+  }
+ ],
+ "halves": [
+  {
+   "t": 0.0,
+   "dur": 2287.381,
+   "name": "aten::scaled_dot_product_attention",
+   "correlation": null
+  },
+  {
+   "t": 2201.536,
+   "dur": 33.795,
+   "name": "cudaLaunchKernel",
+   "correlation": 302
+  },
+  {
+   "t": 2237.646,
+   "dur": 21.782,
+   "name": "cudaLaunchKernel",
+   "correlation": 304
+  },
+  {
+   "t": 2273.209,
+   "dur": 47.569,
+   "name": "flash_fwd_splitkv_kernel",
+   "correlation": 302,
+   "grid": [
+    1,
+    2,
+    20
+   ],
+   "block": [
+    128,
+    1,
+    1
+   ],
+   "stream": 7,
+   "registers": 255
+  },
+  {
+   "t": 2316.827,
+   "dur": 143.756,
+   "name": "aten::scaled_dot_product_attention",
+   "correlation": null
+  },
+  {
+   "t": 2322.186,
+   "dur": 2.751,
+   "name": "flash_fwd_splitkv_combine_kernel",
+   "correlation": 304,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    128,
+    1,
+    1
+   ],
+   "stream": 7,
+   "registers": 58
+  },
+  {
+   "t": 2385.048,
+   "dur": 20.55,
+   "name": "cudaLaunchKernel",
+   "correlation": 379
+  },
+  {
+   "t": 2406.81,
+   "dur": 26.431,
+   "name": "cudaLaunchKernel",
+   "correlation": 381
+  },
+  {
+   "t": 2445.7,
+   "dur": 47.601,
+   "name": "flash_fwd_splitkv_kernel",
+   "correlation": 379,
+   "grid": [
+    1,
+    2,
+    20
+   ],
+   "block": [
+    128,
+    1,
+    1
+   ],
+   "stream": 7,
+   "registers": 255
+  },
+  {
+   "t": 2494.708,
+   "dur": 2.72,
+   "name": "flash_fwd_splitkv_combine_kernel",
+   "correlation": 381,
+   "grid": [
+    8,
+    1,
+    1
+   ],
+   "block": [
+    128,
+    1,
+    1
+   ],
+   "stream": 7,
+   "registers": 58
+  },
+  {
+   "t": 2503.406,
+   "dur": 6.101,
+   "name": "cudaDeviceSynchronize",
+   "correlation": 398
+  },
+  {
+   "t": 2534.485,
+   "dur": 1.704,
+   "name": "cudaDeviceSynchronize",
+   "correlation": 402
+  }
+ ],
+ "size": 7680,
+ "changed": 686,
+ "max_abs": 0.0001220703125
+}

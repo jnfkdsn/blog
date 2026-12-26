@@ -1,0 +1,359 @@
+{
+  "device": "GeForce RTX 4060 Laptop GPU",
+  "cc": "8.9",
+  "driver": "617.71",
+  "ncu": "2024.1.1.0",
+  "torch": "2.9.0+cu126",
+  "clock_control": "none",
+  "units": "request / sector / byte",
+  "small": [
+    {
+      "run": 1,
+      "offset": 0,
+      "kernel": "void row_sum<(int)1>(const float *, const int *, int, float *)",
+      "grid": "(8, 1, 1)",
+      "block": "(32, 1, 1)",
+      "counters": {
+        "dram__bytes_read.sum": 13312,
+        "l1tex__t_requests_pipe_lsu_mem_global_op_ld.sum": 72,
+        "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 264,
+        "lts__t_sectors_srcunit_tex_op_read.sum": 264,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 7,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 257
+      }
+    },
+    {
+      "run": 1,
+      "offset": 1,
+      "kernel": "void row_sum<(int)1>(const float *, const int *, int, float *)",
+      "grid": "(8, 1, 1)",
+      "block": "(32, 1, 1)",
+      "counters": {
+        "dram__bytes_read.sum": 145024,
+        "l1tex__t_requests_pipe_lsu_mem_global_op_ld.sum": 72,
+        "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 328,
+        "lts__t_sectors_srcunit_tex_op_read.sum": 272,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 14,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 258
+      }
+    },
+    {
+      "run": 2,
+      "offset": 1,
+      "kernel": "void row_sum<(int)1>(const float *, const int *, int, float *)",
+      "grid": "(8, 1, 1)",
+      "block": "(32, 1, 1)",
+      "counters": {
+        "dram__bytes_read.sum": 12928,
+        "l1tex__t_requests_pipe_lsu_mem_global_op_ld.sum": 72,
+        "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 328,
+        "lts__t_sectors_srcunit_tex_op_read.sum": 272,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 14,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 258
+      }
+    },
+    {
+      "run": 2,
+      "offset": 0,
+      "kernel": "void row_sum<(int)1>(const float *, const int *, int, float *)",
+      "grid": "(8, 1, 1)",
+      "block": "(32, 1, 1)",
+      "counters": {
+        "dram__bytes_read.sum": 12928,
+        "l1tex__t_requests_pipe_lsu_mem_global_op_ld.sum": 72,
+        "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 264,
+        "lts__t_sectors_srcunit_tex_op_read.sum": 264,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 7,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 257
+      }
+    }
+  ],
+  "working_set": [
+    {
+      "scope": "single",
+      "run": 1,
+      "arrays": 1,
+      "launches": 1,
+      "kernel": "void row_sum<(int)1>(const float *, const int *, int, float *)",
+      "grid": "(4096, 1, 1)",
+      "block": "(32, 1, 1)",
+      "counters": {
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 134300,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 0
+      }
+    },
+    {
+      "scope": "single",
+      "run": 1,
+      "arrays": 16,
+      "launches": 1,
+      "kernel": "void row_sum<(int)1>(const float *, const int *, int, float *)",
+      "grid": "(4096, 1, 1)",
+      "block": "(32, 1, 1)",
+      "counters": {
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 3443,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 131072
+      }
+    },
+    {
+      "scope": "single",
+      "run": 1,
+      "arrays": 8,
+      "launches": 1,
+      "kernel": "void row_sum<(int)1>(const float *, const int *, int, float *)",
+      "grid": "(4096, 1, 1)",
+      "block": "(32, 1, 1)",
+      "counters": {
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 14607,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 119924
+      }
+    },
+    {
+      "scope": "single",
+      "run": 1,
+      "arrays": 4,
+      "launches": 1,
+      "kernel": "void row_sum<(int)1>(const float *, const int *, int, float *)",
+      "grid": "(4096, 1, 1)",
+      "block": "(32, 1, 1)",
+      "counters": {
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 134076,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 232
+      }
+    },
+    {
+      "scope": "single",
+      "run": 1,
+      "arrays": 32,
+      "launches": 1,
+      "kernel": "void row_sum<(int)1>(const float *, const int *, int, float *)",
+      "grid": "(4096, 1, 1)",
+      "block": "(32, 1, 1)",
+      "counters": {
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 3428,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 131072
+      }
+    },
+    {
+      "scope": "flush",
+      "run": 1,
+      "arrays": 1,
+      "launches": 1,
+      "kernel": "void row_sum<(int)1>(const float *, const int *, int, float *)",
+      "grid": "(4096, 1, 1)",
+      "block": "(32, 1, 1)",
+      "counters": {
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 2956,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 131584
+      }
+    },
+    {
+      "scope": "single",
+      "run": 2,
+      "arrays": 32,
+      "launches": 1,
+      "kernel": "void row_sum<(int)1>(const float *, const int *, int, float *)",
+      "grid": "(4096, 1, 1)",
+      "block": "(32, 1, 1)",
+      "counters": {
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 3452,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 131072
+      }
+    },
+    {
+      "scope": "single",
+      "run": 2,
+      "arrays": 4,
+      "launches": 1,
+      "kernel": "void row_sum<(int)1>(const float *, const int *, int, float *)",
+      "grid": "(4096, 1, 1)",
+      "block": "(32, 1, 1)",
+      "counters": {
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 27392,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 107096
+      }
+    },
+    {
+      "scope": "single",
+      "run": 2,
+      "arrays": 8,
+      "launches": 1,
+      "kernel": "void row_sum<(int)1>(const float *, const int *, int, float *)",
+      "grid": "(4096, 1, 1)",
+      "block": "(32, 1, 1)",
+      "counters": {
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 3476,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 131072
+      }
+    },
+    {
+      "scope": "single",
+      "run": 2,
+      "arrays": 16,
+      "launches": 1,
+      "kernel": "void row_sum<(int)1>(const float *, const int *, int, float *)",
+      "grid": "(4096, 1, 1)",
+      "block": "(32, 1, 1)",
+      "counters": {
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 3431,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 131072
+      }
+    },
+    {
+      "scope": "single",
+      "run": 2,
+      "arrays": 1,
+      "launches": 1,
+      "kernel": "void row_sum<(int)1>(const float *, const int *, int, float *)",
+      "grid": "(4096, 1, 1)",
+      "block": "(32, 1, 1)",
+      "counters": {
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 126554,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 7744
+      }
+    },
+    {
+      "scope": "flush",
+      "run": 2,
+      "arrays": 1,
+      "launches": 1,
+      "kernel": "void row_sum<(int)1>(const float *, const int *, int, float *)",
+      "grid": "(4096, 1, 1)",
+      "block": "(32, 1, 1)",
+      "counters": {
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 2984,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 131584
+      }
+    },
+    {
+      "scope": "range",
+      "run": 1,
+      "arrays": 1,
+      "launches": 160,
+      "kernel": "range",
+      "grid": null,
+      "block": null,
+      "counters": {
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 21481287,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 5616
+      }
+    },
+    {
+      "scope": "range",
+      "run": 1,
+      "arrays": 4,
+      "launches": 160,
+      "kernel": "range",
+      "grid": null,
+      "block": null,
+      "counters": {
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 21298383,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 189520
+      }
+    },
+    {
+      "scope": "range",
+      "run": 1,
+      "arrays": 8,
+      "launches": 160,
+      "kernel": "range",
+      "grid": null,
+      "block": null,
+      "counters": {
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 18379996,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 3113456
+      }
+    },
+    {
+      "scope": "range",
+      "run": 1,
+      "arrays": 16,
+      "launches": 160,
+      "kernel": "range",
+      "grid": null,
+      "block": null,
+      "counters": {
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 541634,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 20972032
+      }
+    },
+    {
+      "scope": "range",
+      "run": 1,
+      "arrays": 32,
+      "launches": 160,
+      "kernel": "range",
+      "grid": null,
+      "block": null,
+      "counters": {
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 556389,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 20971520
+      }
+    },
+    {
+      "scope": "range",
+      "run": 2,
+      "arrays": 32,
+      "launches": 160,
+      "kernel": "range",
+      "grid": null,
+      "block": null,
+      "counters": {
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 556926,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 20971520
+      }
+    },
+    {
+      "scope": "range",
+      "run": 2,
+      "arrays": 16,
+      "launches": 160,
+      "kernel": "range",
+      "grid": null,
+      "block": null,
+      "counters": {
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 555600,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 20972032
+      }
+    },
+    {
+      "scope": "range",
+      "run": 2,
+      "arrays": 8,
+      "launches": 160,
+      "kernel": "range",
+      "grid": null,
+      "block": null,
+      "counters": {
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 19991384,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 1501636
+      }
+    },
+    {
+      "scope": "range",
+      "run": 2,
+      "arrays": 4,
+      "launches": 160,
+      "kernel": "range",
+      "grid": null,
+      "block": null,
+      "counters": {
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 20965916,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 524800
+      }
+    },
+    {
+      "scope": "range",
+      "run": 2,
+      "arrays": 1,
+      "launches": 160,
+      "kernel": "range",
+      "grid": null,
+      "block": null,
+      "counters": {
+        "lts__t_sectors_srcunit_tex_op_read_lookup_hit.sum": 21358196,
+        "lts__t_sectors_srcunit_tex_op_read_lookup_miss.sum": 131584
+      }
+    }
+  ]
+}

@@ -46,6 +46,7 @@ for (const course of [
   'language-models/generation', 'language-models/checkpoint', 'language-models/history', 'language-models/recurrence', 'language-models/experts',
   'language-models/depth', 'language-models/prediction', 'language-models/multimodal', 'language-models/deepseek',
   'language-models/research', 'shared',
+  'inference-kernels',
   'inference-systems',
   'tensor-algebra/coordinates', 'tensor-algebra/reconstruction', 'tensor-algebra/products', 'tensor-algebra/contractions', 'tensor-algebra/algebras',
   'compilation-principles/graphs', 'compilation-principles/tensors',

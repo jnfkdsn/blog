@@ -1,0 +1,23 @@
+.vp-doc .ker { --ac:var(--vp-c-brand-1);--tile:var(--vp-c-brand-soft);--text:var(--vp-c-text-1);--hint:var(--vp-c-text-2);--edge:var(--vp-c-divider);--amber:var(--vp-c-warning-1);--warm:var(--vp-c-warning-soft); margin:1.55em 0; font-size:14px;line-height:1.65;color:var(--text); font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ker .panel {background:var(--vp-c-bg);padding:16px;border:1px solid var(--edge);border-radius:12px}
+.ker .top,.ker .options,.ker .line {display:flex;align-items:center;gap:7px 12px;flex-wrap:wrap}
+.ker .top,.ker .line{justify-content:space-between}
+.ker .top{margin-bottom:12px;font-size:15px;font-weight:650}
+.ker .label{color:var(--hint);font-size:13px}
+.ker .line {margin:8px 0}
+.ker .options{gap:6px;margin:9px 0}
+.ker .options button,.ker select{border:1px solid var(--edge);background:var(--vp-c-bg-soft);padding:3px 10px;border-radius:7px;font-size:13px;min-height:33px;color:var(--text)}
+.ker button:focus-visible,.ker input:focus-visible,.ker select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.ker .options button[aria-pressed=true]{background:var(--tile);border-color:var(--ac);color:var(--ac);font-weight:600}
+.ker button {cursor:pointer}
+.ker input[type=range]{accent-color:var(--ac);flex:1;min-width:80px;max-width:100%}
+.ker .answer {background:var(--tile);padding:10px 12px;border-radius:6px;margin-top:13px}
+.ker figcaption {font-size:13px;color:var(--hint);line-height:1.65;margin:9px 2px}
+.ker .num {font-family:var(--vp-font-family-mono);font-weight:600;color:var(--ac)}
+.ker .strip{height:12px;background:var(--vp-c-bg-soft);position:relative;border-radius:4px}
+.ker .strip i{display:block;height:100%;background:var(--ac);border-radius:4px}
+.ker .note{margin:9px 0;color:var(--hint)}
+.ker .metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:11px 0}
+.ker .metrics span{background:var(--vp-c-bg-soft);border-radius:7px;padding:8px;text-align:center;color:var(--hint);font-size:13px}
+.ker .metrics b{display:block;color:var(--text);font-size:17px}
+@media(max-width:520px){.ker .panel{padding:11px}.ker .top{font-size:14px}.ker .options button{padding:4px 8px}}

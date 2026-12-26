@@ -211,6 +211,12 @@
     "command": "python3 run.py request",
     "expect": "第四轮选出 13，此时序列包含 8 个 token，KV Cache 只覆盖前 7 个位置。再运行 python3 run.py request --stop 198，第二轮就会结束。"
   },
+  "inference-kernels": {
+    "title": "大模型推理算子与 GPU 优化",
+    "include": ["inference-kernels"],
+    "command": "python3 trace.py",
+    "expect": "从同一层注意力找出一次 40 块的启动，再看每四条请求怎样分成 40 块计算和 8 块合并。两种分组的输出有 686 个分量不同。"
+  },
   "inference-rows": {
     "title": "独立实践 · 混批取行",
     "include": ["inference-systems/workshop"],

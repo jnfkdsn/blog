@@ -26,6 +26,7 @@
 | 函数返回后还能读到哪个 x | [程序语义](./programming-languages/semantics/) | `python3 examples.py --check` |
 | 一句话的前缀概率和结束概率 | [文本建模](./language-models/text/) | `python3 reports.py` |
 | 第四次选择后有多少格历史 | [大模型推理原理](./inference-systems/) | `python3 run.py request` |
+| 合批与拆组各启动了哪些内核 | [大模型推理算子与 GPU 优化](./inference-kernels/) | `python3 trace.py` |
 | 两个请求分别从哪一行取分 | [独立取行练习](./inference-systems/workshop/) | `python3 check.py --list` |
 | 在哪一层引入了异步搬运 | [Triton GEMM](./triton/gemm_pipeline/) | `python3 compare.py` |
 | 三次矩阵库调用怎样变成一次 | [Inductor](./pytorch-compiler/inductor/) | `python3 calls.py` |

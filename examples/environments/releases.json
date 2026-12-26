@@ -11,6 +11,7 @@
     "workloads": ["torch-cpu"],
     "language-models": ["py312", "torch-cpu", "hf-text", "hf-qwen", "lm-weights", "lm-qwen553", "lm-hf581", "lm-omni"],
     "inference": ["py310", "torch-cpu", "hf-qwen", "torch-gpu", "vllm-sync", "qwen3-gpu", "pages-gpu"],
+    "inference-kernels": ["py310", "kernels-gpu", "cuda", "lm-hf581"],
     "inference-rows": ["py310"],
     "gemm": ["py39", "triton", "torch-gpu"],
     "hardware": ["py39", "cuda"],
@@ -137,6 +138,12 @@
       "source": "https://github.com/triton-lang/triton/tree/c01b6774b1865984607d89d89d3a10833de92037",
       "llvm": "5f07f818b51b786b0a87b4e514882600ecba112f",
       "assemblers": {"ptxas": "12.9.86", "ptxas-blackwell": "13.3.33"}
+    },
+    "kernels-gpu": {
+      "label": "CUDA 行归约与注意力 · 推理原理第 50 章的 PyTorch",
+      "python": "3.12",
+      "packages": {"torch": "2.9.0+cu126", "triton": "3.5.0"},
+      "source": "https://github.com/pytorch/pytorch/tree/0fabc3ba44823f257e70ce397d989c8de5e362c1"
     },
     "torch-gpu": {
       "label": "PyTorch 2.14.1+cu126 · Triton 3.8.0",

@@ -174,6 +174,12 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 <LabEntry name="inference-rows" />
 
+### 大模型推理算子与 GPU 优化 {#inference-kernels}
+
+[从一层注意力开始](../courses/inference-kernels/gpu/trace.md)，只用标准库就可以读时间线、按指令枚举扇区和复算两次计时。使用 GPU 时，在同一组变长输入上运行 CUDA 与 Triton 归约，核对生成指令和资源限制。最后[自己实现逐行平方和](../courses/inference-kernels/gpu/practice.md)，用独立检查器检验尾部和错位。
+
+<LabEntry name="inference-kernels" />
+
 ## 编译系统与硬件专题
 
 ### TVM 与 Relax {#tvm}
