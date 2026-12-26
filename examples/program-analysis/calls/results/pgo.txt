@@ -1,0 +1,32 @@
+Ubuntu LLVM version 14.0.0
+training 612
+[  0, next,         97 ] (97.00%)
+[  0, twice,          3 ] (3.00%)
+used
+define dso_local i32 @apply(i32 (i32)* noundef %0, i32 noundef %1) #0 !prof !37 {
+  %3 = call i32 %0(i32 noundef %1), !prof !38
+  ret i32 %3
+}
+!37 = !{!"function_entry_count", i64 100}
+!38 = !{!"VP", i32 0, i64 100, i64 9139246809011047120, i64 97, i64 -4929062420463572052, i64 3}
+final
+define dso_local i32 @apply(i32 (i32)* noundef %0, i32 noundef %1) #0 !prof !37 {
+  %3 = icmp eq i32 (i32)* %0, @next
+  br i1 %3, label %if.true.direct_targ, label %if.false.orig_indirect, !prof !38
+
+if.true.direct_targ:                              ; preds = %2
+  %4 = call i32 @next(i32 noundef %1)
+  br label %if.end.icp
+
+if.false.orig_indirect:                           ; preds = %2
+  %5 = call i32 %0(i32 noundef %1)
+  br label %if.end.icp
+
+if.end.icp:                                       ; preds = %if.false.orig_indirect, %if.true.direct_targ
+  %6 = phi i32 [ %5, %if.false.orig_indirect ], [ %4, %if.true.direct_targ ]
+  ret i32 %6
+}
+!37 = !{!"function_entry_count", i64 100}
+!38 = !{!"branch_weights", i32 97, i32 3}
+plain train / shift 612 992
+final train / shift 612 992

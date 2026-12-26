@@ -1,0 +1,12 @@
+fn price(base: i32, fee: i32) -> i32 {
+    if fee < 1 { return base }
+    return base + fee
+}
+
+fn fixed(base: i32) -> i32 {
+    return price(base, 2)
+}
+
+fn variable(base: i32, fee: i32) -> i32 {
+    return price(base, fee)
+}

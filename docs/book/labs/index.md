@@ -60,6 +60,10 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [第 21–26 章手册](../../../examples/program-analysis/memory/README.md) · [指向与合一](../../../examples/program-analysis/memory/results/pointers.txt) · [约束换序](../../../examples/program-analysis/memory/results/order.txt) · [流敏感求解](../../../examples/program-analysis/memory/results/flow.txt) · [版本查询](../../../examples/program-analysis/memory/results/memory.txt) · [索引与循环](../../../examples/program-analysis/memory/results/gather.txt)
 
+[跨过程推理与静态信息的边界](../courses/program-analysis/summaries/effects.md)从调用图走到递归制表。把一次错误返回追到调用栈上，在 LLVM 中核对热目标和回退路径，再比较同一次发号后从头执行与从续点恢复的差别。最后[独立实现一项跨过程访问查询](../courses/program-analysis/specialization/practice.md)。
+
+[第 27–30 章手册](../../../examples/program-analysis/calls/README.md) · [调用串与返回](../../../examples/program-analysis/calls/results/contexts.txt) · [IFDS 记录](../../../examples/program-analysis/calls/results/ifds.txt) · [LLVM 值剖面](../../../examples/program-analysis/calls/results/pgo.txt) · [去优化](../../../examples/program-analysis/calls/results/resume.txt)
+
 <LabEntry name="program-analysis" />
 
 ### MLIR 与多层中间表示 {#mlir}

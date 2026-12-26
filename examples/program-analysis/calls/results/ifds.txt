@@ -1,0 +1,41 @@
+base returns ['main', 'relay'] path edges 17
+  A ['b', 'raw'] reached True
+  entry ['p'] reached True
+  exit ['ret'] reached True
+  B ['a', 'b', 'raw'] reached True
+  done ['a', 'raw'] reached True
+  end p ['ret']
+  end Λ ['Λ']
+  new summary A Λ raw a
+  new summary A Λ Λ Λ
+  new summary B Λ Λ Λ
+  new summary C p p ret
+  new summary C Λ Λ Λ
+source returns ['main', 'relay'] path edges 19
+  A ['b', 'raw'] reached True
+  entry ['p'] reached True
+  exit ['ret'] reached True
+  B ['a', 'b', 'raw'] reached True
+  done ['a', 'b', 'raw'] reached True
+  end p ['ret']
+  end Λ ['ret', 'Λ']
+no base returns [] path edges 8
+  A ['b', 'raw'] reached True
+  entry ['p'] reached True
+  exit [] reached False
+  B [] reached False
+  done [] reached False
+R base True path edges 30
+  C for p0 ['r2', 'r4', 'r6', 'r0']
+  p0 ['r0', 'r2', 'r4', 'r6']
+  p1 ['r1', 'r3', 'r5', 'r7']
+  done ['a0', 'a2', 'a4', 'a6', 'b1', 'b3', 'b5', 'b7'] reached True
+R base False path edges 5
+  C for p0 []
+  p0 []
+  p1 []
+  done [] reached False
+chain
+  new summary A Λ raw u
+  old summary B Λ u v
+  done ['v']

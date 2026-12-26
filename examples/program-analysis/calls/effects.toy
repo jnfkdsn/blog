@@ -1,0 +1,23 @@
+fn relay(left: [i32], right: [i32], n: i32) -> i32 {
+    return put(right, n)
+}
+
+fn ping(a: [i32], b: [i32], n: i32) -> i32 {
+    if n < 1 {
+        a[0] = 7
+        return b[1]
+    }
+    return pong(b, a, n - 1)
+}
+
+fn pong(a: [i32], b: [i32], n: i32) -> i32 {
+    return ping(a, b, n)
+}
+
+fn indexed(buf: [i32], pos: i32) -> i32 {
+    return buf[pos]
+}
+
+fn watch(n: i32) -> i32 {
+    return outside(n)
+}

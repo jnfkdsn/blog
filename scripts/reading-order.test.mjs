@@ -74,6 +74,10 @@ test('directory links to published sections and ranks introductory lessons above
     跨调用活跃性: 'placement/optimality', 次序无关性: 'unification/order', 流敏感指针分析: 'heap/flow',
     MemorySSA: 'memory-ssa/versions', 'Mod/Ref': 'memory-ssa/effects', DSE: 'accesses/dead',
     存储转发: 'accesses/forward', 索引复用: 'accesses/gather',
+    调用图: 'summaries/indirect', 效果摘要: 'summaries/effects', 调用串: 'contexts/strings',
+    可实现路径: 'contexts/balanced', IFDS: 'ifds/facts', 零事实: 'ifds/exploded',
+    制表算法: 'ifds/tabulation', IDE: 'ifds/ide', 函数特化: 'specialization/clone',
+    间接调用提升: 'specialization/promotion', 去优化: 'specialization/deopt',
   })) {
     const hits = filterDirectory(analyses, term).flatMap(([, courses]) => courses.flatMap(c => c.matches))
     assert(hits.some(m => m.link.endsWith('/' + path + '.html')), term)
@@ -454,6 +458,10 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'heap/sensitivity', 'heap/strong', 'heap/recency', 'heap/escape', 'heap/flow',
     'memory-ssa/effects', 'memory-ssa/versions', 'memory-ssa/build', 'memory-ssa/clobber', 'memory-ssa/llvm',
     'accesses/forward', 'accesses/gather', 'accesses/hoist', 'accesses/dead', 'accesses/buffers', 'accesses/async',
+    'summaries/effects', 'summaries/arguments', 'summaries/recursion', 'summaries/indirect', 'summaries/relations',
+    'contexts/returns', 'contexts/balanced', 'contexts/strings', 'contexts/memo',
+    'ifds/facts', 'ifds/exploded', 'ifds/sites', 'ifds/paths', 'ifds/tabulation', 'ifds/proof', 'ifds/cost', 'ifds/ide',
+    'specialization/clone', 'specialization/profile', 'specialization/promotion', 'specialization/guards', 'specialization/deopt', 'specialization/practice',
   ])
   order('tensor-algebra', [
     'axes/roles', 'axes/domain', 'axes/empty',

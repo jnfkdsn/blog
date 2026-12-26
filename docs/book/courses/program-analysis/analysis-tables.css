@@ -24,3 +24,9 @@
     white-space: nowrap;
   }
 }
+
+@media (max-width: 540px) {
+  .pa-results.pa-calls table :is(th, td):first-child { min-width: 3em; }
+  .pa-sites table :is(th, td):nth-child(2),
+  .pa-dispatch table :is(th, td):last-child { white-space: nowrap; }
+}

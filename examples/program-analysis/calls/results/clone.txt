@@ -1,0 +1,39 @@
+price
+A
+  lt t0.1 v1 1
+  br t0.1 B1 B2
+B1
+  ret v0
+B2
+  add t1.1 v0 v1
+  ret t1.1
+price2
+A
+  jump B2
+B2
+  add t1.1 v0 2
+  ret t1.1
+fixed
+A
+  invoke t0.1 price2 v0 2
+  ret t0.1
+variable
+A
+  invoke t0.1 price v0 v1
+  ret t0.1
+input 7 2
+  original price 9 [] ['A', 'B2']
+  guard price2 9 [] ['A', 'B2']
+  assume price2 9 [] ['A', 'B2']
+input 7 0
+  original price 7 [] ['A', 'B1']
+  guard price 7 [] ['A', 'B1']
+  assume price2 9 [] ['A', 'B2']
+input 2147483646 0
+  original price 2147483646 [] ['A', 'B1']
+  guard price 2147483646 [] ['A', 'B1']
+  assume price2 overflow [] ['A', 'B2']
+input 2147483646 2
+  original price overflow [] ['A', 'B2']
+  guard price2 overflow [] ['A', 'B2']
+  assume price2 overflow [] ['A', 'B2']

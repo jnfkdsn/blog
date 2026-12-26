@@ -40,6 +40,8 @@
 
 [指针和别名分析](../courses/program-analysis/locations/objects.md)研究不同的名字能否指向同一份存储。沿 [MemorySSA](../courses/program-analysis/memory-ssa/versions.md) 找到中途可能改写索引表的调用，再判断 [gather 能否复用旧索引](../courses/program-analysis/accesses/gather.md)。
 
+把程序拆成多个函数以后，既要知道[调用究竟改了哪里](../courses/program-analysis/summaries/arguments.md)，又不能[把结果交给另一个调用者](../courses/program-analysis/contexts/returns.md)。沿 [IFDS](../courses/program-analysis/ifds/facts.md) 的推导学会在递归里复用答案，再比较[静态特化](../courses/program-analysis/specialization/clone.md)与[根据剖面选择版本](../courses/program-analysis/specialization/promotion.md)。
+
 ## 深入一个系统
 
 - [TVM](../../notes/compile/tvm/index.md) 从模型、张量调度一路走到执行与源码修改。

@@ -1,0 +1,15 @@
+writers gather ping pong put relay
+ping R1[1] W0[0] | pong -
+ping R1[1] W0[0] | pong R1[1] W0[0]
+ping R0[1] R1[1] W0[0] W1[0] | pong R1[1] W0[0]
+ping R0[1] R1[1] W0[0] W1[0] | pong R0[1] R1[1] W0[0] W1[0]
+ping R0[1] R1[1] W0[0] W1[0] | pong R0[1] R1[1] W0[0] W1[0]
+gather R0[*] R1[0] W2[0]
+indexed R0[*]
+ping R0[1] R1[1] W0[0] W1[0]
+pong R0[1] R1[1] W0[0] W1[0]
+put W0[0]
+relay W1[0]
+watch -
+opaque relay ? gather ?
+declared relay W1[0] gather R0[*] R1[0] W2[0]

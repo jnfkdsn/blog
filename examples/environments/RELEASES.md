@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-26 程序分析与优化第 27–30 章
+
+[跨过程推理与静态信息的边界](../program-analysis/calls/README.md)使用 CPython 3.12.4、同包的教学编译器和指针分析工程。可选的间接调用提升实验使用 Ubuntu LLVM 14.0.0，采集一次目标分布，在训练和变化后的两组输入上运行提升前后的代码。未测耗时。
+
 ## 2026-12-26 程序分析与优化第 21–26 章
 
 [指针、别名与内存依赖](../program-analysis/memory/README.md)在 CPython 3.12.4 上对照两种指针分析、版本查询、逐字节覆盖与教学编译器的 SSA 改写。选做对照使用 [LLVM 14](../program-analysis/memory/results/llvm.txt) 和 [MLIR 20.1.8](../program-analysis/memory/results/buffers.mlir)。计时实验仅保留作者机器的观察，不以耗时作为通过条件。

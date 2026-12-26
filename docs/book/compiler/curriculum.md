@@ -1726,28 +1726,55 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-program-analysis-6" class="outline-topic"><span>跨过程推理与静态信息的边界</span><a href="#course-program-analysis">回到课首 ↑</a></p>
 
 <details id="chapter-program-analysis-27" class="outline-chapter" data-keys="过程间分析、跨过程分析、函数摘要">
-<summary><span>27</span><strong>调用图和摘要</strong><small>规划中</small></summary>
+<summary><span>27</span><strong>调用图和摘要</strong><small>正文</small></summary>
 <p class="chapter-points">实参、形参与返回值 · 可见副作用与缺少函数体的外部调用 · 间接调用和指向关系 · 递归分量中的联合不动点</p>
+
+- 正文　[函数调用的内存效果摘要](../../book/courses/program-analysis/summaries/effects.md)
+- 正文　[实参与形参之间的效果映射](../../book/courses/program-analysis/summaries/arguments.md)
+- 正文　[递归调用图的强连通分量与摘要不动点](../../book/courses/program-analysis/summaries/recursion.md)
+- 正文　[间接调用目标与指向关系的联合求解](../../book/courses/program-analysis/summaries/indirect.md)
+- 正文　[递归函数的输入输出关系与正常返回](../../book/courses/program-analysis/summaries/relations.md)
 
 </details>
 
 <details id="chapter-program-analysis-28" class="outline-chapter" data-keys="">
-<summary><span>28</span><strong>调用上下文与可实现路径</strong><small>规划中</small></summary>
+<summary><span>28</span><strong>调用上下文与可实现路径</strong><small>正文</small></summary>
 <p class="chapter-points">两个调用点之间的错误返回 · 栈匹配与尚未返回的调用 · 调用串、按输入记忆与函数摘要 · 上下文合并的代价</p>
+
+- 正文　[跨过程控制流图中的错误返回](../../book/courses/program-analysis/contexts/returns.md)
+- 正文　[可实现路径、配平路径和分支可行性](../../book/courses/program-analysis/contexts/balanced.md)
+- 正文　[有限调用串的截短与上下文合并](../../book/courses/program-analysis/contexts/strings.md)
+- 正文　[按入口事实记忆化与函数式摘要](../../book/courses/program-analysis/contexts/memo.md)
 
 </details>
 
 <details id="chapter-program-analysis-29" class="outline-chapter" data-keys="ifds、ide">
-<summary><span>29</span><strong>IFDS 与跨过程数据流求解</strong><small>规划中</small></summary>
+<summary><span>29</span><strong>IFDS 与跨过程数据流求解</strong><small>正文</small></summary>
 <p class="chapter-points"><b>从分配律到图可达性</b>　有限事实集 · 展开图与零事实 · 调用、返回和绕过调用</p>
 <p class="chapter-points"><b>递归制表</b>　路径边与摘要边 · 正确性与复杂度 · 不满足分配律的传递</p>
 <p class="chapter-points"><b>从 IFDS 到 IDE</b>　边函数、复合与合流</p>
 
+- 正文　[IFDS 的有限事实集与分配律](../../book/courses/program-analysis/ifds/facts.md)
+- 正文　[展开图与零事实，怎样表示一条传递](../../book/courses/program-analysis/ifds/exploded.md)
+- 正文　[传参、返回与绕过调用的局部事实](../../book/courses/program-analysis/ifds/sites.md)
+- 正文　[从配平路径到跨过程数据流解](../../book/courses/program-analysis/ifds/paths.md)
+- 正文　[路径边、摘要边与 IFDS 制表算法](../../book/courses/program-analysis/ifds/tabulation.md)
+- 正文　[递归制表的正确性与有限路径见证](../../book/courses/program-analysis/ifds/proof.md)
+- 正文　[IFDS 的终止性与立方时间界](../../book/courses/program-analysis/ifds/cost.md)
+- 正文　[从 IFDS 到 IDE，边上的值函数如何复合](../../book/courses/program-analysis/ifds/ide.md)
+
 </details>
 
 <details id="chapter-program-analysis-30" class="outline-chapter" data-keys="pgo">
-<summary><span>30</span><strong>函数特化与剖面反馈</strong><small>规划中</small></summary>
+<summary><span>30</span><strong>函数特化与剖面反馈</strong><small>正文</small></summary>
 <p class="chapter-points">内联、常量实参与版本复制 · 热度和静态保证 · 守卫、通用回退与覆盖范围 · 已有副作用时的去优化与状态恢复</p>
+
+- 正文　[常量实参、内联与函数特化](../../book/courses/program-analysis/specialization/clone.md)
+- 正文　[剖面反馈能估计收益，怎样保证版本选择正确](../../book/courses/program-analysis/specialization/profile.md)
+- 正文　[LLVM 怎样用值剖面提升间接调用](../../book/courses/program-analysis/specialization/promotion.md)
+- 正文　[守卫的位置与多版本的适用范围](../../book/courses/program-analysis/specialization/guards.md)
+- 正文　[去优化时怎样恢复控制位置、局部值与可见效果](../../book/courses/program-analysis/specialization/deopt.md)
+- 正文　[独立实践 · 跨过程访问查询与返回见证](../../book/courses/program-analysis/specialization/practice.md)
 
 </details>
 

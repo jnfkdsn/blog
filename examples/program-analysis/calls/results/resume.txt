@@ -1,0 +1,24 @@
+input 4 0 shared False
+  generic (('value', 14), (5, 0), (4,)) generic
+  early (('value', 14), (5, 0), (4,)) fast
+  late (('value', 14), (5, 0), (4,)) fast
+  restart (('value', 14), (5, 0), (4,)) fast
+  forget (('value', 14), (5, 0), (4,)) fast
+input 4 1 shared False
+  generic (('value', 24), (5, 1), (4,)) generic
+  early (('value', 24), (5, 1), (4,)) miss -> entry
+  late (('value', 24), (5, 1), (4,)) Frame(pc='lookup', ticket=4, index=1)
+  restart (('value', 25), (6, 1), (4, 5)) wrong -> entry
+  forget (('value', 25), (5, 1), (4,)) Frame(pc='lookup', ticket=5, index=1)
+input 4 3 shared False
+  generic (('bounds',), (5, 3), (4,)) generic
+  early (('bounds',), (5, 3), (4,)) miss -> entry
+  late (('bounds',), (5, 3), (4,)) Frame(pc='lookup', ticket=4, index=3)
+  restart (('bounds',), (6, 3), (4, 5)) wrong -> entry
+  forget (('bounds',), (5, 3), (4,)) Frame(pc='lookup', ticket=5, index=3)
+input 0 0 shared True
+  generic (('value', 20), (1,), (0,)) generic
+  early (('value', 20), (1,), (0,)) miss -> entry
+  late (('value', 20), (1,), (0,)) Frame(pc='lookup', ticket=0, index=1)
+  restart (('value', 31), (2,), (0, 1)) wrong -> entry
+  forget (('value', 21), (1,), (0,)) Frame(pc='lookup', ticket=1, index=1)
