@@ -48,7 +48,7 @@
   },
   "program-analysis": {
     "title": "程序分析与优化",
-    "include": ["program-analysis/dataflow", "program-analysis/abstract", "program-analysis/sparse", "program-analysis/placement", "traditional/toycc", "traditional/programs/scalar.toy"],
+    "include": ["program-analysis/dataflow", "program-analysis/abstract", "program-analysis/sparse", "program-analysis/placement", "program-analysis/memory", "traditional/comparisons/llvm/memory-join.ll", "traditional/toycc", "traditional/programs/scalar.toy"],
     "entryTitle": "第 1–5 章 · 路径、方程与固定点",
     "additionalEntries": [
       {
@@ -68,6 +68,12 @@
         "folder": "program-analysis/placement",
         "command": "python3 lab.py edges",
         "expect": "对照两次相同的溢出为何留下不同的调用记录。换用 lazy、sparse、hoist、stride，检查 PRE 的放置、读取外提和递推退出。"
+      },
+      {
+        "title": "第 21–26 章 · 指针、别名与内存依赖",
+        "folder": "program-analysis/memory",
+        "command": "python3 lab.py pointers",
+        "expect": "在 late 中查出动态加边遗漏的旧目标。用 heaps、memory 追踪堆对象和版本，运行 python3 gather.py 比较四种视图下的索引复用。"
       }
     ],
     "command": "python3 lab.py",

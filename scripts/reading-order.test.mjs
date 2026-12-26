@@ -69,6 +69,10 @@ test('directory links to published sections and ranks introductory lessons above
     部分冗余消除: 'placement/checked', 延迟代码移动: 'placement/earliest', SSAPRE: 'placement/rename',
     循环预头: 'motion/natural', 投机执行: 'motion/safety', 归纳变量消除: 'induction/elimination',
     强度削弱: 'induction/strength', 循环不变代码外提: 'motion/natural', 稀疏部分冗余消除: 'placement/rename',
+    别名分析: 'locations/bytes', Andersen: 'inclusion/rules', Steensgaard: 'unification/targets',
+    条件合一: 'unification/conditional', 强更新: 'heap/strong', 逃逸分析: 'heap/escape',
+    MemorySSA: 'memory-ssa/versions', 'Mod/Ref': 'memory-ssa/effects', DSE: 'accesses/dead',
+    存储转发: 'accesses/forward', 索引复用: 'accesses/gather',
   })) {
     const hits = filterDirectory(analyses, term).flatMap(([, courses]) => courses.flatMap(c => c.matches))
     assert(hits.some(m => m.link.endsWith('/' + path + '.html')), term)
@@ -443,6 +447,12 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'placement/checked', 'placement/critical', 'placement/boundaries', 'placement/earliest', 'placement/latest', 'placement/optimality', 'placement/loop-demand', 'placement/rename', 'placement/decisions',
     'motion/natural', 'motion/invariants', 'motion/safety', 'motion/loads', 'motion/maintenance',
     'induction/recurrences', 'induction/strength', 'induction/exits', 'induction/elimination', 'induction/cost', 'induction/practice',
+    'locations/objects', 'locations/points-to', 'locations/bytes', 'locations/unknown',
+    'inclusion/rules', 'inclusion/least', 'inclusion/replay', 'inclusion/cost', 'inclusion/cycles',
+    'unification/targets', 'unification/conditional', 'unification/recursive', 'unification/complexity', 'unification/compare',
+    'heap/sensitivity', 'heap/strong', 'heap/recency', 'heap/escape',
+    'memory-ssa/effects', 'memory-ssa/versions', 'memory-ssa/build', 'memory-ssa/clobber', 'memory-ssa/llvm',
+    'accesses/forward', 'accesses/gather', 'accesses/hoist', 'accesses/dead', 'accesses/buffers', 'accesses/async',
   ])
   order('tensor-algebra', [
     'axes/roles', 'axes/domain', 'axes/empty',

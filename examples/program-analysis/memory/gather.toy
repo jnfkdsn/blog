@@ -1,0 +1,14 @@
+fn put(dst: [i32], n: i32) -> i32 {
+    dst[0] = n
+    return 0
+}
+
+fn gather(data: [i32], idx: [i32], dst: [i32], n: i32) -> i32 {
+    var k: i32 = idx[0]
+    if k < 0 { return 0 }
+    if k < 3 {
+        put(dst, n)
+        return data[idx[0]]
+    }
+    return 0
+}

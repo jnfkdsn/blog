@@ -1,0 +1,44 @@
+fork
+  observed p=['a'] q=['b'] r=['a', 'b']
+  inclusion p=['a'] q=['b'] r=['a', 'b'] {'edges': 2, 'facts': 4, 'send': 2}
+  classes p=['a', 'b'] q=['a', 'b'] r=['a', 'b'] {'find': 26, 'union': 5}
+  *p vs *q NoAlias
+  *p vs *q MayAlias
+late
+  observed a=['b'] q=['a'] s=['a'] x=['b']
+  inclusion a=['b'] q=['a'] s=['a'] x=['b'] {'edges': 2, 'facts': 4, 'send': 1, 'indirect': 1, 'replay': 1}
+  classes a=['b'] q=['a'] s=['a'] x=['b'] {'find': 24, 'union': 4}
+edge s -> q old=[]
+fact a -> &b
+fact s -> &a
+fact q -> &a
+edge a -> x old=['b']
+fact x -> &b
+  no replay a=['b'] q=['a'] s=['a']
+store
+  observed a=['b', 'c'] p=['a'] x=['c'] y=['c']
+  inclusion a=['b', 'c'] p=['a'] x=['b', 'c'] y=['c'] {'facts': 6, 'indirect': 2, 'edges': 2, 'replay': 2, 'send': 2}
+  classes a=['b', 'c'] p=['a'] x=['b', 'c'] y=['b', 'c'] {'find': 30, 'union': 6}
+pending
+  inclusion p=['b'] r=['a', 'b'] {'edges': 1, 'facts': 3, 'send': 1}
+  classes p=['a', 'b'] r=['a', 'b'] {'find': 18, 'pending': 1, 'union': 4, 'wake': 1}
+  ['wait on T(p) for T(r)', 'join T(r) with a', 'join T(p) with b', 'join T(p) with T(r)', 'join T(b) with T(a)'] woken 1
+  eager p=['a', 'b'] r=['a', 'b']
+empty
+  inclusion r=['a'] {'edges': 1, 'facts': 1}
+  classes r=['a'] {'find': 10, 'pending': 1, 'union': 1}
+  ['wait on T(p) for T(r)', 'join T(r) with a'] woken 0
+  eager p=['a'] r=['a']
+cycle
+  observed p=['a', 'b'] q=['b'] s=['p'] t=['q']
+  inclusion p=['a', 'b'] q=['a', 'b'] s=['p'] t=['q'] {'edges': 2, 'facts': 6, 'send': 4}
+  classes p=['a', 'b'] q=['a', 'b'] s=['p'] t=['q'] {'find': 32, 'union': 6}
+  collapsed {'facts': 4}
+self
+  observed p=['p'] x=['p']
+  inclusion p=['p'] x=['p'] {'facts': 2, 'indirect': 2, 'edges': 2, 'replay': 2}
+  classes p=['p'] x=['p'] {'find': 18, 'union': 2}
+site
+  observed @S=['a', 'b'] p=['@S'] q=['@S'] v=['a'] w=['b'] x=['a']
+  inclusion @S=['a', 'b'] p=['@S'] q=['@S'] v=['a'] w=['b'] x=['a', 'b'] {'edges': 4, 'facts': 8, 'send': 5, 'indirect': 3, 'replay': 4}
+  classes @S=['a', 'b'] p=['@S'] q=['@S'] v=['a', 'b'] w=['a', 'b'] x=['a', 'b'] {'find': 50, 'union': 8}

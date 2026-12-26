@@ -56,6 +56,10 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [第 18–20 章手册](../../../examples/program-analysis/placement/README.md) · [稀疏放置记录](../../../examples/program-analysis/placement/results/sparse.txt) · [LLVM 后端对照](../../../examples/program-analysis/placement/results/backend.txt) · [独立实践 · 有失败风险的变换](../courses/program-analysis/induction/practice.md)
 
+第五组从指向集开始。对同一批程序比较包含与合一，再查合流和回边上谁可能改写一次读取。让两个视图共享底层数组，检查复用 [gather 的索引](../courses/program-analysis/accesses/gather.md)时会选中哪一行。
+
+[第 21–26 章手册](../../../examples/program-analysis/memory/README.md) · [指向与合一](../../../examples/program-analysis/memory/results/pointers.txt) · [版本查询](../../../examples/program-analysis/memory/results/memory.txt) · [索引与循环](../../../examples/program-analysis/memory/results/gather.txt)
+
 <LabEntry name="program-analysis" />
 
 ### MLIR 与多层中间表示 {#mlir}

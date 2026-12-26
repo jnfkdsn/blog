@@ -1645,42 +1645,77 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-program-analysis-5" class="outline-topic"><span>指针、别名与内存依赖</span><a href="#course-program-analysis">回到课首 ↑</a></p>
 
 <details id="chapter-program-analysis-21" class="outline-chapter" data-keys="别名分析">
-<summary><span>21</span><strong>存储对象与读写区域的抽象</strong><small>规划中</small></summary>
+<summary><span>21</span><strong>存储对象与读写区域的抽象</strong><small>正文</small></summary>
 <p class="chapter-points">位置、分配点、字段与数组段 · 访问起点和字节范围 · 可能别名、必然别名与部分重叠 · 未知来源与对象生命周期</p>
+
+- 正文　[存储对象、地址与生命周期](../../book/courses/program-analysis/locations/objects.md)
+- 正文　[从具体堆到分配点与指向集](../../book/courses/program-analysis/locations/points-to.md)
+- 正文　[访问宽度与字节区间的别名判定](../../book/courses/program-analysis/locations/bytes.md)
+- 正文　[字段、数组段与未知指针来源](../../book/courses/program-analysis/locations/unknown.md)
 
 </details>
 
 <details id="chapter-program-analysis-22" class="outline-chapter" data-keys="指针分析、指向分析、andersen">
-<summary><span>22</span><strong>Andersen 指针分析与包含约束</strong><small>规划中</small></summary>
+<summary><span>22</span><strong>Andersen 指针分析与包含约束</strong><small>正文</small></summary>
 <p class="chapter-points">取址、复制、间接读取和写入 · 动态增加包含边 · 新事实与旧约束的双向触发 · 差量传播与环合并 · 最小解和代价</p>
+
+- 正文　[Andersen 指针分析的四类包含约束](../../book/courses/program-analysis/inclusion/rules.md)
+- 正文　[包含约束的最小解与具体执行的覆盖证明](../../book/courses/program-analysis/inclusion/least.md)
+- 正文　[动态包含边与旧事实的补传播](../../book/courses/program-analysis/inclusion/replay.md)
+- 正文　[差量求解的正确性与传播次数的三次方上界](../../book/courses/program-analysis/inclusion/cost.md)
+- 正文　[包含图的强连通分量与在线环检测](../../book/courses/program-analysis/inclusion/cycles.md)
 
 </details>
 
 <details id="chapter-program-analysis-23" class="outline-chapter" data-keys="steensgaard">
-<summary><span>23</span><strong>Steensgaard 指针分析与合一</strong><small>规划中</small></summary>
+<summary><span>23</span><strong>Steensgaard 指针分析与合一</strong><small>正文</small></summary>
 <p class="chapter-points">位置类型与指向的目标 · 条件合一和待处理约束 · 并查集、递归结构与代表元 · 与包含法比较额外别名和工作量</p>
+
+- 正文　[Steensgaard 指针分析的目标等价类](../../book/courses/program-analysis/unification/targets.md)
+- 正文　[条件合一与待处理约束](../../book/courses/program-analysis/unification/conditional.md)
+- 正文　[间接读写、结构合一与递归指针](../../book/courses/program-analysis/unification/recursive.md)
+- 正文　[并查集实现与近线性求解代价](../../book/courses/program-analysis/unification/complexity.md)
+- 正文　[同一批别名查询上的精度与求解成本](../../book/courses/program-analysis/unification/compare.md)
 
 </details>
 
 <details id="chapter-program-analysis-24" class="outline-chapter" data-keys="强更新、逃逸分析">
-<summary><span>24</span><strong>分析敏感性、强更新与逃逸</strong><small>规划中</small></summary>
+<summary><span>24</span><strong>分析敏感性、强更新与逃逸</strong><small>正文</small></summary>
 <p class="chapter-points">流、字段与上下文敏感性 · 单元素指向集与唯一对象 · 强更新和弱更新 · 堆摘要、逃逸与栈上分配的条件</p>
+
+- 正文　[流、字段与上下文敏感性](../../book/courses/program-analysis/heap/sensitivity.md)
+- 正文　[强更新与弱更新的覆盖条件](../../book/courses/program-analysis/heap/strong.md)
+- 正文　[最近分配抽象与堆引用重命名](../../book/courses/program-analysis/heap/recency.md)
+- 正文　[逃逸分析、对象可达性与栈上分配](../../book/courses/program-analysis/heap/escape.md)
 
 </details>
 
 <details id="chapter-program-analysis-25" class="outline-chapter" data-keys="mod/ref、memoryssa">
-<summary><span>25</span><strong>调用效果与 MemorySSA</strong><small>可参阅</small></summary>
+<summary><span>25</span><strong>调用效果与 MemorySSA</strong><small>正文</small></summary>
 <p class="chapter-points">Mod/Ref 和未知调用 · MemoryDef、MemoryUse 与 MemoryPhi · 沿内存版本查找可能改写本次读取的定义 · 别名信息怎样改变查询结果</p>
+
+- 正文　[调用对一段内存的读写效果 · Mod/Ref](../../book/courses/program-analysis/memory-ssa/effects.md)
+- 正文　[MemorySSA 的版本图与内存合流](../../book/courses/program-analysis/memory-ssa/versions.md)
+- 正文　[从写入点和支配边界构造 MemorySSA](../../book/courses/program-analysis/memory-ssa/build.md)
+- 正文　[沿内存版本查找可能改写读取的定义](../../book/courses/program-analysis/memory-ssa/clobber.md)
+- 正文　[LLVM 14 的 MemorySSA 打印结果与调用属性](../../book/courses/program-analysis/memory-ssa/llvm.md)
 
 参阅　[别名、效果与内存依赖](../../notes/compile/mlir/compiler/analysis/alias_effects.md)
 
 </details>
 
 <details id="chapter-program-analysis-26" class="outline-chapter" data-keys="dse">
-<summary><span>26</span><strong>借助内存依赖消除读写</strong><small>可参阅</small></summary>
+<summary><span>26</span><strong>借助内存依赖消除读写</strong><small>正文</small></summary>
 <p class="chapter-points"><b>消除读取</b>　重复读取消除与存储转发 · gather 的索引重读和旧值复用</p>
 <p class="chapter-points"><b>删除写入</b>　所有后继路径上的无用写入 · 部分覆盖、异常与可见出口</p>
 <p class="chapter-points"><b>存储版本与生命周期</b>　重叠视图和张量旧值 · 异步任务的最后使用</p>
+
+- 正文　[存储转发与重复读取消除的不同证明](../../book/courses/program-analysis/accesses/forward.md)
+- 正文　[gather 的索引重读与范围检查能否同时消除](../../book/courses/program-analysis/accesses/gather.md)
+- 正文　[用访问范围证明循环加载可以外提](../../book/courses/program-analysis/accesses/hoist.md)
+- 正文　[无用写入消除的逐字节路径判据](../../book/courses/program-analysis/accesses/dead.md)
+- 正文　[张量旧值、重叠切片与原地缓冲化](../../book/courses/program-analysis/accesses/buffers.md)
+- 正文　[异步任务的最后使用与存储复用](../../book/courses/program-analysis/accesses/async.md)
 
 参阅　[One-Shot Bufferization 的决策](../../notes/compile/mlir/compiler/memory/one_shot.md) · [同一目标和坐标能保证什么](../../notes/compile/npu-ir/insert_slice_transfer.md#_5-1-相同的目标与坐标)
 

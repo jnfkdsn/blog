@@ -38,6 +38,8 @@
 
 若只有一路算过，[部分冗余消除](../courses/program-analysis/placement/checked.md)要为另一路找到合适的计算位置。到循环里，再区分[每轮都相同的值](../courses/program-analysis/motion/invariants.md)和[按固定步长变化的值](../courses/program-analysis/induction/recurrences.md)。
 
+[指针和别名分析](../courses/program-analysis/locations/objects.md)研究不同的名字能否指向同一份存储。沿 [MemorySSA](../courses/program-analysis/memory-ssa/versions.md) 找到中途可能改写索引表的调用，再判断 [gather 能否复用旧索引](../courses/program-analysis/accesses/gather.md)。
+
 ## 深入一个系统
 
 - [TVM](../../notes/compile/tvm/index.md) 从模型、张量调度一路走到执行与源码修改。

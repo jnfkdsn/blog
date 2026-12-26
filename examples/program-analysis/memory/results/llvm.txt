@@ -1,0 +1,139 @@
+=== ../../traditional/comparisons/llvm/memory-join.ll ===
+MemorySSA for function: read_after
+define i32 @read_after(i32* %a, i32* %b, i1 %change) {
+entry:
+; 1 = MemoryDef(liveOnEntry)
+  store i32 7, i32* %a, align 4
+  br i1 %change, label %write, label %join
+
+write:                                            ; preds = %entry
+; 2 = MemoryDef(1)
+  store i32 9, i32* %b, align 4
+  br label %join
+
+join:                                             ; preds = %write, %entry
+; 3 = MemoryPhi({entry,1},{write,2})
+; MemoryUse(3) MayAlias
+  %v = load i32, i32* %a, align 4
+  ret i32 %v
+}
+MemorySSA for function: separate
+define i32 @separate(i32* noalias %a, i32* %b, i1 %change) {
+entry:
+; 1 = MemoryDef(liveOnEntry)
+  store i32 7, i32* %a, align 4
+  br i1 %change, label %write, label %join
+
+write:                                            ; preds = %entry
+; 2 = MemoryDef(1)
+  store i32 9, i32* %b, align 4
+  br label %join
+
+join:                                             ; preds = %write, %entry
+; 3 = MemoryPhi({entry,1},{write,2})
+; MemoryUse(1) MayAlias
+  %v = load i32, i32* %a, align 4
+  ret i32 %v
+}
+; ModuleID = '<stdin>'
+source_filename = "<stdin>"
+
+define i32 @read_after(i32* %a, i32* %b, i1 %change) {
+entry:
+  store i32 7, i32* %a, align 4
+  br i1 %change, label %write, label %join
+
+write:                                            ; preds = %entry
+  store i32 9, i32* %b, align 4
+  %v.pre = load i32, i32* %a, align 4
+  br label %join
+
+join:                                             ; preds = %write, %entry
+  %v = phi i32 [ %v.pre, %write ], [ 7, %entry ]
+  ret i32 %v
+}
+
+define i32 @separate(i32* noalias %a, i32* %b, i1 %change) {
+entry:
+  store i32 7, i32* %a, align 4
+  br i1 %change, label %write, label %join
+
+write:                                            ; preds = %entry
+  store i32 9, i32* %b, align 4
+  br label %join
+
+join:                                             ; preds = %write, %entry
+  ret i32 7
+}
+=== calls.ll ===
+MemorySSA for function: reader
+define i32 @reader() {
+entry:
+; 1 = MemoryDef(liveOnEntry)
+  store i32 7, i32* @cell, align 4
+; MemoryUse(1) MayAlias
+  call void @look()
+; MemoryUse(1) MustAlias
+  %v = load i32, i32* @cell, align 4
+  ret i32 %v
+}
+MemorySSA for function: writer
+define i32 @writer() {
+entry:
+; 1 = MemoryDef(liveOnEntry)
+  store i32 7, i32* @cell, align 4
+; 2 = MemoryDef(1)
+  call void @put()
+; MemoryUse(2) MayAlias
+  %v = load i32, i32* @cell, align 4
+  ret i32 %v
+}
+MemorySSA for function: unknown
+define i32 @unknown() {
+entry:
+; 1 = MemoryDef(liveOnEntry)
+  store i32 7, i32* @cell, align 4
+; 2 = MemoryDef(1)
+  call void @opaque()
+; MemoryUse(2) MayAlias
+  %v = load i32, i32* @cell, align 4
+  ret i32 %v
+}
+; ModuleID = '<stdin>'
+source_filename = "<stdin>"
+
+@cell = external global i32
+
+; Function Attrs: readonly
+declare void @look() #0
+
+; Function Attrs: writeonly
+declare void @put() #1
+
+declare void @opaque()
+
+define i32 @reader() {
+entry:
+  store i32 7, i32* @cell, align 4
+  call void @look()
+  ret i32 7
+}
+
+define i32 @writer() {
+entry:
+  store i32 7, i32* @cell, align 4
+  call void @put()
+  %v = load i32, i32* @cell, align 4
+  ret i32 %v
+}
+
+define i32 @unknown() {
+entry:
+  store i32 7, i32* @cell, align 4
+  call void @opaque()
+  %v = load i32, i32* @cell, align 4
+  ret i32 %v
+}
+
+attributes #0 = { readonly }
+attributes #1 = { writeonly }

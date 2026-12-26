@@ -1,0 +1,46 @@
+guarded branch only
+A
+  addr t0.1 v1 0
+  load t1.1 t0.1
+  set v4.1 t1.1
+  lt t2.1 v4.1 0
+  br t2.1 B1 B2
+B1
+  ret 0
+B2
+  lt t3.1 v4.1 3
+  br t3.1 B3 B4
+B3
+  invoke t4.1 put v2 v3
+  addr t5.1 v1 0
+  set t6.1 v4.1
+  addr t7.1 v0 t6.1
+  load t8.1 t7.1
+  ret t8.1
+B4
+  ret 0
+separate whole True slots True
+  0 -> 1 original/blind/guarded 10 10 10
+  0 -> 3 original/blind/guarded 10 10 10
+partial whole False slots True
+  0 -> 1 original/blind/guarded 10 10 10
+  0 -> 3 original/blind/guarded 10 10 10
+same whole False slots False
+  0 -> 1 original/blind/guarded 20 10 20
+  0 -> 3 original/blind/guarded bounds 10 bounds
+empty whole False slots False
+  0 -> 1 original/blind/guarded bounds bounds bounds
+  0 -> 3 original/blind/guarded bounds bounds bounds
+100 cases, mismatches for blind reuse: {'missed bounds': 6, 'wrong row': 6}
+loop separate base ((3, (7, 7, 7), ((7, 8, 2), (7, 8, 2))), 3)
+loop separate guarded ((3, (7, 7, 7), ((7, 8, 2), (7, 8, 2))), 1)
+loop separate blind ((3, (7, 7, 7), ((7, 8, 2), (7, 8, 2))), 1)
+loop partial base ((3, (7, 7, 7), ((7, 2, 9), (7, 2, 9))), 3)
+loop partial guarded ((3, (7, 7, 7), ((7, 2, 9), (7, 2, 9))), 1)
+loop partial blind ((3, (7, 7, 7), ((7, 2, 9), (7, 2, 9))), 1)
+loop same base ((3, (7, 0, 1), ((2, 8, 9), (2, 8, 9))), 3)
+loop same guarded ((3, (7, 0, 1), ((2, 8, 9), (2, 8, 9))), 3)
+loop same blind ((3, (7, 7, 7), ((2, 8, 9), (2, 8, 9))), 1)
+loop empty base (('bounds', (7,), ((7, 8, 9), (7, 8, 9))), 1)
+loop empty guarded (('bounds', (7,), ((7, 8, 9), (7, 8, 9))), 1)
+loop empty blind (('bounds', (7,), ((7, 8, 9), (7, 8, 9))), 1)

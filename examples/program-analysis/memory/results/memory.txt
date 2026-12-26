@@ -1,0 +1,31 @@
+one source sets q/defs/replacement/readings ['b'] ['d:A'] 7 [7, 7]
+one source classes q/defs/replacement/readings ['b'] ['d:A'] 7 [7, 7]
+fork sets q/defs/replacement/readings ['b'] ['d:A'] 7 [7, 7]
+fork classes q/defs/replacement/readings ['a', 'b'] ['d:A', 'd:W'] None [7, 7]
+separate NoModRef
+  J {'J': {'C': 'd:A', 'W': 'd:W'}} ['p:J', 'd:W', 'd:A'] ['d:A'] forward 7
+  B {'H': {'A': 'd:A', 'W': 'd:W'}} ['p:H', 'd:W', 'd:A'] ['d:A'] forward 7
+same Mod
+  J {'J': {'C': 'd:A', 'W': 'd:W'}} ['p:J', 'd:W', 'd:A'] ['d:A', 'd:W'] forward None
+  B {'H': {'A': 'd:A', 'W': 'd:W'}} ['p:H', 'd:W', 'd:A'] ['d:A', 'd:W'] forward None
+partial Mod
+  J {'J': {'C': 'd:A', 'W': 'd:W'}} ['p:J', 'd:W', 'd:A'] ['d:A', 'd:W'] forward None
+  B {'H': {'A': 'd:A', 'W': 'd:W'}} ['p:H', 'd:W', 'd:A'] ['d:A', 'd:W'] forward None
+readonly Ref
+  J {} ['d:A'] ['d:A'] forward 7
+  B {} ['d:A'] ['d:A'] forward 7
+writeonly Mod
+  J {'J': {'C': 'd:A', 'W': 'd:W'}} ['p:J', 'd:W', 'd:A'] ['d:A', 'd:W'] forward None
+  B {'H': {'A': 'd:A', 'W': 'd:W'}} ['p:H', 'd:W', 'd:A'] ['d:A', 'd:W'] forward None
+unknown ModRef
+  J {'J': {'C': 'd:A', 'W': 'd:W'}} ['p:J', 'd:W', 'd:A'] ['d:A', 'd:W'] forward None
+  B {'H': {'A': 'd:A', 'W': 'd:W'}} ['p:H', 'd:W', 'd:A'] ['d:A', 'd:W'] forward None
+write upper True fail False observer None
+  0 ret same True
+  1 ret same True
+write upper False fail False observer ('Z', 2)
+  0 ret same False
+  1 ret same True
+write upper True fail True observer ('F', 0)
+  0 ret same True
+  1 fail same False

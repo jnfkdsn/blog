@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-26 程序分析与优化第 21–26 章
+
+[指针、别名与内存依赖](../program-analysis/memory/README.md)在 CPython 3.12.4 上对照两种指针分析、版本查询、逐字节覆盖与教学编译器的 SSA 改写。选做对照使用 [LLVM 14](../program-analysis/memory/results/llvm.txt) 和 [MLIR 20.1.8](../program-analysis/memory/results/buffers.mlir)。计时实验仅保留作者机器的观察，不以耗时作为通过条件。
+
 ## 2026-12-26 程序分析与优化第 18–20 章
 
 [表达式放置与循环优化](../program-analysis/placement/README.md)用 CPython 3.12.4、同包的教学编译器和稀疏传播工程对照两种 PRE、外提与受保护的递推。选做的 [LLVM 记录](../program-analysis/placement/results/backend.txt)来自 LLVM 14.0.0 和 x86-64 generic，含后端循环强度削弱前后的 IR。

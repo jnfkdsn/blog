@@ -1,0 +1,6 @@
+recent False p=['S*'] q=['S*'] S*=['a', 'b', 'null']
+*q ['a', 'b', 'null'] *p ['a', 'b', 'null']
+recent True p=['S!'] q=['S*'] S!=['b'] S*=['a']
+*q ['a'] *p ['b']
+publish inner reachable ['T!']
+publish box reachable ['S!', 'T!']

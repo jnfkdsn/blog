@@ -1,0 +1,1 @@
+{'programs': 6400, 'queries': 38400, 'observed': 5488, 'inclusion': 7000, 'classes': 13480}
