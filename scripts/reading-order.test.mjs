@@ -78,6 +78,9 @@ test('directory links to published sections and ranks introductory lessons above
     可实现路径: 'contexts/balanced', IFDS: 'ifds/facts', 零事实: 'ifds/exploded',
     制表算法: 'ifds/tabulation', IDE: 'ifds/ide', 函数特化: 'specialization/clone',
     间接调用提升: 'specialization/promotion', 去优化: 'specialization/deopt',
+    按需分析: 'demand/query', 按需查询: 'demand/query', 按需强更新: 'demand/supa', 依赖闭包: 'demand/closure', SUPA: 'demand/supa',
+    增量数据流: 'incremental/stale', 增量求解: 'incremental/stale', 强连通分量: 'incremental/components', IncIDFA: 'incremental/incidfa',
+    反例引导: 'synthesis/counterexamples', 部分积: 'synthesis/products', NiceToMeetYou: 'synthesis/research',
   })) {
     const hits = filterDirectory(analyses, term).flatMap(([, courses]) => courses.flatMap(c => c.matches))
     assert(hits.some(m => m.link.endsWith('/' + path + '.html')), term)
@@ -462,6 +465,9 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'contexts/returns', 'contexts/balanced', 'contexts/strings', 'contexts/memo',
     'ifds/facts', 'ifds/exploded', 'ifds/sites', 'ifds/paths', 'ifds/tabulation', 'ifds/proof', 'ifds/cost', 'ifds/ide',
     'specialization/clone', 'specialization/profile', 'specialization/promotion', 'specialization/guards', 'specialization/deopt', 'specialization/practice',
+    'demand/query', 'demand/closure', 'demand/cycles', 'demand/budget', 'demand/cost', 'demand/supa',
+    'incremental/stale', 'incremental/region', 'incremental/components', 'incremental/edits', 'incremental/incidfa', 'incremental/widening',
+    'synthesis/specification', 'synthesis/language', 'synthesis/counterexamples', 'synthesis/selection', 'synthesis/suffix', 'synthesis/products', 'synthesis/monotonicity', 'synthesis/research',
   ])
   order('tensor-algebra', [
     'axes/roles', 'axes/domain', 'axes/empty',

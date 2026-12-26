@@ -1,0 +1,13 @@
+fn observe(q: [i32], dst: [i32], flag: i32, n: i32) -> i32 {
+    if flag < 0 { q[0] = 1 } else { q[0] = 2 }
+    var i: i32 = 0
+    while i < n {
+        put(dst, 3)
+        i = i + 1
+    }
+    return q[0]
+}
+
+fn skip(dst: [i32], n: i32) -> i32 {
+    return 0
+}

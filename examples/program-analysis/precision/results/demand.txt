@@ -1,0 +1,33 @@
+pass opened Q H A B L K answer {A,B}
+  after K {A,B} H reads 3
+may opened Q H A B L K answer {A,B,K}
+  after K {A,B,K} H reads 3
+  Q {} -> {}
+  H {} -> {}
+  A {} -> {A}
+  B {} -> {B}
+  L {} -> {}
+  K {} -> {K}
+  H {} -> {A,B}
+  L {} -> {K}
+  K {K} -> {A,B,K}
+  Q {} -> {A,B}
+  H {A,B} -> {A,B,K}
+  L {K} -> {A,B,K}
+  K {A,B,K} -> {A,B,K}
+  Q {A,B} -> {A,B,K}
+  H {A,B,K} -> {A,B,K}
+early L {K} stable L {A,B,K}
+store opened Q H A B L K answer {A,B,K}
+  after K {K} H reads 3
+small index (7, 8, 6) full Work(expanded=0, follows=0, evaluations=10, inputs=11, notices=8, gains=15)
+index size (23, 24, 21)
+Q graph order 7 filter reads 7 full/demand 10 9 Work(expanded=6, follows=6, evaluations=9, inputs=11, notices=8, gains=14)
+Q graph order 23 filter reads 23 full/demand 26 9 Work(expanded=6, follows=6, evaluations=9, inputs=11, notices=8, gains=14)
+requests 1 demand Work(expanded=6, follows=6, evaluations=15, inputs=21, notices=10, gains=14)
+requests 4 demand Work(expanded=6, follows=6, evaluations=15, inputs=21, notices=10, gains=14)
+requests 23 demand Work(expanded=23, follows=21, evaluations=26, inputs=26, notices=23, gains=31)
+full Work(expanded=0, follows=0, evaluations=26, inputs=26, notices=23, gains=31)
+budget 5 complete False {A,B,E,K,U0} opened Q H A B L
+budget 6 complete True {A,B,K} opened Q H A B L K
+budget 0 complete True {A,B,K} opened

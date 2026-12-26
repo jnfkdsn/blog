@@ -1,0 +1,5 @@
+LLVM 14.0.0
+pairs 6561 known 9020
+ends equal 6561 strictly more 0 strictly less 0 incomparable 0
+guards equal 6261 strictly more 300 strictly less 0 incomparable 0
+products equal 5411 strictly more 1150 strictly less 0 incomparable 0

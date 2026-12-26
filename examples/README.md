@@ -25,6 +25,7 @@
 | 哪次加法可以挪，最后一轮还要更新吗 | [表达式放置与循环优化](./program-analysis/placement/) · [递推与退出](./program-analysis/placement/results/stride.txt) | `python3 lab.py edges` |
 | 两个指针能否指向同一处 | [指针、别名与内存依赖](./program-analysis/memory/) · [指向与合一](./program-analysis/memory/results/pointers.txt) | `python3 lab.py pointers` |
 | 哪条摘要能把结果送回本次调用 | [跨过程推理与静态信息的边界](./program-analysis/calls/) · [制表记录](./program-analysis/calls/results/ifds.txt) | `python3 ifds.py` |
+| 按需查询一个写者集合要解几行方程 | [按需求解、增量维护与分析精度](./program-analysis/precision/) · [查询记录](./program-analysis/precision/results/demand.txt) | `python3 demand.py` |
 | 函数返回后还能读到哪个 x | [程序语义](./programming-languages/semantics/) | `python3 examples.py --check` |
 | 一句话的前缀概率和结束概率 | [文本建模](./language-models/text/) | `python3 reports.py` |
 | 第四次选择后有多少格历史 | [大模型推理原理](./inference-systems/) | `python3 run.py request` |

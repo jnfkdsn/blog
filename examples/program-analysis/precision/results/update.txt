@@ -1,0 +1,44 @@
+stale {A,B} equations hold True
+remove B-H K {A} L {A} Q {A} cycles [['H', 'K', 'L']]
+  graphs (7, 8, 6) (7, 7, 5) rows compared 7
+  evaluations full/region/scc 8 5 5 region ['H', 'K', 'L', 'Q'] scc ['H', 'K', 'L', 'Q']
+  closure edges 8 SCC input (7, 5) SCC external reads 2
+stale {A} equations hold False
+restore B-H K {A,B} L {A,B} Q {A,B} cycles [['H', 'K', 'L']]
+  graphs (7, 7, 5) (7, 8, 6) rows compared 7
+  evaluations full/region/scc 8 5 5 region ['H', 'K', 'L', 'Q'] scc ['H', 'K', 'L', 'Q']
+  closure edges 8 SCC input (7, 6) SCC external reads 3
+call put, same cell K {K} L {K} Q {A,B,K} cycles []
+  graphs (7, 8, 6) (7, 8, 5) rows compared 7
+  evaluations full/region/scc 9 6 4 region ['H', 'K', 'L', 'Q'] scc ['K', 'L', 'H', 'Q']
+  closure edges 7 SCC input (7, 5) SCC external reads 5
+redirect to skip K {A,B} L {A,B} Q {A,B} cycles [['H', 'K', 'L']]
+  graphs (7, 8, 5) (7, 8, 6) rows compared 7
+  evaluations full/region/scc 8 5 5 region ['H', 'K', 'L', 'Q'] scc ['H', 'K', 'L', 'Q']
+  closure edges 7 SCC input (7, 6) SCC external reads 3
+insert pass X K {A,B} L {A,B} Q {A,B} cycles [['H', 'K', 'L']]
+  graphs (7, 8, 6) (8, 9, 7) rows compared 8
+  evaluations full/region/scc 13 10 5 region ['H', 'K', 'L', 'Q', 'X'] scc ['X', 'H', 'K', 'L']
+  closure edges 9 SCC input (8, 7) SCC external reads 4
+remove X K {A,B} L {A,B} Q {A,B} cycles [['H', 'K', 'L']]
+  graphs (8, 9, 7) (7, 8, 6) rows compared 8
+  evaluations full/region/scc 8 5 4 region ['H', 'K', 'L', 'Q'] scc ['H', 'K', 'L']
+  closure edges 9 SCC input (7, 6) SCC external reads 3
+may write K {A,B,K} L {A,B,K} Q {A,B,K} cycles [['H', 'K', 'L']]
+  graphs (7, 8, 6) (7, 8, 6) rows compared 7
+  evaluations full/region/scc 10 7 6 region ['H', 'K', 'L', 'Q'] scc ['H', 'K', 'L', 'Q']
+  closure edges 8 SCC input (7, 6) SCC external reads 3
+overwrite L K {A,B,K,L} L {L} Q {A,B,L} cycles []
+  graphs (7, 8, 6) (7, 8, 5) rows compared 7
+  evaluations full/region/scc 10 7 4 region ['H', 'K', 'L', 'Q'] scc ['L', 'H', 'K', 'Q']
+  closure edges 7 SCC input (7, 5) SCC external reads 5
+insert D K {A,B,K,L} L {L} Q {A,B,D,L} cycles []
+  graphs (7, 8, 5) (8, 9, 6) rows compared 8
+  evaluations full/region/scc 13 3 2 region ['Q', 'D'] scc ['D', 'Q']
+  closure edges 1 SCC input (8, 6) SCC external reads 6
+delete D K {A,B,K,L} L {L} Q {A,B,L} cycles []
+  graphs (8, 9, 6) (7, 8, 5) rows compared 8
+  evaluations full/region/scc 10 1 1 region ['Q'] scc ['Q']
+  closure edges 1 SCC input (7, 5) SCC external reads 5
+separate case: remove L-H, H {A,B}
+  evaluations full/region/scc 7 4 1 region ['H', 'K', 'L', 'Q'] scc ['H']

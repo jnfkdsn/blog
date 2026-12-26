@@ -1,0 +1,4 @@
+ends 34992 counterexample None
+guards 34992 counterexample None
+products 34992 counterexample None
+brittle sound on all inputs; first failed refinement ??00 ???? ?000 ???? ??00 ????

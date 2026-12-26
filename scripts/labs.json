@@ -48,7 +48,7 @@
   },
   "program-analysis": {
     "title": "程序分析与优化",
-    "include": ["program-analysis/dataflow", "program-analysis/abstract", "program-analysis/sparse", "program-analysis/placement", "program-analysis/memory", "program-analysis/calls", "traditional/comparisons/llvm/memory-join.ll", "traditional/toycc", "traditional/programs/scalar.toy"],
+    "include": ["program-analysis/dataflow", "program-analysis/abstract", "program-analysis/sparse", "program-analysis/placement", "program-analysis/memory", "program-analysis/calls", "program-analysis/precision", "traditional/comparisons/llvm/memory-join.ll", "traditional/toycc", "traditional/programs/scalar.toy"],
     "entryTitle": "第 1–5 章 · 路径、方程与固定点",
     "additionalEntries": [
       {
@@ -80,6 +80,12 @@
         "folder": "program-analysis/calls",
         "command": "python3 ifds.py",
         "expect": "比较原版、增加新来源和移除直接返回的递归过程。末尾 A 等待新摘要，B 复用旧摘要。用 python3 resume.py 核对写入后的恢复位置。"
+      },
+      {
+        "title": "第 31–33 章 · 按需求解、增量维护与分析精度",
+        "folder": "program-analysis/precision",
+        "command": "python3 demand.py",
+        "expect": "比较过早缓存和稳定后的 L。末尾连续给出 5、6、0 行预算。再用 python3 update.py 重放图编辑，用 python3 search.py 合成乘法规则。"
       }
     ],
     "command": "python3 lab.py",

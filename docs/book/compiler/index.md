@@ -42,6 +42,8 @@
 
 把程序拆成多个函数以后，既要知道[调用究竟改了哪里](../courses/program-analysis/summaries/arguments.md)，又不能[把结果交给另一个调用者](../courses/program-analysis/contexts/returns.md)。沿 [IFDS](../courses/program-analysis/ifds/facts.md) 的推导学会在递归里复用答案，再比较[静态特化](../courses/program-analysis/specialization/clone.md)与[根据剖面选择版本](../courses/program-analysis/specialization/promotion.md)。
 
+只问一次读取，能否[只算与它有关的方程](../courses/program-analysis/demand/closure.md)？程序改动后，[哪些分量的答案仍能保留](../courses/program-analysis/incremental/components.md)？若重算也得不到需要的事实，还可以[给乘法合成更精确的规则](../courses/program-analysis/synthesis/specification.md)，再与 [LLVM 的已知位实现](../courses/program-analysis/synthesis/suffix.md)对照。
+
 ## 深入一个系统
 
 - [TVM](../../notes/compile/tvm/index.md) 从模型、张量调度一路走到执行与源码修改。

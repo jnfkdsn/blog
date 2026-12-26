@@ -1,0 +1,40 @@
+pairs 6561 rules 275 safe 107 rejected 168 probes 23
+checks 731099 early exit alone 753156 full rectangle 1804275
+fails low(min(p+q,p+q)) ???1 ???? ???0 1 1 1 ????
+fails shift ab 1 min ???? ??1? ???0 1 3 3 ????
+old low + high 5562 2973
+ends safe 88
+step low(min(p+t,q+s)) single 8890 added 8890 total 8890
+step upper single 796 added 130 total 9020
+kept | low(min(p+t,q+s)) | upper
+union all safe 9020
+selected 9020 5120
+guards safe 105
+step low(min(p+t,q+s)) single 8890 added 8890 total 8890
+step interval single 1848 added 304 total 9194
+step shift ab 0 residue single 972 added 64 total 9258
+step shift ba 0 residue single 972 added 64 total 9322
+step shift ab 1 residue single 1053 added 32 total 9354
+step shift ba 1 residue single 1053 added 32 total 9386
+step shift ab 2 constant single 270 added 10 total 9396
+step shift ba 2 constant single 270 added 10 total 9406
+kept | low(min(p+t,q+s)) | interval | shift ab 0 residue | shift ba 0 residue | shift ab 1 residue | shift ba 1 residue | shift ab 2 constant | shift ba 2 constant
+union all safe 9406
+selected 9406 5414
+products safe 107
+step add ab single 10332 added 10332 total 10332
+step interval single 1848 added 2 total 10334
+kept | add ab | interval
+union all safe 10334
+selected 10334 6262
+best 10657 6561
+improves old 3357 not best 299
+improves ???? ???0 ???? ???0 ???0
+gap ?1?1 ?1?1 ???1 ???1 ?0?1
+extra 0011 111? ???? 1??? 1???
+extra 0011 011? ???? 0??? 0???
+swap 111? 0011 1??? ???? 1???
+swap 011? 0011 0??? ???? 0???
+swap 0011 111? ???? 1??? 1???
+swap 0011 011? ???? 0??? 0???
+different orientations 4 identical pairwise meets 6561

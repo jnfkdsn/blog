@@ -64,6 +64,10 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 [第 27–30 章手册](../../../examples/program-analysis/calls/README.md) · [调用串与返回](../../../examples/program-analysis/calls/results/contexts.txt) · [IFDS 记录](../../../examples/program-analysis/calls/results/ifds.txt) · [LLVM 值剖面](../../../examples/program-analysis/calls/results/pgo.txt) · [去优化](../../../examples/program-analysis/calls/results/resume.txt)
 
+[按需求解、增量维护与分析精度](../courses/program-analysis/demand/query.md)先对一格内存倒查写者。删掉一条入边后，[某个旧解仍能通过每行检查](../courses/program-analysis/incremental/stale.md)。用整图重算检验两种维护算法，再为四位乘法[生成候选并找出反例](../courses/program-analysis/synthesis/counterexamples.md)。
+
+[第 31–33 章手册](../../../examples/program-analysis/precision/README.md) · [查询工作量](../../../examples/program-analysis/precision/results/demand.txt) · [十次编辑](../../../examples/program-analysis/precision/results/update.txt) · [规则选择](../../../examples/program-analysis/precision/results/search.txt) · [LLVM 对照](../../../examples/program-analysis/precision/results/llvm.txt)
+
 <LabEntry name="program-analysis" />
 
 ### MLIR 与多层中间表示 {#mlir}

@@ -1,0 +1,46 @@
+put W0[0]
+A
+  lt t0.1 v2 0
+  br t0.1 B1 B2
+B1
+  addr t1.1 v0 0
+  store t1.1 1
+  jump B3
+B2
+  addr t2.1 v0 0
+  store t2.1 2
+  jump B3
+B3
+  set v4.2 0
+  jump B4
+B4
+  v4.1 = phi [v4.2, B3] [v4.3, B5]
+  lt t3.1 v4.1 v3
+  br t3.1 B5 B6
+B5
+  invoke t4.1 put v1 3
+  add t5.1 v4.1 1
+  set v4.3 t5.1
+  jump B4
+B6
+  addr t6.1 v0 0
+  load t7.1 t6.1
+  ret t7.1
+same False writers {A,B}
+-1 0 1 [] A B1 B3 B4 B6
+-1 1 1 [] A B1 B3 B4 B5 B4 B6
+-1 2 1 [] A B1 B3 B4 B5 B4 B5 B4 B6
+1 0 2 [] A B2 B3 B4 B6
+1 1 2 [] A B2 B3 B4 B5 B4 B6
+1 2 2 [] A B2 B3 B4 B5 B4 B5 B4 B6
+same True writers {A,B,K}
+-1 0 1 [] A B1 B3 B4 B6
+-1 1 3 [] A B1 B3 B4 B5 B4 B6
+-1 2 3 [] A B1 B3 B4 B5 B4 B5 B4 B6
+1 0 2 [] A B2 B3 B4 B6
+1 1 3 [] A B2 B3 B4 B5 B4 B6
+1 2 3 [] A B2 B3 B4 B5 B4 B5 B4 B6
+unknown overlap {A,B,K}
+skip -
+put same True flag -1 n 1 (3, [], ['A', 'B1', 'B3', 'B4', 'B5', 'B4', 'B6'])
+skip same True flag -1 n 1 (1, [], ['A', 'B1', 'B3', 'B4', 'B5', 'B4', 'B6'])

@@ -1781,21 +1781,44 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-program-analysis-7" class="outline-topic"><span>按需求解、增量维护与分析精度</span><a href="#course-program-analysis">回到课首 ↑</a></p>
 
 <details id="chapter-program-analysis-31" class="outline-chapter" data-keys="按需分析">
-<summary><span>31</span><strong>按需分析与查询代价</strong><small>规划中</small></summary>
+<summary><span>31</span><strong>按需分析与查询代价</strong><small>正文</small></summary>
 <p class="chapter-points">从一个使用点确定依赖 · 反向追踪依赖与正向求解 · 循环查询的记忆和收敛 · 预算耗尽时的保守回答 · 多次查询何时值得预计算</p>
+
+- 正文　[按需分析的查询目标与可能写者](../../book/courses/program-analysis/demand/query.md)
+- 正文　[反向发现依赖，正向求出查询结果](../../book/courses/program-analysis/demand/closure.md)
+- 正文　[循环查询的暂存值与可复用的最终答案](../../book/courses/program-analysis/demand/cycles.md)
+- 正文　[查询预算耗尽时，哪些结论仍然可靠](../../book/courses/program-analysis/demand/budget.md)
+- 正文　[单次查询、共享缓存与整图求解的代价](../../book/courses/program-analysis/demand/cost.md)
+- 正文　[SUPA 如何沿候选值流按需做强更新](../../book/courses/program-analysis/demand/supa.md)
 
 </details>
 
 <details id="chapter-program-analysis-32" class="outline-chapter" data-keys="增量分析">
-<summary><span>32</span><strong>程序改写后的增量数据流分析</strong><small>规划中</small></summary>
+<summary><span>32</span><strong>程序改写后的增量数据流分析</strong><small>正文</small></summary>
 <p class="chapter-points">依赖变化、失效与重算 · 新增路径和删除路径的不对称性 · 环内残留事实 · 受影响分量的重新求解 · 与整图重算的差分验证</p>
+
+- 正文　[增量数据流分析中的残留事实](../../book/courses/program-analysis/incremental/stale.md)
+- 正文　[依赖失效范围与局部重算的正确性](../../book/courses/program-analysis/incremental/region.md)
+- 正文　[强连通分量的重算与结果复用](../../book/courses/program-analysis/incremental/components.md)
+- 正文　[调用目标变化与增量分析的差分验证](../../book/courses/program-analysis/incremental/edits.md)
+- 正文　[IncIDFA 对环内旧事实的清除与再传播](../../book/courses/program-analysis/incremental/incidfa.md)
+- 正文　[拓宽之后，增量结果应与什么比较](../../book/courses/program-analysis/incremental/widening.md)
 
 </details>
 
 <details id="chapter-program-analysis-33" class="outline-chapter" data-keys="传递函数合成">
-<summary><span>33</span><strong>抽象传递函数的精度与合成</strong><small>规划中</small></summary>
+<summary><span>33</span><strong>抽象传递函数的精度与合成</strong><small>正文</small></summary>
 <p class="chapter-points"><b>精度上限</b>　枚举有限位宽的最佳结果 · 独立规则的交 · 输入间关联的影响</p>
 <p class="chapter-points"><b>合成与验证</b>　描述候选规则的语言 · 反例引导的搜索与验证 · 生成成本和运行成本</p>
+
+- 正文　[已知位乘法的最佳抽象传递函数](../../book/courses/program-analysis/synthesis/specification.md)
+- 正文　[用候选语言描述乘法的低位、区间与移位规则](../../book/courses/program-analysis/synthesis/language.md)
+- 正文　[反例筛选与条件移位的可靠性](../../book/courses/program-analysis/synthesis/counterexamples.md)
+- 正文　[传递规则取交与贪心选择](../../book/courses/program-analysis/synthesis/selection.md)
+- 正文　[乘积连续已知低位的最优长度与 LLVM 实现](../../book/courses/program-analysis/synthesis/suffix.md)
+- 正文　[部分积、进位与重复使用同一操作数的关联](../../book/courses/program-analysis/synthesis/products.md)
+- 正文　[可靠的传递函数也可能不单调](../../book/courses/program-analysis/synthesis/monotonicity.md)
+- 正文　[从有限枚举到 NiceToMeetYou 的抽象传递函数合成](../../book/courses/program-analysis/synthesis/research.md)
 
 </details>
 
