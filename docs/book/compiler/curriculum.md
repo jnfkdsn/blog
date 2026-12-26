@@ -4050,52 +4050,82 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 <p id="topic-inference-kernels-2" class="outline-topic"><span>矩阵乘法与小批量解码</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
 
 <details id="chapter-inference-kernels-8" class="outline-chapter" data-keys="">
-<summary><span>8</span><strong>线性层从 GEMV 到 GEMM 的复用变化</strong><small>规划中</small></summary>
+<summary><span>8</span><strong>线性层从 GEMV 到 GEMM 的复用变化</strong><small>正文</small></summary>
 <p class="chapter-points">投影的 M、N、K 来自哪些模型维度 · 融合 QKV 和门控投影 · 权重、激活与输出流量 · 有效行与填充行 · 算术强度的交点</p>
 <p class="chapter-points"><b>直接实现</b>　逐输出点积与重复取数 · 从一行解码换到多行投影 · 按有效输出核算 FP32 指令与计算吞吐</p>
+
+- 正文　[从一层解码器的执行轨迹找出七次线性投影](../../book/courses/inference-kernels/matrix/projections.md)
+- 正文　[从 GEMV 到 GEMM，权重能被多少行复用](../../book/courses/inference-kernels/matrix/reuse.md)
+- 正文　[一个输出一个线程，直接点积重复读了多少数据](../../book/courses/inference-kernels/matrix/dot.md)
 
 </details>
 
 <details id="chapter-inference-kernels-9" class="outline-chapter" data-keys="">
-<summary><span>9</span><strong>从分块矩阵乘法到 Tensor Core 内核</strong><small>规划中</small></summary>
+<summary><span>9</span><strong>从分块矩阵乘法到 Tensor Core 内核</strong><small>正文</small></summary>
 <p class="chapter-points"><b>从点积构造分块内核</b>　CTA 协作搬运与共享复用 · 线程级输出小块与多路累加 · 尾块与同步</p>
 <p class="chapter-points"><b>从线程到矩阵指令</b>　warp 分块与操作数片段 · 共享布局与指令约束 · 累加器分布</p>
 <p class="chapter-points"><b>从同步实现到流水</b>　生产、等待、消费和释放 · 多缓冲的资源上限 · 写回重排、类型转换和尾处理融合</p>
 <p class="chapter-points"><b>核对瓶颈</b>　矩阵通路与发射 · 长短记分牌等待的依赖来源 · 寄存器与共享存储压力</p>
 
+- 正文　[共享分块矩阵乘法怎样减少全局加载](../../book/courses/inference-kernels/matrix/cooperate.md)
+- 正文　[每线程计算 4 × 4 个输出，寄存器和共享存储怎样配合](../../book/courses/inference-kernels/matrix/registers.md)
+- 正文　[一条 Tensor Core 指令的输入和累加器分给了哪些线程](../../book/courses/inference-kernels/matrix/fragments.md)
+- 正文　[用 cp.async 双缓冲隐藏下一块矩阵的搬运](../../book/courses/inference-kernels/matrix/pipeline.md)
+- 正文　[累加器怎样写回矩阵，哪些运算能并入尾处理](../../book/courses/inference-kernels/matrix/epilogue.md)
+- 正文　[如何从长短记分牌等待追到加载指令](../../book/courses/inference-kernels/matrix/dependencies.md)
+
 </details>
 
 <details id="chapter-inference-kernels-10" class="outline-chapter" data-keys="">
-<summary><span>10</span><strong>小矩阵的 Split-K 与 Stream-K 调度</strong><small>规划中</small></summary>
+<summary><span>10</span><strong>小矩阵的 Split-K 与 Stream-K 调度</strong><small>正文</small></summary>
 <p class="chapter-points">切输出维与切归约维 · 局部和、工作区及二次归约 · 按 K 迭代分配整网格工作 · 尾波、跨块依赖与确定性 · 用时间线分开尾波、局部计算与合并 · 找出增加并行度反而变慢的形状</p>
+
+- 正文　[Split-K 怎样把一条长点积分给多个线程块](../../book/courses/inference-kernels/matrix/split.md)
+- 正文　[Stream-K 怎样在输出块之间均分归约工作](../../book/courses/inference-kernels/matrix/stream.md)
 
 </details>
 
 <details id="chapter-inference-kernels-11" class="outline-chapter" data-keys="">
-<summary><span>11</span><strong>从 cuBLASLt 到定制矩阵内核的选择</strong><small>规划中</small></summary>
+<summary><span>11</span><strong>从 cuBLASLt 到定制矩阵内核的选择</strong><small>正文</small></summary>
 <p class="chapter-points"><b>库能看见的输入</b>　布局、步长、对齐、精度、工作区和尾处理 · 候选算法与测量</p>
 <p class="chapter-points"><b>改一项实现</b>　用 Triton 改分块或分组顺序 · 用 CUTLASS 对照主循环与尾处理 · 预打包成本要摊到多少次调用</p>
+
+- 正文　[怎样向 cuBLASLt 描述投影并实测候选算法](../../book/courses/inference-kernels/matrix/library.md)
+- 正文　[Triton 分组、CUTLASS 主循环与预打包成本](../../book/courses/inference-kernels/matrix/selection.md)
 
 </details>
 
 <p id="topic-inference-kernels-3" class="outline-topic"><span>逐行算子与融合边界</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
 
 <details id="chapter-inference-kernels-12" class="outline-chapter" data-keys="">
-<summary><span>12</span><strong>残差连接、RMSNorm 与门控激活的融合</strong><small>规划中</small></summary>
+<summary><span>12</span><strong>残差连接、RMSNorm 与门控激活的融合</strong><small>正文</small></summary>
 <p class="chapter-points">归约前后谁还需要原值 · 保留残差输出时的最低读写量 · 实测节省的流量与新增寄存器、溢出 · 行宽超过片上空间时重读还是分段 · SwiGLU 的逐元素部分能否并入投影尾部</p>
+
+- 正文　[残差相加与 RMSNorm 融合后，为什么还要写两份输出](../../book/courses/inference-kernels/fusion/residual.md)
+- 正文　[宽行归一化中，保存整行和重读一遍哪个更省](../../book/courses/inference-kernels/fusion/spill.md)
+- 正文　[SwiGLU 能否直接并入矩阵乘法的尾处理](../../book/courses/inference-kernels/fusion/gate.md)
 
 </details>
 
 <details id="chapter-inference-kernels-13" class="outline-chapter" data-keys="">
-<summary><span>13</span><strong>旋转位置编码与 KV 写入的地址计算</strong><small>规划中</small></summary>
+<summary><span>13</span><strong>旋转位置编码与 KV 写入的地址计算</strong><small>正文</small></summary>
 <p class="chapter-points">相邻与分半旋转 · 位置、头编号和页内偏移 · QK 归一化的先后次序 · 向量化与非连续视图 · 写入融合后如何用下一次查询检查历史</p>
+
+- 正文　[RoPE 怎样配对通道，为什么要先做 QK 归一化](../../book/courses/inference-kernels/fusion/rotation.md)
+- 正文　[从批内行号到 KV Cache 的物理写入地址](../../book/courses/inference-kernels/fusion/pages.md)
+- 正文　[用下一次真实查询区分 KV 错写和旋转舍入误差](../../book/courses/inference-kernels/fusion/consume.md)
 
 </details>
 
 <details id="chapter-inference-kernels-14" class="outline-chapter" data-keys="">
-<summary><span>14</span><strong>词表投影、归一化与采样的访存开销</strong><small>规划中</small></summary>
+<summary><span>14</span><strong>词表投影、归一化与采样的访存开销</strong><small>正文</small></summary>
 <p class="chapter-points"><b>所需输出决定计算范围</b>　末行选择、逐位置计分和候选验证 · 全词表写出与分片投影</p>
 <p class="chapter-points"><b>能保留哪些统计量</b>　目标分数和归一化常数 · 分块 Top-k 与并列规则 · 精确采样、截断和跨块合并的条件</p>
+
+- 正文　[词表投影应该选哪些行，少算位置能省下多少工作](../../book/courses/inference-kernels/fusion/rows.md)
+- 正文　[分片词表投影怎样只写出目标对数概率所需的统计量](../../book/courses/inference-kernels/fusion/normalizer.md)
+- 正文　[分块 Top-k 和精确采样各需要保留什么信息](../../book/courses/inference-kernels/fusion/sampling.md)
+- 阶段实践二　[为跨页请求实现按需词元计分](../../book/courses/inference-kernels/fusion/practice.md)
 
 </details>
 

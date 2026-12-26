@@ -1,0 +1,69 @@
+{
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "sms": 24,
+    "cc": [
+      8,
+      9
+    ],
+    "torch": "2.9.0+cu126",
+    "cuda": "12.6"
+  },
+  "shape": [
+    1,
+    256,
+    32768
+  ],
+  "kernels": [
+    [
+      "void matrix<2, 0>(__half const*, __half const*, float*, float*, int, int, int, int, int, int, int)",
+      [
+        8,
+        1,
+        1
+      ],
+      0.0,
+      751.042
+    ],
+    [
+      "void matrix<2, 1>(__half const*, __half const*, float*, float*, int, int, int, int, int, int, int)",
+      [
+        64,
+        1,
+        1
+      ],
+      3946.544,
+      171.566
+    ],
+    [
+      "void merge<false>(float const*, float*, int, int, int, int, int, int)",
+      [
+        8,
+        1,
+        1
+      ],
+      4119.582,
+      1.671
+    ],
+    [
+      "void matrix<2, 2>(__half const*, __half const*, float*, float*, int, int, int, int, int, int, int)",
+      [
+        73,
+        1,
+        1
+      ],
+      4122.825,
+      88.96
+    ],
+    [
+      "void merge<true>(float const*, float*, int, int, int, int, int, int)",
+      [
+        8,
+        1,
+        1
+      ],
+      4213.225,
+      2.374
+    ]
+  ]
+}

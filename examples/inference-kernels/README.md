@@ -1,4 +1,4 @@
-# 大模型推理算子与 GPU 优化 · 第 1–7 章
+# 大模型推理算子与 GPU 优化 · 第 1–14 章
 
 解压后进入 `examples/inference-kernels`。起步只需 Python 3.10 或更高版本，下面的命令都在这个目录运行。计时和机器码是各自条件下的记录。
 
@@ -19,6 +19,58 @@ python3 practice.py
 - 第 2–4 章按顺序看 `rows.cu` 的 serial 与 row_sum，再看 `blocked.py`。`layout.py` 枚举标量指令的地址。可调用 `sectors(97,1,4,1)` 预测只读 97 列时触及多少个扇区。`results/o0_s256_w1_default` 等前缀依次标示起始偏移、行距、warp 数和特化。TTGIR 和 PTX 只将文件定位中的绝对路径改为文件名，`.sass.txt` 为机器指令转储。
 - 第 5 章看 `results/native.txt`，五列依次是 warp 数、额外动态共享字节、每线程寄存器、静态共享字节和每 SM 可驻留块数。预留额外字节只查询占用率接口。`results/blocked.txt` 是 Triton 版本的独立输出。
 - 第 6–7 章用 `report.py` 对照两个进程的原始样本。每个数组的两个数是每次启动摊到的事件微秒、同步墙钟微秒。内层重复次数见 repeat。copy 和 fma 是两个独立的校准程序。最后一列只计错位慢于对齐的配对数。第一次可以遮住末尾三行，先按 65536 行的结果预测 98304 行。
+
+## 第 8–14 章的矩阵与融合实验
+
+普通电脑进入 `projection` 运行 `python3 read.py`。它列出一个完整解码层的设备记录，尚未按投影筛选。对照 `results/layer.json` 的 `tag` 和 `dims`，找出计算 K 所需的所有内核。`python3 read.py 5 8 4` 显示五块输出各八步分给四个工作块的区间。`python3 read.py check` 复算片段、分段、计数、归一化、并列和抽样。这里不会重做 GPU 计时。
+
+下面的 GPU 命令先按下一节装好 PyTorch 和 Triton。在 `inference-kernels` 根目录开始。设备要支持所用矩阵指令和异步搬运，实测为 SM89。其他目标调整编译参数并检查生成指令。运行产生的文件都放在本地 `runs`，随包的 `projection/results` 保留不变。
+
+```bash
+mkdir -p runs
+cd projection
+nvcc -std=c++17 -arch=sm_89 -O3 -lineinfo -shared -Xcompiler=-fPIC tiles.cu -o ../runs/tiles.so
+python3 multiply.py
+python3 multiply.py trace
+python3 paired.py 1
+python3 paired.py 2
+cuobjdump --dump-sass ../runs/tiles.so > ../runs/tiles.sass
+cuobjdump -res-usage ../runs/tiles.so
+nvcc -std=c++17 -O3 -shared -Xcompiler=-fPIC library.cu -lcublasLt -o ../runs/library.so
+python3 choose.py
+```
+
+`multiply.py` 依次对照小整数、真实宽度的随机矩阵与分段归约，输出形状统一为 M、N、K，种子 411。`trace` 用 CUPTI 捕获一次未切、切八份和 73 个工作块的时间线。`paired.py` 在独立进程对 33 行输入做交替复测，参数是输出记录编号。`choose.py` 从库取候选，先检查数值，保留首次使用与稳定计时。需要 Toolkit 的 cuBLASLt 开发文件，运行时使用 PyTorch 环境中的 cuBLASLt，本次返回 120604。其他版本及可用工作区可能改变候选和顺序。更换 CUDA 库后要重启进程。
+
+可选的 Nsight Compute 采集按需要选一项，部分指标需要性能计数器权限。区间复放时不采集不支持的 SASS 插桩指标。`scalar-` 前缀只对一个内核做指令计数。重采同名项请换空的输出位置或先移走自己上次的报告。
+
+```bash
+python3 sample.py dot block plain pad
+python3 sample.py scalar-dot scalar-block scalar-plain scalar-pad
+python3 sample.py one two edge
+python3 sample.py narrow separate wide reload
+```
+
+### 从 Qwen3-1.7B 实际权重取得输入
+
+继续在 `projection` 目录。可直接复用推理原理实验中相同版本的 `Q3` 路径。否则在本地准备模型文件，权重和完整轨迹不随包分发。采集使用 Transformers 4.57.3、BF16、SDPA、单卡，19 个固定编号见 `layer.py`。权重与运行空间需要数 GiB 空闲显存。仅复算已有结果无需下载。
+
+```bash
+python3 -m pip install transformers==4.57.3 safetensors==0.7.0
+export Q3="$HOME/models/Qwen3-1.7B"
+hf download Qwen/Qwen3-1.7B config.json model.safetensors.index.json \
+  model-00001-of-00002.safetensors model-00002-of-00002.safetensors \
+  --revision 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e --local-dir "$Q3"
+python3 layer.py
+python3 fuse.py
+python3 history.py
+python3 vocab.py
+cd ..
+```
+
+`layer.py` 用真实模型首层的实参重放并核对输出。设备轨迹从算子关联号匹配 CPU 标记，若环境无法采集形状或关联，先用已附数据。`fuse.py` 先测规则输入与极宽行，再检查真实残差和门控。`history.py` 从真实投影组成非连续视图，对比后继查询并改变浮点收缩设置。`vocab.py` 用 28 层计算出的隐藏状态给两个目标计分，另在计时外导出分数检查分片统计和前五名。独立实践需要自己实现新的预测行选择和跨页输入。
+
+`paired.py` 另按每档 20 组交替提交，在 `groups` 保存每组四段的单次均值和差值。`common.py` 的每个 `samples_us` 元素是一轮连续调用的平均微秒数。预热后打乱每轮各方案的先后次序，正文报告九轮中位数。CUDA 事件之间可能包含主机提交不及时的空隙。`schedule.json` 与 `layer.json` 的时间取自各自带采集器的单次轨迹，不能拼成同一次执行。`counters.json` 中除 `scalar-*` 外都是 32 次调用的总数。`instructions.txt` 为本机编译结果节选。更换模型或工具链后不要把这些编号、误差和时间当成自动验收阈值。
 
 ## 在 GPU 上重做
 
