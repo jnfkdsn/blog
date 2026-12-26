@@ -6,7 +6,7 @@
     "predev": "node scripts/publish-examples.mjs",
     "dev": "vitepress dev docs",
     "prebuild": "node scripts/publish-examples.mjs && python3 -B scripts/check_labs.py",
-    "build": "node --max-old-space-size=6656 ./node_modules/vitepress/bin/vitepress.js build docs",
+    "build": "node --max-old-space-size=9216 ./node_modules/vitepress/bin/vitepress.js build docs",
     "preview": "vitepress preview docs"
   },
   "keywords": [],
