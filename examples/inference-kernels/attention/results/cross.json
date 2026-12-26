@@ -1,0 +1,74 @@
+{
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "sms": 24,
+    "cc": [
+      8,
+      9
+    ],
+    "torch": "2.9.0+cu126",
+    "cuda": "12.6"
+  },
+  "pairs": {
+    "auto_auto": [
+      {
+        "max": 0.0,
+        "tv": 0.0,
+        "changed": 0
+      },
+      {
+        "max": 0.0,
+        "tv": 0.0,
+        "changed": 0
+      }
+    ],
+    "auto_trial": [
+      {
+        "max": 0.125,
+        "tv": 0.00011982268205386387,
+        "changed": 0
+      },
+      {
+        "max": 0.25,
+        "tv": 1.4576194480843726e-08,
+        "changed": 0
+      }
+    ],
+    "trial_auto": [
+      {
+        "max": 0.140625,
+        "tv": 0.013148116433400988,
+        "changed": 0
+      },
+      {
+        "max": 0.25,
+        "tv": 9.59901217374133e-08,
+        "changed": 0
+      }
+    ],
+    "trial_trial": [
+      {
+        "max": 0.140625,
+        "tv": 0.012035787654292106,
+        "changed": 0
+      },
+      {
+        "max": 0.1875,
+        "tv": 3.6847962274232814e-08,
+        "changed": 0
+      }
+    ]
+  },
+  "same_reader": {
+    "auto": {
+      "max": 0.25,
+      "tv": 0.013148116433400988,
+      "changed": 0
+    },
+    "trial": {
+      "max": 0.25,
+      "tv": 0.012081295378083667,
+      "changed": 0
+    }
+  }
+}

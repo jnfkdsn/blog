@@ -1,0 +1,216 @@
+{
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "sms": 24,
+    "cc": [
+      8,
+      9
+    ],
+    "torch": "2.9.0+cu126",
+    "cuda": "12.6"
+  },
+  "layers": [
+    {
+      "layer": 0,
+      "regroup": 686,
+      "own": 1058,
+      "max": 0.00048828125
+    },
+    {
+      "layer": 1,
+      "regroup": 760,
+      "own": 1223,
+      "max": 0.00390625
+    },
+    {
+      "layer": 2,
+      "regroup": 794,
+      "own": 1262,
+      "max": 0.00390625
+    },
+    {
+      "layer": 3,
+      "regroup": 725,
+      "own": 1294,
+      "max": 0.0078125
+    },
+    {
+      "layer": 4,
+      "regroup": 660,
+      "own": 1199,
+      "max": 0.001953125
+    },
+    {
+      "layer": 5,
+      "regroup": 371,
+      "own": 1029,
+      "max": 0.001953125
+    },
+    {
+      "layer": 6,
+      "regroup": 357,
+      "own": 1068,
+      "max": 0.001953125
+    },
+    {
+      "layer": 7,
+      "regroup": 454,
+      "own": 1000,
+      "max": 0.00390625
+    },
+    {
+      "layer": 8,
+      "regroup": 437,
+      "own": 1113,
+      "max": 0.0078125
+    },
+    {
+      "layer": 9,
+      "regroup": 308,
+      "own": 810,
+      "max": 0.0078125
+    },
+    {
+      "layer": 10,
+      "regroup": 341,
+      "own": 933,
+      "max": 0.001953125
+    },
+    {
+      "layer": 11,
+      "regroup": 439,
+      "own": 928,
+      "max": 0.0078125
+    },
+    {
+      "layer": 12,
+      "regroup": 427,
+      "own": 954,
+      "max": 0.00390625
+    },
+    {
+      "layer": 13,
+      "regroup": 508,
+      "own": 958,
+      "max": 0.0078125
+    },
+    {
+      "layer": 14,
+      "regroup": 412,
+      "own": 1046,
+      "max": 0.015625
+    },
+    {
+      "layer": 15,
+      "regroup": 443,
+      "own": 902,
+      "max": 0.00390625
+    },
+    {
+      "layer": 16,
+      "regroup": 521,
+      "own": 860,
+      "max": 0.0078125
+    },
+    {
+      "layer": 17,
+      "regroup": 460,
+      "own": 927,
+      "max": 0.0078125
+    },
+    {
+      "layer": 18,
+      "regroup": 364,
+      "own": 798,
+      "max": 0.0078125
+    },
+    {
+      "layer": 19,
+      "regroup": 358,
+      "own": 977,
+      "max": 0.00390625
+    },
+    {
+      "layer": 20,
+      "regroup": 366,
+      "own": 830,
+      "max": 0.0078125
+    },
+    {
+      "layer": 21,
+      "regroup": 286,
+      "own": 908,
+      "max": 0.015625
+    },
+    {
+      "layer": 22,
+      "regroup": 343,
+      "own": 792,
+      "max": 0.0078125
+    },
+    {
+      "layer": 23,
+      "regroup": 237,
+      "own": 833,
+      "max": 0.00390625
+    },
+    {
+      "layer": 24,
+      "regroup": 570,
+      "own": 1174,
+      "max": 0.0078125
+    },
+    {
+      "layer": 25,
+      "regroup": 308,
+      "own": 836,
+      "max": 0.0078125
+    },
+    {
+      "layer": 26,
+      "regroup": 296,
+      "own": 949,
+      "max": 0.0078125
+    },
+    {
+      "layer": 27,
+      "regroup": 433,
+      "own": 1123,
+      "max": 0.015625
+    },
+    {
+      "layer": 28,
+      "regroup": 438,
+      "own": 1054,
+      "max": 0.015625
+    },
+    {
+      "layer": 29,
+      "regroup": 375,
+      "own": 936,
+      "max": 0.015625
+    },
+    {
+      "layer": 30,
+      "regroup": 200,
+      "own": 622,
+      "max": 0.015625
+    },
+    {
+      "layer": 31,
+      "regroup": 333,
+      "own": 636,
+      "max": 0.015625
+    }
+  ],
+  "regroup": {
+    "max": 0.25,
+    "tv": 0.02004712575252876,
+    "changed": 1
+  },
+  "own": {
+    "max": 0.34375,
+    "tv": 0.01979124956931771,
+    "changed": 1
+  }
+}

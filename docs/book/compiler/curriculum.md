@@ -4159,63 +4159,100 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 <p id="topic-inference-kernels-4" class="outline-topic"><span>注意力的分块算法与硬件流水</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
 
 <details id="chapter-inference-kernels-15" class="outline-chapter" data-keys="">
-<summary><span>15</span><strong>精确注意力的中间矩阵与 I/O 复杂度</strong><small>规划中</small></summary>
+<summary><span>15</span><strong>精确注意力的中间矩阵与 I/O 复杂度</strong><small>正文</small></summary>
 <p class="chapter-points"><b>计算图和存储模型</b>　分数与概率矩阵 · 输入输出的必需访问 · 两级存储中的分块上界</p>
 <p class="chapter-points"><b>下界的前提</b>　标准矩阵乘法、快存容量和头维 · 大小缓存的不同区间 · 单行精确解码的读写下界 · 返回注意力权重的代价</p>
+
+- 正文　[精确注意力必须读取多少键和值](../../book/courses/inference-kernels/attention/traffic.md)
+- 正文　[两级存储中的注意力分块与 I/O 上界](../../book/courses/inference-kernels/attention/tiling.md)
+- 正文　[精确注意力的 I/O 下界为什么在头维平方处分界](../../book/courses/inference-kernels/attention/lower.md)
 
 </details>
 
 <details id="chapter-inference-kernels-16" class="outline-chapter" data-keys="">
-<summary><span>16</span><strong>在线 Softmax 与分块注意力的合并公式</strong><small>规划中</small></summary>
+<summary><span>16</span><strong>在线 Softmax 与分块注意力的合并公式</strong><small>正文</small></summary>
 <p class="chapter-points">局部最大值、指数和与加权和 · 合并算子的单位元和结合律 · 已归一化输出与 LSE 的转换 · 整块不可见、整行为空和对数底 · 舍入误差的传播</p>
+
+- 正文　[在线 Softmax 如何同时累加注意力的值向量](../../book/courses/inference-kernels/attention/online.md)
+- 正文　[并行合并注意力的两种状态与空行约定](../../book/courses/inference-kernels/attention/combine.md)
+- 正文　[LSE 的对数底与注意力的浮点误差](../../book/courses/inference-kernels/attention/accuracy.md)
 
 </details>
 
 <details id="chapter-inference-kernels-17" class="outline-chapter" data-keys="flashattention">
-<summary><span>17</span><strong>FlashAttention 的循环次序与并行分工</strong><small>规划中</small></summary>
+<summary><span>17</span><strong>FlashAttention 的循环次序与并行分工</strong><small>正文</small></summary>
 <p class="chapter-points"><b>从递推到实现</b>　片上容量约束 · 选择驻留的张量 · 因果对角与尾块</p>
 <p class="chapter-points"><b>FlashAttention-2</b>　沿查询行并行 · 切 K 与切 Q 的 warp 通信 · 延迟归一化 · 从标量参照写出分块前向</p>
+
+- 正文　[FlashAttention 的两种循环次序怎样分配输出行](../../book/courses/inference-kernels/attention/loops.md)
+- 正文　[切 K 与切 Q，哪些注意力结果要跨 warp 交换](../../book/courses/inference-kernels/attention/warps.md)
+- 正文　[用 Triton 实现因果分块前向，核对实际矩阵指令](../../book/courses/inference-kernels/attention/forward.md)
 
 </details>
 
 <details id="chapter-inference-kernels-18" class="outline-chapter" data-keys="">
-<summary><span>18</span><strong>FlashAttention-3 与 4 的异步流水和瓶颈变化</strong><small>规划中</small></summary>
+<summary><span>18</span><strong>FlashAttention-3 与 4 的异步流水和瓶颈变化</strong><small>正文</small></summary>
 <p class="chapter-points"><b>FlashAttention-3 与 Hopper</b>　线程束分工与 TMA 搬运 · WGMMA 与 Softmax 的重叠 · 缓冲区何时能覆盖</p>
 <p class="chapter-points"><b>FlashAttention-4 与 Blackwell</b>　累加结果与张量内存 · 指数吞吐、搬运和重缩放 · 从资源时序重推流水 · 用设备时序检验重叠和等待</p>
+
+- 正文　[Hopper 的 TMA 搬运、WGMMA 与共享内存缓冲](../../book/courses/inference-kernels/attention/hopper.md)
+- 正文　[FlashAttention-3 如何重叠矩阵运算与 Softmax](../../book/courses/inference-kernels/attention/overlap.md)
+- 正文　[FlashAttention-4 在 Blackwell 上怎样分配张量内存和指数计算](../../book/courses/inference-kernels/attention/blackwell.md)
 
 </details>
 
 <p id="topic-inference-kernels-5" class="outline-topic"><span>变长解码、分页与可编程注意力</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
 
 <details id="chapter-inference-kernels-19" class="outline-chapter" data-keys="split-kv">
-<summary><span>19</span><strong>GQA 解码的头间复用与 Split-KV 并行</strong><small>规划中</small></summary>
+<summary><span>19</span><strong>GQA 解码的头间复用与 Split-KV 并行</strong><small>正文</small></summary>
 <p class="chapter-points">一行查询能分给多少块 · 共享 KV 头与查询行打包 · 长历史的拆分和局部结果布局 · 额外的合并读写 · 给定切分数估计可用并行度与合并成本</p>
+
+- 正文　[GQA 解码怎样让多个查询头共用一份键值](../../book/courses/inference-kernels/decoding/group.md)
+- 正文　[Split-KV 怎样划分历史、保存局部输出并合并](../../book/courses/inference-kernels/decoding/split.md)
 
 </details>
 
 <details id="chapter-inference-kernels-20" class="outline-chapter" data-keys="">
-<summary><span>20</span><strong>怎样为解码注意力选择更快的 Split-KV 分段数</strong><small>规划中</small></summary>
+<summary><span>20</span><strong>怎样为解码注意力选择更快的 Split-KV 分段数</strong><small>正文</small></summary>
 <p class="chapter-points"><b>固定输入改变分段</b>　强制选择与实际启动 · 段内计算、工作区和合并的代价 · 从局部统计量定位首个数值差异</p>
 <p class="chapter-points"><b>设计与检验分派策略</b>　PyTorch 默认选择与可行候选实测 · 时间模型与选择成本 · 用未参与拟合的形状检验收益和退化</p>
+
+- 正文　[固定七条请求，强制改变 Split-KV 分段数](../../book/courses/inference-kernels/decoding/fixed.md)
+- 正文　[从局部 LSE 重放合并，定位分段计算的数值差异](../../book/courses/inference-kernels/decoding/replay.md)
+- 正文　[从最长历史段、尾波与工作区建立选段模型](../../book/courses/inference-kernels/decoding/policy.md)
+- 正文　[用未参与拟合的形状检验选段收益和分派开销](../../book/courses/inference-kernels/decoding/heldout.md)
 
 </details>
 
 <details id="chapter-inference-kernels-21" class="outline-chapter" data-keys="">
-<summary><span>21</span><strong>变长分页注意力的索引与因果边界</strong><small>规划中</small></summary>
+<summary><span>21</span><strong>变长分页注意力的索引与因果边界</strong><small>正文</small></summary>
 <p class="chapter-points">查询行边界和 KV 页边界 · 右下对齐因果掩码 · 末页、共享前缀和离散物理页 · 收集后调用与原地按页读取 · 用错误分组检验参照</p>
+
+- 正文　[变长分页注意力的查询边界、页表与右下因果掩码](../../book/courses/inference-kernels/decoding/indices.md)
+- 正文　[收集连续 KV 与直接按页读取，计算和搬运各花多少](../../book/courses/inference-kernels/decoding/gather.md)
+- 正文　[用后继查询检验 KV 写入，再把算子放回 Qwen3](../../book/courses/inference-kernels/decoding/successor.md)
 
 </details>
 
 <details id="chapter-inference-kernels-22" class="outline-chapter" data-keys="flashinfer">
-<summary><span>22</span><strong>FlashInfer 的批次计划、工作区和内核执行</strong><small>规划中</small></summary>
+<summary><span>22</span><strong>FlashInfer 的批次计划、工作区和内核执行</strong><small>正文</small></summary>
 <p class="chapter-points"><b>沿源码读一条路径</b>　后端条件 · 长短请求分工和分段元数据 · 暂存、执行和合并</p>
 <p class="chapter-points"><b>计划的有效范围</b>　跨层复用 · 换批、换页和尾长变化 · 固定切分与图重放的不同条件</p>
+
+- 正文　[从 FlashInfer 的 plan 追到分页前向与合并网格](../../book/courses/inference-kernels/decoding/plan.md)
+- 正文　[FlashInfer 的计划何时能复用，哪些索引必须更新](../../book/courses/inference-kernels/decoding/workspace.md)
+- 正文　[修改 FlashInfer 的分段决策，比较计划、执行和整轮开销](../../book/courses/inference-kernels/decoding/variant.md)
 
 </details>
 
 <details id="chapter-inference-kernels-23" class="outline-chapter" data-keys="">
-<summary><span>23</span><strong>FlexAttention 的掩码表达与块稀疏执行</strong><small>规划中</small></summary>
+<summary><span>23</span><strong>FlexAttention 的掩码表达与块稀疏执行</strong><small>正文</small></summary>
 <p class="chapter-points">score_mod 和 mask_mod 的语义 · 全空、全满和部分可见块 · BlockMask 构造与更新成本 · 将页映射带入索引 · 模板生成与专用内核的对照</p>
+
+- 正文　[FlexAttention 的分数修改、可见性与分页坐标](../../book/courses/inference-kernels/decoding/flex.md)
+- 正文　[BlockMask 如何把可见位置变成可跳过的块](../../book/courses/inference-kernels/decoding/blockmask.md)
+- 正文　[FlexAttention 生成内核与专用分页内核的成本分界](../../book/courses/inference-kernels/decoding/templates.md)
+- 阶段实践三　[为共享前缀和滑窗追加实现一条可验证的注意力路径](../../book/courses/inference-kernels/decoding/practice.md)
 
 </details>
 

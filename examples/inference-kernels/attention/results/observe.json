@@ -1,0 +1,32 @@
+{
+  "skip": {
+    "dram__bytes_read.sum": 6724224,
+    "dram__bytes_write.sum": 2993792,
+    "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 9437184,
+    "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 540672,
+    "sm__ctas_launched.sum": 2048,
+    "sm__inst_executed_pipe_tensor.sum": 4456448
+  },
+  "full": {
+    "dram__bytes_read.sum": 14996352,
+    "dram__bytes_write.sum": 8444288,
+    "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 17301504,
+    "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 540672,
+    "sm__ctas_launched.sum": 2048,
+    "sm__inst_executed_pipe_tensor.sum": 8388608
+  },
+  "dense": {
+    "dram__bytes_read.sum": 434977408,
+    "dram__bytes_write.sum": 1182731008,
+    "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 57819136,
+    "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 42991616,
+    "sm__ctas_launched.sum": 517117,
+    "sm__inst_executed_pipe_tensor.sum": 12582912
+  },
+  "static": {
+    "HMMA.16816.F32.BF16": 64,
+    "MUFU.EX2": 34,
+    "LDGSTS": 16,
+    "LDSM": 40
+  }
+}

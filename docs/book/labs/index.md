@@ -184,7 +184,7 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 ### 大模型推理算子与 GPU 优化 {#inference-kernels}
 
-[从一层注意力开始](../courses/inference-kernels/gpu/trace.md)，只用标准库就可以读时间线、按指令枚举扇区和复算两次计时。使用 GPU 时，在同一组变长输入上运行 CUDA 与 Triton 归约，核对生成指令和资源限制。[逐行平方和实践](../courses/inference-kernels/gpu/practice.md)提供尾部和错位检查器。进入 `projection` 目录，用 `python3 read.py` 找出 [Qwen3 的七次投影](../courses/inference-kernels/matrix/projections.md)，再做分块、矩阵指令和融合实验。第二项实践是[为跨页请求实现按需词元计分](../courses/inference-kernels/fusion/practice.md)。
+[从一层注意力开始](../courses/inference-kernels/gpu/trace.md)，只用标准库就可以读时间线、按指令枚举扇区和复算两次计时。使用 GPU 时，在同一组变长输入上运行 CUDA 与 Triton 归约，核对生成指令和资源限制。[逐行平方和实践](../courses/inference-kernels/gpu/practice.md)提供尾部和错位检查器。进入 `projection` 目录，用 `python3 read.py` 找出 [Qwen3 的七次投影](../courses/inference-kernels/matrix/projections.md)，再做分块、矩阵指令和融合实验。第二项实践是[为跨页请求实现按需词元计分](../courses/inference-kernels/fusion/practice.md)。用 `python3 attention/read.py` 复算[分块前向](../courses/inference-kernels/attention/forward.md)、[分段选择](../courses/inference-kernels/decoding/heldout.md)和分页计划，再试[共享前缀与滑窗追加](../courses/inference-kernels/decoding/practice.md)。
 
 <LabEntry name="inference-kernels" />
 

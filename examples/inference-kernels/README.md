@@ -1,4 +1,4 @@
-# 大模型推理算子与 GPU 优化 · 第 1–14 章
+# 大模型推理算子与 GPU 优化 · 第 1–23 章
 
 解压后进入 `examples/inference-kernels`。起步只需 Python 3.10 或更高版本，下面的命令都在这个目录运行。计时和机器码是各自条件下的记录。
 
@@ -71,6 +71,63 @@ cd ..
 `layer.py` 用真实模型首层的实参重放并核对输出。设备轨迹从算子关联号匹配 CPU 标记，若环境无法采集形状或关联，先用已附数据。`fuse.py` 先测规则输入与极宽行，再检查真实残差和门控。`history.py` 从真实投影组成非连续视图，对比后继查询并改变浮点收缩设置。`vocab.py` 用 28 层计算出的隐藏状态给两个目标计分，另在计时外导出分数检查分片统计和前五名。独立实践需要自己实现新的预测行选择和跨页输入。
 
 `paired.py` 另按每档 20 组交替提交，在 `groups` 保存每组四段的单次均值和差值。`common.py` 的每个 `samples_us` 元素是一轮连续调用的平均微秒数。预热后打乱每轮各方案的先后次序，正文报告九轮中位数。CUDA 事件之间可能包含主机提交不及时的空隙。`schedule.json` 与 `layer.json` 的时间取自各自带采集器的单次轨迹，不能拼成同一次执行。`counters.json` 中除 `scalar-*` 外都是 32 次调用的总数。`instructions.txt` 为本机编译结果节选。更换模型或工具链后不要把这些编号、误差和时间当成自动验收阈值。
+
+## 第 15–23 章的注意力实验
+
+以下命令从 `examples/inference-kernels` 开始。所有随书样本保存在 `attention/results`。标准库即可运行首组四条命令。第一条从单个位置的统计量开始，独立复算空段、含 129 个键的尾块、矩阵指令数量、六组分派结果与三组掩码。后三条按 A、B 新增行数和固定每段页数推导普通 FA2 计划，按本机版本计算打包高度。`order.json` 是 `pool.py` 的 CPU 生成器用种子 912 对 257 张页重排后的顺序，复算从逻辑位置正向枚举，与设备的逆表独立。
+
+```bash
+python3 attention/read.py
+python3 attention/read.py 1 3 49
+python3 attention/read.py 3 1 49
+python3 attention/read.py 9 1 49
+```
+
+### 无需模型的设备实验
+
+作者用 RTX 4060 Laptop 8 GiB、24 SM、PyTorch 2.9.0+cu126、Triton 3.5.0、Python 3.12。用本课的 GPU 环境，拟合另需 NumPy。采集启动需要 CUPTI。先退出其他占用大量显存或性能分析器的程序。实验在单卡上分别运行，每条命令是独立进程，生成的原始结果放进 `examples/inference-kernels/runs`，不会覆盖随书的 `attention/results`。
+
+```bash
+cd attention
+python3 forward.py
+python3 paged.py
+python3 flex.py
+```
+
+- `forward.py` 对照 FP64，有负的查询起点、GQA、极端分数、单键末段和空段。写出本机 cubin。若已安装 CUDA 工具和有计数权限，可另跑 `python3 observe.py`。本次用 Nsight Compute 2024.1.1 的应用区间复放，比较完整扫描、跳过未来块和显式分数。报告同名时请把旧的三份 `attn-*.ncu-rep` 移到自己的记录目录，或用 `python3 observe.py --read` 重新读取。机器码计数和 `read.py` 的推算针对随书版本。
+- `paged.py` 先验证带毒页池的两种寻址，再比较预收集、临时收集与直接页访问。`flex.py` 用同一个 `Pool` 生成规则输入，先分别计时第一次调用，随后运行无采集器的普通调用。需要 `torch.compile` 和本机可写的编译缓存。生成文件中的 `BLOCK_M`、`BLOCK_N` 与掩码中的 `BLOCK_SIZE` 分别描述计算块和稀疏索引块。若同名缓存已热，首次调用时间会变。
+- `plan.py` 还需要 `flashinfer-python==0.5.2`、可加载的 FA2 扩展或匹配的 CUDA 构建环境。执行 `python3 plan.py` 和 `python3 plan.py --wide` 分别验证四行与 9+1 行。程序会在 `../runs` 生成安装包的计划方法副本和差异，保持安装目录不动。实验版只修改普通模式的自动选择。读取私有工作区字段和六项图容量的断言限本版本和 24 SM。换环境请先看 `results/plan.json`，重新核对布局与网格后再改探针。
+
+### 选择段数的独立试验
+
+以下仍在 `attention`，适用于上面这张 24 SM 设备与固定头形状，支持 CUDA 图重放、PyTorch Flash SDPA 和 profiler。最少预留 1600 MiB 空闲显存。工作区预算只限制单个方案的局部状态，程序另持有输入、参照、其他候选与捕获图。
+
+```bash
+python3 sweep.py train
+python3 policy.py ../runs/train.json --freeze
+python3 sweep.py test
+python3 cost.py
+```
+
+先在训练形状上拟合，把预测写到 `../runs/frozen.json`，再读另六组的时间。`us` 是第一次挑选对手的样本，`fresh` 是选定后的复测，单位 µs。`actual`、`lib` 和 `launch` 中 profiler 的 `time` 只用于查看该次采集中的执行，不能和普通计时混用。`cost.py` 在普通调用中加入选择开销。可在不重跑设备的情况下用 `python3 policy.py results/train.json` 由发布的样本重新拟合。另行运行 `python3 repeat.py` 会固定**随书**的策略和参考候选，假设相同软件与设备能复现源数据和误差，不会读取你新训练的策略。这六组已用于讲解，自己改策略后请另留输入检验。
+
+### 接入模型和上一门课的分页引擎
+
+仍在 `attention`。Qwen3 用本手册前面同一份本地 `Q3` 目录。SmolLM2 的 `SMOL_DIR` 和推理原理工程见下方的注意力对照。只运行 `paged.py --model` 时不必下载另一门课。两种模型均用 BF16，注意力实验采集时 Transformers 为 4.57.3，FlashInfer 为 0.5.2。以下假设两份工程在同一个 `examples` 下，模型变量指向绝对路径。
+
+```bash
+export XFER="$(realpath ../../inference-systems/transfer)"
+export SMOL="$SMOL_DIR"
+python3 paged.py --model
+python3 sweep.py real
+python3 sweep.py real --audit
+python3 bridge.py smol
+python3 bridge.py qwen
+python3 bridge.py qwen --cross
+cd ..
+```
+
+`sweep.py real` 只分析真实模型第 0 层的前七条，`--audit` 单独核对重放的中间状态和网格，`bridge.py smol` 对照八条与拆成两组四条，`bridge.py qwen` 实际替换 28 层读取，`--cross` 交叉选用前后两轮的自动与修改计划。桥接程序同时导入推理原理的分页和连续引擎，需准备两个模块的依赖。SmolLM2 实验最多要求启动时有 3500 MiB 空闲显存，Qwen3 完整替换预检为 5500 MiB。阈值是本机实验留量，模型分片、运行时和设备不同会改变峰值。所有输入均为教学构造，不作为自然语言质量评测。
 
 ## 在 GPU 上重做
 

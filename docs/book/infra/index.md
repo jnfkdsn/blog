@@ -40,7 +40,7 @@
 
 ## 从一次解码进入 GPU
 
-[大模型推理算子与 GPU 优化](../courses/inference-kernels/index.md)沿着同一层注意力找到[实际执行的内核](../courses/inference-kernels/gpu/trace.md)。从逐行归约开始，自己算[线程读到哪些地址](../courses/inference-kernels/gpu/layout.md)、[一个 SM 能放下多少块](../courses/inference-kernels/gpu/residency.md)，再用[两次计时](../courses/inference-kernels/gpu/scale.md)检验性能预测。接着从[一个点积](../courses/inference-kernels/matrix/dot.md)写到 [Tensor Core 矩阵内核](../courses/inference-kernels/matrix/fragments.md)，沿真实模型验证[旋转与 KV 写入](../courses/inference-kernels/fusion/consume.md)，为[词表计分](../courses/inference-kernels/fusion/normalizer.md)选择输出。[配套实验](../labs/index.md#inference-kernels)保留设备记录，也可在本地编译和改写。
+[大模型推理算子与 GPU 优化](../courses/inference-kernels/index.md)沿着同一层注意力找到[实际执行的内核](../courses/inference-kernels/gpu/trace.md)。从逐行归约开始，自己算[线程读到哪些地址](../courses/inference-kernels/gpu/layout.md)、[一个 SM 能放下多少块](../courses/inference-kernels/gpu/residency.md)，再用[两次计时](../courses/inference-kernels/gpu/scale.md)检验性能预测。接着从[一个点积](../courses/inference-kernels/matrix/dot.md)写到 [Tensor Core 矩阵内核](../courses/inference-kernels/matrix/fragments.md)，沿真实模型验证[旋转与 KV 写入](../courses/inference-kernels/fusion/consume.md)，为[词表计分](../courses/inference-kernels/fusion/normalizer.md)选择输出。[配套实验](../labs/index.md#inference-kernels)保留设备记录，也可在本地编译和改写。进一步研究[在线合并](../courses/inference-kernels/attention/combine.md)、[解码分段选择](../courses/inference-kernels/decoding/heldout.md)和[分页注意力](../courses/inference-kernels/decoding/plan.md)。
 
 ## 换一条入口
 
