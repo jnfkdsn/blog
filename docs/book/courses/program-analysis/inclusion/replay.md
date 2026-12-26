@@ -21,7 +21,9 @@ import EdgeReplay from './EdgeReplay.vue'
 
 <EdgeReplay />
 
-## 为什么队列里再也没有 a
+<span id="为什么队列里再也没有-a"></span>
+
+## 动态建边为何会遗漏已传播的事实
 
 开始就能登记 $s\to q$。`x = *q` 暂时只登记在 q 的间接读列表里，因为要等 q 的目标出现，才知道从哪一行向 x 复制。
 

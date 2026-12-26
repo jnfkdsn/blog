@@ -9,6 +9,8 @@ from lab import census, from_targets, reordered
 from regions import Span, classify, exact, killed, modref, alternatives
 from versions import Op, Flow, X, Y, store, read, diamond, repeat, overwrite
 import gather
+import order_study as study
+import flow
 
 
 class Pointers(unittest.TestCase):
@@ -39,6 +41,36 @@ class Pointers(unittest.TestCase):
         self.assertEqual(Classes(reversed(code)).expand()["a"], {"b"})
         self.assertEqual(reordered(), dict(hits=14704, changed=608, completed_among_changed=0))
 
+    def test_unconditional_reference(self):
+        # The last program stops but the later assignment supplies its read.
+        for code in (SAMPLES["fork"], SAMPLES["late"], SAMPLES["self"],
+                     [("new", "p", "@S"), ("write", "p", "p"), ("read", "q", "p")],
+                     [("&", "p", "a"), ("read", "x", "p"), ("&", "a", "b")]):
+            self.assertTrue(study.supplied(code))
+            study.check(code, permutations(code))
+        # Same assignment to x, but b never reaches the read's source.
+        bad = [("&", "p", "a"), ("read", "x", "p"), ("&", "x", "b")]
+        self.assertFalse(study.supplied(bad))
+        self.assertNotEqual(study.observed(Classes(bad)), study.closure(bad))
+        self.assertEqual(study.observed(Classes(reversed(bad))), study.closure(bad))
+        # An empty source can also leave the same partition in all orders.
+        empty = [("=", "x", "y"), ("=", "y", "x")]
+        self.assertFalse(study.supplied(empty))
+        self.assertNotEqual(study.observed(Classes(empty)), study.closure(empty))
+        self.assertEqual(study.observed(Classes(empty)), study.observed(Classes(reversed(empty))))
+
+    def test_parent_and_child(self):
+        code = [("&", "p", "a"), ("&", "q", "a"), ("&", "r", "b"),
+                ("&", "s", "b"), ("=", "p", "r"), ("&", "a", "a")]
+        g = Classes(code)
+        s = g.objects["s"]
+        ts, tr, tp, ta = (g.label.index("T(" + x + ")") for x in "srpa")
+        self.assertEqual((g.child[s], g.parent[ts], g.parent[tr]), (ts, tr, tp))
+        self.assertEqual(g.target("s"), tp)
+        self.assertEqual((g.child[s], g.parent[ts], g.child[tp]), (ts, tp, ta))
+        self.assertEqual(g.find(ta), tp)
+        self.assertEqual(g.expand()["s"], {"a", "b"})
+
     def test_replay(self):
         code = SAMPLES["late"]
         self.assertEqual(solve(code, replay=False)[0]["x"], set())
@@ -67,6 +99,81 @@ class Pointers(unittest.TestCase):
         self.assertTrue(Classes(code).aliases("p", "q"))
         for order in permutations(SAMPLES["store"]):
             self.assertTrue({"b", "c"} <= Classes(order).expand()["x"])
+
+
+class Pointwise(unittest.TestCase):
+    def test_loop(self):
+        for bypass, peel in product((False, True), repeat=2):
+            g = flow.example(bypass=bypass, peel=peel)
+            trace = []
+            incoming, result = flow.solve(g, trace)
+            exact = flow.explore(g)
+            self.assertEqual({m["x"] for m in exact["Z"]},
+                             {"mark", "seed"} if bypass else {"mark"})
+            self.assertEqual(result["Z"]["x"],
+                             {"mark"} if peel and not bypass else {"mark", "seed"})
+            self.assertEqual(scan(flow.straight(g))[0]["x"], {"old", "seed", "mark"})
+            for block, states in exact.items():
+                for state in states:
+                    for cell, target in state.items():
+                        if target is not None:
+                            self.assertIn(target, result[block][cell])
+            if not bypass and not peel:
+                self.assertEqual([s["p"] for b, s, _ in trace if b == "H"],
+                                 [{"a"}, {"a", "b"}, {"a", "b"}])
+                self.assertEqual(incoming["H"]["a"], {"seed", "mark"})
+
+    def test_weak_then_read(self):
+        # A genuine diamond: each arm writes a different address through p.
+        g = {"A": ((("&", "v", "new_value"), ("&", "a", "old"), ("&", "b", "old")), ("L", "R")),
+             "L": ((("&", "p", "a"),), ("J",)),
+             "R": ((("&", "p", "b"),), ("J",)),
+             "J": ((("write", "p", "v"), ("read", "x", "p")), ())}
+        self.assertEqual(flow.solve(g)[1]["J"]["x"], {"new_value", "old"})
+        self.assertEqual({m["x"] for m in flow.explore(g)["J"]}, {"new_value"})
+        g["A"] = g["A"][0], ("L",)
+        self.assertEqual(flow.solve(g)[1]["J"]["x"], {"new_value"})
+
+    def test_stop_and_later_reach(self):
+        # Impossible at first, then one incoming path initializes a.
+        g = {"A": ((("&", "p", "a"),), ("J", "B")),
+             "B": ((("&", "a", "v"),), ("J",)),
+             "J": ((("read", "x", "p"),), ())}
+        trace = []
+        self.assertEqual(flow.solve(g, trace)[1]["J"]["x"], {"v"})
+        self.assertIsNone(trace[1][2])
+        g["A"] = g["A"][0], ("J",)
+        self.assertIsNone(flow.solve(g)[1]["J"])
+        with self.assertRaises(ValueError):
+            flow.solve({"A": ((("new", "p", "@S"),), ())})
+
+    def test_iterator_blocks_and_arcs(self):
+        line = {"A": ((("&", "a", "b"),), ("Z",)), "Z": ((("=", "x", "a"),), ())}
+        for graph in (line, flow.example(), flow.example(bypass=True)):
+            for block, arcs in product((tuple, iter), repeat=2):
+                for run in (flow.solve, flow.explore):
+                    given = {b: (block(code), arcs(succ)) for b, (code, succ) in graph.items()}
+                    self.assertEqual(run(given), run(graph))
+        self.assertEqual(flow.solve(line)[1]["Z"]["x"], {"b"})
+
+    def test_join_can_invent_a_surviving_path(self):
+        g = {"A": ((), ("L", "R")),
+             "L": ((("&", "p", "a"),), ("J",)),
+             "R": ((("&", "v", "mark"),), ("J",)),
+             "J": ((("write", "p", "v"), ("=", "x", "a")), ())}
+        self.assertEqual(flow.explore(g)["J"], [])
+        self.assertEqual(flow.solve(g)[1]["J"]["x"], {"mark"})
+
+    def test_transfer_monotone(self):
+        # All comparable pairs of two-row states, including uninitialized cells.
+        sets = [frozenset(), frozenset("a"), frozenset("b"), frozenset("ab")]
+        states = [dict(zip("ab", rows)) for rows in product(sets, repeat=2)]
+        for left, right in product(states, repeat=2):
+            if flow.join(left, right) != right:
+                continue
+            for stmt in product(("&", "=", "read", "write"), "ab", "ab"):
+                a, b = flow.step(left, stmt), flow.step(right, stmt)
+                self.assertEqual(flow.join(a, b), b, (left, right, stmt))
 
 
 class Regions(unittest.TestCase):

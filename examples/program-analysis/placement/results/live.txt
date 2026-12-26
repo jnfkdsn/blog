@@ -1,0 +1,48 @@
+original
+  P call log.1 -1
+  P jump L
+  L add t.1 v0 1
+  L call event.1 t.1
+  L jump LJ
+  out[P] i.3 v0 v3
+  across call i.3 v0 v3
+  LJ -> J i.3 v0 v3
+  L adds 4 calls (-1, 9, 9, 9, 9)
+  RJ adds 3 calls (9, 9, 9)
+  K adds 1 calls (1,)
+earliest
+  P add h.2 v0 1
+  P call log.1 -1
+  P jump L
+  L call event.1 h.2
+  L jump LJ
+  out[P] h.2 i.3 v3
+  across call h.2 i.3 v3
+  LJ -> J h.2 i.3 v3
+  L adds 1 calls (-1, 9, 9, 9, 9)
+  RJ adds 1 calls (9, 9, 9)
+  K adds 1 calls (1,)
+latest
+  P call log.1 -1
+  P jump L
+  L add h.2 v0 1
+  L call event.1 h.2
+  L jump LJ
+  out[P] i.3 v0 v3
+  across call i.3 v0 v3
+  LJ -> J h.2 i.3 v3
+  L adds 1 calls (-1, 9, 9, 9, 9)
+  RJ adds 1 calls (9, 9, 9)
+  K adds 1 calls (1,)
+ssapre
+  P call log.1 -1
+  P jump L
+  L add h.2 v0 1
+  L call event.1 h.2
+  L jump LJ
+  out[P] i.3 v0 v3
+  across call i.3 v0 v3
+  LJ -> J h.2 i.3 v3
+  L adds 1 calls (-1, 9, 9, 9, 9)
+  RJ adds 1 calls (9, 9, 9)
+  K adds 1 calls (1,)

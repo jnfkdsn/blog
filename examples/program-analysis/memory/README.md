@@ -26,9 +26,15 @@ python3 -m unittest test_memory
 
 [census 的记录](./results/census.txt)按每程序六对查询计数。[lab.py](./lab.py) 检查 6,400 个短程序中的具体观察、全扫描、两种队列和合一结果。枚举不覆盖任意堆、任意循环或外部调用。[reordered](./results/reordered.txt) 固定具体程序，逆序输入合一约束。比较的仍是同一批 38,400 个问题。有 608 个程序的展开表出现差异。一个程序中可能有多项查询受影响。具体执行提前结束的样例也保留了整个语法的分析。可选运行 `python3 timing.py`。先用 `instance` 推导 shared 的事实数随 n 如何增长，再看[本机记录](./results/timing.txt)。建表与查询分别计时，中位数不设验收门槛。`find` 等内部计数止于核心求解，建表时间还包含查询索引准备。
 
-## 堆与逃逸 · 第 24 章
+### 换序与无条件闭包
 
-在 [heap.py](./heap.py) 中，`S!` 表示最近分配，`S*` 汇总更早的实例。实验只比较直线片段。把第二次分配前后的变量和字段分别列出来，检查指向旧对象的名字是否还找得到它。对照[记录](./results/heaps.txt)中的 `publish inner` 和 `publish box`，哪一条引用边足以改变逃逸集合？`null` 是这里给新字段的初值，和单槽语言未初始化就停的约定分开。
+运行 `python3 order_study.py`。先读[独立参照实现](order_study.py)的 `closure` 和 `supplied`，再看[全排列记录](results/order.txt)。`completed` 只按原程序求值一次，`permutations` 改变约束提交顺序，重复语句也按位置计数。`observed` 读取全部初始节点的分组，忽略根编号。较长样例固定种子，允许新分配和自指，用具体解释器筛去会提前停止的下一条语句。还检查等待项的登记与唤醒总数是否相等。参考算法反复扫描所有边对，仅适合小图。证明见[条件合一的次序](https://jnfkdsn.github.io/blog/book/courses/program-analysis/unification/order.html)。
+
+## 堆、逃逸与流敏感分析 · 第 24 章
+
+在 [heap.py](./heap.py) 中，`S!` 表示最近分配，`S*` 汇总更早的实例。该文件只比较直线片段。把第二次分配前后的变量和字段分别列出来，检查指向旧对象的名字是否还找得到它。对照[记录](./results/heaps.txt)中的 `publish inner` 和 `publish box`，哪一条引用边足以改变逃逸集合？`null` 是这里给新字段的初值，和单槽语言未初始化就停的约定分开。
+
+在本目录运行 `python3 flow.py`。[这组实验](./flow.py)给每个具名单槽独立的一行，允许分支和循环，拒绝 `new`。`solve` 和 `explore` 各自会在入口把指令和后继保存为元组，若用一次性迭代器给两个入口传图，每次调用要提供一份新输入。先对照 `base` 三次处理 H 时 p 的目标，再看[记录](./results/flow.txt)最后两组。`bypass` 添加 A → B 旁路，`peeled` 从原图单独复制第一次循环体，两个改动分别以原图为起点。比较 `x` 的三个答案。`inclusion` 抹去程序点后求解，`flow` 在各点合并，`concrete` 以程序点和整份存储去重。最后一种只适合极小的有限状态图，没有设置循环轮数上限。`None` 表示尚无正常到达，空行表示该槽还没有已知指向。两者在入口有不同的作用。
 
 ## 版本查询与删除 · 第 25–26 章
 

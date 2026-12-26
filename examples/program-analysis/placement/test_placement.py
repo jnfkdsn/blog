@@ -9,6 +9,7 @@ import lazy
 import factored
 import hoist
 import strength
+import live
 
 
 def seen(ir, *args):
@@ -19,6 +20,17 @@ class Placement(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.fn, cls.ir = examples()
+
+    def test_liveness_at_call(self):
+        rows = live.variants()
+        for name, ir in rows.items():
+            expected = {"i.3", "v3", "h.2" if name == "earliest" else "v0"}
+            left = {"i.3", "v3", "v0" if name == "original" else "h.2"}
+            self.assertEqual(live.at_call(ir), (expected, expected, left))
+            for c, d, n in ((True, False, 4), (False, True, 3), (False, False, 1)):
+                args = 8, c, d, 2
+                result, _, path = trial(rows["original"], *args)
+                self.assertEqual(trial(ir, *args), (result, n if name == "original" else 1, path))
 
     def test_completion(self):
         for name in ("siblings", "partial"):

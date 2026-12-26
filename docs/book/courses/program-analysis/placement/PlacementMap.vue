@@ -4,11 +4,12 @@ import StudyFigure from '../StudyFigure.vue'
 const modes=['原始求值','下安全','最早','最晚']
 const chosen=ref(2),route=ref(0)
 const routes=['经 L','经 RJ','经 K']
-const desc=[
- '星号处先计算再输出，B 在这条循环路径上会走两次。',
- '从着色点出发，任意出口路径都会在改写 x 前遇到星号。这里标的是性质，不能直接当成插入计划。',
- '从 P 或 RJ 开始提供旧 x 的结果。K 改写 x，W 使用的是新值。',
- '把 P 的计算推迟到 L。RJ 仍需在与左路合并前补齐结果。']
+const desc=computed(()=>[
+  ['在 L 和 U 各算一次，再到循环体 B 算两次。P 的调用输出 −1。','在 U 算一次，再到循环体 B 算两次。','K 把 x 改为 0。这条路径绕过循环，只在 W 算一次。'],
+  ['P 到 L 必定使用旧 x。H 可以从 HZ 退出，所以 H 没有着色。','RJ 必经 U。R 还可以走到 K 改写 x，所以 R 没有着色。','从 K 出发会先改写 x。W 用到新 x，所以只有 W 在本次路径上着色。'],
+  ['在 P 算出 9，经过调用后交给 L、U 和两次 B 使用。','在 RJ 补算 9，供 U 和两次 B 使用。','K 改写 x，不能在 R 预先算好。仍在 W 算一次。'],
+  ['把 P 的计算推迟到调用后的 L。U 和两次 B 仍复用它。','仍在 RJ 补算。若等到 J 再算，左路也得重算。','新 x 只在 W 用到。W 已经是最晚的求值点。']
+][chosen.value][route.value])
 const points:Record<string,[number,number]>={
   A:[150,22],P:[57,74],R:[224,74],L:[57,126],RJ:[164,155],K:[259,155],
   LJ:[57,180],J:[108,221],U:[108,272],UH:[108,324],H:[108,379],B:[31,430],
@@ -37,10 +38,10 @@ const coords=(s:string)=>{
       </g>
     </svg>
     <div>
-      <div class="hint">沿粗线读本次路径。B 经左侧的线到 N，再经 NH 回 H。星号表示原有使用，K 改写 x。</div>
+      <div class="hint">粗线表示本次路径，星号表示原有使用。<span v-if="route!==2">B 经左侧的线到 N，再经 NH 回 H。</span><span v-else>K 改写 x，随后进入 W。</span></div>
       <div class="controls"><button v-for="(r,i) in routes" :key="r" :aria-pressed="route===i" @click="route=i">{{r}}</button></div>
       <div class="sheet" aria-live="polite">
-        <div>{{desc[chosen]}}</div>
+        <div>{{desc}}<div v-if="chosen===1">着色表示从该点出发的所有路径都满足下安全条件，不能据此决定插入位置。</div></div>
         <div v-if="chosen!==1" class="value">求值 {{visits.length}} 次　{{visits.join(' → ')}}</div>
         <div>调用记录　{{['−1, 9, 9, 9, 9','9, 9, 9','1'][route]}}</div>
       </div>

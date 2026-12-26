@@ -1669,24 +1669,26 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <details id="chapter-program-analysis-23" class="outline-chapter" data-keys="steensgaard">
 <summary><span>23</span><strong>Steensgaard 指针分析与合一</strong><small>正文</small></summary>
-<p class="chapter-points">位置类型与指向的目标 · 条件合一和待处理约束 · 并查集、递归结构与代表元 · 与包含法比较额外别名和工作量</p>
+<p class="chapter-points">位置类型与指向的目标 · 条件合一和待处理约束 · 并查集、递归结构与代表元 · 与包含法比较额外别名和工作量 · 正常执行与条件合一的次序无关性</p>
 
 - 正文　[Steensgaard 指针分析的目标等价类](../../book/courses/program-analysis/unification/targets.md)
 - 正文　[条件合一与待处理约束](../../book/courses/program-analysis/unification/conditional.md)
 - 正文　[间接读写、结构合一与递归指针](../../book/courses/program-analysis/unification/recursive.md)
 - 正文　[并查集实现与近线性求解代价](../../book/courses/program-analysis/unification/complexity.md)
 - 正文　[同一批别名查询上的精度与求解成本](../../book/courses/program-analysis/unification/compare.md)
+- 正文　[研究选读 · 条件合一在什么条件下与处理次序无关](../../book/courses/program-analysis/unification/order.md)
 
 </details>
 
 <details id="chapter-program-analysis-24" class="outline-chapter" data-keys="强更新、逃逸分析">
 <summary><span>24</span><strong>分析敏感性、强更新与逃逸</strong><small>正文</small></summary>
-<p class="chapter-points">流、字段与上下文敏感性 · 单元素指向集与唯一对象 · 强更新和弱更新 · 堆摘要、逃逸与栈上分配的条件</p>
+<p class="chapter-points">流、字段与上下文敏感性 · 单元素指向集与唯一对象 · 强更新和弱更新 · 堆摘要、逃逸与栈上分配的条件 · 回边上的逐点指向集合与强弱更新</p>
 
 - 正文　[流、字段与上下文敏感性](../../book/courses/program-analysis/heap/sensitivity.md)
 - 正文　[强更新与弱更新的覆盖条件](../../book/courses/program-analysis/heap/strong.md)
 - 正文　[最近分配抽象与堆引用重命名](../../book/courses/program-analysis/heap/recency.md)
 - 正文　[逃逸分析、对象可达性与栈上分配](../../book/courses/program-analysis/heap/escape.md)
+- 正文　[流敏感指针分析 · 回边如何改变强更新](../../book/courses/program-analysis/heap/flow.md)
 
 </details>
 

@@ -54,11 +54,11 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 在同一张图上比较延迟代码移动与稀疏 PRE，再给循环预头和末次递推各放一次可能失败的计算。比较实际求值次数，也看失败之前已经交付了哪些结果。
 
-[第 18–20 章手册](../../../examples/program-analysis/placement/README.md) · [稀疏放置记录](../../../examples/program-analysis/placement/results/sparse.txt) · [LLVM 后端对照](../../../examples/program-analysis/placement/results/backend.txt) · [独立实践 · 有失败风险的变换](../courses/program-analysis/induction/practice.md)
+[第 18–20 章手册](../../../examples/program-analysis/placement/README.md) · [稀疏放置记录](../../../examples/program-analysis/placement/results/sparse.txt) · [跨调用活跃性](../../../examples/program-analysis/placement/results/live.txt) · [LLVM 后端对照](../../../examples/program-analysis/placement/results/backend.txt) · [独立实践 · 有失败风险的变换](../courses/program-analysis/induction/practice.md)
 
 第五组从指向集开始。对同一批程序比较包含与合一，再查合流和回边上谁可能改写一次读取。让两个视图共享底层数组，检查复用 [gather 的索引](../courses/program-analysis/accesses/gather.md)时会选中哪一行。
 
-[第 21–26 章手册](../../../examples/program-analysis/memory/README.md) · [指向与合一](../../../examples/program-analysis/memory/results/pointers.txt) · [版本查询](../../../examples/program-analysis/memory/results/memory.txt) · [索引与循环](../../../examples/program-analysis/memory/results/gather.txt)
+[第 21–26 章手册](../../../examples/program-analysis/memory/README.md) · [指向与合一](../../../examples/program-analysis/memory/results/pointers.txt) · [约束换序](../../../examples/program-analysis/memory/results/order.txt) · [流敏感求解](../../../examples/program-analysis/memory/results/flow.txt) · [版本查询](../../../examples/program-analysis/memory/results/memory.txt) · [索引与循环](../../../examples/program-analysis/memory/results/gather.txt)
 
 <LabEntry name="program-analysis" />
 

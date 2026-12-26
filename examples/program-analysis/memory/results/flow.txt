@@ -1,0 +1,15 @@
+base
+  H p {a} strong a {seed} -> {mark} b {old} -> {old}
+  H p {a,b} weak a {mark,seed} -> {mark,seed} b {old} -> {mark,old}
+  H p {a,b} weak a {mark,seed} -> {mark,seed} b {mark,old} -> {mark,old}
+  x: inclusion {mark,old,seed} flow {mark,seed} concrete {mark}
+bypass
+  H p {a} strong a {seed} -> {mark} b {old} -> {old}
+  H p {a,b} weak a {mark,seed} -> {mark,seed} b {old} -> {mark,old}
+  H p {a,b} weak a {mark,seed} -> {mark,seed} b {mark,old} -> {mark,old}
+  x: inclusion {mark,old,seed} flow {mark,seed} concrete {mark,seed}
+peeled
+  I p {a} strong a {seed} -> {mark} b {old} -> {old}
+  H p {b} strong a {mark} -> {mark} b {old} -> {mark}
+  H p {b} strong a {mark} -> {mark} b {mark,old} -> {mark}
+  x: inclusion {mark,old,seed} flow {mark} concrete {mark}

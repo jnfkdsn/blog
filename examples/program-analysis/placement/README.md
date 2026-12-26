@@ -17,6 +17,7 @@ python3 lab.py edges
 ```sh
 python3 lab.py lazy
 python3 lab.py sparse
+python3 live.py
 ```
 
 [同一批图](sites.py)用 `x+1` 代表总能正常结束的表达式，限有符号 32 位的 `x < 2147483647`。赋值只会把 x 写成 0，计数器从 0 开始且仅在 `i<n` 时递增。其余指令不改 x，没有额外的失败或不返回调用。`graph` 的 prefix 是作者提供的透明指令序列，建图器只检查图的形状。不得给 prefix 随意塞入写入或可能失败的操作再沿用这份结论。每条通往合流的边都已拆开。循环演示用小的 n，解释器保留完整路径。
@@ -32,6 +33,8 @@ python3 lab.py sparse
 [密集求解](lazy.py)的 [changes](results/lazy.txt) 按同步扫描的轮次分组。`early` 从空集标真，其他迭代从全集撤销。`first` 是 `early` 与 `down` 的交集。[稀疏求解](factored.py)的 [Phi 行](results/sparse.txt)对每条边列“先前的 Φ / 其后真实求值”。短横线表示缺失。这里只处理一个可能被重写的操作数，合流位置用真实求值和改写点的迭代支配边界近似。
 
 两种算法都交出 `save` 和 `replace`。前者在节点入口计算并保存，后者改变真实使用的来源。`Plan.prepare` 先沿图搜索有无读取失效结果的路径，再生成普通块图并构造 SSA。`adds` 只统计本表达式的动态求值，不把循环计数器也算进来。对照相同输入的次数和事件，注意分清静态站点和实际执行。
+
+[活跃性对照](live.py)对 `mixed` 重建四份 SSA。先读[记录](results/live.txt)的 P 与 L，把求值移过 P 中的调用。`out[P]` 是块出口的静态活跃集合，`across call` 是调用前后都活跃的名字。沿 `LJ -> J` 检查 φ 从左路读谁。下方三行则是分别执行三条路径的次数和调用记录。把 `earliest` 和 `latest` 对照，再用 `ssapre` 核对另一种构造方式。
 
 在 `bypass` 的 `compare optimal / speculative` 两行，一种结构合法的补算把一条路径从 2 次降为 1 次，却让另一条路径从 0 次变成 1 次。在 `relay` 的 `compare propagated / direct only` 行，[direct_only](lab.py) 只给有直接真实输入的 J 放行。去掉传播后，U 前必须重算。两次对照都不改变事件，却能推翻有关求值次数的判断。
 

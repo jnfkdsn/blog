@@ -1,0 +1,5 @@
+short programs 6400
+completed 5296 orders 127104
+stopped but supplied 288 orders 6912
+long programs 500 length 16 seed 2306 orders 6000
+all partitions match the unconditional closure; no pending requests remain
