@@ -20,9 +20,39 @@ pageClass: compact-tables mlir-dialect
 %y = my.add_one %x : tensor<?x4xf32>
 ```
 
-`RankedTensorOf<[F32]>` 限定已知阶数和元素类型，并没有限定恰好为二阶。`AddOneOp::verify` 另查阶数。`SameOperandsAndResultType` 要求输入和输出的**类型**完全相同。于是 ODS 有足够的信息为 `InferTypeOpInterface` 生成推断方法。
+`RankedTensorOf<[F32]>` 限定已知阶数和元素类型，并没有限定恰好为二阶。`AddOneOp::verify` 另查阶数。在定义里还能找到 `SameOperandsAndResultType` 和 `InferTypeOpInterface`。前者声明了操作数与结果的同型关系。生成器可以利用这个关系，从输入类型推断结果类型。若有人自己写了一份结果类型，工具又怎样检查它？
 
 打开 `MyOps.cpp.inc`，找只有 `Value input`、不要求调用者另交结果类型的 `AddOneOp::build`。它先把输入加入 `OperationState`，再把当前操作数等信息交给 `inferReturnTypes`。生成的实现检查有第零个操作数，取 `operands[0].getType()` 作为唯一的结果类型。另一种显式传入结果类型的构造器会把调用者给出的类型直接加入状态。走哪种构造路径，都需要对最后的操作做验证。
+
+## 形状兼容为什么还会被拒绝
+
+设输入只知道有四列，结果却写明有八行。简写只留了一个类型位置，没法把这个分歧写出来。换成[第十五章的通用形式](./verification.md)，给输入和输出各写一次类型。让函数不返回张量，以免函数签名也参与判断。
+
+```mlir
+func.func @check(%x: tensor<?x4xf32>) {
+  %y = "my.add_one"(%x) : (tensor<?x4xf32>) -> tensor<8x4xf32>
+  return
+}
+```
+
+把这段存成 `check.mlir`，执行 `../runs/dialect/course-opt check.mlir`。第一条错误里出现了 `inferred type(s)`。再把两个问号都改成 7，报错变为 `requires the same type`。下面是[六组实测](../../../../../examples/mlir/scalar-compiler/dialect/results/type-pairs.txt)，只列第一维。每一行都同时改形参和操作数的类型。
+
+| 输入 | 声明的结果 | 同型 Trait 的检查 | 推断结果与声明的比较 |
+| --- | --- | --- | --- |
+| `?` | `?` | 通过 | 相等 |
+| 8 | 8 | 通过 | 相等 |
+| `?` | 8 | 通过 | 推断为 `?`，不相等 |
+| 8 | `?` | 通过 | 推断为 8，不相等 |
+| 7 | 8 | 拒绝 | 未执行 |
+| 0 | 1 | 拒绝 | 未执行 |
+
+先读 MLIR 20.1.8 的 [verifySameOperandsAndResultType](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/IR/Operation.cpp#L1099-L1133)。对这里没有编码的二阶张量，它比较元素类型，再查[形状兼容性](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/IR/TypeUtilities.cpp#L58-L91)。同一轴上两个静态尺寸冲突，检查才会因这一轴失败。0 是一个确定的尺寸。`?` 允许取 8，也允许取 7。因此 7 和 `?` 兼容，`?` 和 8 兼容，7 和 8 却不兼容。仅这一点就足以区分兼容与相等。
+
+再看[推断接口的验证入口](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Interfaces/InferTypeOpInterface.cpp#L230-L241)。`verifyInferredResultTypes` 把操作实际声明的结果类型交给 `refineReturnTypes`。在本例采用的[默认实现](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Interfaces/InferTypeOpInterface.td#L76-L123)里，它先调用刚才读过的 `inferReturnTypes`，再用 `isCompatibleReturnTypes` 比较两份类型列表。方法名里虽然也有 compatible，这里的默认比较却是 `lhs == rhs`。因此即使显式构造时没走推断那条路，验证时仍会重新推断，要求声明与它严格相等。
+
+这也解释了相反方向的失败。已知八行，写成行数未知，数学上没有夸大我们知道的信息，仍旧违反了这一操作对结果类型的约定。[在使用处显式放宽类型](./refinement-users.md)可以保留操作本身的精度。
+
+做源码对照时还要留意一处自动生成的行为。只从 `AddOneOp` 删掉 `DeclareOpInterfaceMethods<InferTypeOpInterface>`，再用同版 `mlir-tblgen` 生成声明和定义，仍能找到 `InferTypeOpInterface::Trait` 和 `AddOneOp::inferReturnTypes`。沿 [populateTypeInferenceInfo](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/TableGen/Operator.cpp#L366-L404) 读下去，本例有同型约束、固定的结果和一个必有的输入，生成器能自己补入推断接口。要确认工具究竟执行了哪些检查，还得看生成的操作类。
 
 ## 两个问号之间没有等号
 

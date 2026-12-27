@@ -449,7 +449,7 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'dialect/segments', 'dialect/nested-groups', 'dialect/properties', 'dialect/assembly',
     'dialect/refinement', 'dialect/uniquing', 'dialect/array-storage', 'dialect/recursive-types',
     'dialect/scope', 'dialect/region-verifier', 'dialect/guarded',
-    'dialect/traits', 'dialect/models', 'dialect/consumer', 'dialect/region-edges',
+    'dialect/traits', 'dialect/models', 'dialect/consumer', 'dialect/region-edges', 'dialect/model-lab',
     'dialect/inference', 'dialect/reification', 'dialect/witness', 'dialect/refinement-users',
     'dialect/sharing', 'dialect/drr', 'dialect/pdl', 'dialect/pattern-checks', 'dialect/practice',
   ])

@@ -19,6 +19,32 @@ opt=../runs/dialect/course-opt
 
 [三次打印相同的结果](../../../../../examples/mlir/scalar-compiler/dialect/results/matched.mlir)中，两个右加零都消失，`x + 1`、`0 + x` 和 `x + n` 都保留了。还要看 `return` 的五个位置。只数加法个数，完全可能漏掉“删对了两条却交错了结果”这种错误。
 
+## 从返回位置追到定义
+
+更隐蔽的错误甚至能保留整行 `return`。给这三条加法各起个名字。试着只交换 `%p` 和 `%l` 等号**右边**的表达式。
+
+```mlir
+%p = my.add %x, %one : i32
+%l = my.add %zero, %x : i32
+%s = my.add %x, %n : i32
+return %x, %p, %x, %l, %s : i32, i32, i32, i32, i32
+```
+
+三种加法仍各出现一次，返回行的字面拼写一个字符都没变，类型和支配关系也合法。但传入 `(3, 5)`，调用者收到的是 `(3, 3, 3, 4, 8)`，原来应该收到 `(3, 4, 3, 3, 8)`。如果三种改写都犯同一种错，彼此对照也发现不了。
+
+沿用[第九章的 FileCheck 捕获](../rewriting/regression.md)，把名字绑定在**有特定操作数的定义**上，再去检查使用。下面摘出[完整检查](../../../../../examples/mlir/scalar-compiler/dialect/inputs/patterns.mlir)的几行。`X` 来自第一个形参，`ZERO`、`ONE` 分别来自两个常量。
+
+```text
+// CHECK-DAG: [[PLUS:%[a-zA-Z0-9_]+]] = my.add [[X]], [[ONE]] : i32
+// CHECK-DAG: [[LEFT:%[a-zA-Z0-9_]+]] = my.add [[ZERO]], [[X]] : i32
+// CHECK-DAG: [[SUM:%[a-zA-Z0-9_]+]] = my.add [[X]], [[N]] : i32
+// CHECK: return [[X]], [[PLUS]], [[X]], [[LEFT]], [[SUM]] : i32, i32, i32, i32, i32
+```
+
+`CHECK-DAG` 允许三条独立定义交换排列顺序。错误版本里，`PLUS` 会跟着 `x + 1` 绑定到 `%l`，第二个返回位置却仍引用 `%p`。最后一行就能发现错误。对于[需要重新匹配的例子](../../../../../examples/mlir/scalar-compiler/dialect/inputs/revisit.mlir)，同样要检查剩下的加法确实计算 `0 + n`。把它误接成 `x + n`，仍只剩一条加法，可第三项会从 5 变成 8。
+
+[实验程序](../../../../../examples/mlir/scalar-compiler/dialect/check.py)让每种实现分别接受这些检查，还把改写后的两个函数展开到 CPU 上执行。为沿用标量调用入口，每个返回位置各有一段包装代码，调用原函数后只取这一项。这里两段程序都确定、无副作用且总能返回，才可以重复调用后拼成[一组结果](../../../../../examples/mlir/scalar-compiler/dialect/results/pattern-values.txt)。若每次调用都会推进一个计数器，这样拼出来的元组甚至可能从未在任何一次调用中出现过。
+
 ## 拒绝一条规则，还是拒绝一次匹配
 
 把 DRR 约束写成 `IsZero $missing`，再把 PDLL 相应位置改为 `IsZero(missing)`。[两个生成工具的诊断](../../../../../examples/mlir/scalar-compiler/dialect/results/pattern-error.txt)分别指向未绑定和未定义的名字。坏的是规则，根本不必提供被优化程序就可以发现。

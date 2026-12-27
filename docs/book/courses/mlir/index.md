@@ -114,6 +114,7 @@ description: 构造和优化两种控制流，再定义自己的方言，让工�
 - [第 19 章 · 2　操作接口的分派与外部模型注册](./dialect/models.md)　跟踪一次 getMaximum 调用，再在不改操作定义的情况下为它接入外部模型。
 - [第 19 章 · 3　用范围上界消除比较，错误接口会怎样](./dialect/consumer.md)　用 99 和 100 两个端点区分保守近似、缺失的接口与错误承诺。
 - [第 19 章 · 4　RegionBranchOpInterface 的控制流边与传值](./dialect/region-edges.md)　把区域入口、终结操作和跳过路径上的值配对，推导合流后的可用上界。
+- [第 19 章 · 5　动手扩展限幅操作的范围模型](./dialect/model-lab.md)　修改外部模型并重建工具，沿着上界查询、比较消除与 CPU 返回值检查一次改动。
 
 <!-- chapter 20 从类型推断到动态形状 -->
 
@@ -136,6 +137,8 @@ description: 构造和优化两种控制流，再定义自己的方言，让工�
 
 ## 后续与补读
 
-前两个单元用现有方言构造和修改程序。第 15 章起将从操作的定义者一侧进入方言与接口，随后讨论分析、转换、张量与存储以及目标代码生成。[全书目录](../../compiler/curriculum.md#course-mlir)列出了详细分章。
+第 1–8 章用现有方言构造程序，第 9–14 章修改程序并检查改写，第 15–21 章自己定义操作、实现接口并编写规则。想动手改一次编译器，可以从[给限幅操作换一个范围模型](./dialect/model-lab.md)开始。
+
+[第 19 章的两个条件执行函数](./dialect/region-edges.md)留下了一次本可消去的比较。第 22–26 章将研究怎样让分析取得分散在多条路径上的事实。后面还有方言转换、张量与存储和目标代码生成。[全书目录](../../compiler/curriculum.md#course-mlir)列出了详细分章。
 
 要查一种机制，可以直接看[内存与效果](../../../notes/compile/mlir/core/effects.md)、[条件循环](../../../notes/compile/mlir/dialects/scf/while.md)或[方言索引](../../../notes/compile/mlir/dialects/index.md)。已有的[专题补读目录](../../../notes/compile/mlir/chapter_plan.md)另有顺序。

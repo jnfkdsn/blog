@@ -1,0 +1,6 @@
+? -> ?: accepted
+8 -> 8: accepted
+? -> 8: 'my.add_one' op inferred type(s) 'tensor<?x4xf32>' are incompatible with return type(s) of operation 'tensor<8x4xf32>'
+8 -> ?: 'my.add_one' op inferred type(s) 'tensor<8x4xf32>' are incompatible with return type(s) of operation 'tensor<?x4xf32>'
+7 -> 8: 'my.add_one' op requires the same type for all operands and results
+0 -> 1: 'my.add_one' op requires the same type for all operands and results

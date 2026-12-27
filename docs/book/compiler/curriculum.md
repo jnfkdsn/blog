@@ -2329,12 +2329,13 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <details id="chapter-mlir-19" class="outline-chapter" data-keys="regionbranchopinterface、trait、interface">
 <summary><span>19</span><strong>Trait 与 Interface 如何让通用算法读懂方言</strong><small>正文</small></summary>
-<p class="chapter-points">Trait、操作接口、类型接口和方言接口的承诺对象 · 生成的分派和外部模型注册 · 比较三种限幅的 StaticBounds、效果和可推测性 · RegionBranchOpInterface 如何说明前驱与值 · 由错误承诺与未提供承诺区分错算和漏优化</p>
+<p class="chapter-points">Trait、操作接口、类型接口和方言接口的承诺对象 · 生成的分派和外部模型注册 · 比较三种限幅的 StaticBounds、效果和可推测性 · RegionBranchOpInterface 如何说明前驱与值 · 由错误承诺与未提供承诺区分错算和漏优化 · 动手改外部模型，检查上界、改写与执行</p>
 
 - 正文　[Trait 与接口分别把什么交给通用算法](../../book/courses/mlir/dialect/traits.md)
 - 正文　[操作接口的分派与外部模型注册](../../book/courses/mlir/dialect/models.md)
 - 正文　[用范围上界消除比较，错误接口会怎样](../../book/courses/mlir/dialect/consumer.md)
 - 正文　[RegionBranchOpInterface 的控制流边与传值](../../book/courses/mlir/dialect/region-edges.md)
+- 正文　[动手扩展限幅操作的范围模型](../../book/courses/mlir/dialect/model-lab.md)
 
 参阅　[通用语义：Trait 与 Interface](../../notes/compile/mlir/compiler/ir_definition/traits_interfaces.md) · [区域、循环与调用的接口协议](../../notes/compile/mlir/compiler/ir_definition/region_interfaces.md)
 

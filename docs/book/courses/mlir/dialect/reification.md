@@ -47,6 +47,32 @@ func.func @rows(%x: tensor<?x4xf32>) -> index {
 
 把 `@rows` 中的一层改成[连续两层](../../../../../examples/mlir/scalar-compiler/dialect/inputs/chain.mlir)。从输入 `%x` 计算 `%a`，再从 `%a` 计算 `%b`，最后查询 `%b` 的行数。两层都保持形状，数学上一次就能写出答案。现在的 Pass 能做到吗？
 
-它按记录顺序先处理 `%a`。此时没有对 `%a` 的行数查询。等到处理 `%b`，才把 `dim(%b,0)` 换成新建的 `dim(%a,0)`。这条新查询的生产者已经访问过了。[第一遍结束](../../../../../examples/mlir/scalar-compiler/dialect/results/chain-1.mlir)时仍留着第一层加一。[再跑一遍](../../../../../examples/mlir/scalar-compiler/dialect/results/chain-2.mlir)才只剩对输入的查询。
+先按[第十二章的分步观察方法](../rewriting/attribution.md)拆开命令。前两条命令只运行形状具体化，后两条每次还加上规范化。第二遍总是接着本组第一遍的输出运行。
+
+```sh
+opt=../runs/dialect/course-opt
+"$opt" inputs/chain.mlir --my-shapes > raw.mlir
+"$opt" raw.mlir --my-shapes
+"$opt" inputs/chain.mlir --my-shapes --canonicalize > clean.mlir
+"$opt" clean.mlir --my-shapes --canonicalize
+```
+
+先从 `return` 倒着找它实际使用的 `tensor.dim`，再数整个函数里还剩几条操作。下表沿用原程序的名字，`%a` 表示第一层的结果。
+
+| 处理到哪里 | 返回的行数取自 | 加一条数 | `tensor.dim` 条数 |
+| --- | --- | --- | --- |
+| 输入 | `%b` | 2 | 1 |
+| 只具体化 [一遍](../../../../../examples/mlir/scalar-compiler/dialect/results/chain-raw-1.mlir) | `%a` | 2 | 2 |
+| 只具体化 [两遍](../../../../../examples/mlir/scalar-compiler/dialect/results/chain-raw-2.mlir) | `%x` | 2 | 3 |
+| 具体化并规范化 [一遍](../../../../../examples/mlir/scalar-compiler/dialect/results/chain-1.mlir) | `%a` | 1 | 1 |
+| 具体化并规范化 [两遍](../../../../../examples/mlir/scalar-compiler/dialect/results/chain-2.mlir) | `%x` | 0 | 1 |
+
+第一遍先处理 `%a`，构造 `dim(%x,0)`。此时还没有人问 `%a` 的行数，这个答案暂时无人使用。接着处理 `%b`，构造 `dim(%a,0)`，把原查询的使用者 `return` 接到这里，删除被替换的 `dim(%b,0)`。至此，`%a` 上终于有了可以改写的查询，可是这一遍已经访问过它了。
+
+只做具体化的第二遍又为 `%a` 生成一次 `dim(%x,0)`，这回它接管了返回值。处理 `%b` 时又产生一条无人使用的 `dim(%a,0)`。于是总共三条查询，只有一条通向返回值。这个 Pass 会为每个加一构造尺寸表达式，既不复用上一遍的答案，也不负责清理失去使用者的加一。
+
+还要核对 `tensor.dim` 的第二个操作数。即使张量来源完全正确，把维号从 0 改成 1，函数也会通过验证。对一张三行四列的矩阵，它将返回 4。随书检查从 `return` 找到实际供值的查询，既追踪张量的定义，也确认维号来自 `arith.constant 0 : index`。
+
+每遍末尾再运行 `--canonicalize`，才会在这里清掉多余的查询和无用的纯计算。**查询前移了几层**和**删掉了几层计算**是两个可以分别观察的结果。
 
 在这条直线上，若从最后一个使用向定义倒着处理，后一步正好能接住前一步生成的新查询。更一般的图上需要安排哪些位置重新匹配，就又回到了[第十三章的工作表](../rewriting/worklist.md)。接口解决了一次怎样改，驱动决定改写机会能传多远。

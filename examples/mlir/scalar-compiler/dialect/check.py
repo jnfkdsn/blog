@@ -2,6 +2,7 @@
 import argparse
 import ctypes as ct
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -177,7 +178,42 @@ def execute(bin_dir):
     save("join.txt", "\n".join(rows))
 
 
+def type_pairs():
+    # Keep the result unused. The function signature cannot reject a result here.
+    rows = []
+    for src, dst, reason in (("?", "?", ""), ("8", "8", ""),
+                             ("?", "8", "inferred type"), ("8", "?", "inferred type"),
+                             ("7", "8", "requires the same type"),
+                             ("0", "1", "requires the same type")):
+        x, y = (f"tensor<{n}x4xf32>" for n in (src, dst))
+        ir = (f'func.func @check(%x: {x}) {{\n'
+              f'  %y = "my.add_one"(%x) : ({x}) -> {y}\n  return\n}}\n')
+        result = opt(ir, ok=not reason)
+        msg = "accepted"
+        if reason:
+            msg = result.stderr.split("error: ", 1)[-1].splitlines()[0]
+            assert reason in msg, (ir, msg)
+        rows.append(f"{src} -> {dst}: {msg}")
+    save("type-pairs.txt", "\n".join(rows))
+
+
+def check_chain(ir, adds, queries, depth):
+    # This straight-line example has one input and a single chain of add_one.
+    assert ir.count("my.add_one") == adds and ir.count("tensor.dim") == queries
+    arg = re.search(r"@rows\((%\w+):", ir)[1]
+    origins = dict(re.findall(r"(%\w+) = my.add_one (%\w+)", ir))
+    dims = {v: (src, axis) for v, src, axis in re.findall(
+        r"(%\w+) = tensor.dim (%\w+), (%\w+) :", ir)}
+    src, axis = dims[re.search(r"return (%\w+) : index", ir)[1]]
+    zeros = set(re.findall(r"(%\w+) = arith.constant 0 : index", ir))
+    assert axis in zeros, ("expected row dimension", ir)
+    for _ in range(depth):
+        src = origins[src]
+    assert src == arg, ir
+
+
 def dimensions(bin_dir):
+    type_pairs()
     shapes = opt(read("shapes"), "--my-shapes")
     assert shapes.stderr.count("tensor.dim") == 4
     assert "dims 0 4" in shapes.stderr
@@ -186,11 +222,14 @@ def dimensions(bin_dir):
     clean = opt(shapes.stdout, "--canonicalize").stdout
     assert "my.add_one" not in clean.split("@rows")[1]
     save("forwarded.mlir", clean)
-    chain = read("chain")
+    raw = chain = opt(read("chain")).stdout
+    check_chain(raw, 2, 1, 2)
     for visit in (1, 2):
+        raw = opt(raw, "--my-shapes").stdout
+        check_chain(raw, 2, 1 + visit, 2 - visit)
+        save(f"chain-raw-{visit}.mlir", raw)
         chain = opt(chain, "--my-shapes", "--canonicalize").stdout
-        assert chain.count("my.add_one") == 2 - visit
-        assert ("tensor.dim %arg0" in chain) == (visit == 2)
+        check_chain(chain, 2 - visit, 1, 2 - visit)
         save(f"chain-{visit}.mlir", chain)
     checked = run(bin_dir / "mlir-opt", "--convert-shape-constraints",
                   text=read("broadcast")).stdout
@@ -209,6 +248,40 @@ def dimensions(bin_dir):
             assert not events and bit == int(x == y or x == 1 or y == 1)
             rows.append(f"{x} {y} -> {bit}")
     save("pairs.txt", "\n".join(rows))
+
+
+def check_pattern(bin_dir, key, ir):
+    assert ir.count("my.add") == {"patterns": 3, "revisit": 1}[key]
+    run(bin_dir / "FileCheck", HERE / "inputs" / (key + ".mlir"), text=ir)
+
+
+def observe_tuple(bin_dir, mode, name, ir):
+    # One scalar entry per projection. Only valid for these pure, total functions.
+    import run as cpu
+    k = {"shared": 5, "revisit": 3}[name]
+    types = ", ".join(["i32"] * k)
+    wrappers = []
+    for i in range(k):
+        wrappers.append(f"""
+  func.func @{name}_at{i}(%x: i32, %n: i32) -> i32 {{
+    %rs:{k} = func.call @{name}(%x, %n) : (i32, i32) -> ({types})
+    return %rs#{i} : i32
+  }}""")
+    assert ir.rstrip().endswith("}")
+    code = ir.rstrip()[:-1] + "".join(wrappers) + "\n}\n"
+    expanded = opt(code, "--my-expand").stdout
+    assert "my." not in expanded
+    lib = cpu.compile_cpu(bin_dir, mode + "-" + name, expanded, keep_cf=False)
+    for x, n in ((3, 5), (-4, 2), (0, 0), (2**31 - 1, 1)):
+        expected = ((x, signed(x + 1), x, x, signed(x + n))
+                    if name == "shared" else (0, x, n))
+        actual = []
+        for i in range(k):
+            value, events = cpu.observe(lib, f"{name}_at{i}", x, n, types=[ct.c_int32] * 2)
+            assert not events
+            actual.append(value)
+        assert tuple(actual) == expected, (mode, name, x, n, actual, expected)
+        yield f"{mode} {name}({x}, {n}) -> {tuple(actual)}"
 
 
 def patterns(bin_dir):
@@ -231,17 +304,19 @@ def patterns(bin_dir):
                     text=invalid_drr, ok=False).stderr
     assert "missing" in drr_error
     save("pattern-error.txt", drr_error.splitlines()[0] + "\n" + error.splitlines()[0])
-    results, revisited = [], []
+    results, revisited, values = [], [], []
     for name in ("cpp", "drr", "pdl"):
         result = opt(read("patterns"), "--my-patterns=kind=" + name,
                      "--my-pdl-file=" + str(OUT / "rule.mlir")).stdout
-        assert result.count("my.add") == 3 and "return %arg0, %0, %arg0, %1, %2" in result
-        assert all(x in result for x in ("%arg0, %c1_i32", "%c0_i32, %arg0", "%arg0, %arg1"))
+        check_pattern(bin_dir, "patterns", result)
+        values.extend(observe_tuple(bin_dir, name, "shared", result))
         results.append(result)
         revisit = opt(read("revisit"), "--my-patterns=kind=" + name,
                       "--my-pdl-file=" + str(OUT / "rule.mlir")).stdout
-        assert revisit.count("my.add") == 1 and "return %c0_i32, %arg0, %0" in revisit
+        check_pattern(bin_dir, "revisit", revisit)
+        values.extend(observe_tuple(bin_dir, name, "revisit", revisit))
         revisited.append(revisit)
+    save("pattern-values.txt", "\n".join(values))
     assert len(set(revisited)) == 1
     save("revisit.mlir", revisited[0])
     assert len(set(results)) == 1
