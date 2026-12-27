@@ -166,6 +166,6 @@ python3 -B try_ir.py "$LLVM" \
 
 一路读到这里，开头那个“谁来提供结果”的问题已经可以反过来用了。生成下一条操作之前，先找出哪些路径还会走到这里，再确定这些路径分别能提供什么值。从一条加法到整张分块矩阵，这个判断都得成立。
 
-本单元到这里结束。接下来的第 9 章将动手修改 IR，为第一次改写编写测试。还想多看一个旧值与新值的例子，可以选读下面的内存章节。
+接下来把 `update` 的增量改成零，让出口使用两次 `x`。第 9 章用[同一个 Pass 修改这两份 IR](../rewriting/first-pass.md)，再用本节的调用记录检查改写。还想多看一个旧值与新值的例子，可以选读下面的内存章节。
 
 [回看普通 CFG 的生成](../../traditional-compiler/control-flow/from-tree.md)　[选读内存与效果](../../../../notes/compile/mlir/core/effects.md)　[查 C++ 的构造接口](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/IR/Builders.h)

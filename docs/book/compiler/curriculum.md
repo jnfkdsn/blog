@@ -14,7 +14,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <span id="全书目录"></span>
 
-全书分 8 部，62 门课，共 996 个规划章题。展开课程看专题，点章名查看知识点和阅读材料。想从已有文章开始，可以[按课程阅读](../courses/index.md)，也可以从[方向首页](./index.md)选路线。
+全书分 8 部，62 门课，共 1004 个规划章题。展开课程看专题，点章名查看知识点和阅读材料。想从已有文章开始，可以[按课程阅读](../courses/index.md)，也可以从[方向首页](./index.md)选路线。
 
 <CurriculumFinder />
 
@@ -2107,11 +2107,11 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 </details>
 
 <details id="course-mlir" class="outline-course" data-keys="MLIR、方言">
-<summary>MLIR 与多层中间表示 <small>· 64 章</small></summary>
+<summary>MLIR 与多层中间表示 <small>· 72 章</small></summary>
 
-多层表示与编译器架构、从源程序构造 IR、方言设计、分析和重写、转换与缓冲化、结构化优化、CPU 与设备交付、工具开发　[进入课程](../courses/mlir/index.md)
+多层表示、重写与分析、方言与接口、转换与调用、结构化张量、缓冲化与调度、向量与设备、工具与领域扩展、验证与独立设计　[进入课程](../courses/mlir/index.md)
 
-<nav class="topic-jumps" aria-label="MLIR 与多层中间表示的专题"><a href="#topic-mlir-1">读懂并构造一段 IR</a><a href="#topic-mlir-2">修改 IR、组织规则与管线</a><a href="#topic-mlir-3">把一项新语义做成方言</a><a href="#topic-mlir-4">让分析决定一次变换</a><a href="#topic-mlir-5">跨方言转换</a><a href="#topic-mlir-6">张量、缓冲与一条可调用的基线</a><a href="#topic-mlir-7">结构化调度与依赖</a><a href="#topic-mlir-8">向量与设备程序</a><a href="#topic-mlir-9">开发调试与交付工具</a><a href="#topic-mlir-10">领域表示与研究方法</a><a href="#topic-mlir-11">独立贯通的算子实践</a></nav>
+<nav class="topic-jumps" aria-label="MLIR 与多层中间表示的专题"><a href="#topic-mlir-1">读懂并构造一段 IR</a><a href="#topic-mlir-2">修改 IR、组织规则与管线</a><a href="#topic-mlir-3">把一项新语义做成方言</a><a href="#topic-mlir-4">让分析决定一次变换</a><a href="#topic-mlir-5">跨方言转换</a><a href="#topic-mlir-6">张量值与结构化算子</a><a href="#topic-mlir-7">张量、缓冲与一条可调用的基线</a><a href="#topic-mlir-8">结构化调度与依赖</a><a href="#topic-mlir-9">向量语义与目标选择</a><a href="#topic-mlir-10">设备程序与异构交付</a><a href="#topic-mlir-11">开发调试与交付工具</a><a href="#topic-mlir-12">领域方言与互操作</a><a href="#topic-mlir-13">领域表示与研究方法</a><a href="#topic-mlir-14">独立贯通的算子实践</a></nav>
 
 <p id="topic-mlir-1" class="outline-topic"><span>读懂并构造一段 IR</span><a href="#course-mlir">回到课首 ↑</a></p>
 
@@ -2200,50 +2200,75 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-mlir-2" class="outline-topic"><span>修改 IR、组织规则与管线</span><a href="#course-mlir">回到课首 ↑</a></p>
 
 <details id="chapter-mlir-9" class="outline-chapter" data-keys="">
-<summary><span>9</span><strong>修改 IR 与编写回归测试</strong><small>可参阅</small></summary>
-<p class="chapter-points">给定一个能运行的函数 Pass，先读输入和期望结果 · 遍历时辨认 use 和 user · 转接所有使用、删除旧操作、避免迭代器失效 · 写一项应变和一项不应变的回归，稍后补齐驱动器</p>
+<summary><span>9</span><strong>修改 IR 与编写回归测试</strong><small>正文</small></summary>
+<p class="chapter-points">将第 8 章的 CF 与 SCF 交给同一工具，区分未注册、验证失败和未命中 · 沿 use 槽更新同一 user 的两处引用，再加入第二个 user · 支配、类型、迭代器与删除时机 · 从 i32 加零到加一、i64、带标志的拒绝对照 · 用 FileCheck 约束引用，用实际调用检查事件</p>
+
+- 正文　[从两种控制流开始写 MLIR Pass](../../book/courses/mlir/rewriting/first-pass.md)
+- 正文　[SSA 使用链与操作数替换](../../book/courses/mlir/rewriting/uses.md)
+- 正文　[IRRewriter 的替换语义与遍历安全](../../book/courses/mlir/rewriting/replace.md)
+- 正文　[用 FileCheck 和调用记录验证改写](../../book/courses/mlir/rewriting/regression.md)
 
 参阅　[C++ IR API：从读取对象到安全地修改 IR](../../notes/compile/mlir/compiler/transforms/ir_api.md) · [实现并测试一个小 Pass：从规则到编译器工具](../../notes/compile/mlir/tutorials/first_pass.md) · [回归测试与证据层次](../../notes/compile/mlir/guides/regression_tests.md) · [Pass 与 pipeline：组织一次 IR 变换](../../notes/compile/mlir/compiler/transforms/passes.md)
 
 </details>
 
 <details id="chapter-mlir-10" class="outline-chapter" data-keys="irmapping">
-<summary><span>10</span><strong>IR 移动与克隆中的引用、支配和作用域</strong><small>可参阅</small></summary>
-<p class="chapter-points"><b>移动与支配</b>　操作换位置后哪些引用仍有效 · 插入成功而定义不能支配使用的反例 · 同步维护后继、边实参和块参数</p>
-<p class="chapter-points"><b>克隆与引用</b>　IRMapping 如何区分内部定义与外部捕获 · 克隆区域后逐项核对新旧引用 · 结构验证通过却引用了错误的外部值</p>
-<p class="chapter-points"><b>符号作用域</b>　符号改名与未知使用者 · 区分符号引用和 SSA 操作数</p>
+<summary><span>10</span><strong>IR 移动与克隆中的引用、支配和作用域</strong><small>正文</small></summary>
+<p class="chapter-points">区域中的插入点、前驱和捕获 · 移动时同步块参数、边实参与后继 · 按定义次序建立 IRMapping，分别画出内部值和外部引用 · 克隆后支配正确、来源却错误的程序 · 另查符号改名、未知使用者与隔离边界</p>
+
+- 正文　[跨区域移动操作时的支配与执行条件](../../book/courses/mlir/rewriting/move.md)
+- 正文　[用 IRMapping 克隆带捕获的区域](../../book/courses/mlir/rewriting/clone.md)
+- 正文　[合流块参数与前驱边的同步修改](../../book/courses/mlir/rewriting/edges.md)
+- 正文　[符号改名与跨函数引用](../../book/courses/mlir/rewriting/rename.md)
 
 参阅　[C++ IR API：从读取对象到安全地修改 IR](../../notes/compile/mlir/compiler/transforms/ir_api.md) · [CFG 克隆、移动与符号维护](../../notes/compile/mlir/compiler/transforms/ir_maintenance.md) · [支配、活跃性与操作移动](../../notes/compile/mlir/compiler/analysis/dominance_liveness.md)
 
 </details>
 
 <details id="chapter-mlir-11" class="outline-chapter" data-keys="">
-<summary><span>11</span><strong>副作用与可推测执行</strong><small>可参阅</small></summary>
-<p class="chapter-points">同一地址的两次读取 · 效果的资源、作用对象和阶段 · 递归效果与未知操作 · 无人使用、重复求值和原本不执行的路径 · 为什么删除、复制、提前执行需要不同前提</p>
+<summary><span>11</span><strong>副作用与可推测执行</strong><small>正文</small></summary>
+<p class="chapter-points">读写的资源、作用对象、阶段和递归效果 · 结果无人使用、可重复求值与可提前执行的不同判断 · 不执行循环时能否先除一次 · i32 除数 2、−1 与未知值的对照 · 由无接口的操作检验保守行为</p>
+
+- 正文　[内存效果接口中的资源、对象与阶段](../../book/courses/mlir/rewriting/effects.md)
+- 正文　[无用操作删除与重复读取的条件](../../book/courses/mlir/rewriting/dead.md)
+- 正文　[零次循环与整数除法的可推测性](../../book/courses/mlir/rewriting/speculation.md)
 
 参阅　[内存、效果与优化边界](../../notes/compile/mlir/core/effects.md) · [效果的对象、资源与阶段](../../notes/compile/mlir/compiler/analysis/resources_effects.md)
 
 </details>
 
 <details id="chapter-mlir-12" class="outline-chapter" data-keys="rewriting、patternrewriter">
-<summary><span>12</span><strong>改写模式、折叠与规范化</strong><small>可参阅</small></summary>
-<p class="chapter-points">把修改写成 RewritePattern · 匹配失败和修改通知 · fold 的结果与原地更新 · 两条规则如何互相使能或造成循环 · 遍历、贪心、收益和迭代上限对最终形态的影响</p>
+<summary><span>12</span><strong>改写模式、折叠与规范化</strong><small>正文</small></summary>
+<p class="chapter-points">在 PatternRewriter 中匹配、修改和通知 · 匹配失败为什么不能留下半次修改 · fold 能交还已有值、属性或原地更新的哪些结果 · 比较小 Pass 与规范化的日志 · 同一终态怎样由不同机制得到</p>
+
+- 正文　[改写模式的匹配、替换与通知](../../book/courses/mlir/rewriting/pattern.md)
+- 正文　[操作折叠、常量物化与规范化](../../book/courses/mlir/rewriting/fold.md)
+- 正文　[用匹配记录区分折叠与模式改写](../../book/courses/mlir/rewriting/attribution.md)
 
 参阅　[PatternRewriter：把一次 IR 修改写成可应用的规则](../../notes/compile/mlir/compiler/transforms/rewriting.md) · [改写驱动：规则如何协作与收敛](../../notes/compile/mlir/compiler/transforms/rewrite_drivers.md)
 
 </details>
 
-<details id="chapter-mlir-13" class="outline-chapter" data-keys="pdll">
-<summary><span>13</span><strong>声明式改写的 DRR、PDL 与 PDLL</strong><small>可参阅</small></summary>
-<p class="chapter-points">先认出工具里定义好的 my.add 和模式中的 AddOp · 树形 DRR 如何成为生成代码 · PDL 的绑定和约束 · 从 PDLL 源码追到执行器 · 共享子表达式与多使用者令哪条匹配失败 · 哪部分判断仍需手写</p>
+<details id="chapter-mlir-13" class="outline-chapter" data-keys="贪心改写、终止性与合流性">
+<summary><span>13</span><strong>重写系统的终止性、合流性与贪心驱动</strong><small>正文</small></summary>
+<p class="chapter-points">把规则看成一步关系 · 两条都能匹配的规则怎样分叉 · 给出下降度量，判断局部峰能否重新汇合 · 分开等价、终止和唯一正规形 · 工作表、遍历、benefit、重新入队与迭代限额 · 构造语义相同却错过下一条匹配的两种终态</p>
 
-参阅　[声明式改写：DRR、PDL 与 PDLL](../../notes/compile/mlir/compiler/transforms/declarative_patterns.md) · [自定义操作与 Dialect 接入](../../notes/compile/mlir/compiler/ir_definition/dialect_basics.md)
+- 正文　[改写关系、语义等价与正规形](../../book/courses/mlir/rewriting/systems.md)
+- 正文　[终止性、局部合流与唯一正规形](../../book/courses/mlir/rewriting/confluence.md)
+- 正文　[贪心改写的工作表与重复匹配](../../book/courses/mlir/rewriting/worklist.md)
+- 正文　[PatternBenefit 与改写预算的边界](../../book/courses/mlir/rewriting/limits.md)
 
 </details>
 
-<details id="chapter-mlir-14" class="outline-chapter" data-keys="pass、mlir 架构、passmanager">
-<summary><span>14</span><strong>Pass 管线与分析失效</strong><small>可参阅</small></summary>
-<p class="chapter-points">从工具注册到 OperationPass、嵌套锚点和运行选项 · 跨函数访问与并行边界 · 调换规范化和小 Pass 的顺序 · 查询缓存、显式保留、重算与错误传播 · 框架、方言、算法与应用驱动怎样组成一套编译器</p>
+<details id="chapter-mlir-14" class="outline-chapter" data-keys="pass、mlir 架构、passmanager、分析失效">
+<summary><span>14</span><strong>Pass 管线与分析失效</strong><small>正文</small></summary>
+<p class="chapter-points">从注册到 OperationPass、管线锚点与嵌套 · 并行运行对可见对象和写入范围的限制 · AnalysisManager 按谁缓存，何时重新求值 · 显式保留一项错误结论与全量重算对照 · 交换小 Pass 和规范化的顺序，沿失败信号、诊断与 IR 转储回查</p>
+
+- 正文　[Pass 注册、管线嵌套与并行边界](../../book/courses/mlir/rewriting/pipeline.md)
+- 正文　[AnalysisManager 的缓存与失效](../../book/courses/mlir/rewriting/invalidation.md)
+- 正文　[从失败转储定位错误的分析保留声明](../../book/courses/mlir/rewriting/diagnosis.md)
+- 正文　[操作接口怎样影响通用变换](../../book/courses/mlir/rewriting/contracts.md)
+- 正文　[独立实践　消除分支合流处的冗余结果](../../book/courses/mlir/rewriting/practice.md)
 
 参阅　[Pass 与 pipeline：组织一次 IR 变换](../../notes/compile/mlir/compiler/transforms/passes.md) · [分析结果的缓存与失效](../../notes/compile/mlir/compiler/analysis/caching.md) · [实现并测试一个小 Pass：从规则到编译器工具](../../notes/compile/mlir/tutorials/first_pass.md)
 
@@ -2251,17 +2276,17 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <p id="topic-mlir-3" class="outline-topic"><span>把一项新语义做成方言</span><a href="#course-mlir">回到课首 ↑</a></p>
 
-<details id="chapter-mlir-15" class="outline-chapter" data-keys="dialect、ods">
+<details id="chapter-mlir-15" class="outline-chapter" data-keys="dialect、ods、ir 验证">
 <summary><span>15</span><strong>从语义到操作定义</strong><small>可参阅</small></summary>
-<p class="chapter-points">区分一条 my.add 实例和它的定义 · 跟踪 ODS、生成声明与定义、编译链接和 Dialect 注册 · 比较带注册和缺注册的工具 · my.clamp 的操作数、静态边界、构造器、验证顺序与非法区间</p>
+<p class="chapter-points">把整数限幅与带饱和的算术区分开 · 从 my.add 实例读回 ODS、生成的声明与定义、链接和注册 · 为 my.clamp 规定位宽、边界和非法区间 · 构造器、结构约束、验证顺序及诊断定位</p>
 
 参阅　[自定义操作与 Dialect 接入](../../notes/compile/mlir/compiler/ir_definition/dialect_basics.md) · [操作定义：语义、字段与验证](../../notes/compile/mlir/compiler/ir_definition/op_definition.md)
 
 </details>
 
 <details id="chapter-mlir-16" class="outline-chapter" data-keys="">
-<summary><span>16</span><strong>可变段与装配格式</strong><small>可参阅</small></summary>
-<p class="chapter-points">两组变长输入和一个可选初值 · 分段长度怎样参与存储和访问 · 固有属性、可丢弃属性与 Properties 的存储 · 自定义语法的歧义、可选组、解析诊断 · 用通用打印检查往返信息</p>
+<summary><span>16</span><strong>变长操作数分组与 MLIR 自定义语法</strong><small>可参阅</small></summary>
+<p class="chapter-points">两组变长操作数如何恢复各自边界 · 可选段、结果段与分段属性 · 通用装配形式和自定义解析打印的往返条件 · 默认值、省略和 Properties 的存放与访问 · 用空段及歧义反例检验</p>
 
 参阅　[可变参数分组与操作属性存储](../../notes/compile/mlir/compiler/ir_definition/complex_ods.md) · [解析与打印：文本和 IR 对象的对应](../../notes/compile/mlir/compiler/ir_definition/assembly_format.md)
 
@@ -2269,7 +2294,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <details id="chapter-mlir-17" class="outline-chapter" data-keys="">
 <summary><span>17</span><strong>类型和属性的内部实现</strong><small>可参阅</small></summary>
-<p class="chapter-points">区间属于操作、属性还是类型 · 存储键的等价性与唯一化 · 数组参数、分配器与生命周期 · 递归类型的受限可变性 · 第二个消费者能否依赖范围保证</p>
+<p class="chapter-points">同一范围放在操作、属性或类型会约束哪些使用者 · 存储键等价、哈希与上下文内唯一化 · 数组参数的拷贝和分配器寿命 · 递归类型的受限可变性 · 改变保证后怎样处理已有引用</p>
 
 参阅　[自定义 Attribute 与 Type：参数与结果契约](../../notes/compile/mlir/compiler/ir_definition/types_attributes.md) · [参数存储、类型身份与接口消费](../../notes/compile/mlir/compiler/ir_definition/storage_interfaces.md) · [类型、Attribute 与 Properties](../../notes/compile/mlir/core/types_attributes.md)
 
@@ -2277,7 +2302,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <details id="chapter-mlir-18" class="outline-chapter" data-keys="">
 <summary><span>18</span><strong>带 Region 的新操作</strong><small>可参阅</small></summary>
-<p class="chapter-points">从执行一次的容器规定参数、捕获、yield 和结果 · 结构验证与跨区域验证 · 改为可能执行零次时谁提供默认结果 · 画出执行与跳过两组合法出口</p>
+<p class="chapter-points">先规定执行一次的入口、捕获、参数、yield 与结果，再加入可以跳过的出口 · 分层验证与跨区域约束 · 合法嵌套不等于真实控制流 · 在父操作、区域和终结操作之间交接数据</p>
 
 参阅　[Region 操作：执行协议、传值与验证](../../notes/compile/mlir/compiler/ir_definition/regions_assembly.md)
 
@@ -2285,9 +2310,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <details id="chapter-mlir-19" class="outline-chapter" data-keys="regionbranchopinterface、trait、interface">
 <summary><span>19</span><strong>Trait 与 Interface 如何让通用算法读懂方言</strong><small>可参阅</small></summary>
-<p class="chapter-points"><b>操作对通用算法的承诺</b>　Trait、操作接口、类型接口与方言接口各约束谁 · 比较三种限幅操作的结果类型与 StaticBounds</p>
-<p class="chapter-points"><b>接口查询与外部模型</b>　注册时机 · 把同一项查询分别交给内建实现、外部模型与未提供接口的操作</p>
-<p class="chapter-points"><b>跨区域的控制和值</b>　RegionBranchOpInterface 向求解器提供哪些信息 · 缺少信息与错误承诺的不同后果</p>
+<p class="chapter-points">Trait、操作接口、类型接口和方言接口的承诺对象 · 生成的分派和外部模型注册 · 比较三种限幅的 StaticBounds、效果和可推测性 · RegionBranchOpInterface 如何说明前驱与值 · 由错误承诺与未提供承诺区分错算和漏优化</p>
 
 参阅　[通用语义：Trait 与 Interface](../../notes/compile/mlir/compiler/ir_definition/traits_interfaces.md) · [区域、循环与调用的接口协议](../../notes/compile/mlir/compiler/ir_definition/region_interfaces.md)
 
@@ -2295,42 +2318,55 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <details id="chapter-mlir-20" class="outline-chapter" data-keys="">
 <summary><span>20</span><strong>从类型推断到动态形状</strong><small>可参阅</small></summary>
-<p class="chapter-points">推断结果类型能确定哪些维度 · 为未知维度构造运行期的尺寸值 · 两个动态轴之间尚缺的等式 · Shape、约束、witness 及其使用位置 · 细化后修复已有使用</p>
+<p class="chapter-points">结果类型推断、运行时尺寸值与动态维相等分别要证明什么 · 由操作数重新构造结果形状 · Shape 约束、witness 和判断的有效位置 · 静态细化后怎样修复使用者 · 构造会失败的广播形状</p>
 
 参阅　[结果类型推导与运行时形状](../../notes/compile/mlir/compiler/ir_definition/type_shape_inference.md) · [Shape 计算、约束与 Witness](../../notes/compile/mlir/dialects/extensions/shape.md)
 
 </details>
 
+<details id="chapter-mlir-21" class="outline-chapter" data-keys="pdll、pdl">
+<summary><span>21</span><strong>声明式改写的 DRR、PDL 与 PDLL</strong><small>可参阅</small></summary>
+<p class="chapter-points">把第 12 章的手写规则换成已定义的 my 操作 · 从 DRR 的树模式到生成的 C++ · 由 PDLL 追到 PDL、匹配与执行 · DAG 共享、多个使用者与原生约束 · 保持同样的正反例，比较各实现能排除哪些错误</p>
+
+参阅　[声明式改写：DRR、PDL 与 PDLL](../../notes/compile/mlir/compiler/transforms/declarative_patterns.md) · [自定义操作与 Dialect 接入](../../notes/compile/mlir/compiler/ir_definition/dialect_basics.md)
+
+</details>
+
 <p id="topic-mlir-4" class="outline-topic"><span>让分析决定一次变换</span><a href="#course-mlir">回到课首 ↑</a></p>
 
-<details id="chapter-mlir-21" class="outline-chapter" data-keys="">
-<summary><span>21</span><strong>支配、活跃性与别名查询</strong><small>可参阅</small></summary>
-<p class="chapter-points">值的支配、活跃性与沿边使用 · 从函数内的值到跨过程调用 · 相同 SSA 地址上的内存内容可能变化 · 别名与 ModRef · 不能重用上一次读取时能否转发刚写入的值</p>
+<details id="chapter-mlir-22" class="outline-chapter" data-keys="">
+<summary><span>22</span><strong>支配、活跃性与别名查询</strong><small>可参阅</small></summary>
+<p class="chapter-points">块内次序、块间支配与区域类型 · 沿边使用与区域的活跃范围 · 比较相同地址和相同内存内容 · 从 AliasAnalysis、ModRef 到转发的剩余条件 · 查询前后改一次 IR，定位过期结论</p>
 
 参阅　[支配、活跃性与操作移动](../../notes/compile/mlir/compiler/analysis/dominance_liveness.md) · [别名、效果与内存依赖](../../notes/compile/mlir/compiler/analysis/alias_effects.md)
 
 </details>
 
-<details id="chapter-mlir-22" class="outline-chapter" data-keys="dataflowsolver">
-<summary><span>22</span><strong>用 DataFlowSolver 构造数据流分析</strong><small>可参阅</small></summary>
-<p class="chapter-points"><b>手算一个固定点</b>　从块的输入输出方程到稀疏 SSA 求解 · 用整除性区分入口、尚无贡献和无法证明 · 分析高度和收敛</p>
-<p class="chapter-points"><b>求解器怎样推进</b>　合流、传递、依赖登记与重新入队 · 可执行边、区域入口和回传 · 漏登记一条依赖时谁得不到更新</p>
+<details id="chapter-mlir-23" class="outline-chapter" data-keys="dataflowsolver">
+<summary><span>23</span><strong>用 DataFlowSolver 构造数据流分析</strong><small>可参阅</small></summary>
+<p class="chapter-points">从一轮加 16 和一轮加 8 的回边抽出状态 · 分开初始、不可达和无法保证 · 由分析锚点、值、程序点与依赖登记恢复一次入队 · 合流何时触发通知 · 有限高度、迟到贡献和漏订阅 · 最小值传递的单调性反例与订阅开销 · 用机制推演对照源码</p>
 
 参阅　[数据流事实的传播与收敛](../../notes/compile/mlir/compiler/analysis/dataflow.md)
 
 </details>
 
-<details id="chapter-mlir-23" class="outline-chapter" data-keys="">
-<summary><span>23</span><strong>从查询到 CSE、DCE 和 LICM</strong><small>可参阅</small></summary>
-<p class="chapter-points">相同表达式、可用定义和期间的写入 · 哪个无用结果连同操作都能删除 · 零次循环与可能失败的计算 · 从手工结论回查具体实现采用了哪些判断</p>
+<details id="chapter-mlir-24" class="outline-chapter" data-keys="区域分支">
+<summary><span>24</span><strong>区域分支、调用与稀疏传播的边界</strong><small>规划中</small></summary>
+<p class="chapter-points">将同一合流写成 cf、scf.if 和带出口的自定义操作 · 逐位对应后继输入、传递值和内部产生的结果 · 由零次执行与回传推导两条流 · 已知直接调用、外部声明与未知目标的保守路径 · 关掉一份接口模型，区分求解器没有边与传递函数没有结论</p>
+
+</details>
+
+<details id="chapter-mlir-25" class="outline-chapter" data-keys="">
+<summary><span>25</span><strong>从查询到 CSE、DCE 和 LICM</strong><small>可参阅</small></summary>
+<p class="chapter-points">对同一张候选表分别问表达式相同、定义可用和期间无干扰 · 对照 region 内外的读写、递归效果和未知操作 · 回到有符号除法解释删除与外提的差异 · 核查真实变换的判定和未采用的充分条件</p>
 
 参阅　[CSE、DCE 与 LICM 的合法性](../../notes/compile/mlir/compiler/analysis/legality.md)
 
 </details>
 
-<details id="chapter-mlir-24" class="outline-chapter" data-keys="staticbounds">
-<summary><span>24</span><strong>用取值上界简化整数比较</strong><small>可参阅</small></summary>
-<p class="chapter-points">实现有符号 i32 的上界判断 · 接入常量、StaticBounds 和未知调用 · 区分不可达边与迟到的回边 · 观察 CFG 块参数与 SCF 区域结果 · 稳定后只替换有证明的比较，保留可见效果 · 废弃旧状态，再求解并比较执行结果 · 换成区间与张量形状，辨认能复用的求解过程和丢失的关系</p>
+<details id="chapter-mlir-26" class="outline-chapter" data-keys="staticbounds">
+<summary><span>26</span><strong>用取值上界简化整数比较</strong><small>可参阅</small></summary>
+<p class="chapter-points">从程序分析课的最小值进入 my.clamp · 实现 i32 上界、常量、StaticBounds 与未知调用的传递 · CFG、SCF、不可达边与回边 · 稳定后使用结论并保留外部事件 · 交换左右、提早展开、信息不足与消费者不会用的分离试验 · 废弃和重算</p>
 
 参阅　[数据流事实的传播与收敛](../../notes/compile/mlir/compiler/analysis/dataflow.md) · [通用语义：Trait 与 Interface](../../notes/compile/mlir/compiler/ir_definition/traits_interfaces.md)
 
@@ -2338,335 +2374,375 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <p id="topic-mlir-5" class="outline-topic"><span>跨方言转换</span><a href="#course-mlir">回到课首 ↑</a></p>
 
-<details id="chapter-mlir-25" class="outline-chapter" data-keys="conversion、dialect conversion、方言转换">
-<summary><span>25</span><strong>目标合法性与操作改写</strong><small>可参阅</small></summary>
-<p class="chapter-points">为限幅选择合法目标和展开式 · 静态、动态与未知操作 · 部分、完整和分析转换的区别 · 原操作与 adaptor 各能提供什么 · 一条规则成功后仍有非法操作 · 合法化的范围与值的去向</p>
+<details id="chapter-mlir-27" class="outline-chapter" data-keys="conversion、dialect conversion、方言转换">
+<summary><span>27</span><strong>目标合法性与操作改写</strong><small>可参阅</small></summary>
+<p class="chapter-points">给限幅选择合法目标及展开式 · 静态、动态、未知与递归合法性 · 部分、完整与分析转换分别能声称什么 · 模式看到的原操作与 adaptor · 一个模式成功而全局仍失败 · 操作与值的两份记录</p>
 
 参阅　[Dialect Conversion：操作转换与目标合法性](../../notes/compile/mlir/compiler/conversion/operation_conversion.md)
 
 </details>
 
-<details id="chapter-mlir-26" class="outline-chapter" data-keys="typeconverter">
-<summary><span>26</span><strong>类型转换与签名</strong><small>可参阅</small></summary>
-<p class="chapter-points">从带范围的类型到裸整数，保证还留在哪里 · TypeConverter 的规则顺序、失败和保留原类型 · 一项映射到零项、一项或多项 · 形参、返回列表和入口块的签名转换</p>
+<details id="chapter-mlir-28" class="outline-chapter" data-keys="typeconverter">
+<summary><span>28</span><strong>类型转换与签名</strong><small>可参阅</small></summary>
+<p class="chapter-points">范围类型变为裸整数时承诺去了哪里 · TypeConverter 的规则顺序、拒绝和恒等映射 · 零、一、多结果映射 · SignatureConversion 对应入口块、形参与返回列表 · 何时需要包装调用</p>
 
 参阅　[类型转换与函数签名](../../notes/compile/mlir/compiler/conversion/type_conversion.md)
 
 </details>
 
-<details id="chapter-mlir-27" class="outline-chapter" data-keys="">
-<summary><span>27</span><strong>跨越调用、分支与区域的类型转换</strong><small>可参阅</small></summary>
-<p class="chapter-points">沿定义、调用和 return 双向追踪 · 入口与普通块、跳转实参与后继参数 · 区域出口和父操作结果 · 只改一端的失败 · 从 index 到目标宽度的签名变化</p>
+<details id="chapter-mlir-29" class="outline-chapter" data-keys="">
+<summary><span>29</span><strong>跨越调用、分支与区域的类型转换</strong><small>可参阅</small></summary>
+<p class="chapter-points">沿函数定义、调用者和 return 追踪同一分量 · 同步普通块、跳转实参和后继参数 · 对照区域出口与父操作结果 · 改一端的诊断，index 与目标位宽的关系</p>
 
 参阅　[调用与区域边界转换](../../notes/compile/mlir/compiler/conversion/boundaries.md)
 
 </details>
 
-<details id="chapter-mlir-28" class="outline-chapter" data-keys="materialization">
-<summary><span>28</span><strong>混合表示与物化</strong><small>可参阅</small></summary>
-<p class="chapter-points">一个新生产者同时接旧、新消费者 · 从使用位置判断需要哪种表示 · 源物化与目标物化 · 临时转换、消解条件与残留转换的诊断 · 何时需要真正的计算</p>
+<details id="chapter-mlir-30" class="outline-chapter" data-keys="materialization">
+<summary><span>30</span><strong>混合表示与物化</strong><small>可参阅</small></summary>
+<p class="chapter-points">新生产者同时服务新旧消费者 · 源物化、目标物化及所见类型 · 还未兑现的转换为何能暂存 · 判别可以消解的一对往返和必须生成的真实计算 · 从残留 cast 找到缺口</p>
 
 参阅　[混合表示与边界衔接](../../notes/compile/mlir/compiler/conversion/materialization.md)
 
 </details>
 
-<details id="chapter-mlir-29" class="outline-chapter" data-keys="">
-<summary><span>29</span><strong>一对多类型转换与分量传递</strong><small>可参阅</small></summary>
-<p class="chapter-points"><b>分量从哪里来</b>　把 pair 拆成两项时记录旧操作数对应的结果范围 · 用重复提取同一个分量检查次序</p>
-<p class="chapter-points"><b>使用者怎样接收分量</b>　跨调用和 cf.br 逐项传递 · 增加一个带分支的使用者，逐边更新协议</p>
+<details id="chapter-mlir-31" class="outline-chapter" data-keys="一对多转换">
+<summary><span>31</span><strong>一对多类型转换与分量传递</strong><small>可参阅</small></summary>
+<p class="chapter-points">从 pair 到两项的表示关系和位置次序 · 记录旧操作数对应的新范围 · 重复提取与跨调用传递 · 再加入带分支的使用者逐边核对 · 用相同类型的两个分量构造顺序错误</p>
 
 参阅　[一个值到多个值的转换](../../notes/compile/mlir/compiler/conversion/one_to_many.md)
 
 </details>
 
-<details id="chapter-mlir-30" class="outline-chapter" data-keys="">
-<summary><span>30</span><strong>方言转换驱动器的搜索与回退</strong><small>可参阅</small></summary>
-<p class="chapter-points">合法化图与中间操作 · 递归合法性怎样划定处理范围 · 对照两条候选规则的失败、回退与外部副作用 · 分析模式和调试日志 · 按版本核对可见性</p>
+<details id="chapter-mlir-32" class="outline-chapter" data-keys="">
+<summary><span>32</span><strong>方言转换驱动器的搜索与回退</strong><small>可参阅</small></summary>
+<p class="chapter-points">合法化图、中间操作和递归边界 · 跟踪一条候选失败后的备选路径 · 哪些改动立即可见、哪些延后应用 · IR 恢复、外部副作用与备选路径的尝试成本 · 对照分析模式、调试记录与版本</p>
 
 参阅　[复杂转换路径与框架行为](../../notes/compile/mlir/compiler/conversion/advanced.md)
 
 </details>
 
-<details id="chapter-mlir-31" class="outline-chapter" data-keys="">
-<summary><span>31</span><strong>合法程序也可能算错</strong><small>可参阅</small></summary>
-<p class="chapter-points">对照一次转换和分步转换 · 在同类型分量之间引入顺序错误 · 加法掩盖互换，减法暴露符号 · 以调用方的观察检验签名、承诺和结果 · 为外部 ABI 留包装层</p>
+<details id="chapter-mlir-33" class="outline-chapter" data-keys="">
+<summary><span>33</span><strong>表示关系与转换的语义正确性</strong><small>可参阅</small></summary>
+<p class="chapter-points">从值对应扩展到块、函数参数与返回 · 比较直接降低和经中间层降低 · 分量错位仍通过验证，为什么加法不够、减法能区分 · 从调用者可见行为推导包装层责任 · 独立参照与有限测试的边界</p>
 
 参阅　[一个值到多个值的转换](../../notes/compile/mlir/compiler/conversion/one_to_many.md)
 
 </details>
 
-<p id="topic-mlir-6" class="outline-topic"><span>张量、缓冲与一条可调用的基线</span><a href="#course-mlir">回到课首 ↑</a></p>
+<details id="chapter-mlir-34" class="outline-chapter" data-keys="标量编译器">
+<summary><span>34</span><strong>从自定义方言到可调用的标量编译器</strong><small>规划中</small></summary>
+<p class="chapter-points">把受限前端、限幅定义、分析、改写和合法化接入同一个工具 · 选择两处观察点记录剩余承诺 · 指定整数边界和外部符号，把 LLVM 方言翻译并链接到宿主 · 同时比较优化版、保守版和独立源语义 · 禁用一项注册、换一个调用者，定位第一个分歧</p>
 
-<details id="chapter-mlir-32" class="outline-chapter" data-keys="">
-<summary><span>32</span><strong>张量值与局部更新</strong><small>可参阅</small></summary>
-<p class="chapter-points">动态维度与运行期形状 · 从切片坐标还原原坐标 · 提取、插入和拼接 · collapse 与 expand 保持的元素次序 · 同时保留旧值和新值时，单看形状分不出的差异</p>
+</details>
+
+<p id="topic-mlir-6" class="outline-topic"><span>张量值与结构化算子</span><a href="#course-mlir">回到课首 ↑</a></p>
+
+<details id="chapter-mlir-35" class="outline-chapter" data-keys="">
+<summary><span>35</span><strong>张量值与局部更新</strong><small>可参阅</small></summary>
+<p class="chapter-points">把读写坐标和旧版本的用途标在 SSA 上 · 动态尺寸、提取、插入和拼接 · collapse 与 expand 的元素次序与可逆范围 · 同时交付旧值和新值时哪些信息不能丢</p>
 
 参阅　[Tensor 值语义与形状](../../notes/compile/mlir/dialects/tensor/values_shapes.md) · [切片与张量更新](../../notes/compile/mlir/dialects/tensor/slices.md) · [形状变换与元素对应](../../notes/compile/mlir/dialects/tensor/reshape.md) · [从张量计算到执行结果](../../notes/compile/mlir/tutorials/pipelines/overview.md)
 
 </details>
 
-<details id="chapter-mlir-33" class="outline-chapter" data-keys="linalg">
-<summary><span>33</span><strong>Linalg 的索引映射与结构化计算</strong><small>可参阅</small></summary>
-<p class="chapter-points">从 linalg.generic 的迭代域、索引映射走进标量区域 · 广播、归约、收缩和命名操作 · outs 只提供形状还是还要读初值 · K 为零时的输出 · 从导入的矩阵乘法辨认这些事实</p>
+<details id="chapter-mlir-36" class="outline-chapter" data-keys="linalg">
+<summary><span>36</span><strong>Linalg 的索引映射与结构化计算</strong><small>可参阅</small></summary>
+<p class="chapter-points">由迭代器、索引映射、目的操作数与标量区域恢复一次写入 · 广播、置换、归约、收缩与命名操作 · 输出维度如何约束循环域 · 初值是否被读取和 K 为零时的结果 · 从导入的乘法重新识别</p>
 
 参阅　[迭代空间与访问映射](../../notes/compile/mlir/dialects/linalg/iteration_maps.md) · [广播、归约与矩阵乘法](../../notes/compile/mlir/dialects/linalg/structured_computations.md) · [Destination-Passing Style 与结果构造](../../notes/compile/mlir/dialects/linalg/destination_style.md) · [从 PyTorch 矩阵乘法到 Linalg](../../notes/compile/mlir/tutorials/pipelines/frontend.md)
 
 </details>
 
-<details id="chapter-mlir-34" class="outline-chapter" data-keys="">
-<summary><span>34</span><strong>MemRef 与视图</strong><small>可参阅</small></summary>
-<p class="chapter-points">对象、分配、访问和地址空间 · 从 offset 与 stride 计算元素地址 · 嵌套 subview 的复合 · 同一存储上不同视图的重叠 · 改变布局对调用者的影响</p>
+<details id="chapter-mlir-37" class="outline-chapter" data-keys="结构化分解">
+<summary><span>37</span><strong>张量操作的结构化分解与形状约束</strong><small>规划中</small></summary>
+<p class="chapter-points">为带偏置的收缩选择组合表示或保留专用操作 · 证明访问坐标、归约初值和输出一一对应 · 动态维相容条件由谁建立，未满足时在哪里拒绝 · 新增一个需要返回的中间结果，再检查分解是否合法且足够 · 保留同一份可运行的调度输入</p>
+
+</details>
+
+<p id="topic-mlir-7" class="outline-topic"><span>张量、缓冲与一条可调用的基线</span><a href="#course-mlir">回到课首 ↑</a></p>
+
+<details id="chapter-mlir-38" class="outline-chapter" data-keys="">
+<summary><span>38</span><strong>MemRef 与视图</strong><small>可参阅</small></summary>
+<p class="chapter-points">从分配、地址空间和数据指针恢复对象身份 · 用 offset、size、stride 复算地址 · 嵌套 subview 与重新解释的基准差异 · 从两份视图检查重叠与写入条件 · 改布局后调用者仍能看到什么</p>
 
 参阅　[存储对象与索引访问](../../notes/compile/mlir/dialects/memref/storage.md) · [布局、偏移与步长](../../notes/compile/mlir/dialects/memref/layout.md) · [Subview 与别名关系](../../notes/compile/mlir/dialects/memref/views.md)
 
 </details>
 
-<details id="chapter-mlir-35" class="outline-chapter" data-keys="bufferization">
-<summary><span>35</span><strong>缓冲化中的复用、分配与复制</strong><small>可参阅</small></summary>
-<p class="chapter-points">值更新与对缓冲区写入 · 目的操作数只是候选 · 旧值的最后一次读取和写后读冲突 · 区分复用、新分配并覆盖、新分配并复制 · 同一条更新改变返回要求后重算 · 写入、旧读与别名的关系</p>
+<details id="chapter-mlir-39" class="outline-chapter" data-keys="bufferization">
+<summary><span>39</span><strong>缓冲化中的复用、分配与复制</strong><small>可参阅</small></summary>
+<p class="chapter-points">目的操作数为什么只是候选 · 分别变化旧读、输入写权限和局部覆盖 · 识别写入后仍需读旧值的路径 · 沿结果反查 One-Shot 的决定 · 保留别名和版本推导</p>
 
 参阅　[Tensor 到 Buffer 的表示变化](../../notes/compile/mlir/compiler/memory/bufferization.md) · [One-Shot Bufferization 的决策](../../notes/compile/mlir/compiler/memory/one_shot.md)
 
 </details>
 
-<details id="chapter-mlir-36" class="outline-chapter" data-keys="one-shot bufferize、bufferizableopinterface">
-<summary><span>36</span><strong>为自定义操作接入 One-Shot Bufferize</strong><small>可参阅</small></summary>
-<p class="chapter-points"><b>实现接口</b>　为 my.add_one 补 BufferizableOpInterface · 报告读写、可能别名与必然等价 · 检查输入的可写性</p>
-<p class="chapter-points"><b>回查决定</b>　分析次序如何影响决定 · 逐个核对冲突诊断、实际分配和复制 · 遇到未知操作怎么办</p>
+<details id="chapter-mlir-40" class="outline-chapter" data-keys="one-shot bufferize、bufferizableopinterface">
+<summary><span>40</span><strong>为自定义操作接入 One-Shot Bufferize</strong><small>可参阅</small></summary>
+<p class="chapter-points">为 my.add_one 接入 BufferizableOpInterface · 逐项说明读写、可能别名、确定等价和可写性 · 分离接口报告、分析选择与实际重写 · 改变分析次序、撤下模型或留下未知操作，比较冲突、分配与复制</p>
 
 参阅　[One-Shot Bufferization 的决策](../../notes/compile/mlir/compiler/memory/one_shot.md) · [自定义操作接入 Bufferization](../../notes/compile/mlir/compiler/memory/custom_operations.md)
 
 </details>
 
-<details id="chapter-mlir-37" class="outline-chapter" data-keys="">
-<summary><span>37</span><strong>跨函数生命周期</strong><small>可参阅</small></summary>
-<p class="chapter-points">函数边界如何限制原地写入 · 参数借用、返回别名与所有权约定 · 分支合流携带释放责任 · 区分 One-Shot 和释放流程 · 将一次访问追到最后一个使用者及真正释放的位置</p>
+<details id="chapter-mlir-41" class="outline-chapter" data-keys="所有权">
+<summary><span>41</span><strong>跨函数的缓冲区所有权与释放</strong><small>可参阅</small></summary>
+<p class="chapter-points">调用者的借用与返回别名 · 跨分支交接每个分配的释放责任 · 循环携带新旧缓冲区时谁还持有它 · 分开 One-Shot 与所有权驱动的释放流程 · 由最后一次访问追到真正释放或交还的地方</p>
 
 参阅　[函数边界、所有权与释放](../../notes/compile/mlir/compiler/memory/ownership.md)
 
 </details>
 
-<details id="chapter-mlir-38" class="outline-chapter" data-keys="">
-<summary><span>38</span><strong>从标量运算到显式循环</strong><small>可参阅</small></summary>
-<p class="chapter-points">由索引映射恢复标量读写和循环 · 结构化控制流变为 CFG · 独立研读整数谓词、浮点约定与数学库 · Index 宽度、向上整除和溢出 · 复数算术展开与类型降低</p>
+<details id="chapter-mlir-42" class="outline-chapter" data-keys="">
+<summary><span>42</span><strong>从 Linalg 结构化计算到显式循环</strong><small>可参阅</small></summary>
+<p class="chapter-points">按 Linalg 映射生成循环和标量读写 · 从 SCF 到 CFG · 有符号谓词、index 宽度、向上整除与溢出 · 浮点约定、数学库、复数展开与类型降低 · 检查零次迭代与尾块</p>
 
 参阅　[结构化计算到显式循环](../../notes/compile/mlir/compiler/lowering/loops.md) · [Arith：标量计算与数值语义](../../notes/compile/mlir/dialects/arith.md) · [Index 运算与尺寸计算](../../notes/compile/mlir/dialects/math/index_arithmetic.md) · [标量数学、指数与数值实现](../../notes/compile/mlir/dialects/math/scalar_math.md) · [复数语义与标量展开](../../notes/compile/mlir/dialects/math/complex.md)
 
 </details>
 
-<details id="chapter-mlir-39" class="outline-chapter" data-keys="">
-<summary><span>39</span><strong>从 LLVM 方言到 LLVM IR</strong><small>可参阅</small></summary>
-<p class="chapter-points">从块参数读到 PHI · 指针、地址计算与 DataLayout · 展开 MemRef 描述符，复算一次带步长访问 · 转换与翻译注册分别支持哪些操作 · 尚有残留方言时怎样定位失败</p>
+<details id="chapter-mlir-43" class="outline-chapter" data-keys="">
+<summary><span>43</span><strong>从 LLVM 方言到 LLVM IR</strong><small>可参阅</small></summary>
+<p class="chapter-points">块参数与 PHI、指针与地址计算 · DataLayout、索引位宽和描述符字段 · 复算一次带步长访问 · 操作转换与翻译注册的不同职责 · 从残留方言定位失败</p>
 
 参阅　[LLVM 类型、指针与低层操作](../../notes/compile/mlir/dialects/llvm/operations.md) · [DataLayout 与 MemRef 描述符](../../notes/compile/mlir/dialects/llvm/data_layout.md) · [LLVM Dialect 与 LLVM IR](../../notes/compile/mlir/dialects/llvm/translation.md)
 
 </details>
 
-<details id="chapter-mlir-40" class="outline-chapter" data-keys="memrefcopy">
-<summary><span>40</span><strong>宿主如何调用生成程序</strong><small>可参阅</small></summary>
-<p class="chapter-points">先读一个标量签名从 index 到 i64 的具体实例 · 对照包装函数、展开参数和返回描述符 · JIT 符号解析与 AOT 链接 · 用非连续视图、错误步长和缺失运行库查错 · 结果、输入和释放分别核对</p>
+<details id="chapter-mlir-44" class="outline-chapter" data-keys="memrefcopy">
+<summary><span>44</span><strong>宿主如何调用生成程序</strong><small>可参阅</small></summary>
+<p class="chapter-points">从第 34 章的标量接口扩展到描述符、展开参数及返回对象 · 比较 C 包装函数、JIT 解析与 AOT 链接 · 保持非连续输入和保护区 · 区分缺失运行库、错误步长和所有权故障 · 给调度版留下一份可复用基线</p>
 
 参阅　[类型降低、ABI 与函数边界](../../notes/compile/mlir/compiler/lowering/abi.md) · [Translation、JIT 与 AOT](../../notes/compile/mlir/compiler/lowering/execution.md) · [Linalg 到 CPU 的最小执行链](../../notes/compile/mlir/tutorials/pipelines/cpu.md) · [从张量计算到执行结果](../../notes/compile/mlir/tutorials/pipelines/overview.md)
 
 </details>
 
-<p id="topic-mlir-7" class="outline-topic"><span>结构化调度与依赖</span><a href="#course-mlir">回到课首 ↑</a></p>
+<p id="topic-mlir-8" class="outline-topic"><span>结构化调度与依赖</span><a href="#course-mlir">回到课首 ↑</a></p>
 
-<details id="chapter-mlir-41" class="outline-chapter" data-keys="">
-<summary><span>41</span><strong>Affine 的映射、整数集与依赖</strong><small>可参阅</small></summary>
-<p class="chapter-points">用 SSA 值绑定维度与符号 · 仿射映射、整数集、三角域和分段边界 · 从地址相同与先后次序推导访问依赖 · 对照固定版本的查询 · 数据相关的下标失去了哪些条件</p>
+<details id="chapter-mlir-45" class="outline-chapter" data-keys="">
+<summary><span>45</span><strong>Affine 的映射、整数集与依赖</strong><small>可参阅</small></summary>
+<p class="chapter-points">把 SSA 值绑定到维度与符号 · 从三角域和分段边界得到整数约束 · 相同地址和原始先后怎样形成冲突对 · 用调度的字典序检查依赖 · 读取固定版查询的回答与失败 · 数据相关下标为何越出可表达范围</p>
 
 参阅　[Affine Map、维度与符号](../../notes/compile/mlir/dialects/affine/maps.md) · [Integer Set 与循环域](../../notes/compile/mlir/dialects/affine/domains.md) · [Affine 循环与依赖分析边界](../../notes/compile/mlir/dialects/affine/loops_analysis.md)
 
 </details>
 
-<details id="chapter-mlir-42" class="outline-chapter" data-keys="">
-<summary><span>42</span><strong>从结果切片反推计算</strong><small>可参阅</small></summary>
-<p class="chapter-points">由消费者迭代点求读取的中间值，再按写映射取逆像 · 余块的上下界与投影隐藏的归约轴 · 步长、窗口和带空洞的集合 · 多个消费者需要的并集 · 矩形覆盖多做了哪些工作 · 需求集合成立的条件</p>
+<details id="chapter-mlir-46" class="outline-chapter" data-keys="">
+<summary><span>46</span><strong>从结果切片反推计算</strong><small>可参阅</small></summary>
+<p class="chapter-points">沿读映射求消费者需求，再按写映射取生产者逆像 · 投影掉的归约轴仍须覆盖 · 尾块、步长、空洞、多个消费者的并集 · 多算几个点会不会改变可观察行为 · 需求集合的成立条件</p>
 
 参阅　[迭代空间与访问映射](../../notes/compile/mlir/dialects/linalg/iteration_maps.md) · [切片与张量更新](../../notes/compile/mlir/dialects/tensor/slices.md)
 
 </details>
 
-<details id="chapter-mlir-43" class="outline-chapter" data-keys="tilinginterface">
-<summary><span>43</span><strong>分块与融合的实现</strong><small>可参阅</small></summary>
-<p class="chapter-points">沿 TilingInterface 从结果片段生成循环、切片与局部结果 · 区分逐元素内联和把生产者移入局部循环 · 读实际上下界和回写 · 新增外部结果后重查使用次数、重复计算和中间存储</p>
+<details id="chapter-mlir-47" class="outline-chapter" data-keys="tilinginterface">
+<summary><span>47</span><strong>分块与融合的实现</strong><small>可参阅</small></summary>
+<p class="chapter-points">从结果位置回到迭代域，用 TilingInterface 接入自定义操作 · 构造切片、局部计算、结果和回写 · 对照逐元素内联与生产者融合 · 接口拒绝步长 2 时检查缺少的能力 · 增加外部结果后重新计算复用、工作和存储</p>
 
 参阅　[Tiling 与边界处理](../../notes/compile/mlir/compiler/optimization/tiling.md) · [Fusion 与计算重排](../../notes/compile/mlir/compiler/optimization/fusion.md)
 
 </details>
 
-<details id="chapter-mlir-44" class="outline-chapter" data-keys="">
-<summary><span>44</span><strong>并行结果与调度合法性</strong><small>可参阅</small></summary>
-<p class="chapter-points">从波前递推检查交换与分块 · 覆盖相同却先读了旧值 · scf.parallel 的贡献、归约次序与私有化 · scf.forall 的共享输出和不重叠写入 · 缓存复用与临时空间怎样改变收益</p>
+<details id="chapter-mlir-48" class="outline-chapter" data-keys="">
+<summary><span>48</span><strong>并行结果与调度合法性</strong><small>可参阅</small></summary>
+<p class="chapter-points">同一波前递推的三种分块 · 证明覆盖再查具体反向依赖 · scf.parallel 的归约次序与私有化 · scf.forall 的共享输出与不重叠写入 · 从合流的抽象值追到实际回写和同步</p>
 
 参阅　[循环交换、并行化与归约次序](../../notes/compile/mlir/compiler/optimization/interchange.md) · [并行归约与张量结果组装](../../notes/compile/mlir/dialects/scf/parallel_results.md)
 
 </details>
 
-<details id="chapter-mlir-45" class="outline-chapter" data-keys="transform dialect">
-<summary><span>45</span><strong>Transform 方言与调度程序</strong><small>可参阅</small></summary>
-<p class="chapter-points">把匹配、分块和融合写成另一段 IR · 句柄指向哪些对象，变换后哪些引用失效 · 跟踪重写、组合变换和处理不同失败 · 增加一项可复用的变换并比较直接调用 Pass 的结果 · 同一条打印为何失效</p>
+<details id="chapter-mlir-49" class="outline-chapter" data-keys="transform dialect">
+<summary><span>49</span><strong>Transform 方言与调度程序</strong><small>可参阅</small></summary>
+<p class="chapter-points">分开变换程序与被变换的 IR · 从匹配到分块、融合与跟踪替换 · 句柄指向多项、消耗及嵌套对象失效 · 可抑制的失败和确定失败 · 在失效句柄上预测下一条指令</p>
 
 参阅　[Transform Dialect 与显式调度](../../notes/compile/mlir/compiler/optimization/transform.md)
 
 </details>
 
-<p id="topic-mlir-8" class="outline-topic"><span>向量与设备程序</span><a href="#course-mlir">回到课首 ↑</a></p>
+<details id="chapter-mlir-50" class="outline-chapter" data-keys="transform 扩展">
+<summary><span>50</span><strong>可组合的调度扩展与失败处理</strong><small>规划中</small></summary>
+<p class="chapter-points">实现一个 Transform 扩展操作，给出载荷条件和句柄效果 · 序列、备选与隔离范围 · 失败前已完成的修改是否仍然可见 · 对照直接调用变换、脚本与复用同一扩展的第二个程序 · 将变体送回同一 CPU 入口验收</p>
 
-<details id="chapter-mlir-46" class="outline-chapter" data-keys="">
-<summary><span>46</span><strong>向量的值与边界</strong><small>可参阅</small></summary>
-<p class="chapter-points">从局部形状读多维 Vector · transfer 的排列、广播、填充值和掩码 · 末次读写哪些元素有效 · 与标量余块、拆维和逐元素降低对照 · 保持未覆盖的输出</p>
+</details>
+
+<p id="topic-mlir-9" class="outline-topic"><span>向量语义与目标选择</span><a href="#course-mlir">回到课首 ↑</a></p>
+
+<details id="chapter-mlir-51" class="outline-chapter" data-keys="">
+<summary><span>51</span><strong>多维向量的值与边界</strong><small>可参阅</small></summary>
+<p class="chapter-points">从张量片段到 Vector 值 · transfer 的映射、降秩、广播和填充 · 哪些元素需要掩码 · 末次读写与标量余块的对应 · 不得改变未覆盖输出</p>
 
 参阅　[向量值与元素组织](../../notes/compile/mlir/dialects/vector/values.md) · [Transfer、Mask 与边界](../../notes/compile/mlir/dialects/vector/transfer_mask.md)
 
 </details>
 
-<details id="chapter-mlir-47" class="outline-chapter" data-keys="">
-<summary><span>47</span><strong>向量运算的目标选择</strong><small>可参阅</small></summary>
-<p class="chapter-points">从结构化计算生成向量 · 收缩与归约分别保留什么 · 浮点重结合的前提 · 虚拟形状和指令形状为何不同 · 在一份 LLVM IR 与汇编中定位模式的命中或展开</p>
+<details id="chapter-mlir-52" class="outline-chapter" data-keys="">
+<summary><span>52</span><strong>向量运算的目标选择</strong><small>可参阅</small></summary>
+<p class="chapter-points">由结构化计算形成向量收缩与归约 · 重结合、累加顺序和特殊值 · 高维向量拆分、转置与逐元素降低 · 多个可用目标模式、适用条件与失败路径</p>
 
 参阅　[向量化与目标降低](../../notes/compile/mlir/compiler/optimization/vectorization.md) · [归约、收缩与目标形态](../../notes/compile/mlir/dialects/vector/reduction_contract.md) · [调度选择与性能解释](../../notes/compile/mlir/compiler/optimization/performance.md)
 
 </details>
 
-<details id="chapter-mlir-48" class="outline-chapter" data-keys="gpu.launch">
-<summary><span>48</span><strong>从并行循环到 GPU 线程</strong><small>可参阅</small></summary>
-<p class="chapter-points">先按十项工作和每组四个线程画出尾组 · 从 scf.parallel 和 forall 的映射分别进入 gpu.launch · 线程与工作组索引、边界谓词、空工作和资源限制 · 沿捕获值找启动参数</p>
+<details id="chapter-mlir-53" class="outline-chapter" data-keys="向量降低">
+<summary><span>53</span><strong>从向量 IR 到机器指令的归因</strong><small>规划中</small></summary>
+<p class="chapter-points">在一个固定目标上比较标量循环、向量路径和尾部实现 · 沿 LLVM 方言、LLVM IR 与汇编找出第一次差异 · 区分编译器生成向量与后端再次向量化 · 检查尾部哨兵值和可见输出 · 固定调用成本与测量范围，再解释性能</p>
+
+</details>
+
+<p id="topic-mlir-10" class="outline-topic"><span>设备程序与异构交付</span><a href="#course-mlir">回到课首 ↑</a></p>
+
+<details id="chapter-mlir-54" class="outline-chapter" data-keys="gpu.launch">
+<summary><span>54</span><strong>从并行循环到 GPU 线程</strong><small>可参阅</small></summary>
+<p class="chapter-points">十项工作与四线程分组的边界 · 分别从 scf.parallel 和 forall 追到 gpu.launch · 空工作与设备约束 · 捕获值、线程索引、工作组和启动参数</p>
 
 参阅　[并行工作到执行层次](../../notes/compile/mlir/compiler/targets/parallel_mapping.md) · [Kernel 与执行层次](../../notes/compile/mlir/dialects/gpu/execution.md)
 
 </details>
 
-<details id="chapter-mlir-49" class="outline-chapter" data-keys="">
-<summary><span>49</span><strong>设备存储与数据搬运</strong><small>可参阅</small></summary>
-<p class="chapter-points">从逻辑转置追到实际地址 · 线程分工与存储布局 · 全局、组内和私有存储的寿命与可见范围 · 分配不会自动搬运数据 · 沿零填充追踪共享槽的写者和读者</p>
+<details id="chapter-mlir-55" class="outline-chapter" data-keys="">
+<summary><span>55</span><strong>设备存储与数据搬运</strong><small>可参阅</small></summary>
+<p class="chapter-points">从转置访问推导线程与数据映射 · 内存空间、实际分配和拷贝 · 全局、组内与线程私有存储的寿命 · 标出每个共享槽的写者、填充值与读者</p>
 
 参阅　[设备布局与数据搬运](../../notes/compile/mlir/compiler/targets/layout_transfer.md) · [地址空间与设备存储](../../notes/compile/mlir/dialects/gpu/memory_spaces.md)
 
 </details>
 
-<details id="chapter-mlir-50" class="outline-chapter" data-keys="">
-<summary><span>50</span><strong>同步与异步流水</strong><small>可参阅</small></summary>
-<p class="chapter-points">拆开组内屏障、异步完成和主机等待 · 尾部无有效元素的线程仍需参加哪些同步 · 标出双缓冲的写入、最后读取和复用 · 增加一级流水对等待和资源的影响</p>
+<details id="chapter-mlir-56" class="outline-chapter" data-keys="">
+<summary><span>56</span><strong>同步与异步流水</strong><small>可参阅</small></summary>
+<p class="chapter-points">区分组内屏障、异步完成与宿主等待 · 尾部无有效输入的参与者 · 双缓冲的覆盖、最后读取和复用 · 增加一级流水后重新计算等待和资源 · 从 IR 核对哪些约束交给目标</p>
 
 参阅　[同步与异步操作](../../notes/compile/mlir/dialects/gpu/synchronization.md) · [同步、异步依赖与流水](../../notes/compile/mlir/compiler/targets/pipelining.md)
 
 </details>
 
-<details id="chapter-mlir-51" class="outline-chapter" data-keys="">
-<summary><span>51</span><strong>从设备模块到宿主启动</strong><small>可参阅</small></summary>
-<p class="chapter-points">抽离 kernel 后沿 gpu.launch_func 找到设备符号 · 设备模块的目标属性、序列化与对象 · 主机桩、参数打包和运行时调用 · 从缺少镜像或符号追到第一处失败 · 核对分组交换的设备入口、宿主引用和未解析的运行库符号</p>
+<details id="chapter-mlir-57" class="outline-chapter" data-keys="设备交付">
+<summary><span>57</span><strong>从设备模块到宿主启动</strong><small>可参阅</small></summary>
+<p class="chapter-points">核函数抽离、捕获和 gpu.launch_func 的符号 · 目标属性、设备序列化和对象 · 宿主桩、参数打包与运行库 · 核对离线镜像、宿主引用和未解析符号 · 单列桥接加载、设备执行与计时所需的证据</p>
 
 参阅　[Host 与 Device 编译及启动](../../notes/compile/mlir/compiler/targets/host_device.md)
 
 </details>
 
-<details id="chapter-mlir-52" class="outline-chapter" data-keys="">
-<summary><span>52</span><strong>显式管理片上存储的 NPU 目标</strong><small>可参阅</small></summary>
-<p class="chapter-points">以一块矩阵的搬入、计算、搬出为边界 · 容量、对齐、指令粒度与事件 · 哪些约束可用通用类型或接口保留 · 在哪里需要目标操作 · 向 NPU 后端交付还未完成的决策</p>
+<details id="chapter-mlir-58" class="outline-chapter" data-keys="">
+<summary><span>58</span><strong>显式管理片上存储的 NPU 目标</strong><small>可参阅</small></summary>
+<p class="chapter-points">为一块矩阵追踪搬入、计算和搬出 · 容量、对齐、指令粒度与事件 · 比较通用操作、内存空间、目标接口和专用操作的表达能力 · 给目标后端交出可核查的尚未解决条件</p>
 
 参阅　[NPU 表示与执行约束](../../notes/compile/mlir/compiler/targets/npu_constraints.md) · [参数存储、类型身份与接口消费](../../notes/compile/mlir/compiler/ir_definition/storage_interfaces.md)
 
 </details>
 
-<p id="topic-mlir-9" class="outline-topic"><span>开发调试与交付工具</span><a href="#course-mlir">回到课首 ↑</a></p>
+<p id="topic-mlir-11" class="outline-topic"><span>开发调试与交付工具</span><a href="#course-mlir">回到课首 ↑</a></p>
 
-<details id="chapter-mlir-53" class="outline-chapter" data-keys="">
-<summary><span>53</span><strong>从失败管线回到源码</strong><small>可参阅</small></summary>
-<p class="chapter-points">把诊断、崩溃、错算和性能回退分别变成可复现条件 · 逐 Pass 对照与失败缩减 · 从注册、生成定义找到实际调用点 · 用 FileCheck 查值之间的关系，再用数值参考判别错误</p>
+<details id="chapter-mlir-59" class="outline-chapter" data-keys="">
+<summary><span>59</span><strong>从失败管线回到源码</strong><small>可参阅</small></summary>
+<p class="chapter-points">区分诊断、崩溃、错算和性能回退 · 从逐 Pass 转储构造最小复现与缩减判据 · 回查注册、生成定义与实现 · 验收一项修复确实消除了原故障</p>
 
 参阅　[阅读、验证 IR 与定位源码](../../notes/compile/mlir/guides/inspecting_ir.md) · [从失败 Pipeline 到最小复现](../../notes/compile/mlir/guides/debugging.md) · [沿一个变化阅读 MLIR 源码](../../notes/compile/mlir/guides/source_reading.md) · [回归测试与证据层次](../../notes/compile/mlir/guides/regression_tests.md) · [数值误差、边界输入与性能证据](../../notes/compile/mlir/guides/numerics_performance.md)
 
 </details>
 
-<details id="chapter-mlir-54" class="outline-chapter" data-keys="">
-<summary><span>54</span><strong>跨语言工具和对象生命周期</strong><small>可参阅</small></summary>
-<p class="chapter-points">从 C API 持有、借用和转移所有权 · Python 构造、遍历与运行管线 · 子对象脱离父对象或被替换后，哪些句柄仍有效 · 将脚本原型接入独立工具</p>
+<details id="chapter-mlir-60" class="outline-chapter" data-keys="">
+<summary><span>60</span><strong>跨语言工具和对象生命周期</strong><small>可参阅</small></summary>
+<p class="chapter-points">从 C API 看拥有、借用和转移 · Python 构造、遍历与驱动管线 · 父对象销毁、移动、替换之后的句柄有效性 · 对照逻辑相同的 C++ 工具和脚本入口</p>
 
 参阅　[C API 与工具中的 IR 所有权](../../notes/compile/mlir/guides/c_api.md) · [Python 绑定中的构造、变换与生命周期](../../notes/compile/mlir/guides/python_bindings.md)
 
 </details>
 
-<details id="chapter-mlir-55" class="outline-chapter" data-keys="mlir bytecode">
-<summary><span>55</span><strong>字节码与版本演进</strong><small>可参阅</small></summary>
-<p class="chapter-points">文本和字节码各依赖什么 · 资源、方言版本与自定义读写 · 用旧制品喂给新读者 · 兼容升级必须恢复哪些语义，何时应拒绝加载</p>
+<details id="chapter-mlir-61" class="outline-chapter" data-keys="mlir bytecode">
+<summary><span>61</span><strong>字节码与版本演进</strong><small>可参阅</small></summary>
+<p class="chapter-points">文本、字节码和外部资源 · 方言版本及自定义读写 · 旧制品中缺少的字段如何恢复默认语义 · 不能恢复时验证加载器的拒绝行为</p>
 
 参阅　[Bytecode 与方言版本升级](../../notes/compile/mlir/guides/bytecode.md)
 
 </details>
 
-<details id="chapter-mlir-56" class="outline-chapter" data-keys="irdl">
-<summary><span>56</span><strong>插件与运行时定义</strong><small>可参阅</small></summary>
-<p class="chapter-points">未加载、已注册与已加载的区别 · Pass、方言和依赖由谁提供 · 同一输入在两个工具中的解析与验证 · IRDL 的约束能保证什么 · 缺少计算或效果语义时消费者如何处理</p>
+<details id="chapter-mlir-62" class="outline-chapter" data-keys="irdl">
+<summary><span>62</span><strong>插件与运行时定义</strong><small>可参阅</small></summary>
+<p class="chapter-points">比较未注册、未加载与加载缺失依赖 · 各自装入方言和 Pass 插件 · 用 IRDL 定义运行期结构约束 · 同一输入能读、能验证和能被消费者优化的条件</p>
 
 参阅　[插件注册与动态方言的边界](../../notes/compile/mlir/guides/plugins.md) · [IRDL 中的定义与约束求值](../../notes/compile/mlir/dialects/extensions/irdl.md)
 
 </details>
 
-<p id="topic-mlir-10" class="outline-topic"><span>领域表示与研究方法</span><a href="#course-mlir">回到课首 ↑</a></p>
+<p id="topic-mlir-12" class="outline-topic"><span>领域方言与互操作</span><a href="#course-mlir">回到课首 ↑</a></p>
 
-<details id="chapter-mlir-57" class="outline-chapter" data-keys="">
-<summary><span>57</span><strong>从 TOSA 到 Linalg 的语义边界</strong><small>可参阅</small></summary>
-<p class="chapter-points">从 TOSA 的张量操作读到 Linalg 的索引和标量区 · 从映射判断分块器需要哪些输入 · 追踪动态形状与数值约束 · 用 StableHLO 的语义规范比较交换边界 · 区分可解析、已注册和可合法化 · 回查导入链的项目依赖</p>
+<details id="chapter-mlir-63" class="outline-chapter" data-keys="">
+<summary><span>63</span><strong>从 TOSA 到 Linalg 的语义边界</strong><small>可参阅</small></summary>
+<p class="chapter-points">追踪图操作的广播、形状和数值约束 · 对照实际 Linalg 的迭代域与标量区 · 用 StableHLO 的独立语义规范比较交换边界 · 区分解析、注册、合法化与导入链依赖</p>
 
 参阅　[StableHLO、TOSA 与后端可优化表示](../../notes/compile/mlir/dialects/extensions/graph_ir.md) · [从 PyTorch 矩阵乘法到 Linalg](../../notes/compile/mlir/tutorials/pipelines/frontend.md)
 
 </details>
 
-<details id="chapter-mlir-58" class="outline-chapter" data-keys="">
-<summary><span>58</span><strong>量化类型与整数实现</strong><small>可参阅</small></summary>
-<p class="chapter-points">从存储整数还原表达值 · 尺度、零点和按轴参数 · 追一次重标度、舍入与饱和 · 用边界值检验展开后的路径 · 尺度和零点放在类型、操作或属性时，谁来维护它们</p>
+<details id="chapter-mlir-64" class="outline-chapter" data-keys="">
+<summary><span>64</span><strong>量化类型与整数实现</strong><small>可参阅</small></summary>
+<p class="chapter-points">还原存储整数、表达值、尺度、零点与量化轴 · 对照类型、属性和显式操作 · 在重标度边界检验舍入与饱和 · 分清仅有类型转换和已经实现整数计算的产物</p>
 
 参阅　[量化类型与整数计算的边界](../../notes/compile/mlir/dialects/extensions/quantization.md)
 
 </details>
 
-<details id="chapter-mlir-59" class="outline-chapter" data-keys="">
-<summary><span>59</span><strong>稀疏表示与迭代生成</strong><small>可参阅</small></summary>
-<p class="chapter-points">从坐标和空行推导压缩数组 · 逻辑维与存储层级 · 由编码决定迭代和输出装配 · 空行、隐式零与非零默认值怎样改变算法 · 观察生成循环，单列运行库依赖与成本</p>
+<details id="chapter-mlir-65" class="outline-chapter" data-keys="">
+<summary><span>65</span><strong>稀疏表示与迭代生成</strong><small>可参阅</small></summary>
+<p class="chapter-points">从逻辑坐标到存储层级、位置和坐标数组 · 由编码推导遍历与输出装配 · 空行、隐式零、重复项和非零缺省值 · 观察生成循环并分开报告运行库与成本</p>
 
 参阅　[稀疏编码与按存储坐标生成循环](../../notes/compile/mlir/dialects/extensions/sparse.md)
 
 </details>
 
-<details id="chapter-mlir-60" class="outline-chapter" data-keys="动态窗口、mlir 编译器走读">
-<summary><span>60</span><strong>领域抽象的取舍</strong><small>可参阅</small></summary>
-<p class="chapter-points">为同一带区域的计算设计专用循环树和可扩展操作 · 对照哪些非法状态能直接排除 · 逐一接入控制流、效果与分块接口 · 更换消费者后比较新增的实现和证明责任 · 回到第 14 章的职责图，检查真实编译器的分工</p>
+<p id="topic-mlir-13" class="outline-topic"><span>领域表示与研究方法</span><a href="#course-mlir">回到课首 ↑</a></p>
+
+<details id="chapter-mlir-66" class="outline-chapter" data-keys="mlir 编译器走读、表示选择">
+<summary><span>66</span><strong>领域方言的设计与通用编译基础设施</strong><small>可参阅</small></summary>
+<p class="chapter-points">为带区域的同一计算比较专用循环树与可扩展操作 · 逐一接入控制、效果和分块接口 · 变更使用者时哪些证明或实现需要重写 · 沿真实 Triton 编译追踪通用与专用变换，再换一个系统检验解释</p>
 
 参阅　[区域、循环与调用的接口协议](../../notes/compile/mlir/compiler/ir_definition/region_interfaces.md) · [通用语义：Trait 与 Interface](../../notes/compile/mlir/compiler/ir_definition/traits_interfaces.md)
 
 </details>
 
-<details id="chapter-mlir-61" class="outline-chapter" data-keys="">
-<summary><span>61</span><strong>在何处失去了一次优化机会</strong><small>可参阅</small></summary>
-<p class="chapter-points">固定程序、目的机器与观察方式 · 比较早降、保留结构以及显式调度 · 以外部使用者、未知操作和反向依赖分离拒绝原因 · 构造反例并消融 · 分开报告可证明范围、编译代价和生成代码 · 固定同一个转置读再比较布局方案，辨认改变输入语义的对照能证明什么</p>
+<details id="chapter-mlir-67" class="outline-chapter" data-keys="重写验证">
+<summary><span>67</span><strong>从操作语义到重写验证</strong><small>规划中</small></summary>
+<p class="chapter-points">区分结构验证、规则验证和翻译验证 · 为小整数片段写出输入域与可见行为 · 用独立枚举寻找反例，沿验证方言把语义变成下一种 IR · 对照 poison、未定义行为、精化方向和建模遗漏 · 说明通过验证还依赖哪些假设</p>
+
+</details>
+
+<details id="chapter-mlir-68" class="outline-chapter" data-keys="">
+<summary><span>68</span><strong>在何处失去了一次优化机会</strong><small>可参阅</small></summary>
+<p class="chapter-points">复现一个早降与保留结构的差异 · 用独立使用者、未知操作和反向依赖拆出拒绝原因 · 联合消融规则与表示 · 固定相同的转置语义和目标，改变布局策略 · 改变 IR 规模和编辑范围，测量编译时间、峰值内存与重算量 · 分开报告可证范围、编译代价与实际交付</p>
 
 参阅　[Fusion 与计算重排](../../notes/compile/mlir/compiler/optimization/fusion.md) · [调度选择与性能解释](../../notes/compile/mlir/compiler/optimization/performance.md)
 
 </details>
 
-<p id="topic-mlir-11" class="outline-topic"><span>独立贯通的算子实践</span><a href="#course-mlir">回到课首 ↑</a></p>
+<details id="chapter-mlir-69" class="outline-chapter" data-keys="动态窗口">
+<summary><span>69</span><strong>独立设计一种可扩展的编译路径</strong><small>规划中</small></summary>
+<p class="chapter-points">从两类窗口调用者定义接口 · 选择现有操作或新语义，保留能观察错误的参照 · 给出一个此前没见过的使用者，报告扩展涉及哪些组件 · 向外部调用者交付可运行结果与拒绝条件 · 开放设计题</p>
 
-<details id="chapter-mlir-62" class="outline-chapter" data-keys="">
-<summary><span>62</span><strong>Softmax 中间结果的命运</strong><small>可参阅</small></summary>
-<p class="chapter-points">最大值与归约初值 · 指数结果由谁读、何时最后使用 · 全张量、按行存储和重算 · 让调用者额外索取一个中间结果 · 用数值与实际分配核对调度</p>
+</details>
+
+<p id="topic-mlir-14" class="outline-topic"><span>独立贯通的算子实践</span><a href="#course-mlir">回到课首 ↑</a></p>
+
+<details id="chapter-mlir-70" class="outline-chapter" data-keys="">
+<summary><span>70</span><strong>Softmax 的归约、重算与中间存储</strong><small>可参阅</small></summary>
+<p class="chapter-points">从最大值、指数和归约初值恢复数值约定 · 对照全张量、行内暂存与重算 · 调用者再索取中间结果时比较用途、分配和失效条件 · 在特殊输入与行长变化下核对结果和存储</p>
 
 参阅　[归约与 Softmax 的结构化表示](../../notes/compile/mlir/tutorials/kernels/reduction_softmax.md) · [Softmax 的存储与融合](../../notes/compile/mlir/tutorials/kernels/softmax_storage.md)
 
 </details>
 
-<details id="chapter-mlir-63" class="outline-chapter" data-keys="">
-<summary><span>63</span><strong>矩阵乘法从计算块到机器</strong><small>可参阅</small></summary>
-<p class="chapter-points">从一块输出回溯输入复用与完整归约 · 非零初值和 K 余块 · 对照分块和展开两份调度 · 追累加器到实际代码 · 用非整除尺寸和独立参考辨认漏项</p>
+<details id="chapter-mlir-71" class="outline-chapter" data-keys="">
+<summary><span>71</span><strong>矩阵乘法从计算块到机器</strong><small>可参阅</small></summary>
+<p class="chapter-points">从非零初值和 K 余块检查归约 · 比较两份分块或展开调度 · 跟踪累加器和操作数到目标代码 · 分离非整除尺寸、输入布局与指令选择对结果和成本的影响</p>
 
 参阅　[Matmul 的分块、累加与复用](../../notes/compile/mlir/tutorials/kernels/matmul.md)
 
 </details>
 
-<details id="chapter-mlir-64" class="outline-chapter" data-keys="">
-<summary><span>64</span><strong>Attention 的分数矩阵与在线归一化</strong><small>可参阅</small></summary>
-<p class="chapter-points">先从完整分数矩阵说明形状、掩码和寿命 · 用变大的块最大值推导旧状态重标度 · 把分母和向量累加器落到循环及存储 · 空块与全遮蔽行的约定 · 核对数值、空间和可见输出</p>
+<details id="chapter-mlir-72" class="outline-chapter" data-keys="">
+<summary><span>72</span><strong>Attention 的分数矩阵与在线归一化</strong><small>可参阅</small></summary>
+<p class="chapter-points">从完整分数矩阵和掩码重建一次归一化 · 推导最大值变化时旧分母和向量累加器的重标度 · 将状态落实到循环和存储 · 空块与全遮蔽行的约定 · 给调用者增加一项可见结果，再核对数值、空间与实现选择</p>
 
 参阅　[Attention 的计算与中间存储](../../notes/compile/mlir/tutorials/kernels/attention.md) · [在线 Softmax 与分块 Attention](../../notes/compile/mlir/tutorials/kernels/online_attention.md)
 

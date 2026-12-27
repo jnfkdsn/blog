@@ -1,0 +1,8 @@
+my.clamp effect_interface=1 speculatable=1 dead=1 bounds=[-4,7]
+my.opaque_clamp effect_interface=0 speculatable=0 dead=0 bounds=[-4,7]
+module {
+  func.func @unused(%arg0: i32) {
+    %0 = "my.opaque_clamp"(%arg0) <{lower = -4 : i32, upper = 7 : i32}> : (i32) -> i32
+    return
+  }
+}

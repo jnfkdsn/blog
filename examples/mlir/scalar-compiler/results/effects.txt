@@ -1,0 +1,7 @@
+arith.constant free=1 spec=1 dead-if-unused=1 dead=0
+arith.divsi free=1 spec=1 dead-if-unused=1 dead=0
+arith.divsi free=1 spec=0 dead-if-unused=1 dead=1
+memref.load free=0 spec=0 dead-if-unused=1 dead=1
+memref.store free=0 spec=0 dead-if-unused=0 dead=0
+scf.if free=0 spec=0 dead-if-unused=0 dead=0
+func.call free=0 spec=0 dead-if-unused=0 dead=0

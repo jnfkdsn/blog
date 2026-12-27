@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-27 MLIR 第 9–14 章
+
+[修改标量编译器](../mlir/scalar-compiler/README.md)复用第 8 章的前端和 CPU 调用者。使用 LLVM/MLIR 20.1.8、同一构建中的 FileCheck、CPython 3.12.4 和 C++17。单线程模式用来比较匹配和缓存记录，详细改写跟踪需启用调试输出的构建。
+
 ## 2026-12-26 程序分析与优化第 34–36 章
 
 [实现一项分析并研究它](../program-analysis/project/README.md)以 CPython 3.12.4 执行同包的教学编译器和乘法实验。另用 MLIR 20.1.8 编译稀疏分析、改写并在 CPU 执行，用独立构建的 Triton 3.8.0 打印分组属性。两套工具按手册分开调用，均可只读记录。

@@ -1,0 +1,3 @@
+divisor %two live hoisted=True, unused removed=True
+divisor %minus live hoisted=False, unused removed=True
+divisor %d live hoisted=False, unused removed=True

@@ -1,0 +1,5 @@
+prefer=M M->S=0 S->M=0 trace=M converged=1
+prefer=S M->S=0 S->M=0 trace=S converged=1
+prefer=M M->S=1 S->M=0 trace=MS converged=1
+prefer=S M->S=1 S->M=0 trace=S converged=1
+prefer=M M->S=1 S->M=1 trace=MSMSMSMSMSMS converged=0

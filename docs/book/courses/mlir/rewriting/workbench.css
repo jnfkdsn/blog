@@ -1,0 +1,48 @@
+.bench {
+  --tone: var(--vp-c-brand-1);
+  margin: 1.65rem 0;
+  padding: clamp(.8rem,3vw,1.4rem);
+  border-radius: 14px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+  font-size: .94rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.bench .bar, .bench .flow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .55rem;
+  margin: .6rem 0;
+}
+.bench .flow > div {
+  flex: 1 1 9rem;
+  padding: .65rem;
+  min-width: 0;
+  border-radius: 9px;
+  background: var(--vp-c-bg);
+  border: 1px solid var(--vp-c-divider);
+}
+.bench .mono { font: 500 .88rem/1.7 var(--vp-font-family-mono); }
+.bench b { color: var(--tone); }
+.bench button, .bench label {
+  display: inline-flex;
+  gap: .5rem;
+  align-items: center;
+  cursor: pointer;
+  font: inherit;
+}
+.bench button {
+  padding: .3rem .68rem;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  border-radius: 8px;
+  min-height: 38px;
+}
+.bench button[aria-pressed="true"], .bench button:hover { color: var(--tone); border-color: currentColor; }
+.bench button:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+.bench input[type=checkbox], .bench input[type=range] { accent-color: var(--tone); max-width: 100%; }
+.bench .result { margin-top: .85rem; padding-top: .8rem; border-top: 1px solid var(--vp-c-divider); }
+.bench small { display:block; font-size:.83rem; color:var(--vp-c-text-2); }

@@ -1,0 +1,6 @@
+move (-3, 4) got 3, expected 3
+move mismatches 0/81
+clone (-3, 4) got -1, expected -1
+clone mismatches 0/81
+forgot (-3, 4) got 7, expected -1
+forgot mismatches 36/81

@@ -82,6 +82,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 第八章还可以把[同一棵树交给两条生成路径](../courses/mlir/representation/source-to-cpu.md)。包内包含传统编译器前端。重新构建 C++ 工具需完整的 MLIR 开发环境。
 
+第 9–14 章用[同一项改写](../courses/mlir/rewriting/first-pass.md)处理这两种控制流。[标量编译器手册](../../../examples/mlir/scalar-compiler/README.md)里可以单独改一次规则，再追踪折叠和分析失效。另有[分支合流的独立实践](../courses/mlir/rewriting/practice.md)。
+
 ## 模型与执行
 
 ### AI 编译通用原理 {#principles}

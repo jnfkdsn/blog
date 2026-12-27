@@ -61,6 +61,7 @@
 | 训练与生成 | [小模型生成](./language-models/generation/) · [Transformer](./language-models/transformer/) | `python3 copying.py` |
 | 分组查询注意力（GQA） | [模型核对](./language-models/checkpoint/) · [分组与梯度](./language-models/checkpoint/results/groups.txt) | `python3 groups.py` 无需下载模型权重 |
 | 两种控制流表示 | [MLIR 20.1.8](./mlir/ir-construction/) · [转换结果](./mlir/ir-construction/results/choose-cf.mlir) | `mlir-opt results/choose.mlir --convert-scf-to-cf` |
+| 加零改写与分析失效 | [MLIR 第 9–14 章](./mlir/scalar-compiler/) · [匹配记录](./mlir/scalar-compiler/results/pipeline.txt) | `mlir-opt inputs/twice.mlir --canonicalize` |
 | 更新一个元素与填满张量 | [MLIR 缓冲化](./mlir/bufferization/) · [输出](./mlir/bufferization/results/storage.mlir) | `mlir-opt storage.mlir --one-shot-bufferize=bufferize-function-boundaries` |
 | 向量循环的运行时检查 | [Clang 14](./traditional/comparisons/loop_optimization/) · [生成的循环](./traditional/comparisons/loop_optimization/results/add1.ll) | 按手册编译两个版本并运行 `check.c` |
 | 张量程序与虚拟机 | [TVM 0.20.0](./tvm/) · [首次构建](./tvm/results/first_build.txt) | 用支持 LLVM 的 TVM 运行 `python3 first_build.py` |
@@ -72,7 +73,7 @@
 ### 单独取文件时的依赖
 
 - [工作负载](./workloads/decoder/generate.py)和[两字任务](./language-models/generation/copying.py)读取同一份 [MiniDecoder](./shared/models/mini_decoder.py)。这里需要 PyTorch，不需要安装 Triton。位置编码和分组实验还会用到 [Transformer 实现](./language-models/transformer/decoder.py)和[配套权重](./language-models/transformer/results/state.json)。
-- [MLIR 第八章](./mlir/ir-construction/unit.py)和[五函数对照](./mlir/ir-construction/check_mlir.py)都在 MLIR 包内，共用[前端](./traditional/toycc/frontend/)和普通图模块。只做传统编译实验时，无需另取 MLIR。
+- [MLIR 第八章](./mlir/ir-construction/unit.py)、[五函数对照](./mlir/ir-construction/check_mlir.py)和[第 9–14 章的标量改写](./mlir/scalar-compiler/README.md)都在 MLIR 包内，共用[前端](./traditional/toycc/frontend/)和普通图模块。只做传统编译实验时，无需另取 MLIR。
 - [GEMM 实验](./triton/gemm_pipeline/)的[内核](./triton/gemm_pipeline/kernel.py)与[流水和寄存器工具](./triton/labtools/)随包提供。其他实验按 [Triton 手册](./triton/README.md)取用。
 
 ## 从复现到自己的实验

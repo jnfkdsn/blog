@@ -1,0 +1,5 @@
+50 calls each. Order: input, direct, pattern, no-event
+cf-0 adds 2 -> 1, return errors 0, mismatches [0, 0, 0, 25]
+scf-0 adds 2 -> 1, return errors 0, mismatches [0, 0, 0, 25]
+cf-1 adds 2 -> 2, return errors 0, mismatches [0, 0, 0, 25]
+scf-1 adds 2 -> 2, return errors 0, mismatches [0, 0, 0, 25]

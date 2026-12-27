@@ -40,6 +40,7 @@ test('directory links to published sections and ranks introductory lessons above
     SSA: 'ssa', 闭包: 'closures', 自由变量: 'binding', 按值调用: 'application', 递归绑定: 'recursion', 'LL（1）': 'prediction', '使用者': 'values',
     语法分析: 'prediction', 大步语义: 'judgments', 小步语义: 'steps', 求值上下文: 'steps', 卡住: 'outcomes', 栈机: 'expressions', '移入/归约': 'lookahead',
     'kv_cache': 'cache', BlockArgument: 'ir-model',
+    IRMapping: 'clone', PatternBenefit: 'limits', 'SSA 使用链': 'uses', Newman: 'confluence',
   })) {
     const hits = find(query)
     assert(hits[0]?.link.endsWith('/' + file + '.html'), query)
@@ -434,8 +435,17 @@ test('chapter numbers stay distinct from article order and supplementary materia
      '第 22 章 · 1', '第 22 章 · 2', '第 22 章 · 3',
      '第 23 章 · 1', '第 23 章 · 2', '第 23 章 · 3',
      '阶段实践三'])
-  order('mlir', ['representations', 'ir-model', 'building-ir', 'values-ssa', 'region-results',
-    'loop-carried-values', 'symbols', 'from-tree', 'structured', 'source-to-cpu'].map(n => 'representation/' + n))
+  order('mlir', [
+    'representation/representations', 'representation/ir-model', 'representation/building-ir',
+    'representation/values-ssa', 'representation/region-results', 'representation/loop-carried-values',
+    'representation/symbols', 'representation/from-tree', 'representation/structured', 'representation/source-to-cpu',
+    'rewriting/first-pass', 'rewriting/uses', 'rewriting/replace', 'rewriting/regression',
+    'rewriting/move', 'rewriting/clone', 'rewriting/edges', 'rewriting/rename',
+    'rewriting/effects', 'rewriting/dead', 'rewriting/speculation',
+    'rewriting/pattern', 'rewriting/fold', 'rewriting/attribution',
+    'rewriting/systems', 'rewriting/confluence', 'rewriting/worklist', 'rewriting/limits',
+    'rewriting/pipeline', 'rewriting/invalidation', 'rewriting/diagnosis', 'rewriting/contracts', 'rewriting/practice',
+  ])
   assert(!pages.has('notes/compile/mlir/core/effects.md'))
   order('program-analysis', [
     'states/points', 'states/collect', 'states/closure', 'states/origins',

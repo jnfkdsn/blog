@@ -1,0 +1,21 @@
+modified add, block inputs 0,1
+modified add, block inputs 1,1
+twice changed=1
+twice attempts=4 hits=1
+
+keep, course-pattern
+twice build count=2 fresh=2
+twice attempts=2 hits=0
+twice build count=2 fresh=2
+
+keep, course-track
+twice build count=2 fresh=2
+twice changed=0
+twice attempts=2 hits=0
+twice hit count=2 fresh=2
+
+unused, course-track
+unused build count=1 fresh=1
+unused changed=1
+unused attempts=0 hits=0
+unused build count=0 fresh=0

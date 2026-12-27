@@ -22,7 +22,7 @@
 
 能读懂函数、赋值、条件和循环，就可以从[传统编译原理](../courses/traditional-compiler/index.md)开始。两个函数都把 7 交给外部，为什么最后返回了两个不同的数？一路读到 SSA，可以继续看[数组视图与别名](../courses/traditional-compiler/storage/views.md)，再到[项目实践](../courses/traditional-compiler/project/first-compiler.md)查一次错译。想让编译器自己构造 SSA，就从这次实践的[最后一条减法](../courses/traditional-compiler/construction/reaching.md)继续，算出支配关系，给变量改名，再[检查结果](../courses/traditional-compiler/construction/verify.md)。
 
-有了一份能运行的 SSA，再让[优化器](../courses/traditional-compiler/optimization/constants.md)改写它。一次删边要怎样[修复 φ](../courses/traditional-compiler/optimization/prune.md)？把比较移出循环[能少做多少次运算](../courses/traditional-compiler/optimization/cost.md)？也可以去 [MLIR](../courses/mlir/index.md) 从一棵树构造两种控制流。
+有了一份能运行的 SSA，再让[优化器](../courses/traditional-compiler/optimization/constants.md)改写它。一次删边要怎样[修复 φ](../courses/traditional-compiler/optimization/prune.md)？把比较移出循环[能少做多少次运算](../courses/traditional-compiler/optimization/cost.md)？也可以去 [MLIR](../courses/mlir/index.md) 从一棵树构造两种控制流，再[动手修改它们](../courses/mlir/rewriting/first-pass.md)，用[调用记录和回归测试](../courses/mlir/rewriting/regression.md)检查结果。
 
 从[一次过程调用](../courses/traditional-compiler/backend/calls.md)接着走，把 SSA 变成机器操作，给活值选择位置，再把[生成的目标文件交给宿主](../courses/traditional-compiler/backend/load.md)。如果函数算错了，可以[沿调用现场查回第一次错误翻译](../courses/traditional-compiler/backend/diagnose.md)。
 

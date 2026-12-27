@@ -1,0 +1,9 @@
+course-direct functions=1 requests=2 builds=2 hits=0 separate_scans=2
+course-pattern functions=1 requests=2 builds=2 hits=0 separate_scans=2
+course-track functions=1 requests=2 builds=2 hits=0 separate_scans=2
+course-direct functions=8 requests=16 builds=9 hits=7 separate_scans=16
+course-pattern functions=8 requests=16 builds=16 hits=0 separate_scans=16
+course-track functions=8 requests=16 builds=9 hits=7 separate_scans=16
+course-direct functions=64 requests=128 builds=65 hits=63 separate_scans=128
+course-pattern functions=64 requests=128 builds=128 hits=0 separate_scans=128
+course-track functions=64 requests=128 builds=65 hits=63 separate_scans=128

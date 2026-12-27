@@ -30,7 +30,7 @@ import BookIcon from '../.vitepress/theme/BookIcon.vue'
 能读懂函数、条件和循环，就可以动手构造编译器。
 
 1. [传统编译原理](./courses/traditional-compiler/index.md)　从源文件构造语法树，沿不同的执行路径追踪变量的值。
-2. [MLIR 与多层中间表示](./courses/mlir/index.md)　把树上的分支和循环翻译成两种表示，比较各自保留的信息。
+2. [MLIR 与多层中间表示](./courses/mlir/index.md)　从一棵树构造两种控制流，再写一次改写，查清为什么规则没有命中。
 3. [TVM 的第一次执行](../notes/compile/tvm/01_execution.md)　跟着一次调用，找到生成的函数与运行时之间的分工。
 
 <div class="direction-links">

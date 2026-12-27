@@ -1,0 +1,15 @@
+module {
+  func.func private @outside(i32) -> i32
+  func.func @update(%arg0: i1, %arg1: i32) -> i32 {
+    cf.cond_br %arg0, ^bb1, ^bb2
+  ^bb1:  // pred: ^bb0
+    %c0_i32 = arith.constant 0 : i32
+    %0 = call @outside(%arg1) : (i32) -> i32
+    cf.br ^bb3(%arg1 : i32)
+  ^bb2:  // pred: ^bb0
+    cf.br ^bb3(%arg1 : i32)
+  ^bb3(%1: i32):  // 2 preds: ^bb1, ^bb2
+    %2 = arith.addi %1, %1 : i32
+    return %2 : i32
+  }
+}

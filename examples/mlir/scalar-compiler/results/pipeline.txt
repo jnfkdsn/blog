@@ -1,0 +1,13 @@
+course-pattern  twice attempts=4 hits=1
+course-fold  twice attempts=3 hits=0
+canonicalize,course-pattern  twice attempts=1 hits=0
+course-pattern,canonicalize  twice attempts=4 hits=1
+course-audit,course-audit
+  twice build count=2 fresh=2
+  twice hit count=2 fresh=2
+course-audit,course-direct,course-audit
+  twice build count=2 fresh=2
+  twice build count=1 fresh=1
+course-audit,course-lie,course-audit
+  twice build count=2 fresh=2
+  twice hit count=2 fresh=1
