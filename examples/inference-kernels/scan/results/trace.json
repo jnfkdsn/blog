@@ -1,0 +1,131 @@
+{
+  "device": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "torch": "2.9.0+cu126",
+    "cuda": "12.6",
+    "free_MiB": 7096
+  },
+  "triton": "3.5.0",
+  "names": {
+    "single": [
+      "fused_recurrent_gated_delta_rule_fwd_kernel"
+    ],
+    "b32": [
+      "chunk_local_cumsum_scalar_kernel",
+      "chunk_gated_delta_rule_fwd_kernel_intra_sub_chunk",
+      "chunk_gated_delta_rule_fwd_kernel_wy",
+      "chunk_gated_delta_rule_fwd_kernel_h_blockdim64",
+      "chunk_fwd_kernel_o"
+    ],
+    "b64": [
+      "chunk_local_cumsum_scalar_kernel",
+      "chunk_gated_delta_rule_fwd_kernel_intra_sub_chunk",
+      "chunk_gated_delta_rule_fwd_kernel_inter_solve",
+      "chunk_gated_delta_rule_fwd_kernel_h_blockdim64",
+      "chunk_fwd_kernel_o"
+    ]
+  },
+  "launches": {
+    "single": [
+      {
+        "name": "fused_recurrent_gated_delta_rule_fwd_kernel",
+        "grid": [
+          256
+        ],
+        "warps": 1
+      }
+    ],
+    "b32": [
+      {
+        "name": "chunk_local_cumsum_scalar_kernel",
+        "grid": [
+          80
+        ],
+        "warps": 4
+      },
+      {
+        "name": "chunk_gated_delta_rule_fwd_kernel_intra_sub_chunk",
+        "grid": [
+          80
+        ],
+        "warps": 1
+      },
+      {
+        "name": "chunk_gated_delta_rule_fwd_kernel_wy",
+        "grid": [
+          5,
+          16
+        ],
+        "warps": 4
+      },
+      {
+        "name": "chunk_gated_delta_rule_fwd_kernel_h_blockdim64",
+        "grid": [
+          64
+        ],
+        "warps": 2
+      },
+      {
+        "name": "chunk_fwd_kernel_o",
+        "grid": [
+          5,
+          16
+        ],
+        "warps": 8
+      }
+    ],
+    "b64": [
+      {
+        "name": "chunk_local_cumsum_scalar_kernel",
+        "grid": [
+          48
+        ],
+        "warps": 1
+      },
+      {
+        "name": "chunk_gated_delta_rule_fwd_kernel_intra_sub_chunk",
+        "grid": [
+          96
+        ],
+        "warps": 1
+      },
+      {
+        "name": "chunk_gated_delta_rule_fwd_kernel_inter_solve",
+        "grid": [
+          48
+        ],
+        "warps": 4
+      },
+      {
+        "name": "chunk_gated_delta_rule_fwd_kernel_h_blockdim64",
+        "grid": [
+          64
+        ],
+        "warps": 4
+      },
+      {
+        "name": "chunk_fwd_kernel_o",
+        "grid": [
+          6,
+          16
+        ],
+        "warps": 4
+      }
+    ]
+  },
+  "single": [
+    0.0016531030733305018,
+    7.942338403047944e-07
+  ],
+  "single_fourth": 0.0017315618735652119,
+  "b32": [
+    0.003746717324416272,
+    0.003025951375689357
+  ],
+  "b32_fourth": 0.003260958400575755,
+  "b64": [
+    0.0036913878801862767,
+    0.0030317082558579105
+  ],
+  "b64_fourth": 0.003260958400575755
+}

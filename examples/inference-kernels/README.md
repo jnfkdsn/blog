@@ -1,4 +1,4 @@
-# 大模型推理算子与 GPU 优化 · 第 1–27 章
+# 大模型推理算子与 GPU 优化 · 第 1–30 章
 
 解压后进入 `examples/inference-kernels`。起步只需 Python 3.10 或更高版本，下面的命令都在这个目录运行。计时和机器码是各自条件下的记录。
 
@@ -208,6 +208,81 @@ python3 meta_device.py /path/to/dense.cu /path/to/sparse.cu
 ```
 
 程序核对调度函数文本摘要，在临时目录内用 nvcc 重新编译调度函数。使用独立参数和取整、断言、选举实现，移除线程块簇启动限制，输入人为指定的分区数。检查两个计划中有工作的记录，忽略对齐填充。作者以 CUDA Toolkit 12.4 在 SM89 上核对，结果见 `results/meta.txt`。没有运行 SM90a 或 SM100f 专用注意力。
+
+## 第 28–30 章的递推、扫描与分块前向
+
+以下从 `examples/inference-kernels` 进入 `scan`，各组命令都在 `scan` 执行。用前两条 Python 命令可在无 GPU、无第三方依赖的环境下复核分段和采集结果。
+
+```bash
+cd scan
+python3 tree.py
+python3 read.py
+python3 -m pip install numpy==2.2.6
+python3 ssd.py
+python3 delta.py
+```
+
+- `tree.py` 按整数验证上扫和下扫。`read.py` 从 `results` 中的两进程、每进程 15 轮样本复算中位数，检查扫描计数、三种切分的索引和恢复结果。
+- `ssd.py` 用单头双精度比较整条递推与分块输出。还会打印两个故意保留的错误，尾部衰减补零和中断时丢掉卷积历史。`delta.py` 逐步更新、直接解方程与分块逆三路比较，并演示很小的非零门和精确零门。
+- 下面三组设备实验按需选择。`device.py` 复用相邻目录 `history/timing.py`，保留工程结构。作者用 Python 3.12、RTX 4060 Laptop 8 GiB、PyTorch 2.9.0+cu126 和 Triton 3.5.0，建议预留至少 4 GiB 空闲显存和 4 GiB 可用内存。程序先检查各自的最低余量。把新结果写入 `../runs/scan`，避免覆盖书中数据。
+
+### Triton 跨块扫描与计数
+
+在下文的 `kernels-gpu` 环境额外安装 NumPy。第一条设备命令比较同一初态和所有边界状态，计时每轮重放八次。第二条需要 Nsight Compute 和计数器权限，使用全新的输出目录。只有分析器可用时才执行。
+
+```bash
+mkdir -p ../runs/scan
+python3 scan_device.py > ../runs/scan/scan.json
+python3 scan_device.py --ncu ../runs/scan/profile
+```
+
+`results/counters.json` 按每个范围八次三内核调用保存。导入已有报告时用 `python3 scan_device.py --ncu ../runs/scan/profile --read`。时间与计数分开采集。`results/loads.txt` 摘出本轮编译的 PTX，与 `read.py` 中的扇区推导配合使用。
+
+### vLLM 的 Mamba-2 算子
+
+使用独立的 `vllm-sync` 环境。沿用推理原理的固定依赖。无需启动服务或下载模型。
+
+```bash
+python3 -m venv ../runs/ssd-env
+source ../runs/ssd-env/bin/activate
+python3 -m pip install torch==2.9.0+cu126 torchvision==0.24.0+cu126 torchaudio==2.9.0+cu126 --index-url https://download.pytorch.org/whl/cu126
+python3 -m pip install vllm==0.11.2 transformers==4.57.3 tokenizers==0.22.2 numpy==2.2.6 huggingface-hub==0.36.2
+python3 -m pip check
+mkdir -p ../runs/scan
+export VLLM_LOGGING_STREAM=ext://sys.stderr
+python3 ssd_device.py > ../runs/scan/ssd.json
+python3 cuts.py > ../runs/scan/cuts.json
+deactivate
+```
+
+`ssd_device.py` 按辅助函数计算拼接网格，单独记录空请求的元数据。`cuts.py` 保持元素和初态不变，另按服务端构造器的切分逻辑生成两张表。只运行算子及末态选择，计时中不含 Python 制表。每条请求的下一步另用双精度公式计算。
+
+### FLA 和 Qwen3.5 首层
+
+使用另一个干净的环境。将 [FLA 的固定源码](https://github.com/fla-org/flash-linear-attention/tree/7927d2690c6280ebaec1fe1213c1343cae271b3b)放到单独目录，`FLA` 指向包含 `fla` 子目录的源码根。此处用目录导入 Python 与 Triton 实现，不需要其可选 C++ 扩展。首次运行会进行编译和参数选择。
+
+```bash
+python3 -m venv ../runs/fla-env
+source ../runs/fla-env/bin/activate
+python3 -m pip install torch==2.9.0 --index-url https://download.pytorch.org/whl/cu126
+python3 -m pip install triton==3.5.0 transformers==5.8.1 numpy==2.2.6 einops packaging
+mkdir -p ../runs/scan
+PYTHONPATH="$FLA" python3 fla_device.py > ../runs/scan/fla.json
+PYTHONPATH="$FLA" python3 trace.py > ../runs/scan/trace.json
+```
+
+`fla_device.py` 验证六个块入口、请求隔离、后继、布局和私有状态覆盖，再比较融合路径与两种块长。`trace.py` 记录固定输入预热后的 Triton 内核名，并在 Triton 3.5.0 的 `CompiledKernel.launch_metadata` 处通过 Python 剖析接口读出网格。另测强有限衰减。两份程序都不需要权重。
+
+若需第二批样本，在各自的环境中使用新的输出名，例如 `PYTHONPATH="$FLA" python3 fla_device.py > ../runs/scan/fla-again.json`。另三组对应 `scan-again.json`、`ssd-again.json` 和 `cuts-again.json`。`python3 read.py ../runs/scan/fla.json ../runs/scan/fla-again.json` 可复核指定文件中的计时，打印中位数、最小值和最大值。不带参数时读取随书记录。`results/ssd-first.json` 另存增加输出副本核对以前两次交错计时的原始样本。
+
+可选的 `qwen.py` 使用 [Qwen3.5-2B 快照](https://huggingface.co/Qwen/Qwen3.5-2B/tree/15852e8c16360a2fea060d615a32b45270f8a8fc)。将 `Q35` 指向包含 `config.json`、`tokenizer.json` 和 `model.safetensors-00001-of-00001.safetensors` 的本地目录。权重不随书分发。
+
+```bash
+PYTHONPATH="$FLA" python3 qwen.py "$Q35" > ../runs/scan/qwen.json
+deactivate
+```
+
+脚本主动指定卷积和归一化实现，分别装入 FLA 与 Transformers 的 PyTorch 递推函数，不依赖模型的自动路径探测。即使未安装快速卷积扩展，也能做此对照。输入为已知文本的前 133 个编号，比较第一层混合模块的输出和缓存，不生成文本。阶段实践另写程序，保留随书参照的独立性。
 
 ## 在 GPU 上重做
 

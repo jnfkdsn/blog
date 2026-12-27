@@ -1,0 +1,23 @@
+{
+  "calls": 8,
+  "counts": {
+    "save": {
+      "dram__bytes_write.sum": 109908224,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 8679424,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 6430720,
+      "l1tex__t_sectors_pipe_lsu_mem_local_op_ld.sum": 0,
+      "l1tex__t_sectors_pipe_lsu_mem_local_op_st.sum": 0,
+      "sm__ctas_launched.sum": 132096,
+      "smsp__inst_executed.sum": 34056192
+    },
+    "redo": {
+      "dram__bytes_write.sum": 596992,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 8679424,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 2236416,
+      "l1tex__t_sectors_pipe_lsu_mem_local_op_ld.sum": 0,
+      "l1tex__t_sectors_pipe_lsu_mem_local_op_st.sum": 0,
+      "sm__ctas_launched.sum": 132096,
+      "smsp__inst_executed.sum": 50309120
+    }
+  }
+}

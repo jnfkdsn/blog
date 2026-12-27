@@ -4360,21 +4360,40 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 <p id="topic-inference-kernels-7" class="outline-topic"><span>递推状态、扫描与分块并行</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
 
 <details id="chapter-inference-kernels-28" class="outline-chapter" data-keys="">
-<summary><span>28</span><strong>从线性递推到并行前缀扫描</strong><small>规划中</small></summary>
+<summary><span>28</span><strong>从线性递推到并行前缀扫描</strong><small>正文</small></summary>
 <p class="chapter-points">仿射状态变换和保序复合 · 工作量、跨度与临时空间 · 选择性扫描和分段重置 · 稠密状态转移为何可能抵消并行收益</p>
+
+- 正文　[从状态递推到分段扫描](../../book/courses/inference-kernels/scan/compose.md)
+- 正文　[前缀扫描的上扫、下扫与并行代价](../../book/courses/inference-kernels/scan/tree.md)
+- 正文　[跨线程块扫描的三次内核启动](../../book/courses/inference-kernels/scan/hierarchy.md)
+- 正文　[保存还是重算块内前缀](../../book/courses/inference-kernels/scan/traffic.md)
 
 </details>
 
 <details id="chapter-inference-kernels-29" class="outline-chapter" data-keys="">
-<summary><span>29</span><strong>Mamba-2 的块内计算与跨块状态传递</strong><small>规划中</small></summary>
+<summary><span>29</span><strong>Mamba-2 的块内计算与跨块状态传递</strong><small>正文</small></summary>
 <p class="chapter-points">半可分矩阵与因果分块 · 块内乘法、块末状态和跨块贡献 · 序列边界与变长块 · 增量更新还需保留的卷积历史</p>
+
+- 正文　[Mamba-2 的半可分矩阵与边界状态](../../book/courses/inference-kernels/scan/ssd.md)
+- 正文　[SSD 的块内矩阵乘法与跨块读出](../../book/courses/inference-kernels/scan/pieces.md)
+- 正文　[变长预填充的块边界与请求末态](../../book/courses/inference-kernels/scan/varlen.md)
+- 正文　[vLLM 的 SSD 内核怎样传递状态](../../book/courses/inference-kernels/scan/passing.md)
 
 </details>
 
 <details id="chapter-inference-kernels-30" class="outline-chapter" data-keys="">
-<summary><span>30</span><strong>Gated DeltaNet 的三角求解与逐步更新内核</strong><small>规划中</small></summary>
+<summary><span>30</span><strong>Gated DeltaNet 的三角求解与逐步更新内核</strong><small>正文</small></summary>
 <p class="chapter-points"><b>从 rank-one 更新到分块求解</b>　门控前缀积、残差与三角依赖 · 恢复每行输出和末态 · 下溢与重缩放</p>
 <p class="chapter-points"><b>沿 Flash Linear Attention 读代码</b>　块内计算、状态传播和输出 · 单步融合与原地覆盖 · 不完整块和请求复用</p>
+
+- 正文　[Gated DeltaNet 的写入量为什么依赖旧状态](../../book/courses/inference-kernels/scan/correction.md)
+- 正文　[块内三角求解怎样分离入口状态](../../book/courses/inference-kernels/scan/solve.md)
+- 正文　[门控前缀积的下溢、重缩放与零门](../../book/courses/inference-kernels/scan/precision.md)
+- 正文　[FLA 分块前向的五个内核与三种状态](../../book/courses/inference-kernels/scan/fla.md)
+- 正文　[单步融合内核的值列分工与原地更新](../../book/courses/inference-kernels/scan/update.md)
+- 正文　[递推与分块前向的计算量、工作区和实测分界](../../book/courses/inference-kernels/scan/choice.md)
+- 正文　[Qwen3.5 的中断续写要恢复哪两份状态](../../book/courses/inference-kernels/scan/resume.md)
+- 阶段实践五　[为可中断的变长预填充安排有限的状态空间](../../book/courses/inference-kernels/scan/practice.md)
 
 </details>
 

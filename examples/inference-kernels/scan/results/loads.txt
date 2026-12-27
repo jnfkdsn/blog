@@ -1,0 +1,99 @@
+SM89, Triton 3.5.0, T=16384, D=128, M=256.
+PTX excerpts by line number. Only address generation and selected loads/stores.
+Source line directives, location-specific paths and other instructions omitted.
+
+both: between
+019 .reqntid 128
+029 ld.param.b64 %rd4, [_between_param_0];
+030 ld.param.b64 %rd5, [_between_param_1];
+033 mov.u32 %r10, %tid.x;
+034 and.b32 %r11, %r10, 31;
+035 ld.param.b64 %rd6, [_between_param_2];
+036 and.b32 %r12, %r10, 63;
+038 mov.u32 %r13, %ctaid.x;
+040 shl.b32 %r14, %r13, 6;
+042 or.b32 %r15, %r14, %r12;
+044 mul.wide.s32 %rd7, %r15, 4;
+045 add.s64 %rd1, %rd4, %rd7;
+046 mov.b32 %r2, 1065353216;
+047 mov.pred %p1, -1;
+050 mov.u32 %r1, %r2;
+051 @%p1 ld.global.b32 { %r1 }, [ %rd1 + 0 ];
+054 add.s64 %rd2, %rd5, %rd7;
+055 mov.b32 %r4, 0;
+058 mov.u32 %r3, %r4;
+059 @%p1 ld.global.b32 { %r3 }, [ %rd2 + 0 ];
+062 and.b32 %r16, %r10, 64;
+063 setp.eq.b32 %p5, %r16, 0;
+064 bfe.u32 %r17, %r10, 5, 1;
+154 add.s64 %rd3, %rd6, %rd7;
+157 @%p5 st.global.b32 [ %rd3 + 0 ], { %r9 };
+
+save: final tile
+023 .reqntid 128
+032 mov.u32 %r13, %ctaid.x;
+033 ld.param.b64 %rd5, [_tile_param_2];
+035 mov.u32 %r14, %tid.x;
+036 shl.b32 %r15, %r14, 1;
+037 ld.param.b64 %rd6, [_tile_param_3];
+038 and.b32 %r16, %r15, 254;
+040 and.b32 %r17, %r13, 63;
+042 shl.b32 %r18, %r17, 8;
+043 ld.param.b64 %rd7, [_tile_param_6];
+045 or.b32 %r19, %r18, %r16;
+046 ld.param.b64 %rd8, [_tile_param_7];
+048 shl.b32 %r20, %r13, 8;
+049 and.b32 %r21, %r20, -16384;
+051 or.b32 %r22, %r19, %r21;
+053 mul.wide.s32 %rd9, %r22, 4;
+054 add.s64 %rd1, %rd5, %rd9;
+055 mov.b32 %r3, 1065353216;
+056 mov.pred %p1, -1;
+059 mov.u32 %r1, %r3;
+060 mov.u32 %r2, %r3;
+061 @%p1 ld.global.v2.b32 { %r1, %r2 }, [ %rd1 + 0 ];
+064 add.s64 %rd2, %rd6, %rd9;
+065 mov.b32 %r7, 0;
+068 mov.u32 %r5, %r7;
+069 mov.u32 %r6, %r7;
+070 @%p1 ld.global.v2.b32 { %r5, %r6 }, [ %rd2 + 0 ];
+073 mad.wide.u32 %rd10, %r13, 4, %rd7;
+075 add.s64 %rd3, %rd10, -4;
+077 setp.ne.b32 %p3, %r17, 0;
+080 mov.u32 %r9, %r7;
+081 @%p3 ld.global.b32 { %r9 }, [ %rd3 + 0 ];
+
+redo: final tile
+022 .reqntid 128
+032 ld.param.b64 %rd5, [_tile_param_0];
+033 ld.param.b64 %rd6, [_tile_param_1];
+036 mov.u32 %r17, %ctaid.x;
+038 mov.u32 %r18, %tid.x;
+039 and.b32 %r19, %r18, 31;
+040 ld.param.b64 %rd7, [_tile_param_4];
+041 shl.b32 %r20, %r18, 1;
+042 ld.param.b64 %rd8, [_tile_param_5];
+043 and.b32 %r21, %r20, 254;
+045 and.b32 %r22, %r17, 63;
+047 shl.b32 %r23, %r22, 8;
+049 or.b32 %r24, %r23, %r21;
+051 shl.b32 %r25, %r17, 8;
+052 and.b32 %r26, %r25, -16384;
+054 or.b32 %r27, %r24, %r26;
+056 mul.wide.s32 %rd9, %r27, 4;
+057 add.s64 %rd1, %rd5, %rd9;
+058 mov.b32 %r3, 1065353216;
+059 mov.pred %p1, -1;
+062 mov.u32 %r1, %r3;
+063 mov.u32 %r2, %r3;
+064 @%p1 ld.global.v2.b32 { %r1, %r2 }, [ %rd1 + 0 ];
+067 add.s64 %rd2, %rd6, %rd9;
+068 mov.b32 %r7, 0;
+071 mov.u32 %r5, %r7;
+072 mov.u32 %r6, %r7;
+073 @%p1 ld.global.v2.b32 { %r5, %r6 }, [ %rd2 + 0 ];
+207 mad.wide.u32 %rd10, %r17, 4, %rd7;
+209 add.s64 %rd3, %rd10, -4;
+211 setp.ne.b32 %p5, %r22, 0;
+214 mov.u32 %r13, %r7;
+215 @%p5 ld.global.b32 { %r13 }, [ %rd3 + 0 ];
