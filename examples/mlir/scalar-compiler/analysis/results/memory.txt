@@ -1,0 +1,7 @@
+same reads=MustAlias target=MustAlias middle=Mod
+other_index reads=MustAlias target=MustAlias middle=Mod
+args reads=MustAlias target=MayAlias middle=Mod
+fresh reads=MustAlias target=NoAlias middle=NoModRef
+quiet reads=MustAlias middle=NoModRef
+nested reads=MustAlias middle=ModRef
+call reads=MustAlias middle=ModRef

@@ -28,6 +28,12 @@ target_link_libraries(objects PRIVATE MLIRParser MLIRMemRefDialect
 target_link_libraries(rules PRIVATE MLIRTransforms MLIRParser)
 
 option(COURSE_WITH_MY "Build the dialect and pattern experiments" OFF)
-if(COURSE_WITH_MY)
+option(COURSE_WITH_FLOW "Also build the analysis experiments" OFF)
+if(COURSE_WITH_MY OR COURSE_WITH_FLOW)
   add_subdirectory(dialect)
+endif()
+if(COURSE_WITH_FLOW)
+  target_compile_definitions(course-opt PRIVATE COURSE_WITH_FLOW)
+  target_sources(course-opt PRIVATE analysis/Queries.cpp analysis/Flow.cpp)
+  target_link_libraries(course-opt PRIVATE MLIRAnalysis MLIRMemRefDialect)
 endif()

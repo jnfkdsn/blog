@@ -1,0 +1,28 @@
+ignore
+right99 final lhs=any rhs=any keep
+left99 final lhs=any rhs=any keep
+left100 final lhs=any rhs=any keep
+through_join final lhs=any rhs=any keep
+correlated final lhs=any rhs=any keep
+before_join final lhs=any rhs=any keep
+right
+right99 final lhs=below rhs=any proved
+left99 final lhs=any rhs=any keep
+left100 final lhs=any rhs=any keep
+through_join final lhs=any rhs=any keep
+correlated final lhs=any rhs=any keep
+before_join final lhs=any rhs=any keep
+either
+right99 final lhs=below rhs=any proved
+left99 final lhs=below rhs=any proved
+left100 final lhs=any rhs=any keep
+through_join final lhs=any rhs=any keep
+correlated final lhs=any rhs=any keep
+before_join final lhs=below rhs=any proved
+facts
+right99 final lhs=below rhs=any proved
+left99 final lhs=below rhs=any proved
+left100 final lhs=any rhs=any keep
+through_join final lhs=below rhs=any proved
+correlated final lhs=any rhs=any keep
+before_join final lhs=below rhs=any proved

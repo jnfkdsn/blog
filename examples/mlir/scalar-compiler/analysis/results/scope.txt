@@ -1,0 +1,8 @@
+join use arith.cmpi lhs=empty
+limited use arith.cmpi lhs=empty
+join notify 1 lhs=any
+join use arith.cmpi lhs=any
+limited notify 1 lhs=below
+limited use arith.cmpi lhs=below
+join final lhs=any rhs=any first=empty last=any visits=1 keep
+limited final lhs=below rhs=any first=empty last=below visits=1 proved

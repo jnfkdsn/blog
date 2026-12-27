@@ -1,0 +1,6 @@
+my.scope
+join final lhs=any rhs=any keep
+limited final lhs=below rhs=any proved
+scf.if
+join final lhs=below rhs=any proved
+limited final lhs=below rhs=any proved

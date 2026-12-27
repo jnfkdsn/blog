@@ -1,0 +1,6 @@
+off
+known final lhs=any rhs=any keep
+border final lhs=any rhs=any keep
+exact
+known final lhs=below rhs=any proved
+border final lhs=any rhs=any keep

@@ -1,0 +1,18 @@
+known_body use arith.cmpi lhs=empty
+external use arith.cmpi lhs=any
+event use arith.cmpi lhs=below
+indirect use arith.cmpi lhs=any
+small use arith.cmpi lhs=empty
+large use arith.cmpi lhs=empty
+small notify 1 lhs=any
+small use arith.cmpi lhs=any
+large notify 1 lhs=any
+large use arith.cmpi lhs=any
+known_body notify 1 lhs=below
+known_body use arith.cmpi lhs=below
+known_body final lhs=below rhs=any first=empty last=below visits=1 proved
+external final lhs=any rhs=any first=any last=any visits=0 keep
+event final lhs=below rhs=any first=below last=below visits=0 proved
+indirect final lhs=any rhs=any first=any last=any visits=0 keep
+small final lhs=any rhs=any first=empty last=any visits=1 keep
+large final lhs=any rhs=any first=empty last=any visits=1 keep

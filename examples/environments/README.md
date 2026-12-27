@@ -24,7 +24,7 @@ python3 examples/environments/check.py --profile triton
 | `workshop` 独立工程 | `py39` · Python 3.9+ | 图、优化、分配检查用标准库。第 11 项执行生成代码，另查 `native` |
 | `semantics` 程序语义 | `py310` · Python 3.10+ | 运行求值、代换与测试都用标准库 |
 | `program-analysis` 程序分析 | `py39` · Python 3.9+，选做 `clang14`、`mlir`、`mlir-build` | 路径、抽象解释和 SSA 优化使用标准库。KnownBits 用 Clang++ 14 和 LLVM 14 开发包，对照控制依赖与区域传播分别用 `opt-14` 和 `mlir-opt` 20.1.8。循环优化的目标机对照使用 `opt-14` 和 `llc-14` 的 x86 后端。指针和内存实验用标准库，选做 MemorySSA、GVN 与缓冲化对照分别用 `opt-14` 和 `mlir-opt` 20.1.8。跨过程分析用标准库，选做值剖面需 `clang-14`、`opt-14`、`llvm-profdata-14` 与配套 profile 运行库。按需求解、增量维护和传递函数合成使用标准库，乘法库对照沿用 LLVM 14 开发包。结课工程主实验使用标准库，另有独立的 [MLIR 20.1.8 与 Triton 3.8.0 对照](../program-analysis/project/README.md)。前者在 `mlir-build` 之外核实 `mlir-runner`，后者单独使用含测试 pass 的 `triton-opt` |
-| `mlir` 多层 IR | `mlir` · mlir-opt 20.1.8 | 读名字绑定只需 Python。构建 C++ 工具、对照 CPU 行为用 `mlir-build`。第 9–21 章的改写回归另需同一构建的 `bin/FileCheck`。第 15–21 章用 `mlir-tblgen`、`mlir-pdll` 和 PDL 支持，复算已有记录只需 Python |
+| `mlir` 多层 IR | `mlir` · mlir-opt 20.1.8 | 读名字绑定只需 Python。构建 C++ 工具、对照 CPU 行为用 `mlir-build`。第 9–21 章的改写回归另需同一构建的 `bin/FileCheck`。第 15–26 章用 `mlir-tblgen`、`mlir-pdll` 和 PDL 支持。只读随书轨迹用 Python 即可 |
 | `tensor-algebra` 张量代数 | `py310` · 坐标、归约、线性映射、窗口重建、滤波、张量分解、指标消元、半环与图信号 | `library.py` 用 `torch-cpu` 观察索引、窗口、转置卷积与收缩的伴随。结课验收 `algebras/check_project.py` 同用 `torch-cpu`。`contractions/lower.py` 使用 `mlir` 的工具与运行库 |
 | `principles` 编译通用原理 | `py310` · 循环生成、跟踪、张量、分析、调度、地址、事件次序、分派、测量复算、状态、扫描与结课实践 | 捕获、符号形状、FX、矩阵库、检查点和状态导出用 `torch-cpu`，Inductor 另需 C++ 编译器，C 入口和本机计时用 `native`，从 FX 生成 C 还用 `torch-cpu`，计算块用 `tvm`，别名分析用 `clang14` 的 `opt-14`，缓冲化用 `mlir`，实机事件对照与筛选交付用 `cuda` 和 NVIDIA GPU |
 | `workloads` 工作负载 | `torch-cpu` · 增量解码 | 全前缀重算与 KV 对照使用同一组随机权重 |

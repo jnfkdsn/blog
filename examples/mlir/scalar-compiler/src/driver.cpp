@@ -8,6 +8,9 @@
 #ifdef COURSE_WITH_MY
 void registerMy(mlir::DialectRegistry &);
 #endif
+#ifdef COURSE_WITH_FLOW
+void registerFlow(mlir::DialectRegistry &);
+#endif
 void registerDirect();
 void registerPattern();
 void registerChecks();
@@ -22,6 +25,9 @@ int main(int argc, char **argv) {
                   mlir::scf::SCFDialect, mlir::cf::ControlFlowDialect>();
 #ifdef COURSE_WITH_MY
   registerMy(registry);
+#endif
+#ifdef COURSE_WITH_FLOW
+  registerFlow(registry);
 #endif
   return mlir::asMainReturnCode(
       mlir::MlirOptMain(argc, argv, "Scalar compiler\n", registry));

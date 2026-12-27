@@ -1,0 +1,5 @@
+stride use arith.andi lhs=multiple
+stride notify 1 lhs=multiple
+stride notify 2 lhs=any
+stride use arith.andi lhs=any
+stride final lhs=any rhs=any first=empty last=any visits=2 keep

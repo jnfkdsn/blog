@@ -1,0 +1,4 @@
+dominates x@sum=1 left@branch=1 left@sum=0 argument@sum=1 sum@sum=1 strict=0
+original x.in(left,right,join)=111 x.out(left)=1 left.out(left)=0 argument.in(join)=0
+snapshot x.in(left,right,join)=111 x.out(left)=1 left.out(left)=0 argument.in(join)=0
+rebuilt x.in(left,right,join)=100 x.out(left)=0 left.out(left)=0 argument.in(join)=0

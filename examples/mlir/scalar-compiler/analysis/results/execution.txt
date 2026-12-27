@@ -1,0 +1,31 @@
+probe(3,9) share=False -> 6
+probe(3,9) share=True -> 12
+input loop(0,6,0) -> (0, [])
+input loop(1,6,2) -> (7, [4])
+input loop(3,6,2) -> (21, [4, 4, 4])
+licm loop(0,6,0) -> (0, [])
+licm loop(1,6,2) -> (7, [4])
+licm loop(3,6,2) -> (21, [4, 4, 4])
+cse loop(0,6,0) -> (0, [])
+cse loop(1,6,2) -> (7, [4])
+cse loop(3,6,2) -> (21, [4, 4, 4])
+step=16 again=0 residue=0
+step=16 again=1 residue=0
+step=8 again=0 residue=0
+step=8 again=1 residue=8
+version=0 late(0,0) -> 1
+version=0 late(1,0) -> 0
+version=1 late(0,0) -> 1
+version=1 late(1,0) -> 0
+version=0 event(100) -> (1, [100])
+version=0 external(100) -> (0, [100])
+version=1 event(100) -> (1, [100])
+version=1 external(100) -> (0, [100])
+version=2 event(100) -> (1, [100])
+version=2 external(100) -> (0, [100])
+version=3 event(100) -> (1, [100])
+version=3 external(100) -> (0, [100])
+original edit(100) -> 1
+specialized edit(100) -> 1
+edit-first edit(100) -> 0
+edit-after edit(100) -> 1

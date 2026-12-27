@@ -1,0 +1,13 @@
+intra
+known_body final lhs=any rhs=any keep
+external final lhs=any rhs=any keep
+event final lhs=below rhs=any proved
+indirect final lhs=any rhs=any keep
+small final lhs=any rhs=any keep
+large final lhs=any rhs=any keep
+without @large
+known_body final lhs=below rhs=any proved
+external final lhs=any rhs=any keep
+event final lhs=below rhs=any proved
+indirect final lhs=any rhs=any keep
+small final lhs=below rhs=any proved

@@ -57,6 +57,12 @@
         "folder": "mlir/scalar-compiler/dialect",
         "command": "python3 check.py",
         "expect": "标准库复算 24 次调用。wrong 版本在上端 100 处误删比较。自行生成和执行三种版本，按手册设置 LLVM 后加 --build --compare。"
+      },
+      {
+        "title": "第 22–26 章 · 让分析决定一次变换",
+        "folder": "mlir/scalar-compiler/analysis",
+        "command": "python3 check.py",
+        "expect": "先读步长 16 和 8 的两份轨迹，找出哪次回边让 multiple 变为 any。要重新求解、改写并实调 CPU，按手册设置 LLVM 后加 --build --compare。"
       }
     ],
     "command": "mlir-opt results/choose.mlir --convert-scf-to-cf",

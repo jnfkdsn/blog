@@ -2371,38 +2371,68 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-mlir-4" class="outline-topic"><span>让分析决定一次变换</span><a href="#course-mlir">回到课首 ↑</a></p>
 
 <details id="chapter-mlir-22" class="outline-chapter" data-keys="">
-<summary><span>22</span><strong>支配、活跃性与别名查询</strong><small>可参阅</small></summary>
+<summary><span>22</span><strong>支配、活跃性与别名查询</strong><small>正文</small></summary>
 <p class="chapter-points">块内次序、块间支配与区域类型 · 沿边使用与区域的活跃范围 · 比较相同地址和相同内存内容 · 从 AliasAnalysis、ModRef 到转发的剩余条件 · 查询前后改一次 IR，定位过期结论</p>
+
+- 正文　[支配关系与 SSA 值的可用位置](../../book/courses/mlir/analysis/dominance.md)
+- 正文　[块参数、沿边使用与活跃性分析](../../book/courses/mlir/analysis/liveness.md)
+- 正文　[两次加载之间的别名与地址重叠](../../book/courses/mlir/analysis/alias.md)
+- 正文　[ModRef 查询与加载复用的充分条件](../../book/courses/mlir/analysis/modref.md)
 
 参阅　[支配、活跃性与操作移动](../../notes/compile/mlir/compiler/analysis/dominance_liveness.md) · [别名、效果与内存依赖](../../notes/compile/mlir/compiler/analysis/alias_effects.md)
 
 </details>
 
 <details id="chapter-mlir-23" class="outline-chapter" data-keys="dataflowsolver">
-<summary><span>23</span><strong>用 DataFlowSolver 构造数据流分析</strong><small>可参阅</small></summary>
+<summary><span>23</span><strong>用 DataFlowSolver 构造数据流分析</strong><small>正文</small></summary>
 <p class="chapter-points">从一轮加 16 和一轮加 8 的回边抽出状态 · 分开初始、不可达和无法保证 · 由分析锚点、值、程序点与依赖登记恢复一次入队 · 合流何时触发通知 · 有限高度、迟到贡献和漏订阅 · 最小值传递的单调性反例与订阅开销 · 用机制推演对照源码</p>
+
+- 正文　[从循环回边推导三种格状态](../../book/courses/mlir/analysis/lattice.md)
+- 正文　[DataFlowSolver 的状态、锚点与程序点](../../book/courses/mlir/analysis/anchors.md)
+- 正文　[实现稀疏前向分析的传递函数](../../book/courses/mlir/analysis/transfer.md)
+- 正文　[状态订阅与工作项的重新入队](../../book/courses/mlir/analysis/subscriptions.md)
+- 正文　[固定点、订阅开销与遗失的依赖](../../book/courses/mlir/analysis/convergence.md)
 
 参阅　[数据流事实的传播与收敛](../../notes/compile/mlir/compiler/analysis/dataflow.md)
 
 </details>
 
 <details id="chapter-mlir-24" class="outline-chapter" data-keys="区域分支">
-<summary><span>24</span><strong>区域分支、调用与稀疏传播的边界</strong><small>规划中</small></summary>
+<summary><span>24</span><strong>区域分支、调用与稀疏传播的边界</strong><small>正文</small></summary>
 <p class="chapter-points">将同一合流写成 cf、scf.if 和带出口的自定义操作 · 逐位对应后继输入、传递值和内部产生的结果 · 由零次执行与回传推导两条流 · 已知直接调用、外部声明与未知目标的保守路径 · 关掉一份接口模型，区分求解器没有边与传递函数没有结论</p>
+
+- 正文　[可执行边和块参数怎样配对](../../book/courses/mlir/analysis/edges.md)
+- 正文　[区域分支的前驱、入口参数与操作结果](../../book/courses/mlir/analysis/regions.md)
+- 正文　[scf.for 的零轮路径与回传方程](../../book/courses/mlir/analysis/carry.md)
+- 正文　[直接调用、外部声明与间接调用的返回值](../../book/courses/mlir/analysis/calls.md)
+- 正文　[同一个被调函数为什么会混入另一次调用的事实](../../book/courses/mlir/analysis/contexts.md)
 
 </details>
 
 <details id="chapter-mlir-25" class="outline-chapter" data-keys="">
-<summary><span>25</span><strong>从查询到 CSE、DCE 和 LICM</strong><small>可参阅</small></summary>
+<summary><span>25</span><strong>从查询到 CSE、DCE 和 LICM</strong><small>正文</small></summary>
 <p class="chapter-points">对同一张候选表分别问表达式相同、定义可用和期间无干扰 · 对照 region 内外的读写、递归效果和未知操作 · 回到有符号除法解释删除与外提的差异 · 核查真实变换的判定和未采用的充分条件</p>
+
+- 正文　[公共子表达式消除怎样找到可复用的定义](../../book/courses/mlir/analysis/cse.md)
+- 正文　[两次读取之间的写入与 CSE 的精度](../../book/courses/mlir/analysis/read-cse.md)
+- 正文　[从无用结果到整段区域的死代码消除](../../book/courses/mlir/analysis/elimination.md)
+- 正文　[循环不变量外提怎样改变执行次数](../../book/courses/mlir/analysis/motion.md)
 
 参阅　[CSE、DCE 与 LICM 的合法性](../../notes/compile/mlir/compiler/analysis/legality.md)
 
 </details>
 
 <details id="chapter-mlir-26" class="outline-chapter" data-keys="staticbounds">
-<summary><span>26</span><strong>用取值上界简化整数比较</strong><small>可参阅</small></summary>
+<summary><span>26</span><strong>用取值上界简化整数比较</strong><small>正文</small></summary>
 <p class="chapter-points">从程序分析课的最小值进入 my.clamp · 实现 i32 上界、常量、StaticBounds 与未知调用的传递 · CFG、SCF、不可达边与回边 · 稳定后使用结论并保留外部事件 · 交换左右、提早展开、信息不足与消费者不会用的分离试验 · 废弃和重算</p>
+
+- 正文　[用稳定的上界证明有符号比较恒真](../../book/courses/mlir/analysis/proof.md)
+- 正文　[最小值的传递函数与单调性证明](../../book/courses/mlir/analysis/minimum.md)
+- 正文　[合流前后取最小值为什么会损失精度](../../book/courses/mlir/analysis/precision.md)
+- 正文　[从比较替换到分支消除](../../book/courses/mlir/analysis/consumer.md)
+- 正文　[修改上界以后，旧证明在哪里失效](../../book/courses/mlir/analysis/stale.md)
+- 正文　[展开限幅前后，哪一层能消除比较](../../book/courses/mlir/analysis/lowering.md)
+- 正文　[独立实践　证明一个下标检查可以删除](../../book/courses/mlir/analysis/practice.md)
 
 参阅　[数据流事实的传播与收敛](../../notes/compile/mlir/compiler/analysis/dataflow.md) · [通用语义：Trait 与 Interface](../../notes/compile/mlir/compiler/ir_definition/traits_interfaces.md)
 

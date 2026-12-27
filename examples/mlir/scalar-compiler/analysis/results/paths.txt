@@ -1,0 +1,13 @@
+regions use arith.cmpi lhs=empty
+parallel use arith.cmpi lhs=any
+blocks use arith.cmpi lhs=below
+parallel notify 1 lhs=any
+blocks notify 1 lhs=below
+regions notify 1 lhs=below
+regions use arith.cmpi lhs=below
+dead use arith.cmpi lhs=below
+dead notify 1 lhs=below
+blocks final lhs=below rhs=any first=empty last=below visits=1 proved
+regions final lhs=below rhs=any first=empty last=below visits=1 proved
+dead final lhs=below rhs=any first=empty last=below visits=1 proved
+parallel final lhs=any rhs=any first=empty last=any visits=1 keep

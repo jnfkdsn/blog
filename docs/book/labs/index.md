@@ -86,6 +86,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 第 15–21 章给[整数限幅](../courses/mlir/dialect/clamp.md)写一份方言定义。对照[实际调用](../../../examples/mlir/scalar-compiler/dialect/results/comparisons.txt)，检查[外部模型](../courses/mlir/dialect/consumer.md)怎样影响比较结果。[方言实验手册](../../../examples/mlir/scalar-compiler/dialect/README.md)还包括变长组、区域、形状和三种规则。[独立实践](../courses/mlir/dialect/practice.md)换用带备用值的选择。
 
+第 22–26 章从[两条路径上的限幅](../courses/mlir/analysis/proof.md)证明一次比较可以删。按[分析与变换手册](../../../examples/mlir/scalar-compiler/analysis/README.md)追踪回边和调用，查看[修改上界前后的记录](../../../examples/mlir/scalar-compiler/analysis/results/edit.txt)，再独立完成[下标检查](../courses/mlir/analysis/practice.md)。
+
 ## 模型与执行
 
 ### AI 编译通用原理 {#principles}
