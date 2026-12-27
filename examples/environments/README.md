@@ -30,7 +30,7 @@ python3 examples/environments/check.py --profile triton
 | `workloads` 工作负载 | `torch-cpu` · 增量解码 | 全前缀重算与 KV 对照使用同一组随机权重 |
 | `language-models` 语言模型 | `py312` · Python 3.12 标准库 | 训练与分组用 `torch-cpu`，前 18 章的框架对照用 `hf-text` 或 `hf-qwen`。后续按[语言模型选做实验](#lm-options)分别准备局部权重、混合模型、多模态或 Gemma |
 | `inference` 推理原理 | `py310` · 回读请求 | 两层模型用 `torch-cpu`，Qwen2.5 用 `hf-qwen`。投影显存用 `torch-gpu`，外部引擎用 `vllm-sync`，Qwen3 连续前向用 `qwen3-gpu`，分页前向用 `pages-gpu` |
-| `inference-kernels` 推理算子 | `py310` · 回读时间线 | 行归约用 `kernels-gpu` 与 `cuda`，可选真实权重用 `lm-hf581` |
+| `inference-kernels` 推理算子 | `py310` · 回读时间线 | 按[算子实验](#kernel-options)选 `kernels-gpu`、`cuda`、`lm-hf581`、`vllm-sync`、`pages-gpu` 或 `kernels-fla` |
 | `inference-rows` 混批取行 | `py310` · 标准库 | 接回参考工程时再选择模型 |
 | `tvm` 张量编译 | `tvm` · TVM 0.20.0 和 LLVM 14 | 第 2 章加入 `torch-cpu`，第 6、7 章还需要本机 C++ 工具链 |
 | `gemm` Triton 流水 | `py39` · 读取已保存的 IR | `triton` 离线编译，原生 Pass 另需同版 triton-opt，`torch-gpu` 用于设备计算 |
@@ -73,6 +73,22 @@ python examples/environments/check.py --profile torch-cpu
 | `lm-omni` | `multimodal` 的视觉、语音和音画对齐 | 在 `lm-hf581` 上加装 `pillow==12.1.1 jinja2==3.1.6`。图像和正弦波在本地生成，音频层对照另取 Qwen3-Omni 的指定字节。 |
 
 这几组模型计算都可以在 CPU 上进行。记录中的 PyTorch 2.9.0 来自 cu126 发行包，专题手册也给了 CPU 轮子的安装方法，换轮子后版本检查会报告差异。只分析地名预测的逐题记录或重算公开的训练预算表时，Python 标准库已经够用。
+
+<a id="kernel-options"></a>
+
+### 推理算子的采集环境
+
+[按章查找实验](https://github.com/jnfkdsn/blog/blob/main/examples/inference-kernels/README.md)。读已有测量结果只需 Python 标准库。准备重新采集时，以 `python examples/environments/check.py --profile pages-gpu` 为例，换成下表相应的环境名。检查通过后，仍需确认模型文件、额外源码、CUDA 扩展和设备可用。
+
+| 要运行的部分 | 参考环境与额外条件 |
+|---|---|
+| 自写内核、矩阵、注意力与扫描 | `kernels-gpu` 用 PyTorch 2.9.0+cu126 和 Triton 3.5.0。编译 CUDA C++ 另查 `cuda`。拟合与部分扫描另用 NumPy 2.2.6。 |
+| 首章 SmolLM2 权重对照 | `lm-hf581` 与推理原理包的 `transfer`，模型路径见该包第 50 章。 |
+| Qwen3 投影、Mamba-2、专家与低精度内核 | `vllm-sync` 提供 Transformers 4.57.3、vLLM 0.11.2。复做真实投影还要本地权重。 |
+| 分页计划、替换与两轮读写 | `pages-gpu` 在 `vllm-sync` 上增加 FlashInfer 0.5.2 等依赖。模型对照复用推理原理包的 `transfer` 和同级 `engine`。 |
+| FLA 分块递推 | `kernels-fla` 使用 `lm-hf581` 的 Python 依赖，另需固定的 FLA 源码。只有首层对照要用此配置中列出的 Qwen3.5-2B。 |
+
+`vllm-sync` 与 `kernels-fla` 对应两套不同的 Transformers 版本，分开建环境。已按 vLLM 小节准备好前者时，可另取同配置环境安装 `flashinfer-python==0.5.2 apache-tvm-ffi==0.1.16 ninja==1.13.0 safetensors==0.7.0 huggingface-hub==0.36.2` 后核对 `pages-gpu`。Triton 与 Inductor 示例的 `torch-gpu` 使用另一套版本，不能直接沿用本课的分派结论。
 
 ### 本机编译、Clang 与 MLIR
 

@@ -4221,7 +4221,7 @@ Jaxpr、抽象求值与函数变换、StableHLO、XLA 高层优化与目标执�
 
 GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态、MoE 和低精度的推导、实现与整轮验证　[进入课程](../courses/inference-kernels/index.md)
 
-<nav class="topic-jumps" aria-label="大模型推理算子与 GPU 优化的专题"><a href="#topic-inference-kernels-1">一次推理在 GPU 上怎样执行</a><a href="#topic-inference-kernels-2">矩阵乘法与小批量解码</a><a href="#topic-inference-kernels-3">逐行算子与融合边界</a><a href="#topic-inference-kernels-4">注意力的分块算法与硬件流水</a><a href="#topic-inference-kernels-5">变长解码、分页与可编程注意力</a><a href="#topic-inference-kernels-6">压缩历史与稀疏访问</a><a href="#topic-inference-kernels-7">递推状态、扫描与分块并行</a><a href="#topic-inference-kernels-8">MoE 路由与专家矩阵乘法</a><a href="#topic-inference-kernels-9">低精度表示与真实执行代价</a><a href="#topic-inference-kernels-10">在新负载和新设备上检验优化</a></nav>
+<nav class="topic-jumps" aria-label="大模型推理算子与 GPU 优化的专题"><a href="#topic-inference-kernels-1">一次推理在 GPU 上怎样执行</a><a href="#topic-inference-kernels-2">矩阵乘法与小批量解码</a><a href="#topic-inference-kernels-3">逐行算子与融合边界</a><a href="#topic-inference-kernels-4">注意力的分块算法与硬件流水</a><a href="#topic-inference-kernels-5">变长解码、分页与可编程注意力</a><a href="#topic-inference-kernels-6">压缩历史与稀疏访问</a><a href="#topic-inference-kernels-7">递推状态、扫描与分块并行</a><a href="#topic-inference-kernels-8">MoE 路由与专家矩阵乘法</a><a href="#topic-inference-kernels-9">低精度表示与真实执行代价</a><a href="#topic-inference-kernels-10">新负载上的优化验证与跨设备执行条件</a></nav>
 
 <p id="topic-inference-kernels-1" class="outline-topic"><span>一次推理在 GPU 上怎样执行</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
 
@@ -4419,7 +4419,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 
 </details>
 
-<details id="chapter-inference-kernels-18" class="outline-chapter" data-keys="">
+<details id="chapter-inference-kernels-18" class="outline-chapter" data-keys="hopper tma">
 <summary><span>18</span><strong>FlashAttention-3 与 4 的异步流水和瓶颈变化</strong><small>正文</small></summary>
 <p class="chapter-points"><b>FlashAttention-3 与 Hopper</b>　线程束分工与 TMA 搬运 · WGMMA 与 Softmax 的重叠 · 缓冲区何时能覆盖</p>
 <p class="chapter-points"><b>FlashAttention-4 与 Blackwell</b>　累加结果与张量内存 · 指数吞吐、搬运和重缩放 · 双查询块与 TMEM 生存期 · 对照源码交接和论文消融</p>
@@ -4628,18 +4628,18 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 
 <p id="topic-inference-kernels-9" class="outline-topic"><span>低精度表示与真实执行代价</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
 
-<details id="chapter-inference-kernels-35" class="outline-chapter" data-keys="">
+<details id="chapter-inference-kernels-35" class="outline-chapter" data-keys="分组量化、marlin、w4a16、速度交点">
 <summary><span>35</span><strong>权重量化的分组、打包与反量化矩阵乘法</strong><small>正文</small></summary>
 <p class="chapter-points">对称与非对称编码 · INT4 位序、分组轴、尺度字节和尾部 · 融合解包与提前还原 · Marlin 的访存与工作划分 · 小批量交点</p>
 
 - 正文　[INT4 权重的分组、零点与实际存储量](../../book/courses/inference-kernels/precision/groups.md)
 - 正文　[INT4 的半字节顺序与 Marlin 权重重排](../../book/courses/inference-kernels/precision/packing.md)
 - 正文　[Marlin 如何在寄存器中解包 INT4 并执行 FP16 乘法](../../book/courses/inference-kernels/precision/marlin.md)
-- 正文　[W4A16 与 FP16 的速度交点怎样随行数和工作区变化](../../book/courses/inference-kernels/precision/turning.md)
+- 正文　[Marlin 何时快过 FP16，单行展开权重为何受缓冲复用影响](../../book/courses/inference-kernels/precision/turning.md)
 
 </details>
 
-<details id="chapter-inference-kernels-36" class="outline-chapter" data-keys="">
+<details id="chapter-inference-kernels-36" class="outline-chapter" data-keys="w8a8">
 <summary><span>36</span><strong>激活异常值与逐行动态量化</strong><small>正文</small></summary>
 <p class="chapter-points">等价的通道缩放与校准范围 · SmoothQuant 的误差迁移 · 每行归约、量化和重读 · TileKernels 的尺度布局与设备分支 · INT8 乘加、溢出和精度回退</p>
 
@@ -4650,7 +4650,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 
 </details>
 
-<details id="chapter-inference-kernels-37" class="outline-chapter" data-keys="">
+<details id="chapter-inference-kernels-37" class="outline-chapter" data-keys="nvfp4">
 <summary><span>37</span><strong>块缩放 FP8 与 FP4 矩阵内核</strong><small>正文</small></summary>
 <p class="chapter-points">数值格式和饱和 · 尺度粒度及布局变换 · 沿归约维变化的尺度为何不能移到最后 · 分段累加、指令支持与模拟路径 · 回到专家矩阵乘法</p>
 
@@ -4661,7 +4661,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 
 </details>
 
-<details id="chapter-inference-kernels-38" class="outline-chapter" data-keys="低精度 kv">
+<details id="chapter-inference-kernels-38" class="outline-chapter" data-keys="低精度 kv、kv 量化、kv 分组量化、kivi">
 <summary><span>38</span><strong>低精度 KV Cache 的追加与注意力读取</strong><small>正文</small></summary>
 <p class="chapter-points">键和值的量化轴 · 残留高精度区和跨页尺度组 · 逐步追加与重编码 · 融合解量化与中间张量 · 在固定显存下重算有效容量</p>
 
@@ -4685,7 +4685,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 
 </details>
 
-<p id="topic-inference-kernels-10" class="outline-topic"><span>在新负载和新设备上检验优化</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
+<p id="topic-inference-kernels-10" class="outline-topic"><span>新负载上的优化验证与跨设备执行条件</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
 
 <details id="chapter-inference-kernels-40" class="outline-chapter" data-keys="">
 <summary><span>40</span><strong>批次不变性与浮点归约的可复现性</strong><small>正文</small></summary>
@@ -4699,7 +4699,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 
 </details>
 
-<details id="chapter-inference-kernels-41" class="outline-chapter" data-keys="">
+<details id="chapter-inference-kernels-41" class="outline-chapter" data-keys="tma">
 <summary><span>41</span><strong>从内核访存与流水推导硬件需求</strong><small>正文</small></summary>
 <p class="chapter-points">分层流量、资源时序与实测上限 · 只改一个硬件参数的敏感性分析 · 另一代 GPU 或另一种加速器的指令、布局与回退 · 硬件预测怎样被推翻</p>
 

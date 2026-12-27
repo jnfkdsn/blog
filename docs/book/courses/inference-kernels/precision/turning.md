@@ -1,7 +1,7 @@
 ---
 description: 在相同形状上比较 Marlin、完整还原和 FP16，用计数器和独立控制的工作区解释单行反例。
-keywords: Marlin、CUDA Graph、FP16、GEMV、Nsight Compute、访存、反量化
-updated: 2026-12-27
+keywords: Marlin、W4A16、速度交点、CUDA Graph、FP16、GEMV、Nsight Compute、访存、反量化
+updated: 2026-12-28
 pageClass: compact-tables
 ---
 
@@ -9,7 +9,9 @@ pageClass: compact-tables
 import Crossing from './Crossing.vue'
 </script>
 
-# W4A16 与 FP16 的速度交点怎样随行数和工作区变化
+# Marlin 何时快过 FP16，单行展开权重为何受缓冲复用影响
+
+<span id="w4a16-与-fp16-的速度交点怎样随行数和工作区变化"></span>
 
 同样一张 24 MiB 的权重，一次处理 32 行时，四位路径从 74.89 微秒降到 45.82 微秒。一次处理 128 行时，它却比直接用 FP16 慢了。两组输入来自同一张卡，权重格式、组宽和压缩比都没有变。
 

@@ -45,7 +45,7 @@ export function readBook(docs) {
     const lessons = []
     const numbers = new Set()
     for (const line of sections[0][1].split('\n')) {
-      if (!line.trim()) continue
+      if (!line.trim() || /^<span id="[^"]+"><\/span>$/.test(line)) continue
       if (/^###? /.test(line)) {
         group = { text: line.replace(/^###? /, ''), items: [], collapsed: false }
         groups.push(group)

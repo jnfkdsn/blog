@@ -3,7 +3,7 @@ import json
 import sys
 from pathlib import Path
 from statistics import mean,median
-from math import isclose
+from math import exp, isclose
 from itertools import chain
 
 ROOT=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parent/'results'
@@ -119,6 +119,15 @@ def interventions():
         diff=mean(x for b in batches for x in b[cond][k])
         print(k,'hits',sum(i==j for i,j in zip(flat(batches,k,'top'),target)),
               'TV',mean(flat(batches,k,'tv')),cond,diff)
+    # Same prefix, four forwards. Report every joint-only change of the winner.
+    for original, extra in zip(full[5:], batches, strict=True):
+        assert extra['matched']
+        paths=[original['rows']['base'], *(extra['rows'][k] for k in ('key','value','kv'))]
+        for i,answer in enumerate(extra['target']):
+            top=[r['top'][i] for r in paths]
+            if top[0]==top[1]==top[2]!=top[3]:
+                print('joint only',extra['seed'],i+1,'answer',answer,'top',top,
+                      'p(answer)',[round(exp(-r['nll'][i]),5) for r in paths])
     for i,j in [('both','device'),('kv','post'),('kv','long')]:
         changes=[(a==y,b==y) for a,b,y in zip(flat(batches,i,'top'),flat(batches,j,'top'),target) if a!=b]
         print(i,'->',j,'changed',len(changes),'lost',sum(a for a,b in changes),'gained',sum(b for a,b in changes))

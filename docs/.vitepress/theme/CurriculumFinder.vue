@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { useData, withBase } from 'vitepress'
 import BookIcon from './BookIcon.vue'
-import { directReadings } from './directory.mjs'
+import { directReadings, directoryQuery, outlineScore } from './directory.mjs'
 
 const { frontmatter } = useData()
 const query = ref('')
@@ -12,11 +12,9 @@ const input = ref<HTMLInputElement>()
 const examples = ['SSA 构造', 'Andersen', 'IRMapping', 'cp.async', '贝叶斯优化']
 type Entry = { id: string, title: string, trail: string, status: string, keys: string[], text: string }
 const entries = shallowRef<Entry[]>([])
-const normalize = (text: string) => text.normalize('NFKC').toLowerCase().replace(/\s+/g, '')
-
 function indexOutline(root: Element) {
   const index: Entry[] = []
-  const keys = (node: HTMLElement) => (node.dataset.keys || '').split('、').map(normalize).filter(Boolean)
+  const keys = (node: HTMLElement) => (node.dataset.keys || '').split('、').map(k => k.trim()).filter(Boolean)
   for (const course of root.querySelectorAll<HTMLDetailsElement>('.outline-course')) {
     const head = course.querySelector('summary')!
     const name = head.firstChild!.textContent!.trim()
@@ -31,26 +29,17 @@ function indexOutline(root: Element) {
       const status = child.querySelector('summary small')!.textContent!
       const trail = [name, topic, '第 ' + number + ' 章'].filter(Boolean).join(' · ')
       const text = Array.from(child.querySelectorAll('.chapter-points'), p => p.textContent).join(' ')
-      index.push({ id: child.id, title, trail, status, keys: keys(child), text: normalize(text) })
+      index.push({ id: child.id, title, trail, status, keys: keys(child), text })
     }
   }
   return index
 }
 
 const hits = computed(() => {
-  const key = normalize(query.value)
-  if (!key) return []
-  const words = query.value.trim().split(/\s+/).map(normalize)
-  return entries.value.map(entry => {
-    const title = normalize(entry.title)
-    let score = 0
-    if (title === key || entry.keys.includes(key)) score = 6
-    else if (title.includes(key)) score = 5
-    else if (entry.keys.some(k => k.includes(key))) score = 4
-    else if (entry.text.includes(key)) score = 3
-    else if (words.every(w => [title, entry.text, normalize(entry.trail), ...entry.keys].some(s => s.includes(w)))) score = 1
-    return { ...entry, score }
-  }).filter(item => item.score).sort((a, b) => b.score - a.score)
+  const search = directoryQuery(query.value)
+  if (!search.key) return []
+  return entries.value.map(entry => ({ ...entry, score: outlineScore(entry, search) }))
+    .filter(item => item.score).sort((a, b) => b.score - a.score)
 })
 const courses = computed(() => {
   const slugs = new Set(entries.value.map(e => e.id))

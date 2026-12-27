@@ -58,11 +58,13 @@ description: 从真实解码追到 GPU 指令。用 CUDA 与 Triton 实现同一
 
 [两位历史的逐步更新](./precision/append.md)把这种选择带回连续解码。在[真实模型的逐层替换](./precision/layer.md)中，单层误差最大的地方未必最值得保留原值。可以用[实验包](../../labs/index.md#inference-kernels)中 `precision` 下的 `python3 read.py` 复核每批结果，再试着[按预算分配精度](./precision/practice.md)。
 
-## 在新负载和新设备上检验优化
+<span id="在新负载和新设备上检验优化"></span>
+
+## 新负载上的优化验证与跨设备执行条件
 
 [换批](./capstone/batch.md)会改变同一行注意力的分段和输出。再固定两个模型请求，只改分段，最终选中的编号没变，[后继词表分布却改变了](./capstone/margin.md)。要找出原因，可以从[最先出现偏差的注意力层](./capstone/localize.md)追到上一轮保存的键值。再从历史的长度分布推算[并行度与带宽需求](./capstone/demand.md)，看设备计数能否支持这份估计。
 
-最后在 [FlashInfer 的计划入口](./capstone/patch.md)动手改一次分段决策。单层读取每次节省约 60 微秒，能给 28 层模型省下多少？[跨层轮换地址](./capstone/addresses.md)与[整轮计时](./capstone/delivery.md)给出了一个出乎意料的回答。也可以自己[在新负载上验证一项替换](./capstone/practice.md)。
+最后在 [FlashInfer 的计划入口](./capstone/patch.md)动手改一次分段决策。单层读取每次节省约 60 微秒，能给 28 层模型省下多少？[跨层轮换地址](./capstone/addresses.md)与[整轮计时](./capstone/delivery.md)给出了一个出乎意料的回答。回看[五种并行重组各自要保留的信息](./capstone/join.md#并行重组能改变哪些顺序)，再自己[在新负载上验证一项替换](./capstone/practice.md)。
 
 ## 可单独开展的 GPU 性能研究
 
@@ -334,7 +336,7 @@ description: 从真实解码追到 GPU 指令。用 CUDA 与 Triton 实现同一
 - [第 35 章 · 1　INT4 权重的分组、零点与实际存储量](./precision/groups.md)　从一个投影的点积推导量化步长、非对称零点和尾组的编码，按真实行距重算存储量。
 - [第 35 章 · 2　INT4 的半字节顺序与 Marlin 权重重排](./precision/packing.md)　从七个权重的单行文件追到 16×64 权重块，恢复一个线程读到的八个矩阵坐标。
 - [第 35 章 · 3　Marlin 如何在寄存器中解包 INT4 并执行 FP16 乘法](./precision/marlin.md)　用半精度位型推导四位码的并行解包，再沿归约条带跟踪数据搬运、部分和与块间等待。
-- [第 35 章 · 4　W4A16 与 FP16 的速度交点怎样随行数和工作区变化](./precision/turning.md)　在相同形状上比较 Marlin、完整还原和 FP16，用计数器和独立控制的工作区解释单行反例。
+- [第 35 章 · 4　Marlin 何时快过 FP16，单行展开权重为何受缓冲复用影响](./precision/turning.md)　在相同形状上比较 Marlin、完整还原和 FP16，用计数器和独立控制的工作区解释单行反例。
 
 <!-- chapter 36 激活异常值与逐行动态量化 -->
 
@@ -366,7 +368,9 @@ description: 从真实解码追到 GPU 指令。用 CUDA 与 Triton 实现同一
 - [第 39 章 · 5　生成序列从哪一步开始分叉](./precision/branch.md)　用共同前缀推导贪心首选的稳定条件，说明相同随机数下两条采样轨迹能比较到哪里。
 - [阶段实践七　在存储预算内选择投影精度并检验生成结果](./precision/practice.md)　为未参与调参的负载保留一次独立检验，分别交代表示、实际运行代价和结果质量。
 
-### 在新负载和新设备上检验优化
+<span id="在新负载和新设备上检验优化-1"></span>
+
+### 新负载上的优化验证与跨设备执行条件
 
 
 <!-- chapter 40 批次不变性与浮点归约的可复现性 -->

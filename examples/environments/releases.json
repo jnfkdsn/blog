@@ -1,5 +1,5 @@
 {
-  "edition": "2026-12-26",
+  "edition": "2026-12-28",
   "labs": {
     "traditional": ["py39", "native", "clang14", "mlir"],
     "workshop": ["py39", "native"],
@@ -11,7 +11,7 @@
     "workloads": ["torch-cpu"],
     "language-models": ["py312", "torch-cpu", "hf-text", "hf-qwen", "lm-weights", "lm-qwen553", "lm-hf581", "lm-omni"],
     "inference": ["py310", "torch-cpu", "hf-qwen", "torch-gpu", "vllm-sync", "qwen3-gpu", "pages-gpu"],
-    "inference-kernels": ["py310", "kernels-gpu", "cuda", "lm-hf581"],
+    "inference-kernels": ["py310", "kernels-gpu", "cuda", "lm-hf581", "vllm-sync", "pages-gpu", "kernels-fla"],
     "inference-rows": ["py310"],
     "gemm": ["py39", "triton", "torch-gpu"],
     "hardware": ["py39", "cuda"],
@@ -138,6 +138,13 @@
       "source": "https://github.com/triton-lang/triton/tree/c01b6774b1865984607d89d89d3a10833de92037",
       "llvm": "5f07f818b51b786b0a87b4e514882600ecba112f",
       "assemblers": {"ptxas": "12.9.86", "ptxas-blackwell": "13.3.33"}
+    },
+    "kernels-fla": {
+      "label": "FLA 分块递推与 Qwen3.5-2B 首层",
+      "extends": "lm-hf581",
+      "packages": {"triton": "3.5.0", "einops": "0.8.2", "packaging": "26.2"},
+      "source": "https://github.com/fla-org/flash-linear-attention/tree/7927d2690c6280ebaec1fe1213c1343cae271b3b",
+      "model": "https://huggingface.co/Qwen/Qwen3.5-2B/tree/15852e8c16360a2fea060d615a32b45270f8a8fc"
     },
     "kernels-gpu": {
       "label": "CUDA 行归约与注意力 · 推理原理第 50 章的 PyTorch",

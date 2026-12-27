@@ -1,5 +1,5 @@
 """Redistribute full pages, retaining the number of requests, tails, token and page totals."""
-from fixture import Plan, Scene, torch, sample, graph, preflight, save, median
+from fixture import Plan, Scene, torch, sample_checked, preflight, save, median
 from forecast import CASES
 from edit_fa2 import trial
 
@@ -18,9 +18,10 @@ if __name__=="__main__":
             a = Plan(s,range(6),{})
             b = Plan(s,range(6),{},cls)
             c = Plan(s,range(6),dict(fixed_split_size=54))
-            times = sample({k:graph(p.fast) for k,p in zip(("auto","trial","force"),(a,b,c))},
-                           rounds=21)
+            assert c.desc["width"] == 54 and c.desc["split"]
+            refs = [s.oracle(i) for i in range(6)]
+            times, checks = sample_checked(dict(auto=a,trial=b,force=c),refs,rounds=21)
             print(lengths,b.desc["width"],{k:median(v) for k,v in times.items()})
-            rows[pages[0]] = dict(lengths=lengths,us=times,width=b.desc["width"],
+            rows[pages[0]] = dict(lengths=lengths,us=times,checks=checks,width=b.desc["width"],
                                   tasks=[p.desc["tasks"] for p in (a,b,c)])
         save("balance",rows=rows)

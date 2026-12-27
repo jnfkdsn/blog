@@ -1,7 +1,7 @@
 ---
 description: 从 vLLM 的两遍行访问追到 INT32 累加和输出缩放，分开测量预编码与动态量化。
-keywords: INT8、W8A8、逐行量化、CUTLASS、INT32、per-token quantization、溢出、Nsight Compute
-updated: 2026-12-27
+keywords: INT8、W8、W8A8、逐行量化、CUTLASS、INT32、per-token quantization、溢出、Nsight Compute
+updated: 2026-12-28
 pageClass: compact-tables
 ---
 

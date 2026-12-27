@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { createMarkdownRenderer } from 'vitepress'
 import { buildDirectory, readBook, writeAliases } from './book.mjs'
-import { directReadings, filterDirectory } from '../docs/.vitepress/theme/directory.mjs'
+import { directReadings, filterDirectory, directoryQuery, outlineScore } from '../docs/.vitepress/theme/directory.mjs'
 import { tokenize } from './search.mjs'
 import { buildReadingOrder } from './reading-order.mjs'
 
@@ -26,6 +26,29 @@ test('directory links to published sections and ranks introductory lessons above
   const library = readBook(docs)
   const catalog = buildDirectory(md, docs, library)
   const find = q => filterDirectory(catalog, q).flatMap(([, courses]) => courses.flatMap(c => c.matches))
+  const kernels = catalog.filter(c => c.slug === 'inference-kernels')
+  const lessons = q => filterDirectory(kernels, q).flatMap(([, cs]) => cs.flatMap(c => c.matches))
+  const paths = q => lessons(q).map(r => r.link)
+  const tma = paths('TMA')
+  assert(tma.some(path => path.endsWith('/attention/hopper.html')))
+  assert(tma.some(path => path.endsWith('/capstone/tma.html')))
+  assert(!tma.some(path => path.endsWith('/attention/combine.html')))
+  assert(paths('分组量化').some(path => path.endsWith('/precision/groups.html')))
+  const split = paths('Split-KV')
+  assert(split[0]?.endsWith('/decoding/split.html'))
+  for (const name of ['SplitKV', 'split_kv', 'Ｓｐｌｉｔ‑ＫＶ']) assert.deepEqual(paths(name), split)
+  const entry = { title: '在线 Softmax', text: '下一个 block', keys: [], trail: '' }
+  assert.equal(outlineScore(entry, directoryQuery('TMA')), 0)
+  assert.equal(outlineScore({ ...entry, keys: ['Split-KV'] }, directoryQuery('splitkv')), 6)
+  assert(outlineScore({ ...entry, text: '使用TMA搬运' }, directoryQuery('tma')) > 0)
+  assert.equal(directoryQuery('C++').match('C++ 接口'), 2)
+  assert.equal(directoryQuery('scf.for').match('scfXfor'), 0)
+  assert.equal(directoryQuery('scf.for').match('scf.forall'), 0)
+  assert.equal(directoryQuery('scf.for').match('循环 scf.for 的写法'), 2)
+  assert(paths('速度交点')[0]?.endsWith('/precision/turning.html'))
+  assert(paths('W4').some(p => p.endsWith('/precision/groups.html')))
+  assert(paths('W8').some(p => p.endsWith('/precision/int8.html')))
+
   for (const [query, file] of Object.entries({
     BPE: 'bpe', 教师强制: 'teacher-forcing', 权重绑定: 'tying',
     迭代支配边界: 'placement', 封闭基本块: 'sealed', 工作队列: 'fixed-point', 临界边: 'copies',

@@ -1,6 +1,25 @@
 # 大模型推理算子与 GPU 优化 · 第 1–42 章
 
-解压后进入 `examples/inference-kernels`。起步只需 Python 3.10 或更高版本，下面的命令都在这个目录运行。计时和机器码是各自条件下的记录。
+解压后进入 `examples/inference-kernels`。**只想复算正文里的结果，按下表从这个目录启动即可。** 每行的第一条命令只用 Python 3.10 或更高版本的标准库。后两列说明重新采集时可能用到的环境与材料。
+
+| 章节 | 离线复算 | 设备环境 | 另取的材料或工具 |
+|---|---|---|---|
+| 1–7　GPU 执行 | `python3 trace.py` | `kernels-gpu`、`cuda` | 分析用 Nsight，SmolLM2 对照用 `lm-hf581` 与推理原理包 |
+| 8–14　矩阵与融合 | `python3 projection/read.py` | `kernels-gpu`、`cuda` | CUTLASS 对照需源码，真实投影用 `vllm-sync` 和 Qwen3-1.7B |
+| 15–23　注意力 | `python3 attention/read.py` | `kernels-gpu`，分页计划用 `pages-gpu` | `bridge.py` 另需推理原理包和相应模型 |
+| 24–27　MLA 与稀疏读取 | `python3 history/read.py` | `kernels-gpu` | 首层对照用 DeepSeek-V2-Lite，计划生成用固定 FlashMLA 源码和 `cuda` |
+| 28–30　递推 | `python3 scan/read.py` | `kernels-gpu`，Mamba-2 用 `vllm-sync`，FLA 用 `kernels-fla` | FLA 源码，首层对照用 Qwen3.5-2B |
+| 31–34　MoE | `python3 moe/read.py` | `vllm-sync`、`cuda` | 选型对照用 DeepGEMM 源码，局部权重对照用语言模型包 |
+| 35–39　低精度 | `python3 precision/read.py` | `vllm-sync` | `python3 precision/formats.py` 也只需标准库。模型实验用 Qwen3-1.7B |
+| 40–42　换批、硬件与替换 | `python3 capstone/read.py` | `pages-gpu`，离线编译用 `cuda` | 留出与等页数实验无需权重。两轮与整轮对照用推理原理包和 Qwen3-1.7B |
+
+从本目录运行 `python3 ../environments/check.py --profile pages-gpu`，把环境名换成所选项。[环境表](../environments/README.md#kernel-options)列出固定组合。vLLM 和 FLA 分别使用 Transformers 4.57.3 和 5.8.1，请分开安装。下面各节从本目录开始，执行 `cd` 后在相应子目录继续。
+
+两个可选的配套包各自解压即可。让 `XFER` 指向[推理原理包](https://jnfkdsn.github.io/blog/examples/labs/inference.zip)的 `examples/inference-systems/transfer`，保留同级的 `engine`。让 `LM` 指向[语言模型包](https://jnfkdsn.github.io/blog/examples/labs/language-models.zip)的 `examples/language-models/experts`。下文相对路径适用于三个工程位于同一 `examples` 目录的情况。权重需单独准备。
+
+## 第 1–7 章的执行与性能分析
+
+计时和机器码是各自条件下的记录。
 
 ```bash
 python3 trace.py
@@ -24,7 +43,7 @@ python3 practice.py
 
 普通电脑进入 `projection` 运行 `python3 read.py`。它列出一个完整解码层的设备记录，尚未按投影筛选。对照 `results/layer.json` 的 `tag` 和 `dims`，找出计算 K 所需的所有内核。`python3 read.py 5 8 4` 显示五块输出各八步分给四个工作块的区间。`python3 read.py check` 复算片段、分段、计数、归一化、并列和抽样。这里不会重做 GPU 计时。
 
-下面的 GPU 命令先按下一节装好 PyTorch 和 Triton。在 `inference-kernels` 根目录开始。设备要支持所用矩阵指令和异步搬运，实测为 SM89。其他目标调整编译参数并检查生成指令。运行产生的文件都放在本地 `runs`，随包的 `projection/results` 保留不变。
+下面的 GPU 命令先按「在 GPU 上重做」一节装好 PyTorch 和 Triton。在 `inference-kernels` 根目录开始。设备要支持所用矩阵指令和异步搬运，实测为 SM89。其他目标调整编译参数并检查生成指令。运行产生的文件都放在本地 `runs`，随包的 `projection/results` 保留不变。
 
 ```bash
 mkdir -p runs
@@ -160,7 +179,7 @@ cd ..
 
 ## 第 24–27 章的 MLA、稀疏读取与状态更新
 
-在 `examples/inference-kernels/history` 目录运行。本专题的设备记录可在没有 GPU 时逐项检查。下面这些命令只依赖 Python 标准库。
+从 `examples/inference-kernels` 开始。本专题的设备记录可在没有 GPU 时逐项检查。下面这些命令只依赖 Python 标准库。
 
 ```bash
 cd history
@@ -265,7 +284,8 @@ deactivate
 python3 -m venv ../runs/fla-env
 source ../runs/fla-env/bin/activate
 python3 -m pip install torch==2.9.0 --index-url https://download.pytorch.org/whl/cu126
-python3 -m pip install triton==3.5.0 transformers==5.8.1 numpy==2.2.6 einops packaging
+python3 -m pip install triton==3.5.0 transformers==5.8.1 numpy==2.2.6 einops==0.8.2 packaging==26.2 tokenizers==0.22.2 safetensors==0.7.0 huggingface-hub==1.14.0
+python3 ../../environments/check.py --profile kernels-fla
 mkdir -p ../runs/scan
 PYTHONPATH="$FLA" python3 fla_device.py > ../runs/scan/fla.json
 PYTHONPATH="$FLA" python3 trace.py > ../runs/scan/trace.json
@@ -421,9 +441,14 @@ python3 hardware.py
 python3 window.py
 python3 holdout.py
 python3 balance.py
+python3 countercheck.py
 ```
 
 `holdout.py` 与模型实验只在输出目录重建 Python 计划副本和差异，原生内核仍来自本机安装包。需要能够读取该版本的 Python 源文件。先在已知形状上校准，再看预留批的结果。`balance.py` 是追加的页数分布对照，没有用于制定预测。
+
+这两份程序在计时结束后核对普通 `run`、最后一次图重放和返回 LSE 的入口。`checks` 逐请求保存相对 FP64 的误差和位模式不同的分量数。随包的 `holdout.json` 和 `balance.json` 是首测，`holdout_recheck.json` 和 `balance_recheck.json` 是加上核对后的两份完整复测。自己的新记录直接含 `checks`，无需改名。仅重跑这两项时，可在 `capstone` 下直接打开 `../runs/capstone` 中的同名 JSON。
+
+`countercheck.py` 用最长 169 页的输入交换两张页，再在另一张图里只改一个输出分量。它会确认逐行参照和重放检查能分别发现错误，保存 `countercheck.json`。使用普通模式运行 Python，避免 `-O` 关闭教学程序的断言。
 
 CUDA 搬运示例单独使用 Toolkit 12.4 的实验接口。在装备相关工具链的主机执行 `python3 compile_page.py ../runs/page` 可离线编译 SM89 和 SM90a，保存反汇编和指令节选。只在目标匹配且能链接驱动库时加 `--run 89` 或 `--run 90a`。作者只在 SM89 执行了设备检查。WSL 链接时若找不到 `libcuda.so`，可把 `/usr/lib/wsl/lib` 加入 `LIBRARY_PATH`。
 

@@ -1,5 +1,6 @@
 """Pure Python. Bit patterns, signed offset, group tails and two scale layouts."""
-from math import ceil
+from bisect import bisect_left
+from math import ceil, copysign, inf, isfinite, nextafter
 from struct import pack,unpack
 
 
@@ -42,13 +43,46 @@ def scale_offset(i,g,k):
     return ((((i//128*ceil(k/64)+g//4)*32+i%32)*4+i%128//32)*4+g%4)
 
 
+GRID = (0., .5, 1., 1.5, 2., 3., 4., 6.)
+MIDPOINTS = tuple((a+b)/2 for a,b in zip(GRID, GRID[1:]))
+
+
 def e2(x):
-    grid=(0.,.5,1.,1.5,2.,3.,4.,6.)
-    i=min(range(8),key=lambda i:(abs(grid[i]-abs(x)),i%2))
-    return i+(8 if x<0 else 0),grid[i]*(-1 if x<0 else 1)
+    """Finite input, saturating E2M1, nearest with ties to even."""
+    if not isfinite(x):
+        raise ValueError("finite input required")
+    a = min(abs(x), GRID[-1])
+    i = bisect_left(MIDPOINTS, a)
+    if i < len(MIDPOINTS) and a == MIDPOINTS[i] and i % 2:
+        i += 1
+    return i | (8 if copysign(1., x) < 0 else 0), copysign(GRID[i], x)
+
+
+def check_e2():
+    def check(a, i):
+        for sign, bit in ((1., 0), (-1., 8)):
+            code, value = e2(sign*a)
+            assert code == i | bit
+            assert value == GRID[i]*sign and copysign(1., value) == sign
+
+    for i, a in enumerate(GRID):
+        check(a, i)
+    for i, mid in enumerate((.25, .75, 1.25, 1.75, 2.5, 3.5, 5.)):
+        check(nextafter(mid, 0.), i)
+        check(mid, (0, 2, 2, 4, 4, 6, 6)[i])
+        check(nextafter(mid, inf), i+1)
+    for a in (nextafter(6., inf), 2.**60, nextafter(inf, 0.)):
+        check(a, 7)
+    for x in (inf, -inf, float("nan")):
+        try:
+            e2(x)
+        except ValueError:
+            continue
+        raise AssertionError("nonfinite input")
 
 
 def run():
+    check_e2()
     for s,z,b in affine([-2,-.5,1,5.5,-1,2,6.5],4):
         print('affine',s,z,b.hex(' '))
     assert len(set(p for i in range(32) for t in range(4) for p in source(i,t)))==1024

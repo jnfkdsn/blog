@@ -1,7 +1,7 @@
 """Verify the isolated planner and capture only a frozen, already prepared invocation."""
 from forecast import CASES,predict,choose
-from fixture import (Base,Plan,Scene,bits,graph,launches,median,metrics,options,preflight,
-                     sample,save,torch,wall)
+from fixture import (Base,Plan,Scene,bits,launches,median,metrics,options,preflight,
+                     sample_checked,save,torch,wall)
 from edit_fa2 import trial
 
 
@@ -51,10 +51,9 @@ def check(name,t,cls):
             assert not any(delta)
         result[k] = dict(plan=p.desc,errors=errors,changed=delta,trace=launches(p.fast),
                          plan_us=wall(p.prepare,17),call_us=wall(lambda:(p.prepare(),p.fast()),17))
-    g = {k:graph(p.fast) for k,p in ps.items()}
-    t = sample(g,rounds=25)
-    print(name,{k:median(v) for k,v in t.items()},flush=True)
-    return dict(result=result,us=t)
+    times, checks = sample_checked(ps,refs,rounds=25)
+    print(name,{k:median(v) for k,v in times.items()},flush=True)
+    return dict(result=result,us=times,checks=checks)
 
 
 if __name__=="__main__":

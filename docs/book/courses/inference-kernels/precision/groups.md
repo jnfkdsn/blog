@@ -1,7 +1,7 @@
 ---
 description: 从一个投影的点积推导量化步长、非对称零点和尾组的编码，按真实行距重算存储量。
-keywords: INT4、W4A16、仿射量化、对称量化、非对称量化、zero point、group size、RTN
-updated: 2026-12-27
+keywords: 分组量化、INT4、W4、W4A16、仿射量化、对称量化、非对称量化、zero point、group size、RTN
+updated: 2026-12-28
 pageClass: compact-tables
 ---
 

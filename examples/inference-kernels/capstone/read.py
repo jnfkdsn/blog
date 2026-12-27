@@ -75,6 +75,39 @@ def pipeline(n,latency,interval,consumer,depth):
     return done
 
 
+def check_outputs(name, capture):
+    rows = capture["rows"]
+    hold = name == "holdout"
+    assert set(rows) == (set(predict()) if hold else {"57","169","300","321"})
+    if hold:
+        assert capture["prediction"] == predict()
+    all_errors = []
+    for shape, case in rows.items():
+        tests = case["checks"]
+        labels = ("native","trial") if hold else ("auto","trial","force")
+        assert set(tests) == set(labels)
+        lengths = predict()[shape]["lengths"] if hold else case["lengths"]
+        pages = [ceil(n/16) for n in lengths]
+        if not hold:
+            assert sum(pages)==338 and sum(lengths)==5355 and max(pages)==int(shape)
+        for k in labels:
+            run = tests[k]
+            w = native(pages)
+            if k=="trial":
+                w = choose(pages) or w
+            elif k=="force":
+                w = 54
+            assert run["width"]==w and run["tasks"]==sum(ceil(n/w) if w else 1 for n in pages)
+            assert len(run["rows"])==len(lengths)
+            for e in run["rows"]:
+                assert e["run_bits"]==e["replay_bits"]==0
+                assert 0<=e["run"]==e["replay"]==e["y"]<.005 and 0<=e["ln"]<.01
+                all_errors.append(e)
+        print(name,shape,"verified capture us",*(round(median(case["us"][k]),2) for k in labels))
+    print(name,len(all_errors),"request/plan pairs, max errors",
+          {k:max(e[k] for e in all_errors) for k in ("run","replay","y","ln")})
+
+
 def run(folder,factor):
     def load(k):
         return json.loads((folder/(k+".json")).read_text())
@@ -137,6 +170,23 @@ def run(folder,factor):
         print("graph 6145",key,"DRAM R/W MiB",*[round(x/2**20,4) for x in totals],
               "model us",sum(totals)/(dram*factor),"observed",median(load("repeat6145")["us"][key]))
     print("pipeline",*[pipeline(6,300,80,120,d) for d in (1,2,3,4)])
+    for name in ("holdout","balance"):
+        # The first timing series predates the direct check of run().
+        # Current captures contain their own checks alongside the measurements.
+        data = load(name)
+        if "checks" not in next(iter(data["rows"].values())):
+            if folder.resolve()!=Path(__file__).with_name("results").resolve():
+                raise ValueError(f"rerun {name}.py to capture the timed outputs")
+            data = load(name+"_recheck")
+        check_outputs(name, data)
+    if (folder/"countercheck.json").is_file():
+        ctrl = load("countercheck")
+        swapped, err = ctrl["swapped"], ctrl["errors"]
+        assert ctrl["clean"]["tasks"]==9 and len(swapped)==6
+        assert min(swapped[:2])>.005 and max(swapped[2:])<.005
+        assert ctrl["replay_row"]==1 and err["run_bits"]==0 and err["replay_bits"]==1
+        assert err["run"]==err["y"]<.005<err["replay"]
+        print("wrong page errors",swapped[:2],"bad graph row",ctrl["replay_row"],err["replay"])
     for n,r in load("balance")["rows"].items():
         pages = [ceil(t/16) for t in r["lengths"]]
         assert sum(pages)==338 and sum(r["lengths"])==5355 and choose(pages)==r["width"]
