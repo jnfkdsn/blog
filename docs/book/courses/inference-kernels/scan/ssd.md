@@ -1,6 +1,6 @@
 ---
 description: 从 Mamba-2 单头递推推导时间矩阵，证明任意跨切口矩形的秩上界，区分整矩阵的秩和边界状态大小。
-keywords: Mamba-2、Mamba2、SSD、结构化状态空间对偶、半可分矩阵、秩
+keywords: 状态空间模型、SSM、Mamba-2、Mamba2、SSD、结构化状态空间对偶、半可分矩阵、秩
 updated: 2026-12-27
 pageClass: compact-tables
 ---

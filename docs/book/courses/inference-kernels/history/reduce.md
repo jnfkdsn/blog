@@ -5,6 +5,10 @@ updated: 2026-12-27
 pageClass: compact-tables
 ---
 
+<script setup>
+import PageFlow from './PageFlow.vue'
+</script>
+
 # 稠密 MLA 的页内流水、局部输出与分段合并
 
 编号为 2 的分区负责 B 的最后四页和 C 的第一页。跟踪其中一个线程块，读完 B 要留下什么，才能马上接着处理 C？答案取决于两种切分。**在一个线程块内，大家可以共同维护同一行的最大值。在不同线程块之间，要把各自独立归一化的结果再合并。**
@@ -55,7 +59,28 @@ $$
 
 改变片序让较早到达的数据先参与计算。每份分数都只用九片。[首轮与尾轮](https://github.com/deepseek-ai/FlashMLA/blob/ba89a3466e9470ad08ab39738d4e7bb66989e1e7/csrc/kernels/sm90/decode/dense/splitkv_mla.cuh#L1100-L1177)还得处理第一次启动和最后只剩一页的情形。
 
-同一个思路也解释了 `rQ8`。一片查询占 $64\times64\times2$ 字节，正好 8 KiB。查询要跨页反复使用，[`sP1` 却占用了查询第 8 片的空间](https://github.com/deepseek-ai/FlashMLA/blob/ba89a3466e9470ad08ab39738d4e7bb66989e1e7/csrc/kernels/sm90/decode/dense/splitkv_mla.cuh#L981-L987)。为此，内核在[第一次交接前](https://github.com/deepseek-ai/FlashMLA/blob/ba89a3466e9470ad08ab39738d4e7bb66989e1e7/csrc/kernels/sm90/decode/dense/splitkv_mla.cuh#L1098-L1104)把这片查询存进寄存器。再看点积函数，第 8 片取查询的指令与其他片不同，恰好对应这一次空间复用。
+同一个思路也解释了 `rQ8`。一片查询占 $64\times64\times2$ 字节，正好 8 KiB。查询要跨页反复使用，[`sP1` 却占用了查询第 8 片的空间](https://github.com/deepseek-ai/FlashMLA/blob/ba89a3466e9470ad08ab39738d4e7bb66989e1e7/csrc/kernels/sm90/decode/dense/splitkv_mla.cuh#L981-L987)。为此，内核在[第一次交接前](https://github.com/deepseek-ai/FlashMLA/blob/ba89a3466e9470ad08ab39738d4e7bb66989e1e7/csrc/kernels/sm90/decode/dense/splitkv_mla.cuh#L1098-L1104)把这片查询存进寄存器。[第一次打分](https://github.com/deepseek-ai/FlashMLA/blob/ba89a3466e9470ad08ab39738d4e7bb66989e1e7/csrc/kernels/sm90/decode/dense/splitkv_mla.cuh#L1105-L1156)有个细节。组 0 此时还能从 `sQ` 读齐九片，走 `no_pipeline` 分支。组 1 和后续流水中的点积则从 `rQ8` 取最后一片。
+
+## 新页已经开始打分，旧页的乘法可以还没结束
+
+把当前两页编号为 0 和 1，后面还有完整的 2 和 3。下图先停在交叠最明显的一刻。看 `sK0` 的前四片，组 0 已经用新页打分。再看同一行的后五片，组 1 还没有确认用完旧页。切到“两页打分”可以从头看一遍。
+
+<PageFlow />
+
+两组无需同时走到图中的同一步。尤其要分清[组 1 发出的两次通知](https://github.com/deepseek-ai/FlashMLA/blob/ba89a3466e9470ad08ab39738d4e7bb66989e1e7/csrc/kernels/sm90/decode/dense/splitkv_mla.cuh#L889-L920)。第一次 `sScale1Ready` 只说明缩放因子已经算好，此时甚至还没开始写 `sP1`。组 1 写好权重，用 `fence_view_async_shared` 让异步矩阵指令能看到这些写入，随后发射用 `sP0` 乘页 0 右半的指令。等到这次发射的通知 `rO1sP0sV0RIssued`，组 0 才会用 `sP1` 乘页 1 左半。
+
+[第 18 章的等待规则](../attention/hopper.md)在这里有一个具体用途。`wait<N>` 允许最近提交的至多 $N$ 组矩阵工作尚未完成。$N$ 数的是[提交组](https://docs.nvidia.com/cuda/parallel-thread-execution/#asynchronous-warpgroup-level-matrix-instructions-wgmma-wait-group)，不直接数页、分片或线程束。两边的等待参数为什么不同？
+
+- **组 1 的 `wait<1>`。** [两次乘值](https://github.com/deepseek-ai/FlashMLA/blob/ba89a3466e9470ad08ab39738d4e7bb66989e1e7/csrc/kernels/sm90/decode/dense/splitkv_mla.cuh#L894-L933)先读页 1 右半，再读页 0 右半。等到最多只剩最近一组时，页 1 右半必定读完，可以先装页 3。此时要装页 2 右半还得等 `wait<0>`。
+- **组 0 的 `wait<4>`。** 读页 1 左半的乘法发射后，组 0 又提交了页 2 前四片的点积。[每一片单独提交一组](https://github.com/deepseek-ai/FlashMLA/blob/ba89a3466e9470ad08ab39738d4e7bb66989e1e7/csrc/kernels/sm90/decode/dense/splitkv_mla.cuh#L126-L145)。即使这四组还在执行，更早的那次乘值也已经读完，页 3 左半就能开始搬入。
+
+要是把四片点积改成合在一组里提交，却仍然等 `wait<4>`，它就可能连旧的乘值一起放过。此时首先失效的是旧分片的生存期。反过来，允许覆盖只能证明旧读者已经离开。要消费新数据，还得由点积函数等待每一片自己的 TMA 屏障。
+
+## 两半输出共用一个 softmax 分母
+
+交叉乘值结束后，两组的分子都已包含两页的贡献。分母却按**谁给这页打分**来累加。组 0 的 `rL` 只累计它打过分的页，组 1 也一样。借用对方的权重乘值时，分母不再重复计数。
+
+设最大值已经统一，两组对同一行累计的指数和分别为 2 和 1。若从左右两半各取一个通道，分子分别为 6 和 9，那么两边都要除以 $2+1=3$，得到 $(2,3)$。若各用自己的分母，就会得到 $(3,9)$。因此在[段内归约](https://github.com/deepseek-ai/FlashMLA/blob/ba89a3466e9470ad08ab39738d4e7bb66989e1e7/csrc/kernels/sm90/decode/dense/splitkv_mla.cuh#L1185-L1209)的最后，内核先在线程束内加总一行的各份 `rL`，再通过共享内存把两组的结果相加。到这里，一个 CTA 才有了这段历史的完整分母。
 
 ## 只有一段的请求直接交付，多段请求保留什么
 

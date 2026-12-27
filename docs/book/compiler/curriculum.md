@@ -4453,7 +4453,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 - 正文　[稀疏注意力怎样从索引分数得到物理槽号](../../book/courses/inference-kernels/history/selection.md)
 - 正文　[索引排序、紧凑搬运与稀疏注意力的完整成本](../../book/courses/inference-kernels/history/locality.md)
 - 正文　[从矩阵指令计数发现稀疏读取中的重复计算](../../book/courses/inference-kernels/history/tiles.md)
-- 正文　[FlashMLA 稀疏解码的 FP8 主缓存与 FP4 附加缓存](../../book/courses/inference-kernels/history/packed.md)
+- 正文　[FlashMLA 如何同时读取 FP8 局部缓存与 FP4 全局缓存](../../book/courses/inference-kernels/history/packed.md)
 - 正文　[FlashMLA 如何调度、搬运和消费两组稀疏索引](../../book/courses/inference-kernels/history/sparse.md)
 
 </details>
@@ -4478,7 +4478,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 - 正文　[从状态递推到分段扫描](../../book/courses/inference-kernels/scan/compose.md)
 - 正文　[前缀扫描的上扫、下扫与并行代价](../../book/courses/inference-kernels/scan/tree.md)
 - 正文　[跨线程块扫描的三次内核启动](../../book/courses/inference-kernels/scan/hierarchy.md)
-- 正文　[保存还是重算块内前缀](../../book/courses/inference-kernels/scan/traffic.md)
+- 正文　[并行扫描中保存与重算块内前缀的代价](../../book/courses/inference-kernels/scan/traffic.md)
 
 </details>
 
@@ -4499,10 +4499,10 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 <p class="chapter-points"><b>沿 Flash Linear Attention 读代码</b>　块内计算、状态传播和输出 · 单步融合与原地覆盖 · 不完整块和请求复用</p>
 
 - 正文　[Gated DeltaNet 的写入量为什么依赖旧状态](../../book/courses/inference-kernels/scan/correction.md)
-- 正文　[块内三角求解怎样分离入口状态](../../book/courses/inference-kernels/scan/solve.md)
+- 正文　[Gated DeltaNet 的块内三角求解与入口状态分离](../../book/courses/inference-kernels/scan/solve.md)
 - 正文　[门控前缀积的下溢、重缩放与零门](../../book/courses/inference-kernels/scan/precision.md)
 - 正文　[FLA 分块前向的五个内核与三种状态](../../book/courses/inference-kernels/scan/fla.md)
-- 正文　[单步融合内核的值列分工与原地更新](../../book/courses/inference-kernels/scan/update.md)
+- 正文　[Gated DeltaNet 单步递推内核的值列分工与原地更新](../../book/courses/inference-kernels/scan/update.md)
 - 正文　[递推与分块前向的计算量、工作区和实测分界](../../book/courses/inference-kernels/scan/choice.md)
 - 正文　[Qwen3.5 的中断续写要恢复哪两份状态](../../book/courses/inference-kernels/scan/resume.md)
 - 阶段实践五　[为可中断的变长预填充安排有限的状态空间](../../book/courses/inference-kernels/scan/practice.md)
@@ -4529,7 +4529,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 - 正文　[Grouped GEMM 的计算块数怎样取决于专家负载](../../book/courses/inference-kernels/moe/tiles.md)
 - 正文　[固定容量、变长分组与 MegaBlocks 的块稀疏乘法](../../book/courses/inference-kernels/moe/sparse.md)
 - 正文　[持久线程块怎样分配专家矩阵任务](../../book/courses/inference-kernels/moe/workers.md)
-- 正文　[从 CUDA 任务记录定位最后完成的专家](../../book/courses/inference-kernels/moe/trace.md)
+- 正文　[Grouped GEMM 的 CUDA 任务时间线与调度长尾](../../book/courses/inference-kernels/moe/trace.md)
 
 </details>
 
@@ -4542,7 +4542,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 - 正文　[DeepGEMM 的三种专家布局与尺度地址](../../book/courses/inference-kernels/moe/layouts.md)
 - 正文　[预期专家行数怎样影响 DeepGEMM 的内核选型](../../book/courses/inference-kernels/moe/config.md)
 - 正文　[DeepGEMM 的持久调度器如何定位下一块权重](../../book/courses/inference-kernels/moe/scheduler.md)
-- 正文　[从 TMA 搬入到 WGMMA 部分和与尾块写回](../../book/courses/inference-kernels/moe/wgmma.md)
+- 正文　[DeepGEMM 的 FP8 搬运、WGMMA 累加与尾块写回](../../book/courses/inference-kernels/moe/wgmma.md)
 
 </details>
 
@@ -4551,7 +4551,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 <p class="chapter-points">路由、门控投影、下投影与合并 · 同一排序能否跨两次乘法复用 · 重排和反向散布开销 · 专家批次分段到达时的就绪条件 · 交给专家并行课的输入</p>
 
 - 正文　[两次专家矩阵乘法怎样复用同一张分派表](../../book/courses/inference-kernels/moe/chain.md)
-- 正文　[同样启动 248 个线程块，为什么矩阵指令差了五成](../../book/courses/inference-kernels/moe/counters.md)
+- 正文　[MoE 专家尾块为什么会让矩阵指令增加五成](../../book/courses/inference-kernels/moe/counters.md)
 - 正文　[显式重排与间接寻址的 MoE 整层开销](../../book/courses/inference-kernels/moe/replay.md)
 - 正文　[Qwen3.6 的两行输入如何通过 vLLM 的专家内核](../../book/courses/inference-kernels/moe/qwen.md)
 - 正文　[专家输入分批到达时，何时启动计算与交付结果](../../book/courses/inference-kernels/moe/arrival.md)

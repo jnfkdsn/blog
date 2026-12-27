@@ -7,7 +7,7 @@ pageClass: compact-tables
 
 # FlashMLA 如何调度、搬运和消费两组稀疏索引
 
-同一条请求，主缓存入选 65 项，附加缓存入选 63 项。合起来刚好 128。若一个块读 64 项，直觉上两块就够了。可是[这一版 FlashMLA 的 64 头内核](https://github.com/deepseek-ai/FlashMLA/blob/98cea9223f942d0dac14e19a7151da860207d169/csrc/cuda_kernels/sm100/decode/sparse/head64/kernel.cuh#L111-L148)给它安排了三块。
+沿用[上一节的参数顺序](./packed.md)，同一条请求从主缓存 `k_cache` 选 65 项，从附加缓存 `extra_k_cache` 选 63 项。合起来刚好 128。若一个块读 64 项，直觉上两块就够了。可是[这一版 FlashMLA 的 64 头内核](https://github.com/deepseek-ai/FlashMLA/blob/98cea9223f942d0dac14e19a7151da860207d169/csrc/cuda_kernels/sm100/decode/sparse/head64/kernel.cuh#L111-L148)给它安排了三块。
 
 要找到第三块，从上游交给内核的两张索引表开始看。**一个块只按一种来源计算地址，使用一种格式解码。** 第一张表最后一块只有一项，余下 63 个位置不能交给另一张表。
 

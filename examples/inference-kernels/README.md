@@ -286,7 +286,7 @@ deactivate
 
 ## 第 31–34 章的分派、调度与专家计算
 
-先进入 `moe`。标准库即可跑前四项。`read.py` 默认读 `results`，复算两次分派的归属、GPU 任务号、分组布局、指令总数和时间中位数。`workers.json` 的每条记录由 `[工作者, SM, 本批首项, 开始, 结束]` 构成，单位纳秒，数组位置就是任务号。`layer.json` 的时间都是每次重放的微秒。`-again` 表示独立进程重测。
+先进入 `moe`。标准库即可跑前四项。`read.py` 默认读 `results`，复核分派归属、GPU 任务号、分组布局、指令总数和时间中位数。输出中 `model` 行依次为预期行数、块高、簇的两个维度、L1 周期、L2 周期和评分。`upstream.txt` 中 `count` 行依次记录分布、块高、任务数、参与计算的 64 行分片数和满足多播条件的任务数。`cfg` 给出最终选择，`cost` 还包括落选和同分的候选。`workers.json` 的每条记录由 `[工作者, SM, 本批首项, 开始, 结束]` 构成，单位纳秒，数组位置就是任务号。`layer.json` 的时间都是每次重放的微秒。`-again` 表示独立进程重测。
 
 ```bash
 cd moe
@@ -322,11 +322,15 @@ nvcc group.cu -O3 -arch=sm_89 -std=c++17 -Xcompiler=-fPIC --shared -o ../runs/mo
 python3 workers.py ../runs/moe/group.so > ../runs/moe/workers.json
 python3 scaled.py > ../runs/moe/scaled.json
 python3 layer.py > ../runs/moe/layer.json
+python3 fixed.py > ../runs/moe/fixed.json
+python3 fixed.py > ../runs/moe/fixed-again.json
 python3 counters.py --ncu ../runs/moe/ncu
 python3 counters.py --ncu ../runs/moe/ncu --library
 ```
 
 `workers.py` 先核对每项 CUDA 任务，关闭记录后在各布局之间交错计时。`scaled.py` 用两组尺度比较正确和错误的 FP8 累加。`layer.py` 含手写和 vLLM 的路由分支，使用合成输入。`counters.py` 只采集第一遍矩阵乘法。默认重放手写间接路径，`--library` 改为复用 vLLM 第一次投影的实际参数。每种实现三个独立范围，各八次。`read.py` 中的网格、块高与指令数检查针对随书 SM89 和这一版库配置。`results/instructions.txt` 是该机 `cuobjdump --dump-sass` 的静态节选。重测用新目录。选 `--read` 可从已有报告重新导出，`--case` 单独指定采集项时，其他报告应已位于同一目录。
+
+`fixed.py` 沿用 `layer.py` 的手写矩阵内核。在每个进程内先生成表，再让四条路径复用相同的表、激活输入和权重。`capacity`、`aligned_clear`、`aligned` 依次控制处理上界和清零，`indirect` 按分派号读写。可直接在 `fixed.json` 中查 `order` 和各轮样本。两个进程分别制表，不能假定专家内部顺序相同。
 
 ### 可选的 Qwen3.6 真实模型对照
 
@@ -339,7 +343,7 @@ python3 "$LM/weights.py" q "$CACHE"
 python3 qwen.py "$LM" "$CACHE" > ../runs/moe/qwen.json
 ```
 
-使用固定的两条提示，按全部 256 位候选计算分数。只有入选的八位和共享专家备有权重。若选择变化，程序会停止，不能借用别人的切片。结果用于核对数值和索引，不包含服务或通信时间。有限工作区的分段执行由读者另行设计。
+使用固定的两条提示，按全部 256 位候选计算分数。只有入选的八位和共享专家备有权重。若选择变化，程序会停止，不能借用别人的切片。`results/qwen.json` 的 `ownership` 下，`term_rel` 保存每条分派相对 FP32 的误差，`fp32_swaps` 记录交换系数或未加权输出的独立对照。`zero_one` 固定下投影的输入和表，逐个系数置零，不做归一化。`changed` 和 `rows` 是实际发生变化的分派与输出行。`delta_rel` 比较相减后的两份合并输出之差与该项 FP32 贡献，包含两次合并的舍入。`crossed` 故意交换两个输入系数，再按原始输入编号做同样干预。结果用于核对数值和索引，不包含服务或通信时间。有限工作区的分段执行由读者另行设计。
 
 ## 在 GPU 上重做
 

@@ -1,6 +1,6 @@
 ---
 description: 从三张总量相同的直方图推导行块、列块、填充上界和算术强度，看清分派集中与尾块浪费的区别。
-keywords: Grouped GEMM、专家直方图、填充开销、算术强度、MoE 负载倾斜
+keywords: 分组矩阵乘法、Grouped GEMM、专家直方图、填充开销、算术强度、MoE 负载倾斜
 updated: 2026-12-27
 pageClass: compact-tables
 ---

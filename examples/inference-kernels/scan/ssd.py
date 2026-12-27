@@ -42,7 +42,8 @@ def conv(x, w, tail):
     z = np.concatenate((tail, x))
     n = len(w) - 1
     out = sum(v * z[j : j + len(x)] for j, v in enumerate(w))
-    return out, z[-n:]
+    # A slice alone would keep the entire concatenated batch alive.
+    return out, z[len(z) - n:].copy()
 
 
 if __name__ == "__main__":

@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 from statistics import median
+from collections import Counter
+from struct import pack, unpack
 import sys
 from schedule import CASES, jobs
 
@@ -37,26 +39,58 @@ def workers(suffix):
                     assert b==j//width*width and rows[b][0]==w
                 e=d['tasks'][j][0]
                 by_expert[e]=max(by_expert.get(e,0),z)
+            n = Counter(row[0] for row in rows)
+            hist = Counter(n[w] for w in range(24))  # include idle CTAs
+            if key == "even":
+                print(method, "jobs per worker -> workers", dict(sorted(hist.items())))
             print(method,finish,'ns, tied last tasks',
                   [j for j,x in enumerate(rows) if x[-1]==finish],
                   'experts',[e for e,z in by_expert.items() if z==finish])
 
 
+def score(expected, m, cm, cn, include_tc=True):
+    # Pinned 1D2D model, FP8 inputs, BF16 overwrite, 132 SMs.
+    k, n = 4096, 128
+    j = 32 * ((expected+m-1)//m) * (2048//n)
+    waves = (j+131)//132
+    cd = 2*m*n
+    tc = k*(max(64,m)+n)+cd if include_tc else 0
+    l1 = (k*(m+n)+tc+cd)*j//(128*132)
+    l2 = (k*(m//cn+n//cm)+cd)*j//min(64*132,8_000_000//1300)
+    # The C++ wave adjustment uses float, followed by truncation.
+    def f32(x):
+        return unpack('f', pack('f', x))[0]
+    cost = int(f32(max(l1, l2)/f32(j/(132*waves))))
+    return waves, l1, l2, cost
+
+
 def deepgemm():
     seen = {key:set() for key in ['row','end','mask','bad']}
+    candidates = {}
     for line in (root/'upstream.txt').read_text().splitlines():
         name,*v = line.split()
         if name=='cfg':
             guess,m,n,k,cm,cn,stages,waves,cost=map(int,v)
             pred=((guess+m-1)//m)*32*16
             assert n==k==128 and cm*cn==2 and (pred+131)//132==waves
+            assert score(guess,m,cm,cn)[-1] == cost
             print('expected',guess,'tile',m,n,'stages',stages,'estimate',pred)
+        elif name=='cost':
+            guess,m,cm,cn,waves,cost = map(int, v)
+            n,l1,l2,pred = score(guess,m,cm,cn)
+            assert n == waves and cost == pred
+            candidates[guess,m,cm,cn] = cost
+            print('model', guess,m,cm,cn,'L1 L2 score',l1,l2,cost)
         elif name=='count':
-            m,reported,active=map(int,v[1:])
+            m,reported,active,eligible=map(int,v[1:])
             counts=[64]*32 if v[0]=='even' else [193,63,0,0]*8
             assert reported==len(jobs(counts,m,16))
             assert active==len(jobs(counts,64,16))
-            print(v[0],m,reported,active,'WGMMA',active*128)
+            # Only these two layouts: for M=64 pair row tiles (B multicast),
+            # for M=128 pair adjacent column tiles (A multicast).
+            paired = sum(((n+m-1)//m//2)*2*16 for n in counts)
+            assert eligible == (paired if m==64 else reported)
+            print(v[0],m,reported,active,'WGMMA',active*128,'can multicast',eligible)
         else:
             j,w,i,c,a,b,v0,v64=map(int,v)
             e,bn=divmod(b,384)
@@ -68,6 +102,14 @@ def deepgemm():
             tag=(e,local,c)
             assert tag not in seen[name]
             seen[name].add(tag)
+    assert len(candidates)==8
+    for g in (64,96):
+        assert candidates[g,128,1,2] == candidates[g,128,2,1]
+    print("omit TC", score(64,64,2,1,False))
+    # Same shape, bill a full B for unpaired rows. No change to library selection.
+    unpaired = score(64,64,1,1)
+    assert unpaired[-1] > candidates[64,64,1,2] > candidates[64,64,2,1]
+    print("no multicast discount", unpaired)
     assert len(seen['row'])==12 and seen['mask']==seen['row']==seen['end']
     assert seen['bad']=={t for t in seen['row'] if t[0]==0}
     print('12 valid tiles in all three layouts, wrong psum leaves',len(seen['bad']))
@@ -111,9 +153,42 @@ def layer(suffix):
     print('global experts',q['map'],'route error',q['routed_vs_same_inputs'])
 
 
+def ownership():
+    data = read('qwen')['data']
+    a = data['ownership']
+    assert len(a['zero_one']) == 16
+    for r, test in enumerate(a['zero_one']):
+        assert test['zero']==r and test['changed']==[r] and test['rows']==[r//8]
+    bad = a['crossed']
+    assert bad['zero']==2 and bad['changed']==[10] and bad['rows']==[1]
+    print('crossed', bad)
+    for s in a['fp32_swaps']:
+        j = s['dispatch'][0]
+        assert s['dispatch']==[j,j+8] and all(ids[j]==s['expert'] for ids in data['ids'])
+        print('exchange',s['expert'],s['swap_coeff'],s['swap_output'],s['swap_term'])
+    print('term errors', a['term_rel'])
+    print('from differences of totals', [x['delta_rel'] for x in a['zero_one']])
+
+
+def fixed(suffix):
+    for name, row in read('fixed'+suffix)['data'].items():
+        assert sum(row['hist']) == row['rows']
+        assert sum((m+15)//16*16 for m in row['hist']) == row['used']
+        assert row['rows']+240 == len(row['order']) == row['capacity']
+        assert row['grid'] == (row['capacity']+15)//16*8
+        ids = [i for i in row['order'][:row['used']] if i!=row['rows']]
+        assert sorted(ids) == list(range(row['rows']))
+        assert all(i==row['rows'] for i in row['order'][row['used']:])
+        ts = row['time']
+        pairs = zip(ts['indirect']['samples'], ts['aligned']['samples'])
+        print(name, 'fixed route', times(ts), 'indirect faster', sum(x<y for x,y in pairs))
+
+
 if __name__=='__main__':
     deepgemm()
+    ownership()
     for suffix in ('','-again'):
         print('process',suffix or 'first')
         workers(suffix)
         layer(suffix)
+        fixed(suffix)

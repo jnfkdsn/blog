@@ -1,15 +1,29 @@
 ---
-description: 沿 V4.1 的两种打包格式找到数据和尺度，从两个独立地址空间恢复一次归一化。
+description: 把 CSA2 的局部与全局 KV 对应到 FlashMLA 的两个参数，沿打包格式找到数据和尺度，再恢复一次归一化。
 keywords: FlashMLA、DeepSeek-V4.1、FP8、FP4、E2M1、UE8M0、attention sink
 updated: 2026-12-27
 pageClass: compact-tables
 ---
 
-# FlashMLA 稀疏解码的 FP8 主缓存与 FP4 附加缓存
+# FlashMLA 如何同时读取 FP8 局部缓存与 FP4 全局缓存
 
-槽号 5 能告诉我们第几行，却没有告诉我们这行有多长，哪几个字节属于同一个数。在 [FlashMLA 的 V4.1 版本](https://github.com/deepseek-ai/FlashMLA/blob/98cea9223f942d0dac14e19a7151da860207d169/README.md)里，同一次稀疏注意力甚至能读两种行宽。主缓存的一行占 528 字节，附加缓存的一行可以只有 288 字节。两边解码后都给出 512 个分量。
+[语言模型课的 CSA2](../../language-models/deepseek/banks.md#从四个写入层算出每词元-890-字节)算过一条全局主 KV 要占 288 字节。若把它直接交给 [FlashMLA](https://github.com/deepseek-ai/FlashMLA/blob/98cea9223f942d0dac14e19a7151da860207d169/README.md) 的第一个缓存参数，格式检查却会失败。模型用“主 KV”区分参与内容读出的向量和用来选位置的索引键。库接口中的“主缓存”指第一个缓存参数。两处的“主”指向了不同的对象。
 
-这个版本已经移除较早的 Hopper 和模型支持。[第 25 章](./dense.md)讲的 576 维键、前 512 维作值的表示，不能靠一次数据类型转换接进来。这里按[新提交的 CUDA 稀疏解码入口](https://github.com/deepseek-ai/FlashMLA/blob/98cea9223f942d0dac14e19a7151da860207d169/csrc/api/sparse_decode.cpp#L192-L264)读。查询是 BF16，宽 512，64 或 128 头。共享 KV 头只有一个，值宽也是 512。下文的字节实验可以在 CPU 运行，完整内核要求该版支持的 SM100f 设备。
+## 从 CSA2 的三种记录找到两个读取参数
+
+按 [DeepSeek-V4.1-Flash 技术报告第 2.4.4 节](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/DeepSeek_V41_Tech_Report.pdf#page=14)的精度选择，如果用 [FlashMLA 的两种行格式](https://github.com/deepseek-ai/FlashMLA/blob/98cea9223f942d0dac14e19a7151da860207d169/flash_mla/flash_mla_interface.py#L103-L121)同时读取局部与全局内容，可以这样对应。
+
+| 模型中的记录 | 紧密存放时每条记录 | 在这次调用中的用途 |
+|---|---|---|
+| 本层滑动窗口 KV | 512 维 FP8，528 B | `k_cache`，读取局部内容 |
+| 跨层可复用的全局主 KV | 512 维 FP4，288 B | `extra_k_cache`，读取入选的全局内容 |
+| 全局索引键 | 128 维 FP4，68 B | 生成候选或入选列表时使用，不送入这两个内容参数 |
+
+这个对应关系来自格式约束。接口也允许两份 FP8，参数名本身无法说明模型如何分配历史。要确定具体框架的实现，还需要核对它传入的张量、步长和两份索引。即使两边都读到了位置 8，局部与全局内容也可能由不同层投影得到。[推理原理中的保留范围](../../inference-systems/recovery/sources.md)取决于谁写入、谁还要读。同一位置的两份记录可以有不同的过期时刻。
+
+前面用 [V3.2 的 DSA](./selection.md)解释索引器，并用 576 维教学内核检验读哪些行。现在保留“先选位置、再读内容”的分工，换到 V4.1 的 512 维记录。槽号 5 仍能告诉我们第几行，却还没有告诉我们这行有多长。
+
+[这个版本](https://github.com/deepseek-ai/FlashMLA/blob/98cea9223f942d0dac14e19a7151da860207d169/README.md)已经移除较早的 Hopper 和模型支持。[第 25 章](./dense.md)讲的 576 维键、前 512 维作值的表示，不能靠一次数据类型转换接进来。这里按[新提交的 CUDA 稀疏解码入口](https://github.com/deepseek-ai/FlashMLA/blob/98cea9223f942d0dac14e19a7151da860207d169/csrc/api/sparse_decode.cpp#L192-L264)读。查询是 BF16，宽 512，64 或 128 头。共享 KV 头只有一个，值宽也是 512。下文的字节实验可以在 CPU 运行，完整内核要求该版支持的 SM100f 设备。
 
 ## 每一行的数据和尺度怎样放
 
@@ -20,7 +34,7 @@ pageClass: compact-tables
 | FP8 | 512 字节 E4M3 | 32 | 16 字节 E8M0 | 528 字节 |
 | FP4 | 256 字节 E2M1 | 16 | 32 字节 E4M3 | 288 字节 |
 
-主缓存用 FP8。附加缓存可同样用 FP8，也可用 FP4。只有一份 FP4 缓存的输入不能走这条分派。参数名 `is_fp8_kvcache` 沿用早期接口，在这条解码路径仍须为真，具体布局要看两个张量。
+下文沿用接口叫法，主缓存 `k_cache` 用 FP8，附加缓存 `extra_k_cache` 在本例中用 FP4。只有一份 FP4 缓存的输入不能走这条分派。参数名 `is_fp8_kvcache` 沿用早期接口，在这条解码路径仍须为真，具体布局要看两个张量。
 
 取 FP8 行的通道 450。数据在行首加 450 字节，尺度在 $512+\lfloor450/32\rfloor=526$。位置编码占用的最后 64 个分量也量化。这一版用整行 512 个分量打分，也用这 512 个分量做值。若误以为这部分仍用 BF16，不仅位置分数会错，下一行的起点也可能算错。
 

@@ -62,6 +62,15 @@ void pick(int guess){
     std::cout<<"cfg "<<guess<<" "<<t.block_m<<" "<<t.block_n<<" "<<t.block_k<<" "
         <<t.cluster_m<<" "<<t.cluster_n<<" "<<cfg.pipeline_config.num_stages<<" "
         <<info.num_waves<<" "<<info.num_cycles<<"\n";
+    // Include the losing configuration and the other multicast direction.
+    if(guess==64 || guess==96) {
+        for(const auto& x:SM90ArchSpec::get_layout_candidates(desc)){
+            if(x.block_n!=128 || x.get_cluster_size()!=2) continue;
+            const auto i=SM90ArchSpec::get_layout_info(desc,x);
+            std::cout<<"cost "<<guess<<" "<<x.block_m<<" "<<x.cluster_m<<" "
+                     <<x.cluster_n<<" "<<i.num_waves<<" "<<i.num_cycles<<"\n";
+        }
+    }
 }
 
 template<G kind>
@@ -81,7 +90,7 @@ void trace(std::string name, int* map, unsigned m){
 template<int M,bool on_a>
 void count(int* rows, const char* tag){
     int hits[32][4][16]={};
-    int total=0, fragments=0;
+    int total=0, fragments=0, eligible=0;
     for(blockIdx.x=0;blockIdx.x<132;blockIdx.x++){
         sched::Scheduler<G::MGroupedMasked,M,128,32,2,on_a,132> s(256,2048,4096,rows);
         unsigned i,j;
@@ -89,6 +98,7 @@ void count(int* rows, const char* tag){
             const int e=s.current_group_idx;
             assert(i<4 && j<16 && i*M<rows[e] && hits[e][i][j]++==0);
             ++total;
+            eligible+=s.is_tma_multicast_valid(i);
             for(int r=0;r<M;r+=64) fragments+=s.is_computation_valid(i,r);
         }
     }
@@ -96,7 +106,7 @@ void count(int* rows, const char* tag){
         for(int i=0;i<4;++i)
             for(int j=0;j<16;++j)
                 assert(hits[e][i][j]==(i*M<rows[e]));
-    std::cout<<"count "<<tag<<" "<<M<<" "<<total<<" "<<fragments<<"\n";
+    std::cout<<"count "<<tag<<" "<<M<<" "<<total<<" "<<fragments<<" "<<eligible<<"\n";
 }
 
 int main(){

@@ -1,6 +1,6 @@
 ---
 description: 对照 vLLM 的拼接网格、请求对齐和分段续写三种切块方案，追踪块表、请求身份与末态索引。
-keywords: vLLM、Mamba-2、变长预填充、块对齐、cu_chunk_seqlens、seq_idx
+keywords: varlen、vLLM、Mamba-2、变长预填充、块对齐、cu_chunk_seqlens、seq_idx
 updated: 2026-12-27
 pageClass: compact-tables
 ---
