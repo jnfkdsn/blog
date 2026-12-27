@@ -17,6 +17,8 @@ cl::opt<bool> multiples("course-multiple", cl::desc("Track divisibility by 16 in
 cl::opt<bool> trace("course-trace", cl::desc("Observe dynamic dependencies"));
 cl::opt<bool> intra("course-intra", cl::desc("Do not follow calls"));
 cl::opt<bool> rewrite("course-replace", cl::desc("Replace proven signed comparisons"));
+cl::opt<bool> library99("course-library99",
+    cl::desc("Assume the chapter 34 clip99 runtime contract for direct calls"));
 enum Minimum { Ignore, Right, Either, Propagate };
 cl::opt<Minimum> rule("course-min", cl::init(Propagate),
     cl::values(clEnumValN(Ignore, "ignore", "No rule for minsi"),
@@ -99,6 +101,19 @@ struct Forward : dataflow::SparseForwardDataFlowAnalysis<State> {
 
   void setToEntryState(State *s) override {
     propagateIfChanged(s, s->join(Fact{Fact::Any}));
+  }
+  void visitExternalCall(CallOpInterface call, ArrayRef<const State *>,
+                         ArrayRef<State *> results) override {
+    // Only under the explicit contract with conversion/library.c. A declaration
+    // by itself never establishes a bound or the absence of side effects.
+    auto fn = dyn_cast<func::CallOp>(call.getOperation());
+    if (library99 && !multiples && fn && fn.getCallee() == "clip99" &&
+        fn.getNumOperands() == 1 && fn.getOperand(0).getType().isSignlessInteger(32) &&
+        results.size() == 1 && fn.getResult(0).getType().isSignlessInteger(32)) {
+      propagateIfChanged(results.front(), results.front()->join(Fact{Fact::Yes}));
+      return;
+    }
+    setAllToEntryStates(results);
   }
   LogicalResult visitOperation(Operation *op, ArrayRef<const State *> args,
                                ArrayRef<State *> out) override {

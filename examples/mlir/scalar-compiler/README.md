@@ -2,7 +2,7 @@
 
 从 MLIR 整包解压出的 `examples/mlir/scalar-compiler` 开始。只看输出可直接读 `results/`。构建时要保留相邻的 `../ir-construction` 和 `../../traditional`，这里复用第八章的树、生成器和 CPU 调用者，不需要先编译上一章或完成任何独立题。
 
-第 15–21 章的[方言实验](./dialect/README.md)使用相同的驱动，另在 `runs/dialect` 构建。下方的 `runs/build` 保持原有的注册表。第 22–26 章的[分析与变换](./analysis/README.md)沿用这些方言，在 `runs/analysis` 构建含数据流求解器的新驱动。
+第 15–21 章的[方言实验](./dialect/README.md)使用相同的驱动，另在 `runs/dialect` 构建。下方的 `runs/build` 保持原有的注册表。第 22–26 章的[分析与变换](./analysis/README.md)沿用这些方言，在 `runs/analysis` 构建含数据流求解器的新驱动。第 27–34 章在 `runs/conversion` 里构建[带转换的编译器](./conversion/README.md)，接收第八章的源树，输出两份可调用的共享库。
 
 ## 先得到一份可比较的结果
 

@@ -1,0 +1,14 @@
+failed to legalize operation 'builtin.unrealized_conversion_cast'
+kept builtin.unrealized_conversion_cast
+module {
+  func.func @cancel(%arg0: i32) -> i32 {
+    %0 = builtin.unrealized_conversion_cast %arg0 : i32 to !my.range<-4, 7>
+    return %arg0 : i32
+  }
+}
+
+analysis builtin.unrealized_conversion_cast no
+analysis builtin.unrealized_conversion_cast yes
+analysis func.return yes
+analysis func.func yes
+analysis builtin.module yes

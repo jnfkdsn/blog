@@ -63,6 +63,12 @@
         "folder": "mlir/scalar-compiler/analysis",
         "command": "python3 check.py",
         "expect": "先读步长 16 和 8 的两份轨迹，找出哪次回边让 multiple 变为 any。要重新求解、改写并实调 CPU，按手册设置 LLVM 后加 --build --compare。"
+      },
+      {
+        "title": "第 27–34 章 · 转换与标量编译器交付",
+        "folder": "mlir/scalar-compiler/conversion",
+        "command": "python3 check.py",
+        "expect": "读出分量交换和末次调用的差异。重新生成两版共享库并实调 CPU，按手册设置 LLVM 后加 --build --compare。"
       }
     ],
     "command": "mlir-opt results/choose.mlir --convert-scf-to-cf",

@@ -1,0 +1,11 @@
+inline
+known final lhs=below rhs=any proved
+border final lhs=any rhs=any keep
+
+opaque
+known final lhs=any rhs=any keep
+border final lhs=any rhs=any keep
+
+contract
+known final lhs=below rhs=any proved
+border final lhs=any rhs=any keep

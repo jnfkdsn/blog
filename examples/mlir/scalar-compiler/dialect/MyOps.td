@@ -110,4 +110,27 @@ def YieldOp : Op<My_Dialect, "yield", [Pure, ReturnLike, Terminator, HasParent<"
   let arguments = (ins I32:$value);
   let assemblyFormat = "$value attr-dict `:` type($value)";
 }
+// Consumers for the conversion experiments. The pair has exactly two i32s.
+def AsIntOp : Op<My_Dialect, "as_int", [Pure]> {
+ let arguments = (ins RangeType:$input);
+ let results = (outs I32:$result);
+ let assemblyFormat = "$input attr-dict `:` type($input)";
+}
+def MyPair : Type<CPred<"::llvm::isa<::mlir::TupleType>($_self) && "
+    "::llvm::cast<::mlir::TupleType>($_self).size() == 2 && "
+    "::llvm::cast<::mlir::TupleType>($_self).getType(0).isSignlessInteger(32) && "
+    "::llvm::cast<::mlir::TupleType>($_self).getType(1).isSignlessInteger(32)">,
+    "a pair of i32">;
+def PackOp : Op<My_Dialect, "pack", [Pure]> {
+ let arguments = (ins I32:$first, I32:$second);
+ let results = (outs MyPair:$result);
+ let assemblyFormat = "$first `,` $second attr-dict `:` type($result)";
+}
+class Project<string name> : Op<My_Dialect, name, [Pure]> {
+ let arguments = (ins MyPair:$input);
+ let results = (outs I32:$result);
+ let assemblyFormat = "$input attr-dict `:` type($input)";
+}
+def FirstOp : Project<"first">;
+def SecondOp : Project<"second">;
 #endif

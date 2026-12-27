@@ -1,0 +1,29 @@
+full
+try clamp -> arith
+failed to legalize operation 'my.opaque_clamp'
+
+partial
+try clamp -> arith
+insert arith.constant
+insert arith.constant
+insert arith.maxsi
+insert arith.minsi
+kept my.opaque_clamp
+
+analysis
+try clamp -> arith
+insert arith.constant
+insert arith.constant
+insert arith.maxsi
+insert arith.minsi
+analysis my.clamp yes
+analysis my.opaque_clamp no
+analysis func.return yes
+analysis func.func yes
+analysis builtin.module yes
+
+recursive
+(no attempts)
+
+partial without clamp
+failed to legalize operation 'my.clamp' that was explicitly marked illegal

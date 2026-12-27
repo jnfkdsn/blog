@@ -1,3 +1,3 @@
 # MLIR 实验
 
-[构造、检查与执行](./ir-construction/README.md)从对象到 CPU，涉及传统编译课的树和普通图。[修改标量编译器](./scalar-compiler/README.md)接着改写这两种控制流，跟踪规则与分析，保留新的分支作为独立实践。[定义方言](./scalar-compiler/dialect/README.md)用同一个驱动读取新操作，查上界、改写比较并验证 CPU 返回值。[分析与变换](./scalar-compiler/analysis/README.md)把上界传过块、区域与调用，再用它消去比较。[缓冲化](./bufferization/README.md)只需要 `mlir-opt` 与一份输入。
+[构造、检查与执行](./ir-construction/README.md)从对象到 CPU，涉及传统编译课的树和普通图。[修改标量编译器](./scalar-compiler/README.md)接着改写这两种控制流，跟踪规则与分析，保留新的分支作为独立实践。[定义方言](./scalar-compiler/dialect/README.md)用同一个驱动读取新操作，查上界、改写比较并验证 CPU 返回值。[分析与变换](./scalar-compiler/analysis/README.md)把上界传过块、区域与调用，再用它消去比较。[跨方言转换](./scalar-compiler/conversion/README.md)从同一份源文件生成两版共享库，检查调用与事件。[缓冲化](./bufferization/README.md)只需要 `mlir-opt` 与一份输入。

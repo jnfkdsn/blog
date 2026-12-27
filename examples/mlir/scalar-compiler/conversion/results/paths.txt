@@ -1,0 +1,36 @@
+direct
+try limit -> arith
+read original=!my.range<-4, 7> adaptor=i32
+insert arith.constant
+insert arith.constant
+insert arith.maxsi
+insert arith.minsi
+
+staged
+try limit -> clamp
+try clamp -> arith
+read original=!my.range<-4, 7> adaptor=i32
+insert my.clamp
+insert arith.constant
+insert arith.constant
+insert arith.maxsi
+insert arith.minsi
+
+try
+try limit -> opaque_clamp
+try limit -> arith
+read original=!my.range<-4, 7> adaptor=i32
+insert arith.constant
+insert arith.constant
+insert arith.maxsi
+insert arith.minsi
+
+blocked
+try limit -> opaque_clamp
+failed to legalize operation 'my.limit'
+limits=1 path=direct limit_attempts=1
+limits=1 path=try limit_attempts=2
+limits=8 path=direct limit_attempts=8
+limits=8 path=try limit_attempts=16
+limits=32 path=direct limit_attempts=32
+limits=32 path=try limit_attempts=64

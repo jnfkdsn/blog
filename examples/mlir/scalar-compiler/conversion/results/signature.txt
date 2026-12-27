@@ -1,0 +1,7 @@
+inspect new-arity=5 identity-last legal=1
+  0 i1 -> [0,1)
+  1 !my.range<-4, 7> -> [1,2)
+  2 tuple<> -> dropped
+  3 tuple<i32, i32> -> [2,4)
+  4 index -> [4,5)
+other rejected, identity-last legal=1

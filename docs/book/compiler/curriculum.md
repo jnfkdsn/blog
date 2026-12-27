@@ -2441,64 +2441,101 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-mlir-5" class="outline-topic"><span>跨方言转换</span><a href="#course-mlir">回到课首 ↑</a></p>
 
 <details id="chapter-mlir-27" class="outline-chapter" data-keys="conversion、dialect conversion、方言转换">
-<summary><span>27</span><strong>目标合法性与操作改写</strong><small>可参阅</small></summary>
+<summary><span>27</span><strong>目标合法性与操作改写</strong><small>正文</small></summary>
 <p class="chapter-points">给限幅选择合法目标及展开式 · 静态、动态、未知与递归合法性 · 部分、完整与分析转换分别能声称什么 · 模式看到的原操作与 adaptor · 一个模式成功而全局仍失败 · 操作与值的两份记录</p>
+
+- 正文　[转换目标与操作合法性](../../book/courses/mlir/conversion/target.md)
+- 正文　[从限幅语义构造转换模式](../../book/courses/mlir/conversion/pattern.md)
+- 正文　[部分转换、完整转换与分析转换](../../book/courses/mlir/conversion/modes.md)
 
 参阅　[Dialect Conversion：操作转换与目标合法性](../../notes/compile/mlir/compiler/conversion/operation_conversion.md)
 
 </details>
 
 <details id="chapter-mlir-28" class="outline-chapter" data-keys="typeconverter">
-<summary><span>28</span><strong>类型转换与签名</strong><small>可参阅</small></summary>
+<summary><span>28</span><strong>类型转换与签名</strong><small>正文</small></summary>
 <p class="chapter-points">范围类型变为裸整数时承诺去了哪里 · TypeConverter 的规则顺序、拒绝和恒等映射 · 零、一、多结果映射 · SignatureConversion 对应入口块、形参与返回列表 · 何时需要包装调用</p>
+
+- 正文　[范围类型的整数表示与值域保证](../../book/courses/mlir/conversion/range.md)
+- 正文　[TypeConverter 的规则顺序与转换失败](../../book/courses/mlir/conversion/rules.md)
+- 正文　[函数签名转换与参数位置映射](../../book/courses/mlir/conversion/signature.md)
 
 参阅　[类型转换与函数签名](../../notes/compile/mlir/compiler/conversion/type_conversion.md)
 
 </details>
 
 <details id="chapter-mlir-29" class="outline-chapter" data-keys="">
-<summary><span>29</span><strong>跨越调用、分支与区域的类型转换</strong><small>可参阅</small></summary>
+<summary><span>29</span><strong>跨越调用、分支与区域的类型转换</strong><small>正文</small></summary>
 <p class="chapter-points">沿函数定义、调用者和 return 追踪同一分量 · 同步普通块、跳转实参和后继参数 · 对照区域出口与父操作结果 · 改一端的诊断，index 与目标位宽的关系</p>
+
+- 正文　[函数定义、调用与返回的同步转换](../../book/courses/mlir/conversion/calls.md)
+- 正文　[块签名与分支实参的逐边转换](../../book/courses/mlir/conversion/edges.md)
+- 正文　[区域结果转换与条件执行的保持](../../book/courses/mlir/conversion/regions.md)
+- 正文　[index 的目标位宽与外部调用约定](../../book/courses/mlir/conversion/index-width.md)
 
 参阅　[调用与区域边界转换](../../notes/compile/mlir/compiler/conversion/boundaries.md)
 
 </details>
 
 <details id="chapter-mlir-30" class="outline-chapter" data-keys="materialization">
-<summary><span>30</span><strong>混合表示与物化</strong><small>可参阅</small></summary>
+<summary><span>30</span><strong>混合表示与物化</strong><small>正文</small></summary>
 <p class="chapter-points">新生产者同时服务新旧消费者 · 源物化、目标物化及所见类型 · 还未兑现的转换为何能暂存 · 判别可以消解的一对往返和必须生成的真实计算 · 从残留 cast 找到缺口</p>
+
+- 正文　[旧操作数与适配器中的新值](../../book/courses/mlir/conversion/adaptor.md)
+- 正文　[源物化与目标物化的方向](../../book/courses/mlir/conversion/material.md)
+- 正文　[未实现的转换与真实计算](../../book/courses/mlir/conversion/casts.md)
+- 正文　[完整转换之后为什么仍有范围类型](../../book/courses/mlir/conversion/closure.md)
 
 参阅　[混合表示与边界衔接](../../notes/compile/mlir/compiler/conversion/materialization.md)
 
 </details>
 
 <details id="chapter-mlir-31" class="outline-chapter" data-keys="一对多转换">
-<summary><span>31</span><strong>一对多类型转换与分量传递</strong><small>可参阅</small></summary>
+<summary><span>31</span><strong>一对多类型转换与分量传递</strong><small>正文</small></summary>
 <p class="chapter-points">从 pair 到两项的表示关系和位置次序 · 记录旧操作数对应的新范围 · 重复提取与跨调用传递 · 再加入带分支的使用者逐边核对 · 用相同类型的两个分量构造顺序错误</p>
+
+- 正文　[一个 SSA 结果怎样替换成一组值](../../book/courses/mlir/conversion/pieces.md)
+- 正文　[二元组跨调用与汇合块的分量次序](../../book/courses/mlir/conversion/route.md)
+- 正文　[零分量转换与同型分量错位](../../book/courses/mlir/conversion/arity.md)
 
 参阅　[一个值到多个值的转换](../../notes/compile/mlir/compiler/conversion/one_to_many.md)
 
 </details>
 
 <details id="chapter-mlir-32" class="outline-chapter" data-keys="">
-<summary><span>32</span><strong>方言转换驱动器的搜索与回退</strong><small>可参阅</small></summary>
+<summary><span>32</span><strong>方言转换驱动器的搜索与回退</strong><small>正文</small></summary>
 <p class="chapter-points">合法化图、中间操作和递归边界 · 跟踪一条候选失败后的备选路径 · 哪些改动立即可见、哪些延后应用 · IR 恢复、外部副作用与备选路径的尝试成本 · 对照分析模式、调试记录与版本</p>
+
+- 正文　[合法化图与转换模式的候选排序](../../book/courses/mlir/conversion/graph.md)
+- 正文　[候选失败后的回退与延迟替换](../../book/courses/mlir/conversion/rollback.md)
+- 正文　[转换日志、监听器与分析模式的副本](../../book/courses/mlir/conversion/trace.md)
 
 参阅　[复杂转换路径与框架行为](../../notes/compile/mlir/compiler/conversion/advanced.md)
 
 </details>
 
 <details id="chapter-mlir-33" class="outline-chapter" data-keys="">
-<summary><span>33</span><strong>表示关系与转换的语义正确性</strong><small>可参阅</small></summary>
+<summary><span>33</span><strong>表示关系与转换的语义正确性</strong><small>正文</small></summary>
 <p class="chapter-points">从值对应扩展到块、函数参数与返回 · 比较直接降低和经中间层降低 · 分量错位仍通过验证，为什么加法不够、减法能区分 · 从调用者可见行为推导包装层责任 · 独立参照与有限测试的边界</p>
+
+- 正文　[用表示关系证明两条降低路径](../../book/courses/mlir/conversion/relation.md)
+- 正文　[沿每条可达入边证明分量对应](../../book/courses/mlir/conversion/simulation.md)
+- 正文　[为转换错误选择能区分实现的调用者](../../book/courses/mlir/conversion/observer.md)
 
 参阅　[一个值到多个值的转换](../../notes/compile/mlir/compiler/conversion/one_to_many.md)
 
 </details>
 
 <details id="chapter-mlir-34" class="outline-chapter" data-keys="标量编译器">
-<summary><span>34</span><strong>从自定义方言到可调用的标量编译器</strong><small>规划中</small></summary>
+<summary><span>34</span><strong>从自定义方言到可调用的标量编译器</strong><small>正文</small></summary>
 <p class="chapter-points">把受限前端、限幅定义、分析、改写和合法化接入同一个工具 · 选择两处观察点记录剩余承诺 · 指定整数边界和外部符号，把 LLVM 方言翻译并链接到宿主 · 同时比较优化版、保守版和独立源语义 · 禁用一项注册、换一个调用者，定位第一个分歧</p>
+
+- 正文　[从源程序的条件赋值识别限幅](../../book/courses/mlir/conversion/front.md)
+- 正文　[合流处的范围证明与保守编译](../../book/courses/mlir/conversion/decision.md)
+- 正文　[限幅展开、外部库调用与返回值摘要](../../book/courses/mlir/conversion/library.md)
+- 正文　[从 LLVM 方言到可调用的共享库](../../book/courses/mlir/conversion/delivery.md)
+- 正文　[用外部事件定位返回值相同的误编译](../../book/courses/mlir/conversion/events.md)
+- 正文　[独立实践　为同一函数交付两种调用接口](../../book/courses/mlir/conversion/practice.md)
 
 </details>
 

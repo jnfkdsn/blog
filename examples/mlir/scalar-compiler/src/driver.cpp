@@ -11,11 +11,17 @@ void registerMy(mlir::DialectRegistry &);
 #ifdef COURSE_WITH_FLOW
 void registerFlow(mlir::DialectRegistry &);
 #endif
+#ifdef COURSE_WITH_CONVERSION
+void registerConversionLessons();
+#endif
 void registerDirect();
 void registerPattern();
 void registerChecks();
 
 int main(int argc, char **argv) {
+#ifdef COURSE_WITH_CONVERSION
+  registerConversionLessons();
+#endif
   registerDirect();
   registerPattern();
   registerChecks();

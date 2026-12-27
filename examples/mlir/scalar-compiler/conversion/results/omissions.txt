@@ -1,0 +1,4 @@
+call  failed to legalize operation 'func.call'
+return  failed to legalize operation 'func.return'
+branch  failed to legalize operation 'cf.br'
+region  failed to legalize operation 'scf.if'

@@ -1,0 +1,13 @@
+fn decide(c: bool, x: i32) -> i32 {
+    var t: i32 = outside(x)
+    if t < 0 { t = 0 }
+    if t > 99 { t = 99 }
+    if c {
+        t = outside(t)
+        if t < 0 { t = 0 }
+        if t > 7 { t = 7 }
+    }
+    if t < 100 { return outside(t) }
+    outside(404)
+    return t
+}

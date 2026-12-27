@@ -1,0 +1,27 @@
+user
+try limit -> arith
+insert func.return
+insert func.return
+insert arith.constant
+insert arith.constant
+insert arith.maxsi
+insert arith.minsi
+insert func.call
+source i32 -> !my.range<-4, 7>
+insert my.limit
+source i32 -> !my.range<-4, 7>
+insert my.limit
+
+analysis  failed to legalize unresolved materialization from ('i32') to ('!my.range<-4, 7>') that remained live after conversion
+full  failed to legalize unresolved materialization from ('i32') to ('!my.range<-4, 7>') that remained live after conversion
+def
+read original=!my.range<-4, 7> adaptor=i32
+read original=!my.range<-4, 7> adaptor=i32
+insert func.return
+insert func.return
+insert func.call
+target !my.range<-4, 7> -> i32
+insert my.as_int
+
+analysis  failed to legalize unresolved materialization from ('!my.range<-4, 7>') to ('i32') that remained live after conversion
+full  failed to legalize unresolved materialization from ('!my.range<-4, 7>') to ('i32') that remained live after conversion

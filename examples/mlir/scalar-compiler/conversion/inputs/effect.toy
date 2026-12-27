@@ -1,0 +1,8 @@
+fn effect(c: bool, x: i32) -> i32 {
+    if x < 0 { x = 0 }
+    if x > 99 {
+        outside(x)
+        x = 99
+    }
+    return x
+}

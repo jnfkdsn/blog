@@ -457,6 +457,14 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'analysis/edges', 'analysis/regions', 'analysis/carry', 'analysis/calls', 'analysis/contexts',
     'analysis/cse', 'analysis/read-cse', 'analysis/elimination', 'analysis/motion',
     'analysis/proof', 'analysis/minimum', 'analysis/precision', 'analysis/consumer', 'analysis/stale', 'analysis/lowering', 'analysis/practice',
+    'conversion/target', 'conversion/pattern', 'conversion/modes',
+    'conversion/range', 'conversion/rules', 'conversion/signature',
+    'conversion/calls', 'conversion/edges', 'conversion/regions', 'conversion/index-width',
+    'conversion/adaptor', 'conversion/material', 'conversion/casts', 'conversion/closure',
+    'conversion/pieces', 'conversion/route', 'conversion/arity',
+    'conversion/graph', 'conversion/rollback', 'conversion/trace',
+    'conversion/relation', 'conversion/simulation', 'conversion/observer',
+    'conversion/front', 'conversion/decision', 'conversion/library', 'conversion/delivery', 'conversion/events', 'conversion/practice',
   ])
   assert(!pages.has('notes/compile/mlir/core/effects.md'))
   order('program-analysis', [
