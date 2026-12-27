@@ -1,0 +1,19 @@
+Cuda compilation tools, release 12.4, V12.4.131
+sm_89
+/*0180*/                   LDGSTS.E.BYPASS.128 [R7], [R2.64];
+/*0190*/                   LDGSTS.E.BYPASS.128 [R7+0x800], [R4.64];
+/*01a0*/                   LDGDEPBAR;
+/*01d0*/                   DEPBAR.LE SB0, 0x0;
+/*01e0*/                   BAR.SYNC.DEFER_BLOCKING 0x0;
+sm_90a
+/*00f0*/                   SYNCS.EXCH.64 URZ, [UR4], UR6;
+/*0120*/                   DEPBAR.LE SB1, 0x0;
+/*0140*/                   BAR.SYNC.DEFER_BLOCKING 0x0;
+/*01e0*/                   SYNCS.ARRIVE.TRANS64.ART0 R8, [R13+URZ], R8;
+/*0200*/                   SYNCS.PHASECHK.TRANS64.TRYWAIT P0, [R13+URZ], R9;
+/*0370*/                   SYNCS.PHASECHK.TRANS64.TRYWAIT P0, [R13+URZ], R9;
+/*0490*/                   UTMALDG.2D [UR4], [UR8];
+/*04e0*/                   SYNCS.ARRIVE.TRANS64 R8, [R13+URZ], R8;
+/*0500*/                   SYNCS.PHASECHK.TRANS64.TRYWAIT P0, [R13+URZ], R9;
+/*0670*/                   SYNCS.PHASECHK.TRANS64.TRYWAIT P0, [R13+URZ], R9;
+NVIDIA GeForce RTX 4060 Laptop GPU: matched 2048 uint16 words

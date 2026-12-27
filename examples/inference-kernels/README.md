@@ -1,4 +1,4 @@
-# 大模型推理算子与 GPU 优化 · 第 1–39 章
+# 大模型推理算子与 GPU 优化 · 第 1–42 章
 
 解压后进入 `examples/inference-kernels`。起步只需 Python 3.10 或更高版本，下面的命令都在这个目录运行。计时和机器码是各自条件下的记录。
 
@@ -395,6 +395,68 @@ python3 sides.py "$DUMP_LAYOUT/quality.json" > "$DUMP_LAYOUT/sides.json"
 ```
 
 `quality.py` 用 3900 批选择回退层。直接查表用 3901–3904，两级查表用 4931–4935。前者全部命中后才加入后者。固定随机数的短续写只用于定位分叉。`send` 模拟部分和的数值传输，`kv` 只改变最后一行对历史的读取。`sides.py` 可单独运行，默认读随包题目。它拆分第 39 章的两侧量化和残留区，记录首批 28 层的激活码对比。`matched` 表示三个重复路径的逐题摘要是否与输入记录完全一致。重新运行后，用 `python3 read.py "$DUMP_LAYOUT"` 检查新记录，需先完成全部采集并保留 `ncu/counts.json`。同一版本在不同设备、驱动或执行顺序下也可能选出不同的层或词元。
+
+## 第 40–42 章的换批、硬件需求与算子替换
+
+在 `examples/inference-kernels` 下进入 `capstone`。前两条命令只用 Python 标准库，第三条只改变估算使用的显存速率，不会调整设备。
+
+```bash
+cd capstone
+python3 forecast.py
+python3 read.py
+python3 read.py --dram 2
+```
+
+`forecast.py` 给出新形状的计划和热态瓶颈预测。`read.py` 使用 `results` 的静态记录。配对行依次为默认和候选的中位微秒数、逐对节省的中位数、候选较快的对数及总对数。流水例子的时间单位为周期，统计里的带宽使用十进制 GB/s，容量使用 MiB。
+
+### 从真实设备重新采集
+
+采集设备为 24 SM 的 RTX 4060 Laptop，PyTorch 2.9.0+cu126，Triton 3.5.0，FlashInfer 0.5.2，Transformers 4.57.3。策略与计划解读针对这一版本的 FA2 和本机 SM 数。换卡须重新推算段宽、任务容量及图模式约束，程序有针对本例的断言。不要把这些断言当成跨设备规格。Python 程序将新记录写进 `../runs/capstone`，可设置 `CAP_OUT` 指定其他目录。采集前停下其他主要 GPU 负载。
+
+```bash
+python3 trees.py
+python3 sweep.py
+python3 skew.py
+python3 hardware.py
+python3 window.py
+python3 holdout.py
+python3 balance.py
+```
+
+`holdout.py` 与模型实验只在输出目录重建 Python 计划副本和差异，原生内核仍来自本机安装包。需要能够读取该版本的 Python 源文件。先在已知形状上校准，再看预留批的结果。`balance.py` 是追加的页数分布对照，没有用于制定预测。
+
+CUDA 搬运示例单独使用 Toolkit 12.4 的实验接口。在装备相关工具链的主机执行 `python3 compile_page.py ../runs/page` 可离线编译 SM89 和 SM90a，保存反汇编和指令节选。只在目标匹配且能链接驱动库时加 `--run 89` 或 `--run 90a`。作者只在 SM89 执行了设备检查。WSL 链接时若找不到 `libcuda.so`，可把 `/usr/lib/wsl/lib` 加入 `LIBRARY_PATH`。
+
+`results/loops.txt` 是固定归约的加载、加法及交换指令和 FA2 特化的矩阵指令。`read.py` 按这次布局在 CPU 上重建 128 个线程的归约，并按段宽与 64 位置步长复算三组计数文件。若要核对本机产物，给 `python3 specialize.py` 依次传入第二遍 `_sum.ptx`（同目录有 `_sum.cubin`）和 FlashInfer 的 BF16、128 维、无滑窗分页前向共享库路径。可以在 `TRITON_CACHE_DIR` 中按八条 `ld.global.v4.b32` 找到第二遍。FlashInfer 0.5.2 的库名以 `batch_prefill_with_kv_cache_dtype_q_bf16` 开头，本例用 `posenc_0`、`use_swa_False`、`use_logits_cap_False`、`f16qk_False`。静态提取器针对本机 SM89 的循环地址，编译器改变后需对照自己的分支目标重新定位。
+
+### 两轮写入、逐层干预与整轮测量
+
+沿用前面 Qwen3-1.7B 的 `Q3` 本地目录与《大模型推理原理》工程。两个压缩包各自的 `examples` 目录需要放在同一层合并，或者直接将 `XFER` 改为后者的 `transfer` 绝对路径。本组不需要 SmolLM2。作者环境中最重的校验预检 5900 MiB 空闲显存，实际峰值取决于安装环境。输入是周期性词元，后继按预定编号送入。
+
+```bash
+export XFER="$(realpath ../../inference-systems/transfer)"
+python3 rounds.py old
+python3 rounds.py new
+python3 delivery.py
+python3 delivery.py repeat
+python3 addresses.py
+```
+
+`old` 为第 22 章两条请求逐层换入历史，`new` 核对第 42 章的六条请求。`delivery.py` 每次启动一个新进程，分别保留两个文件，包含准备、图重放、真实交付与独立投影汇合。`addresses.py` 另备 28 份地址不同、内容相同的池。它们都需要本机权重。
+
+### 可选的计数器复查
+
+需要有硬件计数权限的 Nsight Compute。下面三行依次采集普通调用、48 次图内调用和 28 次轮换地址读取。最后一组需要上述两份工程与权重。计数与独立计时分开执行，重复采集请选择新的报告目录。
+
+```bash
+python3 hardware.py --counts ../runs/counts40
+python3 window.py --counts ../runs/window40
+python3 hardware.py --counts ../runs/ring40 --ring
+python3 read.py --results ../runs/capstone
+cd ..
+```
+
+最后的复算需要前面的全部 JSON 记录。`--results` 指向的目录若没有 `loops.txt`，程序会提示并使用随包的 SM89 静态指令节选。要改用自己编译的版本，可将 `specialize.py` 的标准输出重定向到该目录下的 `loops.txt`。没有设备或计数权限时直接运行开头的两条离线命令即可。
 
 ## 在 GPU 上重做
 

@@ -1,0 +1,36 @@
+{
+  "env": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "sms": 24,
+    "cc": [
+      8,
+      9
+    ],
+    "cuda": "12.6",
+    "torch": "2.9.0+cu126",
+    "fa": "0.5.2"
+  },
+  "calls": 48,
+  "counts": {
+    "auto": {
+      "dram__bytes_read.sum": 90982656,
+      "dram__bytes_write.sum": 26361344,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 39568896,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 36864,
+      "lts__t_sectors_op_read.sum": 39875172,
+      "lts__t_sectors_op_write.sum": 164520,
+      "sm__ctas_launched.sum": 2304,
+      "sm__inst_executed_pipe_tensor.sum": 5170176
+    },
+    "six": {
+      "dram__bytes_read.sum": 52939520,
+      "dram__bytes_write.sum": 15274624,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 39959424,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 219264,
+      "lts__t_sectors_op_read.sum": 39471445,
+      "lts__t_sectors_op_write.sum": 309227,
+      "sm__ctas_launched.sum": 8832,
+      "sm__inst_executed_pipe_tensor.sum": 5322240
+    }
+  }
+}

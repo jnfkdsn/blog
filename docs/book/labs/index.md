@@ -206,6 +206,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 在 `precision` 目录运行 `python3 formats.py` 和 `python3 read.py`，检查 [Marlin 的解包](../courses/inference-kernels/precision/marlin.md)、[两位历史的读取时间](../courses/inference-kernels/precision/decode.md)和 [Qwen3 的逐层对照](../courses/inference-kernels/precision/layer.md)。试着[在存储预算内选择精度](../courses/inference-kernels/precision/practice.md)。
 
+在 `capstone` 运行 `python3 forecast.py` 和 `python3 read.py`，复算[批次变化](../courses/inference-kernels/capstone/batch.md)、[显存带宽估计](../courses/inference-kernels/capstone/model.md)和 [28 层的配对计时](../courses/inference-kernels/capstone/delivery.md)。最后[独立检验一次算子替换](../courses/inference-kernels/capstone/practice.md)。
+
 <LabEntry name="inference-kernels" />
 
 ## 编译系统与硬件专题

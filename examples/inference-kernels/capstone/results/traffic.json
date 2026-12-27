@@ -1,0 +1,76 @@
+{
+  "env": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "sms": 24,
+    "cc": [
+      8,
+      9
+    ],
+    "cuda": "12.6",
+    "torch": "2.9.0+cu126",
+    "fa": "0.5.2"
+  },
+  "calls": 8,
+  "counts": {
+    "3073-auto": {
+      "dram__bytes_read.sum": 16655744,
+      "dram__bytes_write.sum": 5089152,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 3399936,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 6144,
+      "lts__t_sectors_op_read.sum": 3462339,
+      "lts__t_sectors_op_write.sum": 6445,
+      "sm__ctas_launched.sum": 384,
+      "sm__inst_executed_pipe_tensor.sum": 456192
+    },
+    "3073-six": {
+      "dram__bytes_read.sum": 18094336,
+      "dram__bytes_write.sum": 3063936,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 3465024,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 36544,
+      "lts__t_sectors_op_read.sum": 3552688,
+      "lts__t_sectors_op_write.sum": 20991,
+      "sm__ctas_launched.sum": 1472,
+      "sm__inst_executed_pipe_tensor.sum": 481536
+    },
+    "6145-auto": {
+      "dram__bytes_read.sum": 31948544,
+      "dram__bytes_write.sum": 9745152,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 6594816,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 6144,
+      "lts__t_sectors_op_read.sum": 6772014,
+      "lts__t_sectors_op_write.sum": 6452,
+      "sm__ctas_launched.sum": 384,
+      "sm__inst_executed_pipe_tensor.sum": 861696
+    },
+    "6145-six": {
+      "dram__bytes_read.sum": 66423296,
+      "dram__bytes_write.sum": 21233536,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 6659904,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 36544,
+      "lts__t_sectors_op_read.sum": 6831755,
+      "lts__t_sectors_op_write.sum": 21022,
+      "sm__ctas_launched.sum": 1472,
+      "sm__inst_executed_pipe_tensor.sum": 887040
+    },
+    "12289-auto": {
+      "dram__bytes_read.sum": 419756416,
+      "dram__bytes_write.sum": 35839104,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 12984576,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 6144,
+      "lts__t_sectors_op_read.sum": 13356326,
+      "lts__t_sectors_op_write.sum": 91272,
+      "sm__ctas_launched.sum": 384,
+      "sm__inst_executed_pipe_tensor.sum": 1672704
+    },
+    "12289-six": {
+      "dram__bytes_read.sum": 418700800,
+      "dram__bytes_write.sum": 29605504,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 13049664,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_st.sum": 36544,
+      "lts__t_sectors_op_read.sum": 13194002,
+      "lts__t_sectors_op_write.sum": 22080,
+      "sm__ctas_launched.sum": 1472,
+      "sm__inst_executed_pipe_tensor.sum": 1698048
+    }
+  }
+}

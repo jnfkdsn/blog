@@ -4688,20 +4688,40 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 <p id="topic-inference-kernels-10" class="outline-topic"><span>在新负载和新设备上检验优化</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
 
 <details id="chapter-inference-kernels-40" class="outline-chapter" data-keys="">
-<summary><span>40</span><strong>批次不变性与浮点归约的可复现性</strong><small>规划中</small></summary>
+<summary><span>40</span><strong>批次不变性与浮点归约的可复现性</strong><small>正文</small></summary>
 <p class="chapter-points">同批重复、变批对齐与跨平台容差 · 固定分段、树形归约和原子更新 · 接续第 22 章的交叉替换，定位第一处层间偏差与后继分布变化 · 逐层排除索引错误 · 确定性实现的代价</p>
+
+- 正文　[批次不变性要求哪些计算结果保持不变](../../book/courses/inference-kernels/capstone/invariance.md)
+- 正文　[浮点归约树的误差界与原子累加的顺序](../../book/courses/inference-kernels/capstone/tree.md)
+- 正文　[分页注意力的分段策略怎样改变换批结果](../../book/courses/inference-kernels/capstone/batch.md)
+- 正文　[从注意力位差定位到下一轮读取的 KV Cache](../../book/courses/inference-kernels/capstone/localize.md)
+- 正文　[缓存扰动如何经 BF16 词表投影改变概率](../../book/courses/inference-kernels/capstone/margin.md)
 
 </details>
 
 <details id="chapter-inference-kernels-41" class="outline-chapter" data-keys="">
-<summary><span>41</span><strong>从内核访存与流水推导硬件需求</strong><small>规划中</small></summary>
+<summary><span>41</span><strong>从内核访存与流水推导硬件需求</strong><small>正文</small></summary>
 <p class="chapter-points">分层流量、资源时序与实测上限 · 只改一个硬件参数的敏感性分析 · 另一代 GPU 或另一种加速器的指令、布局与回退 · 硬件预测怎样被推翻</p>
+
+- 正文　[从一轮解码反推并行度、带宽与计算吞吐](../../book/courses/inference-kernels/capstone/demand.md)
+- 正文　[用硬件计数区分逻辑读取、L2 请求与显存流量](../../book/courses/inference-kernels/capstone/traffic.md)
+- 正文　[硬件参数敏感性分析与性能预测的反证](../../book/courses/inference-kernels/capstone/model.md)
+- 正文　[从搬运延迟与消费间隔推导流水缓冲容量](../../book/courses/inference-kernels/capstone/pipeline.md)
+- 正文　[同一页键值在 Ada 与 Hopper 上怎样搬入共享内存](../../book/courses/inference-kernels/capstone/tma.md)
 
 </details>
 
 <details id="chapter-inference-kernels-42" class="outline-chapter" data-keys="">
-<summary><span>42</span><strong>替换一个推理算子并验证整层与整轮收益</strong><small>规划中</small></summary>
+<summary><span>42</span><strong>替换一个推理算子并验证整层与整轮收益</strong><small>正文</small></summary>
 <p class="chapter-points">在未调过的形状上预报分派和瓶颈 · 在实验副本改库的分段决策或自写内核的工作划分 · 保持历史和输出要求不变 · 计入计划与转换 · 用多流依赖与关键路径判断整层和整轮是否值得采用</p>
+
+- 正文　[从请求长度分布预测分页注意力的分段收益](../../book/courses/inference-kernels/capstone/forecast.md)
+- 正文　[在 FlashInfer 的计划入口替换分段决策](../../book/courses/inference-kernels/capstone/patch.md)
+- 正文　[检查分页输出、归一化常数和后继状态](../../book/courses/inference-kernels/capstone/acceptance.md)
+- 正文　[从热态内核到整层和整轮的配对计时](../../book/courses/inference-kernels/capstone/delivery.md)
+- 正文　[跨层切换 KV Cache 地址如何削弱分段收益](../../book/courses/inference-kernels/capstone/addresses.md)
+- 正文　[多流执行中的完成事件与关键路径转移](../../book/courses/inference-kernels/capstone/join.md)
+- 阶段实践八　[在未见过的请求分布上决定是否替换一个算子](../../book/courses/inference-kernels/capstone/practice.md)
 
 </details>
 

@@ -46,6 +46,8 @@ MoE 从[一次 Top-k 选择](../courses/inference-kernels/moe/routes.md)出发�
 
 低精度专题沿[四位权重的打包顺序](../courses/inference-kernels/precision/packing.md)追到[实际矩阵指令](../courses/inference-kernels/precision/mma.md)，再用[逐层替换和查表任务](../courses/inference-kernels/precision/scores.md)判断哪些数值差异会影响结果。
 
+最后用[同一条请求的换批对照](../courses/inference-kernels/capstone/batch.md)追查浮点差异，再从[硬件计数](../courses/inference-kernels/capstone/traffic.md)回到[替换分页注意力后的整轮交付](../courses/inference-kernels/capstone/delivery.md)。
+
 ## 换一条入口
 
 - **想拆开一层网络**　从[一次前向](../courses/workloads/decoder/forward.md)追踪一行输入。再看[旋转位置嵌入](../courses/language-models/transformer/position.md)怎样改变注意力打分，以及 [RMSNorm](../courses/language-models/transformer/residual.md)怎样调整残差流。
