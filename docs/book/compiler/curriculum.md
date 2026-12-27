@@ -4511,28 +4511,50 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 <p id="topic-inference-kernels-8" class="outline-topic"><span>MoE 路由与专家矩阵乘法</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
 
 <details id="chapter-inference-kernels-31" class="outline-chapter" data-keys="">
-<summary><span>31</span><strong>从 Top-k 路由构造专家输入</strong><small>规划中</small></summary>
+<summary><span>31</span><strong>从 Top-k 路由构造专家输入</strong><small>正文</small></summary>
 <p class="chapter-points">路由对的计数、前缀和与散布 · 一条输入的多个副本 · 空专家与尾部对齐 · 逆置换、门控权重和确定性合并</p>
+
+- 正文　[MoE 的一次 Top-k 选择怎样变成多行矩阵输入](../../book/courses/inference-kernels/moe/routes.md)
+- 正文　[从专家计数到 GPU 上的分派表](../../book/courses/inference-kernels/moe/scatter.md)
+- 正文　[逆置换能恢复分派顺序，怎样再合成一行输出](../../book/courses/inference-kernels/moe/combine.md)
 
 </details>
 
 <details id="chapter-inference-kernels-32" class="outline-chapter" data-keys="">
-<summary><span>32</span><strong>专家负载分布与 Grouped GEMM 的并行度</strong><small>规划中</small></summary>
+<summary><span>32</span><strong>专家负载分布与 Grouped GEMM 的并行度</strong><small>正文</small></summary>
 <p class="chapter-points">有效行、预留容量与实际计算块 · 固定填充、分组调度和块稀疏表示 · 负载偏斜、整波与长尾 · 从路由直方图预测工作分配</p>
 <p class="chapter-points"><b>设计任务调度器</b>　静态映射 · 持久线程块与动态领取 · 任务粒度、领取代价和最后一个专家的完工时间 · 从任务记录核对长尾</p>
+
+- 正文　[Grouped GEMM 的计算块数怎样取决于专家负载](../../book/courses/inference-kernels/moe/tiles.md)
+- 正文　[固定容量、变长分组与 MegaBlocks 的块稀疏乘法](../../book/courses/inference-kernels/moe/sparse.md)
+- 正文　[持久线程块怎样分配专家矩阵任务](../../book/courses/inference-kernels/moe/workers.md)
+- 正文　[从 CUDA 任务记录定位最后完成的专家](../../book/courses/inference-kernels/moe/trace.md)
 
 </details>
 
 <details id="chapter-inference-kernels-33" class="outline-chapter" data-keys="deepgemm">
-<summary><span>33</span><strong>DeepGEMM 的分组布局与设备调度</strong><small>规划中</small></summary>
+<summary><span>33</span><strong>DeepGEMM 的分组布局与设备调度</strong><small>正文</small></summary>
 <p class="chapter-points"><b>读一个 FP8 分组内核</b>　编码、分组尺度和累加语义 · 连续、前缀和与掩码布局 · 尺度与操作数地址</p>
 <p class="chapter-points"><b>调度与选型</b>　实际行数和预期行数 · 按块定位专家及权重 · 调度器与手写映射对照 · 无效位置、对齐约定与回退</p>
+
+- 正文　[FP8 专家矩阵乘法为什么要分组累加](../../book/courses/inference-kernels/moe/scales.md)
+- 正文　[DeepGEMM 的三种专家布局与尺度地址](../../book/courses/inference-kernels/moe/layouts.md)
+- 正文　[预期专家行数怎样影响 DeepGEMM 的内核选型](../../book/courses/inference-kernels/moe/config.md)
+- 正文　[DeepGEMM 的持久调度器如何定位下一块权重](../../book/courses/inference-kernels/moe/scheduler.md)
+- 正文　[从 TMA 搬入到 WGMMA 部分和与尾块写回](../../book/courses/inference-kernels/moe/wgmma.md)
 
 </details>
 
 <details id="chapter-inference-kernels-34" class="outline-chapter" data-keys="">
-<summary><span>34</span><strong>MoE 整层执行中的重排、融合与等待</strong><small>规划中</small></summary>
+<summary><span>34</span><strong>MoE 整层执行中的重排、融合与等待</strong><small>正文</small></summary>
 <p class="chapter-points">路由、门控投影、下投影与合并 · 同一排序能否跨两次乘法复用 · 重排和反向散布开销 · 专家批次分段到达时的就绪条件 · 交给专家并行课的输入</p>
+
+- 正文　[两次专家矩阵乘法怎样复用同一张分派表](../../book/courses/inference-kernels/moe/chain.md)
+- 正文　[同样启动 248 个线程块，为什么矩阵指令差了五成](../../book/courses/inference-kernels/moe/counters.md)
+- 正文　[显式重排与间接寻址的 MoE 整层开销](../../book/courses/inference-kernels/moe/replay.md)
+- 正文　[Qwen3.6 的两行输入如何通过 vLLM 的专家内核](../../book/courses/inference-kernels/moe/qwen.md)
+- 正文　[专家输入分批到达时，何时启动计算与交付结果](../../book/courses/inference-kernels/moe/arrival.md)
+- 阶段实践六　[在有限工作区中处理分批到达的专家输入](../../book/courses/inference-kernels/moe/practice.md)
 
 </details>
 

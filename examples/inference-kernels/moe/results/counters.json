@@ -1,0 +1,26 @@
+{
+  "calls": 8,
+  "counts": {
+    "even": {
+      "dram__bytes_read.sum": 15463040,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 2637568,
+      "lts__t_sectors_op_read.sum": 3151378,
+      "sm__ctas_launched.sum": 1984,
+      "sm__inst_executed_pipe_tensor.sum": 262144
+    },
+    "few": {
+      "dram__bytes_read.sum": 0,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 2637568,
+      "lts__t_sectors_op_read.sum": 2630019,
+      "sm__ctas_launched.sum": 1984,
+      "sm__inst_executed_pipe_tensor.sum": 262144
+    },
+    "split": {
+      "dram__bytes_read.sum": 15124224,
+      "l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum": 3690240,
+      "lts__t_sectors_op_read.sum": 4192164,
+      "sm__ctas_launched.sum": 1984,
+      "sm__inst_executed_pipe_tensor.sum": 393216
+    }
+  }
+}

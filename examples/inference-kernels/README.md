@@ -1,4 +1,4 @@
-# 大模型推理算子与 GPU 优化 · 第 1–30 章
+# 大模型推理算子与 GPU 优化 · 第 1–34 章
 
 解压后进入 `examples/inference-kernels`。起步只需 Python 3.10 或更高版本，下面的命令都在这个目录运行。计时和机器码是各自条件下的记录。
 
@@ -283,6 +283,63 @@ deactivate
 ```
 
 脚本主动指定卷积和归一化实现，分别装入 FLA 与 Transformers 的 PyTorch 递推函数，不依赖模型的自动路径探测。即使未安装快速卷积扩展，也能做此对照。输入为已知文本的前 133 个编号，比较第一层混合模块的输出和缓存，不生成文本。阶段实践另写程序，保留随书参照的独立性。
+
+## 第 31–34 章的分派、调度与专家计算
+
+先进入 `moe`。标准库即可跑前四项。`read.py` 默认读 `results`，复算两次分派的归属、GPU 任务号、分组布局、指令总数和时间中位数。`workers.json` 的每条记录由 `[工作者, SM, 本批首项, 开始, 结束]` 构成，单位纳秒，数组位置就是任务号。`layer.json` 的时间都是每次重放的微秒。`-again` 表示独立进程重测。
+
+```bash
+cd moe
+python3 route.py
+python3 schedule.py
+python3 arrival.py
+python3 read.py
+```
+
+第 32 章还可从 blog 仓库的 `examples/inference-kernels/moe` 执行 `python3 schedule.py ../../inference-systems/results/online/routes.json`。分别下载实验包时，传入《大模型推理原理》包中同名文件的实际路径。这里只用 Qwen3-30B-A3B 的既有路由重新分组，不运行模型。
+
+### 在 CPU 上复核 DeepGEMM 的选型和任务映射
+
+先看 `results/upstream.txt`。`count` 的最后两列为调度器的任务数和其中有效的 64 行矩阵片段数，`cfg` 各列为预期行数、块 M/N/K、簇 M/N、级数、预计轮数、模型评分。后面为布局、任务号、工作者、行块、列块、激活行、权重行及第 0、64 行的有效性。标成 `bad` 的六项来自把普通前缀和误传给对齐终点接口的反例，仅在主机上复算。如果需要从原始源码重新生成，使用可信的固定版本和支持 C++20 的 g++。脚本检查六个文件的摘要，去掉头部依赖，在临时目录编译主机适配程序。运行的是选型和整数映射，未模拟专用矩阵指令。
+
+```bash
+mkdir -p ../runs/moe
+rev=09e7d8e7edfb12b84042526bff814844b2c1dbbf
+curl -fL "https://codeload.github.com/deepseek-ai/DeepGEMM/tar.gz/$rev" -o ../runs/moe/dg.tar.gz
+tar -xzf ../runs/moe/dg.tar.gz -C ../runs/moe
+python3 upstream.py "../runs/moe/DeepGEMM-$rev" > ../runs/moe/upstream.txt
+diff results/upstream.txt ../runs/moe/upstream.txt
+```
+
+### 在 GPU 上复做
+
+沿用上面 vLLM 的 Mamba-2 实验环境，使用 Python 3.12、PyTorch 2.9.0+cu126、Triton 3.5.0、vLLM 0.11.2。下列命令从 `moe` 运行。本次 RTX 4060 Laptop（SM89），nvcc 12.4，Nsight Compute 2024.1.1。自编 CUDA 动态库须与当前设备和运行时相容。FP8 实验需要支持对应的 E4M3 矩阵指令。各程序有独立的显存预检，整层程序建议先留出 1.5 GiB 以上空闲。没有计数权限也能使用随包报告摘要。
+
+```bash
+mkdir -p ../runs/moe
+export VLLM_LOGGING_STREAM=ext://sys.stderr
+nvcc group.cu -O3 -arch=sm_89 -std=c++17 -Xcompiler=-fPIC --shared -o ../runs/moe/group.so
+python3 workers.py ../runs/moe/group.so > ../runs/moe/workers.json
+python3 scaled.py > ../runs/moe/scaled.json
+python3 layer.py > ../runs/moe/layer.json
+python3 counters.py --ncu ../runs/moe/ncu
+python3 counters.py --ncu ../runs/moe/ncu --library
+```
+
+`workers.py` 先核对每项 CUDA 任务，关闭记录后在各布局之间交错计时。`scaled.py` 用两组尺度比较正确和错误的 FP8 累加。`layer.py` 含手写和 vLLM 的路由分支，使用合成输入。`counters.py` 只采集第一遍矩阵乘法。默认重放手写间接路径，`--library` 改为复用 vLLM 第一次投影的实际参数。每种实现三个独立范围，各八次。`read.py` 中的网格、块高与指令数检查针对随书 SM89 和这一版库配置。`results/instructions.txt` 是该机 `cuobjdump --dump-sass` 的静态节选。重测用新目录。选 `--read` 可从已有报告重新导出，`--case` 单独指定采集项时，其他报告应已位于同一目录。
+
+### 可选的 Qwen3.6 真实模型对照
+
+这一项复用《Transformer 与现代语言模型》实验包的 `examples/language-models/experts`。在同一个 blog 检出中可直接使用下列相对路径。若分别下载实验包，将 `LM` 改成另一份实验解压后的对应目录。准备命令读取固定版本的 40 段权重（约 119 MiB），缓存放在实验目录外。已有相同缓存可跳过第一条 Python 命令。`qwen.py` 只读本地，核对哈希、两行选择、两次实际调用和残差输出。
+
+```bash
+LM=../../language-models/experts
+CACHE="$HOME/.cache/lm-experts"
+python3 "$LM/weights.py" q "$CACHE"
+python3 qwen.py "$LM" "$CACHE" > ../runs/moe/qwen.json
+```
+
+使用固定的两条提示，按全部 256 位候选计算分数。只有入选的八位和共享专家备有权重。若选择变化，程序会停止，不能借用别人的切片。结果用于核对数值和索引，不包含服务或通信时间。有限工作区的分段执行由读者另行设计。
 
 ## 在 GPU 上重做
 
