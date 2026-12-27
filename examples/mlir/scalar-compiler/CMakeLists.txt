@@ -26,3 +26,8 @@ target_link_libraries(course-opt PRIVATE MLIROptLib MLIRTransforms MLIRPass
 target_link_libraries(objects PRIVATE MLIRParser MLIRMemRefDialect
   MLIRSideEffectInterfaces MLIRRewrite MLIRIR)
 target_link_libraries(rules PRIVATE MLIRTransforms MLIRParser)
+
+option(COURSE_WITH_MY "Build the dialect and pattern experiments" OFF)
+if(COURSE_WITH_MY)
+  add_subdirectory(dialect)
+endif()

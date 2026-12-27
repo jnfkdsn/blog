@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-27 MLIR 第 15–21 章
+
+[方言实验](../mlir/scalar-compiler/dialect/README.md)使用同一套 LLVM/MLIR 20.1.8，增加 TableGen、PDLL 和 PDL 支持。`python3 check.py` 用标准库复算记录。启用 `COURSE_WITH_MY` 的构建在 `runs/dialect` 下单独生成驱动和 C++ 探针。限幅、分组、区域、比较、广播谓词与错位约束均有 CPU 对照。
+
 ## 2026-12-27 MLIR 第 9–14 章
 
 [修改标量编译器](../mlir/scalar-compiler/README.md)复用第 8 章的前端和 CPU 调用者。使用 LLVM/MLIR 20.1.8、同一构建中的 FileCheck、CPython 3.12.4 和 C++17。单线程模式用来比较匹配和缓存记录，详细改写跟踪需启用调试输出的构建。

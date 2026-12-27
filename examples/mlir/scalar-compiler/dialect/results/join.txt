@@ -1,0 +1,4 @@
+join 0 120 -> 0
+join 1 120 -> 1
+limited 0 120 -> 1
+limited 1 120 -> 1

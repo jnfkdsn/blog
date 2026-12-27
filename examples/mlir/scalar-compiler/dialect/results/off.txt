@@ -1,0 +1,4 @@
+my.clamp no-memory=1 speculate=1 dead=0 bounds=[-4,7]
+my.clamp no-memory=1 speculate=1 dead=1 bounds=[-4,7]
+my.opaque_clamp no-memory=0 speculate=0 dead=0 bounds=unknown
+my.limit no-memory=1 speculate=1 dead=1 bounds=[-4,7]

@@ -2,6 +2,8 @@
 
 从 MLIR 整包解压出的 `examples/mlir/scalar-compiler` 开始。只看输出可直接读 `results/`。构建时要保留相邻的 `../ir-construction` 和 `../../traditional`，这里复用第八章的树、生成器和 CPU 调用者，不需要先编译上一章或完成任何独立题。
 
+第 15–21 章的[方言实验](./dialect/README.md)使用相同的驱动，另在 `runs/dialect` 构建。下方的 `runs/build` 保持原有的注册表。
+
 ## 先得到一份可比较的结果
 
 实测环境为 Linux x86-64、Python 3.12、C++17、CMake、Ninja、GCC 和 LLVM/MLIR 20.1.8（llvmorg-20.1.8）。需要同一构建的头文件、库、`lib/cmake/mlir/MLIRConfig.cmake` 及 `bin` 中的 `mlir-opt`、`mlir-translate`、`llc`、`FileCheck`。若从源码构建，记得另建 FileCheck 目标。只做文本检查不用 GPU。请把第一行换成本地构建或安装前缀。

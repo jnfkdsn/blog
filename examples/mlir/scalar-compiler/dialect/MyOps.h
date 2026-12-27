@@ -1,0 +1,19 @@
+#ifndef MY_OPS_H
+#define MY_OPS_H
+#include "mlir/Bytecode/BytecodeOpInterface.h"
+#include "mlir/IR/BuiltinTypes.h"
+#include "mlir/IR/Dialect.h"
+#include "mlir/IR/OpDefinition.h"
+#include "mlir/Interfaces/SideEffectInterfaces.h"
+#include "mlir/Interfaces/ControlFlowInterfaces.h"
+#include "mlir/Interfaces/InferTypeOpInterface.h"
+#include "MyTypeInterfaces.h.inc"
+#include "MyDialect.h.inc"
+#define GET_TYPEDEF_CLASSES
+#include "MyTypes.h.inc"
+#define GET_ATTRDEF_CLASSES
+#include "MyAttrs.h.inc"
+#include "MyInterfaces.h.inc"
+#define GET_OP_CLASSES
+#include "MyOps.h.inc"
+#endif

@@ -1,0 +1,4 @@
+inferred tensor<?x4xf32> dims tensor.dim 4
+inferred tensor<0x4xf32> dims 0 4
+inferred tensor<?x?xf32> dims tensor.dim tensor.dim
+inferred tensor<?x4xf32> dims tensor.dim 4

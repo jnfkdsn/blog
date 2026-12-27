@@ -445,6 +445,13 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'rewriting/pattern', 'rewriting/fold', 'rewriting/attribution',
     'rewriting/systems', 'rewriting/confluence', 'rewriting/worklist', 'rewriting/limits',
     'rewriting/pipeline', 'rewriting/invalidation', 'rewriting/diagnosis', 'rewriting/contracts', 'rewriting/practice',
+    'dialect/clamp', 'dialect/registration', 'dialect/fields', 'dialect/verification',
+    'dialect/segments', 'dialect/nested-groups', 'dialect/properties', 'dialect/assembly',
+    'dialect/refinement', 'dialect/uniquing', 'dialect/array-storage', 'dialect/recursive-types',
+    'dialect/scope', 'dialect/region-verifier', 'dialect/guarded',
+    'dialect/traits', 'dialect/models', 'dialect/consumer', 'dialect/region-edges',
+    'dialect/inference', 'dialect/reification', 'dialect/witness', 'dialect/refinement-users',
+    'dialect/sharing', 'dialect/drr', 'dialect/pdl', 'dialect/pattern-checks', 'dialect/practice',
   ])
   assert(!pages.has('notes/compile/mlir/core/effects.md'))
   order('program-analysis', [

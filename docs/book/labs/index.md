@@ -84,6 +84,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 第 9–14 章用[同一项改写](../courses/mlir/rewriting/first-pass.md)处理这两种控制流。[标量编译器手册](../../../examples/mlir/scalar-compiler/README.md)里可以单独改一次规则，再追踪折叠和分析失效。另有[分支合流的独立实践](../courses/mlir/rewriting/practice.md)。
 
+第 15–21 章给[整数限幅](../courses/mlir/dialect/clamp.md)写一份方言定义。对照[实际调用](../../../examples/mlir/scalar-compiler/dialect/results/comparisons.txt)，检查[外部模型](../courses/mlir/dialect/consumer.md)怎样影响比较结果。[方言实验手册](../../../examples/mlir/scalar-compiler/dialect/README.md)还包括变长组、区域、形状和三种规则。[独立实践](../courses/mlir/dialect/practice.md)换用带备用值的选择。
+
 ## 模型与执行
 
 ### AI 编译通用原理 {#principles}

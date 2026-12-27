@@ -1,0 +1,11 @@
+my.add no-memory=1 speculate=1 dead=0 bounds=unknown
+my.yield no-memory=1 speculate=1 dead=0 bounds=unknown
+my.scope no-memory=1 speculate=0 dead=0 bounds=unknown
+parent -> body send=1 receive=1
+body -> parent send=1 receive=1
+my.add no-memory=1 speculate=1 dead=0 bounds=unknown
+my.yield no-memory=1 speculate=1 dead=0 bounds=unknown
+my.scope no-memory=0 speculate=0 dead=0 bounds=unknown
+parent -> body send=1 receive=1
+parent -> parent send=1 receive=1
+body -> parent send=1 receive=1

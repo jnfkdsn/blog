@@ -20,6 +20,7 @@ function copySelected(from, to) {
     const dst = join(to, entry.name.endsWith('.md') ? `${entry.name}.txt` : entry.name)
     if (entry.isDirectory()) copySelected(src, dst)
     else if (entry.isFile() && (extensions.has(extname(entry.name)) ||
+      (from === join(root, 'examples/mlir/scalar-compiler/dialect') && ['.h', '.td', '.pdll'].includes(extname(entry.name))) ||
       (src === join(root, 'examples/program-analysis/placement/llvm.sh')) ||
       (src === join(root, 'examples/program-analysis/memory/compare.sh')) ||
       (from === join(root, 'examples/program-analysis/placement/results') && ['lift.s', 'scale2.s'].includes(entry.name)) ||

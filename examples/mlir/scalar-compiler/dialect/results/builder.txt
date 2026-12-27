@@ -1,0 +1,5 @@
+built [-4,7] raw lower=4294967292 verified=1
+built [9,7] raw lower=9 verified=0
+same key=1 different key=0 payload=24,40
+first=1 repeat=1 change=0 recursive=1
+error: 'my.clamp' op requires lower <= upper

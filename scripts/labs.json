@@ -51,6 +51,12 @@
         "folder": "mlir/scalar-compiler",
         "command": "mlir-opt inputs/twice.mlir --canonicalize",
         "expect": "加零消失，余下的加法两次读取同一形参。要找出哪条规则真正命中，按手册设置 LLVM 后运行 python3 check.py，比较 results/pipeline.txt。"
+      },
+      {
+        "title": "第 15–21 章 · 把一项新语义做成方言",
+        "folder": "mlir/scalar-compiler/dialect",
+        "command": "python3 check.py",
+        "expect": "标准库复算 24 次调用。wrong 版本在上端 100 处误删比较。自行生成和执行三种版本，按手册设置 LLVM 后加 --build --compare。"
       }
     ],
     "command": "mlir-opt results/choose.mlir --convert-scf-to-cf",

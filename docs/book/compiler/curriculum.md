@@ -2277,56 +2277,91 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-mlir-3" class="outline-topic"><span>把一项新语义做成方言</span><a href="#course-mlir">回到课首 ↑</a></p>
 
 <details id="chapter-mlir-15" class="outline-chapter" data-keys="dialect、ods、ir 验证">
-<summary><span>15</span><strong>从语义到操作定义</strong><small>可参阅</small></summary>
+<summary><span>15</span><strong>从语义到操作定义</strong><small>正文</small></summary>
 <p class="chapter-points">把整数限幅与带饱和的算术区分开 · 从 my.add 实例读回 ODS、生成的声明与定义、链接和注册 · 为 my.clamp 规定位宽、边界和非法区间 · 构造器、结构约束、验证顺序及诊断定位</p>
+
+- 正文　[整数限幅的语义与边界](../../book/courses/mlir/dialect/clamp.md)
+- 正文　[从 my.add 到 ODS、代码生成与方言注册](../../book/courses/mlir/dialect/registration.md)
+- 正文　[限幅操作的操作数、属性与结果](../../book/courses/mlir/dialect/fields.md)
+- 正文　[构造器与验证器在何时拒绝非法 IR](../../book/courses/mlir/dialect/verification.md)
 
 参阅　[自定义操作与 Dialect 接入](../../notes/compile/mlir/compiler/ir_definition/dialect_basics.md) · [操作定义：语义、字段与验证](../../notes/compile/mlir/compiler/ir_definition/op_definition.md)
 
 </details>
 
 <details id="chapter-mlir-16" class="outline-chapter" data-keys="">
-<summary><span>16</span><strong>变长操作数分组与 MLIR 自定义语法</strong><small>可参阅</small></summary>
+<summary><span>16</span><strong>变长操作数分组与 MLIR 自定义语法</strong><small>正文</small></summary>
 <p class="chapter-points">两组变长操作数如何恢复各自边界 · 可选段、结果段与分段属性 · 通用装配形式和自定义解析打印的往返条件 · 默认值、省略和 Properties 的存放与访问 · 用空段及歧义反例检验</p>
+
+- 正文　[变长操作数的分段与可选参数](../../book/courses/mlir/dialect/segments.md)
+- 正文　[嵌套变长组、空组与结果分段](../../book/courses/mlir/dialect/nested-groups.md)
+- 正文　[操作属性、默认值与 Properties](../../book/courses/mlir/dialect/properties.md)
+- 正文　[声明式装配格式与手写解析打印](../../book/courses/mlir/dialect/assembly.md)
 
 参阅　[可变参数分组与操作属性存储](../../notes/compile/mlir/compiler/ir_definition/complex_ods.md) · [解析与打印：文本和 IR 对象的对应](../../notes/compile/mlir/compiler/ir_definition/assembly_format.md)
 
 </details>
 
 <details id="chapter-mlir-17" class="outline-chapter" data-keys="">
-<summary><span>17</span><strong>类型和属性的内部实现</strong><small>可参阅</small></summary>
+<summary><span>17</span><strong>类型和属性的内部实现</strong><small>正文</small></summary>
 <p class="chapter-points">同一范围放在操作、属性或类型会约束哪些使用者 · 存储键等价、哈希与上下文内唯一化 · 数组参数的拷贝和分配器寿命 · 递归类型的受限可变性 · 改变保证后怎样处理已有引用</p>
+
+- 正文　[把整数范围写进属性还是结果类型](../../book/courses/mlir/dialect/refinement.md)
+- 正文　[存储键、哈希与上下文内的类型唯一化](../../book/courses/mlir/dialect/uniquing.md)
+- 正文　[数组类型参数的拷贝与分配器寿命](../../book/courses/mlir/dialect/array-storage.md)
+- 正文　[递归类型怎样在身份确定后补全定义](../../book/courses/mlir/dialect/recursive-types.md)
 
 参阅　[自定义 Attribute 与 Type：参数与结果契约](../../notes/compile/mlir/compiler/ir_definition/types_attributes.md) · [参数存储、类型身份与接口消费](../../notes/compile/mlir/compiler/ir_definition/storage_interfaces.md) · [类型、Attribute 与 Properties](../../notes/compile/mlir/core/types_attributes.md)
 
 </details>
 
 <details id="chapter-mlir-18" class="outline-chapter" data-keys="">
-<summary><span>18</span><strong>带 Region 的新操作</strong><small>可参阅</small></summary>
+<summary><span>18</span><strong>带 Region 的新操作</strong><small>正文</small></summary>
 <p class="chapter-points">先规定执行一次的入口、捕获、参数、yield 与结果，再加入可以跳过的出口 · 分层验证与跨区域约束 · 合法嵌套不等于真实控制流 · 在父操作、区域和终结操作之间交接数据</p>
+
+- 正文　[单块 Region 的入口参数、捕获与返回](../../book/courses/mlir/dialect/scope.md)
+- 正文　[Region 验证的次序与跨边类型约束](../../book/courses/mlir/dialect/region-verifier.md)
+- 正文　[可跳过的区域与 scf.if 展开](../../book/courses/mlir/dialect/guarded.md)
 
 参阅　[Region 操作：执行协议、传值与验证](../../notes/compile/mlir/compiler/ir_definition/regions_assembly.md)
 
 </details>
 
 <details id="chapter-mlir-19" class="outline-chapter" data-keys="regionbranchopinterface、trait、interface">
-<summary><span>19</span><strong>Trait 与 Interface 如何让通用算法读懂方言</strong><small>可参阅</small></summary>
+<summary><span>19</span><strong>Trait 与 Interface 如何让通用算法读懂方言</strong><small>正文</small></summary>
 <p class="chapter-points">Trait、操作接口、类型接口和方言接口的承诺对象 · 生成的分派和外部模型注册 · 比较三种限幅的 StaticBounds、效果和可推测性 · RegionBranchOpInterface 如何说明前驱与值 · 由错误承诺与未提供承诺区分错算和漏优化</p>
+
+- 正文　[Trait 与接口分别把什么交给通用算法](../../book/courses/mlir/dialect/traits.md)
+- 正文　[操作接口的分派与外部模型注册](../../book/courses/mlir/dialect/models.md)
+- 正文　[用范围上界消除比较，错误接口会怎样](../../book/courses/mlir/dialect/consumer.md)
+- 正文　[RegionBranchOpInterface 的控制流边与传值](../../book/courses/mlir/dialect/region-edges.md)
 
 参阅　[通用语义：Trait 与 Interface](../../notes/compile/mlir/compiler/ir_definition/traits_interfaces.md) · [区域、循环与调用的接口协议](../../notes/compile/mlir/compiler/ir_definition/region_interfaces.md)
 
 </details>
 
 <details id="chapter-mlir-20" class="outline-chapter" data-keys="">
-<summary><span>20</span><strong>从类型推断到动态形状</strong><small>可参阅</small></summary>
+<summary><span>20</span><strong>从类型推断到动态形状</strong><small>正文</small></summary>
 <p class="chapter-points">结果类型推断、运行时尺寸值与动态维相等分别要证明什么 · 由操作数重新构造结果形状 · Shape 约束、witness 和判断的有效位置 · 静态细化后怎样修复使用者 · 构造会失败的广播形状</p>
+
+- 正文　[结果类型推断能确定哪些形状信息](../../book/courses/mlir/dialect/inference.md)
+- 正文　[形状具体化与 tensor.dim 的前移](../../book/courses/mlir/dialect/reification.md)
+- 正文　[广播条件、Shape 约束与 witness](../../book/courses/mlir/dialect/witness.md)
+- 正文　[静态形状细化与函数返回类型的修复](../../book/courses/mlir/dialect/refinement-users.md)
 
 参阅　[结果类型推导与运行时形状](../../notes/compile/mlir/compiler/ir_definition/type_shape_inference.md) · [Shape 计算、约束与 Witness](../../notes/compile/mlir/dialects/extensions/shape.md)
 
 </details>
 
 <details id="chapter-mlir-21" class="outline-chapter" data-keys="pdll、pdl">
-<summary><span>21</span><strong>声明式改写的 DRR、PDL 与 PDLL</strong><small>可参阅</small></summary>
+<summary><span>21</span><strong>声明式改写的 DRR、PDL 与 PDLL</strong><small>正文</small></summary>
 <p class="chapter-points">把第 12 章的手写规则换成已定义的 my 操作 · 从 DRR 的树模式到生成的 C++ · 由 PDLL 追到 PDL、匹配与执行 · DAG 共享、多个使用者与原生约束 · 保持同样的正反例，比较各实现能排除哪些错误</p>
+
+- 正文　[共享表达式上的加零改写](../../book/courses/mlir/dialect/sharing.md)
+- 正文　[从 DRR 树模式到生成的 C++ 改写](../../book/courses/mlir/dialect/drr.md)
+- 正文　[从 PDLL 到 PDL 和匹配解释器](../../book/courses/mlir/dialect/pdl.md)
+- 正文　[三种改写的对照与匹配错误定位](../../book/courses/mlir/dialect/pattern-checks.md)
+- 正文　[独立实践　定义并验证一条区间选择操作](../../book/courses/mlir/dialect/practice.md)
 
 参阅　[声明式改写：DRR、PDL 与 PDLL](../../notes/compile/mlir/compiler/transforms/declarative_patterns.md) · [自定义操作与 Dialect 接入](../../notes/compile/mlir/compiler/ir_definition/dialect_basics.md)
 

@@ -1,0 +1,11 @@
+module {
+  func.func @first(%arg0: i32, %arg1: i32, %arg2: i32) -> i32 {
+    %c0_i32 = arith.constant 0 : i32
+    %0 = arith.addi %c0_i32, %arg0 : i32
+    %c0_i32_0 = arith.constant 0 : i32
+    %c0_i32_1 = arith.constant 0 : i32
+    %1 = arith.addi %c0_i32_1, %arg1 : i32
+    %2 = arith.addi %1, %arg2 : i32
+    return %0 : i32
+  }
+}

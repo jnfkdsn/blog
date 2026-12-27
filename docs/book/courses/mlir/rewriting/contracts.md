@@ -21,7 +21,7 @@ pageClass: compact-tables mlir-rewrite
 %b = "my.opaque_clamp"(%x) <{lower = -4 : i32, upper = 7 : i32}> : (i32) -> i32
 ```
 
-工具有一段通用查询。它请求一个教学用的 `StaticBounds` 接口来取得结果范围，另查内存效果和删除条件，最后运行规范化。第二次运行时，驱动给 `my.opaque_clamp` 额外注册了一个范围接口的实现，称为外部模型。以下是[注册前](../../../../../examples/mlir/scalar-compiler/reference/bounds-before.txt)和[注册后](../../../../../examples/mlir/scalar-compiler/reference/bounds-after.txt)的对读结果。这里用的是方言工具的记录，现有 `course-opt` 尚不能解析 `my`。
+工具有一段通用查询。它请求一个教学用的 `StaticBounds` 接口来取得结果范围，另查内存效果和删除条件，最后运行规范化。第二次运行时，驱动给 `my.opaque_clamp` 额外注册了一个范围接口的实现，称为外部模型。以下是[注册前](../../../../../examples/mlir/scalar-compiler/reference/bounds-before.txt)和[注册后](../../../../../examples/mlir/scalar-compiler/reference/bounds-after.txt)的对读结果。这里保留了早期方言工具的记录。第九章的默认构建还不能解析 `my`。从第十五章起，可以用[启用方言的同一个驱动](../dialect/registration.md)重跑这份输入，直接观察[注册和规范化](../dialect/models.md)。
 
 | 操作与注册条件 | 查询到的界 | 有内存效果接口 | 规范化后 |
 |---|---|---|---|
@@ -37,4 +37,4 @@ pageClass: compact-tables mlir-rewrite
 
 若答案还取决于输入来自哪些路径，单问一条操作就不够了。分析需要把各处的事实传播到这里，改写再使用当时有效的结论。一次替换既可能使某个生产者失去最后一次使用，也可能让缓存过期。因此要把**当前正在运行的驱动如何得知修改**和**下一个 Pass 如何取得有效分析**分开考虑。第十二章的改写通知负责前者，第十四章的保留声明参与后者。
 
-下一步我们将站在定义操作的一侧。给 `clamp` 写出合法的类型、属性和边界条件，才能讨论如何把范围与效果分别交给工具。进入这个方向之前，可以先用现有方言[独立完成一次修改](./practice.md)。
+下一步我们将站在定义操作的一侧。给 [`clamp`](../dialect/clamp.md) 写出合法的类型、属性和边界条件，才能讨论如何把范围与效果分别交给工具。进入这个方向之前，可以先用现有方言[独立完成一次修改](./practice.md)。

@@ -1,0 +1,16 @@
+generic: 'my.clamp' op requires lower <= upper
+syntax: expected '('
+width: 'my.clamp' op attribute 'lower' failed to satisfy constraint: 32-bit signless integer attribute
+range: 'my.limit' op result range must match bounds attribute
+ordered: expected ordered bounds within signed i32 range
+segments: 'my.weighted_sum' op operand count (3) does not match with the total size (2) specified in attribute 'operandSegmentSizes'
+optional: 'my.weighted_sum' op operand group starting at #1 requires 0 or 1 element, but found 2
+pair: 'my.weighted_sum' op requires equal input and weight counts
+groups: 'my.group_sum' op groups count (3) does not match with the total size (2) specified in attribute 'groupSizes'
+results: 'my.group_sum' op requires one result per group
+capture: 'my.add' op using value defined outside the region
+entry: 'my.scope' op  region control flow edge from parent operands to Region #0: source has 1 operands, but target successor needs 2
+yield: 'func.return' op expects parent op 'func.func'
+rank: 'my.add_one' op requires a rank-two f32 tensor
+return: type of return operand 0 ('tensor<8x4xf32>') doesn't match function result type ('tensor<?x4xf32>') in function @specialized
+parent: 'my.scope' op requires my.yield

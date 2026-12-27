@@ -5,6 +5,9 @@
 #include "mlir/Tools/mlir-opt/MlirOptMain.h"
 #include "mlir/Transforms/Passes.h"
 
+#ifdef COURSE_WITH_MY
+void registerMy(mlir::DialectRegistry &);
+#endif
 void registerDirect();
 void registerPattern();
 void registerChecks();
@@ -17,6 +20,9 @@ int main(int argc, char **argv) {
   mlir::DialectRegistry registry;
   registry.insert<mlir::arith::ArithDialect, mlir::func::FuncDialect,
                   mlir::scf::SCFDialect, mlir::cf::ControlFlowDialect>();
+#ifdef COURSE_WITH_MY
+  registerMy(registry);
+#endif
   return mlir::asMainReturnCode(
       mlir::MlirOptMain(argc, argv, "Scalar compiler\n", registry));
 }
