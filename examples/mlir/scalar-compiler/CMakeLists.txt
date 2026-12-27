@@ -44,6 +44,7 @@ endif()
 
 if(COURSE_WITH_CONVERSION)
   target_compile_definitions(course-opt PRIVATE COURSE_WITH_CONVERSION)
-  target_sources(course-opt PRIVATE conversion/Lower.cpp conversion/Recognize.cpp)
-  target_link_libraries(course-opt PRIVATE MLIRFuncTransforms MLIRSCFTransforms)
+  target_sources(course-opt PRIVATE conversion/Lower.cpp conversion/Recognize.cpp
+    conversion/CheckOutput.cpp)
+  target_link_libraries(course-opt PRIVATE MLIRFuncTransforms MLIRSCFTransforms MLIRLLVMDialect)
 endif()

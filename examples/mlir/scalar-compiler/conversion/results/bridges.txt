@@ -13,7 +13,9 @@ source i32 -> !my.range<-4, 7>
 insert my.limit
 
 analysis  failed to legalize unresolved materialization from ('i32') to ('!my.range<-4, 7>') that remained live after conversion
+  see existing live user here: %6 = my.as_int %5 : <-4, 7>
 full  failed to legalize unresolved materialization from ('i32') to ('!my.range<-4, 7>') that remained live after conversion
+  see existing live user here: %3 = my.as_int %2 : <-4, 7>
 def
 read original=!my.range<-4, 7> adaptor=i32
 read original=!my.range<-4, 7> adaptor=i32
@@ -24,4 +26,6 @@ target !my.range<-4, 7> -> i32
 insert my.as_int
 
 analysis  failed to legalize unresolved materialization from ('!my.range<-4, 7>') to ('i32') that remained live after conversion
+  see existing live user here: %3 = arith.addi %1, %2 : i32
 full  failed to legalize unresolved materialization from ('!my.range<-4, 7>') to ('i32') that remained live after conversion
+  see existing live user here: %3 = arith.addi %1, %2 : i32

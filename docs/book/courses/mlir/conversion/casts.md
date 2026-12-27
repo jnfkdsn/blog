@@ -40,7 +40,13 @@ return %b : i32
 
 换成 `--course-bridge=missing`，保留构造物化的要求，拿掉两个回调。先从[错误记录](../../../../../examples/mlir/scalar-compiler/conversion/results/bridges.txt)读出转换方向，再跟诊断里附带的 live user 找到仍在要求该类型的操作。
 
-- `i32 → !my.range` 指向保留的读取。可以恢复源物化，也可以连读取一起转换。
-- `!my.range → i32` 指向需要新表示的使用者。可以实现目标物化，也可以把定义一起展开。
+```text
+see existing live user here: %3 = my.as_int %2 : <-4, 7>
+see existing live user here: %3 = arith.addi %1, %2 : i32
+```
+
+第一行来自 `--course-hold=user`。整数已经算出，留在原表示中的 `my.as_int` 却还要一个范围值。这解释了错误里的 `i32 → !my.range`。可以恢复源物化，或把这次读取一起转换。[这个程序里的两次读取](./material.md)分别在调用前后，工具也可能先指出后面的 `%6 = my.as_int %5`。不要用临时编号判断转换方向。
+
+第二行来自 `--course-hold=def`。现在定义仍给出范围值，`arith.addi` 需要整数。沿[临时输出](../../../../../examples/mlir/scalar-compiler/conversion/results/cast-def.mlir)的 `%1` 回去看，左操作数来自尚未实现的 `!my.range → i32`，右操作数是已经换好签名的调用结果。此时应当补目标物化，或把定义一起展开。
 
 两次失败在 `analysis` 模式下也能重现。查询原操作能否改写，与构造所有仍被使用的边界值，是不同环节。若后者已经报错，就没有一份成功结束的查询报告可供解释。

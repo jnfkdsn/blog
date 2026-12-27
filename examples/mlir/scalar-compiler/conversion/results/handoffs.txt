@@ -1,0 +1,9 @@
+@unrealized_conversion_cast(1,17) tree = base = fast (17, [])
+limit  'my.limit' op unexpected operation at integer handoff
+cast  'builtin.unrealized_conversion_cast' op unexpected operation at integer handoff
+parameter  'func.func' op unexpected parameter type '!my.range<-4, 7>' (expected i1 or i32)
+result  'func.func' op unexpected return type 'tuple<i32, i32>' (expected i1 or i32)
+block  'func.func' op unexpected block argument type 'index' (expected i1 or i32)
+constant  'arith.constant' op unexpected result type 'i64' (expected i1 or i32)
+llvm-cast  'builtin.unrealized_conversion_cast' op unexpected operation at LLVM handoff
+llvm-width  'llvm.func' op unexpected parameter type 'i64' (expected i1 or i32)

@@ -1,0 +1,9 @@
+callee intra library99 comparison known(120)
+external 0 0 keep 1
+external 0 1 proved 1
+external 1 0 keep 1
+external 1 1 proved 1
+local 0 0 keep 0
+local 0 1 keep 0
+local 1 0 keep 0
+local 1 1 keep 0

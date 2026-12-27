@@ -44,6 +44,8 @@ opt=../runs/analysis/course-opt
 
 - `use` 是实际访问操作时读到的状态。`first` 是观察者初始化时抄下的值。`notify` 表示订阅点被调度后重读，`visits` 计这些回调。`final` 在求解成功后另查。用 [late](./results/loops.txt) 找出过早替换的风险。
 - 在 [paths](./results/paths.txt) 比选择相同而边的身份不同的两个函数。在 [calls](./results/calls.txt) 改变是否跟踪调用，再看[只移除一位调用者](./results/scope-of-call.txt)的结果。`--course-intra` 和删去 `@large` 是两次独立试验。
+
+关闭跨过程跟踪时，本地调用也能进入 `visitExternalCall`。到第 34 章再用[转换工程](../conversion/README.md)的驱动打开 `--course-library99`。这个选项为指定签名的外部声明 `@clip99` 提供上界，不能给同名的本地定义套用。见[两种绑定的对照](../conversion/results/library-scope.txt)。
 - `proved` 只说明该比较符合本组消费者的条件。`keep` 还可能是判定形式不受支持。整除性实验只观察、不替换。
 
 ## 亲手接入一种传递

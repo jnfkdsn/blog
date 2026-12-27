@@ -106,12 +106,18 @@ struct Forward : dataflow::SparseForwardDataFlowAnalysis<State> {
                          ArrayRef<State *> results) override {
     // Only under the explicit contract with conversion/library.c. A declaration
     // by itself never establishes a bound or the absence of side effects.
-    auto fn = dyn_cast<func::CallOp>(call.getOperation());
-    if (library99 && !multiples && fn && fn.getCallee() == "clip99" &&
-        fn.getNumOperands() == 1 && fn.getOperand(0).getType().isSignlessInteger(32) &&
-        results.size() == 1 && fn.getResult(0).getType().isSignlessInteger(32)) {
-      propagateIfChanged(results.front(), results.front()->join(Fact{Fact::Yes}));
-      return;
+    // In intraprocedural mode even calls with a local body come here.
+    auto direct = dyn_cast<func::CallOp>(call.getOperation());
+    if (library99 && !multiples && direct && direct.getCallee() == "clip99") {
+      auto callee = dyn_cast_if_present<func::FuncOp>(call.resolveCallable());
+      if (callee && callee.isExternal() &&
+          callee.getFunctionType() == direct.getCalleeType() &&
+          direct.getNumOperands() == 1 &&
+          direct.getOperand(0).getType().isSignlessInteger(32) &&
+          results.size() == 1 && direct.getResult(0).getType().isSignlessInteger(32)) {
+        propagateIfChanged(results.front(), results.front()->join(Fact{Fact::Yes}));
+        return;
+      }
     }
     setAllToEntryStates(results);
   }

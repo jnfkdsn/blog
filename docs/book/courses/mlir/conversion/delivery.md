@@ -1,7 +1,7 @@
 ---
 title: 从 LLVM 方言到可调用的共享库
 description: 沿同一个汇合值走过块参数和 phi，明确谁实现宿主入口、外部符号和实际装载。
-keywords: LLVM 方言、LLVM IR、mlir-translate、llc、共享库、ABI、链接、ctypes
+keywords: LLVM 方言、LLVM IR、mlir-translate、llc、共享库、ABI、链接、ctypes、交付检查、course-check-output
 updated: 2026-12-27
 pageClass: compact-tables mlir-conversion
 ---
@@ -9,6 +9,30 @@ pageClass: compact-tables mlir-conversion
 # 从 LLVM 方言到可调用的共享库
 
 目前最远只拿到了[展开限幅后的整数程序](../../../../../examples/mlir/scalar-compiler/conversion/results/fast-converted.mlir)。其中仍有 `scf.if`，`@outside` 只有声明。即使文本里不剩一条 `my` 操作，Python 也没有可以调用的函数地址。
+
+## 交付前检查操作和类型
+
+[第 30 章](./closure.md)见过一个陷阱。完整转换可以成功返回，程序里却仍有表示没有换完。现在把本编译器的交付条件落实为两个检查点。
+
+| 时刻 | 允许的操作范围 | 下一步 |
+|---|---|---|
+| `--course-convert` 之后 | 模块及 `func`、`scf`、`cf`、`arith` 中已注册的操作 | 将 SCF 展开为普通控制流 |
+| 进入 LLVM IR 翻译前 | 模块及 LLVM 方言中已注册的操作 | 交给 `mlir-translate` |
+
+两处都把参与传值的类型限于本例使用的 `i1` 和 `i32`。这是这套标量工具的选择。别的编译器完全可以允许 `i64` 或指针。
+
+[CheckOutput.cpp](../../../../../examples/mlir/scalar-compiler/conversion/CheckOutput.cpp) 遍历操作，先检查它实际属于哪个方言，再检查操作数、结果以及区域中各块的参数。它还会单独读取函数签名。试想一条没有函数体的 `func.func private @f(!my.range<-4, 7>)`。没有任何入口块可以让检查器读到这项类型，只沿 SSA 值查找就会漏掉它。
+
+可以用一对名字相近的输入检验这份判断。
+
+```sh
+python3 compiler.py inputs/same-name.toy 1 17
+../runs/conversion/course-opt inputs/roundtrip.mlir --course-check-output
+```
+
+第一份程序的函数恰好叫 `unrealized_conversion_cast`，直接返回输入。[三条路径](../../../../../examples/mlir/scalar-compiler/conversion/results/handoffs.txt)都应得到 `(17, [])`。第二条命令预期失败。那里真正出现了 `builtin.unrealized_conversion_cast` 操作，和普通符号名有本质区别。对照第 30 章的消解实验，先消解完这段往返才满足交付条件。
+
+检查通过说明接下来可以按约定处理这类表示。每个操作自己的约束、LLVM 翻译是否支持它、转换有没有改变结果，仍需分别核对。
 
 ## 跟踪最后一次外部调用的参数
 

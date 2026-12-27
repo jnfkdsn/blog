@@ -66,9 +66,8 @@ def source(text):
 
 
 def integer_ir(text):
-    if "my." in text or "unrealized_conversion_cast" in text or "tuple<" in text:
-        raise ValueError("nonterminal representation")
-    return text
+    # Check actual operations, SSA types and signatures, including declarations.
+    return opt(text, "--course-check-output")[0]
 
 
 def deliver(name, tag, text, extra=()):
@@ -90,8 +89,7 @@ def deliver(name, tag, text, extra=()):
     wrapped = cfg.rstrip()[:-1] + wrapper if name else cfg
     dialect = cpu.run(binary / "mlir-opt", "--convert-to-llvm",
                       "--reconcile-unrealized-casts", "--verify-each", ir=wrapped)
-    if "unrealized_conversion_cast" in dialect:
-        raise ValueError("unresolved ABI boundary")
+    dialect, _ = opt(dialect, "--course-check-output=llvm")
     llvm = cpu.run(binary / "mlir-translate", "--mlir-to-llvmir", ir=dialect)
     for file, value in (("converted.mlir", text), ("host.mlir", wrapped),
                         ("llvm.mlir", dialect), ("host.ll", llvm)):

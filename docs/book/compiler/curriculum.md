@@ -2466,7 +2466,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <details id="chapter-mlir-29" class="outline-chapter" data-keys="">
 <summary><span>29</span><strong>跨越调用、分支与区域的类型转换</strong><small>正文</small></summary>
-<p class="chapter-points">沿函数定义、调用者和 return 追踪同一分量 · 同步普通块、跳转实参和后继参数 · 对照区域出口与父操作结果 · 改一端的诊断，index 与目标位宽的关系</p>
+<p class="chapter-points">沿函数定义、调用者和 return 追踪同一分量 · 同步普通块、跳转实参和后继参数 · 对照区域出口与父操作结果 · 改一端的诊断，index 与目标位宽的关系 · 独立练习　为 cf.cond_br 扩展一种转换模式</p>
 
 - 正文　[函数定义、调用与返回的同步转换](../../book/courses/mlir/conversion/calls.md)
 - 正文　[块签名与分支实参的逐边转换](../../book/courses/mlir/conversion/edges.md)
@@ -2528,7 +2528,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <details id="chapter-mlir-34" class="outline-chapter" data-keys="标量编译器">
 <summary><span>34</span><strong>从自定义方言到可调用的标量编译器</strong><small>正文</small></summary>
-<p class="chapter-points">把受限前端、限幅定义、分析、改写和合法化接入同一个工具 · 选择两处观察点记录剩余承诺 · 指定整数边界和外部符号，把 LLVM 方言翻译并链接到宿主 · 同时比较优化版、保守版和独立源语义 · 禁用一项注册、换一个调用者，定位第一个分歧</p>
+<p class="chapter-points">把受限前端、限幅定义、分析、改写和合法化接入同一个工具 · 选择两处观察点记录剩余承诺 · 指定整数边界和外部符号，把 LLVM 方言翻译并链接到宿主 · 同时比较优化版、保守版和独立源语义 · 禁用一项注册、换一个调用者，定位第一个分歧 · 沿已绑定的语法树区分解释器、两版编译和独立实验</p>
 
 - 正文　[从源程序的条件赋值识别限幅](../../book/courses/mlir/conversion/front.md)
 - 正文　[合流处的范围证明与保守编译](../../book/courses/mlir/conversion/decision.md)

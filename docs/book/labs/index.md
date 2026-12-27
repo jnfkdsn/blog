@@ -88,7 +88,7 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 第 22–26 章从[两条路径上的限幅](../courses/mlir/analysis/proof.md)证明一次比较可以删。按[分析与变换手册](../../../examples/mlir/scalar-compiler/analysis/README.md)追踪回边和调用，查看[修改上界前后的记录](../../../examples/mlir/scalar-compiler/analysis/results/edit.txt)，再独立完成[下标检查](../courses/mlir/analysis/practice.md)。
 
-第 27–34 章把[源文件](../courses/mlir/conversion/front.md)编成两份可调用的代码。沿[转换与交付手册](../../../examples/mlir/scalar-compiler/conversion/README.md)检查一对多传值、回退和外部调用，用[两份返回相同的记录](../../../examples/mlir/scalar-compiler/conversion/results/execution.txt)找出错误，再试着[同时交付审计值](../courses/mlir/conversion/practice.md)。
+第 27–34 章把[源文件](../courses/mlir/conversion/front.md)编成两份可调用的代码。先独立[扩展带实参的条件跳转](../courses/mlir/conversion/edges.md#条件跳转的独立实现练习)。再沿[转换与交付手册](../../../examples/mlir/scalar-compiler/conversion/README.md)检查一对多传值、回退和外部调用，用[两份返回相同的记录](../../../examples/mlir/scalar-compiler/conversion/results/execution.txt)找出错误，再试着[同时交付审计值](../courses/mlir/conversion/practice.md)。
 
 ## 模型与执行
 

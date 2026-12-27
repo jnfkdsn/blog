@@ -13,6 +13,7 @@ void registerFlow(mlir::DialectRegistry &);
 #endif
 #ifdef COURSE_WITH_CONVERSION
 void registerConversionLessons();
+void registerOutputCheck(mlir::DialectRegistry &);
 #endif
 void registerDirect();
 void registerPattern();
@@ -27,6 +28,9 @@ int main(int argc, char **argv) {
   registerChecks();
   mlir::registerCanonicalizer();
   mlir::DialectRegistry registry;
+#ifdef COURSE_WITH_CONVERSION
+  registerOutputCheck(registry);
+#endif
   registry.insert<mlir::arith::ArithDialect, mlir::func::FuncDialect,
                   mlir::scf::SCFDialect, mlir::cf::ControlFlowDialect>();
 #ifdef COURSE_WITH_MY

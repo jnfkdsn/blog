@@ -147,7 +147,10 @@ def bridges():
         for mode in ("analysis", "full"):
             _, bad = convert(src, flag, "--course-bridge=missing",
                              "--course-mode=" + mode, expect="unresolved materialization")
-            logs.append(mode + "  " + error(bad))
+            note = next(line.split("note: ")[1] for line in bad.splitlines()
+                        if "note: see existing live user here:" in line)
+            assert ("my.as_int" if keep == "user" else "arith.addi") in note, note
+            logs.append(mode + "  " + error(bad) + "\n  " + note)
     save("bridges.txt", "\n".join(logs))
     out = cpu.run(tools() / "mlir-opt", "--allow-unregistered-dialect",
                   "--reconcile-unrealized-casts", ir=read("roundtrip"))
@@ -227,12 +230,64 @@ def scope():
                 invoke(lib, "join", (c, x), int(c or x < 100))
                 invoke(lib, "limited", (c, x), 1)
 
+
+def handoffs():
+    global count
+    src = (HERE / "inputs/same-name.toy").read_text()
+    sample = compile_source(src, "symbol")
+    result = observe(sample, 1, 17)
+    count += 2
+    assert result == (17, [])
+    log = [f"@unrealized_conversion_cast(1,17) tree = base = fast {result}"]
+    # A note that looks like unconverted syntax is just metadata.
+    integer_ir('module attributes {my.note = "my.limit tuple<i32>"} {}')
+    # These inputs verify as MLIR. Different representations still fail the
+    # scalar handoff. In particular, a declaration has no block to inspect.
+    for name, text, llvm, why in (
+        ("limit", read("read"), False, "unexpected operation"),
+        ("cast", read("roundtrip"), False, "unexpected operation"),
+        ("parameter", "func.func private @f(!my.range<-4, 7>)", False, "parameter type"),
+        ("result", "func.func private @f() -> tuple<i32, i32>", False, "return type"),
+        ("block", "func.func @f() { return ^dead(%v: index): return }",
+         False, "block argument type"),
+        ("constant", "func.func @f() { %v = arith.constant 2 : i64 return }",
+         False, "result type"),
+        ("llvm-cast", read("roundtrip").replace("func.func", "llvm.func")
+         .replace("return %b", "llvm.return %b"), True, "unexpected operation"),
+        ("llvm-width", "llvm.func @f(i64) -> i64", True, "parameter type"),
+    ):
+        flag = "--course-check-output" + ("=llvm" if llvm else "")
+        _, diag = opt(text, flag, expect=why)
+        if "cast" in name:
+            assert "builtin.unrealized_conversion_cast" in error(diag)
+        log.append(f"{name}  {error(diag)}")
+    save("handoffs.txt", "\n".join(log))
+
+
+def library_values(lib):
+    rows = ["function x expected observed below100"]
+    for high in (99, 100):
+        wrong_value = wrong_bit = 0
+        for x in X:
+            expected = min(high, max(-4, x))
+            y, _ = invoke(lib, f"clip{high}", (x,), expected, types=[I])
+            rows.append(f"clip{high} {x} {expected} {y} {int(y < 100)}")
+            # Alternative functions for the observation experiment only.
+            candidate = 0 if high == 99 else x
+            wrong_value += candidate != expected
+            wrong_bit += (candidate < 100) != (expected < 100)
+        assert (wrong_value, wrong_bit) == (16 if high == 99 else 5, 0)
+        rows.append(f"alternative clip{high}: wrong_value={wrong_value} wrong_bit={wrong_bit}")
+    save("library-values.txt", "\n".join(rows))
+
+
 def library():
     # Present the same two computations inline or via an opaque C boundary.
     original = (ROOT / "dialect/inputs/bounds.mlir").read_text()
     expanded, _ = opt(original, "--my-expand")
     calls = read("library")
     report = []
+    external = {}
     for name, text, flags in (("inline", expanded, ()), ("opaque", calls, ()),
                               ("contract", calls, ("--course-library99",))):
         ir, log = opt(text, "--course-solve", "--course-replace", *flags)
@@ -242,10 +297,37 @@ def library():
         report.append(name + "\n" + log)
         save(name + ".mlir", ir)
         lib = deliver(None, name, ir, [HERE / "library.c"] if name != "inline" else [])
+        if name != "inline":
+            external[name] = (lib, log)
         for x in X:
             invoke(lib, "known", (x,), 1, types=[I])
             invoke(lib, "border", (x,), int(x < 100), types=[I])
     save("library.txt", "\n".join(report))
+    library_values(external["opaque"][0])
+
+    # Cross the solver configuration with the binding of the callee. The
+    # local identity is never linked with the external implementation.
+    rows = ["callee intra library99 comparison known(120)"]
+    for local in (False, True):
+        binding = "local" if local else "external"
+        for intra in (False, True):
+            for summary in (False, True):
+                if not local and not intra:
+                    lib, log = external["contract" if summary else "opaque"]
+                else:
+                    flags = ["--course-intra"] if intra else []
+                    if summary:
+                        flags.append("--course-library99")
+                    text = read("local-clip") if local else calls
+                    ir, log = opt(text, "--course-solve", "--course-replace", *flags)
+                    tag = f"{binding}-{int(intra)}-{int(summary)}"
+                    lib = deliver(None, tag, ir, [] if local else [HERE / "library.c"])
+                expected = "keep" if local or not summary else "proved"
+                line = next(s for s in log.splitlines() if s.startswith("known final "))
+                assert line.endswith(" " + expected), line
+                ret, _ = invoke(lib, "known", (120,), int(not local), types=[I])
+                rows.append(f"{binding} {int(intra)} {int(summary)} {expected} {ret}")
+    save("library-scope.txt", "\n".join(rows))
 
 
 def programs():
@@ -318,6 +400,15 @@ def reload_same_directory():
         count += 2
 
 
+def comparable(name, text):
+    if name == "bridges.txt":
+        # Either of the two old readers can be diagnosed first. Preserve the
+        # actual diagnostic in each file, ignore only this pair of SSA numbers.
+        return text.replace("live user here: %6 = my.as_int %5 : <-4, 7>",
+                            "live user here: %3 = my.as_int %2 : <-4, 7>")
+    return text
+
+
 def review():
     pairs_log = (REF / "pairs.txt").read_text()
     assert "normal probe(1,20) -> (-2, [42, 5])" in pairs_log
@@ -326,7 +417,11 @@ def review():
     events = (REF / "execution.txt").read_text()
     assert "border(0,120) tree = base = fast (100, [120, 404])" in events
     assert "forced true (100, [120, 100])" in events
-    print(pairs_log + events, end="")
+    scope = (REF / "library-scope.txt").read_text()
+    assert "local 1 1 keep 0" in scope and "external 1 1 proved 1" in scope
+    notes = (REF / "bridges.txt").read_text()
+    assert notes.count("see existing live user here:") == 4
+    print(pairs_log + events + scope, end="")
     print("Archived observations only. Use --build for new code.")
 
 
@@ -347,14 +442,16 @@ def main():
                     "-j2"], check=True)
     records = OUT / "records"
     records.mkdir(parents=True, exist_ok=True)
-    for test in (targets, paths, boundaries, bridges, selection, pairs, scope, library, programs,
+    for test in (targets, paths, boundaries, bridges, selection, pairs, scope, handoffs,
+                 library, programs,
                  reload_same_directory):
         test()
         print(test.__name__, "OK")
     print(count, "native calls checked")
     if args.compare:
         for ref in sorted(REF.glob("*.*")):
-            if ref.read_text() != (records / ref.name).read_text():
+            actual = (records / ref.name).read_text()
+            if comparable(ref.name, ref.read_text()) != comparable(ref.name, actual):
                 raise ValueError(f"differs from archive: {ref.name}")
         print("records match")
 

@@ -44,7 +44,19 @@ func.func private @inner(%arg: i32) -> i32 {
 | `@external` 中的 `@outside` | 能解析到声明，模块里没有实现 |
 | `@indirect` 中的 `%f` | 目标由入口传入，无法列全可能的返回来源 |
 
-前两种到达稀疏基类的 `visitExternalCall` 路径。本例继承默认处理，把结果设到保守入口状态。最后一种在通常配置下读到前驱信息不完整，也得给出保守结果。实际分派条件见 [`visitOperation`](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Analysis/DataFlow/SparseAnalysis.cpp#L132-L162)。有其他依据时可以给外部函数提供摘要，但要另行说明其保证适用于哪些实现。
+前两种都会进入 `visitExternalCall`。把 20.1.8 的 [`visitOperation`](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Analysis/DataFlow/SparseAnalysis.cpp#L129-L162) 中这段判断单独取出来看。
+
+```cpp
+if (!getSolverConfig().isInterprocedural() ||
+    (callable && !callable.getCallableRegion())) {
+  visitExternalCallImpl(call, operandLattices, resultLattices);
+  return success();
+}
+```
+
+左边问求解器是否沿调用继续，右边问已经解析到的目标有没有可供分析的区域。只要关掉跨过程分析，左边就成立，哪怕右边的目标有完整函数体。这解释了为什么 `@inner` 也会进入名字带有 External 的回调。若允许跨过程分析却没能解析间接目标，右边也不成立，接下来才会因为前驱信息不全而保守处理。
+
+本例三个结果都得不到上界。[随书分析](../../../../../examples/mlir/scalar-compiler/analysis/Flow.cpp)另有一项可选的库函数摘要。给调用者额外的保证时，这条分派路径本身不够，还得查符号实际指向谁。[第 34 章](../conversion/library.md#同名的本地函数也会进入回调)会把同名的外部声明换成本地函数体，验证这项区别。
 
 实验用的 `outside` 记录参数并原样返回。这个事实写在[宿主程序](../../../../../examples/mlir/ir-construction/src/runtime.c)里，求解器没有读那段 C。拿一次运行中看到的行为替代接口约定，会把对这个测试实现的了解错误地推广给其他实现。
 
