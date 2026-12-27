@@ -1,4 +1,4 @@
-# 大模型推理算子与 GPU 优化 · 第 1–34 章
+# 大模型推理算子与 GPU 优化 · 第 1–39 章
 
 解压后进入 `examples/inference-kernels`。起步只需 Python 3.10 或更高版本，下面的命令都在这个目录运行。计时和机器码是各自条件下的记录。
 
@@ -344,6 +344,57 @@ python3 qwen.py "$LM" "$CACHE" > ../runs/moe/qwen.json
 ```
 
 使用固定的两条提示，按全部 256 位候选计算分数。只有入选的八位和共享专家备有权重。若选择变化，程序会停止，不能借用别人的切片。`results/qwen.json` 的 `ownership` 下，`term_rel` 保存每条分派相对 FP32 的误差，`fp32_swaps` 记录交换系数或未加权输出的独立对照。`zero_one` 固定下投影的输入和表，逐个系数置零，不做归一化。`changed` 和 `rows` 是实际发生变化的分派与输出行。`delta_rel` 比较相减后的两份合并输出之差与该项 FP32 贡献，包含两次合并的舍入。`crossed` 故意交换两个输入系数，再按原始输入编号做同样干预。结果用于核对数值和索引，不包含服务或通信时间。有限工作区的分段执行由读者另行设计。
+
+## 第 35–39 章的低精度投影、历史与模型质量
+
+从实验包的 `examples/inference-kernels` 进入 `precision`。只复算记录时，无需 GPU、模型和第三方包。
+
+```bash
+cd precision
+python3 formats.py
+python3 read.py
+```
+
+`formats.py` 穷举 Marlin 字内取数、校验尺度位置与四位舍入。`read.py` 读取随包 `results`，从各轮样本算中位时间、八次调用的区间计数和实际路径偏差，并逐题比较原模型与各改动版本。`instructions.txt` 节选编译产物中的矩阵指令，`layouts.txt` 保留分数和读值归约的线程布局。`results/quality.json` 的 `activation`、`axes`、`singles`、`batches`、`free` 分别对应通道缩放、键值分组、单层替换、提示逐题结果与自由生成。没有保存完整词表或模型权重。图中的数字可由这些记录重算。
+
+### 逐步追加和设备对照
+
+仍在 `precision`。`python3 append.py` 只需 CPU 和 PyTorch，逐步核对 131 次更新。从左到右打印长度、已压缩键和值的行数、残留键和值的行数、本次新增的键块与值行、有效数据字节和假设分页后的预留字节。`history.py` 提供独立的整段分组参照。
+
+设备采集沿用前面 Mamba-2 小节的 Python 3.12、PyTorch 2.9.0+cu126、Triton 3.5.0、vLLM 0.11.2 和 Transformers 4.57.3 环境。投影和块缩放的分派、核对及指令针对 SM89。重做前请先检查设备，计数需要 Nsight Compute 的权限，反汇编需要 CUDA Toolkit 的 `cuobjdump`。每次计数使用新目录。以下假设已经激活环境。
+
+```bash
+export VLLM_LOGGING_STREAM=ext://sys.stderr
+export DUMP_LAYOUT="$PWD/../runs/precision"
+mkdir -p "$DUMP_LAYOUT"
+python3 append.py > "$DUMP_LAYOUT/append.txt"
+for label in "" "-again"; do
+  for src in linear buffers reuse decode; do
+    python3 "$src.py" > "$DUMP_LAYOUT/$src$label.json" || exit 1
+  done
+done
+python3 blocks.py > "$DUMP_LAYOUT/blocks.json"
+python3 edges.py > "$DUMP_LAYOUT/edges.json"
+python3 inspect_layout.py "$DUMP_LAYOUT"
+python3 counters.py "$DUMP_LAYOUT/ncu"
+```
+
+`linear.py` 在 8 种行数下交错计时，含实际 Marlin、CUTLASS 和非对齐列数的 Triton 回退。`reuse.py` 连做六次投影，`buffers.py` 再单独控制压缩权重副本和还原缓冲的复用。两者记录的是六次总时间，`read.py` 用 `projections` 折算。`counters.py` 每个采集范围含八次调用，可用 `--read` 从同一目录的已有报告重新导出。`decode.py` 分别比较查询原历史、读预先还原的历史、逐次展开及两种融合路径。`blocks.py` 对 NVFP4 只验证编码和尺度地址。`edges.py` 有意绕过常规指数检查，实测共享指数 0、1、2 的读取，并复现 FP16 端点还原溢出。`inspect_layout.py` 读取前两项设备实验导出的 TTGIR、PTX 和二进制。
+
+### 在 Qwen3-1.7B 上重新测量
+
+沿用前面下载的同一版本，并补齐分词器。`Q3` 指向本地模型根目录。若七个文件已备齐，可以跳过下载。预检需要至少 5 400 MiB 空闲显存，模型和对照权重同时保留。程序在独立进程里替换调用并恢复，不改动模型文件或安装的库。
+
+```bash
+export Q3="$HOME/models/Qwen3-1.7B"
+hf download Qwen/Qwen3-1.7B config.json generation_config.json tokenizer.json tokenizer_config.json \
+  model.safetensors.index.json model-00001-of-00002.safetensors model-00002-of-00002.safetensors \
+  --revision 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e --local-dir "$Q3"
+python3 quality.py > "$DUMP_LAYOUT/quality.json"
+python3 sides.py "$DUMP_LAYOUT/quality.json" > "$DUMP_LAYOUT/sides.json"
+```
+
+`quality.py` 用 3900 批选择回退层。直接查表用 3901–3904，两级查表用 4931–4935。前者全部命中后才加入后者。固定随机数的短续写只用于定位分叉。`send` 模拟部分和的数值传输，`kv` 只改变最后一行对历史的读取。`sides.py` 可单独运行，默认读随包题目。它拆分第 39 章的两侧量化和残留区，记录首批 28 层的激活码对比。`matched` 表示三个重复路径的逐题摘要是否与输入记录完全一致。重新运行后，用 `python3 read.py "$DUMP_LAYOUT"` 检查新记录，需先完成全部采集并保留 `ncu/counts.json`。同一版本在不同设备、驱动或执行顺序下也可能选出不同的层或词元。
 
 ## 在 GPU 上重做
 

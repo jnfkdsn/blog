@@ -4629,32 +4629,59 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 <p id="topic-inference-kernels-9" class="outline-topic"><span>低精度表示与真实执行代价</span><a href="#course-inference-kernels">回到课首 ↑</a></p>
 
 <details id="chapter-inference-kernels-35" class="outline-chapter" data-keys="">
-<summary><span>35</span><strong>权重量化的分组、打包与反量化矩阵乘法</strong><small>规划中</small></summary>
+<summary><span>35</span><strong>权重量化的分组、打包与反量化矩阵乘法</strong><small>正文</small></summary>
 <p class="chapter-points">对称与非对称编码 · INT4 位序、分组轴、尺度字节和尾部 · 融合解包与提前还原 · Marlin 的访存与工作划分 · 小批量交点</p>
+
+- 正文　[INT4 权重的分组、零点与实际存储量](../../book/courses/inference-kernels/precision/groups.md)
+- 正文　[INT4 的半字节顺序与 Marlin 权重重排](../../book/courses/inference-kernels/precision/packing.md)
+- 正文　[Marlin 如何在寄存器中解包 INT4 并执行 FP16 乘法](../../book/courses/inference-kernels/precision/marlin.md)
+- 正文　[W4A16 与 FP16 的速度交点怎样随行数和工作区变化](../../book/courses/inference-kernels/precision/turning.md)
 
 </details>
 
 <details id="chapter-inference-kernels-36" class="outline-chapter" data-keys="">
-<summary><span>36</span><strong>激活异常值与逐行动态量化</strong><small>规划中</small></summary>
+<summary><span>36</span><strong>激活异常值与逐行动态量化</strong><small>正文</small></summary>
 <p class="chapter-points">等价的通道缩放与校准范围 · SmoothQuant 的误差迁移 · 每行归约、量化和重读 · TileKernels 的尺度布局与设备分支 · INT8 乘加、溢出和精度回退</p>
+
+- 正文　[激活异常值如何挤占 INT8 的表示范围](../../book/courses/inference-kernels/precision/balance.md)
+- 正文　[用真实投影分离 SmoothQuant 的激活误差和权重误差](../../book/courses/inference-kernels/precision/smooth.md)
+- 正文　[逐行 INT8 量化的归约开销与整数累加上界](../../book/courses/inference-kernels/precision/int8.md)
+- 正文　[量化矩阵乘法的后端回退与尺度张量布局](../../book/courses/inference-kernels/precision/cast.md)
 
 </details>
 
 <details id="chapter-inference-kernels-37" class="outline-chapter" data-keys="">
-<summary><span>37</span><strong>块缩放 FP8 与 FP4 矩阵内核</strong><small>规划中</small></summary>
+<summary><span>37</span><strong>块缩放 FP8 与 FP4 矩阵内核</strong><small>正文</small></summary>
 <p class="chapter-points">数值格式和饱和 · 尺度粒度及布局变换 · 沿归约维变化的尺度为何不能移到最后 · 分段累加、指令支持与模拟路径 · 回到专家矩阵乘法</p>
+
+- 正文　[FP8 与 FP4 的可表示数、舍入和饱和](../../book/courses/inference-kernels/precision/float.md)
+- 正文　[MXFP4 与 NVFP4 怎样表示每一组的尺度](../../book/courses/inference-kernels/precision/scale.md)
+- 正文　[块缩放矩阵乘法的归约分段与尺度地址](../../book/courses/inference-kernels/precision/layout.md)
+- 正文　[从 Triton 的块缩放点积追到 GPU 矩阵指令](../../book/courses/inference-kernels/precision/mma.md)
 
 </details>
 
 <details id="chapter-inference-kernels-38" class="outline-chapter" data-keys="低精度 kv">
-<summary><span>38</span><strong>低精度 KV Cache 的追加与注意力读取</strong><small>规划中</small></summary>
+<summary><span>38</span><strong>低精度 KV Cache 的追加与注意力读取</strong><small>正文</small></summary>
 <p class="chapter-points">键和值的量化轴 · 残留高精度区和跨页尺度组 · 逐步追加与重编码 · 融合解量化与中间张量 · 在固定显存下重算有效容量</p>
+
+- 正文　[键和值的量化轴为什么要分开选](../../book/courses/inference-kernels/precision/axes.md)
+- 正文　[两位 KV Cache 的逐步追加与高精度残留区](../../book/courses/inference-kernels/precision/append.md)
+- 正文　[融合解量化怎样改变注意力内核的工作量](../../book/courses/inference-kernels/precision/decode.md)
+- 正文　[低精度 KV Cache 的有效容量与追加峰值](../../book/courses/inference-kernels/precision/capacity.md)
 
 </details>
 
 <details id="chapter-inference-kernels-39" class="outline-chapter" data-keys="">
-<summary><span>39</span><strong>从单层数值偏差追到生成质量</strong><small>规划中</small></summary>
+<summary><span>39</span><strong>从单层数值偏差追到生成质量</strong><small>正文</small></summary>
 <p class="chapter-points">固定前缀和相同激活 · 分别替换权重、激活、历史与通信格式 · 异常层定位与选择性回退 · 分布距离、采样轨迹与任务指标 · 与实际调用路径核对</p>
+
+- 正文　[在同一份模型上分离权重、激活、历史与传输误差](../../book/courses/inference-kernels/precision/controls.md)
+- 正文　[量化敏感层的定位与选择性回退](../../book/courses/inference-kernels/precision/layer.md)
+- 正文　[从词表分布到任务得分，怎样验证低精度策略](../../book/courses/inference-kernels/precision/scores.md)
+- 正文　[分开替换激活、权重和历史后，哪些预测发生变化](../../book/courses/inference-kernels/precision/intervention.md)
+- 正文　[生成序列从哪一步开始分叉](../../book/courses/inference-kernels/precision/branch.md)
+- 阶段实践七　[在存储预算内选择投影精度并检验生成结果](../../book/courses/inference-kernels/precision/practice.md)
 
 </details>
 

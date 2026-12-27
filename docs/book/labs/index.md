@@ -204,6 +204,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 进入 `moe` 目录，运行 `python3 route.py` 和 `python3 read.py` 复算[专家分派](../courses/inference-kernels/moe/routes.md)、[实际矩阵指令](../courses/inference-kernels/moe/counters.md)与 [vLLM 专家调用](../courses/inference-kernels/moe/qwen.md)。看过完整轨迹，再为[分批到达的输入](../courses/inference-kernels/moe/practice.md)设计自己的执行路径。
 
+在 `precision` 目录运行 `python3 formats.py` 和 `python3 read.py`，检查 [Marlin 的解包](../courses/inference-kernels/precision/marlin.md)、[两位历史的读取时间](../courses/inference-kernels/precision/decode.md)和 [Qwen3 的逐层对照](../courses/inference-kernels/precision/layer.md)。试着[在存储预算内选择精度](../courses/inference-kernels/precision/practice.md)。
+
 <LabEntry name="inference-kernels" />
 
 ## 编译系统与硬件专题

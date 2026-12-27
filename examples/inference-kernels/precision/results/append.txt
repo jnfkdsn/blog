@@ -1,0 +1,16 @@
+1 0 0 1 1 0 0 512 16384
+16 0 0 16 16 0 0 8192 16384
+31 0 0 31 31 0 0 15872 16384
+32 32 0 0 32 1 0 9728 17928
+33 32 1 1 32 0 1 10032 18700
+63 32 31 31 32 0 1 19152 19472
+64 64 32 0 32 1 1 12800 21016
+65 64 33 1 32 0 1 13104 21788
+96 96 64 0 32 1 1 15872 24104
+97 96 65 1 32 0 1 16176 24876
+128 128 96 0 32 1 1 18944 27192
+129 128 97 1 32 0 1 19248 27964
+length, logical, reserved, max sessions in 1 GiB for 28x8 independent heads 64 12800 21016 228
+length, logical, reserved, max sessions in 1 GiB for 28x8 independent heads 96 15872 24104 198
+length, logical, reserved, max sessions in 1 GiB for 28x8 independent heads 4096 399872 410104 11
+length, logical, reserved, max sessions in 1 GiB for 28x8 independent heads 8192 793088 805368 5

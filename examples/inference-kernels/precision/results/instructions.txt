@@ -1,0 +1,17 @@
+group
+PTX static occurrences 16
+mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 { %r187, %r188, %r189, %r190 }, { %r139, %r140, %r141, %r142 }, { %r143, %r144 }, { %r187, %r188, %r189, %r190 };
+SASS static occurrences 64
+/*04b0*/                   QMMA.16832.F32.E4M3.E4M3 R4, R32.ROW, R24.COL, RZ
+
+mx8
+PTX static occurrences 32
+mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32 { %r811, %r812, %r813, %r814 }, { %r291, %r292, %r293, %r294 }, { %r309, %r310 }, { %r811, %r812, %r813, %r814 };
+SASS static occurrences 32
+/*0fa0*/                   HMMA.16816.F32.BF16 R68, R80, R92, R68
+
+mx4
+PTX static occurrences 32
+mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32 { %r783, %r784, %r785, %r786 }, { %r270, %r271, %r272, %r273 }, { %r288, %r289 }, { %r783, %r784, %r785, %r786 };
+SASS static occurrences 32
+/*30a0*/                   HMMA.16816.F32.BF16 R60, R52.reuse, R96, R60
