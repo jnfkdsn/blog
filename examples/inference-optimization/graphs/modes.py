@@ -1,4 +1,5 @@
 """Real Qwen3 tail, same static input protocol, 2 x 2 plus a split replay."""
+import argparse
 import json
 import os
 from pathlib import Path
@@ -49,7 +50,7 @@ def measure(functions,stage,rounds=15,count=16):
 
 
 @torch.no_grad()
-def main():
+def main(storage_only=False):
     torch.manual_seed(902)
     root = Path(os.environ['Q3'])
     model = Qwen3ForCausalLM.from_pretrained(root, local_files_only=True,dtype=torch.bfloat16,
@@ -72,7 +73,33 @@ def main():
     def optimized():
         return compiled(x,take)
     whole,hold = capture(ordinary)
-    both,_ = capture(optimized)
+    both,compiled_hold = capture(optimized)
+
+    if storage_only:
+        # Separate process. Do not alter the historical timing protocol.
+        evidence = {}
+        for label, run, output in (("graph", whole, hold), ("both", both, compiled_hold)):
+            def describe(t):
+                return dict(shape=list(t.shape), stride=list(t.stride()), offset=t.storage_offset(),
+                            dtype=str(t.dtype), visible=t.numel()*t.element_size(),
+                            storage=t.untyped_storage().nbytes())
+
+            stage(0)
+            first_ab = run()
+            view = first_ab[0]
+            saved = view.clone()
+            stage(1)
+            current = run()
+            assert first_ab.data_ptr() == output.data_ptr() == current.data_ptr()
+            assert torch.equal(current, ordinary() if label=="graph" else optimized())
+            assert torch.equal(view, current[0]) and not torch.equal(view, saved)
+            evidence[label] = dict(output=describe(current), first=describe(view),
+                                   snapshot=describe(saved), changed=int((view!=saved).sum()))
+        assert len(submissions)==1
+        print(evidence)
+        save("storage", dict(model=first.REV, measurements=evidence))
+        return
+
     left,_ = capture(lambda:x.index_select(0,take))
     middle = head.norm(left())
     right,_ = capture(lambda:head.head(middle))
@@ -153,6 +180,9 @@ def main():
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--storage-only",action="store_true",help="measure the two captured outputs without timing")
+    args = parser.parse_args()
     torch.cuda.set_stream(torch.cuda.Stream())
     with config.patch({'triton.cudagraphs':False}):
-        main()
+        main(args.storage_only)

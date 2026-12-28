@@ -13,7 +13,7 @@ const result=modes.data.output
     <div class="controls"><button v-for="(s,i) in ['首批 A、B','刷新后 C、A']" :key="s" :aria-pressed="i===now" @click="now=i">{{s}}</button></div>
     <div aria-live="polite">
      <div class="pair">
-       <div class="lit">图的输出存储 S<br/><strong>{{now?'C':'A'}} · {{result.top[now]}}</strong></div>
+       <div class="lit">逐算子整图的输出存储 S<br/><strong>{{now?'C':'A'}} · {{result.top[now]}}</strong></div>
        <div>独立副本 P<br/><strong>A · {{result.top[0]}}</strong></div>
      </div>
      <div class="pair">

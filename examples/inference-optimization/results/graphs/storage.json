@@ -1,0 +1,95 @@
+{
+  "env": {
+    "torch": "2.9.0+cu126",
+    "commit": "0fabc3ba44823f257e70ce397d989c8de5e362c1",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "sms": 24
+  },
+  "data": {
+    "model": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "measurements": {
+      "graph": {
+        "output": {
+          "shape": [
+            2,
+            151936
+          ],
+          "stride": [
+            151936,
+            1
+          ],
+          "offset": 0,
+          "dtype": "torch.bfloat16",
+          "visible": 607744,
+          "storage": 607744
+        },
+        "first": {
+          "shape": [
+            151936
+          ],
+          "stride": [
+            1
+          ],
+          "offset": 0,
+          "dtype": "torch.bfloat16",
+          "visible": 303872,
+          "storage": 607744
+        },
+        "snapshot": {
+          "shape": [
+            151936
+          ],
+          "stride": [
+            1
+          ],
+          "offset": 0,
+          "dtype": "torch.bfloat16",
+          "visible": 303872,
+          "storage": 303872
+        },
+        "changed": 151718
+      },
+      "both": {
+        "output": {
+          "shape": [
+            2,
+            151936
+          ],
+          "stride": [
+            151936,
+            1
+          ],
+          "offset": 0,
+          "dtype": "torch.bfloat16",
+          "visible": 607744,
+          "storage": 2430976
+        },
+        "first": {
+          "shape": [
+            151936
+          ],
+          "stride": [
+            1
+          ],
+          "offset": 0,
+          "dtype": "torch.bfloat16",
+          "visible": 303872,
+          "storage": 2430976
+        },
+        "snapshot": {
+          "shape": [
+            151936
+          ],
+          "stride": [
+            1
+          ],
+          "offset": 0,
+          "dtype": "torch.bfloat16",
+          "visible": 303872,
+          "storage": 303872
+        },
+        "changed": 151710
+      }
+    }
+  }
+}

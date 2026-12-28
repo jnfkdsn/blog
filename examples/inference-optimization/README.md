@@ -51,8 +51,8 @@
 |---|---|---|
 | [变长注意力](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/graphs/workload.html) | `python3 graphs/report.py 13` | 按页数枚举片宽，重建任务、有效位与归并表，比较过期计划与更新后的误差 |
 | [流捕获](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/graphs/record.html) | `python3 graphs/report.py 14` | 两流依赖、八次读数、捕获错误、未刷新取行表的预测 |
-| [编译与重放](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/graphs/variants.html) | `python3 graphs/report.py 15 --code` | 分派键、五条路径、两个进程的逐组差和两种收益之差 |
-| [图内存池](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/graphs/pools.html) | `python3 graphs/report.py 16 --code` | 输出视图、两种池、六个时点的段与块 |
+| [编译与重放](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/graphs/variants.html) | `python3 graphs/report.py 15 --code` | 分派键、五条路径、重放前后的编译收益及[两行与八行投影](results/graphs/padding.txt) |
+| [图内存池](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/graphs/pools.html) | `python3 graphs/report.py 16 --code` | 输出形状与底层容量、两种池、六个时点的段与块 |
 
 [独立实践四](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/graphs/practice.html)可以只用标准库尝试新计划的边界条件，或另写一个 GPU 程序改动捕获区域。离线命令读的是随包数据，不能用来判断自己的设备快慢。
 
@@ -68,10 +68,10 @@ python3 inflight/report.py 20
 
 第一条在 CPU 上枚举依赖允许的次序，模拟取消与旧结果到达。其余命令从 `results/inflight` 复算，也可省略章号一次看完。
 
-- 17 读 `lane.json` 和 `repeat.json`。每项活动给出相对开始时间、持续时间（均为微秒）、流号与传输字节数。`us` 各行是同一轮的设备事件时间与主机时间。程序把所有区间端点排序，按相邻两点间的活跃类型计算交集和空档。
-- 18 用 `rows.json` 的四张短表重新推算取行和分页写入，核对当前与后继差异。`top` 顺序为试验、参照。
-- 19 从 `tree.json` 的父行恢复祖先、复算接受路径与停止，检查第 2 行的两份目标分布与原始分数 `row2`，枚举本轮所有输出序列。全词表 TV 和分数差是设备采集的摘要，包内不含完整 logits。
-- 20 从 `mixed.json` 复算检查点容量和空间坐标，对照不恢复全部窗口的单步回退及同实例交错预填充，再对 `router.json` 的有效排列逐块核对。恢复与视觉试验用普通前向，专家排列与小矩阵乘法一起在图上重放。
+- 17 读 `lane.json` 和 `repeat.json`。每项活动给出相对开始时间、持续时间（均为微秒）、流号与传输字节数。`us` 各行是同一轮的设备事件时间与主机时间。程序把所有区间端点排序，按相邻两点间的活跃类型计算交集和空档，另配对每批上传与下载求平均在途时间和在途批数。
+- 18 用 `rows.json` 的四张短表重新推算逻辑位置、取行和分页写入，核对当前与后继差异。`top` 顺序为试验、参照。
+- 19 从 `tree.json` 的父行恢复祖先、复算接受路径与停止，用 `row2` 和 `row3` 的候选分数复算两种抽样分歧，再按末次访问的节点分组，计算本轮输出序列的总变差。全词表 TV 和分数差是设备采集的摘要，包内不含完整 logits。
+- 20 从 `mixed.json` 复算检查点容量和空间坐标，对照不恢复全部窗口的单步回退、同实例交错预填充及零嵌入追加后的历史，再对 `router.json` 的有效排列逐块核对。恢复与视觉试验用普通前向，专家排列与小矩阵乘法一起在图上重放。
 
 ## 第 1–3 章的随包设备数据
 
@@ -235,6 +235,22 @@ cp "$RUN_DIR/repeat/modes.json" "$RUN_DIR/repeat.json"
 python3 graphs/report.py --dir "$RUN_DIR"
 ```
 
+第 15–16 章另有一组可选的行填充对照。让第一份存储检查沿用上述编译缓存，第二份从空目录开始。然后另开两个进程，分别在每个进程内同时比较两行和八行。
+
+```bash
+python graphs/modes.py --storage-only
+RUN_DIR="$RUN_DIR/new" TORCHINDUCTOR_CACHE_DIR="$RUN_DIR/new/inductor" \
+  TRITON_CACHE_DIR="$RUN_DIR/new/triton" python graphs/modes.py --storage-only
+cp "$RUN_DIR/new/storage.json" "$RUN_DIR/fresh.json"
+python graphs/padding_control.py
+RUN_DIR="$RUN_DIR/control2" python graphs/padding_control.py
+cp "$RUN_DIR/control2/control.json" "$RUN_DIR/control2.json"
+python3 graphs/report.py 15 --dir "$RUN_DIR"
+python3 graphs/report.py 16 --dir "$RUN_DIR"
+```
+
+两次自动选择可能相同。随包 `results/graphs/padding.txt` 保留了生成的调用代码片段和原始轨迹中的完整投影内核名。复采时可以在命令前加 `TORCH_LOGS=output_code` 查看代码。比较 `storage.json` 和 `fresh.json` 的 `output.storage` 前，先核对生成代码中 `extern_kernels.mm` 写入几行、如何返回视图。强制对照依赖这个版本的 Inductor 内部选项，脚本核对两种产物的实际容量。若目标未获得这两种形状，就不能照搬行数对照。`control.json` 里的 `tail` 含末段的输入复制，`projection` 只复制两行已归一化的输入并重放投影。两组各自按轮相减，不跨窗口配对。若自采报告出现 `WARNING: valid outputs differ`，先检查有效行的数值变化，再判断能否直接比较时间。
+
 `modes.json` 和 `repeat.json` 中的每对时间依次为 CUDA 事件间隔和主机等待完成的墙钟时间，均按组除以调用次数，单位为微秒。采集脚本保留原始轨迹在本地，随包 JSON 只列与比较有关的活动。跨设备、软件版本或输入重新测量时应重新检查数值与路径，不能把两次物理采集当作固定答案。
 
 ## 可选的第 17–20 章设备实验
@@ -248,6 +264,9 @@ python inflight/lane.py
 RUN_DIR="$RUN_DIR/second" python inflight/lane.py
 python inflight/tail_rows.py
 python inflight/branches.py
+python3 inflight/report.py 17 --dir "$RUN_DIR"
+python3 inflight/report.py 18 --dir "$RUN_DIR"
+python3 inflight/report.py 19 --dir "$RUN_DIR"
 ```
 
 `lane.py` 读取首层投影权重，其余两项需要完整 Qwen3。第二轮时间线仍名为 `lane.json`，在随包记录中改名为 `repeat.json`。树程序用固定权重、采样输入与路径作回归断言，换设备或内核有可能改变 top-k 和分界，先查标准输出的分数表与路径。0.05 是对这里固定样本的宽松复查值，不代表一般允许误差。
@@ -255,4 +274,8 @@ python inflight/branches.py
 第 20 章两个程序分别运行。都保留上面的 `XFER` 与已建立的 `RUN_DIR`，沿用[推理原理迁移实验](https://github.com/jnfkdsn/blog/blob/main/examples/inference-systems/transfer/README.md)的固定材料。只使用本地模型，不自动下载。
 
 - 路由程序沿用 vLLM 0.11.2、Triton 3.5.0 和 PyTorch 2.9.0+cu126。将 `M35` 指向上述迁移实验中 LFM2-8B-A1B 的 `moe` 目录，只需其分片中抽出的 `gate.weight` 和 `expert_bias`，由迁移程序核对字节摘要。运行 `python inflight/route.py`。只采集对齐与分派后的一次小投影。
-- 图文与递推实验另用 Transformers 5.8.1、tokenizers 0.22.2、Pillow、PyTorch 2.9.0+cu126。将 `Q08` 指向迁移实验的 Qwen3.5-0.8B 目录（版本 `2fc06364715b967f1860aea9cf38778875588b17`）。运行 `python inflight/mixed.py`。本次使用 PyTorch 的门控递推实现，不安装 FLA 和 causal-conv1d 快速路径。图像现场构造，无外部图片依赖。
+- 图文与递推实验另用 Transformers 5.8.1、tokenizers 0.22.2、Pillow、PyTorch 2.9.0+cu126。将 `Q08` 指向迁移实验的 Qwen3.5-0.8B 目录（版本 `2fc06364715b967f1860aea9cf38778875588b17`）。运行 `python inflight/mixed.py`。本次使用 PyTorch 的门控递推实现，不安装 FLA 和 causal-conv1d 快速路径。图像现场构造，无外部图片依赖。程序故意将八行零嵌入当作有效续文，再裁回 40 行，分别记录当前输出、历史差异和同一后继。两项采集都完成后，运行 `python3 inflight/report.py 20 --dir "$RUN_DIR"`。
+
+`--dir` 只从指定位置取数。第 17 章优先读 `repeat.json`，没有时读 `second/lane.json`。第 19 章每次恢复编号与掩码，先保存基准，在全部干预结束后再以原输入重放，确认各层 KV 已恢复，才进行路径收拢。
+
+离线报告可以从设备活动重算在途时间，从页表重建逻辑位置，从候选表和随机数重走两条抽样路径，从路由记录检查分块与每个任务的归属。输出中全词表的概率距离和各层状态的差异数来自设备采集，报告只核对它们与实验约定是否一致。随包没有完整权重、历史张量与全词表分数。要重算这些指标，需要运行相应的设备程序。检查依赖 Python 断言，请保持默认模式。

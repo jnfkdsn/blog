@@ -196,6 +196,54 @@ def main():
             assert torch.equal(auto, old_position)
             assert torch.equal(explicit, nxt)
             assert row["wrong_prompt"]["tv"] > 0 and row["wrong_next"]["tv"] > 0
+        if x.shape[1] == 40:
+            # A deliberate fault: process zero embeddings as valid continuation
+            # inputs, discard their logits and shorten only the KV cache.
+            length = x.shape[1]
+            zero = merged.new_zeros(1, 8, merged.shape[-1])
+            extra = (
+                torch.arange(next_pos, next_pos + 8, device=x.device).view(1, 1, 8).expand(3, 1, 8)
+            )
+            origin = run(pos).past_key_values
+            before_zero = snapshot(origin)
+
+            def inspect(c):
+                assert c.get_seq_length() == length + 8
+                c.crop(length)
+                assert c.get_seq_length() == length
+                changed = diff(c, before_zero)
+                corrected = copy.deepcopy(c)
+                for key, value in cv.cache_fields(corrected):
+                    if key[1] in ("conv_states", "recurrent_states"):
+                        value.copy_(before_zero[key])
+                return dict(
+                    before=changed,
+                    cropped=metric(resume(c, token, next_pos), nxt),
+                    repaired=metric(resume(corrected, token, next_pos), nxt),
+                )
+
+            split = net(
+                inputs_embeds=zero,
+                position_ids=extra,
+                use_cache=True,
+                past_key_values=copy.deepcopy(origin),
+                logits_to_keep=1,
+            )
+            whole = net(
+                inputs_embeds=torch.cat((merged, zero), dim=1),
+                position_ids=torch.cat((pos, extra), dim=-1),
+                use_cache=True,
+                logits_to_keep=9,
+            )
+            data48 = dict(
+                extra=8,
+                current=metric(whole.logits[0, 0], expected),
+                together=inspect(whole.past_key_values),
+                split=inspect(split.past_key_values),
+            )
+            assert data48["split"]["repaired"]["changed"] == 0
+            assert data48["split"]["cropped"]["tv"] > 0
+            row["padding"] = data48
         if previous is None:
             first_prompt = x, mm, data
         previous = pos, next_pos

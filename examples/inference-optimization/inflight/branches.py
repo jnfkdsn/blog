@@ -102,22 +102,42 @@ def main():
         with torch.cuda.graph(g, stream=stream):
             hold = call.f(net)
         g.replay()
-        y = hold.clone()
-        valid = call.mask.clone()
-        call.mask[2, b + 1] = True
-        g.replay()
+        # Clone the first replay, including every layer, before any intervention.
+        y, kv = hold.clone(), call.kv.clone()
+        valid, original = call.mask.clone(), call.f.ids.clone()
+        assert original.tolist() == nodes
+        assert torch.equal(kv[..., :b, :], old.store)
+        checks = {}
+
+        def probe(name, row=None):
+            # Overwrite *both* graph inputs at the captured addresses each time.
+            call.mask.copy_(valid)
+            call.f.ids.copy_(original)
+            if name == "mask":
+                call.mask[2, b + 1] = True
+            if row is not None:
+                call.f.ids[row] = 17
+            g.replay()
+            assert torch.equal(call.kv[..., :b, :], kv[..., :b, :])
+            score_diff = (hold != y).any(-1)
+            # Compare K and V for every layer, head and coordinate, by node.
+            kv_diff = (call.kv[..., b:, :] != kv[..., b:, :]).movedim(-2, 0).flatten(1).any(-1)
+            checks[name] = dict(
+                logits=score_diff.nonzero().flatten().tolist(),
+                kv=kv_diff.nonzero().flatten().tolist(),
+            )
+
+        probe("mask")
         wrong = hold.clone()
-        call.mask.copy_(valid)
-        call.f.ids[7] = 17
-        g.replay()
-        assert torch.equal(hold[:7], y[:7])
-        right = call.kv[..., [b, b + 2, b + 5, b + 6], :].clone()
-        call.f.ids[1] = 17
-        g.replay()
-        assert torch.equal(hold[[0, 2, 5, 6]], y[[0, 2, 5, 6]])
-        assert torch.equal(call.kv[..., [b, b + 2, b + 5, b + 6], :], right)
-        call.f.ids[1] = nodes[1]
-        g.replay()
+        probe("padding", 7)
+        assert checks["padding"] == dict(logits=[7], kv=[7])
+        probe("sibling", 1)
+        assert all(set(rows) <= {1, 3, 4} for rows in checks["sibling"].values())
+        # Leave the graph in the original state for all subsequent gathers.
+        probe("restored")
+        assert checks["restored"] == dict(logits=[], kv=[])
+        assert torch.equal(hold, y) and torch.equal(call.kv, kv)
+        print("interventions", checks, flush=True)
     torch.cuda.current_stream().wait_stream(stream)
     law = [choices(z) for z in y[:7]]
     direct = [ref(seq(path)) for path in paths[:7]]
@@ -159,21 +179,29 @@ def main():
         experiments.append(experiment)
     stopped = walk(law, nodes, experiments[-1]["draws"], experiments[-1]["trace"]["output"][1])
     # Also retain a counterexample where the two numerical implementations disagree.
-    inputs = [0.921875, 0.99]
-    mismatch = [walk(target, nodes, inputs) for target in (law, [choices(t) for t in direct])]
-    print("same draws", mismatch)
+    single = [choices(t) for t in direct]
+
+    def paired(draws):
+        results = [walk(target, nodes, draws) for target in (law, single)]
+        print("same draws", draws, results)
+        return dict(draws=draws, results=results)
+
+    counter = paired([0.921875, 0.99])
+    boundary = paired([0.5, 0.125, 0.453125])
     assert all(x["correct"]["tv"] < 0.05 for x in experiments)
     assert [len(x["trace"]["keep"]) for x in experiments] == [1, 2, 3]
     assert experiments[-1]["contiguous"]["tv"] > experiments[-1]["correct"]["tv"]
-    candidates = sorted(set(law[2]["tokens"] + choices(direct[2])["tokens"]))
-    comparison = dict(
-        tokens=candidates, tree=y[2, candidates].tolist(), direct=direct[2][candidates].tolist()
-    )
-    print("row2", comparison)
+
+    def scores(i):
+        tokens = sorted(set(law[i]["tokens"] + single[i]["tokens"]))
+        return dict(tokens=tokens, tree=y[i, tokens].tolist(), direct=direct[i][tokens].tolist())
+
     save(
         "tree",
         dict(
-            row2=comparison,
+            row2=scores(2),
+            row3=scores(3),
+            interventions=checks,
             prompt=prompt,
             nodes=nodes,
             parents=parents,
@@ -182,10 +210,11 @@ def main():
             law=law,
             check=check,
             damaged=damaged,
-            single=[choices(t) for t in direct],
+            single=single,
             tests=experiments,
             stop=stopped,
-            counter=dict(draws=inputs, results=mismatch),
+            counter=counter,
+            boundary=boundary,
         ),
     )
 

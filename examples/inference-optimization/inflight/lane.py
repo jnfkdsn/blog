@@ -102,6 +102,7 @@ def run(weight, rows):
         file = out / f"{rows}-{name}.trace"
         prof.export_chrome_trace(str(file))
         logs[name] = summarize(file)
+        assert len(logs[name]["mm"]) >= n and all(e[1] > 0 for e in logs[name]["mm"])
         assert all(len(logs[name][k]) == n for k in ("in", "out"))
         assert all(e[3] == rows * 2048 * 2 for k in ("in", "out") for e in logs[name][k])
     # No tracing or output analysis between the two timing events.

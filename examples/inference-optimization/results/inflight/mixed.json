@@ -532,7 +532,66 @@
           10,
           11
         ]
-      ]
+      ],
+      "padding": {
+        "extra": 8,
+        "current": {
+          "tv": 0.0,
+          "top": [
+            220,
+            220
+          ],
+          "changed": 0
+        },
+        "together": {
+          "before": {
+            "conv_states": 18,
+            "recurrent_states": 18,
+            "keys": 0,
+            "values": 0
+          },
+          "cropped": {
+            "tv": 0.5653086144158725,
+            "top": [
+              248046,
+              3605
+            ],
+            "changed": 247273
+          },
+          "repaired": {
+            "tv": 0.0,
+            "top": [
+              3605,
+              3605
+            ],
+            "changed": 0
+          }
+        },
+        "split": {
+          "before": {
+            "conv_states": 18,
+            "recurrent_states": 18,
+            "keys": 0,
+            "values": 0
+          },
+          "cropped": {
+            "tv": 0.5768741267807075,
+            "top": [
+              13333,
+              3605
+            ],
+            "changed": 247219
+          },
+          "repaired": {
+            "tv": 0.0,
+            "top": [
+              3605,
+              3605
+            ],
+            "changed": 0
+          }
+        }
+      }
     }
   ]
 }

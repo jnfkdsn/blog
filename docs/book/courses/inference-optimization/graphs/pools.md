@@ -1,6 +1,6 @@
 ---
 description: 从临时张量消失后的分配器快照，解释 PyTorch 的图私有内存池如何为未来重放保留地址。
-keywords: PyTorch、图私有内存池、CUDACachingAllocator、memory_snapshot、显存块、显存碎片
+keywords: PyTorch、图私有内存池、显存池、CUDACachingAllocator、memory_snapshot、显存块、显存碎片
 updated: 2026-12-28
 pageClass: compact-tables
 ---

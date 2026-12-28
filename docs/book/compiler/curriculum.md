@@ -8455,7 +8455,7 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 - 正文　[整图还是分段，怎样选择 CUDA Graph 的捕获边界](../../book/courses/inference-optimization/graphs/regions.md)
 - 正文　[编译和重放各自改变了哪些启动](../../book/courses/inference-optimization/graphs/variants.md)
 - 正文　[vLLM 与 TensorRT-LLM 如何选择一张可重放的图](../../book/courses/inference-optimization/graphs/engines.md)
-- 正文　[主机少发九次启动，能节省多少时间](../../book/courses/inference-optimization/graphs/payoff.md)
+- 正文　[CUDA Graph 的重放收益与编译优化的交互](../../book/courses/inference-optimization/graphs/payoff.md)
 
 </details>
 
@@ -8463,7 +8463,7 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <summary><span>16</span><strong>图内存池与输出缓冲的复用条件</strong><small>正文</small></summary>
 <p class="chapter-points">词表输出视图与独立快照 · 图私有池的段、块与碎片 · 共享池的重放顺序约束 · 寿命区间、容量下界与常驻预算</p>
 
-- 正文　[把上一轮的输出存进列表，为什么还能读到下一轮的值](../../book/courses/inference-optimization/graphs/ownership.md)
+- 正文　[CUDA Graph 复用输出时，列表里的历史分数为什么会改变](../../book/courses/inference-optimization/graphs/ownership.md)
 - 正文　[图内存池为什么要保留已经释放的临时空间](../../book/courses/inference-optimization/graphs/pools.md)
 - 正文　[两张图怎样安全地共用同一块临时空间](../../book/courses/inference-optimization/graphs/sharing.md)
 - 正文　[选择常驻程序时，峰值显存应该怎样算](../../book/courses/inference-optimization/graphs/budget.md)
@@ -8502,7 +8502,7 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 - 正文　[验证树的行布局、位置编码与祖先掩码](../../book/courses/inference-optimization/inflight/tree.md)
 - 正文　[从目标分布抽样，确定验证树的接受长度](../../book/courses/inference-optimization/inflight/walk.md)
 - 正文　[验证结束后，怎样只提交被选路径的 KV](../../book/courses/inference-optimization/inflight/commit.md)
-- 正文　[相同的随机数与采样区间，为什么仍选出不同词元](../../book/courses/inference-optimization/inflight/compare.md)
+- 正文　[投机验证中，Top-k 成员与采样边界怎样改变输出](../../book/courses/inference-optimization/inflight/compare.md)
 
 </details>
 
