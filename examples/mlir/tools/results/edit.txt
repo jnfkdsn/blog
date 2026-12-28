@@ -5,7 +5,12 @@ erased invalid
 saved function invalid
 reacquired func.func
 outside scope True
-C, C++, Python agree
+c: return <- addi(17, 8); 7 unused
+cxx: return <- addi(17, 8); 7 unused
+python: return <- addi(17, 8); 7 erased
+rejected before folding: expected ordered inputs 17, 8; folded=25
+rejected before folding: return does not use the addition; folded=25
+C, C++, Python agree after folding
 module {
   func.func @lookup() -> i32 {
     %c25_i32 = arith.constant 25 : i32

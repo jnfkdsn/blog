@@ -12,11 +12,11 @@ import Capacity from './Capacity.vue'
 
 # 矩阵块的容量约束与 K 维分段
 
-一块 $128\times256$ 的输出，归约长度 145。把整个输入块放进 L1 以后，矩阵单元可以一次装下这段 K 的全部操作数 吗？
+一块 $128\times256$ 的输出，归约长度 145。把整个输入块放进 L1 以后，矩阵单元可以一次装下这段 K 的全部操作数吗？
 
 [这份模板的硬件参数](https://github.com/Ascend/AscendNPU-IR/blob/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/lib/Template/include/Macro/common.h#L25-L42)给 L1 留 512 KiB，L0A 与 L0B 各 64 KiB，L0C 为 128 KiB。以下 KiB 均按 1024 字节。把这四个数字加起来再与总需求比较没有意义，右操作数不足的空间不能从累加器那边匀过来。
 
-## 先确定每一层计价的尺寸
+## 有效尺寸、对齐尺寸与存储预算 {#先确定每一层计价的尺寸}
 
 [形状参数](https://github.com/Ascend/AscendNPU-IR/blob/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/lib/Template/include/Macro/params.h#L55-L83)里，一个 32 字节子块容纳 16 个 FP16，一个 512 字节分形含 16 个子块。在当前相同的输入类型下，所用的两个取整单位都等于 16。记 $\widehat x=16\lceil x/16\rceil$。给这块计算选取恰好容纳取整结果的名义块尺寸 $(128,256,160)$，下文三元组一律按 M、N、K 排列。
 

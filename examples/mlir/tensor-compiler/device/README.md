@@ -83,6 +83,38 @@ echo 128 256 145 | runs/params
 
 [params.cpp](./params.cpp) 把 M、N、K 重排为内部的 M、K、N，调用 `DefaultTileParams`。输出 `128 160 160 256`，分别为 A 与 B 的两维取整结果。此构造器只用到元素宽度，因此以 `uint16_t` 代替两字节输入。不测试浮点计算、局部指令或实际存储分配。
 
+## 从库名对照到 V220 模板中的实际块
+
+先在 `mlir-opt` 上单独检查一个外部函数的包装方向。[external.mlir](./external.mlir) 借用库函数的名字和三项动态二维 memref，省去 HIVM 的 GM 空间，用默认地址空间做对照。文件只有声明，没有计算。
+
+```sh
+mlir-opt --convert-func-to-llvm external.mlir > runs/external-llvm.mlir
+grep -F 'llvm.call @_mlir_ciface_' runs/external-llvm.mlir
+```
+
+检查函数体里重组的三个描述符，再看调用的实参是不是三个指针。这个独立实验不要求 Ascend 工具链。
+
+下面沿用 `ASCEND_IR`。先看[上游测试](https://github.com/Ascend/AscendNPU-IR/blob/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/test/Conversion/HIVMToStandard/HIVMToStandard/matmul.mlir#L1-L18)第一条 `CHECK` 的被调函数名，再在本地展开另一端定义包装函数的宏。
+
+```sh
+src="$ASCEND_IR/bishengir/lib/Template"
+g++ -std=c++17 -D__CCE_KT_TEST__ -I"$src/include" -E -P "$src/lib/Cube/GlobalMmad.cpp" > runs/library.ii
+grep -F '_mlir_ciface_matmul_Xbias_Xdescale_XtransposeA_XtransposeB_TAhalf_TBhalf_TChalf(' runs/library.ii
+g++ -O2 -std=c++17 -D__CCE_KT_TEST__ -I"$src/include" grid.cpp -o runs/grid
+runs/grid
+runs/grid | runs/params
+```
+
+除了声明，应能找到一个接收三个描述符指针的函数体。沿其调用读到 `calcTiling`，核对 `mTile=256, kTile=256, nTile=128`。[grid.cpp](./grid.cpp) 把其中的 M、N 步长交给上游 `GemmSwizzle`，设一个核、K 不跨核分割。分别输入上游测试的 16 阶方阵和本章的矩形问题。两者 K 都能放进一个外层 K 块。程序按 M、N、K 输出每个任务的有效尺寸。
+
+```text
+16 16 16
+128 128 145
+128 128 145
+```
+
+最后两行对应不同的列区间。将它们交给 `runs/params`，分别得到 `128 160 160 128`。此处只用 `params` 输出的取整尺寸，模板预留的 L1 槽距仍取决于名义块。上游转换测试指定 Ascend950PR_9589，宏展开与 CPU 形状核对只说明源码中的对应关系，未运行该转换、链接 NPU 程序或测量设备时序。
+
 ## 独立实践
 
 独立实践改为多个变长记录，各段自行分帧。完整契约见第 58 章末。保留原目录作为基线，另建实验目录。起点表、调度、正确性参照、失败例和实参检查由读者自己设计。

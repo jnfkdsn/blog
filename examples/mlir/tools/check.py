@@ -23,10 +23,12 @@ def require(ok, label):
         raise RuntimeError(label)
 
 
-def run(*cmd, data=None, error=None):
+def run(*cmd, data=None, error=None, snapshot=None):
     p = subprocess.run(cmd, input=data, text=True, capture_output=True, timeout=45)
     good = p.returncode == 0 if error is None else p.returncode == 1 and error in p.stderr
     require(good, f"{cmd} returned {p.returncode}\n{p.stderr[:1400]}")
+    if snapshot:
+        save(snapshot, p.stderr)
     return p.stdout if error is None else error
 
 
@@ -112,13 +114,14 @@ def debug():
 
 def edit():
     file = OUT / "expanded.mlir"
-    c = run(B / "edit-c", data=file.read_text())
-    cpp = run(B / "edit-cxx", file)
-    script = run(PY, "edit.py", file)
+    c = run(B / "edit-c", "--trace-edit", data=file.read_text(), snapshot="c-before.mlir")
+    cpp = run(B / "edit-cxx", file, "--trace-edit", snapshot="cxx-before.mlir")
+    script = run(PY, "edit.py", file, "--trace-edit", snapshot="python-before.mlir")
+    audit = run(PY, "check_edit.py")
     notes, module = script.split("module {", 1)
     require(c.strip() == cpp.strip() == ("module {" + module).strip(), "edit mismatch")
     require(result(c) == native(c) == 25, "edited")
-    save("edit.txt", notes + "C, C++, Python agree\n" + c)
+    save("edit.txt", notes + audit + "C, C++, Python agree after folding\n" + c)
 
 
 def version():
@@ -129,9 +132,18 @@ def version():
                         (2, OUT / "small.mlir", 5)]:
         bytecode = OUT / f"my{v}-format{fmt}.bc"
         run(B / f"opt{v}", src, "--emit-bytecode", f"--emit-bytecode-version={fmt}", "-o", bytecode)
-        prefix = bytecode.read_bytes()[:16]
+        raw = bytecode.read_bytes()
+        prefix = raw[:16]
         require(prefix[:5] == b"ML\xefR" + bytes([2*fmt + 1]), prefix)
         notes.append(f"writer my{v} format{fmt}: {prefix.hex(' ')}")
+        if fmt == 6:
+            # Fixed examples only: four dialects, "my" at string ID 3.
+            start = raw.index(0, 5) + 1
+            record = raw[start:start + 10]
+            require(record[:1] == b"\x01" and record[1] & 1 and
+                    record[2:9] == bytes.fromhex("09 01 05 09 0f 07 03") and
+                    record[9] == 2*v + 1 and b"builtin\0func\0arith\0my\0" in raw, record)
+            notes.append(f"  dialect @{start}: {record.hex(' ')}")
         for reader in (1, 2):
             tool = B / f"opt{reader}"
             if v > reader:
@@ -221,11 +233,20 @@ def registration():
     run(opt, "--irdl-file=runs/same.mlir",
         data=small.replace("step = 4", "step = 2").replace("count = -1", "count = 1"))
     notes.append("missing: " + run(opt, dynamic, "old.mlir", error='attribute "step" is expected'))
-    old = OUT / "my1-format6.bc"
+    # Same writer and program. Only the container format changes.
+    plain, tagged = OUT / "my1-format0.bc", OUT / "my1-format6.bc"
+    generic = run(opt, loose, plain)
+    require(generic == run(opt, loose, "old.mlir") and '"my.advance"' in generic
+            and "step" not in generic, "unexpected format 0 payload")
+    notes.append("unknown v1 format0: generic operation without step")
+    notes.append("IRDL v1 format0: " + run(opt, dynamic, plain, error='attribute "step" is expected'))
+    notes.append("static v1 format0: " + run(opt, dialect, plain, error="schema 2 requires a positive step"))
     for label, flag in [("unknown", loose), ("IRDL", dynamic)]:
-        notes.append(label + " v1: " + run(opt, flag, old, error="does not implement the bytecode interface"))
-    require(result(run(opt, dialect, passes, lower, old)) == 19, "plugin upgrade")
-    notes.append("static v1 + passes: 19")
+        notes.append(label + " v1 format6: " + run(opt, flag, tagged,
+                                                error="does not implement the bytecode interface"))
+    require("step = 1 : i32" in run(opt, dialect, tagged), "missing upgraded step")
+    require(result(run(opt, dialect, passes, lower, tagged)) == 19, "plugin upgrade")
+    notes.append("static v1 format6: step=1; with passes: 19")
     save("plugins.txt", "\n".join(notes))
 
 
@@ -242,11 +263,24 @@ def records(folder):
     require("count = 7 :" in get("combined.mlir"), "combine")
     require("arith.constant 7 :" in get("expanded.mlir"), "expanded")
     require(result(get("edit.txt")) == 25 and "saved function invalid" in get("edit.txt"), "edit")
+    for editor, state in (("c", "unused"), ("cxx", "unused"), ("python", "erased")):
+        require(f"{editor}: return <- addi(17, 8); 7 {state}" in get("edit.txt"), editor)
+    for reason in ("expected ordered inputs 17, 8", "return does not use the addition"):
+        require(f"rejected before folding: {reason}; folded=25" in get("edit.txt"), reason)
+    for version in (1, 2):
+        require(f"0f 07 03 {2 * version + 1:02x}" in get("versions.txt"), "dialect version")
     require("my2: schema 2 requires a positive step" in get("versions.txt"), "format 0")
     require("step = 1 :" in get("upgraded.mlir") and
             get("versions.txt").count("unsupported my schema") == 2, "versions")
     require("IRDL dead: 2" in get("plugins.txt") and "static dead: 1" in get("plugins.txt"),
             "effects")
+    for row in ("unknown v1 format0: generic operation without step",
+                'IRDL v1 format0: attribute "step" is expected',
+                "static v1 format0: schema 2 requires a positive step",
+                "unknown v1 format6: does not implement the bytecode interface",
+                "IRDL v1 format6: does not implement the bytecode interface",
+                "static v1 format6: step=1; with passes: 19"):
+        require(row in get("plugins.txt"), row)
     cases = list(proof_cases())
     bad = sum(signed(a*(s-t)) != 0 for x, a, s, b, t in cases)
     require(f"{len(cases)} shared-use cases; direct/fault/repair mismatches [0, {bad}, 0]" in trace,

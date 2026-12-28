@@ -14,7 +14,7 @@ import Pack from './Pack.vue'
 
 抽离之前，最外层调用者只看见 x 和 y。抽离之后，核函数有六个普通形参。到了原版[宿主 LLVM IR](../../../../../examples/mlir/tensor-compiler/device/results/exchange.ll)，`mgpuLaunchKernel` 的最后一个整数是 14。沿途发生了两次调用，参数又是在哪一步展开的？
 
-## 两次调用，两个接口
+## 宿主函数接口与设备启动接口 {#两次调用-两个接口}
 
 C++ 代码调用 `_mlir_ciface_exchange(&a, &b)`，a 和 b 是宿主数组的描述符。可以在文件末尾找到这个包装函数，它取出字段，转给宿主函数 `@exchange`。这一步沿用[第 44 章的约定](../buffers/abi.md)。
 

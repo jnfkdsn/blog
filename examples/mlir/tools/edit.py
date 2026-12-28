@@ -46,6 +46,8 @@ with ir.Context(), ir.Location.unknown():
     old.erase()
     print("erased", rejected(old))
     m.operation.verify()
+    if sys.argv[2:] == ["--trace-edit"]:
+        print(m, file=sys.stderr)
     PassManager.parse("builtin.module(canonicalize)").run(m.operation)
     print("saved function", rejected(fn))
     print("reacquired", m.body.operations[0].operation.name)

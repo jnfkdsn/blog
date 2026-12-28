@@ -10,7 +10,7 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 
 [MLIR 实验包](../../labs/index.md#mlir)收录了第 1–62 章的输入、C++ 工具与共用的传统编译器前端。还没有安装工具链，也可以先对照变换前后的文本。
 
-第一组章节先从读懂这种表示走到自己构造它。前四章需要知道什么是函数、分支和循环。还不熟悉控制流图，可以先读[从表达式到控制流图](../traditional-compiler/control-flow/expressions.md)。第八章接着[传统课的语法树](../traditional-compiler/control-flow/from-tree.md)来写生成器。
+第一组章节先从读懂这种表示走到自己构造它。前四章需要知道什么是函数、分支和循环。还不熟悉控制流图，可以先读[从表达式到控制流图](../traditional-compiler/control-flow/expressions.md)。第八章接着[传统课的语法树](../traditional-compiler/control-flow/from-tree.md)来写生成器。可以在[随文工程](../../../../examples/mlir/ir-construction/README.md)中把一处赋值改为局部声明，观察生成器把哪个值交给后面的调用，再对照[词法作用域和求值](../programming-languages/evaluation.md)区分名字绑定与路径选择。
 
 第 9–14 章接着修改同一个程序。已有 SSA 基础的读者也可以从[一份现成 IR](./rewriting/first-pass.md)开始，比较一次正确替换、一次错误克隆和一次过期的分析。最后给[另一段分支程序](./rewriting/practice.md)写自己的变换。
 
@@ -28,7 +28,7 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 
 第 51–53 章沿用那份[分块程序](../../../../examples/mlir/tensor-compiler/scheduling/results/tile.mlir)。先把矩阵的[最后一个块](./vectors/bias.md)读成向量，再看[同一批乘积](./vectors/products.md)能怎样安排成点积或外积。最后用[四条编译路径](./vectors/controls.md)查明谁生成了向量循环，[哪些指令真正会执行](./vectors/bounds.md)。
 
-第 54–58 章从[一项补零的输出](./device/groups.md)走上设备路线。从第 48 章也可以直接来读。先查[线程怎样分工](./device/forall.md)、[共享槽何时可读](./device/barrier.md)，再把[核函数抽离](./device/outlining.md)，在[真实启动中改变传入的零](./device/probe.md)。最后回到矩阵乘法，换用[显式管理片上存储的目标](./device/cube.md)，重新计算局部块的大小。
+第 54–58 章从[一项补零的输出](./device/groups.md)走上设备路线。从第 48 章也可以直接来读。先查[线程怎样分工](./device/forall.md)、[共享槽何时可读](./device/barrier.md)，再把[核函数抽离](./device/outlining.md)，在[真实启动中改变传入的零](./device/probe.md)。最后回到矩阵乘法，换用[显式管理片上存储的目标](./device/cube.md)，重新计算局部块的大小，并从[一条 HIVM 操作](./device/contracts.md)追到库函数接口。
 
 第 59–62 章从[一次返回值不同的编译](./tools/failure.md)开始，读过操作、方言和 Pass 管线即可提前查阅。先[保留能触发错误的前缀](./tools/reduction.md)，再用[三种语言编辑同一份 IR](./tools/drivers.md)。换到另一个进程，分别检查[旧操作能否升级](./tools/migration.md)与[下游优化需要哪份定义](./tools/consumers.md)。最后独立交付[另一套兼容工具](./tools/practice.md)。
 
@@ -447,7 +447,7 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 - [第 58 章 · 1　显式片上存储下的矩阵乘数据路径](./device/cube.md)　从一块矩阵的输入集合走到 AscendNPU-IR 的搬入、矩阵计算与写回，辨认每层的最后一个读者。
 - [第 58 章 · 2　矩阵块的容量约束与 K 维分段](./device/capacity.md)　从 V220 模板的对齐单位和每半区容量推导 K 上界，分清有效长度、物理跨度和存储预算。
 - [第 58 章 · 3　矩阵流水的就绪事件与缓冲区归还](./device/flags.md)　沿两个方向的 set_flag 和 wait_flag 核对首轮、稳态与末次读取，追踪累加器如何跨段保存。
-- [第 58 章 · 4　目标方言如何表达与核查机器约束](./device/contracts.md)　把矩阵块约束分给类型、操作、目标接口与验证过程，读一条真实 verifier 的结论边界。
+- [第 58 章 · 4　从 HIVM 矩阵操作到库调用与目标约束](./device/contracts.md)　拆开一条矩阵调用的符号和实参，沿 V220 模板重算分段，判断验证器与库函数各自需要哪些信息。
 - [第 58 章 · 5　独立实践　改变帧边界后的设备程序交付](./device/practice.md)　为变长记录中的分组操作设计新的设备实现和调用约定，自行选择能区分错误路径的输入。
 
 ## 开发调试与交付工具
@@ -484,8 +484,6 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 - [第 62 章 · 5　独立实践　接手一份丢失计量单位的编译制品](./tools/practice.md)　为另一种旧数据设计带版本的读取与转换，交付能在新进程中复现的回归报告。
 
 <!-- /chapters -->
-
-[随文工程](../../../../examples/mlir/ir-construction/README.md)包含构造程序、输入和输出。把一处赋值改为局部声明，观察生成器把哪个值交给后面的调用。再对照[词法作用域和求值](../programming-languages/evaluation.md)，就能把选择声明与选择路径这两步分开。
 
 ## 后续与补读
 

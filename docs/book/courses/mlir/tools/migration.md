@@ -32,7 +32,7 @@ $$
 
 [`Advance.cpp`](../../../../../examples/mlir/tools/Advance.cpp) 中的 `Wire` 实现了 `BytecodeDialectInterface`。跟着一个文件走一遍。
 
-1. 方言初始化时安装接口。写入方言节时，`writeVersion` 在支持方言版本的格式中用 `writeVarInt(MY_SCHEMA)` 写出本方言私有的版本内容。读写双方预先约定这个内容是一项无符号整数。
+1. 方言初始化时安装接口。写入方言节时，`writeVersion` 在支持方言版本的格式中用 `writeVarInt(MY_SCHEMA)` 写出本方言私有的版本内容。读写双方预先约定这个内容是一项无符号整数。第 61.1 节[版本子节末尾的 `03` 或 `05`](./format.md#在方言节里找到版本记录)就来自这里。
 2. 加载字节码中的相应方言时，`readVersion` 从它自己的版本记录里读出整数，放进 `Schema` 对象。不能解码就返回空指针。此时知道文件来自哪一版，还没有完成旧操作的替换。
 3. 读取器在解出 IR 后调用 `upgradeFromVersion`。新工具读到旧版，遍历其中的移动，确认旧操作没有自称携带步幅，再将 1 写入。相同版本无需迁移，无法解释的版本返回失败。
 4. 在本次正常整模块读取中，完成升级后再执行解析后的验证。现在第二版验证器看见的是带有步幅的操作。可在 [`BytecodeReader.cpp`](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Bytecode/Reader/BytecodeReader.cpp) 里从 `upgradeFromVersion` 读到 `shouldVerifyAfterParse`。

@@ -12,7 +12,7 @@ const item = computed(() => last.value ? ['无需读取输入元素','不在 dx 
     <div class="bar"><button v-for="i in [8,9]" :key="i" :aria-pressed="(i===9)===last" @click="last=i===9">追踪 y[{{i}}]</button></div>
     <div class="line"><label>第 {{phase+1}} 步 <input v-model.number="phase" type="range" min="0" max="4"></label></div>
     <div class="stack"><div class="band" v-for="(s,i) in labels" :key="s" :class="{on:i===phase}">{{s}} <small>{{phase>=i?item[i]:'尚未到达'}}</small></div></div>
-    <div class="result" aria-live="polite">{{phase===4?'两个方向各复制 40 字节。':'此时还不能向调用者交付 y。'}}{{last?'跟踪的 0 只随输出数组回传。':'10 先进入设备，换到相邻位置后回传。'}}</div>
+    <div class="result" aria-live="polite">{{phase===4?'两个方向各复制 40 字节。':'此时还不能向调用者交付 y。'}}{{last?'输入数组没有多传补位元素。原版核函数从启动参数取得 0，第 57 章会追踪这个参数。':'10 先进入设备，换到相邻位置后回传。'}}</div>
   </section>
 </template>
 

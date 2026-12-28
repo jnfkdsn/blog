@@ -42,6 +42,25 @@ import ByteHeader from './ByteHeader.vue'
 
 分节还使读取器能把一部分解析推迟到真正需要时。可在[写入器](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Bytecode/Writer/BytecodeWriter.cpp)中从 `writeDialectSection` 找到操作名和版本的安排，再在[读取器](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Bytecode/Reader/BytecodeReader.cpp)中从 `parseDialectSection` 反向追踪。观察一种新的编译制品时，先判断它在恢复哪类对象，就不会把每一个编号都解释为程序里的 SSA 值。
 
-## 生产者字符串回答不了的问题
+<span id="生产者字符串回答不了的问题"></span>
 
-本组把两版方言编进两份程序，都使用同一个 MLIR 构建。它们甚至可以写出完全相同的前 16 个字节。哪一份文件中 `my.advance` 必须有 `step`，从上面这段文件头根本看不出来。这个约定保存在更靠近方言的地方。
+## 在方言节里找到版本记录
+
+这次固定外层格式为 6。用第一版工具写出 `old.mlir`，用第二版写出 `small.mlir`。两份文件的[前 16 字节](../../../../../examples/mlir/tools/results/versions.txt)完全相同。从偏移 16 开始再读十个字节，才看到各自的方言记录。
+
+```text
+                节头   数量   前三个名字   第四个名字和版本记录
+my1-format6.bc  01 2d   09     01 05 09       0f 07 03 03
+my2-format6.bc  01 2f   09     01 05 09       0f 07 03 05
+```
+
+这里有两套编码。按照[分节的写法](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Bytecode/Writer/BytecodeWriter.cpp#L272-L289)，节号直接使用一个字节，节长度才用变长整数。`01` 表示方言节，`2d` 和 `2f` 分别给出 22 和 23 字节的正文长度。两份程序的操作也不同，上面只截取了开头。紧接着的 `09` 是方言个数，右移一位得到 4。
+
+[方言名的记录](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Bytecode/Writer/BytecodeWriter.cpp#L796-L830)把字符串编号和“是否附带版本”[合成一个整数](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Bytecode/Writer/BytecodeWriter.cpp#L248-L250)，再写成 PrefixVarInt。以第四项 `0f` 为例，要分两步读。
+
+1. 去掉变长整数的前缀，$\lfloor 15/2\rfloor=7$。
+2. 拆开 7 的二进制 `111`。低位 1 表示有版本，余下 `11` 给出字符串编号 3。本例字符串表从零起依次有 `builtin`、`func`、`arith`、`my`，所以接下来读的是 `my` 的版本。
+
+剩下三个字节仍按节头和内容来读。`07` 是版本子节的节号，`03` 是长度 1。最后那个字节由方言自己的 [`writeVersion`](../../../../../examples/mlir/tools/Advance.cpp) 写入。这里恰好也约定使用变长整数，`03` 解出版本 1，`05` 解出版本 2。**相邻两个 `03`，一个告诉读取器取几个字节，一个告诉方言该用哪一版规则。**
+
+偏移和编号只属于这两个文件。换一份输入，必须重新循着节长度和名字查找。到[第 61.3 节](./migration.md)再看这一个字节怎样让新工具有依据为旧操作补上 `step`。

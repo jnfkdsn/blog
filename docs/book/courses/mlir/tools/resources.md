@@ -16,7 +16,7 @@ pageClass: compact-tables mlir-tools
 
 `tensor<2xi32>` 说明应有两个 32 位整数。`steps` 是资源键。仅从这一行，既读不出第一项是多少，也不能把它解释为同名的磁盘路径。
 
-## 数据在哪里
+## 资源键、对齐信息与常量数据 {#数据在哪里}
 
 打开[完整文件](../../../../../examples/mlir/tools/table.mlir)，在模块之后还有一段元数据。
 

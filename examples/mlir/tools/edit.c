@@ -28,7 +28,9 @@ static MlirOperation findAdd(MlirModule m) {
   return (MlirOperation){NULL};
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+  int trace = argc == 2 && !strcmp(argv[1], "--trace-edit");
+  if (!trace && argc != 1) return 1;
   char text[4096];
   size_t n = fread(text, 1, sizeof(text) - 1, stdin);
   if (ferror(stdin) || !feof(stdin)) return 1;
@@ -57,6 +59,7 @@ int main(void) {
   mlirBlockInsertOwnedOperationBefore(mlirOperationGetBlock(add), add, c);
   mlirOperationSetOperand(add, 1, mlirOperationGetResult(c, 0));
   if (!mlirOperationVerify(top)) goto release;
+  if (trace) mlirOperationPrint(top, chunk, stderr);
 
   MlirPassManager pm = mlirPassManagerCreate(ctx);
   if (mlirLogicalResultIsSuccess(mlirParsePassPipeline(

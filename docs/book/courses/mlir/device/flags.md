@@ -8,6 +8,7 @@ pageClass: compact-tables mlir-device
 
 <script setup>
 import Flags from './Flags.vue'
+import Lifetimes from './Lifetimes.vue'
 </script>
 
 # 矩阵流水的就绪事件与缓冲区归还
@@ -16,7 +17,7 @@ import Flags from './Flags.vue'
 
 ## 两个方向，各自传递一种权限
 
-从 [`mma_tile.h`](https://github.com/Ascend/AscendNPU-IR/blob/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/lib/Template/include/Macro/tile/mma_tile.h#L99-L178) 提取一对半区的操作，按执行单元重排。MTE1 负责从 L1 填入这对半区，M 负责用它做矩阵乘加。
+从 [`mma_tile.h`](https://github.com/Ascend/AscendNPU-IR/blob/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/lib/Template/include/Macro/tile/mma_tile.h#L102-L174) 提取一对半区的操作，按执行单元重排。MTE1 负责从 L1 填入这对半区，M 负责用它做矩阵乘加。
 
 | MTE1 | M |
 |---|---|
@@ -43,3 +44,13 @@ import Flags from './Flags.vue'
 再看累加器。无偏置路径上的 `initC` 要求 `tileId == 0` 且 `kPartIdx == 0`。外层下一块 K 即使重新从内部第 0 段开始，也要保留旧的部分和。如果只检查局部段号，哪怕每个事件顺序都正确，结果也会丢掉先前的贡献。
 
 [最后一次矩阵计算之后](https://github.com/Ascend/AscendNPU-IR/blob/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/lib/Template/include/Macro/block/mma_block.h#L125-L133)，M 向 FIX 发出通知。[写回路径](https://github.com/Ascend/AscendNPU-IR/blob/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/lib/Template/include/Macro/block/epilogue_block_store.h#L72-L94)等待它，把结果从 L0C 送往 GM，再通知 M 可以复用。第 56 章的两类依赖仍然适用。这里要为每一层各找一次最后读者，单独一条全组屏障无法替我们指定这些交接对象。
+
+## 三段 K 计算期间，哪些存储还不能覆盖
+
+把 A、B 的最后一次装载分开来看。下图选取依赖允许的一种顺序，把同一对半区都装好的时刻记为该段就绪。为了看清两侧的交接，第 2 段单独画出 A、B 两次装载。图中每列把相关的等待、操作和通知合在一起，描绘交接完成后的占用情况。
+
+<Lifetimes />
+
+从第 5 列读到第 6 列，MTE1 先后读完了 L1 中的两份输入。假如这时来了下一块数据，能覆盖的是 L1 中刚读完的区域。若连半区 0 也一起覆盖，M 还没读到最后 17 项。再看第 8 列，输入半区都空了，L0C 却要等到下一列才能重用。
+
+这张图依赖两个选择。第一，整个 K 在外层只搬入一批。第二，输出块足够宽，一批在内层要拆成三段。接下来看一条[真实的矩阵操作](./contracts.md)，沿库调用找出谁做了分块决定。

@@ -16,6 +16,9 @@ static mix/combine: applied
 static dead: 1 advances; step=0: requires a positive step
 shared: 2 : i32 and 4 : i32 conflict
 missing: attribute "step" is expected
-unknown v1: does not implement the bytecode interface
-IRDL v1: does not implement the bytecode interface
-static v1 + passes: 19
+unknown v1 format0: generic operation without step
+IRDL v1 format0: attribute "step" is expected
+static v1 format0: schema 2 requires a positive step
+unknown v1 format6: does not implement the bytecode interface
+IRDL v1 format6: does not implement the bytecode interface
+static v1 format6: step=1; with passes: 19

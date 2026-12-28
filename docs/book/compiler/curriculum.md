@@ -2866,12 +2866,12 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <details id="chapter-mlir-58" class="outline-chapter" data-keys="">
 <summary><span>58</span><strong>显式管理片上存储的 NPU 目标</strong><small>正文</small></summary>
-<p class="chapter-points">为一块矩阵追踪搬入、计算和搬出 · 容量、对齐、指令粒度与事件 · 比较通用操作、内存空间、目标接口和专用操作的表达能力 · 给目标后端交出可核查的尚未解决条件</p>
+<p class="chapter-points">为一块矩阵追踪搬入、计算和搬出 · 容量、对齐、指令粒度与事件 · 从 HIVM 的操作数与分块信息追到库调用 · 比较通用操作、内存空间、目标接口和专用操作的表达能力 · 给目标后端交出可核查的尚未解决条件</p>
 
 - 正文　[显式片上存储下的矩阵乘数据路径](../../book/courses/mlir/device/cube.md)
 - 正文　[矩阵块的容量约束与 K 维分段](../../book/courses/mlir/device/capacity.md)
 - 正文　[矩阵流水的就绪事件与缓冲区归还](../../book/courses/mlir/device/flags.md)
-- 正文　[目标方言如何表达与核查机器约束](../../book/courses/mlir/device/contracts.md)
+- 正文　[从 HIVM 矩阵操作到库调用与目标约束](../../book/courses/mlir/device/contracts.md)
 - 正文　[独立实践　改变帧边界后的设备程序交付](../../book/courses/mlir/device/practice.md)
 
 参阅　[NPU 表示与执行约束](../../notes/compile/mlir/compiler/targets/npu_constraints.md) · [参数存储、类型身份与接口消费](../../notes/compile/mlir/compiler/ir_definition/storage_interfaces.md)

@@ -8,7 +8,8 @@
 
 using namespace mlir;
 int main(int argc, char **argv) {
-  if (argc != 2) return 1;
+  bool trace = argc == 3 && llvm::StringRef(argv[2]) == "--trace-edit";
+  if (!trace && argc != 2) return 1;
   DialectRegistry r;
   r.insert<func::FuncDialect, arith::ArithDialect>();
   MLIRContext ctx(r);
@@ -24,6 +25,7 @@ int main(int argc, char **argv) {
   auto c = b.create<arith::ConstantIntOp>(add.getLoc(), 8, 32);
   add->setOperand(1, c);
   if (failed(verify(*m))) return 1;
+  if (trace) m->print(llvm::errs());
   PassManager pm(&ctx);
   pm.addPass(createCanonicalizerPass());
   if (failed(pm.run(*m))) return 1;
