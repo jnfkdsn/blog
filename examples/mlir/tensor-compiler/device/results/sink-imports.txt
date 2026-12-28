@@ -1,0 +1,12 @@
+mgpuLaunchKernel
+mgpuMemAlloc
+mgpuMemFree
+mgpuMemHostRegisterMemRef
+mgpuMemHostUnregisterMemRef
+mgpuMemcpy
+mgpuModuleGetFunction
+mgpuModuleLoadJIT
+mgpuModuleUnload
+mgpuStreamCreate
+mgpuStreamDestroy
+mgpuStreamSynchronize

@@ -507,6 +507,11 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'vectors/values', 'vectors/transfer', 'vectors/mask', 'vectors/bias', 'vectors/remainder',
     'vectors/products', 'vectors/contract', 'vectors/paths', 'vectors/selection', 'vectors/rounding', 'vectors/lowering',
     'vectors/controls', 'vectors/automatic', 'vectors/machine', 'vectors/bounds', 'vectors/measure', 'vectors/practice',
+    'device/groups', 'device/parallel', 'device/forall', 'device/launch',
+    'device/spaces', 'device/copies', 'device/transpose',
+    'device/barrier', 'device/tokens', 'device/reuse', 'device/async-copy',
+    'device/outlining', 'device/image', 'device/parameters', 'device/runtime', 'device/probe',
+    'device/cube', 'device/capacity', 'device/flags', 'device/contracts', 'device/practice',
   ])
   assert(!pages.has('notes/compile/mlir/core/effects.md'))
   order('program-analysis', [

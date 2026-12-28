@@ -98,6 +98,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 第 51–53 章的[向量语义与目标选择](../../../examples/mlir/tensor-compiler/vectors/README.md)将[带掩码的收缩](../courses/mlir/vectors/selection.md)接回原矩阵调用者。另用同一段逐项计算[区分显式和自动向量化](../courses/mlir/vectors/controls.md)，比较[四版原生调用](../courses/mlir/vectors/measure.md)，再独立[处理三点求和的边界](../courses/mlir/vectors/practice.md)。
 
+第 54–58 章的[设备实验](../../../examples/mlir/tensor-compiler/device/README.md)分开提供[无需设备的模型](../../../examples/mlir/tensor-compiler/device/models.py)、[实际装载与启动](../courses/mlir/device/probe.md)和[矩阵块的分层预算](../courses/mlir/device/capacity.md)。最后独立改变[记录边界与设备接口](../courses/mlir/device/practice.md)。
+
 ## 模型与执行
 
 ### AI 编译通用原理 {#principles}

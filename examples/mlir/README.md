@@ -9,3 +9,5 @@
 [结构化调度与依赖](./tensor-compiler/scheduling/README.md)重新从张量程序分支，核对分块次序与并行组装，为加一操作实现分块接口。用相同调用者检验直接分块、Transform 扩展和生产者融合。
 
 [向量语义与目标选择](./tensor-compiler/vectors/README.md)沿用这个分块结果，核对点积和外积两种形式。另用四版逐项计算比较显式与自动向量化，在同一调用入口检查余块、汇编和原始时间。
+
+[设备程序与异构交付](./tensor-compiler/device/README.md)用分组交换追踪尾部线程、共享槽、参数打包与两版真实启动。[依赖和容量模型](./tensor-compiler/device/models.py)及随书结果只需要 Python。

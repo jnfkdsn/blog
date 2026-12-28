@@ -2813,40 +2813,66 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-mlir-10" class="outline-topic"><span>设备程序与异构交付</span><a href="#course-mlir">回到课首 ↑</a></p>
 
 <details id="chapter-mlir-54" class="outline-chapter" data-keys="gpu.launch">
-<summary><span>54</span><strong>从并行循环到 GPU 线程</strong><small>可参阅</small></summary>
+<summary><span>54</span><strong>从并行循环到 GPU 线程</strong><small>正文</small></summary>
 <p class="chapter-points">十项工作与四线程分组的边界 · 分别从 scf.parallel 和 forall 追到 gpu.launch · 空工作与设备约束 · 捕获值、线程索引、工作组和启动参数</p>
+
+- 正文　[分组交换的语义与 GPU 线程分工](../../book/courses/mlir/device/groups.md)
+- 正文　[scf.parallel 的层次映射与启动范围](../../book/courses/mlir/device/parallel.md)
+- 正文　[scf.forall 映射中的资源不足与多余线程](../../book/courses/mlir/device/forall.md)
+- 正文　[gpu.launch 的执行坐标与捕获值](../../book/courses/mlir/device/launch.md)
 
 参阅　[并行工作到执行层次](../../notes/compile/mlir/compiler/targets/parallel_mapping.md) · [Kernel 与执行层次](../../notes/compile/mlir/dialects/gpu/execution.md)
 
 </details>
 
 <details id="chapter-mlir-55" class="outline-chapter" data-keys="">
-<summary><span>55</span><strong>设备存储与数据搬运</strong><small>可参阅</small></summary>
+<summary><span>55</span><strong>设备存储与数据搬运</strong><small>正文</small></summary>
 <p class="chapter-points">从转置访问推导线程与数据映射 · 内存空间、实际分配和拷贝 · 全局、组内与线程私有存储的寿命 · 标出每个共享槽的写者、填充值与读者</p>
+
+- 正文　[全局、工作组与线程私有存储的身份](../../book/courses/mlir/device/spaces.md)
+- 正文　[设备分配、主机注册与双向复制](../../book/courses/mlir/device/copies.md)
+- 正文　[矩阵转置的线程映射与共享内存布局](../../book/courses/mlir/device/transpose.md)
 
 参阅　[设备布局与数据搬运](../../notes/compile/mlir/compiler/targets/layout_transfer.md) · [地址空间与设备存储](../../notes/compile/mlir/dialects/gpu/memory_spaces.md)
 
 </details>
 
 <details id="chapter-mlir-56" class="outline-chapter" data-keys="">
-<summary><span>56</span><strong>同步与异步流水</strong><small>可参阅</small></summary>
+<summary><span>56</span><strong>同步与异步流水</strong><small>正文</small></summary>
 <p class="chapter-points">区分组内屏障、异步完成与宿主等待 · 尾部无有效输入的参与者 · 双缓冲的覆盖、最后读取和复用 · 增加一级流水后重新计算等待和资源 · 从 IR 核对哪些约束交给目标</p>
+
+- 正文　[工作组屏障的参与条件与内存可见性](../../book/courses/mlir/device/barrier.md)
+- 正文　[异步令牌、执行流与宿主等待](../../book/courses/mlir/device/tokens.md)
+- 正文　[循环流水中缓冲槽的最后读取与复用](../../book/courses/mlir/device/reuse.md)
+- 正文　[从 NVGPU 异步拷贝到 PTX 等待组](../../book/courses/mlir/device/async-copy.md)
 
 参阅　[同步与异步操作](../../notes/compile/mlir/dialects/gpu/synchronization.md) · [同步、异步依赖与流水](../../notes/compile/mlir/compiler/targets/pipelining.md)
 
 </details>
 
 <details id="chapter-mlir-57" class="outline-chapter" data-keys="设备交付">
-<summary><span>57</span><strong>从设备模块到宿主启动</strong><small>可参阅</small></summary>
+<summary><span>57</span><strong>从设备模块到宿主启动</strong><small>正文</small></summary>
 <p class="chapter-points">核函数抽离、捕获和 gpu.launch_func 的符号 · 目标属性、设备序列化和对象 · 宿主桩、参数打包与运行库 · 核对离线镜像、宿主引用和未解析符号 · 单列桥接加载、设备执行与计时所需的证据</p>
+
+- 正文　[核函数抽离与 gpu.launch_func 的符号引用](../../book/courses/mlir/device/outlining.md)
+- 正文　[NVVM 目标属性、设备序列化与 PTX 镜像](../../book/courses/mlir/device/image.md)
+- 正文　[从 memref 形参到启动参数指针数组](../../book/courses/mlir/device/parameters.md)
+- 正文　[宿主目标文件的链接与 CUDA 驱动调用](../../book/courses/mlir/device/runtime.md)
+- 正文　[用启动参数干预追踪末项的来源](../../book/courses/mlir/device/probe.md)
 
 参阅　[Host 与 Device 编译及启动](../../notes/compile/mlir/compiler/targets/host_device.md)
 
 </details>
 
 <details id="chapter-mlir-58" class="outline-chapter" data-keys="">
-<summary><span>58</span><strong>显式管理片上存储的 NPU 目标</strong><small>可参阅</small></summary>
+<summary><span>58</span><strong>显式管理片上存储的 NPU 目标</strong><small>正文</small></summary>
 <p class="chapter-points">为一块矩阵追踪搬入、计算和搬出 · 容量、对齐、指令粒度与事件 · 比较通用操作、内存空间、目标接口和专用操作的表达能力 · 给目标后端交出可核查的尚未解决条件</p>
+
+- 正文　[显式片上存储下的矩阵乘数据路径](../../book/courses/mlir/device/cube.md)
+- 正文　[矩阵块的容量约束与 K 维分段](../../book/courses/mlir/device/capacity.md)
+- 正文　[矩阵流水的就绪事件与缓冲区归还](../../book/courses/mlir/device/flags.md)
+- 正文　[目标方言如何表达与核查机器约束](../../book/courses/mlir/device/contracts.md)
+- 正文　[独立实践　改变帧边界后的设备程序交付](../../book/courses/mlir/device/practice.md)
 
 参阅　[NPU 表示与执行约束](../../notes/compile/mlir/compiler/targets/npu_constraints.md) · [参数存储、类型身份与接口消费](../../notes/compile/mlir/compiler/ir_definition/storage_interfaces.md)
 

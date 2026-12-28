@@ -30,6 +30,10 @@
 
 [结构化算子](../mlir/tensor-compiler/structured/README.md)沿用 LLVM/MLIR 20.1.8，增加零宽重塑、迭代器声明、跨步卷积和返回缓冲的对照。记录了本版两条形状处理路径产生的差异。并行声明错误的反例只生成 IR。[标量转换](../mlir/scalar-compiler/conversion/README.md)与张量工程都要求 Python 启用断言。
 
+## 2026-12-28 MLIR 第 54–58 章
+
+[设备程序与异构交付](../mlir/tensor-compiler/device/README.md)用 Python 3.10+ 复算模型和核对 22 份记录。离线重建用 Linux x86-64、LLVM/MLIR 20.1.8（X86 与 NVPTX）及 GNU `nm`。链接需同版 MLIR 源码的 CUDA 包装库、g++、支持 `--wrap` 的链接器、CUDA Toolkit 12.4 与 `libcuda`。实测设备 RTX 4060 Laptop GPU，驱动 617.71，运行时装入目标 `sm_80` 的 PTX。双缓冲只到离线组装。NPU 仅按 AscendNPU-IR `37c6ebc` 的模板推导。
+
 ## 2026-12-28 MLIR 第 51–53 章
 
 [向量语义与目标选择](../mlir/tensor-compiler/vectors/README.md)使用 LLVM/MLIR 20.1.8 的 `mlir-opt`、`mlir-translate`、`opt`、`llc` 和 C 运行库，Linux x86-64、C11、GNU 兼容链接器与 Python 3.10 以上版本。随书时间来自 WSL2 下的 Ryzen 9 7945HX，代码目标为通用 x86-64。AVX-512VL 程序只生成汇编。复算样本无需工具链。

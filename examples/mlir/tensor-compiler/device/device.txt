@@ -1,0 +1,12 @@
+NVIDIA GeForce RTX 4060 Laptop GPU cc=8.9 driver_api=13040
+base n=10 H2D=40 PTX=match entry=exchange_kernel grid=3 block=4 fields=14 D2H=40 sync
+y = 2 3 4 1 6 7 8 5 10 0
+50 calls, 48 launches, two empty calls, 0 differences from zero padding; expected values and host guards OK
+NVIDIA GeForce RTX 4060 Laptop GPU cc=8.9 driver_api=13040
+sink n=10 H2D=40 PTX=match entry=exchange_kernel grid=3 block=4 fields=11 D2H=40 sync
+y = 2 3 4 1 6 7 8 5 10 0
+50 calls, 48 launches, two empty calls, 0 differences from zero padding; expected values and host guards OK
+NVIDIA GeForce RTX 4060 Laptop GPU cc=8.9 driver_api=13040
+tag n=10 H2D=40 PTX=match entry=exchange_kernel grid=3 block=4 fields=14 D2H=40 sync
+y = 2 3 4 1 6 7 8 5 10 -7
+50 calls, 48 launches, two empty calls, 36 differences from zero padding; expected values and host guards OK

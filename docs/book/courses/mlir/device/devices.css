@@ -1,0 +1,30 @@
+@import '../scheduling/board.css';
+
+.device-plot {font-variant-numeric:tabular-nums}
+.device-plot .cells {display:grid; grid-template-columns:repeat(var(--n,4),minmax(0,1fr)); gap:4px; margin:.42rem 0 .65rem}
+.device-plot .cells > * {min-width:0; padding:.35rem .1rem; text-align:center; border-radius:5px; border:1px solid var(--vp-c-divider); background:var(--vp-c-bg); font-size:.88rem; line-height:1.5}
+.device-plot .cells button {display:block; min-height:42px}
+.device-plot .cells .on,.device-plot .stack .on,.device-plot .cells [aria-pressed=true] {border-color:currentColor; color:var(--tone); background:var(--vp-c-brand-soft); font-weight:600}
+.device-plot .cells .edge,.device-plot .stack .edge {color:var(--vp-c-warning-1); background:var(--vp-c-warning-soft);border:1px dashed currentColor}
+.device-plot .cells .dim {background:none;border-style:dashed;color:var(--vp-c-text-2)}
+.device-plot small {line-height:1.5}
+.device-plot .stack {display:grid;gap:.35rem;margin:.55rem 0}
+.device-plot .stack>div {padding:.45rem .62rem;border:1px solid var(--vp-c-divider);border-radius:7px;background:var(--vp-c-bg)}
+.device-plot .stack .band {display:flex;align-items:center;justify-content:space-between;gap:.55rem;flex-wrap:wrap}
+.device-plot .band small {flex:1 1 9rem}
+.device-plot .line {margin:.6rem 0; display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.device-plot .line input {flex:1;max-width:65%}
+.device-plot .line label {gap:.6rem;flex-wrap:nowrap;flex:1}
+.device-plot .bar button {font-size:.88rem; padding:.27rem .55rem}
+.device-plot .track {background:var(--vp-c-bg);height:.84rem;border:1px solid var(--vp-c-divider);border-radius:3px;margin:.3rem 0 .65rem;overflow:hidden}
+.device-plot .track>div {height:100%;background:var(--tone)}
+.device-plot .track>.bad {background:var(--vp-c-warning-1)}
+.device-plot .cells .slot {font-family:var(--vp-font-family-mono);padding:.18rem 0}
+.device-plot .block4 .slot {display:grid;place-items:center;min-height:42px}
+.device-plot .cells .slot small {font-family:var(--vp-font-family-base);font-size:.76rem}
+@media (max-width:470px) {
+  .device-plot .cells {gap:3px}
+  .device-plot .cells > * {font-size:.82rem}
+  .device-plot .cells small{font-size:.75rem}
+  .device-plot .bar {gap:.38rem}
+}

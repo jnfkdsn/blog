@@ -35,6 +35,7 @@
       "mlir/tensor-compiler/buffers",
       "mlir/tensor-compiler/scheduling",
       "mlir/tensor-compiler/vectors",
+      "mlir/tensor-compiler/device",
       "mlir/bufferization",
       "traditional/toycc/__init__.py",
       "traditional/toycc/frontend",
@@ -97,6 +98,12 @@
         "folder": "mlir/tensor-compiler/vectors",
         "command": "python3 check.py",
         "expect": "核对掩码、归约次序与向量化报告。用 python3 medians.py 复算四版时间。按手册加 --build --compare，重建并实调通用 x86-64 版本。"
+      },
+      {
+        "title": "第 54–58 章 · 设备程序与异构交付",
+        "folder": "mlir/tensor-compiler/device",
+        "command": "python3 check.py",
+        "expect": "核对参与条件、依赖、容量、PTX 和启动字段。按手册分开做无设备重建与两种签名的 GPU 实调。"
       }
     ],
     "command": "mlir-opt results/choose.mlir --convert-scf-to-cf",

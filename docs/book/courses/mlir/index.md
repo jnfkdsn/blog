@@ -1,14 +1,14 @@
 ---
 area: 语言与编译
 order: 30
-description: 从语法树构造多层 IR，定义方言，证明并实施优化，把程序编译成可调用的共享库。
+description: 从语法树构造多层 IR，定义方言，证明并实施优化，在 CPU 上交付共享库，沿宿主调用追到 GPU 上的结果。
 ---
 
 # MLIR 与多层中间表示
 
 读到 `%c = linalg.matmul …`，能认出这里在做矩阵乘法。若把它展开为循环，就能逐项追查谁读了哪个地址。想写一个只交换循环次序的变换，希望看见循环。想把小块矩阵乘法交给专用指令，又希望一眼认出那块计算。MLIR 允许我们把两者留在同一段程序里。
 
-[MLIR 实验包](../../labs/index.md#mlir)收录了第 1–53 章的输入、C++ 工具与共用的传统编译器前端。还没有安装工具链，也可以先对照变换前后的文本。
+[MLIR 实验包](../../labs/index.md#mlir)收录了第 1–58 章的输入、C++ 工具与共用的传统编译器前端。还没有安装工具链，也可以先对照变换前后的文本。
 
 第一组章节先从读懂这种表示走到自己构造它。前四章需要知道什么是函数、分支和循环。还不熟悉控制流图，可以先读[从表达式到控制流图](../traditional-compiler/control-flow/expressions.md)。第八章接着[传统课的语法树](../traditional-compiler/control-flow/from-tree.md)来写生成器。
 
@@ -27,6 +27,8 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 第 45–50 章从两条路径重新进入调度。显式循环上，先找出[哪次读必须等待](./scheduling/relations.md)，再解释[两行三列的分块为什么算错](./scheduling/blocking.md)。结构化程序上，从[右下角两项结果](./scheduling/contraction.md)推回归约域，写[分块模型](./scheduling/model.md)与[调度扩展](./scheduling/extension.md)，用第 44 章的调用者[比较生成结果](./scheduling/compare.md)。
 
 第 51–53 章沿用那份[分块程序](../../../../examples/mlir/tensor-compiler/scheduling/results/tile.mlir)。先把矩阵的[最后一个块](./vectors/bias.md)读成向量，再看[同一批乘积](./vectors/products.md)能怎样安排成点积或外积。最后用[四条编译路径](./vectors/controls.md)查明谁生成了向量循环，[哪些指令真正会执行](./vectors/bounds.md)。
+
+第 54–58 章从[一项补零的输出](./device/groups.md)走上设备路线。从第 48 章也可以直接来读。先查[线程怎样分工](./device/forall.md)、[共享槽何时可读](./device/barrier.md)，再把[核函数抽离](./device/outlining.md)，在[真实启动中改变传入的零](./device/probe.md)。最后回到矩阵乘法，换用[显式管理片上存储的目标](./device/cube.md)，重新计算局部块的大小。
 
 <!-- chapters -->
 
@@ -407,6 +409,45 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 - [第 53 章 · 5　同一计算的四组实测与性能归因](./vectors/measure.md)　用完整轮次比较小输入、整块、尾部和大工作集，判断实测能支持哪些原因。
 - [第 53 章 · 6　独立实践　为相邻元素计算选择向量化方案](./vectors/practice.md)　改变输出区间与输入需求，在固定目标上实现两种策略，解释一处边界和一条机器路径。
 
+## 设备程序与异构交付
+
+
+<!-- chapter 54 从并行循环到 GPU 线程 -->
+
+- [第 54 章 · 1　分组交换的语义与 GPU 线程分工](./device/groups.md)　从最后两项输出推回四个线程各自的任务，证明分组、覆盖和补零位置。
+- [第 54 章 · 2　scf.parallel 的层次映射与启动范围](./device/parallel.md)　看映射属性怎样选择 block 和 thread，再从循环上下界推回启动尺寸与归纳变量。
+- [第 54 章 · 3　scf.forall 映射中的资源不足与多余线程](./device/forall.md)　在同一份循环上尝试每组 2、4、6 个线程，区分迭代域条件和数据边界。
+- [第 54 章 · 4　gpu.launch 的执行坐标与捕获值](./device/launch.md)　区分启动尺寸、线程编号和外部数据，说明空输入为什么要在宿主端处理。
+
+<!-- chapter 55 设备存储与数据搬运 -->
+
+- [第 55 章 · 1　全局、工作组与线程私有存储的身份](./device/spaces.md)　从同一个槽号追到三个不同的分配对象，沿 GPU 和 NVVM 表示找到十六字节的共享区。
+- [第 55 章 · 2　设备分配、主机注册与双向复制](./device/copies.md)　从宿主描述符追到每次四十字节的传输，区分地址可用、内容就绪和结果回收。
+- [第 55 章 · 3　矩阵转置的线程映射与共享内存布局](./device/transpose.md)　由相邻线程的地址差推导分块转置，再解释多留一列怎样改变存储体冲突。
+
+<!-- chapter 56 同步与异步流水 -->
+
+- [第 56 章 · 1　工作组屏障的参与条件与内存可见性](./device/barrier.md)　为每次跨线程读取找到生产者，区分写者缺席、访问缺少次序与屏障参与不齐。
+- [第 56 章 · 2　异步令牌、执行流与宿主等待](./device/tokens.md)　沿一次交换的依赖链追到 mgpu 调用，解释提交、流内顺序和主机可读的区别。
+- [第 56 章 · 3　循环流水中缓冲槽的最后读取与复用](./device/reuse.md)　从三行数据第一次复用同一缓冲区推导双缓冲的依赖，再比较单槽与三槽需要的空间和等待。
+- [第 56 章 · 4　从 NVGPU 异步拷贝到 PTX 等待组](./device/async-copy.md)　追踪三轮提交、四次屏障与最后一次清空，检查目标指令保留了哪些依赖。
+
+<!-- chapter 57 从设备模块到宿主启动 -->
+
+- [第 57 章 · 1　核函数抽离与 gpu.launch_func 的符号引用](./device/outlining.md)　把一个区域改写成独立设备函数，从外部值的定义位置推导两份参数表。
+- [第 57 章 · 2　NVVM 目标属性、设备序列化与 PTX 镜像](./device/image.md)　区分目标选择、操作转换与设备对象，在 gpu.binary 和宿主常量中认出同一份 PTX。
+- [第 57 章 · 3　从 memref 形参到启动参数指针数组](./device/parameters.md)　顺着一个设备指针和一个填充值读 LLVM IR，复算两版参数表的十四项与十一项。
+- [第 57 章 · 4　宿主目标文件的链接与 CUDA 驱动调用](./device/runtime.md)　沿未解析符号找到运行库，分开核对上下文、模块装载、函数查找、启动与同步。
+- [第 57 章 · 5　用启动参数干预追踪末项的来源](./device/probe.md)　从尾部输出反推可观测的参数，核对实际装载的 PTX、两份签名与一次受控的结果变化。
+
+<!-- chapter 58 显式管理片上存储的 NPU 目标 -->
+
+- [第 58 章 · 1　显式片上存储下的矩阵乘数据路径](./device/cube.md)　从一块矩阵的输入集合走到 AscendNPU-IR 的搬入、矩阵计算与写回，辨认每层的最后一个读者。
+- [第 58 章 · 2　矩阵块的容量约束与 K 维分段](./device/capacity.md)　从 V220 模板的对齐单位和每半区容量推导 K 上界，分清有效长度、物理跨度和存储预算。
+- [第 58 章 · 3　矩阵流水的就绪事件与缓冲区归还](./device/flags.md)　沿两个方向的 set_flag 和 wait_flag 核对首轮、稳态与末次读取，追踪累加器如何跨段保存。
+- [第 58 章 · 4　目标方言如何表达与核查机器约束](./device/contracts.md)　把矩阵块约束分给类型、操作、目标接口与验证过程，读一条真实 verifier 的结论边界。
+- [第 58 章 · 5　独立实践　改变帧边界后的设备程序交付](./device/practice.md)　为变长记录中的分组操作设计新的设备实现和调用约定，自行选择能区分错误路径的输入。
+
 <!-- /chapters -->
 
 [随文工程](../../../../examples/mlir/ir-construction/README.md)包含构造程序、输入和输出。把一处赋值改为局部声明，观察生成器把哪个值交给后面的调用。再对照[词法作用域和求值](../programming-languages/evaluation.md)，就能把选择声明与选择路径这两步分开。
@@ -417,6 +458,6 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 
 [第 19 章的两个条件执行函数](./dialect/region-edges.md)留下了一次本可消去的比较。沿[第 23 章的回边](./analysis/lattice.md)看事实怎样变化，再到[第 26 章](./analysis/proof.md)判断哪一次比较可以替换。想弄清为什么有的优化只在展开以后发生，可以直接对照[两种表示上的求解](./analysis/lowering.md)。
 
-可以先[为多出口程序设计一项有条件的调度](./scheduling/practice.md)。想自己验证一项目标选择，可以[为相邻元素求和设计两种向量化实现](./vectors/practice.md)。[全书目录](../../compiler/curriculum.md#course-mlir)列出了详细分章。
+可以先[为多出口程序设计一项有条件的调度](./scheduling/practice.md)。想自己验证一项目标选择，可以[为相邻元素求和设计两种向量化实现](./vectors/practice.md)。设备方向可独立完成[变长记录的分组与交付](./device/practice.md)。[全书目录](../../compiler/curriculum.md#course-mlir)列出了详细分章。
 
 要查一种机制，可以直接看[内存与效果](../../../notes/compile/mlir/core/effects.md)、[条件循环](../../../notes/compile/mlir/dialects/scf/while.md)或[方言索引](../../../notes/compile/mlir/dialects/index.md)。已有的[专题补读目录](../../../notes/compile/mlir/chapter_plan.md)另有顺序。

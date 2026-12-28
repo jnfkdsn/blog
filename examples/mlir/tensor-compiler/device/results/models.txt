@@ -1,0 +1,12 @@
+n=10 [2, 3, 4, 1, 6, 7, 8, 5, 10, 0]; lengths 0..257 and pad change OK
+5 rows, 1 slots: 16 bytes, waits [0, 0, 0, 0, 0]
+5 rows, 2 slots: 32 bytes, waits [1, 1, 1, 1, 0]
+5 rows, 3 slots: 48 bytes, waits [2, 2, 2, 1, 0]
+without publish: readiness unproved [0, 1, 2], reuse unproved []
+without release: readiness unproved [], reuse unproved [0]
+without drain: readiness unproved [2], reuse unproved []
+M,N,K=(128, 128, 145) rounded=(128, 128, 160) L1-pair,L0C(bytes)=(163840, 65536) Klimit=128 parts=[(128, 128), (17, 32)]
+M,N,K=(128, 129, 145) rounded=(128, 144, 160) L1-pair,L0C(bytes)=(174080, 73728) Klimit=112 parts=[(112, 112), (33, 48)]
+M,N,K=(128, 256, 145) rounded=(128, 256, 160) L1-pair,L0C(bytes)=(245760, 131072) Klimit=64 parts=[(64, 64), (64, 64), (17, 32)]
+M,N,K=(129, 256, 145) rounded=(144, 256, 160) L1-pair,L0C(bytes)=(256000, 147456) Klimit=64 parts=None
+M,N,K=(128, 256, 337) rounded=(128, 256, 352) L1-pair,L0C(bytes)=(540672, 131072) Klimit=64 parts=None

@@ -1,0 +1,1 @@
+the number of required parallel resources (blocks or threads) 4 overflows the number of available resources 2
