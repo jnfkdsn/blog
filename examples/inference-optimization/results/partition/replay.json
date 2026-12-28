@@ -1,0 +1,87 @@
+{
+  "env": {
+    "torch": "2.9.0+cu126",
+    "commit": "0fabc3ba44823f257e70ce397d989c8de5e362c1",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "sms": 24
+  },
+  "data": {
+    "deliveries": 1,
+    "compiled": 2,
+    "runs": {
+      "joined": {
+        "submits": [
+          "cudaGraphLaunch"
+        ],
+        "kernels": [
+          {
+            "name": "triton_poi_fused__to_copy_add_0",
+            "grid": [
+              256,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 13
+          },
+          {
+            "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+            "grid": [
+              32,
+              1,
+              1
+            ],
+            "block": [
+              512,
+              1,
+              1
+            ],
+            "stream": 13
+          }
+        ],
+        "equal": true
+      },
+      "separate": {
+        "submits": [
+          "cudaGraphLaunch",
+          "cudaGraphLaunch"
+        ],
+        "kernels": [
+          {
+            "name": "triton_poi_fused__to_copy_add_0",
+            "grid": [
+              256,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 13
+          },
+          {
+            "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+            "grid": [
+              32,
+              1,
+              1
+            ],
+            "block": [
+              512,
+              1,
+              1
+            ],
+            "stream": 13
+          }
+        ],
+        "equal": true
+      }
+    }
+  }
+}

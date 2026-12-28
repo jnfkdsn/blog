@@ -1,0 +1,286 @@
+[
+  {
+    "tag": "empty",
+    "process_ms": 5054.6758,
+    "files": [
+      "frxjftkxkd3b7atyzkvktkj7lgstviced4zeb73t6oa7jmkvikke",
+      "fx5wugwmfrfcdp7rav4bpclno2cpvlqg62p3qhkv4dzsx765f75v"
+    ],
+    "env": {
+      "torch": "2.9.0+cu126",
+      "commit": "0fabc3ba44823f257e70ce397d989c8de5e362c1",
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "sms": 24
+    },
+    "setup_ms": 7.4197,
+    "reduction": true,
+    "calls": [
+      {
+        "n": 32,
+        "elapsed_ms": 1003.2921,
+        "backend_ms": [
+          960.1014
+        ],
+        "delta": {
+          "fxgraph_cache_miss": 1
+        }
+      },
+      {
+        "n": 32,
+        "elapsed_ms": 0.5175,
+        "backend_ms": [],
+        "delta": {}
+      },
+      {
+        "n": 48,
+        "elapsed_ms": 246.5489,
+        "backend_ms": [
+          210.719
+        ],
+        "delta": {
+          "fxgraph_cache_miss": 1
+        }
+      },
+      {
+        "n": 32,
+        "elapsed_ms": 0.1393,
+        "backend_ms": [],
+        "delta": {}
+      },
+      {
+        "n": 48,
+        "elapsed_ms": 0.1072,
+        "backend_ms": [],
+        "delta": {}
+      }
+    ]
+  },
+  {
+    "tag": "shared",
+    "process_ms": 3811.9742,
+    "files": [
+      "frxjftkxkd3b7atyzkvktkj7lgstviced4zeb73t6oa7jmkvikke",
+      "fx5wugwmfrfcdp7rav4bpclno2cpvlqg62p3qhkv4dzsx765f75v"
+    ],
+    "env": {
+      "torch": "2.9.0+cu126",
+      "commit": "0fabc3ba44823f257e70ce397d989c8de5e362c1",
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "sms": 24
+    },
+    "setup_ms": 6.2415,
+    "reduction": true,
+    "calls": [
+      {
+        "n": 32,
+        "elapsed_ms": 354.8102,
+        "backend_ms": [
+          308.4403
+        ],
+        "delta": {
+          "fxgraph_cache_hit": 1
+        }
+      },
+      {
+        "n": 32,
+        "elapsed_ms": 0.388,
+        "backend_ms": [],
+        "delta": {}
+      },
+      {
+        "n": 48,
+        "elapsed_ms": 48.7512,
+        "backend_ms": [
+          10.9642
+        ],
+        "delta": {
+          "fxgraph_cache_hit": 1
+        }
+      },
+      {
+        "n": 32,
+        "elapsed_ms": 0.1529,
+        "backend_ms": [],
+        "delta": {}
+      },
+      {
+        "n": 48,
+        "elapsed_ms": 0.1077,
+        "backend_ms": [],
+        "delta": {}
+      }
+    ]
+  },
+  {
+    "tag": "separate",
+    "process_ms": 4711.393,
+    "files": [
+      "frxjftkxkd3b7atyzkvktkj7lgstviced4zeb73t6oa7jmkvikke",
+      "fx5wugwmfrfcdp7rav4bpclno2cpvlqg62p3qhkv4dzsx765f75v"
+    ],
+    "env": {
+      "torch": "2.9.0+cu126",
+      "commit": "0fabc3ba44823f257e70ce397d989c8de5e362c1",
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "sms": 24
+    },
+    "setup_ms": 8.1979,
+    "reduction": true,
+    "calls": [
+      {
+        "n": 32,
+        "elapsed_ms": 968.309,
+        "backend_ms": [
+          918.8644
+        ],
+        "delta": {
+          "fxgraph_cache_miss": 1
+        }
+      },
+      {
+        "n": 32,
+        "elapsed_ms": 0.512,
+        "backend_ms": [],
+        "delta": {}
+      },
+      {
+        "n": 48,
+        "elapsed_ms": 266.0165,
+        "backend_ms": [
+          231.4358
+        ],
+        "delta": {
+          "fxgraph_cache_miss": 1
+        }
+      },
+      {
+        "n": 32,
+        "elapsed_ms": 0.1433,
+        "backend_ms": [],
+        "delta": {}
+      },
+      {
+        "n": 48,
+        "elapsed_ms": 0.1243,
+        "backend_ms": [],
+        "delta": {}
+      }
+    ]
+  },
+  {
+    "tag": "toggle",
+    "process_ms": 4744.5045,
+    "files": [
+      "fkgqidpigmzrudty475efcxi6yw2czskbgdyhiccqeibgwchwa2b",
+      "frxjftkxkd3b7atyzkvktkj7lgstviced4zeb73t6oa7jmkvikke",
+      "ftsilhnyxo5fvgw4i6ibtuxbja56fdfb2gtfxdweot5jicmnhgbf",
+      "fx5wugwmfrfcdp7rav4bpclno2cpvlqg62p3qhkv4dzsx765f75v"
+    ],
+    "env": {
+      "torch": "2.9.0+cu126",
+      "commit": "0fabc3ba44823f257e70ce397d989c8de5e362c1",
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "sms": 24
+    },
+    "setup_ms": 7.0283,
+    "reduction": false,
+    "calls": [
+      {
+        "n": 32,
+        "elapsed_ms": 732.7151,
+        "backend_ms": [
+          681.0261
+        ],
+        "delta": {
+          "fxgraph_cache_miss": 1
+        }
+      },
+      {
+        "n": 32,
+        "elapsed_ms": 0.5126,
+        "backend_ms": [],
+        "delta": {}
+      },
+      {
+        "n": 48,
+        "elapsed_ms": 169.0492,
+        "backend_ms": [
+          138.5114
+        ],
+        "delta": {
+          "fxgraph_cache_miss": 1
+        }
+      },
+      {
+        "n": 32,
+        "elapsed_ms": 0.1743,
+        "backend_ms": [],
+        "delta": {}
+      },
+      {
+        "n": 48,
+        "elapsed_ms": 0.1293,
+        "backend_ms": [],
+        "delta": {}
+      }
+    ]
+  },
+  {
+    "tag": "restore",
+    "process_ms": 3955.119,
+    "files": [
+      "fkgqidpigmzrudty475efcxi6yw2czskbgdyhiccqeibgwchwa2b",
+      "frxjftkxkd3b7atyzkvktkj7lgstviced4zeb73t6oa7jmkvikke",
+      "ftsilhnyxo5fvgw4i6ibtuxbja56fdfb2gtfxdweot5jicmnhgbf",
+      "fx5wugwmfrfcdp7rav4bpclno2cpvlqg62p3qhkv4dzsx765f75v"
+    ],
+    "env": {
+      "torch": "2.9.0+cu126",
+      "commit": "0fabc3ba44823f257e70ce397d989c8de5e362c1",
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "sms": 24
+    },
+    "setup_ms": 7.1437,
+    "reduction": true,
+    "calls": [
+      {
+        "n": 32,
+        "elapsed_ms": 375.5709,
+        "backend_ms": [
+          327.1389
+        ],
+        "delta": {
+          "fxgraph_cache_hit": 1
+        }
+      },
+      {
+        "n": 32,
+        "elapsed_ms": 0.4146,
+        "backend_ms": [],
+        "delta": {}
+      },
+      {
+        "n": 48,
+        "elapsed_ms": 45.1941,
+        "backend_ms": [
+          11.0715
+        ],
+        "delta": {
+          "fxgraph_cache_hit": 1
+        }
+      },
+      {
+        "n": 32,
+        "elapsed_ms": 0.1616,
+        "backend_ms": [],
+        "delta": {}
+      },
+      {
+        "n": 48,
+        "elapsed_ms": 0.1205,
+        "backend_ms": [],
+        "delta": {}
+      }
+    ]
+  }
+]

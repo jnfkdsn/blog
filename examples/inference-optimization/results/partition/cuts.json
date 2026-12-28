@@ -1,0 +1,133 @@
+{
+  "env": {
+    "torch": "2.9.0+cu126",
+    "commit": "0fabc3ba44823f257e70ce397d989c8de5e362c1",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "sms": 24
+  },
+  "data": {
+    "whole": {
+      "parts": [
+        {
+          "captured": "def forward(self, L_x_ : torch.Tensor, L_skip_ : torch.Tensor, L_gain_ : torch.Tensor):\n    l_x_ = L_x_\n    l_skip_ = L_skip_\n    l_gain_ = L_gain_\n    float_1 = l_x_.float();  l_x_ = None\n    float_2 = l_skip_.float();  l_skip_ = None\n    r = float_1 + float_2;  float_1 = float_2 = None\n    square = r.square()\n    mean = square.mean(-1, keepdim = True);  square = None\n    add_1 = mean + 1e-06;  mean = None\n    inv = torch.rsqrt(add_1);  add_1 = None\n    mul = r * inv;  r = inv = None\n    mul_1 = mul * l_gain_;  mul = l_gain_ = None\n    bfloat16 = mul_1.bfloat16();  mul_1 = None\n    return (bfloat16,)",
+          "lowered": [
+            "def forward(self, arg0_1, arg1_1, arg2_1):\n    convert_element_type = torch.ops.prims.convert_element_type.default(arg0_1, torch.float32);  arg0_1 = None\n    convert_element_type_1 = torch.ops.prims.convert_element_type.default(arg1_1, torch.float32);  arg1_1 = None\n    add = torch.ops.aten.add.Tensor(convert_element_type, convert_element_type_1);  convert_element_type = convert_element_type_1 = None\n    pow_1 = torch.ops.aten.pow.Tensor_Scalar(add, 2)\n    mean = torch.ops.aten.mean.dim(pow_1, [-1], True);  pow_1 = None\n    add_1 = torch.ops.aten.add.Tensor(mean, 1e-06);  mean = None\n    rsqrt = torch.ops.aten.rsqrt.default(add_1);  add_1 = None\n    mul = torch.ops.aten.mul.Tensor(add, rsqrt);  add = rsqrt = None\n    mul_1 = torch.ops.aten.mul.Tensor(mul, arg2_1);  mul = arg2_1 = None\n    convert_element_type_2 = torch.ops.prims.convert_element_type.default(mul_1, torch.bfloat16);  mul_1 = None\n    return (convert_element_type_2,)"
+          ],
+          "wrappers": [
+            "        arg0_1, arg1_1, arg2_1 = args\n        args.clear()\n        assert_size_stride(arg0_1, (32, 2048), (2048, 1))\n        assert_size_stride(arg1_1, (32, 2048), (2048, 1))\n        assert_size_stride(arg2_1, (2048, ), (1, ))\n        with torch.cuda._DeviceGuard(0):\n            torch.cuda.set_device(0)\n            buf1 = empty_strided_cuda((32, 2048), (2048, 1), torch.bfloat16)\n            stream0 = get_raw_stream(0)\n            triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0.run(arg0_1, arg1_1, arg2_1, buf1, 32, 2048, stream=stream0)\n            del arg0_1\n            del arg1_1\n            del arg2_1\n        return (buf1, )"
+          ]
+        }
+      ],
+      "deliveries": 1,
+      "input": "def forward(self, L_x_ : torch.Tensor, L_skip_ : torch.Tensor, L_gain_ : torch.Tensor):\n    l_x_ = L_x_\n    l_skip_ = L_skip_\n    l_gain_ = L_gain_\n    float_1 = l_x_.float();  l_x_ = None\n    float_2 = l_skip_.float();  l_skip_ = None\n    r = float_1 + float_2;  float_1 = float_2 = None\n    square = r.square()\n    mean = square.mean(-1, keepdim = True);  square = None\n    add_1 = mean + 1e-06;  mean = None\n    inv = torch.rsqrt(add_1);  add_1 = None\n    mul = r * inv;  r = inv = None\n    mul_1 = mul * l_gain_;  mul = l_gain_ = None\n    bfloat16 = mul_1.bfloat16();  mul_1 = None\n    return (bfloat16,)",
+      "kernels": [
+        {
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "stream": 7
+        }
+      ],
+      "vs_whole": 0,
+      "max_abs": 0.0078125
+    },
+    "split": {
+      "parts": [
+        {
+          "captured": "def forward(self, l_x_ : torch.Tensor, l_skip_ : torch.Tensor):\n    float_1 = l_x_.float();  l_x_ = None\n    float_2 = l_skip_.float();  l_skip_ = None\n    add = float_1 + float_2;  float_1 = float_2 = None\n    return add",
+          "lowered": [
+            "def forward(self, arg0_1, arg1_1):\n    convert_element_type = torch.ops.prims.convert_element_type.default(arg0_1, torch.float32);  arg0_1 = None\n    convert_element_type_1 = torch.ops.prims.convert_element_type.default(arg1_1, torch.float32);  arg1_1 = None\n    add = torch.ops.aten.add.Tensor(convert_element_type, convert_element_type_1);  convert_element_type = convert_element_type_1 = None\n    return (add,)"
+          ],
+          "wrappers": [
+            "        arg0_1, arg1_1 = args\n        args.clear()\n        assert_size_stride(arg0_1, (32, 2048), (2048, 1))\n        assert_size_stride(arg1_1, (32, 2048), (2048, 1))\n        with torch.cuda._DeviceGuard(0):\n            torch.cuda.set_device(0)\n            buf0 = empty_strided_cuda((32, 2048), (2048, 1), torch.float32)\n            stream0 = get_raw_stream(0)\n            triton_poi_fused__to_copy_add_0.run(arg0_1, arg1_1, buf0, 65536, stream=stream0)\n            del arg0_1\n            del arg1_1\n        return (buf0, )"
+          ]
+        },
+        {
+          "captured": "def forward(self, r, l_gain_ : torch.Tensor):\n    square = r.square()\n    mean = square.mean(-1, keepdim = True);  square = None\n    add = mean + 1e-06;  mean = None\n    rsqrt = torch.rsqrt(add);  add = None\n    mul = r * rsqrt;  r = rsqrt = None\n    mul_1 = mul * l_gain_;  mul = l_gain_ = None\n    bfloat16 = mul_1.bfloat16();  mul_1 = None\n    return bfloat16",
+          "lowered": [
+            "def forward(self, arg0_1, arg1_1):\n    pow_1 = torch.ops.aten.pow.Tensor_Scalar(arg0_1, 2)\n    mean = torch.ops.aten.mean.dim(pow_1, [-1], True);  pow_1 = None\n    add = torch.ops.aten.add.Tensor(mean, 1e-06);  mean = None\n    rsqrt = torch.ops.aten.rsqrt.default(add);  add = None\n    mul = torch.ops.aten.mul.Tensor(arg0_1, rsqrt);  arg0_1 = rsqrt = None\n    mul_1 = torch.ops.aten.mul.Tensor(mul, arg1_1);  mul = arg1_1 = None\n    convert_element_type = torch.ops.prims.convert_element_type.default(mul_1, torch.bfloat16);  mul_1 = None\n    return (convert_element_type,)"
+          ],
+          "wrappers": [
+            "        arg0_1, arg1_1 = args\n        args.clear()\n        assert_size_stride(arg0_1, (32, 2048), (2048, 1))\n        assert_size_stride(arg1_1, (2048, ), (1, ))\n        with torch.cuda._DeviceGuard(0):\n            torch.cuda.set_device(0)\n            buf1 = empty_strided_cuda((32, 2048), (2048, 1), torch.bfloat16)\n            stream0 = get_raw_stream(0)\n            triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0.run(arg0_1, arg1_1, buf1, 32, 2048, stream=stream0)\n            del arg0_1\n            del arg1_1\n        return (buf1, )"
+          ]
+        }
+      ],
+      "deliveries": 1,
+      "input": "def forward(self, L_x_ : torch.Tensor, L_skip_ : torch.Tensor, L_gain_ : torch.Tensor):\n    l_x_ = L_x_\n    l_skip_ = L_skip_\n    l_gain_ = L_gain_\n    float_1 = l_x_.float();  l_x_ = None\n    float_2 = l_skip_.float();  l_skip_ = None\n    r = float_1 + float_2;  float_1 = float_2 = None\n    square = r.square()\n    mean = square.mean(-1, keepdim = True);  square = None\n    add_1 = mean + 1e-06;  mean = None\n    inv = torch.rsqrt(add_1);  add_1 = None\n    mul = r * inv;  r = inv = None\n    mul_1 = mul * l_gain_;  mul = l_gain_ = None\n    bfloat16 = mul_1.bfloat16();  mul_1 = None\n    return (bfloat16,)",
+      "orchestration": "def forward(self, L_x_ : torch.Tensor, L_skip_ : torch.Tensor, L_gain_ : torch.Tensor):\n    l_x_ = L_x_\n    l_skip_ = L_skip_\n    l_gain_ = L_gain_\n    submod_0 = self.submod_0(l_x_, l_skip_);  l_x_ = l_skip_ = None\n    submod_1 = self.submod_1(submod_0, l_gain_);  submod_0 = l_gain_ = None\n    return (submod_1,)",
+      "kernels": [
+        {
+          "name": "triton_poi_fused__to_copy_add_0",
+          "grid": [
+            256,
+            1,
+            1
+          ],
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "stream": 7
+        },
+        {
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "stream": 7
+        }
+      ],
+      "vs_whole": 0,
+      "max_abs": 0.0078125
+    },
+    "expose": {
+      "parts": [
+        {
+          "captured": "def forward(self, L_x_ : torch.Tensor, L_skip_ : torch.Tensor, L_gain_ : torch.Tensor):\n    l_x_ = L_x_\n    l_skip_ = L_skip_\n    l_gain_ = L_gain_\n    float_1 = l_x_.float();  l_x_ = None\n    float_2 = l_skip_.float();  l_skip_ = None\n    r = float_1 + float_2;  float_1 = float_2 = None\n    square = r.square()\n    mean = square.mean(-1, keepdim = True);  square = None\n    add_1 = mean + 1e-06;  mean = None\n    inv = torch.rsqrt(add_1);  add_1 = None\n    mul = r * inv;  inv = None\n    mul_1 = mul * l_gain_;  mul = l_gain_ = None\n    bfloat16 = mul_1.bfloat16();  mul_1 = None\n    return (bfloat16, r)",
+          "lowered": [
+            "def forward(self, arg0_1, arg1_1, arg2_1):\n    convert_element_type = torch.ops.prims.convert_element_type.default(arg0_1, torch.float32);  arg0_1 = None\n    convert_element_type_1 = torch.ops.prims.convert_element_type.default(arg1_1, torch.float32);  arg1_1 = None\n    add = torch.ops.aten.add.Tensor(convert_element_type, convert_element_type_1);  convert_element_type = convert_element_type_1 = None\n    pow_1 = torch.ops.aten.pow.Tensor_Scalar(add, 2)\n    mean = torch.ops.aten.mean.dim(pow_1, [-1], True);  pow_1 = None\n    add_1 = torch.ops.aten.add.Tensor(mean, 1e-06);  mean = None\n    rsqrt = torch.ops.aten.rsqrt.default(add_1);  add_1 = None\n    mul = torch.ops.aten.mul.Tensor(add, rsqrt);  rsqrt = None\n    mul_1 = torch.ops.aten.mul.Tensor(mul, arg2_1);  mul = arg2_1 = None\n    convert_element_type_2 = torch.ops.prims.convert_element_type.default(mul_1, torch.bfloat16);  mul_1 = None\n    return (convert_element_type_2, add)"
+          ],
+          "wrappers": [
+            "        arg0_1, arg1_1, arg2_1 = args\n        args.clear()\n        assert_size_stride(arg0_1, (32, 2048), (2048, 1))\n        assert_size_stride(arg1_1, (32, 2048), (2048, 1))\n        assert_size_stride(arg2_1, (2048, ), (1, ))\n        with torch.cuda._DeviceGuard(0):\n            torch.cuda.set_device(0)\n            buf0 = empty_strided_cuda((32, 2048), (2048, 1), torch.float32)\n            buf2 = empty_strided_cuda((32, 2048), (2048, 1), torch.bfloat16)\n            stream0 = get_raw_stream(0)\n            triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0.run(arg0_1, arg1_1, arg2_1, buf0, buf2, 32, 2048, stream=stream0)\n            del arg0_1\n            del arg1_1\n            del arg2_1\n        return (buf2, buf0, )"
+          ]
+        }
+      ],
+      "deliveries": 1,
+      "input": "def forward(self, L_x_ : torch.Tensor, L_skip_ : torch.Tensor, L_gain_ : torch.Tensor):\n    l_x_ = L_x_\n    l_skip_ = L_skip_\n    l_gain_ = L_gain_\n    float_1 = l_x_.float();  l_x_ = None\n    float_2 = l_skip_.float();  l_skip_ = None\n    r = float_1 + float_2;  float_1 = float_2 = None\n    square = r.square()\n    mean = square.mean(-1, keepdim = True);  square = None\n    add_1 = mean + 1e-06;  mean = None\n    inv = torch.rsqrt(add_1);  add_1 = None\n    mul = r * inv;  inv = None\n    mul_1 = mul * l_gain_;  mul = l_gain_ = None\n    bfloat16 = mul_1.bfloat16();  mul_1 = None\n    return (bfloat16, r)",
+      "kernels": [
+        {
+          "name": "triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0",
+          "grid": [
+            32,
+            1,
+            1
+          ],
+          "block": [
+            512,
+            1,
+            1
+          ],
+          "stream": 7
+        }
+      ],
+      "vs_whole": 0,
+      "max_abs": 0.0078125
+    }
+  }
+}

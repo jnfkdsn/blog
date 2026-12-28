@@ -1,0 +1,885 @@
+{
+  "env": {
+    "torch": "2.9.0+cu126",
+    "commit": "0fabc3ba44823f257e70ce397d989c8de5e362c1",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "sms": 24
+  },
+  "data": {
+    "model": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "turns": [
+      {
+        "names": "AB",
+        "inputs": {
+          "A": [
+            785,
+            1156,
+            2421,
+            2849,
+            315,
+            279,
+            2003,
+            525,
+            7014,
+            11,
+            7589,
+            11,
+            7920,
+            11,
+            7794,
+            11
+          ],
+          "B": [
+            5501,
+            4226,
+            304,
+            825,
+            3409,
+            1172,
+            13,
+            15920,
+            3283,
+            374,
+            279,
+            6722,
+            315,
+            9625,
+            30,
+            21806,
+            25
+          ]
+        },
+        "ids": [
+          11,
+          30,
+          21806,
+          25
+        ],
+        "pos": [
+          15,
+          14,
+          15,
+          16
+        ],
+        "pages": [
+          [
+            2
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "writes": [
+          [
+            2,
+            15
+          ],
+          [
+            0,
+            14
+          ],
+          [
+            0,
+            15
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "layout": [
+          [
+            0,
+            1,
+            4
+          ],
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            2,
+            0,
+            1
+          ],
+          [
+            16,
+            1
+          ]
+        ],
+        "take": [
+          0,
+          3
+        ],
+        "draws": [
+          0.32383275032043457,
+          0.9248652458190918
+        ],
+        "top3": [
+          [
+            6602,
+            323,
+            60353
+          ],
+          [
+            26081,
+            12095,
+            40858
+          ]
+        ],
+        "p": [
+          [
+            0.976918637752533,
+            0.022974925115704536,
+            0.00010639501124387607
+          ],
+          [
+            0.4995180368423462,
+            0.44082310795783997,
+            0.059658922255039215
+          ]
+        ],
+        "delivered": [
+          6602,
+          12095
+        ],
+        "text": [
+          " Friday",
+          " Paris"
+        ],
+        "ids_view_after_second": [
+          12522,
+          5193,
+          264,
+          6602
+        ]
+      },
+      {
+        "names": "CA",
+        "inputs": {
+          "C": [
+            12522,
+            5193,
+            264
+          ],
+          "A": [
+            785,
+            1156,
+            2421,
+            2849,
+            315,
+            279,
+            2003,
+            525,
+            7014,
+            11,
+            7589,
+            11,
+            7920,
+            11,
+            7794,
+            11,
+            6602
+          ]
+        },
+        "ids": [
+          12522,
+          5193,
+          264,
+          6602
+        ],
+        "pos": [
+          0,
+          1,
+          2,
+          16
+        ],
+        "pages": [
+          [
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "writes": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "layout": [
+          [
+            0,
+            3,
+            4
+          ],
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ]
+        ],
+        "take": [
+          2,
+          3
+        ],
+        "draws": [
+          0.6229016780853271,
+          0.15084917843341827
+        ],
+        "top3": [
+          [
+            882,
+            4120,
+            19031
+          ],
+          [
+            11,
+            323,
+            13
+          ]
+        ],
+        "p": [
+          [
+            0.999971866607666,
+            1.6701231288607232e-05,
+            1.1478577107482124e-05
+          ],
+          [
+            0.9666985869407654,
+            0.03307860344648361,
+            0.00022288189211394638
+          ]
+        ],
+        "delivered": [
+          882,
+          11
+        ],
+        "text": [
+          " time",
+          ","
+        ],
+        "ids_view_after_second": [
+          12522,
+          5193,
+          264,
+          6602
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "captured": "def forward(self, L_pool_ : torch.Tensor, L_page_ : torch.Tensor, L_slot_ : torch.Tensor, L_rows_ : torch.Tensor, L_q_ : torch.Tensor, L_loc_ : torch.Tensor, L_valid_ : torch.Tensor):\n    l_pool_ = L_pool_\n    l_page_ = L_page_\n    l_slot_ = L_slot_\n    l_rows_ = L_rows_\n    l_q_ = L_q_\n    l_loc_ = L_loc_\n    l_valid_ = L_valid_\n    table = l_pool_.transpose(1, 2)\n    put_default = torch.ops.lesson.put.default(l_pool_, l_page_, l_slot_, l_rows_);  l_pool_ = l_page_ = l_slot_ = l_rows_ = put_default = None\n    read_pages_default = torch.ops.lesson.read_pages.default(l_q_, table, l_loc_, l_valid_);  l_q_ = table = l_loc_ = l_valid_ = None\n    return (read_pages_default,)",
+        "lowered": [
+          "def forward(self, arg0_1, arg1_1, arg2_1, arg3_1, arg4_1, arg5_1, arg6_1):\n    auto_functionalized_v2 = torch.ops.higher_order.auto_functionalized_v2(torch.ops.lesson.put.default, page = arg1_1, slot = arg2_1, rows = arg3_1, _pool_base_index = 0, _all_bases = [arg0_1]);  arg1_1 = arg2_1 = arg3_1 = None\n    getitem_1 = auto_functionalized_v2[1];  auto_functionalized_v2 = None\n    permute_1 = torch.ops.aten.permute.default(getitem_1, [0, 2, 1, 3, 4])\n    read_pages = torch.ops.lesson.read_pages.default(arg4_1, permute_1, arg5_1, arg6_1);  arg4_1 = permute_1 = arg5_1 = arg6_1 = None\n    copy_ = torch.ops.aten.copy_.default(arg0_1, getitem_1);  arg0_1 = getitem_1 = copy_ = None\n    return (read_pages,)"
+        ],
+        "wrappers": [
+          "        arg0_1, arg1_1, arg2_1, arg3_1, arg4_1, arg5_1, arg6_1 = args\n        args.clear()\n        assert_size_stride(arg0_1, (3, 2, 16, 8, 128), (32768, 16384, 1024, 128, 1))\n        assert_size_stride(arg1_1, (4, ), (1, ))\n        assert_size_stride(arg2_1, (4, ), (1, ))\n        assert_size_stride(arg3_1, (4, 2, 8, 128), (2048, 1024, 128, 1))\n        assert_size_stride(arg4_1, (4, 16, 128), (2048, 128, 1))\n        assert_size_stride(arg5_1, (4, 17, 2), (34, 2, 1))\n        assert_size_stride(arg6_1, (4, 17), (17, 1))\n        with torch.cuda._DeviceGuard(0):\n            torch.cuda.set_device(0)\n            torch.ops.lesson.put.default(arg0_1, arg1_1, arg2_1, arg3_1)\n            del arg1_1\n            del arg2_1\n            del arg3_1\n            buf2 = torch.ops.lesson.read_pages.default(arg4_1, reinterpret_tensor(arg0_1, (3, 16, 2, 8, 128), (32768, 1024, 16384, 128, 1), 0), arg5_1, arg6_1)\n            del arg0_1\n            del arg4_1\n            del arg5_1\n            del arg6_1\n            buf3 = buf2\n            assert_size_stride(buf3, (4, 16, 128), (2048, 128, 1), 'torch.ops.lesson.read_pages.default')\n            assert_alignment(buf3, 16, 'torch.ops.lesson.read_pages.default')\n            del buf2\n        return (buf3, )"
+        ]
+      }
+    ],
+    "results": [
+      {
+        "order": [
+          0,
+          1,
+          2
+        ],
+        "names": "AB",
+        "trace": {
+          "changed": 0,
+          "max_abs": 0.0
+        },
+        "snapshot": true,
+        "alias": true,
+        "deliveries": 1
+      },
+      {
+        "order": [
+          0,
+          1,
+          2
+        ],
+        "names": "CA",
+        "trace": {
+          "changed": 0,
+          "max_abs": 0.0
+        },
+        "snapshot": true,
+        "alias": true,
+        "deliveries": 1,
+        "discard": [
+          {
+            "changed": 0,
+            "max_abs": 0.0
+          },
+          {
+            "changed": 0,
+            "max_abs": 0.0
+          },
+          {
+            "changed": 0,
+            "max_abs": 0.0
+          },
+          {
+            "changed": 1367,
+            "max_abs": 1.13671875
+          }
+        ],
+        "first_kernels": [
+          {
+            "name": "index_elementwise_kernel",
+            "grid": [
+              16,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "index_elementwise_kernel",
+            "grid": [
+              272,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "vectorized_elementwise_kernel",
+            "grid": [
+              1,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "elementwise_kernel",
+            "grid": [
+              272,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "unrolled_elementwise_kernel",
+            "grid": [
+              272,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "elementwise_kernel",
+            "grid": [
+              544,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "elementwise_kernel",
+            "grid": [
+              544,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "unrolled_elementwise_kernel",
+            "grid": [
+              16,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "elementwise_kernel",
+            "grid": [
+              544,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "reduce_kernel",
+            "grid": [
+              68,
+              1,
+              1
+            ],
+            "block": [
+              32,
+              16,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "vectorized_elementwise_kernel",
+            "grid": [
+              2,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "vectorized_elementwise_kernel",
+            "grid": [
+              1,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "elementwise_kernel",
+            "grid": [
+              5,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "cunn_SpatialSoftMaxForward",
+            "grid": [
+              4,
+              1,
+              1
+            ],
+            "block": [
+              1,
+              16,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "elementwise_kernel",
+            "grid": [
+              544,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "reduce_kernel",
+            "grid": [
+              16,
+              1,
+              1
+            ],
+            "block": [
+              32,
+              4,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "vectorized_elementwise_kernel",
+            "grid": [
+              8,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          }
+        ]
+      },
+      {
+        "order": [
+          1,
+          2,
+          0
+        ],
+        "names": "AB",
+        "trace": {
+          "changed": 0,
+          "max_abs": 0.0
+        },
+        "snapshot": true,
+        "alias": true,
+        "deliveries": 1
+      },
+      {
+        "order": [
+          1,
+          2,
+          0
+        ],
+        "names": "CA",
+        "trace": {
+          "changed": 0,
+          "max_abs": 0.0
+        },
+        "snapshot": true,
+        "alias": true,
+        "deliveries": 1,
+        "discard": [
+          {
+            "changed": 0,
+            "max_abs": 0.0
+          },
+          {
+            "changed": 0,
+            "max_abs": 0.0
+          },
+          {
+            "changed": 0,
+            "max_abs": 0.0
+          },
+          {
+            "changed": 1367,
+            "max_abs": 1.13671875
+          }
+        ],
+        "first_kernels": [
+          {
+            "name": "index_elementwise_kernel",
+            "grid": [
+              16,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "index_elementwise_kernel",
+            "grid": [
+              272,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "vectorized_elementwise_kernel",
+            "grid": [
+              1,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "elementwise_kernel",
+            "grid": [
+              272,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "unrolled_elementwise_kernel",
+            "grid": [
+              272,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "elementwise_kernel",
+            "grid": [
+              544,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "elementwise_kernel",
+            "grid": [
+              544,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "unrolled_elementwise_kernel",
+            "grid": [
+              16,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "elementwise_kernel",
+            "grid": [
+              544,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "reduce_kernel",
+            "grid": [
+              68,
+              1,
+              1
+            ],
+            "block": [
+              32,
+              16,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "vectorized_elementwise_kernel",
+            "grid": [
+              2,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "vectorized_elementwise_kernel",
+            "grid": [
+              1,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "elementwise_kernel",
+            "grid": [
+              5,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "cunn_SpatialSoftMaxForward",
+            "grid": [
+              4,
+              1,
+              1
+            ],
+            "block": [
+              1,
+              16,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "elementwise_kernel",
+            "grid": [
+              544,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "reduce_kernel",
+            "grid": [
+              16,
+              1,
+              1
+            ],
+            "block": [
+              32,
+              4,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "vectorized_elementwise_kernel",
+            "grid": [
+              8,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          }
+        ]
+      }
+    ]
+  }
+}

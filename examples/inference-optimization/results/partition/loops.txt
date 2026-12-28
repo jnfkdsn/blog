@@ -1,0 +1,219 @@
+[whole]
+ 83  def triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0(in_ptr0, in_ptr1, in_ptr2, out_ptr1, xnumel, r0_numel, XBLOCK : tl.constexpr, R0_BLOCK : tl.constexpr):
+ 84      xnumel = 32
+ 85      r0_numel = 2048
+ 86      rnumel = r0_numel
+ 87      RBLOCK: tl.constexpr = R0_BLOCK
+ 88      xoffset = tl.program_id(0) * XBLOCK
+ 89      xindex = xoffset + tl.arange(0, XBLOCK)[:, None]
+ 90      xmask = xindex < xnumel
+ 91      r0_base = tl.arange(0, R0_BLOCK)[None, :]
+ 92      rbase = r0_base
+ 93      x0 = xindex
+ 94      _tmp7 = tl.full([XBLOCK, R0_BLOCK], 0, tl.float32)
+ 95      for r0_offset in range(0, r0_numel, R0_BLOCK):
+ 96          r0_index = r0_offset + r0_base
+ 97          r0_mask = r0_index < r0_numel
+ 98          roffset = r0_offset
+ 99          rindex = r0_index
+100          r0_1 = r0_index
+101          tmp0 = tl.load(in_ptr0 + (r0_1 + 2048*x0), r0_mask & xmask, eviction_policy='evict_last', other=0.0).to(tl.float32)
+102          tmp2 = tl.load(in_ptr1 + (r0_1 + 2048*x0), r0_mask & xmask, eviction_policy='evict_last', other=0.0).to(tl.float32)
+103          tmp1 = tmp0.to(tl.float32)
+104          tmp3 = tmp2.to(tl.float32)
+105          tmp4 = tmp1 + tmp3
+106          tmp5 = tmp4 * tmp4
+107          tmp6 = tl.broadcast_to(tmp5, [XBLOCK, R0_BLOCK])
+108          tmp8 = _tmp7 + tmp6
+109          _tmp7 = tl.where(r0_mask & xmask, tmp8, _tmp7)
+110      tmp7 = tl.sum(_tmp7, 1)[:, None]
+111      for r0_offset in range(0, r0_numel, R0_BLOCK):
+112          r0_index = r0_offset + r0_base
+113          r0_mask = r0_index < r0_numel
+114          roffset = r0_offset
+115          rindex = r0_index
+116          r0_1 = r0_index
+117          tmp9 = tl.load(in_ptr0 + (r0_1 + 2048*x0), r0_mask & xmask, eviction_policy='evict_first', other=0.0).to(tl.float32)
+118          tmp11 = tl.load(in_ptr1 + (r0_1 + 2048*x0), r0_mask & xmask, eviction_policy='evict_first', other=0.0).to(tl.float32)
+119          tmp20 = tl.load(in_ptr2 + (r0_1), r0_mask, eviction_policy='evict_last', other=0.0)
+120          tmp10 = tmp9.to(tl.float32)
+121          tmp12 = tmp11.to(tl.float32)
+122          tmp13 = tmp10 + tmp12
+123          tmp14 = 2048.0
+124          tmp15 = (tmp7 / tmp14)
+125          tmp16 = 1e-06
+126          tmp17 = tmp15 + tmp16
+127          tmp18 = libdevice.rsqrt(tmp17)
+128          tmp19 = tmp13 * tmp18
+129          tmp21 = tmp19 * tmp20
+130          tmp22 = tmp21.to(tl.float32)
+131          tl.store(out_ptr1 + (r0_1 + 2048*x0), tmp22, r0_mask & xmask)
+
+[split-submod_0]
+ 67  def triton_poi_fused__to_copy_add_0(in_ptr0, in_ptr1, out_ptr0, xnumel, XBLOCK : tl.constexpr):
+ 68      xnumel = 65536
+ 69      xoffset = tl.program_id(0) * XBLOCK
+ 70      xindex = xoffset + tl.arange(0, XBLOCK)[:]
+ 71      xmask = tl.full([XBLOCK], True, tl.int1)
+ 72      x0 = xindex
+ 73      tmp0 = tl.load(in_ptr0 + (x0), None).to(tl.float32)
+ 74      tmp2 = tl.load(in_ptr1 + (x0), None).to(tl.float32)
+ 75      tmp1 = tmp0.to(tl.float32)
+ 76      tmp3 = tmp2.to(tl.float32)
+ 77      tmp4 = tmp1 + tmp3
+ 78      tl.store(out_ptr0 + (x0), tmp4, None)
+
+[split-submod_1]
+ 76  def triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0(in_ptr0, in_ptr1, out_ptr1, xnumel, r0_numel, XBLOCK : tl.constexpr, R0_BLOCK : tl.constexpr):
+ 77      xnumel = 32
+ 78      r0_numel = 2048
+ 79      rnumel = r0_numel
+ 80      RBLOCK: tl.constexpr = R0_BLOCK
+ 81      xoffset = tl.program_id(0) * XBLOCK
+ 82      xindex = xoffset + tl.arange(0, XBLOCK)[:, None]
+ 83      xmask = xindex < xnumel
+ 84      r0_base = tl.arange(0, R0_BLOCK)[None, :]
+ 85      rbase = r0_base
+ 86      x0 = xindex
+ 87      _tmp3 = tl.full([XBLOCK, R0_BLOCK], 0, tl.float32)
+ 88      for r0_offset in range(0, r0_numel, R0_BLOCK):
+ 89          r0_index = r0_offset + r0_base
+ 90          r0_mask = r0_index < r0_numel
+ 91          roffset = r0_offset
+ 92          rindex = r0_index
+ 93          r0_1 = r0_index
+ 94          tmp0 = tl.load(in_ptr0 + (r0_1 + 2048*x0), r0_mask & xmask, eviction_policy='evict_last', other=0.0)
+ 95          tmp1 = tmp0 * tmp0
+ 96          tmp2 = tl.broadcast_to(tmp1, [XBLOCK, R0_BLOCK])
+ 97          tmp4 = _tmp3 + tmp2
+ 98          _tmp3 = tl.where(r0_mask & xmask, tmp4, _tmp3)
+ 99      tmp3 = tl.sum(_tmp3, 1)[:, None]
+100      for r0_offset in range(0, r0_numel, R0_BLOCK):
+101          r0_index = r0_offset + r0_base
+102          r0_mask = r0_index < r0_numel
+103          roffset = r0_offset
+104          rindex = r0_index
+105          r0_1 = r0_index
+106          tmp5 = tl.load(in_ptr0 + (r0_1 + 2048*x0), r0_mask & xmask, eviction_policy='evict_first', other=0.0)
+107          tmp12 = tl.load(in_ptr1 + (r0_1), r0_mask, eviction_policy='evict_last', other=0.0)
+108          tmp6 = 2048.0
+109          tmp7 = (tmp3 / tmp6)
+110          tmp8 = 1e-06
+111          tmp9 = tmp7 + tmp8
+112          tmp10 = libdevice.rsqrt(tmp9)
+113          tmp11 = tmp5 * tmp10
+114          tmp13 = tmp11 * tmp12
+115          tmp14 = tmp13.to(tl.float32)
+116          tl.store(out_ptr1 + (r0_1 + 2048*x0), tmp14, r0_mask & xmask)
+
+[expose]
+ 84  def triton_red_fused__to_copy_add_mean_mul_pow_rsqrt_0(in_ptr0, in_ptr1, in_ptr2, out_ptr0, out_ptr2, xnumel, r0_numel, XBLOCK : tl.constexpr, R0_BLOCK : tl.constexpr):
+ 85      xnumel = 32
+ 86      r0_numel = 2048
+ 87      rnumel = r0_numel
+ 88      RBLOCK: tl.constexpr = R0_BLOCK
+ 89      xoffset = tl.program_id(0) * XBLOCK
+ 90      xindex = xoffset + tl.arange(0, XBLOCK)[:, None]
+ 91      xmask = xindex < xnumel
+ 92      r0_base = tl.arange(0, R0_BLOCK)[None, :]
+ 93      rbase = r0_base
+ 94      x0 = xindex
+ 95      _tmp7 = tl.full([XBLOCK, R0_BLOCK], 0, tl.float32)
+ 96      for r0_offset in range(0, r0_numel, R0_BLOCK):
+ 97          r0_index = r0_offset + r0_base
+ 98          r0_mask = r0_index < r0_numel
+ 99          roffset = r0_offset
+100          rindex = r0_index
+101          r0_1 = r0_index
+102          tmp0 = tl.load(in_ptr0 + (r0_1 + 2048*x0), r0_mask & xmask, eviction_policy='evict_first', other=0.0).to(tl.float32)
+103          tmp2 = tl.load(in_ptr1 + (r0_1 + 2048*x0), r0_mask & xmask, eviction_policy='evict_first', other=0.0).to(tl.float32)
+104          tmp1 = tmp0.to(tl.float32)
+105          tmp3 = tmp2.to(tl.float32)
+106          tmp4 = tmp1 + tmp3
+107          tmp5 = tmp4 * tmp4
+108          tmp6 = tl.broadcast_to(tmp5, [XBLOCK, R0_BLOCK])
+109          tmp8 = _tmp7 + tmp6
+110          _tmp7 = tl.where(r0_mask & xmask, tmp8, _tmp7)
+111          tl.store(out_ptr0 + (r0_1 + 2048*x0), tmp4, r0_mask & xmask)
+112      tmp7 = tl.sum(_tmp7, 1)[:, None]
+113      for r0_offset in range(0, r0_numel, R0_BLOCK):
+114          r0_index = r0_offset + r0_base
+115          r0_mask = r0_index < r0_numel
+116          roffset = r0_offset
+117          rindex = r0_index
+118          r0_1 = r0_index
+119          tmp9 = tl.load(out_ptr0 + (r0_1 + 2048*x0), r0_mask & xmask, eviction_policy='evict_first', other=0.0)
+120          tmp16 = tl.load(in_ptr2 + (r0_1), r0_mask, eviction_policy='evict_last', other=0.0)
+121          tmp10 = 2048.0
+122          tmp11 = (tmp7 / tmp10)
+123          tmp12 = 1e-06
+124          tmp13 = tmp11 + tmp12
+125          tmp14 = libdevice.rsqrt(tmp13)
+126          tmp15 = tmp9 * tmp14
+127          tmp17 = tmp15 * tmp16
+128          tmp18 = tmp17.to(tl.float32)
+129          tl.store(out_ptr2 + (r0_1 + 2048*x0), tmp18, r0_mask & xmask)
+
+[mixed]
+ 66  def triton_tem_fused_mm_t_0(arg_A, arg_B, out_ptr0):
+ 67      EVEN_K : tl.constexpr = True
+ 68      ALLOW_TF32 : tl.constexpr = False
+ 69      USE_FAST_ACCUM : tl.constexpr = False
+ 70      ACC_TYPE : tl.constexpr = tl.float32
+ 71      BLOCK_M : tl.constexpr = 64
+ 72      BLOCK_N : tl.constexpr = 128
+ 73      BLOCK_K : tl.constexpr = 64
+ 74      GROUP_M : tl.constexpr = 8
+ 75      INDEX_DTYPE : tl.constexpr = tl.int32
+ 76      A = arg_A
+ 77      B = arg_B
+ 79      M = 128
+ 80      N = 1536
+ 81      K = 2048
+ 82      if M * N == 0:
+ 84          return
+ 85      stride_am = 2048
+ 86      stride_ak = 1
+ 87      stride_bk = 1
+ 88      stride_bn = 2048
+ 91      pid = tl.program_id(0)
+ 92      grid_m = (M + BLOCK_M - 1) // BLOCK_M
+ 93      grid_n = (N + BLOCK_N - 1) // BLOCK_N
+ 96      width = GROUP_M * grid_n
+ 97      group_id = pid // width
+ 98      group_size = min(grid_m - group_id * GROUP_M, GROUP_M)
+ 99      pid_m = group_id * GROUP_M + (pid % group_size)
+100      pid_n = (pid % width) // (group_size)
+101      tl.assume(pid_m >= 0)
+102      tl.assume(pid_n >= 0)
+104      rm = pid_m * BLOCK_M + tl.arange(0, BLOCK_M)
+105      rn = pid_n * BLOCK_N + tl.arange(0, BLOCK_N)
+106      if ((stride_am == 1 and stride_ak == M) or (stride_am == K and stride_ak == 1)) and (M >= BLOCK_M and K > 1):
+107          offs_a_m = tl.max_contiguous(tl.multiple_of(rm % M, BLOCK_M), BLOCK_M)
+108      else:
+109          offs_a_m = rm % M
+110      if ((stride_bk == 1 and stride_bn == K) or (stride_bk == N and stride_bn == 1)) and (N >= BLOCK_N and K > 1):
+111          offs_b_n = tl.max_contiguous(tl.multiple_of(rn % N, BLOCK_N), BLOCK_N)
+112      else:
+113          offs_b_n = rn % N
+114      offs_k = tl.arange(0, BLOCK_K)
+115      acc = tl.zeros((BLOCK_M, BLOCK_N), dtype=ACC_TYPE)
+117      for k_idx in range(0, tl.cdiv(K, BLOCK_K)):
+119          a_k_idx_vals = offs_k[None, :] + (k_idx * BLOCK_K)
+120          b_k_idx_vals = offs_k[:, None] + (k_idx * BLOCK_K)
+122          idx_m = offs_a_m[:, None]
+123          idx_n = a_k_idx_vals
+124          xindex = idx_n + 2048*idx_m
+125          a = tl.load(A + (xindex))
+127          idx_m = b_k_idx_vals
+128          idx_n = offs_b_n[None, :]
+129          xindex = idx_n + 1536*idx_m
+130          b = tl.load(B + ((tl.broadcast_to(idx_m + 2048*idx_n, xindex.shape)).broadcast_to(xindex.shape)))
+133          acc += tl.dot(a, b, allow_tf32=ALLOW_TF32, out_dtype=ACC_TYPE)
+137      rm = pid_m * BLOCK_M + tl.arange(0, BLOCK_M)
+138      rn = pid_n * BLOCK_N + tl.arange(0, BLOCK_N)
+139      idx_m = rm[:, None]
+140      idx_n = rn[None, :]
+141      mask = (idx_m < M) & (idx_n < N)
+144      xindex = idx_n + 1536*idx_m
+145      tl.store(out_ptr0 + (tl.broadcast_to(xindex, acc.shape)), acc, mask)

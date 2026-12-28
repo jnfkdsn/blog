@@ -1,0 +1,157 @@
+{
+  "env": {
+    "torch": "2.9.0+cu126",
+    "commit": "0fabc3ba44823f257e70ce397d989c8de5e362c1",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "sms": 24
+  },
+  "data": {
+    "parts": [
+      {
+        "captured": "def forward(self, s85 : torch.SymInt, L_q_ : torch.Tensor, L_k_ : torch.Tensor, L_v_ : torch.Tensor):\n    l_q_ = L_q_\n    l_k_ = L_k_\n    l_v_ = L_v_\n    scaled_dot_product_attention = torch._C._nn.scaled_dot_product_attention(l_q_, l_k_, l_v_, enable_gqa = True);  l_q_ = l_k_ = l_v_ = None\n    return (scaled_dot_product_attention,)",
+        "lowered": [
+          "def forward(self, arg0_1, arg1_1, arg2_1, arg3_1):\n    _scaled_dot_product_flash_attention = torch.ops.aten._scaled_dot_product_flash_attention.default(arg1_1, arg2_1, arg3_1, scale = 0.125);  arg1_1 = arg2_1 = arg3_1 = None\n    getitem = _scaled_dot_product_flash_attention[0];  _scaled_dot_product_flash_attention = None\n    return (getitem,)"
+        ],
+        "wrappers": [
+          "        arg0_1, arg1_1, arg2_1, arg3_1 = args\n        args.clear()\n        s85 = arg0_1\n        arg1_1_size = arg1_1.size()\n        s33 = arg1_1_size[0]\n        assert_size_stride(arg1_1, (s33, 15, 1, 64), (960, 64, 64, 1))\n        assert_size_stride(arg2_1, (s33, 5, 2177, 64), (696640, 139328, 64, 1))\n        assert_size_stride(arg3_1, (s33, 5, 2177, 64), (696640, 139328, 64, 1))\n        with torch.cuda._DeviceGuard(0):\n            torch.cuda.set_device(0)\n            buf0 = torch.ops.aten._scaled_dot_product_flash_attention.default(arg1_1, arg2_1, arg3_1, scale=0.125)\n            del arg1_1\n            del arg2_1\n            del arg3_1\n            buf1 = buf0[0]\n            assert_size_stride(buf1, (s33, 15, 1, 64), (960, 64, 64, 1), 'torch.ops.aten._scaled_dot_product_flash_attention.default')\n            assert_alignment(buf1, 16, 'torch.ops.aten._scaled_dot_product_flash_attention.default')\n            del buf0\n        return (buf1, )"
+        ]
+      }
+    ],
+    "events": [
+      {
+        "b": 4,
+        "kernels": [
+          {
+            "name": "flash_fwd_splitkv_kernel",
+            "grid": [
+              1,
+              2,
+              20
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "flash_fwd_splitkv_combine_kernel",
+            "grid": [
+              8,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          }
+        ],
+        "counts": {
+          "1": 2
+        },
+        "error": 0.0
+      },
+      {
+        "b": 8,
+        "kernels": [
+          {
+            "name": "flash_fwd_kernel",
+            "grid": [
+              1,
+              8,
+              5
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          }
+        ],
+        "counts": {
+          "1": 4
+        },
+        "error": 0.0
+      },
+      {
+        "b": 4,
+        "kernels": [
+          {
+            "name": "flash_fwd_splitkv_kernel",
+            "grid": [
+              1,
+              2,
+              20
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "flash_fwd_splitkv_combine_kernel",
+            "grid": [
+              8,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          }
+        ],
+        "counts": {
+          "1": 6
+        },
+        "error": 0.0
+      },
+      {
+        "b": 7,
+        "kernels": [
+          {
+            "name": "flash_fwd_splitkv_kernel",
+            "grid": [
+              1,
+              5,
+              35
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          },
+          {
+            "name": "flash_fwd_splitkv_combine_kernel",
+            "grid": [
+              14,
+              1,
+              1
+            ],
+            "block": [
+              128,
+              1,
+              1
+            ],
+            "stream": 7
+          }
+        ],
+        "counts": {
+          "1": 8
+        },
+        "error": 0.0
+      }
+    ]
+  }
+}

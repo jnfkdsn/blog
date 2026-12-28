@@ -29,9 +29,18 @@ description: 从一次前向的输入、状态更新和设备执行出发，研�
 - [变化的批次](./capture/axes.md)　用整除、分组和筛选推导一张图能接受的输入。
 - [有状态的注意力](./capture/operator.md)　追踪没有返回值的写入，用下一次查询检验保存下来的状态。
 
+## 一张图会执行怎样的程序
+
+第 8–12 章先固定同一份张量计算，换几种编译方式。随后固定生成的程序，只改变批量。前一种改动可能省掉一份中间张量，后一种却可能让注意力突然多出一次归并。要判断一个实现值不值得保留，这两类变化都得算进去。
+
+- [图分区](./partition/boundaries.md)和[代码生成](./partition/lowering.md)　从同一份残差归一化追到设备内核，检验最优切分的计时假设和跨轮写入。
+- [实现选择](./partition/selection.md)　查明哪些矩阵模板真正参与了测速，按照分派源码复算注意力的并行度。
+- [编译缓存与预热](./partition/cache.md)　跟踪五个新进程的首次调用，计算冷启动如何影响后续请求。
+- [分桶与特化](./partition/buckets.md)　推导常驻方案，用从同一套真实权重取得的两组首层输入检验给七条请求补一条是否合算。
+
 ## 对照同一份实验
 
-[下载实验包](../../labs/index.md#inference-optimization)，解压后进入 `examples/inference-optimization`。运行 `python3 read.py` 核对输入和输出，`python3 read.py state` 比较历史，`python3 read.py trace` 回查设备记录。运行 `python3 capture/report.py 4 --fx` 查对实际图，把章号换成 5、6 或 7 查看对应证据。这些命令只用 Python 标准库。[实验说明](../../../../examples/inference-optimization/README.md)另列真实权重与 GPU 复采条件。
+[下载实验包](../../labs/index.md#inference-optimization)，解压后进入 `examples/inference-optimization`。运行 `python3 read.py` 核对输入和输出，`python3 read.py state` 比较历史，`python3 read.py trace` 回查设备记录。运行 `python3 capture/report.py 4 --fx` 查对实际图，把章号换成 5、6 或 7 查看对应证据。`python3 partition/report.py 9 --code` 显示生成程序，章号可选 8 至 12。这些命令只用 Python 标准库。[实验说明](../../../../examples/inference-optimization/README.md)另列真实权重与 GPU 复采条件。
 
 ## 按章阅读
 
@@ -91,5 +100,45 @@ description: 从一次前向的输入、状态更新和设备执行出发，研�
 - [第 7 章 · 4　用下一轮查询检验分页注意力的状态更新](./capture/paged.md)　取出 Qwen3 两轮真实前向的首层输入，分别对照分页注意力输出、页池状态与后继查询。
 - [第 7 章 · 5　vLLM 的注意力节点从哪里取得 KV Cache](./capture/vllm.md)　沿 vLLM 的输出缓冲、前向上下文与 FlashAttention 调用，找出图中没有列出的缓存依赖。
 - [阶段实践二　审查带停止条件的批量评分与缓存更新](./capture/practice.md)　独立判断一次评分接口改动的复用条件、同步位置和跨调用写入，设计可区分错误的后继。
+
+### 图分区、代码生成与实现选择
+
+
+<!-- chapter 8 推理图的合法切分与边界代价 -->
+
+- [第 8 章 · 1　一次推理有几张图？从前端断图到后端分区和设备重放](./partition/boundaries.md)　固定残差归一化的捕获图，分别改变编译区间和 CUDA Graph 的提交边界，辨别三种分段。
+- [第 8 章 · 2　切分后的执行次序怎样保住 KV Cache 的读写依赖](./partition/dependence.md)　从读取和写入的物理区间判断调用能否换序、旧写能否删除，以及分区收缩成环的问题。
+- [第 8 章 · 3　线性计算链的最优切分与共享中间值的代价](./partition/optimal.md)　从最后一个切口推导动态规划，恢复最优分段，再用残差旁路说明位置状态何时不够。
+- [第 8 章 · 4　用八种真实切法检验分段计时模型](./partition/calibrate.md)　在同一块 GPU 上枚举残差归一化的所有切法，检验独立计时能否预测整段重放。
+
+<!-- chapter 9 Inductor 的算子融合与生成代码 -->
+
+- [第 9 章 · 1　从 FX 的张量表达式到 Inductor 的循环与依赖](./partition/lowering.md)　追踪同一个残差相加在捕获图、分解图和调度节点中的表示，读出哪一层决定了重算。
+- [第 9 章 · 2　归约与广播怎样融合进一个 GPU 内核](./partition/loops.md)　从行内依赖推导融合条件，在真实 Triton 内核中辨认两次遍历、部分和与结果写入。
+- [第 9 章 · 3　残差该保留还是重算？对照三份生成程序的访存](./partition/material.md)　用切分版、单输出版和双输出版分别核对残差的生命周期、逻辑访问量及设备启动。
+- [第 9 章 · 4　函数式图中的 KV 写回，怎样变成对原页池的调用](./partition/writeback.md)　追踪 Qwen3 首层从函数式更新到原位调用和视图读取的全过程，用换页与丢失写入检验行为。
+
+<!-- chapter 10 库调用、内核模板和定制算子的分派 -->
+
+- [第 10 章 · 1　一次矩阵投影为什么交给外部库](./partition/selection.md)　追踪 Inductor 的矩阵乘法候选生成、设备筛选和调优记录，分辨没有入选与实测落败。
+- [第 10 章 · 2　从矩阵模板参数还原访存地址、网格和累加](./partition/template.md)　读出权重转置的真实步长，用生成模板推导网格与归约，再同库调用的设备轨迹对照。
+- [第 10 章 · 3　同一份动态程序为何随批量切换注意力内核](./partition/dispatch.md)　用 4、8、4、7 条请求观察一个符号批量、一处外部调用和三种实际设备执行。
+- [第 10 章 · 4　从 FlashAttention 的分派公式推算 Split-KV 段数](./partition/splitkv.md)　还原 GQA 的头分组、并行度估计、候选过滤与部分结果工作区，解释 7 条和 8 条的分界。
+- [第 10 章 · 5　vLLM 的同一个注意力算子怎样分派解码和预填充](./partition/groups.md)　在 vLLM 0.11.2 的 FlashInfer 路径中追踪混合批次的请求边界、局部行指针与输出位置。
+
+<!-- chapter 11 编译缓存、预热与冷启动的成本 -->
+
+- [第 11 章 · 1　编译缓存保存什么，谁来判断能否复用](./partition/cache.md)　区分代码对象的守卫、带条件的图缓存、目标代码和调优数据，用配置对照检验键的作用。
+- [第 11 章 · 2　五个新进程里的首次调用、缓存装载与稳态复用](./partition/cold.md)　逐次读取行数、后端调用区间、图缓存计数和进程时间，定位一次冷启动花在哪里。
+- [第 11 章 · 3　预热哪些变体？从盈亏平衡到排队尾延迟](./partition/warmup.md)　推导编译和加载的摊销次数，分析首次停顿的传播，按启动预算选择预热集合。
+
+<!-- chapter 12 动态批次的分桶与特化策略 -->
+
+- [第 12 章 · 1　批次容量怎样分桶？从最小可用桶推导最优边界](./partition/buckets.md)　从请求轨迹、建桶成本和实际运行代价推导一维动态规划，再去掉代价单调的假设。
+- [第 12 章 · 2　带显存预算的变体选择与按请求分派](./partition/subsets.md)　用两类同为四行的输入，区分常驻集合、可观察特征和逐次分派，建立带预算的设施选址模型。
+- [第 12 章 · 3　按余数特化与按代价分派，分别在预测什么](./partition/dietcode.md)　对照 Nimble 和 DietCode，从微内核、边缘填充和最后一波工作推导尺寸为何影响实现排名。
+- [第 12 章 · 4　七条请求补到八条，少一次合并能省时间吗](./partition/padding.md)　在 SmolLM2 首层改变批次容量，检查 GQA 分派、有效输出、占位行隔离、历史写入与配对时间。
+- [第 12 章 · 5　用未参与拟合的历史长度检验分派收益](./partition/holdout.md)　对照按行数和历史长度预测的误差，在变体建造费和负载漂移下计算选错方案的损失。
+- [阶段实践三　为混合长度的解码批次选择常驻程序](./partition/practice.md)　独立审查一项变体部署提案，结合图边界、跨轮写入和负载漂移提交能被复核的选型依据。
 
 <!-- /chapters -->

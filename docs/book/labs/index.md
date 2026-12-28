@@ -220,6 +220,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 运行 `python3 capture/report.py 4 --fx` 查阅[词表投影的捕获图](../courses/inference-optimization/capture/fx.md)。章号换成 5、6、7，可以查看[断图与同步](../courses/inference-optimization/capture/sync.md)、[动态形状](../courses/inference-optimization/capture/tiles.md)和[缓存写回](../courses/inference-optimization/capture/mutation.md)。同样只用标准库。另有[独立实践](../courses/inference-optimization/capture/practice.md)和可选的重新采集命令。
 
+运行 `python3 partition/report.py 9 --code` 查阅[调度和生成代码](../courses/inference-optimization/partition/lowering.md)。章号可选 8–12，记录包括[八种切法](../courses/inference-optimization/partition/calibrate.md)、[实现选择](../courses/inference-optimization/partition/selection.md)、[五进程冷启动](../courses/inference-optimization/partition/cold.md)和[七条与八条的配对时间](../courses/inference-optimization/partition/padding.md)，均可用标准库复核。独立实践是[为混合长度的批次选择常驻程序](../courses/inference-optimization/partition/practice.md)。
+
 <LabEntry name="inference-optimization" />
 
 ## 编译系统与硬件专题

@@ -8308,35 +8308,62 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 <p id="topic-inference-optimization-3" class="outline-topic"><span>图分区、代码生成与实现选择</span><a href="#course-inference-optimization">回到课首 ↑</a></p>
 
-<details id="chapter-inference-optimization-8" class="outline-chapter" data-keys="">
-<summary><span>8</span><strong>推理图的合法切分与边界代价</strong><small>规划中</small></summary>
-<p class="chapter-points">捕获中断、后端分区和重放分段 · 穿过切口的值、别名和依赖 · 中间张量物化与消失的融合机会 · 线性链最优切分及共享子图的反例 · 缓存写入跨过切口后还能否重排或消除</p>
+<details id="chapter-inference-optimization-8" class="outline-chapter" data-keys="图分区">
+<summary><span>8</span><strong>推理图的合法切分与边界代价</strong><small>正文</small></summary>
+<p class="chapter-points">捕获中断、后端分区和重放分段 · 穿过切口的值、别名和依赖 · 中间张量物化与消失的融合机会 · 线性链最优切分与共享残差的反例 · 用八种切法检验分段计时 · KV 写入跨过切口后还能否重排或消除</p>
+
+- 正文　[一次推理有几张图？从前端断图到后端分区和设备重放](../../book/courses/inference-optimization/partition/boundaries.md)
+- 正文　[切分后的执行次序怎样保住 KV Cache 的读写依赖](../../book/courses/inference-optimization/partition/dependence.md)
+- 正文　[线性计算链的最优切分与共享中间值的代价](../../book/courses/inference-optimization/partition/optimal.md)
+- 正文　[用八种真实切法检验分段计时模型](../../book/courses/inference-optimization/partition/calibrate.md)
 
 </details>
 
-<details id="chapter-inference-optimization-9" class="outline-chapter" data-keys="">
-<summary><span>9</span><strong>Inductor 的算子融合与生成代码</strong><small>规划中</small></summary>
-<p class="chapter-points">捕获图、分解图和包装函数 · 从依赖判断残差与归一化能否融合 · 在生成代码中定位循环、临时张量和启动 · 对照外部调用和状态回写 · 用下一轮读取检验变换</p>
+<details id="chapter-inference-optimization-9" class="outline-chapter" data-keys="inductor">
+<summary><span>9</span><strong>Inductor 的算子融合与生成代码</strong><small>正文</small></summary>
+<p class="chapter-points">捕获图、分解图和包装函数 · 从依赖判断残差与归一化能否融合 · 内联、重算和多输出内核的读写量 · 从函数式图追到原位写槽与转置视图 · 用下一轮读取检验变换</p>
+
+- 正文　[从 FX 的张量表达式到 Inductor 的循环与依赖](../../book/courses/inference-optimization/partition/lowering.md)
+- 正文　[归约与广播怎样融合进一个 GPU 内核](../../book/courses/inference-optimization/partition/loops.md)
+- 正文　[残差该保留还是重算？对照三份生成程序的访存](../../book/courses/inference-optimization/partition/material.md)
+- 正文　[函数式图中的 KV 写回，怎样变成对原页池的调用](../../book/courses/inference-optimization/partition/writeback.md)
 
 </details>
 
-<details id="chapter-inference-optimization-10" class="outline-chapter" data-keys="">
-<summary><span>10</span><strong>库调用、内核模板和定制算子的分派</strong><small>规划中</small></summary>
-<p class="chapter-points">一次投影为何走外部库 · 编译时模板选择与运行时再分派 · 工作区、布局转换和输出精度 · 改变一次形状后分辨重新编译与库内部换核</p>
+<details id="chapter-inference-optimization-10" class="outline-chapter" data-keys="运行时分派">
+<summary><span>10</span><strong>库调用、内核模板和定制算子的分派</strong><small>正文</small></summary>
+<p class="chapter-points">一次投影为何走外部库 · 编译时模板选择与运行时再分派 · 工作区、布局转换和输出精度 · Flash 的分段公式与设备网格 · vLLM 在混批时怎样分派解码与预填充</p>
+
+- 正文　[一次矩阵投影为什么交给外部库](../../book/courses/inference-optimization/partition/selection.md)
+- 正文　[从矩阵模板参数还原访存地址、网格和累加](../../book/courses/inference-optimization/partition/template.md)
+- 正文　[同一份动态程序为何随批量切换注意力内核](../../book/courses/inference-optimization/partition/dispatch.md)
+- 正文　[从 FlashAttention 的分派公式推算 Split-KV 段数](../../book/courses/inference-optimization/partition/splitkv.md)
+- 正文　[vLLM 的同一个注意力算子怎样分派解码和预填充](../../book/courses/inference-optimization/partition/groups.md)
 
 </details>
 
-<details id="chapter-inference-optimization-11" class="outline-chapter" data-keys="">
-<summary><span>11</span><strong>编译缓存、预热与冷启动的成本</strong><small>规划中</small></summary>
-<p class="chapter-points">前端守卫、图缓存、目标代码和调优记录 · 进程内复用、跨进程装载和版本失效 · 编译与加载的摊销条件 · 冷请求分位数和预热预算</p>
+<details id="chapter-inference-optimization-11" class="outline-chapter" data-keys="编译缓存">
+<summary><span>11</span><strong>编译缓存、预热与冷启动的成本</strong><small>正文</small></summary>
+<p class="chapter-points">前端守卫、图缓存、目标代码和调优记录 · 五个进程中的首次调用与配置变化 · 编译与加载的摊销条件 · 冷停顿的排队影响和预热预算</p>
+
+- 正文　[编译缓存保存什么，谁来判断能否复用](../../book/courses/inference-optimization/partition/cache.md)
+- 正文　[五个新进程里的首次调用、缓存装载与稳态复用](../../book/courses/inference-optimization/partition/cold.md)
+- 正文　[预热哪些变体？从盈亏平衡到排队尾延迟](../../book/courses/inference-optimization/partition/warmup.md)
 
 </details>
 
 <details id="chapter-inference-optimization-12" class="outline-chapter" data-keys="形状分桶">
-<summary><span>12</span><strong>动态批次的分桶与特化策略</strong><small>规划中</small></summary>
+<summary><span>12</span><strong>动态批次的分桶与特化策略</strong><small>正文</small></summary>
 <p class="chapter-points"><b>选择哪些形状值得常驻</b>　从轨迹提取需求分布 · 填充、变体数量和首次成本 · 一维最优分桶与区间费用</p>
-<p class="chapter-points"><b>编译变体选择和运行时分派</b>　合法候选、常驻预算与分派信息 · 同样行数的不同最优实现 · 按余数特化与代价分派 · 七条请求是否值得填充至八条</p>
+<p class="chapter-points"><b>编译变体选择和运行时分派</b>　合法候选、常驻预算与分派信息 · 同样行数的不同最优实现 · Nimble 的余数特化与 DietCode 的代价分派 · 七条请求是否值得填充至八条</p>
 <p class="chapter-points"><b>检验策略</b>　负载漂移、特征成本与淘汰条件 · 用未见请求复测</p>
+
+- 正文　[批次容量怎样分桶？从最小可用桶推导最优边界](../../book/courses/inference-optimization/partition/buckets.md)
+- 正文　[带显存预算的变体选择与按请求分派](../../book/courses/inference-optimization/partition/subsets.md)
+- 正文　[按余数特化与按代价分派，分别在预测什么](../../book/courses/inference-optimization/partition/dietcode.md)
+- 正文　[七条请求补到八条，少一次合并能省时间吗](../../book/courses/inference-optimization/partition/padding.md)
+- 正文　[用未参与拟合的历史长度检验分派收益](../../book/courses/inference-optimization/partition/holdout.md)
+- 阶段实践三　[为混合长度的解码批次选择常驻程序](../../book/courses/inference-optimization/partition/practice.md)
 
 </details>
 

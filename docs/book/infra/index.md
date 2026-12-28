@@ -52,6 +52,8 @@ MoE 从[一次 Top-k 选择](../courses/inference-kernels/moe/routes.md)出发�
 
 [推理图编译与运行时执行](../courses/inference-optimization/index.md)沿两轮 Qwen3 调用，先看[怎样把不同进度的请求放进一次前向](../courses/inference-optimization/entry/forward.md)，再追踪[本轮更新由谁读取](../courses/inference-optimization/entry/observable.md)。结合 [Nsight Systems 记录](../courses/inference-optimization/entry/launch.md)，判断[输入准备和存储复用能否提前](../courses/inference-optimization/entry/path.md)。接着读[捕获图与守卫](../courses/inference-optimization/capture/capture.md)，检查[动态批次](../courses/inference-optimization/capture/axes.md)如何改变程序选择，以及[下一次查询怎样发现漏写](../courses/inference-optimization/capture/paged.md)。
 
+[推理图分区与代码生成](../courses/inference-optimization/partition/boundaries.md)从同一份计算的不同切法进入编译器。对照[投影的实现选择](../courses/inference-optimization/partition/selection.md)和[同一份程序内的换核](../courses/inference-optimization/partition/dispatch.md)，再用[不同历史长度的七条请求](../courses/inference-optimization/partition/padding.md)判断是否值得补齐到八条。
+
 ## 换一条入口
 
 - **想拆开一层网络**　从[一次前向](../courses/workloads/decoder/forward.md)追踪一行输入。再看[旋转位置嵌入](../courses/language-models/transformer/position.md)怎样改变注意力打分，以及 [RMSNorm](../courses/language-models/transformer/residual.md)怎样调整残差流。

@@ -1,0 +1,20 @@
+[empty]
+fx graph cache miss for key fx5wugwmfrfcdp7rav4bpclno2cpvlqg62p3qhkv4dzsx765f75v
+tensor 'x' size mismatch at index 0. expected 32, actual 48
+fx graph cache miss for key frxjftkxkd3b7atyzkvktkj7lgstviced4zeb73t6oa7jmkvikke
+[shared]
+fx graph cache hit for key fx5wugwmfrfcdp7rav4bpclno2cpvlqg62p3qhkv4dzsx765f75v
+tensor 'x' size mismatch at index 0. expected 32, actual 48
+fx graph cache hit for key frxjftkxkd3b7atyzkvktkj7lgstviced4zeb73t6oa7jmkvikke
+[separate]
+fx graph cache miss for key fx5wugwmfrfcdp7rav4bpclno2cpvlqg62p3qhkv4dzsx765f75v
+tensor 'x' size mismatch at index 0. expected 32, actual 48
+fx graph cache miss for key frxjftkxkd3b7atyzkvktkj7lgstviced4zeb73t6oa7jmkvikke
+[toggle]
+fx graph cache miss for key fkgqidpigmzrudty475efcxi6yw2czskbgdyhiccqeibgwchwa2b
+tensor 'x' size mismatch at index 0. expected 32, actual 48
+fx graph cache miss for key ftsilhnyxo5fvgw4i6ibtuxbja56fdfb2gtfxdweot5jicmnhgbf
+[restore]
+fx graph cache hit for key fx5wugwmfrfcdp7rav4bpclno2cpvlqg62p3qhkv4dzsx765f75v
+tensor 'x' size mismatch at index 0. expected 32, actual 48
+fx graph cache hit for key frxjftkxkd3b7atyzkvktkj7lgstviced4zeb73t6oa7jmkvikke

@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-28 推理图编译与运行时执行第 8–12 章
+
+`partition/report.py` 和 `partition/plan.py` 用标准库。编译、矩阵模板、Flash 分派和跨进程对照沿用 PyTorch 2.9.0+cu126、Triton 3.5.0。状态验证用第 7 章 Qwen3 输入。容量补齐实验用 SmolLM2-360M、Transformers 5.5.3，单独采集两个进程。
+
 ## 2026-12-28 推理图编译与运行时执行第 4–7 章
 
 `capture/report.py` 用标准库查看记录。捕获、导出和形状实验使用 `pages-gpu` 中的 PyTorch 2.9.0+cu126，CPU 对照无需模型和设备。CUDA 分支另采 Nsight Systems 时间线，词表投影与分页读写沿用第 1–3 章的本地权重和依赖。未更换环境版本。

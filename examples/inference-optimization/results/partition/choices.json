@@ -1,0 +1,264 @@
+{
+  "env": {
+    "torch": "2.9.0+cu126",
+    "commit": "0fabc3ba44823f257e70ce397d989c8de5e362c1",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "sms": 24
+  },
+  "data": {
+    "is_big": false,
+    "stock": {
+      "backends": "ATEN,TRITON",
+      "intervention": false,
+      "offered": [
+        [
+          {
+            "kind": "ExternKernelCaller",
+            "name": "mm"
+          }
+        ]
+      ],
+      "parts": [
+        {
+          "captured": "def forward(self, L_weight_ : torch.Tensor, L_x_ : torch.Tensor):\n    l_weight_ = L_weight_\n    l_x_ = L_x_\n    t = l_weight_.t();  l_weight_ = None\n    matmul = l_x_ @ t;  l_x_ = t = None\n    return (matmul,)",
+          "lowered": [
+            "def forward(self, arg0_1, arg1_1):\n    permute = torch.ops.aten.permute.default(arg0_1, [1, 0]);  arg0_1 = None\n    mm = torch.ops.aten.mm.default(arg1_1, permute);  arg1_1 = permute = None\n    return (mm,)"
+          ],
+          "wrappers": [
+            "        arg0_1, arg1_1 = args\n        args.clear()\n        assert_size_stride(arg0_1, (1536, 2048), (2048, 1))\n        assert_size_stride(arg1_1, (128, 2048), (2048, 1))\n        with torch.cuda._DeviceGuard(0):\n            torch.cuda.set_device(0)\n            buf0 = empty_strided_cuda((128, 1536), (1536, 1), torch.bfloat16)\n            extern_kernels.mm(arg1_1, reinterpret_tensor(arg0_1, (2048, 1536), (1, 2048), 0), out=buf0)\n            del arg0_1\n            del arg1_1\n        return (buf0, )"
+          ]
+        }
+      ],
+      "kernels": [
+        {
+          "name": "ampere_bf16_s16816gemm_bf16_128x128_ldg8_f2f_stages_32x5_tn",
+          "grid": [
+            12,
+            1,
+            2
+          ],
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "stream": 7
+        },
+        {
+          "name": "splitKreduce_kernel",
+          "grid": [
+            48,
+            8,
+            1
+          ],
+          "block": [
+            32,
+            16,
+            1
+          ],
+          "stream": 7
+        }
+      ],
+      "max_abs": 0.023935794830322266,
+      "mean_abs": 0.0017317583551630378
+    },
+    "mixed": {
+      "backends": "ATEN,TRITON",
+      "intervention": true,
+      "offered": [
+        [
+          {
+            "kind": "ExternKernelCaller",
+            "name": "mm"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_0"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_1"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_2"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_3"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_4"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_5"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_6"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_7"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_8"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_9"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_10"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_11"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_12"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_13"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_14"
+          }
+        ]
+      ],
+      "parts": [
+        {
+          "captured": "def forward(self, L_weight_ : torch.Tensor, L_x_ : torch.Tensor):\n    l_weight_ = L_weight_\n    l_x_ = L_x_\n    t = l_weight_.t();  l_weight_ = None\n    matmul = l_x_ @ t;  l_x_ = t = None\n    return (matmul,)",
+          "lowered": [
+            "def forward(self, arg0_1, arg1_1):\n    permute = torch.ops.aten.permute.default(arg0_1, [1, 0]);  arg0_1 = None\n    mm = torch.ops.aten.mm.default(arg1_1, permute);  arg1_1 = permute = None\n    return (mm,)"
+          ],
+          "wrappers": [
+            "        arg0_1, arg1_1 = args\n        args.clear()\n        assert_size_stride(arg0_1, (1536, 2048), (2048, 1))\n        assert_size_stride(arg1_1, (128, 2048), (2048, 1))\n        with torch.cuda._DeviceGuard(0):\n            torch.cuda.set_device(0)\n            buf0 = empty_strided_cuda((128, 1536), (1536, 1), torch.bfloat16)\n            stream0 = get_raw_stream(0)\n            triton_tem_fused_mm_t_0.run(arg1_1, arg0_1, buf0, 24, 1, 1, stream=stream0)\n            del arg0_1\n            del arg1_1\n        return (buf0, )"
+          ]
+        }
+      ],
+      "kernels": [
+        {
+          "name": "triton_tem_fused_mm_t_0",
+          "grid": [
+            24,
+            1,
+            1
+          ],
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "stream": 7
+        }
+      ],
+      "max_abs": 0.015357017517089844,
+      "mean_abs": 0.0011273045092821121
+    },
+    "template": {
+      "backends": "TRITON",
+      "intervention": true,
+      "offered": [
+        [
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_15"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_16"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_17"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_18"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_19"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_20"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_21"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_22"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_23"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_24"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_25"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_26"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_27"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_28"
+          },
+          {
+            "kind": "TritonTemplateCaller",
+            "name": "triton_mm_29"
+          }
+        ]
+      ],
+      "parts": [
+        {
+          "captured": "def forward(self, L_weight_ : torch.Tensor, L_x_ : torch.Tensor):\n    l_weight_ = L_weight_\n    l_x_ = L_x_\n    t = l_weight_.t();  l_weight_ = None\n    matmul = l_x_ @ t;  l_x_ = t = None\n    return (matmul,)",
+          "lowered": [
+            "def forward(self, arg0_1, arg1_1):\n    permute = torch.ops.aten.permute.default(arg0_1, [1, 0]);  arg0_1 = None\n    mm = torch.ops.aten.mm.default(arg1_1, permute);  arg1_1 = permute = None\n    return (mm,)"
+          ],
+          "wrappers": [
+            "        arg0_1, arg1_1 = args\n        args.clear()\n        assert_size_stride(arg0_1, (1536, 2048), (2048, 1))\n        assert_size_stride(arg1_1, (128, 2048), (2048, 1))\n        with torch.cuda._DeviceGuard(0):\n            torch.cuda.set_device(0)\n            buf0 = empty_strided_cuda((128, 1536), (1536, 1), torch.bfloat16)\n            stream0 = get_raw_stream(0)\n            triton_tem_fused_mm_t_0.run(arg1_1, arg0_1, buf0, 24, 1, 1, stream=stream0)\n            del arg0_1\n            del arg1_1\n        return (buf0, )"
+          ]
+        }
+      ],
+      "kernels": [
+        {
+          "name": "triton_tem_fused_mm_t_0",
+          "grid": [
+            24,
+            1,
+            1
+          ],
+          "block": [
+            128,
+            1,
+            1
+          ],
+          "stream": 7
+        }
+      ],
+      "max_abs": 0.015357017517089844,
+      "mean_abs": 0.0011273045092821121
+    }
+  }
+}

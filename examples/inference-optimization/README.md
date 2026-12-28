@@ -1,4 +1,4 @@
-# 推理图编译与运行时执行 · 第 1–7 章
+# 推理图编译与运行时执行 · 第 1–12 章
 
 解压后进入 `examples/inference-optimization`。以下命令只使用 Python 3.10+ 标准库，读取同一份两轮运行记录及配套对照。
 
@@ -24,6 +24,20 @@
 | `python3 capture/report.py 7 --fx` | [写入声明、死代码消除、导出图和包装函数](results/capture/effects.json)。[同一批真实输入的首层注意力](results/capture/qwen.json)位于 `data.attention`，`discard` 固定第二轮输入、只改变收到的历史 |
 
 [lines.txt](results/capture/lines.txt) 保留诊断日志和生成代码的相关行。`new` 是本次调用中新交付给观察后端的图号，`run` 是执行顺序。返回 `gm.forward` 的[观察后端](capture/observe.py)只用来分清捕获和执行。只有 `bridge.py` 在这组实验中另行调用 Inductor。第 7 章 [effects.py](capture/effects.py) 的 `wrong` 故意违反注册约定，只用于复现接口错误。
+
+## 第 8–12 章的生成程序和实现选择
+
+[分区与选择](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/partition/boundaries.html)可以离线阅读。[报告程序](partition/report.py)使用 Python 3.10+ 标准库。省略章号顺序运行，追加 `--code` 展开图、包装函数或关键日志。自采结果保存在自己的目录中，不覆盖随书数据。
+
+| 命令 | 对照材料 |
+|---|---|
+| `python3 partition/report.py 8` | [同一捕获图的两种分区](results/partition/cuts.json)、[两种设备记录范围](results/partition/replay.json)和[十个区间、八种切法的计时](results/partition/chain.json) |
+| `python3 partition/report.py 9 --code` | [调度依赖](results/partition/ir.txt)、[内核循环](results/partition/loops.txt)、[线程布局与 PTX](results/partition/layout.txt)及[页池更新](results/partition/update.json)。`parts` 中的 `captured`、`lowered`、`wrappers` 分别是送入编译的 FX、内部编译入口和最终调用体 |
+| `python3 partition/report.py 10 --code` | [矩阵投影候选](results/partition/choices.json)、[调优日志前列](results/partition/selection.txt)、[四次换批](results/partition/flash.json)及 [vLLM 分组](results/partition/groups.json)。计数包含各次预热 |
+| `python3 partition/report.py 11 --code` | [五进程区间](results/partition/cold.json)、[实际键与尺寸守卫](results/partition/keys.txt)以及一条合成队列的 P99 |
+| `python3 partition/report.py 12` | 在[第一进程](results/partition/padding.json)指定长度上拟合，在其余长度和[另一进程](results/partition/repeat.json)上检查。`timings_us` 每对按七条、八条排列，顺序交替采集 |
+
+[plan.py](partition/plan.py) 另含小规模精确算法与穷举对照。链上费用取自实际测量，分桶与显存例的价格为合成值。留出检验只用实测配对差，部署费和负载权重是假设。独立实践见[混合长度的常驻程序](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/partition/practice.html)。
 
 ## 第 1–3 章的随包设备数据
 
@@ -115,3 +129,40 @@ TORCHINDUCTOR_CACHE_DIR="$RUN_DIR/keep" TORCH_LOGS=output_code \
 ```
 
 先查 `qwen.json` 的 `same_schedule`，请求或采样不同就先比较实际行表。`bridge.py` 使用 PyTorch 2.9 的内部诊断接口观察外部矩阵乘法，只适用于保留这种调用的生成代码。若调用消失或后端改用其他模板，先读自己的 `output_code` 再选观察点。日志和设备事件含有额外工作，不能用这几次运行估计服务延迟。
+
+## 可选的第 8–12 章重新采集
+
+进入 `examples/inference-optimization`，在有 CUDA 和编译工具的 Linux 环境运行。原记录使用 PyTorch 2.9.0+cu126、Triton 3.5.0、Python 3.12 与上面同一台设备。需要 profiler 能采到 CUDA 活动。内部编译入口、生成代码格式和私有配置随版本变化。默认只读报告无需这些依赖。
+
+```bash
+export RUN_DIR="$(mktemp -d)"
+echo "$RUN_DIR"
+export TORCHINDUCTOR_CACHE_DIR="$RUN_DIR/inductor"
+export TRITON_CACHE_DIR="$RUN_DIR/triton"
+export TORCHINDUCTOR_COMPILE_THREADS=1
+
+TORCH_LOGS=ir_pre_fusion,ir_post_fusion python partition/cuts.py 2>"$RUN_DIR/ir.log"
+python partition/replay.py
+TORCH_LOGS=recompiles python partition/chain.py 2>"$RUN_DIR/chain.log"
+TORCH_LOGS=autotuning python partition/choices.py 2>"$RUN_DIR/choices.log"
+TORCH_LOGS=guards,recompiles python partition/flash.py 2>"$RUN_DIR/flash.log"
+python partition/cold.py
+```
+
+这些命令无需模型。另在装有 vLLM 0.11.2 的 `pages-gpu` 环境中运行 `python partition/groups.py` 可复采元数据分组，只调用 CPU 上的辅助函数。单次运行在不同文件中保存 JSON、轨迹和生成程序。每次重采请使用新目录和新进程。`cuts.py` 与 `replay.py` 保持分区相同，只有后者另录设备图。`chain.py` 让十种区间在同一代码对象下共存，进程内临时调高重编译限制。`choices.py` 后两组临时改变候选筛选，保留原硬件约束，属于诊断对照。只在干净的独立进程运行，不要在已有服务中改变私有接口。`cold.py` 从全新子目录开始依次启动五个进程。首次编译可能较慢，避免与其他负载同时计时。
+
+重新取得 Qwen3 首层输入时按第 1–3 章配置 `Q3`、`XFER`、`TRACE_OUT`，使用相同的 `pages-gpu` 和本地权重。脚本先运行原模型，再编译第 7 章的教学读写算子。
+
+```bash
+python partition/update.py
+```
+
+第 12 章的两个进程另用 Transformers 5.5.3，PyTorch 与 Triton 同上。只需本地 [SmolLM2-360M](https://huggingface.co/HuggingFaceTB/SmolLM2-360M/tree/f8027fd0eaeea54caa13c31d31b9fdc459c38b49) 的模型文件，程序核对权重校验和。两个进程都写各自的 `padding.json`，随书数据将第二份改名为 `repeat.json`。脚本使用有规律的词元编号，计时从准备好投影之后开始。
+
+```bash
+export SMOL=/path/to/SmolLM2-360M
+FIRST_ROW=0 RUN_DIR="$RUN_DIR/first" python partition/padding.py
+FIRST_ROW=100 RUN_DIR="$RUN_DIR/second" python partition/padding.py
+```
+
+每个长度分别记录七条和八条的只读设备轨迹，另采普通调用、图重放、末项 K/V 更新后调用的配对时间。每项 32 对，每次 100 轮。先核对前七条、独立占位行和后继读取，再比较时间。轨迹、缓存、模型权重和机器特定的生成模块只保存在本地。

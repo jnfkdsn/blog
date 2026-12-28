@@ -30,7 +30,7 @@ python3 examples/environments/check.py --profile triton
 | `workloads` 工作负载 | `torch-cpu` · 增量解码 | 全前缀重算与 KV 对照使用同一组随机权重 |
 | `language-models` 语言模型 | `py312` · Python 3.12 标准库 | 训练与分组用 `torch-cpu`，前 18 章的框架对照用 `hf-text` 或 `hf-qwen`。后续按[语言模型选做实验](#lm-options)分别准备局部权重、混合模型、多模态或 Gemma |
 | `inference` 推理原理 | `py310` · 回读请求 | 两层模型用 `torch-cpu`，Qwen2.5 用 `hf-qwen`。投影显存用 `torch-gpu`，外部引擎用 `vllm-sync`，Qwen3 连续前向用 `qwen3-gpu`，分页前向用 `pages-gpu` |
-| `inference-optimization` 推理执行 | `py310` · 行表、FX 图、状态与设备时间线 | CPU 实验用 PyTorch 2.9.0。[两轮模型复采](https://github.com/jnfkdsn/blog/blob/main/examples/inference-optimization/README.md)用 `pages-gpu`、推理原理包和 Qwen3-1.7B。采集时间线另需 Nsight Systems |
+| `inference-optimization` 推理执行 | `py310` · 行表、FX 图、设备时间线、生成程序与分派选择 | CPU 实验用 PyTorch 2.9.0。第 8–12 章编译与设备实验用 PyTorch 2.9.0+cu126，第 12 章首层测量另用 Transformers 5.5.3 和 SmolLM2-360M。[两轮模型复采](https://github.com/jnfkdsn/blog/blob/main/examples/inference-optimization/README.md)用 `pages-gpu`、推理原理包和 Qwen3-1.7B。采集时间线另需 Nsight Systems |
 | `inference-kernels` 推理算子 | `py310` · 回读时间线 | 按[算子实验](#kernel-options)选 `kernels-gpu`、`cuda`、`lm-hf581`、`vllm-sync`、`pages-gpu` 或 `kernels-fla` |
 | `inference-rows` 混批取行 | `py310` · 标准库 | 接回参考工程时再选择模型 |
 | `tvm` 张量编译 | `tvm` · TVM 0.20.0 和 LLVM 14 | 第 2 章加入 `torch-cpu`，第 6、7 章还需要本机 C++ 工具链 |
