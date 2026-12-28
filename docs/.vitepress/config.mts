@@ -22,6 +22,7 @@ let readingOrder: ReturnType<typeof buildReadingOrder>
 
 const vitePressConfig = defineConfig({
   base: '/blog/',
+  metaChunk: true,
   title: 'AI 系统教材',
   description: '编译器、深度学习系统与计算机体系结构教材',
   lang: 'zh-CN',
