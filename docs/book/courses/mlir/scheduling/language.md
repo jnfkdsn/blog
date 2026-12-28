@@ -46,7 +46,9 @@ Transform 程序在编译时由解释器执行。下面的 `%consumer` 也是 SS
 
 ## 从哪一条语句开始解释
 
-这份脚本在带 `transform.with_named_sequence` 的模块中定义 `@__transform_main`。上面的命令先装入调度库，再用解释器的默认入口，拿输入模块作为根。`transform.yield` 结束本次调度，命令输出的是改写后的矩阵程序。它还要经过缓冲化和后端转换才能交给第 44 章的调用者。
+这份脚本在带 `transform.with_named_sequence` 的模块中定义 `@__transform_main`。上面的命令先装入调度库，再用解释器的默认入口，拿输入模块作为根。`transform.yield` 结束本次调度，命令输出的是改写后的矩阵程序。
+
+经过缓冲化、后端转换和链接，宿主沿用[第 44 章的描述符传参方式](../buffers/abi.md)调用 `@product`。这里的初值 5 已经写在函数里，输入只有 A、B。[`product_case`](../../../../../examples/mlir/tensor-compiler/scheduling/runtime.py) 调用 `_mlir_ciface_product` 时依次传入三个指针，第一个指向接收 Y 的描述符，后两个指向 A、B 的描述符。第 44 章的 `@both` 和 `@last` 还要从调用者接收初值矩阵和偏置，使用的是[另两个入口](../../../../../examples/mlir/tensor-compiler/buffers/native.py)。
 
 参数上的 `transform.readonly` 约束的是入口对这个**句柄**的使用。它并未冻结整份输入模块。脚本可以保留根句柄，同时替换其中的子操作。这也是下一次匹配能够看见刚生成的循环的原因。
 

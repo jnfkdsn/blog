@@ -18,7 +18,7 @@ export PATH="$LLVM/bin:$PATH"
 python3 check.py --build --compare
 ```
 
-构建在 `runs/build`。驱动使用相邻的 [My 方言](../../scalar-compiler/dialect/MyOps.td)、[结构化程序](../structured/results/structured.mlir)和[缓冲化工程](../buffers/README.md)，请保留包的相对路径。无需先执行旧章节。不要用 `python3 -O`。仅 `--build` 也执行断言，保留本次结果在 `runs/observed`。`--compare` 另对照随书 23 份输出。实验在当前进程内调用从这些输入生成的共享库，请只用可信、自行核过接口的模块。
+构建在 `runs/build`。驱动使用相邻的 [My 方言](../../scalar-compiler/dialect/MyOps.td)、[结构化程序](../structured/results/structured.mlir)和[缓冲化工程](../buffers/README.md)，请保留包的相对路径。无需先执行旧章节。不要用 `python3 -O`。仅 `--build` 也执行断言，保留本次结果在 `runs/observed`。`--compare` 会逐份对照 `results/` 中的 24 份记录。实验在当前进程内调用从这些输入生成的共享库，请只用可信、自行核过接口的模块。
 
 ## 第 45、48 章　查询原依赖，再换循环次序
 

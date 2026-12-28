@@ -47,6 +47,8 @@ transform.structured.vectorize %map vector_sizes [2, 3] : !transform.any_op
 
 这里的九位指 IR 中这两份逻辑掩码的元素数。单独看右下块，矩阵和偏置都只取两项。换到右上块，同样的两项偏置却要服务四个矩阵元素。掩码要按各自读取的对象推导。
 
+右下块的切片只有一行两列，为什么 `%12` 里的 `vector.transfer_read` 仍标着 `in_bounds = [true, true]`？[向量化器](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Dialect/Linalg/Transforms/Vectorization.cpp#L1405-L1416)先用 `%11` 屏蔽其余四个位置，实际启用的两个位置都在切片内。有了这层保证，才可以给内部传送标上这两个 `true`。以后[拆成逐行传送](./lowering.md#降秩后的行号检查)时，行号变成了固定下标，还得单独检查这一行是否存在。
+
 ## 未写出的计算也能影响结果吗
 
 右下块中，C 的第二行读到三个 0，偏置的第二行却是 `[103,104,0]`。加法没有掩码，第二行真的能算出非零的数。它们为什么无害？

@@ -22,7 +22,7 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 
 第 35–37 章回到第 1 章的矩阵乘法。想从张量开始，可以先读第 1、2 章和第 4–6 章，再看[局部更新保留了哪个版本](./structured/versions.md)。读懂[哪些迭代可以同时执行](./structured/iterators.md)后，从[一个输出元素的累加](./structured/matmul.md)出发，为同一段计算接上[两种调用者](./structured/contract.md)。最后在[独立实践](./structured/practice.md)里改变偏置的形状约定。
 
-第 38–44 章沿用这两个入口。从[矩阵的一个坐标](./buffers/address.md)出发，看[两次复制各自保留了什么](./buffers/copies.md)，再替第 19 章的操作[实现缓冲化](./buffers/model.md)。遇到传参或释放问题，可以对照[调用者与被调者的分工](./buffers/returned.md)和[两次原生调用](./buffers/host.md)。最后独立设计一条[写入指定窗口的接口](./buffers/practice.md)。
+第 38–44 章沿用这两个入口。从[矩阵的一个坐标](./buffers/address.md)出发，看[两次复制各自保留了什么](./buffers/copies.md)，再看[第 20 章的 `my.add_one`](./dialect/inference.md) 如何[实现缓冲化](./buffers/model.md)。遇到传参或释放问题，可以对照[调用者与被调者的分工](./buffers/returned.md)和[两次原生调用](./buffers/host.md)。最后独立设计一条[写入指定窗口的接口](./buffers/practice.md)。
 
 第 45–50 章从两条路径重新进入调度。显式循环上，先找出[哪次读必须等待](./scheduling/relations.md)，再解释[两行三列的分块为什么算错](./scheduling/blocking.md)。结构化程序上，从[右下角两项结果](./scheduling/contraction.md)推回归约域，写[分块模型](./scheduling/model.md)与[调度扩展](./scheduling/extension.md)，用第 44 章的调用者[比较生成结果](./scheduling/compare.md)。
 

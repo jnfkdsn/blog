@@ -43,7 +43,7 @@ return TilingResult{{local}, {local.getResult()}, {slice}};
 
 这里选择了 `slice.getType()`。在固定的 $3\times5$ 输入上，靠右下角的那一轮只有两项。同一个循环里的切片又可能保留动态尺寸。若把原结果类型原样复制过来，新操作将要求局部输入和整张结果同形，立刻与它自己的定义冲突。
 
-[第一次运行](../../../../../examples/mlir/tensor-compiler/scheduling/results/add.mlir)直接对 `my.add_one` 分块。它没有 `outs` 操作数，驱动需要准备一张目标张量。第 19 章实现的形状具体化接口使工具可以取得动态结果尺寸。然后就能在循环体中找到上面生成的切片、局部加一和写回。
+[第一次运行](../../../../../examples/mlir/tensor-compiler/scheduling/results/add.mlir)直接对 `my.add_one` 分块。它没有 `outs` 操作数，驱动需要准备一张目标张量。借助[第 20.2 节的形状具体化接口](../dialect/reification.md)，驱动可以在计算前就确定结果张量的大小。看循环前的两条 `tensor.dim`，它们从输入取得行数和列数，交给 `tensor.empty`。再到循环体中找输入切片、局部加一和写回。
 
 ## 怎样知道反向请求也可用
 

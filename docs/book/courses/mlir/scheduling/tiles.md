@@ -28,7 +28,9 @@ $$
 
 注意 `fill` 产生了一个新值 `%1`。局部矩阵乘法从 `%1` 取初值，15 项全为 5。外层循环从 `%0` 开始组装 Y，它的初始内容仍未指定。每块乘二只读乘法结果，因而不依赖这些未指定的内容。
 
-共用一个 SSA 值能省下一份实际存储吗？在[这次缓冲化结果](../../../../../examples/mlir/tensor-compiler/scheduling/results/product-buf.mlir)里能找到两次分配。`fill` 写入 `%alloc_0`，循环从 `%alloc` 开始。决定这两份存储的用途，还得看后续如何读写。
+共用一个 SSA 值能省下一份实际存储吗？看[这次缓冲化的结果](../../../../../examples/mlir/tensor-compiler/scheduling/results/product-buf.mlir)，循环外的两条 `memref.alloc` 各分配一张 `3×5` 的表。`fill` 把 5 写入 `%alloc_0`，循环用 `%alloc` 组装 Y。
+
+内层循环里还有一条 `memref.alloc`，为当前块分配局部累加器 `%alloc_5`。四个块各执行一次，所以这份程序有三处分配语句，一次调用累计分配 $2+4=6$ 次。
 
 沿两层循环取出骨架，把数字名改成角色名，省去类型。
 

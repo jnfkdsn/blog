@@ -8,7 +8,7 @@ pageClass: compact-tables mlir-buffers
 
 # 给 my.add_one 选择一个缓冲化实现
 
-[第 19 章的 `my.add_one`](../dialect/inference.md) 接收一个二维 `f32` 张量，每项增加 1，形状不变。知道返回类型之后，我们还欠它一个实现。下面两种程序对每个坐标都做一次浮点加法。
+[第 20.1 节的 `my.add_one`](../dialect/inference.md) 接收一个二维 `f32` 张量，每项增加 1，形状不变。知道返回类型之后，我们还欠它一个实现。下面两种程序对每个坐标都做一次浮点加法。
 
 ```text
 方案一                       方案二
