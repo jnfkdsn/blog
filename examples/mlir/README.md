@@ -11,3 +11,5 @@
 [向量语义与目标选择](./tensor-compiler/vectors/README.md)沿用这个分块结果，核对点积和外积两种形式。另用四版逐项计算比较显式与自动向量化，在同一调用入口检查余块、汇编和原始时间。
 
 [设备程序与异构交付](./tensor-compiler/device/README.md)用分组交换追踪尾部线程、共享槽、参数打包与两版真实启动。[依赖和容量模型](./tensor-compiler/device/models.py)及随书结果只需要 Python。
+
+[开发调试与交付工具](./tools/README.md)提供两版方言工具、失败缩减、C/C++/Python 编辑入口与插件。可单独从一个下标计算开始，无需运行设备工程。

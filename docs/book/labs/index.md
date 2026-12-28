@@ -100,6 +100,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 第 54–58 章的[设备实验](../../../examples/mlir/tensor-compiler/device/README.md)分开提供[无需设备的模型](../../../examples/mlir/tensor-compiler/device/models.py)、[实际装载与启动](../courses/mlir/device/probe.md)和[矩阵块的分层预算](../courses/mlir/device/capacity.md)。最后独立改变[记录边界与设备接口](../courses/mlir/device/practice.md)。
 
+第 59–62 章的[工具实验](../../../examples/mlir/tools/README.md)从[三条管线的错算差别](../courses/mlir/tools/reduction.md)出发，用三种语言编辑 IR，在[新旧工具间交换文件](../courses/mlir/tools/compatibility.md)，给同一个宿主加载插件和动态定义。最后独立[接手一份丢失单位的制品](../courses/mlir/tools/practice.md)。
+
 ## 模型与执行
 
 ### AI 编译通用原理 {#principles}

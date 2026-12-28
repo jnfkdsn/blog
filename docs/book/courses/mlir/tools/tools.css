@@ -1,0 +1,15 @@
+@import '../device/devices.css';
+.bench .chain {display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;padding:.35rem 0;font-variant-numeric:tabular-nums}
+.bench .chain span {background:var(--vp-c-bg);border:1px solid var(--vp-c-divider);border-radius:6px;padding:.32rem .52rem}
+.bench .chain .active,.bench .track .active {background:var(--vp-c-brand-soft);color:var(--tone);border-color:currentColor}
+.bench .chain .faint {text-decoration:line-through; color:var(--vp-c-text-2)}
+.bench .chain .bad {background:var(--vp-c-warning-soft);color:var(--vp-c-warning-1);border-color:currentColor}
+.bench .band b {min-width:4rem}
+.bench .stack b {font-weight:600}
+.bench .bar label {padding:.1rem .25rem .1rem 0}
+.bench .bar input[type=checkbox] {width:1rem;height:1rem}
+.bench .cells button {line-height:1.45}
+.bench .digits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+.bench .digits>*{display:grid;place-items:center;font-family:var(--vp-font-family-mono);border-radius:5px;background:var(--vp-c-bg);padding:.28rem 0}
+.bench .digits .flag{color:var(--vp-c-warning-1);border:1px dashed currentColor}
+.bench .digits .value{border-bottom:2px solid var(--tone)}

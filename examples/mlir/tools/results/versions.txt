@@ -1,0 +1,20 @@
+20.1.8
+writer my1 format0: 4d 4c ef 52 01 4d 4c 49 52 32 30 2e 31 2e 38 00
+  my1: 19
+  my2: schema 2 requires a positive step
+writer my1 format1: 4d 4c ef 52 03 4d 4c 49 52 32 30 2e 31 2e 38 00
+  my1: 19
+  my2: 19
+writer my1 format6: 4d 4c ef 52 0d 4d 4c 49 52 32 30 2e 31 2e 38 00
+  my1: 19
+  my2: 19
+writer my2 format6: 4d 4c ef 52 0d 4d 4c 49 52 32 30 2e 31 2e 38 00
+  my1: unsupported my schema 2 for reader 1
+  my2: 24
+writer my2 format5: 4d 4c ef 52 0b 4d 4c 49 52 32 30 2e 31 2e 38 00
+  my1: unsupported my schema 2 for reader 1
+  my2: 24
+old text: schema 2 requires a positive step
+write: unsupported version requested 7
+full: handle=True blob=True consumer=4 1
+key: handle=True blob=False consumer=missing steps data

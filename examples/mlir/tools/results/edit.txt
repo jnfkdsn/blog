@@ -1,0 +1,14 @@
+empty pipeline: same text, saved function invalid
+function root True saved add invalid
+detached arith.constant
+erased invalid
+saved function invalid
+reacquired func.func
+outside scope True
+C, C++, Python agree
+module {
+  func.func @lookup() -> i32 {
+    %c25_i32 = arith.constant 25 : i32
+    return %c25_i32 : i32
+  }
+}

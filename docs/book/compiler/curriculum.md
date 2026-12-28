@@ -2881,32 +2881,54 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-mlir-11" class="outline-topic"><span>开发调试与交付工具</span><a href="#course-mlir">回到课首 ↑</a></p>
 
 <details id="chapter-mlir-59" class="outline-chapter" data-keys="">
-<summary><span>59</span><strong>从失败管线回到源码</strong><small>可参阅</small></summary>
+<summary><span>59</span><strong>从失败管线回到源码</strong><small>正文</small></summary>
 <p class="chapter-points">区分诊断、崩溃、错算和性能回退 · 从逐 Pass 转储构造最小复现与缩减判据 · 回查注册、生成定义与实现 · 验收一项修复确实消除了原故障</p>
+
+- 正文　[编译成功，返回值为什么变了](../../book/courses/mlir/tools/failure.md)
+- 正文　[逐 Pass 转储与语义分歧的定位](../../book/courses/mlir/tools/trace.md)
+- 正文　[最小复现与保留故障的缩减判据](../../book/courses/mlir/tools/reduction.md)
+- 正文　[从 Pass 注册追到合并规则的正确性条件](../../book/courses/mlir/tools/repair.md)
+- 正文　[回归测试怎样区分修复、绕过与偶然通过](../../book/courses/mlir/tools/evidence.md)
 
 参阅　[阅读、验证 IR 与定位源码](../../notes/compile/mlir/guides/inspecting_ir.md) · [从失败 Pipeline 到最小复现](../../notes/compile/mlir/guides/debugging.md) · [沿一个变化阅读 MLIR 源码](../../notes/compile/mlir/guides/source_reading.md) · [回归测试与证据层次](../../notes/compile/mlir/guides/regression_tests.md) · [数值误差、边界输入与性能证据](../../notes/compile/mlir/guides/numerics_performance.md)
 
 </details>
 
 <details id="chapter-mlir-60" class="outline-chapter" data-keys="">
-<summary><span>60</span><strong>跨语言工具和对象生命周期</strong><small>可参阅</small></summary>
+<summary><span>60</span><strong>跨语言工具和对象生命周期</strong><small>正文</small></summary>
 <p class="chapter-points">从 C API 看拥有、借用和转移 · Python 构造、遍历与驱动管线 · 父对象销毁、移动、替换之后的句柄有效性 · 对照逻辑相同的 C++ 工具和脚本入口</p>
+
+- 正文　[从 C++ 到 C API，谁拥有这段 IR](../../book/courses/mlir/tools/ownership.md)
+- 正文　[插入操作、转移所有权与改接 SSA 使用](../../book/courses/mlir/tools/transfer.md)
+- 正文　[Python 构造与遍历，操作包装对象何时失效](../../book/courses/mlir/tools/bindings.md)
+- 正文　[用 C、C++ 与 Python 驱动同一项变换](../../book/courses/mlir/tools/drivers.md)
 
 参阅　[C API 与工具中的 IR 所有权](../../notes/compile/mlir/guides/c_api.md) · [Python 绑定中的构造、变换与生命周期](../../notes/compile/mlir/guides/python_bindings.md)
 
 </details>
 
 <details id="chapter-mlir-61" class="outline-chapter" data-keys="mlir bytecode">
-<summary><span>61</span><strong>字节码与版本演进</strong><small>可参阅</small></summary>
+<summary><span>61</span><strong>字节码与版本演进</strong><small>正文</small></summary>
 <p class="chapter-points">文本、字节码和外部资源 · 方言版本及自定义读写 · 旧制品中缺少的字段如何恢复默认语义 · 不能恢复时验证加载器的拒绝行为</p>
+
+- 正文　[MLIR 字节码的文件头、分节与引用](../../book/courses/mlir/tools/format.md)
+- 正文　[资源句柄与常量数据的交付](../../book/courses/mlir/tools/resources.md)
+- 正文　[方言版本与旧操作的语义升级](../../book/courses/mlir/tools/migration.md)
+- 正文　[兼容性矩阵与自定义字节码编码](../../book/courses/mlir/tools/compatibility.md)
 
 参阅　[Bytecode 与方言版本升级](../../notes/compile/mlir/guides/bytecode.md)
 
 </details>
 
 <details id="chapter-mlir-62" class="outline-chapter" data-keys="irdl">
-<summary><span>62</span><strong>插件与运行时定义</strong><small>可参阅</small></summary>
+<summary><span>62</span><strong>插件与运行时定义</strong><small>正文</small></summary>
 <p class="chapter-points">比较未注册、未加载与加载缺失依赖 · 各自装入方言和 Pass 插件 · 用 IRDL 定义运行期结构约束 · 同一输入能读、能验证和能被消费者优化的条件</p>
+
+- 正文　[方言注册、按需加载与 Pass 依赖](../../book/courses/mlir/tools/registry.md)
+- 正文　[用一个共享库分别加载方言与 Pass 插件](../../book/courses/mlir/tools/plugins.md)
+- 正文　[IRDL 动态定义与约束变量的相等关系](../../book/courses/mlir/tools/constraints.md)
+- 正文　[同名操作为什么有不同的优化结果](../../book/courses/mlir/tools/consumers.md)
+- 正文　[独立实践　接手一份丢失计量单位的编译制品](../../book/courses/mlir/tools/practice.md)
 
 参阅　[插件注册与动态方言的边界](../../notes/compile/mlir/guides/plugins.md) · [IRDL 中的定义与约束求值](../../notes/compile/mlir/dialects/extensions/irdl.md)
 

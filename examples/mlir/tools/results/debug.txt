@@ -1,0 +1,12 @@
+drop @noise accept
+drop @lookup reject
+bypass +0 reject
+drop @other accept
+drop @lookup reject
+bypass +0 reject
+direct folded=24 JIT=24
+no-prefix folded=24 JIT=24
+fault folded=18 JIT=18
+repair folded=24 JIT=24
+snapshot before/replay/direct 18/18/18
+48 shared-use cases; direct/fault/repair mismatches [0, 20, 0]

@@ -512,6 +512,10 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'device/barrier', 'device/tokens', 'device/reuse', 'device/async-copy',
     'device/outlining', 'device/image', 'device/parameters', 'device/runtime', 'device/probe',
     'device/cube', 'device/capacity', 'device/flags', 'device/contracts', 'device/practice',
+    'tools/failure', 'tools/trace', 'tools/reduction', 'tools/repair', 'tools/evidence',
+    'tools/ownership', 'tools/transfer', 'tools/bindings', 'tools/drivers',
+    'tools/format', 'tools/resources', 'tools/migration', 'tools/compatibility',
+    'tools/registry', 'tools/plugins', 'tools/constraints', 'tools/consumers', 'tools/practice',
   ])
   assert(!pages.has('notes/compile/mlir/core/effects.md'))
   order('program-analysis', [

@@ -36,6 +36,7 @@
       "mlir/tensor-compiler/scheduling",
       "mlir/tensor-compiler/vectors",
       "mlir/tensor-compiler/device",
+      "mlir/tools",
       "mlir/bufferization",
       "traditional/toycc/__init__.py",
       "traditional/toycc/frontend",
@@ -104,6 +105,12 @@
         "folder": "mlir/tensor-compiler/device",
         "command": "python3 check.py",
         "expect": "核对参与条件、依赖、容量、PTX 和启动字段。按手册分开做无设备重建与两种签名的 GPU 实调。"
+      },
+      {
+        "title": "第 59–62 章 · 开发调试与交付工具",
+        "folder": "mlir/tools",
+        "command": "python3 check.py",
+        "expect": "复算 48 个共享使用者样例并检查记录。按手册重建缩减器、三种编辑入口、版本工具与插件。"
       }
     ],
     "command": "mlir-opt results/choose.mlir --convert-scf-to-cf",
