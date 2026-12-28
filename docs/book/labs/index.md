@@ -90,6 +90,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 第 27–34 章把[源文件](../courses/mlir/conversion/front.md)编成两份可调用的代码。先独立[扩展带实参的条件跳转](../courses/mlir/conversion/edges.md#条件跳转的独立实现练习)。再沿[转换与交付手册](../../../examples/mlir/scalar-compiler/conversion/README.md)检查一对多传值、回退和外部调用，用[两份返回相同的记录](../../../examples/mlir/scalar-compiler/conversion/results/execution.txt)找出错误，再试着[同时交付审计值](../courses/mlir/conversion/practice.md)。
 
+第 35–37 章的[张量工程](../../../examples/mlir/tensor-compiler/structured/README.md)可以单独开始。从[矩阵乘法的一次归约](../courses/mlir/structured/matmul.md)读出初值，沿[两种返回约定](../courses/mlir/structured/contract.md)检查生成的函数。再独立[扩展偏置的形状约定](../courses/mlir/structured/practice.md)。
+
 ## 模型与执行
 
 ### AI 编译通用原理 {#principles}

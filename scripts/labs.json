@@ -31,6 +31,7 @@
     "include": [
       "mlir/ir-construction",
       "mlir/scalar-compiler",
+      "mlir/tensor-compiler/structured",
       "mlir/bufferization",
       "traditional/toycc/__init__.py",
       "traditional/toycc/frontend",
@@ -69,6 +70,12 @@
         "folder": "mlir/scalar-compiler/conversion",
         "command": "python3 check.py",
         "expect": "读出分量交换和末次调用的差异。重新生成两版共享库并实调 CPU，按手册设置 LLVM 后加 --build --compare。"
+      },
+      {
+        "title": "第 35–37 章 · 张量值与结构化算子",
+        "folder": "mlir/tensor-compiler/structured",
+        "command": "python3 check.py",
+        "expect": "核对 K 为 0、1、2 时的偏置贡献。按手册设置 LLVM 后加 --build --compare，生成结构化 IR，调用两个入口并检查形状不相容的输入。"
       }
     ],
     "command": "mlir-opt results/choose.mlir --convert-scf-to-cf",

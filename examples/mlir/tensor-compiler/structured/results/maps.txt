@@ -1,0 +1,25 @@
+stamp linalg.generic
+  shapes -> loops (d0, d1, d2) -> (d1, d0)
+  bounds 2 3
+  0 (d0, d1) -> (d1) used=1
+  1 (d0, d1) -> (d0, d1) used=0
+  contraction=0
+transpose linalg.generic
+  shapes -> loops (d0, d1, d2, d3) -> (d0, d1)
+  bounds 2 3
+  0 (d0, d1) -> (d0, d1) used=1
+  1 (d0, d1) -> (d1, d0) used=0
+  contraction=0
+sum linalg.generic
+  shapes -> loops (d0, d1, d2) -> (d0, d1)
+  bounds 2 3
+  0 (d0, d1) -> (d0, d1) used=1
+  1 (d0, d1) -> (d1) used=1
+  contraction=0
+dot linalg.matmul
+  shapes -> loops (d0, d1, d2, d3, d4, d5) -> (d0, d3, d1)
+  bounds 2 3 2
+  0 (d0, d1, d2) -> (d0, d2) used=1
+  1 (d0, d1, d2) -> (d2, d1) used=1
+  2 (d0, d1, d2) -> (d0, d1) used=1
+  contraction=1

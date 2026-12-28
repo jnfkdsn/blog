@@ -2542,24 +2542,43 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-mlir-6" class="outline-topic"><span>张量值与结构化算子</span><a href="#course-mlir">回到课首 ↑</a></p>
 
 <details id="chapter-mlir-35" class="outline-chapter" data-keys="">
-<summary><span>35</span><strong>张量值与局部更新</strong><small>可参阅</small></summary>
+<summary><span>35</span><strong>张量值与局部更新</strong><small>正文</small></summary>
 <p class="chapter-points">把读写坐标和旧版本的用途标在 SSA 上 · 动态尺寸、提取、插入和拼接 · collapse 与 expand 的元素次序与可逆范围 · 同时交付旧值和新值时哪些信息不能丢</p>
+
+- 正文　[张量的值语义与一次元素更新](../../book/courses/mlir/structured/versions.md)
+- 正文　[张量切片的坐标、步长与降阶](../../book/courses/mlir/structured/slices.md)
+- 正文　[拼接、分块写回与结果的完整覆盖](../../book/courses/mlir/structured/coverage.md)
+- 正文　[轴的合并与展开怎样保持元素次序](../../book/courses/mlir/structured/reshape.md)
 
 参阅　[Tensor 值语义与形状](../../notes/compile/mlir/dialects/tensor/values_shapes.md) · [切片与张量更新](../../notes/compile/mlir/dialects/tensor/slices.md) · [形状变换与元素对应](../../notes/compile/mlir/dialects/tensor/reshape.md) · [从张量计算到执行结果](../../notes/compile/mlir/tutorials/pipelines/overview.md)
 
 </details>
 
 <details id="chapter-mlir-36" class="outline-chapter" data-keys="linalg">
-<summary><span>36</span><strong>Linalg 的索引映射与结构化计算</strong><small>可参阅</small></summary>
+<summary><span>36</span><strong>Linalg 的索引映射与结构化计算</strong><small>正文</small></summary>
 <p class="chapter-points">由迭代器、索引映射、目的操作数与标量区域恢复一次写入 · 广播、置换、归约、收缩与命名操作 · 输出维度如何约束循环域 · 初值是否被读取和 K 为零时的结果 · 从导入的乘法重新识别</p>
+
+- 正文　[从 linalg.generic 读出一次结构化计算](../../book/courses/mlir/structured/generic.md)
+- 正文　[从操作数形状推导迭代域](../../book/courses/mlir/structured/bounds.md)
+- 正文　[目的操作数、归约初值与空迭代域](../../book/courses/mlir/structured/reduction.md)
+- 正文　[矩阵乘加的收缩维与累加过程](../../book/courses/mlir/structured/matmul.md)
+- 正文　[从 torch.mm 到命名操作与通用标量区域](../../book/courses/mlir/structured/import.md)
+- 正文　[卷积索引映射与尾块的输入范围](../../book/courses/mlir/structured/convolution.md)
 
 参阅　[迭代空间与访问映射](../../notes/compile/mlir/dialects/linalg/iteration_maps.md) · [广播、归约与矩阵乘法](../../notes/compile/mlir/dialects/linalg/structured_computations.md) · [Destination-Passing Style 与结果构造](../../notes/compile/mlir/dialects/linalg/destination_style.md) · [从 PyTorch 矩阵乘法到 Linalg](../../notes/compile/mlir/tutorials/pipelines/frontend.md)
 
 </details>
 
 <details id="chapter-mlir-37" class="outline-chapter" data-keys="结构化分解">
-<summary><span>37</span><strong>张量操作的结构化分解与形状约束</strong><small>规划中</small></summary>
+<summary><span>37</span><strong>张量操作的结构化分解与形状约束</strong><small>正文</small></summary>
 <p class="chapter-points">为带偏置的收缩选择组合表示或保留专用操作 · 证明访问坐标、归约初值和输出一一对应 · 动态维相容条件由谁建立，未满足时在哪里拒绝 · 新增一个需要返回的中间结果，再检查分解是否合法且足够 · 保留同一份可运行的调度输入</p>
+
+- 正文　[带初值和偏置的矩阵乘法该返回什么](../../book/courses/mlir/structured/contract.md)
+- 正文　[静态形状验证与运行时维度检查](../../book/courses/mlir/structured/constraints.md)
+- 正文　[将组合操作分解为矩阵乘加与按列加法](../../book/courses/mlir/structured/split.md)
+- 正文　[偏置加在归约之前、之中还是之后](../../book/courses/mlir/structured/placement.md)
+- 正文　[从张量返回值到 CPU 逐项核对](../../book/courses/mlir/structured/execution.md)
+- 正文　[独立实践　为列偏置增加长度一的广播](../../book/courses/mlir/structured/practice.md)
 
 </details>
 

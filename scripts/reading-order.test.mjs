@@ -488,6 +488,9 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'conversion/graph', 'conversion/rollback', 'conversion/trace',
     'conversion/relation', 'conversion/simulation', 'conversion/observer',
     'conversion/front', 'conversion/decision', 'conversion/library', 'conversion/delivery', 'conversion/events', 'conversion/practice',
+    'structured/versions', 'structured/slices', 'structured/coverage', 'structured/reshape',
+    'structured/generic', 'structured/bounds', 'structured/reduction', 'structured/matmul', 'structured/import', 'structured/convolution',
+    'structured/contract', 'structured/constraints', 'structured/split', 'structured/placement', 'structured/execution', 'structured/practice',
   ])
   assert(!pages.has('notes/compile/mlir/core/effects.md'))
   order('program-analysis', [

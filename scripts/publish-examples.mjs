@@ -21,6 +21,7 @@ function copySelected(from, to) {
     if (entry.isDirectory()) copySelected(src, dst)
     else if (entry.isFile() && (extensions.has(extname(entry.name)) ||
       (from === join(root, 'examples/mlir/scalar-compiler/dialect') && ['.h', '.td', '.pdll'].includes(extname(entry.name))) ||
+      (src === join(root, 'examples/mlir/tensor-compiler/structured/Lesson.td')) ||
       (src === join(root, 'examples/program-analysis/placement/llvm.sh')) ||
       (src === join(root, 'examples/program-analysis/memory/compare.sh')) ||
       (from === join(root, 'examples/program-analysis/placement/results') && ['lift.s', 'scale2.s'].includes(entry.name)) ||
@@ -56,7 +57,7 @@ for (const course of [
   'compilation-principles/storage', 'compilation-principles/versions',
   'compilation-principles/state', 'compilation-principles/selection',
   'traditional', 'programming-languages/semantics', 'program-analysis/dataflow', 'program-analysis/abstract', 'program-analysis/sparse', 'program-analysis/placement', 'program-analysis/memory', 'program-analysis/calls', 'program-analysis/precision', 'program-analysis/project',
-  'mlir/ir-construction', 'mlir/scalar-compiler', 'mlir/bufferization', 'tvm', 'pytorch-compiler/inductor',
+  'mlir/ir-construction', 'mlir/scalar-compiler', 'mlir/tensor-compiler/structured', 'mlir/bufferization', 'tvm', 'pytorch-compiler/inductor',
   'triton', 'hardware', 'environments',
 ]) {
   copySelected(join(root, 'examples', course), join(output, course))

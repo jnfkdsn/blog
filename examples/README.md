@@ -65,6 +65,7 @@
 | 方言与范围保证 | [MLIR 第 15–21 章](./mlir/scalar-compiler/dialect/) · [三种模型](./mlir/scalar-compiler/dialect/results/comparisons.txt) | `python3 check.py` |
 | 跨区域传播与比较替换 | [MLIR 第 22–26 章](./mlir/scalar-compiler/analysis/) · [两次求解](./mlir/scalar-compiler/analysis/results/feedback.txt) | `python3 check.py` |
 | 跨方言转换与标量交付 | [MLIR 第 27–34 章](./mlir/scalar-compiler/conversion/) · [外部事件](./mlir/scalar-compiler/conversion/results/execution.txt) | `python3 check.py` |
+| 张量值与结构化算子 | [MLIR 第 35–37 章](./mlir/tensor-compiler/structured/) · [偏置位置](./mlir/tensor-compiler/structured/results/calls.txt) | `python3 check.py` |
 | 更新一个元素与填满张量 | [MLIR 缓冲化](./mlir/bufferization/) · [输出](./mlir/bufferization/results/storage.mlir) | `mlir-opt storage.mlir --one-shot-bufferize=bufferize-function-boundaries` |
 | 向量循环的运行时检查 | [Clang 14](./traditional/comparisons/loop_optimization/) · [生成的循环](./traditional/comparisons/loop_optimization/results/add1.ll) | 按手册编译两个版本并运行 `check.c` |
 | 张量程序与虚拟机 | [TVM 0.20.0](./tvm/) · [首次构建](./tvm/results/first_build.txt) | 用支持 LLVM 的 TVM 运行 `python3 first_build.py` |
@@ -76,7 +77,7 @@
 ### 单独取文件时的依赖
 
 - [工作负载](./workloads/decoder/generate.py)和[两字任务](./language-models/generation/copying.py)读取同一份 [MiniDecoder](./shared/models/mini_decoder.py)。这里需要 PyTorch，不需要安装 Triton。位置编码和分组实验还会用到 [Transformer 实现](./language-models/transformer/decoder.py)和[配套权重](./language-models/transformer/results/state.json)。
-- [MLIR 第八章](./mlir/ir-construction/unit.py)、[五函数对照](./mlir/ir-construction/check_mlir.py)、[第 9–14 章的标量改写](./mlir/scalar-compiler/README.md)、[第 15–21 章的方言](./mlir/scalar-compiler/dialect/README.md)、[第 22–26 章的分析](./mlir/scalar-compiler/analysis/README.md)和[第 27–34 章的转换](./mlir/scalar-compiler/conversion/README.md)都在 MLIR 包内。构造与改写复用[前端](./traditional/toycc/frontend/)和普通图模块。只做传统编译实验时，无需另取 MLIR。
+- [MLIR 第八章](./mlir/ir-construction/unit.py)、[五函数对照](./mlir/ir-construction/check_mlir.py)、[第 9–14 章的标量改写](./mlir/scalar-compiler/README.md)、[第 15–21 章的方言](./mlir/scalar-compiler/dialect/README.md)、[第 22–26 章的分析](./mlir/scalar-compiler/analysis/README.md)、[第 27–34 章的转换](./mlir/scalar-compiler/conversion/README.md)和[第 35–37 章的张量工程](./mlir/tensor-compiler/structured/README.md)都在 MLIR 包内。构造与改写复用[前端](./traditional/toycc/frontend/)和普通图模块。只做传统编译实验时，无需另取 MLIR。
 - [GEMM 实验](./triton/gemm_pipeline/)的[内核](./triton/gemm_pipeline/kernel.py)与[流水和寄存器工具](./triton/labtools/)随包提供。其他实验按 [Triton 手册](./triton/README.md)取用。
 
 ## 从复现到自己的实验

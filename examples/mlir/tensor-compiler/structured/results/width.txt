@@ -1,0 +1,7 @@
+stamp linalg.generic
+  shapes -> loops (d0, d1, d2) -> (d1, d0)
+  bounds 2 3
+  0 (d0, d1) -> (d1) used=1
+  1 (d0, d1) -> (d0, d1) used=0
+  contraction=0
+'linalg.generic' op inferred input/output operand #1 has shape's dimension #1 to be 3, but found 4

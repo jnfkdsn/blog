@@ -8,7 +8,7 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 
 读到 `%c = linalg.matmul …`，能认出这里在做矩阵乘法。若把它展开为循环，就能逐项追查谁读了哪个地址。想写一个只交换循环次序的变换，希望看见循环。想把小块矩阵乘法交给专用指令，又希望一眼认出那块计算。MLIR 允许我们把两者留在同一段程序里。
 
-[MLIR 实验包](../../labs/index.md#mlir)收录了第 1–34 章的输入、C++ 工具与共用的传统编译器前端。还没有安装工具链，也可以先对照变换前后的文本。
+[MLIR 实验包](../../labs/index.md#mlir)收录了第 1–37 章的输入、C++ 工具与共用的传统编译器前端。还没有安装工具链，也可以先对照变换前后的文本。
 
 第一组章节先从读懂这种表示走到自己构造它。前四章需要知道什么是函数、分支和循环。还不熟悉控制流图，可以先读[从表达式到控制流图](../traditional-compiler/control-flow/expressions.md)。第八章接着[传统课的语法树](../traditional-compiler/control-flow/from-tree.md)来写生成器。
 
@@ -19,6 +19,8 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 第 22–26 章要查清，控制流和内存里的哪些信息足以支持一次改写。从[两次加载之间的写入](./analysis/alias.md)到[跨越区域与调用的比较](./analysis/calls.md)，同一套工具既能重放求解过程，也能把得到的程序交给 CPU。最后独立判断[哪些下标检查可以省去](./analysis/practice.md)。
 
 第 27–34 章把这些工作接到一起。从[两条限幅的去向](./conversion/target.md)出发，可以先[为条件跳转补一个转换模式](./conversion/edges.md#条件跳转的独立实现练习)，再跟踪[一对多的分量](./conversion/route.md)。最后看[同一份源文件的三条路径](./conversion/front.md#一棵树的两个用途)，核对返回值和外部事件，再独立为调用者[多交付一个结果](./conversion/practice.md)。
+
+第 35–37 章回到第 1 章的矩阵乘法。想从张量开始，可以先读第 1、2 章和第 4–6 章，再看[局部更新保留了哪个版本](./structured/versions.md)。从[一个输出元素的累加](./structured/matmul.md)出发，为同一段计算接上[两种调用者](./structured/contract.md)。最后在[独立实践](./structured/practice.md)里改变偏置的形状约定。
 
 <!-- chapters -->
 
@@ -234,6 +236,34 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 - [第 34 章 · 5　用外部事件定位返回值相同的误编译](./conversion/events.md)　重放一处错误的恒真判断，对照语法树、两份本机代码和第一条分歧记录。
 - [第 34 章 · 6　独立实践　为同一函数交付两种调用接口](./conversion/practice.md)　让新调用者同时取得结果与审计值，安排跨分支传递和独立验收，保留旧入口。
 
+## 张量值与结构化算子
+
+
+<!-- chapter 35 张量值与局部更新 -->
+
+- [第 35 章 · 1　张量的值语义与一次元素更新](./structured/versions.md)　在更新之后同时读取新旧张量，沿 SSA 找到每次读取依赖的版本。
+- [第 35 章 · 2　张量切片的坐标、步长与降阶](./structured/slices.md)　从一个跨列读取的窗口推导提取与插入的坐标关系，核对边界和单位轴。
+- [第 35 章 · 3　拼接、分块写回与结果的完整覆盖](./structured/coverage.md)　把拼接分解成两次局部更新，再证明边缘块没有留下未定义的元素。
+- [第 35 章 · 4　轴的合并与展开怎样保持元素次序](./structured/reshape.md)　推导 collapse_shape 的坐标双射，辨别恢复原形状需要的尺寸与实现能推断的信息。
+
+<!-- chapter 36 Linalg 的索引映射与结构化计算 -->
+
+- [第 36 章 · 1　从 linalg.generic 读出一次结构化计算](./structured/generic.md)　把迭代点、输入坐标、输出坐标和标量块参数对应起来，辨认广播与转置。
+- [第 36 章 · 2　从操作数形状推导迭代域](./structured/bounds.md)　用广播和矩阵乘法推导形状到循环的映射，分清求出边界和检查尺寸相容。
+- [第 36 章 · 3　目的操作数、归约初值与空迭代域](./structured/reduction.md)　对照广播、按列求和与零次归约，判断 outs 提供了哪些形状和旧值。
+- [第 36 章 · 4　矩阵乘加的收缩维与累加过程](./structured/matmul.md)　从三张索引映射重建矩阵乘加，逐步检查一格的部分和，再改变标量运算检验识别条件。
+- [第 36 章 · 5　从 torch.mm 到命名操作与通用标量区域](./structured/import.md)　跟踪一次真实导出，比较矩阵乘法导入、通用化与专门化各自需要的证据。
+- [第 36 章 · 6　卷积索引映射与尾块的输入范围](./structured/convolution.md)　复算论文中一维卷积的末块，比较单次核偏移和完整窗口在输入轴上的投影。
+
+<!-- chapter 37 张量操作的结构化分解与形状约束 -->
+
+- [第 37 章 · 1　带初值和偏置的矩阵乘法该返回什么](./structured/contract.md)　从两种调用者划定同一项张量操作的输入、输出和形状前提，确定结构化程序的入口。
+- [第 37 章 · 2　静态形状验证与运行时维度检查](./structured/constraints.md)　把七个轴长分成三个相等组，用同一组关系实现 verifier 和运行时断言。
+- [第 37 章 · 3　将组合操作分解为矩阵乘加与按列加法](./structured/split.md)　沿 C++ 构造器检查两条 Linalg 操作的参数、类型与结果替换，并证明分解保持计算语义。
+- [第 37 章 · 4　偏置加在归约之前、之中还是之后](./structured/placement.md)　用三种可执行的表示推导偏置的实际次数，再由额外输出和数值语义判断可替换范围。
+- [第 37 章 · 5　从张量返回值到 CPU 逐项核对](./structured/execution.md)　沿同一份结构化输入核对两种调用、输入保护、错误形状和输出独立性，区分三个层次的证据。
+- [第 37 章 · 6　独立实践　为列偏置增加长度一的广播](./structured/practice.md)　修改自定义操作的形状契约、结构化分解和调用验证，保留严格入口作对照。
+
 <!-- /chapters -->
 
 [随文工程](../../../../examples/mlir/ir-construction/README.md)包含构造程序、输入和输出。把一处赋值改为局部声明，观察生成器把哪个值交给后面的调用。再对照[词法作用域和求值](../programming-languages/evaluation.md)，就能把选择声明与选择路径这两步分开。
@@ -244,6 +274,6 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 
 [第 19 章的两个条件执行函数](./dialect/region-edges.md)留下了一次本可消去的比较。沿[第 23 章的回边](./analysis/lattice.md)看事实怎样变化，再到[第 26 章](./analysis/proof.md)判断哪一次比较可以替换。想弄清为什么有的优化只在展开以后发生，可以直接对照[两种表示上的求解](./analysis/lowering.md)。
 
-第 35 章起回到矩阵乘法，讨论张量值、存储、调度与目标代码生成。[全书目录](../../compiler/curriculum.md#course-mlir)列出了详细分章。
+后续沿用第 37 章的[结构化程序](../../../../examples/mlir/tensor-compiler/structured/results/structured.mlir)，先讨论存储复用和可调用的接口，再研究调度与目标代码生成。[全书目录](../../compiler/curriculum.md#course-mlir)列出了详细分章。
 
 要查一种机制，可以直接看[内存与效果](../../../notes/compile/mlir/core/effects.md)、[条件循环](../../../notes/compile/mlir/dialects/scf/while.md)或[方言索引](../../../notes/compile/mlir/dialects/index.md)。已有的[专题补读目录](../../../notes/compile/mlir/chapter_plan.md)另有顺序。

@@ -1,0 +1,10 @@
+'linalg.generic' op expected the shape-to-loops map to be non-null
+'lesson.matmul_bias' op N mismatch: 4 vs 5
+both rows: M mismatch
+both inner: K mismatch
+both columns: N mismatch
+both bias: N mismatch
+last rows: M mismatch
+last inner: K mismatch
+last columns: N mismatch
+last bias: N mismatch

@@ -5,7 +5,7 @@
     "workshop": ["py39", "native"],
     "semantics": ["py310"],
     "program-analysis": ["py39", "clang14", "mlir", "mlir-build"],
-    "mlir": ["mlir", "mlir-build"],
+    "mlir": ["mlir", "mlir-build", "torch-cpu"],
     "tensor-algebra": ["py310", "torch-cpu", "mlir"],
     "principles": ["py310", "torch-cpu", "native", "tvm", "clang14", "mlir", "cuda"],
     "workloads": ["torch-cpu"],
