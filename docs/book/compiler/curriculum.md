@@ -2684,48 +2684,83 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-mlir-8" class="outline-topic"><span>结构化调度与依赖</span><a href="#course-mlir">回到课首 ↑</a></p>
 
 <details id="chapter-mlir-45" class="outline-chapter" data-keys="">
-<summary><span>45</span><strong>Affine 的映射、整数集与依赖</strong><small>可参阅</small></summary>
+<summary><span>45</span><strong>Affine 的映射、整数集与依赖</strong><small>正文</small></summary>
 <p class="chapter-points">把 SSA 值绑定到维度与符号 · 从三角域和分段边界得到整数约束 · 相同地址和原始先后怎样形成冲突对 · 用调度的字典序检查依赖 · 读取固定版查询的回答与失败 · 数据相关下标为何越出可表达范围</p>
+
+- 正文　[Affine 映射中维度与符号的绑定](../../book/courses/mlir/scheduling/maps.md)
+- 正文　[整数集、分段边界与循环迭代域](../../book/courses/mlir/scheduling/domains.md)
+- 正文　[从内存访问关系推导循环携带依赖](../../book/courses/mlir/scheduling/relations.md)
+- 正文　[用字典序检验循环交换与并行化](../../book/courses/mlir/scheduling/order.md)
+- 正文　[Affine 依赖查询的三种结果与精度边界](../../book/courses/mlir/scheduling/query.md)
 
 参阅　[Affine Map、维度与符号](../../notes/compile/mlir/dialects/affine/maps.md) · [Integer Set 与循环域](../../notes/compile/mlir/dialects/affine/domains.md) · [Affine 循环与依赖分析边界](../../notes/compile/mlir/dialects/affine/loops_analysis.md)
 
 </details>
 
 <details id="chapter-mlir-46" class="outline-chapter" data-keys="">
-<summary><span>46</span><strong>从结果切片反推计算</strong><small>可参阅</small></summary>
+<summary><span>46</span><strong>从结果切片反推计算</strong><small>正文</small></summary>
 <p class="chapter-points">沿读映射求消费者需求，再按写映射取生产者逆像 · 投影掉的归约轴仍须覆盖 · 尾块、步长、空洞、多个消费者的并集 · 多算几个点会不会改变可观察行为 · 需求集合的成立条件</p>
+
+- 正文　[从消费者的访问映射求生产者迭代域](../../book/courses/mlir/scheduling/demand.md)
+- 正文　[矩阵乘法的结果块、归约轴与初值](../../book/courses/mlir/scheduling/contraction.md)
+- 正文　[切片的步长、空洞与额外计算](../../book/courses/mlir/scheduling/holes.md)
+- 正文　[多消费者融合中的共享、重算与外部输出](../../book/courses/mlir/scheduling/sharing.md)
 
 参阅　[迭代空间与访问映射](../../notes/compile/mlir/dialects/linalg/iteration_maps.md) · [切片与张量更新](../../notes/compile/mlir/dialects/tensor/slices.md)
 
 </details>
 
 <details id="chapter-mlir-47" class="outline-chapter" data-keys="tilinginterface">
-<summary><span>47</span><strong>分块与融合的实现</strong><small>可参阅</small></summary>
+<summary><span>47</span><strong>分块与融合的实现</strong><small>正文</small></summary>
 <p class="chapter-points">从结果位置回到迭代域，用 TilingInterface 接入自定义操作 · 构造切片、局部计算、结果和回写 · 对照逐元素内联与生产者融合 · 接口拒绝步长 2 时检查缺少的能力 · 增加外部结果后重新计算复用、工作和存储</p>
+
+- 正文　[串行分块中的局部计算与结果回写](../../book/courses/mlir/scheduling/tiles.md)
+- 正文　[TilingInterface 如何连接通用循环与算子实现](../../book/courses/mlir/scheduling/interface.md)
+- 正文　[为 my.add_one 实现分块接口](../../book/courses/mlir/scheduling/model.md)
+- 正文　[步长为 2 的合法切片为何未能融合](../../book/courses/mlir/scheduling/swap.md)
+- 正文　[逐元素内联、块内融合与外部结果](../../book/courses/mlir/scheduling/fusion.md)
 
 参阅　[Tiling 与边界处理](../../notes/compile/mlir/compiler/optimization/tiling.md) · [Fusion 与计算重排](../../notes/compile/mlir/compiler/optimization/fusion.md)
 
 </details>
 
 <details id="chapter-mlir-48" class="outline-chapter" data-keys="">
-<summary><span>48</span><strong>并行结果与调度合法性</strong><small>可参阅</small></summary>
+<summary><span>48</span><strong>并行结果与调度合法性</strong><small>正文</small></summary>
 <p class="chapter-points">同一波前递推的三种分块 · 证明覆盖再查具体反向依赖 · scf.parallel 的归约次序与私有化 · scf.forall 的共享输出与不重叠写入 · 从合流的抽象值追到实际回写和同步</p>
+
+- 正文　[覆盖完整的分块为何打乱了依赖](../../book/courses/mlir/scheduling/blocking.md)
+- 正文　[改变块的遍历方向与核查 Affine 分块判据](../../book/courses/mlir/scheduling/repair.md)
+- 正文　[scf.parallel 的归约、私有部分和与合并次序](../../book/courses/mlir/scheduling/parallel.md)
+- 正文　[scf.forall 的共享输出与并行切片组装](../../book/courses/mlir/scheduling/workers.md)
+- 正文　[从并行张量结果追到缓冲区写回](../../book/courses/mlir/scheduling/writeback.md)
 
 参阅　[循环交换、并行化与归约次序](../../notes/compile/mlir/compiler/optimization/interchange.md) · [并行归约与张量结果组装](../../notes/compile/mlir/dialects/scf/parallel_results.md)
 
 </details>
 
 <details id="chapter-mlir-49" class="outline-chapter" data-keys="transform dialect">
-<summary><span>49</span><strong>Transform 方言与调度程序</strong><small>可参阅</small></summary>
+<summary><span>49</span><strong>Transform 方言与调度程序</strong><small>正文</small></summary>
 <p class="chapter-points">分开变换程序与被变换的 IR · 从匹配到分块、融合与跟踪替换 · 句柄指向多项、消耗及嵌套对象失效 · 可抑制的失败和确定失败 · 在失效句柄上预测下一条指令</p>
+
+- 正文　[Transform 方言中的调度程序与被变换程序](../../book/courses/mlir/scheduling/language.md)
+- 正文　[匹配范围、句柄基数与逐函数调度](../../book/courses/mlir/scheduling/scope.md)
+- 正文　[句柄消耗、嵌套对象失效与替换跟踪](../../book/courses/mlir/scheduling/lifetime.md)
+- 正文　[循环初值为何挡住生产者融合](../../book/courses/mlir/scheduling/producer.md)
 
 参阅　[Transform Dialect 与显式调度](../../notes/compile/mlir/compiler/optimization/transform.md)
 
 </details>
 
 <details id="chapter-mlir-50" class="outline-chapter" data-keys="transform 扩展">
-<summary><span>50</span><strong>可组合的调度扩展与失败处理</strong><small>规划中</small></summary>
+<summary><span>50</span><strong>可组合的调度扩展与失败处理</strong><small>正文</small></summary>
 <p class="chapter-points">实现一个 Transform 扩展操作，给出载荷条件和句柄效果 · 序列、备选与隔离范围 · 失败前已完成的修改是否仍然可见 · 对照直接调用变换、脚本与复用同一扩展的第二个程序 · 将变体送回同一 CPU 入口验收</p>
+
+- 正文　[把一次分块实现为 Transform 扩展操作](../../book/courses/mlir/scheduling/extension.md)
+- 正文　[变换操作的句柄效果与三种执行结果](../../book/courses/mlir/scheduling/effects.md)
+- 正文　[序列中的失败传播与 alternatives 的作用域](../../book/courses/mlir/scheduling/alternatives.md)
+- 正文　[从一次静态复制到四次运行时调用](../../book/courses/mlir/scheduling/costs.md)
+- 正文　[同一调用者下比较直接 Pass、调度脚本与融合](../../book/courses/mlir/scheduling/compare.md)
+- 正文　[独立实践　为多出口程序设计一项有条件的调度](../../book/courses/mlir/scheduling/practice.md)
 
 </details>
 

@@ -5,3 +5,5 @@
 [张量值与结构化算子](./tensor-compiler/structured/README.md)从张量的局部更新和迭代域开始，把带偏置的矩阵乘法分解成两个算子。实调只取最终结果和同时取两个结果的入口，比较偏置放进归约前后的差异。
 
 [张量、缓冲与一条可调用的基线](./tensor-compiler/buffers/README.md)继续使用上述结构化函数。检查 One-Shot 的复制决策，给已有方言接入模型，追踪归还责任，再让 C 和 Python 传入带间距的矩阵。
+
+[结构化调度与依赖](./tensor-compiler/scheduling/README.md)重新从张量程序分支，核对分块次序与并行组装，为加一操作实现分块接口。用相同调用者检验直接分块、Transform 扩展和生产者融合。

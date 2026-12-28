@@ -15,4 +15,4 @@ set(COURSE_WITH_MY ON CACHE BOOL "Reuse the dialect from chapter 19" FORCE)
 add_subdirectory(../../scalar-compiler scalar EXCLUDE_FROM_ALL)
 add_executable(buffer-opt model.cpp)
 target_link_libraries(buffer-opt PRIVATE MyIR MLIROptLib MLIRBufferizationTransforms
-  MLIRArithTransforms MLIRTensorTransforms MLIRSCFTransforms MLIRMemRefDialect MLIRLinalgTransforms)
+  MLIRArithValueBoundsOpInterfaceImpl MLIRArithTransforms MLIRTensorTransforms MLIRSCFTransforms MLIRMemRefDialect MLIRLinalgTransforms)

@@ -1,0 +1,9 @@
+column stride 1: tiled
+column stride 2: refused
+element [0,1] in adjacent and strided slices:
+original: (2, 3)
+helper: (2, 3)
+transform: (2, 2)
+add: 5 shapes x 2 layouts, values OK, input intact
+chain: 1 shapes x 2 layouts, values OK, input intact
+scf.parallel serial lowering: 5+0+1+2+3 = 11

@@ -26,6 +26,10 @@
 
 [结构化算子](../mlir/tensor-compiler/structured/README.md)沿用 LLVM/MLIR 20.1.8，增加零宽重塑、迭代器声明、跨步卷积和返回缓冲的对照。记录了本版两条形状处理路径产生的差异。并行声明错误的反例只生成 IR。[标量转换](../mlir/scalar-compiler/conversion/README.md)与张量工程都要求 Python 启用断言。
 
+## 2026-12-28 MLIR 第 45–50 章
+
+[结构化调度与依赖](../mlir/tensor-compiler/scheduling/README.md)沿用 Linux x86-64、LLVM/MLIR 20.1.8、C++17、CMake、Ninja、GNU 兼容链接器与 Python 3.10 以上版本。增加 `TilingInterface` 与 Transform 扩展，复用第 44 章的 CPU 调用者。第 40 章的工具为分块后的循环补充值域模型注册。
+
 ## 2026-12-28 MLIR 第 38–44 章
 
 [张量、缓冲与一条可调用的基线](../mlir/tensor-compiler/buffers/README.md)继续用 LLVM/MLIR 20.1.8 与 Python 3.10 以上版本。新增外部模型、动态视图、所有权与本机调用。构建路径使用 Linux x86-64、C++17、CMake、Ninja、GNU 兼容链接器、同一构建的运行库及 `mlir-runner`。查看存档只用标准库。

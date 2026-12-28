@@ -1,0 +1,9 @@
+stock: 3 x 15 OK, memrefCopy per call 0
+product: 3 x 15 OK, memrefCopy per call 4
+  offset=0 size=2x3 all five=True
+  offset=3 size=2x2 all five=True
+  offset=10 size=1x3 all five=True
+  offset=13 size=1x2 all five=True
+strict: 3 x 15 OK, memrefCopy per call 0
+suppress: 3 x 15 OK, memrefCopy per call 0
+retry: 3 x 15 OK, memrefCopy per call 0

@@ -498,6 +498,12 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'buffers/loops', 'buffers/control', 'buffers/division', 'buffers/math', 'buffers/complex',
     'buffers/descriptor', 'buffers/gep', 'buffers/phi', 'buffers/translation',
     'buffers/abi', 'buffers/link', 'buffers/host', 'buffers/checks', 'buffers/practice',
+    'scheduling/maps', 'scheduling/domains', 'scheduling/relations', 'scheduling/order', 'scheduling/query',
+    'scheduling/demand', 'scheduling/contraction', 'scheduling/holes', 'scheduling/sharing',
+    'scheduling/tiles', 'scheduling/interface', 'scheduling/model', 'scheduling/swap', 'scheduling/fusion',
+    'scheduling/blocking', 'scheduling/repair', 'scheduling/parallel', 'scheduling/workers', 'scheduling/writeback',
+    'scheduling/language', 'scheduling/scope', 'scheduling/lifetime', 'scheduling/producer',
+    'scheduling/extension', 'scheduling/effects', 'scheduling/alternatives', 'scheduling/costs', 'scheduling/compare', 'scheduling/practice',
   ])
   assert(!pages.has('notes/compile/mlir/core/effects.md'))
   order('program-analysis', [

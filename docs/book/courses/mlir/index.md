@@ -8,7 +8,7 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 
 读到 `%c = linalg.matmul …`，能认出这里在做矩阵乘法。若把它展开为循环，就能逐项追查谁读了哪个地址。想写一个只交换循环次序的变换，希望看见循环。想把小块矩阵乘法交给专用指令，又希望一眼认出那块计算。MLIR 允许我们把两者留在同一段程序里。
 
-[MLIR 实验包](../../labs/index.md#mlir)收录了第 1–44 章的输入、C++ 工具与共用的传统编译器前端。还没有安装工具链，也可以先对照变换前后的文本。
+[MLIR 实验包](../../labs/index.md#mlir)收录了第 1–50 章的输入、C++ 工具与共用的传统编译器前端。还没有安装工具链，也可以先对照变换前后的文本。
 
 第一组章节先从读懂这种表示走到自己构造它。前四章需要知道什么是函数、分支和循环。还不熟悉控制流图，可以先读[从表达式到控制流图](../traditional-compiler/control-flow/expressions.md)。第八章接着[传统课的语法树](../traditional-compiler/control-flow/from-tree.md)来写生成器。
 
@@ -23,6 +23,8 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 第 35–37 章回到第 1 章的矩阵乘法。想从张量开始，可以先读第 1、2 章和第 4–6 章，再看[局部更新保留了哪个版本](./structured/versions.md)。读懂[哪些迭代可以同时执行](./structured/iterators.md)后，从[一个输出元素的累加](./structured/matmul.md)出发，为同一段计算接上[两种调用者](./structured/contract.md)。最后在[独立实践](./structured/practice.md)里改变偏置的形状约定。
 
 第 38–44 章沿用这两个入口。从[矩阵的一个坐标](./buffers/address.md)出发，看[两次复制各自保留了什么](./buffers/copies.md)，再替第 19 章的操作[实现缓冲化](./buffers/model.md)。遇到传参或释放问题，可以对照[调用者与被调者的分工](./buffers/returned.md)和[两次原生调用](./buffers/host.md)。最后独立设计一条[写入指定窗口的接口](./buffers/practice.md)。
+
+第 45–50 章从两条路径重新进入调度。显式循环上，先找出[哪次读必须等待](./scheduling/relations.md)，再解释[两行三列的分块为什么算错](./scheduling/blocking.md)。结构化程序上，从[右下角两项结果](./scheduling/contraction.md)推回归约域，写[分块模型](./scheduling/model.md)与[调度扩展](./scheduling/extension.md)，用第 44 章的调用者[比较生成结果](./scheduling/compare.md)。
 
 <!-- chapters -->
 
@@ -324,6 +326,56 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 - [第 44 章 · 4　为后续调度保留一条可复核的执行基线](./buffers/checks.md)　从第 37 章的结构化程序重建双出口基线，说明每个中间产物能回答什么，哪些结论仍需另证。
 - [第 44 章 · 5　独立实践　把两个结果写进调用者的矩阵窗口](./buffers/practice.md)　为已有计算设计新的输出接口，在合法的非连续窗口中写回两份结果，并独立验证拒绝条件与释放责任。
 
+## 结构化调度与依赖
+
+
+<!-- chapter 45 Affine 的映射、整数集与依赖 -->
+
+- [第 45 章 · 1　Affine 映射中维度与符号的绑定](./scheduling/maps.md)　从一条无法验证的内层循环出发，区分 SSA 可见性、维度位置与符号约束。
+- [第 45 章 · 2　整数集、分段边界与循环迭代域](./scheduling/domains.md)　把带状矩阵的双层循环和方形域上的条件筛选写成同一组整数约束。
+- [第 45 章 · 3　从内存访问关系推导循环携带依赖](./scheduling/relations.md)　对一条原地递推联立读写坐标、两份迭代域和原始顺序，求出所有跨行依赖。
+- [第 45 章 · 4　用字典序检验循环交换与并行化](./scheduling/order.md)　从十五条依赖边判断循环交换、列逆序和按行并行，说明怎样寻找反例。
+- [第 45 章 · 5　Affine 依赖查询的三种结果与精度边界](./scheduling/query.md)　用同一 C++ 查询比较固定距离、步长近似和符号乘法，区分别名假设与分析失败。
+
+<!-- chapter 46 从结果切片反推计算 -->
+
+- [第 46 章 · 1　从消费者的访问映射求生产者迭代域](./scheduling/demand.md)　用集合的像与逆像连接两个操作，说明何时需要一项定义，何时必须保留全部贡献。
+- [第 46 章 · 2　矩阵乘法的结果块、归约轴与初值](./scheduling/contraction.md)　由右下角两项输出推出 A、B、D 与偏置切片，检查尾块和空归约。
+- [第 46 章 · 3　切片的步长、空洞与额外计算](./scheduling/holes.md)　判断一个需求集合能否由单个切片精确表示，追踪扩大计算范围所需的语义条件。
+- [第 46 章 · 4　多消费者融合中的共享、重算与外部输出](./scheduling/sharing.md)　用集合并集与贡献次数分析重复工作，比较只交付 Z 和同时交付 C、Z 的实现。
+
+<!-- chapter 47 分块与融合的实现 -->
+
+- [第 47 章 · 1　串行分块中的局部计算与结果回写](./scheduling/tiles.md)　沿两层 scf.for 追踪四个块，证明循环携带的整张量最终覆盖每一项输出。
+- [第 47 章 · 2　TilingInterface 如何连接通用循环与算子实现](./scheduling/interface.md)　顺着 SCF 分块驱动和 Linalg 模型，区分从迭代块生成局部操作与按结果块请求计算。
+- [第 47 章 · 3　为 my.add_one 实现分块接口](./scheduling/model.md)　从逐点语义推导迭代范围、结果位置和局部值，分别让自定义操作充当消费者与生产者。
+- [第 47 章 · 4　步长为 2 的合法切片为何未能融合](./scheduling/swap.md)　隔离一次 Tensor 辅助函数调用，定位步长检查与结果映射检查各自所在的位置。
+- [第 47 章 · 5　逐元素内联、块内融合与外部结果](./scheduling/fusion.md)　比较合并标量区域与保留局部矩阵乘法，沿两个函数出口核对实际生成的工作。
+
+<!-- chapter 48 并行结果与调度合法性 -->
+
+- [第 48 章 · 1　覆盖完整的分块为何打乱了依赖](./scheduling/blocking.md)　在同一递推上比较三种块形，用四维时间戳找出第一次过早读取。
+- [第 48 章 · 2　改变块的遍历方向与核查 Affine 分块判据](./scheduling/repair.md)　证明同块形的右侧优先调度，再对照固定版本中依赖查询、变换判据和执行的分工。
+- [第 48 章 · 3　scf.parallel 的归约、私有部分和与合并次序](./scheduling/parallel.md)　从带初值的整数求和推导私有化实现，再用浮点舍入检验改变归约树的条件。
+- [第 48 章 · 4　scf.forall 的共享输出与并行切片组装](./scheduling/workers.md)　从虚拟执行者坐标求出每块的写集合，证明无遗漏、无重复并解释未写位置的语义。
+- [第 48 章 · 5　从并行张量结果追到缓冲区写回](./scheduling/writeback.md)　对照两份 One-Shot 输出，解释整表复制、同址回写、私有数据与同步的不同职责。
+
+<!-- chapter 49 Transform 方言与调度程序 -->
+
+- [第 49 章 · 1　Transform 方言中的调度程序与被变换程序](./scheduling/language.md)　从一份矩阵程序和一份调度文件开始，读懂两种 SSA 值、解释入口和变换结果。
+- [第 49 章 · 2　匹配范围、句柄基数与逐函数调度](./scheduling/scope.md)　把一个成功的脚本用于两个函数，解释 foreach 如何保持生产者与包含循环的对应。
+- [第 49 章 · 3　句柄消耗、嵌套对象失效与替换跟踪](./scheduling/lifetime.md)　比较分块后的三种失效和公共子表达式消除后的成功跟踪，区分句柄与对象身份。
+- [第 49 章 · 4　循环初值为何挡住生产者融合](./scheduling/producer.md)　沿原始 DPS 的使用链定位融合失败，把 C 改为显式输入后重新检查归约与两个出口。
+
+<!-- chapter 50 可组合的调度扩展与失败处理 -->
+
+- [第 50 章 · 1　把一次分块实现为 Transform 扩展操作](./scheduling/extension.md)　让直接 Pass 与自定义调度操作共用同一段分块代码，明确各自处理的选择和失败。
+- [第 50 章 · 2　变换操作的句柄效果与三种执行结果](./scheduling/effects.md)　沿 apply 和 getEffects 追踪成功、可抑制失败、确定失败后允许继续使用的状态。
+- [第 50 章 · 3　序列中的失败传播与 alternatives 的作用域](./scheduling/alternatives.md)　让第一步成功、第二步拒绝，比较传播、抑制与在函数副本上尝试另一种块形。
+- [第 50 章 · 4　从一次静态复制到四次运行时调用](./scheduling/costs.md)　沿分块前后的初值和局部累加器，逐块核对 memrefCopy 的来源、次数与元素数。
+- [第 50 章 · 5　同一调用者下比较直接 Pass、调度脚本与融合](./scheduling/compare.md)　用同源程序和相同宿主分离控制方式、表示变化与计算位置，解释正确结果之外的资源差异。
+- [第 50 章 · 6　独立实践　为多出口程序设计一项有条件的调度](./scheduling/practice.md)　在不依赖函数名的前提下选择生产者，保留外部结果，给出拒绝依据并验证两条实际路径。
+
 <!-- /chapters -->
 
 [随文工程](../../../../examples/mlir/ir-construction/README.md)包含构造程序、输入和输出。把一处赋值改为局部声明，观察生成器把哪个值交给后面的调用。再对照[词法作用域和求值](../programming-languages/evaluation.md)，就能把选择声明与选择路径这两步分开。
@@ -334,6 +386,6 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 
 [第 19 章的两个条件执行函数](./dialect/region-edges.md)留下了一次本可消去的比较。沿[第 23 章的回边](./analysis/lattice.md)看事实怎样变化，再到[第 26 章](./analysis/proof.md)判断哪一次比较可以替换。想弄清为什么有的优化只在展开以后发生，可以直接对照[两种表示上的求解](./analysis/lowering.md)。
 
-后续研究循环变换、调度与目标代码生成，保留第 37 章的[结构化程序](../../../../examples/mlir/tensor-compiler/structured/results/structured.mlir)和第 44 章的[可调用基线](./buffers/checks.md)作对照。[全书目录](../../compiler/curriculum.md#course-mlir)列出了详细分章。
+可以先[为多出口程序设计一项有条件的调度](./scheduling/practice.md)。后续研究向量表示与目标代码时，保留[同一份分块程序](../../../../examples/mlir/tensor-compiler/scheduling/results/tile.mlir)作对照。[全书目录](../../compiler/curriculum.md#course-mlir)列出了详细分章。
 
 要查一种机制，可以直接看[内存与效果](../../../notes/compile/mlir/core/effects.md)、[条件循环](../../../notes/compile/mlir/dialects/scf/while.md)或[方言索引](../../../notes/compile/mlir/dialects/index.md)。已有的[专题补读目录](../../../notes/compile/mlir/chapter_plan.md)另有顺序。

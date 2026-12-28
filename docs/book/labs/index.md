@@ -94,6 +94,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 第 38–44 章的[可调用基线](../../../examples/mlir/tensor-compiler/buffers/README.md)继续编译相同的两个函数。可以从[为什么要复制两次](../courses/mlir/buffers/copies.md)开始，也可以先实调一份[带间距的输入](../courses/mlir/buffers/host.md)，再去看[自定义操作的缓冲化模型](../courses/mlir/buffers/interface.md)。最后独立把[结果写进调用者的窗口](../courses/mlir/buffers/practice.md)。
 
+第 45–50 章的[结构化调度与依赖](../../../examples/mlir/tensor-compiler/scheduling/README.md)沿用同一份调用者。先复现[覆盖完整却读早了一步的分块](../courses/mlir/scheduling/blocking.md)，再为已有操作[实现分块接口](../courses/mlir/scheduling/model.md)，用[调度扩展](../courses/mlir/scheduling/extension.md)比较两条生成路径。最后独立[为多出口程序选择调度](../courses/mlir/scheduling/practice.md)。
+
 ## 模型与执行
 
 ### AI 编译通用原理 {#principles}

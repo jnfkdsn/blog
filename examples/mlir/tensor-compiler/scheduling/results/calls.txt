@@ -1,0 +1,9 @@
+direct == tile == maps after canonicalize and cse
+shapes x layout masks       malloc / memrefCopy on 3x4x5
+base      40 x 16 OK   both 2/1   last 1/1
+direct    40 x 16 OK   both 2/1   last 1/1
+tile      40 x 16 OK   both 2/1   last 1/1
+maps      40 x 16 OK   both 2/1   last 1/1
+separate  40 x 16 OK   both 2/1   last 2/1
+each      40 x 16 OK   both 6/5   last 5/4
+forall    40 x 16 OK   both 2/1   last 1/1

@@ -1,0 +1,13 @@
+group: requires exactly one containing_op handle (got 2)
+through-init: could not find next producer to fuse into container
+two-maps: expected exactly one target
+none: expected exactly one target
+bad-size: expected positive tiles
+local: printed linalg.generic
+consumer: uses a handle invalidated by a previously executed transform op
+alias: uses a handle invalidated by a previously executed transform op
+child: uses a handle invalidated by a previously executed transform op
+propagate: expected positive tiles and a supported integer map
+failed-target: uses a handle invalidated by a previously executed transform op
+invalid-in-suppress: uses a handle invalidated by a previously executed transform op
+invalid-in-retry: uses a handle invalidated by a previously executed transform op

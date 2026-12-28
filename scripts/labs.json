@@ -33,6 +33,7 @@
       "mlir/scalar-compiler",
       "mlir/tensor-compiler/structured",
       "mlir/tensor-compiler/buffers",
+      "mlir/tensor-compiler/scheduling",
       "mlir/bufferization",
       "traditional/toycc/__init__.py",
       "traditional/toycc/frontend",
@@ -83,6 +84,12 @@
         "folder": "mlir/tensor-compiler/buffers",
         "command": "python3 check.py",
         "expect": "核对两个入口的分配和复制。按手册设置 LLVM 后加 --build --compare，接入自定义模型，编译调用并检查返回对象的生命周期。"
+      },
+      {
+        "title": "第 45–50 章 · 结构化调度与依赖",
+        "folder": "mlir/tensor-compiler/scheduling",
+        "command": "python3 check.py",
+        "expect": "定位分块后的错序读取。按手册设置 LLVM 后加 --build --compare，构建分块模型和 Transform 扩展，比较不同调度生成的程序与实调记录。"
       }
     ],
     "command": "mlir-opt results/choose.mlir --convert-scf-to-cf",

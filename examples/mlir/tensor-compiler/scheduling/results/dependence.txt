@@ -1,0 +1,14 @@
+bare %i as lower bound: operand cannot be used as a symbol
+wave
+store -> load depth 1: HasDependence [1,1] [-1,-1]
+store -> load depth 2: NoDependence
+store -> load depth 3: NoDependence
+step
+store -> load depth 1: HasDependence [1,1]
+store -> load depth 2: NoDependence
+scale
+store -> load depth 1: Failure
+store -> load depth 2: Failure
+constant start 1
+store -> load depth 1: NoDependence
+store -> load depth 2: NoDependence

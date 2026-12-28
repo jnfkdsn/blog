@@ -1,0 +1,16 @@
+@import '../rewriting/workbench.css';
+.gridbox {display:grid; gap:3px; margin:.5rem 0; grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+.gridbox > span,.gridbox > button {
+  min-width:0; padding:.15rem 0; font:500 .87rem/1.48 var(--vp-font-family-mono);
+  background:var(--vp-c-bg); border-radius:5px; text-align:center; display:grid; place-items:center;
+  border:1px solid var(--vp-c-divider); min-height:1.9rem;
+}
+.gridbox .pick, .bench .pick {background:var(--vp-c-brand-soft); color:var(--tone); border-color:currentColor}
+.gridbox .warn, .bench .warn {background:var(--vp-c-warning-soft); color:var(--vp-c-warning-1); border:1px dashed currentColor}
+.gridbox .muted { color:var(--vp-c-text-3); background:none; border-color:transparent }
+.bench input[type=range] {width:min(7rem,32vw)}
+.bench label {flex-wrap:wrap;min-width:0}
+.bench .bar {column-gap:.7rem}
+.bench .flow>div{overflow-wrap:anywhere}
+.bench .bar button[aria-pressed=true] {background:var(--vp-c-brand-soft)}
+.bench .result {font-variant-numeric:tabular-nums}
