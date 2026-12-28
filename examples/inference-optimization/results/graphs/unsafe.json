@@ -1,0 +1,12 @@
+{
+  "env": {
+    "torch": "2.9.0+cu126",
+    "commit": "0fabc3ba44823f257e70ce397d989c8de5e362c1",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "sms": 24
+  },
+  "data": {
+    "read": "CUDA error: operation not permitted when stream is capturing",
+    "end": "CUDA error: operation failed due to a previous error during capture"
+  }
+}

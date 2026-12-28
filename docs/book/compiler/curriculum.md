@@ -8370,26 +8370,47 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p id="topic-inference-optimization-4" class="outline-topic"><span>计划复用与 CUDA Graph 重放</span><a href="#course-inference-optimization">回到课首 ↑</a></p>
 
 <details id="chapter-inference-optimization-13" class="outline-chapter" data-keys="">
-<summary><span>13</span><strong>变长注意力的计划更新与工作区寿命</strong><small>规划中</small></summary>
-<p class="chapter-points">同一可执行程序下的不同页表 · 哪些变化要更新元数据、重排任务或重新分配 · 计划构造能否进入捕获 · 多层复用和在途计划并存</p>
+<summary><span>13</span><strong>变长注意力的计划更新与工作区寿命</strong><small>正文</small></summary>
+<p class="chapter-points">因果可见范围与变长任务 · 从 FlashInfer 的网格上限推导 KV 分片 · 页表、任务和归并指针各自的更新条件 · 计划构造与运行分离 · 多层复用与在途工作区</p>
+
+- 正文　[变长注意力为什么需要执行计划](../../book/courses/inference-optimization/graphs/workload.md)
+- 正文　[从 GPU 任务上限推导 KV 分片大小](../../book/courses/inference-optimization/graphs/tiles.md)
+- 正文　[相同的分片任务为什么需要不同的合并表](../../book/courses/inference-optimization/graphs/metadata.md)
+- 正文　[分页地址、执行计划和工作区各自能复用多久](../../book/courses/inference-optimization/graphs/renewal.md)
 
 </details>
 
 <details id="chapter-inference-optimization-14" class="outline-chapter" data-keys="cuda graph">
-<summary><span>14</span><strong>CUDA Graph 的流捕获、实例化与重放</strong><small>规划中</small></summary>
-<p class="chapter-points">一串启动如何成为设备执行图 · 节点参数和地址绑定 · 换存储与改内容的差异 · 实例化、上传和重复提交 · 参数更新与重新捕获的边界</p>
+<summary><span>14</span><strong>CUDA Graph 的流捕获、实例化与重放</strong><small>正文</small></summary>
+<p class="chapter-points">两条 CUDA 流的事件与设备依赖 · 图模板、实例化、上传和启动 · 指针改绑、原地写入与节点参数更新 · 整图更新与重新捕获 · 主机同步和输入刷新</p>
+
+- 正文　[CUDA Graph 怎样从两条流捕获一张依赖图](../../book/courses/inference-optimization/graphs/record.md)
+- 正文　[图实例在重放时读取哪个地址和哪个参数](../../book/courses/inference-optimization/graphs/binding.md)
+- 正文　[什么时候可以更新图参数，什么时候需要新实例](../../book/courses/inference-optimization/graphs/update.md)
+- 正文　[PyTorch 捕获边界内哪些操作能在下一轮生效](../../book/courses/inference-optimization/graphs/host.md)
 
 </details>
 
 <details id="chapter-inference-optimization-15" class="outline-chapter" data-keys="执行重放">
-<summary><span>15</span><strong>整图、分段重放与普通执行的选择</strong><small>规划中</small></summary>
-<p class="chapter-points">捕获安全、动态任务数和图外操作 · 给定输入描述选择执行模式 · 分段间如何传值 · 空闲图、重放次数和提交成本 · 与框架编译分别开关 · 对读 vLLM 和 TensorRT-LLM 的图复用条件</p>
+<summary><span>15</span><strong>整图、分段重放与普通执行的选择</strong><small>正文</small></summary>
+<p class="chapter-points">捕获范围与分段间传值 · 交叉开关 Inductor 与 CUDA Graph · Runtime、Driver 与设备轨迹 · vLLM 和 TensorRT-LLM 的图复用条件 · 配对测量、交互效应与准备成本</p>
+
+- 正文　[整图还是分段，怎样选择 CUDA Graph 的捕获边界](../../book/courses/inference-optimization/graphs/regions.md)
+- 正文　[编译和重放各自改变了哪些启动](../../book/courses/inference-optimization/graphs/variants.md)
+- 正文　[vLLM 与 TensorRT-LLM 如何选择一张可重放的图](../../book/courses/inference-optimization/graphs/engines.md)
+- 正文　[主机少发九次启动，能节省多少时间](../../book/courses/inference-optimization/graphs/payoff.md)
 
 </details>
 
 <details id="chapter-inference-optimization-16" class="outline-chapter" data-keys="">
-<summary><span>16</span><strong>图内存池与输出缓冲的复用条件</strong><small>规划中</small></summary>
-<p class="chapter-points">捕获期间的分配和持久地址 · 输出视图何时失效 · 图间共享内存池的顺序约束 · 高水位、碎片和常驻预算 · 两次重放覆盖前一轮结果的反例</p>
+<summary><span>16</span><strong>图内存池与输出缓冲的复用条件</strong><small>正文</small></summary>
+<p class="chapter-points">词表输出视图与独立快照 · 图私有池的段、块与碎片 · 共享池的重放顺序约束 · 寿命区间、容量下界与常驻预算</p>
+
+- 正文　[把上一轮的输出存进列表，为什么还能读到下一轮的值](../../book/courses/inference-optimization/graphs/ownership.md)
+- 正文　[图内存池为什么要保留已经释放的临时空间](../../book/courses/inference-optimization/graphs/pools.md)
+- 正文　[两张图怎样安全地共用同一块临时空间](../../book/courses/inference-optimization/graphs/sharing.md)
+- 正文　[选择常驻程序时，峰值显存应该怎样算](../../book/courses/inference-optimization/graphs/budget.md)
+- 阶段实践四　[给变长请求安排重放区域和结果缓冲](../../book/courses/inference-optimization/graphs/practice.md)
 
 </details>
 

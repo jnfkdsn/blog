@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-28 推理图编译与运行时执行第 13–16 章
+
+`graphs/report.py` 用标准库复查七份随包数据。设备采集沿用 PyTorch 2.9.0+cu126、Qwen3-1.7B 和 FlashInfer 0.5.2，另有 CUDA 12.4 流捕获与更新实验。vLLM 0.11.2 只运行分派器。
+
 ## 2026-12-28 推理图编译与运行时执行第 8–12 章
 
 `partition/report.py` 和 `partition/plan.py` 用标准库。编译、矩阵模板、Flash 分派和跨进程对照沿用 PyTorch 2.9.0+cu126、Triton 3.5.0。状态验证用第 7 章 Qwen3 输入。容量补齐实验用 SmolLM2-360M、Transformers 5.5.3，单独采集两个进程。

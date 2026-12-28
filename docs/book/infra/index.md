@@ -54,6 +54,8 @@ MoE 从[一次 Top-k 选择](../courses/inference-kernels/moe/routes.md)出发�
 
 [推理图分区与代码生成](../courses/inference-optimization/partition/boundaries.md)从同一份计算的不同切法进入编译器。对照[投影的实现选择](../courses/inference-optimization/partition/selection.md)和[同一份程序内的换核](../courses/inference-optimization/partition/dispatch.md)，再用[不同历史长度的七条请求](../courses/inference-optimization/partition/padding.md)判断是否值得补齐到八条。
 
+[计划复用与 CUDA Graph](../courses/inference-optimization/graphs/workload.md)从一份过期的注意力计划讲到[流捕获](../courses/inference-optimization/graphs/record.md)，再对照[编译与重放](../courses/inference-optimization/graphs/variants.md)和[图内存池](../courses/inference-optimization/graphs/pools.md)。
+
 ## 换一条入口
 
 - **想拆开一层网络**　从[一次前向](../courses/workloads/decoder/forward.md)追踪一行输入。再看[旋转位置嵌入](../courses/language-models/transformer/position.md)怎样改变注意力打分，以及 [RMSNorm](../courses/language-models/transformer/residual.md)怎样调整残差流。

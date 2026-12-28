@@ -222,6 +222,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 运行 `python3 partition/report.py 9 --code` 查阅[调度和生成代码](../courses/inference-optimization/partition/lowering.md)。章号可选 8–12，记录包括[八种切法](../courses/inference-optimization/partition/calibrate.md)、[实现选择](../courses/inference-optimization/partition/selection.md)、[五进程冷启动](../courses/inference-optimization/partition/cold.md)和[七条与八条的配对时间](../courses/inference-optimization/partition/padding.md)，均可用标准库复核。独立实践是[为混合长度的批次选择常驻程序](../courses/inference-optimization/partition/practice.md)。
 
+运行 `python3 graphs/report.py 13` 复算[分页任务与归并范围](../courses/inference-optimization/graphs/metadata.md)。换成 14、15、16 可以对照[图实例的八次读数](../courses/inference-optimization/graphs/binding.md)、[两次采集的重放收益](../courses/inference-optimization/graphs/payoff.md)和[图池快照](../courses/inference-optimization/graphs/pools.md)。[独立实践四](../courses/inference-optimization/graphs/practice.md)要求为变长请求安排重放区域和结果缓冲。
+
 <LabEntry name="inference-optimization" />
 
 ## 编译系统与硬件专题

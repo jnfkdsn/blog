@@ -1,0 +1,130 @@
+{
+  "vllm": "0.11.2",
+  "policy": "FULL_AND_PIECEWISE",
+  "keys": {
+    "PIECEWISE": [
+      [
+        2,
+        false,
+        false
+      ],
+      [
+        4,
+        false,
+        false
+      ],
+      [
+        8,
+        false,
+        false
+      ]
+    ],
+    "FULL": [
+      [
+        2,
+        true,
+        false
+      ],
+      [
+        4,
+        true,
+        false
+      ]
+    ]
+  },
+  "cases": [
+    {
+      "ready": false,
+      "key": [
+        4,
+        true,
+        false
+      ],
+      "cascade": false,
+      "mode": "NONE",
+      "used": null
+    },
+    {
+      "ready": true,
+      "key": [
+        4,
+        true,
+        false
+      ],
+      "cascade": false,
+      "mode": "FULL",
+      "used": [
+        4,
+        true,
+        false
+      ]
+    },
+    {
+      "ready": true,
+      "key": [
+        4,
+        false,
+        false
+      ],
+      "cascade": false,
+      "mode": "PIECEWISE",
+      "used": [
+        4,
+        false,
+        false
+      ]
+    },
+    {
+      "ready": true,
+      "key": [
+        4,
+        true,
+        false
+      ],
+      "cascade": true,
+      "mode": "PIECEWISE",
+      "used": [
+        4,
+        false,
+        false
+      ]
+    },
+    {
+      "ready": true,
+      "key": [
+        8,
+        false,
+        false
+      ],
+      "cascade": false,
+      "mode": "PIECEWISE",
+      "used": [
+        8,
+        false,
+        false
+      ]
+    },
+    {
+      "ready": true,
+      "key": [
+        5,
+        false,
+        false
+      ],
+      "cascade": false,
+      "mode": "NONE",
+      "used": null
+    },
+    {
+      "ready": true,
+      "key": [
+        4,
+        true,
+        true
+      ],
+      "cascade": false,
+      "mode": "NONE",
+      "used": null
+    }
+  ]
+}

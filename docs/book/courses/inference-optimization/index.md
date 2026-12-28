@@ -39,9 +39,19 @@ description: 从一次前向的输入、状态更新和设备执行出发，研�
 - [分桶与特化](./partition/buckets.md)　推导常驻方案，用同一套真实权重的两组首层输入检验给七条请求补一条是否合算。再用[逐组计时记录](./partition/holdout.md)比较典型收益与累计费用。
 - [选做实现](./partition/practice.md#亲手改写捕获或分区逻辑)　有 GPU 可以改变归一化程序的分区。只用 CPU 也可以改写停止条件，检查同一份程序在多次调用中怎样复用。
 
+## 一次捕获能安全地重放多少次
+
+第 13–16 章把主机发起的操作记录为 CUDA Graph。先看一个看似不可能的组合。两批请求使用同一份编译程序、同样的设备网格，连计划描述都逐项相同，却必须更新工作区中的两张表。
+
+- [变长注意力的计划](./graphs/workload.md)　从四行查询算出任务和归并范围，辨认一份计划中哪些部分过期了。
+- [流捕获和重放](./graphs/record.md)　从两条流画出依赖，分别改写输入、改绑指针和更新图实例。
+- [重放区域](./graphs/regions.md)　把编译和重放分开测量，比较[两个引擎的复用条件](./graphs/engines.md)。
+- [输出与内存池](./graphs/ownership.md)　追查一份被覆盖的预测，再给两张图安排临时空间。
+- [独立实践](./graphs/practice.md)　新的请求组合里多了一个主机分支和一个迟到的读者。请为它们重新安排设备执行。
+
 ## 对照同一份实验
 
-[下载实验包](../../labs/index.md#inference-optimization)，解压后进入 `examples/inference-optimization`。运行 `python3 read.py` 核对输入和输出，`python3 read.py boundary` 检查采样分界，`python3 read.py reorder` 核对请求重排，`python3 read.py state` 比较历史，`python3 read.py trace` 回查设备记录。运行 `python3 capture/report.py 4 --fx` 查对实际图，把章号换成 5、6 或 7 查看对应证据。`python3 partition/report.py 9 --code` 显示生成程序，章号可选 8 至 12。这些命令只用 Python 标准库。[实验说明](../../../../examples/inference-optimization/README.md)另列真实权重与 GPU 复采条件。
+[下载实验包](../../labs/index.md#inference-optimization)，解压后进入 `examples/inference-optimization`。运行 `python3 read.py` 核对输入和输出，`python3 read.py boundary` 检查采样分界，`python3 read.py reorder` 核对请求重排，`python3 read.py state` 比较历史，`python3 read.py trace` 回查设备记录。运行 `python3 capture/report.py 4 --fx` 查对实际图，把章号换成 5、6 或 7 查看对应证据。`python3 partition/report.py 9 --code` 显示生成程序，章号可选 8 至 12。`python3 graphs/report.py 13` 可以复算分页计划，换成 14 至 16 则查看重放、计时和内存池。这些命令只用 Python 标准库。[实验说明](../../../../examples/inference-optimization/README.md)另列真实权重与 GPU 复采条件。
 
 ## 按章阅读
 
@@ -141,5 +151,37 @@ description: 从一次前向的输入、状态更新和设备执行出发，研�
 - [第 12 章 · 4　七条请求补到八条，少一次合并能省时间吗](./partition/padding.md)　在 SmolLM2 首层改变批次容量，检查 GQA 分派、有效输出、占位行隔离、历史写入与配对时间。
 - [第 12 章 · 5　用未参与拟合的历史长度检验分派收益](./partition/holdout.md)　对照按行数和历史长度预测的误差，在变体建造费和负载漂移下计算选错方案的损失。
 - [阶段实践三　为混合长度的解码批次选择常驻程序](./partition/practice.md)　独立审查一项变体部署提案，结合图边界、跨轮写入和负载漂移提交能被复核的选型依据。
+
+### 计划复用与 CUDA Graph 重放
+
+
+<!-- chapter 13 变长注意力的计划更新与工作区寿命 -->
+
+- [第 13 章 · 1　变长注意力为什么需要执行计划](./graphs/workload.md)　从同为四行的两批因果查询推导可见区间，用旧计划重放的错误定位缺少的输入信息。
+- [第 13 章 · 2　从 GPU 任务上限推导 KV 分片大小](./graphs/tiles.md)　从任务数约束推导分页分片宽度，解释固定启动网格怎样处理不同长度的注意力任务。
+- [第 13 章 · 3　相同的分片任务为什么需要不同的合并表](./graphs/metadata.md)　沿着四行查询计算归并区间，再从 FlashInfer 工作区实际读出任务号、行边界与偏移。
+- [第 13 章 · 4　分页地址、执行计划和工作区各自能复用多久](./graphs/renewal.md)　用页面迁移、请求换行与容量不足三种变化，判断哪些内容需要刷新，什么时候必须停止复用。
+
+<!-- chapter 14 CUDA Graph 的流捕获、实例化与重放 -->
+
+- [第 14 章 · 1　CUDA Graph 怎样从两条流捕获一张依赖图](./graphs/record.md)　把两条 CUDA 流上的事件次序画成四个内核节点，区分依赖、调度和流捕获。
+- [第 14 章 · 2　图实例在重放时读取哪个地址和哪个参数](./graphs/binding.md)　从输出哨兵区分图的定义、实例化、上传与执行，逐次检查按值参数和指针参数。
+- [第 14 章 · 3　什么时候可以更新图参数，什么时候需要新实例](./graphs/update.md)　实际更新一个内核节点，再尝试改变拓扑。观察原始图、已更新实例和失败后的旧实例各自保留什么。
+- [第 14 章 · 4　PyTorch 捕获边界内哪些操作能在下一轮生效](./graphs/host.md)　从一次捕获失败追到真实 Qwen3 前向，辨认预热、静态输入刷新、标量同步和图外控制流。
+
+<!-- chapter 15 整图、分段重放与普通执行的选择 -->
+
+- [第 15 章 · 1　整图还是分段，怎样选择 CUDA Graph 的捕获边界](./graphs/regions.md)　如何决定一次推理中哪些操作可以一起重放，哪些应当留在图外，以及怎样让前一段的输出抵达下一段。
+- [第 15 章 · 2　编译和重放各自改变了哪些启动](./graphs/variants.md)　在同一份 Qwen3 输入上分别开关 Inductor 和 CUDA Graph，对照编译图、主机调用和设备内核。
+- [第 15 章 · 3　vLLM 与 TensorRT-LLM 如何选择一张可重放的图](./graphs/engines.md)　用 vLLM 0.11.2 的实际分派器和 TensorRT-LLM 的图键，解释相同批量为何可能需要不同的重放路径。
+- [第 15 章 · 4　主机少发九次启动，能节省多少时间](./graphs/payoff.md)　从 Qwen3 末段的配对测量估计重放的边际收益，分开输入切换、计算实现、稳态时间与捕获费用。
+
+<!-- chapter 16 图内存池与输出缓冲的复用条件 -->
+
+- [第 16 章 · 1　把上一轮的输出存进列表，为什么还能读到下一轮的值](./graphs/ownership.md)　观察真实 Qwen3 的两轮输出，区分张量对象的寿命、存储地址的寿命与一次预测结果的有效期。
+- [第 16 章 · 2　图内存池为什么要保留已经释放的临时空间](./graphs/pools.md)　从临时张量消失后的分配器快照，解释 PyTorch 的图私有内存池如何为未来重放保留地址。
+- [第 16 章 · 3　两张图怎样安全地共用同一块临时空间](./graphs/sharing.md)　从两个程序的同址临时结果解释图池共享的顺序条件，区分捕获次序、输出保护和多流并发。
+- [第 16 章 · 4　选择常驻程序时，峰值显存应该怎样算](./graphs/budget.md)　用生命周期、连续地址分配和保留段三个层次修正程序常驻预算，推导给定重放次序下的内存下界。
+- [阶段实践四　给变长请求安排重放区域和结果缓冲](./graphs/practice.md)　为一组从未出现的请求安排分页任务、重放区域和输出存储，给出能否复用的证据并独立改写一次程序。
 
 <!-- /chapters -->

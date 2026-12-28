@@ -1,4 +1,4 @@
-# 推理图编译与运行时执行 · 第 1–12 章
+# 推理图编译与运行时执行 · 第 1–16 章
 
 解压后进入 `examples/inference-optimization`。以下命令只使用 Python 3.10+ 标准库，读取同一份两轮运行记录及配套对照。
 
@@ -42,6 +42,19 @@
 第 9 章另附一次独立进程的[分区复测](results/partition/recut.json)。第 10 章在 CPU 调用 vLLM 的分组与换序函数，实际模型的换序对照来自 `read.py reorder`。这两项记录可以对照行指针，采集时各自独立。
 
 [plan.py](partition/plan.py) 另含小规模精确算法与穷举对照。运行 `python3 partition/check_plan.py`，从返回路径和分派重算费用并检查一次性迭代器。链上费用取自实际测量，分桶与显存例的价格为合成值。留出检验只用实测配对差，部署费和负载权重是假设。独立实践见[混合长度的常驻程序](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/partition/practice.html)。
+
+## 第 13–16 章的计划更新与重放
+
+按章查看实测记录。省略章号会依次运行四项。加 `--code` 查看主机启动、设备网格和内存块，加 `--dir` 可指定放齐相应 JSON 文件的目录。
+
+| 阅读位置 | 离线命令 | 核对对象 |
+|---|---|---|
+| [变长注意力](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/graphs/workload.html) | `python3 graphs/report.py 13` | 按页数枚举片宽，重建任务、有效位与归并表，比较过期计划与更新后的误差 |
+| [流捕获](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/graphs/record.html) | `python3 graphs/report.py 14` | 两流依赖、八次读数、捕获错误、未刷新取行表的预测 |
+| [编译与重放](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/graphs/variants.html) | `python3 graphs/report.py 15 --code` | 分派键、五条路径、两个进程的逐组差和两种收益之差 |
+| [图内存池](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/graphs/pools.html) | `python3 graphs/report.py 16 --code` | 输出视图、两种池、六个时点的段与块 |
+
+[独立实践四](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/graphs/practice.html)可以只用标准库尝试新计划的边界条件，或另写一个 GPU 程序改动捕获区域。离线命令读的是随包数据，不能用来判断自己的设备快慢。
 
 ## 第 1–3 章的随包设备数据
 
@@ -172,3 +185,37 @@ FIRST_ROW=100 RUN_DIR="$RUN_DIR/second" python partition/padding.py
 ```
 
 每个长度分别记录七条和八条的只读设备轨迹，另采普通调用、图重放、末项 K/V 更新后调用的配对时间。每项 32 对，每次 100 轮。先核对前七条、独立占位行和后继读取，再比较时间。轨迹、缓存、模型权重和机器特定的生成模块只保存在本地。
+
+## 可选的第 13–16 章重新采集
+
+[重放专题](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/graphs/workload.html)沿用上述 `pages-gpu` 环境。随包记录来自 24 个 SM 的 RTX 4060 Laptop GPU，PyTorch 2.9.0+cu126、FlashInfer 0.5.2 的 FA2 后端、原生缓存分配器，CUDA C++ 程序单独用 CUDA Toolkit 12.4 编译。使用支持 CUDA 活动采集的 profiler。下面从本课实验根目录开始，使用独立的空目录。切换显卡时需要重新确认任务容量、阈值和编译目标。
+
+```bash
+export RUN_DIR="$(mktemp -d)"
+echo "$RUN_DIR"
+export TORCHINDUCTOR_COMPILE_THREADS=1
+export TORCHINDUCTOR_CACHE_DIR="$RUN_DIR/inductor"
+export TRITON_CACHE_DIR="$RUN_DIR/triton"
+
+# 无需模型
+python graphs/schedule.py
+nvcc -std=c++17 -arch=sm_89 graphs/binding.cu -o "$RUN_DIR/binding"
+"$RUN_DIR/binding" > "$RUN_DIR/binding.json"
+python graphs/unsafe.py
+python graphs/pools.py
+python3 graphs/report.py 13 --dir "$RUN_DIR"
+```
+
+`schedule.py` 解读固定版本的私有工作区格式，含一次故意保留旧计划的执行，以及一次建表失败后不再重放的试验。离线推导固定两个请求、每请求一个查询块和页宽 16，从记录读出 SM 数并推算分片上限。原卡每头六个位置，强制每片 16 页会需要 18 个位置。在 72 个或更多 SM 的设备上，18 个位置可能放得下，脚本会从 16 页向下找真正超出容量的片宽。复采限 FlashInfer 0.5.2，换设备还要核验所选后端、误差与工作区布局。`unsafe.py` 在独立进程内触发并检查预期的错误，不要把它放进服务进程。`pools.py` 只观察自己创建的池，快照中的段大小不保证跨环境相同。
+
+下面的分派试验直接调用 vLLM 0.11.2 的 Python 类，构造最小配置，无需加载模型或启动服务。两次 `modes.py` 运行则需要按第 1–3 章设置 `Q3` 和 `XFER`，使用相同的本地 Qwen3-1.7B 权重和推理原理实验。每次在新进程里采集，第二次只把结果 JSON 作为 `repeat.json` 放进同一份报告。模型加载、预热和轨迹采集均在计时外。
+
+```bash
+python graphs/dispatch.py
+python graphs/modes.py
+RUN_DIR="$RUN_DIR/repeat" python graphs/modes.py
+cp "$RUN_DIR/repeat/modes.json" "$RUN_DIR/repeat.json"
+python3 graphs/report.py --dir "$RUN_DIR"
+```
+
+`modes.json` 和 `repeat.json` 中的每对时间依次为 CUDA 事件间隔和主机等待完成的墙钟时间，均按组除以调用次数，单位为微秒。采集脚本保留原始轨迹在本地，随包 JSON 只列与比较有关的活动。跨设备、软件版本或输入重新测量时应重新检查数值与路径，不能把两次物理采集当作固定答案。

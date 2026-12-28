@@ -1,0 +1,280 @@
+{
+  "env": {
+    "torch": "2.9.0+cu126",
+    "commit": "0fabc3ba44823f257e70ce397d989c8de5e362c1",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "sms": 24
+  },
+  "data": {
+    "private": {
+      "same_temp": false,
+      "readings": {
+        "view": [
+          20.0,
+          20.0,
+          20.0
+        ],
+        "copy": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "other": [
+          24.0,
+          24.0,
+          24.0
+        ]
+      },
+      "first": [
+        [
+          [
+            "inactive",
+            4194304,
+            4194304
+          ],
+          [
+            "active_allocated",
+            4194304,
+            4194304
+          ],
+          [
+            "inactive",
+            12582912,
+            0
+          ]
+        ]
+      ],
+      "second": [
+        [
+          [
+            "inactive",
+            4194304,
+            4194304
+          ],
+          [
+            "active_allocated",
+            4194304,
+            4194304
+          ],
+          [
+            "inactive",
+            12582912,
+            0
+          ]
+        ],
+        [
+          [
+            "inactive",
+            4194304,
+            4194304
+          ],
+          [
+            "active_allocated",
+            4194304,
+            4194304
+          ],
+          [
+            "inactive",
+            12582912,
+            0
+          ]
+        ]
+      ],
+      "outputs": [
+        [
+          [
+            "inactive",
+            4194304,
+            4194304
+          ],
+          [
+            "active_allocated",
+            4194304,
+            4194304
+          ],
+          [
+            "inactive",
+            12582912,
+            0
+          ]
+        ],
+        [
+          [
+            "inactive",
+            4194304,
+            4194304
+          ],
+          [
+            "active_allocated",
+            4194304,
+            4194304
+          ],
+          [
+            "inactive",
+            12582912,
+            0
+          ]
+        ]
+      ],
+      "last_view": [
+        [
+          [
+            "inactive",
+            4194304,
+            4194304
+          ],
+          [
+            "active_allocated",
+            4194304,
+            4194304
+          ],
+          [
+            "inactive",
+            12582912,
+            0
+          ]
+        ],
+        [
+          [
+            "inactive",
+            20971520,
+            4194304
+          ]
+        ]
+      ],
+      "released": [
+        [
+          [
+            "inactive",
+            20971520,
+            4194304
+          ]
+        ],
+        [
+          [
+            "inactive",
+            20971520,
+            4194304
+          ]
+        ]
+      ],
+      "trimmed": []
+    },
+    "shared": {
+      "same_temp": true,
+      "readings": {
+        "view": [
+          20.0,
+          20.0,
+          20.0
+        ],
+        "copy": [
+          10.0,
+          10.0,
+          10.0
+        ],
+        "other": [
+          24.0,
+          24.0,
+          24.0
+        ]
+      },
+      "first": [
+        [
+          [
+            "inactive",
+            4194304,
+            4194304
+          ],
+          [
+            "active_allocated",
+            4194304,
+            4194304
+          ],
+          [
+            "inactive",
+            12582912,
+            0
+          ]
+        ]
+      ],
+      "second": [
+        [
+          [
+            "inactive",
+            4194304,
+            4194304
+          ],
+          [
+            "active_allocated",
+            4194304,
+            4194304
+          ],
+          [
+            "active_allocated",
+            4194304,
+            4194304
+          ],
+          [
+            "inactive",
+            8388608,
+            0
+          ]
+        ]
+      ],
+      "outputs": [
+        [
+          [
+            "inactive",
+            4194304,
+            4194304
+          ],
+          [
+            "active_allocated",
+            4194304,
+            4194304
+          ],
+          [
+            "active_allocated",
+            4194304,
+            4194304
+          ],
+          [
+            "inactive",
+            8388608,
+            0
+          ]
+        ]
+      ],
+      "last_view": [
+        [
+          [
+            "inactive",
+            4194304,
+            4194304
+          ],
+          [
+            "active_allocated",
+            4194304,
+            4194304
+          ],
+          [
+            "inactive",
+            12582912,
+            4194304
+          ]
+        ]
+      ],
+      "released": [
+        [
+          [
+            "inactive",
+            20971520,
+            4194304
+          ]
+        ]
+      ],
+      "trimmed": []
+    }
+  }
+}
