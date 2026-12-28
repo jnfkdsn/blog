@@ -96,6 +96,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 第 45–50 章的[结构化调度与依赖](../../../examples/mlir/tensor-compiler/scheduling/README.md)沿用同一份调用者。先复现[覆盖完整却读早了一步的分块](../courses/mlir/scheduling/blocking.md)，再为已有操作[实现分块接口](../courses/mlir/scheduling/model.md)，用[调度扩展](../courses/mlir/scheduling/extension.md)比较两条生成路径。最后独立[为多出口程序选择调度](../courses/mlir/scheduling/practice.md)。
 
+第 51–53 章的[向量语义与目标选择](../../../examples/mlir/tensor-compiler/vectors/README.md)将[带掩码的收缩](../courses/mlir/vectors/selection.md)接回原矩阵调用者。另用同一段逐项计算[区分显式和自动向量化](../courses/mlir/vectors/controls.md)，比较[四版原生调用](../courses/mlir/vectors/measure.md)，再独立[处理三点求和的边界](../courses/mlir/vectors/practice.md)。
+
 ## 模型与执行
 
 ### AI 编译通用原理 {#principles}

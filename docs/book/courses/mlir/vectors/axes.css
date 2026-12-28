@@ -1,0 +1,26 @@
+@import '../scheduling/board.css';
+
+.bench .arrays{display:flex; flex-wrap:wrap; gap:.45rem 1rem; align-items:flex-start; margin:.65rem 0}
+.bench .arrays > div{flex:1 1 7.35rem; min-width:0}
+.bench .arrays .large{flex-basis:12rem}
+.bench .arrays .slim{flex:0 0 4rem}
+.bench .matrix{display:grid;gap:3px;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin:.32rem 0}
+.bench .matrix > span{padding:.18rem 0;text-align:center; font:500 .88rem/1.5 var(--vp-font-family-mono);border-radius:4px; background:var(--vp-c-bg); border:1px solid var(--vp-c-divider)}
+.bench .matrix .hit,.bench .hit{background:var(--vp-c-brand-soft);color:var(--tone);border-color:currentColor}
+.bench .matrix .off{background:none; color:var(--vp-c-text-2);border:1px dashed var(--vp-c-divider)}
+.bench .matrix .alt{background:var(--vp-c-warning-soft);color:var(--vp-c-warning-1);border:1px dashed currentColor}
+.bench .matrix .selected{outline:2px solid currentColor;outline-offset:-2px;font-weight:750}
+.bench .matrix > button{display:grid;place-items:center;min-width:0;padding:0 .1rem}
+.bench .stretch input{flex:1}
+.bench .ribbon{display:flex;gap:.22rem;align-items:center;flex-wrap:wrap}
+.bench .ribbon span{padding:.22rem .48rem;border-radius:.3rem;font-size:.88rem}
+.bench .arithmetic{font-variant-numeric:tabular-nums;font-size:1.05rem;overflow-wrap:anywhere}
+.bench .bar button{min-height:40px}
+@media (max-width:500px) {.bench .bar{gap:.4rem}.bench .bar button{font-size:.9rem}}
+
+.bench select{border:1px solid var(--vp-c-divider);background:var(--vp-c-bg);border-radius:6px;padding:.35rem .5rem;min-width:6.5rem;cursor:pointer;appearance:auto;color:var(--vp-c-text-1)}
+.bench .sample{font-variant-numeric:tabular-nums; padding:.35rem 0 .55rem}
+.bench .axis{height:1rem;background:var(--vp-c-default-soft);margin:.25rem .45rem;position:relative}
+.bench .axis .amount{height:100%;background:var(--vp-c-brand-soft);border-right:2px solid var(--tone)}
+.bench .axis i{display:block;position:absolute;top:50%;height:.42rem;width:.42rem;border-radius:50%;background:var(--tone);opacity:.55;transform:translate(-50%,-50%)}
+.bench .axis i.chosen{opacity:1;border:1px solid var(--vp-c-bg);height:.76rem;width:.76rem;background:var(--vp-c-warning-1);border-radius:2px}

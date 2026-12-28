@@ -2767,24 +2767,46 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-mlir-9" class="outline-topic"><span>向量语义与目标选择</span><a href="#course-mlir">回到课首 ↑</a></p>
 
 <details id="chapter-mlir-51" class="outline-chapter" data-keys="">
-<summary><span>51</span><strong>多维向量的值与边界</strong><small>可参阅</small></summary>
-<p class="chapter-points">从张量片段到 Vector 值 · transfer 的映射、降秩、广播和填充 · 哪些元素需要掩码 · 末次读写与标量余块的对应 · 不得改变未覆盖输出</p>
+<summary><span>51</span><strong>多维向量的值与边界</strong><small>正文</small></summary>
+<p class="chapter-points">从分块结果到带坐标的 Vector 值 · 传送映射、降秩、广播和填充 · 换轴前后的读写掩码 · 有效输出与余块覆盖</p>
+
+- 正文　[多维向量的元素次序与形状变换](../../book/courses/mlir/vectors/values.md)
+- 正文　[向量传送的起点、置换与广播](../../book/courses/mlir/vectors/transfer.md)
+- 正文　[边界、填充值与掩码的坐标系](../../book/courses/mlir/vectors/mask.md)
+- 正文　[把带列偏置的尾块变成固定形状的向量](../../book/courses/mlir/vectors/bias.md)
+- 正文　[向量主循环与标量余块的覆盖证明](../../book/courses/mlir/vectors/remainder.md)
 
 参阅　[向量值与元素组织](../../notes/compile/mlir/dialects/vector/values.md) · [Transfer、Mask 与边界](../../notes/compile/mlir/dialects/vector/transfer_mask.md)
 
 </details>
 
 <details id="chapter-mlir-52" class="outline-chapter" data-keys="">
-<summary><span>52</span><strong>向量运算的目标选择</strong><small>可参阅</small></summary>
-<p class="chapter-points">由结构化计算形成向量收缩与归约 · 重结合、累加顺序和特殊值 · 高维向量拆分、转置与逐元素降低 · 多个可用目标模式、适用条件与失败路径</p>
+<summary><span>52</span><strong>向量收缩的分解与数值语义</strong><small>正文</small></summary>
+<p class="chapter-points">把乘积坐标折叠回收缩 · 点积和外积的次序、掩码与复用 · 匹配失败和通用拆分 · 结合顺序、舍入与特殊值 · 高维操作的逐行降低与访存</p>
 
-参阅　[向量化与目标降低](../../notes/compile/mlir/compiler/optimization/vectorization.md) · [归约、收缩与目标形态](../../notes/compile/mlir/dialects/vector/reduction_contract.md) · [调度选择与性能解释](../../notes/compile/mlir/compiler/optimization/performance.md)
+- 正文　[矩阵乘法向量化后的乘积与归约轴](../../book/courses/mlir/vectors/products.md)
+- 正文　[从逐元素乘法恢复 vector.contract](../../book/courses/mlir/vectors/contract.md)
+- 正文　[点积与外积的累加次序和数据复用](../../book/courses/mlir/vectors/paths.md)
+- 正文　[收缩降低的模式选择与逐维回退](../../book/courses/mlir/vectors/selection.md)
+- 正文　[浮点归约的次序与乘加的舍入次数](../../book/courses/mlir/vectors/rounding.md)
+- 正文　[从向量外积到行操作和实际访存](../../book/courses/mlir/vectors/lowering.md)
+
+参阅　[向量化与目标降低](../../notes/compile/mlir/compiler/optimization/vectorization.md) · [归约、收缩与目标形态](../../notes/compile/mlir/dialects/vector/reduction_contract.md)
 
 </details>
 
 <details id="chapter-mlir-53" class="outline-chapter" data-keys="向量降低">
-<summary><span>53</span><strong>从向量 IR 到机器指令的归因</strong><small>规划中</small></summary>
-<p class="chapter-points">在一个固定目标上比较标量循环、向量路径和尾部实现 · 沿 LLVM 方言、LLVM IR 与汇编找出第一次差异 · 区分编译器生成向量与后端再次向量化 · 检查尾部哨兵值和可见输出 · 固定调用成本与测量范围，再解释性能</p>
+<summary><span>53</span><strong>从向量 IR 到机器指令的归因</strong><small>正文</small></summary>
+<p class="chapter-points">从同一标量程序定位自动向量化 · 比较两种显式路径与目标特性 · 区分生成的循环与可执行路径 · 用错位、保护页和同入口测量核对目标选择</p>
+
+- 正文　[怎样区分显式向量化与 LLVM 自动向量化](../../book/courses/mlir/vectors/controls.md)
+- 正文　[LLVM 循环向量化的运行时检查与余数](../../book/courses/mlir/vectors/automatic.md)
+- 正文　[掩码访存在两种 x86 目标上的指令选择](../../book/courses/mlir/vectors/machine.md)
+- 正文　[尾部的动态路径、哨兵与保护页](../../book/courses/mlir/vectors/bounds.md)
+- 正文　[同一计算的四组实测与性能归因](../../book/courses/mlir/vectors/measure.md)
+- 正文　[独立实践　为相邻元素计算选择向量化方案](../../book/courses/mlir/vectors/practice.md)
+
+参阅　[调度选择与性能解释](../../notes/compile/mlir/compiler/optimization/performance.md)
 
 </details>
 

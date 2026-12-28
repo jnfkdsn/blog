@@ -1,0 +1,6 @@
+scalar: (no vectorization remark)
+auto: remark: <unknown>:0:0: vectorized loop (vectorization width: 4, interleaved count: 2)
+remark: <unknown>:0:0: vectorized loop (vectorization width: 4, interleaved count: 2)
+masked: (no vectorization remark)
+split: remark: <unknown>:0:0: vectorized loop (vectorization width: 4, interleaved count: 2)
+remark: <unknown>:0:0: vectorized loop (vectorization width: 4, interleaved count: 2)

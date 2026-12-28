@@ -34,6 +34,7 @@
       "mlir/tensor-compiler/structured",
       "mlir/tensor-compiler/buffers",
       "mlir/tensor-compiler/scheduling",
+      "mlir/tensor-compiler/vectors",
       "mlir/bufferization",
       "traditional/toycc/__init__.py",
       "traditional/toycc/frontend",
@@ -90,6 +91,12 @@
         "folder": "mlir/tensor-compiler/scheduling",
         "command": "python3 check.py",
         "expect": "定位分块后的错序读取。按手册设置 LLVM 后加 --build --compare，构建分块模型和 Transform 扩展，比较不同调度生成的程序与实调记录。"
+      },
+      {
+        "title": "第 51–53 章 · 向量语义与目标选择",
+        "folder": "mlir/tensor-compiler/vectors",
+        "command": "python3 check.py",
+        "expect": "核对掩码、归约次序与向量化报告。用 python3 medians.py 复算四版时间。按手册加 --build --compare，重建并实调通用 x86-64 版本。"
       }
     ],
     "command": "mlir-opt results/choose.mlir --convert-scf-to-cf",

@@ -8,7 +8,7 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 
 读到 `%c = linalg.matmul …`，能认出这里在做矩阵乘法。若把它展开为循环，就能逐项追查谁读了哪个地址。想写一个只交换循环次序的变换，希望看见循环。想把小块矩阵乘法交给专用指令，又希望一眼认出那块计算。MLIR 允许我们把两者留在同一段程序里。
 
-[MLIR 实验包](../../labs/index.md#mlir)收录了第 1–50 章的输入、C++ 工具与共用的传统编译器前端。还没有安装工具链，也可以先对照变换前后的文本。
+[MLIR 实验包](../../labs/index.md#mlir)收录了第 1–53 章的输入、C++ 工具与共用的传统编译器前端。还没有安装工具链，也可以先对照变换前后的文本。
 
 第一组章节先从读懂这种表示走到自己构造它。前四章需要知道什么是函数、分支和循环。还不熟悉控制流图，可以先读[从表达式到控制流图](../traditional-compiler/control-flow/expressions.md)。第八章接着[传统课的语法树](../traditional-compiler/control-flow/from-tree.md)来写生成器。
 
@@ -25,6 +25,8 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 第 38–44 章沿用这两个入口。从[矩阵的一个坐标](./buffers/address.md)出发，看[两次复制各自保留了什么](./buffers/copies.md)，再替第 19 章的操作[实现缓冲化](./buffers/model.md)。遇到传参或释放问题，可以对照[调用者与被调者的分工](./buffers/returned.md)和[两次原生调用](./buffers/host.md)。最后独立设计一条[写入指定窗口的接口](./buffers/practice.md)。
 
 第 45–50 章从两条路径重新进入调度。显式循环上，先找出[哪次读必须等待](./scheduling/relations.md)，再解释[两行三列的分块为什么算错](./scheduling/blocking.md)。结构化程序上，从[右下角两项结果](./scheduling/contraction.md)推回归约域，写[分块模型](./scheduling/model.md)与[调度扩展](./scheduling/extension.md)，用第 44 章的调用者[比较生成结果](./scheduling/compare.md)。
+
+第 51–53 章沿用那份[分块程序](../../../../examples/mlir/tensor-compiler/scheduling/results/tile.mlir)。先把矩阵的[最后一个块](./vectors/bias.md)读成向量，再看[同一批乘积](./vectors/products.md)能怎样安排成点积或外积。最后用[四条编译路径](./vectors/controls.md)查明谁生成了向量循环，[哪些指令真正会执行](./vectors/bounds.md)。
 
 <!-- chapters -->
 
@@ -376,6 +378,35 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 - [第 50 章 · 5　同一调用者下比较直接 Pass、调度脚本与融合](./scheduling/compare.md)　用同源程序和相同宿主分离控制方式、表示变化与计算位置，解释正确结果之外的资源差异。
 - [第 50 章 · 6　独立实践　为多出口程序设计一项有条件的调度](./scheduling/practice.md)　在不依赖函数名的前提下选择生产者，保留外部结果，给出拒绝依据并验证两条实际路径。
 
+## 向量语义与目标选择
+
+
+<!-- chapter 51 多维向量的值与边界 -->
+
+- [第 51 章 · 1　多维向量的元素次序与形状变换](./vectors/values.md)　沿同一个元素比较 shape_cast 和 transpose，再追到 LLVM 的数组与一维向量。
+- [第 51 章 · 2　向量传送的起点、置换与广播](./vectors/transfer.md)　从 transfer_read 的结果坐标反推来源，分清固定一行、换轴和重复取值。
+- [第 51 章 · 3　边界、填充值与掩码的坐标系](./vectors/mask.md)　让转置前后的形状不同，追踪掩码控制的读取与写回，判断哪些维度仍需界内保证。
+- [第 51 章 · 4　把带列偏置的尾块变成固定形状的向量](./vectors/bias.md)　从第 50 章的双出口程序出发，解释两个读掩码、一次全宽加法和受限写入。
+- [第 51 章 · 5　向量主循环与标量余块的覆盖证明](./vectors/remainder.md)　比较每块带掩码和分离余块两种实现，分别检查读写范围、零长度和末次迭代。
+
+<!-- chapter 52 向量收缩的分解与数值语义 -->
+
+- [第 52 章 · 1　矩阵乘法向量化后的乘积与归约轴](./vectors/products.md)　从一块 2×3 输出推到 2×3×4 个乘积位置，解释三种输入形状和空归约。
+- [第 52 章 · 2　从逐元素乘法恢复 vector.contract](./vectors/contract.md)　用索引映射吸收两次广播和一次换轴，比较先后次序不同的两条改写路径。
+- [第 52 章 · 3　点积与外积的累加次序和数据复用](./vectors/paths.md)　以相同的标量贡献推导两种计算顺序，比较部分和、取数方向和掩码切法。
+- [第 52 章 · 4　收缩降低的模式选择与逐维回退](./vectors/selection.md)　沿固定版源码定位专用模式的拒绝和通用路径的接手，解释相同的点积形态。
+- [第 52 章 · 5　浮点归约的次序与乘加的舍入次数](./vectors/rounding.md)　分别改变加法的结合方式和一次乘加的舍入位置，用可精确构造的输入区分两种变化。
+- [第 52 章 · 6　从向量外积到行操作和实际访存](./vectors/lowering.md)　将外积分解成广播、逐行计算与条件选择，追踪高维传送降低，核对两个返回接口。
+
+<!-- chapter 53 从向量 IR 到机器指令的归因 -->
+
+- [第 53 章 · 1　怎样区分显式向量化与 LLVM 自动向量化](./vectors/controls.md)　用同一段计算构造四条路径，固定中端与后端条件，沿 C 调用入口取证。
+- [第 53 章 · 2　LLVM 循环向量化的运行时检查与余数](./vectors/automatic.md)　从两份相同的 LLVM 输入追到两组四路运算，推导向量入口条件和标量收尾。
+- [第 53 章 · 3　掩码访存在两种 x86 目标上的指令选择](./vectors/machine.md)　沿一条带掩码的传送走到测试与分支，再用同一份 LLVM IR 生成带掩码寄存器的代码。
+- [第 53 章 · 4　尾部的动态路径、哨兵与保护页](./vectors/bounds.md)　证明余块内部的一段向量代码不会执行，分别检查越界写和超出末端的读取。
+- [第 53 章 · 5　同一计算的四组实测与性能归因](./vectors/measure.md)　用完整轮次比较小输入、整块、尾部和大工作集，判断实测能支持哪些原因。
+- [第 53 章 · 6　独立实践　为相邻元素计算选择向量化方案](./vectors/practice.md)　改变输出区间与输入需求，在固定目标上实现两种策略，解释一处边界和一条机器路径。
+
 <!-- /chapters -->
 
 [随文工程](../../../../examples/mlir/ir-construction/README.md)包含构造程序、输入和输出。把一处赋值改为局部声明，观察生成器把哪个值交给后面的调用。再对照[词法作用域和求值](../programming-languages/evaluation.md)，就能把选择声明与选择路径这两步分开。
@@ -386,6 +417,6 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 
 [第 19 章的两个条件执行函数](./dialect/region-edges.md)留下了一次本可消去的比较。沿[第 23 章的回边](./analysis/lattice.md)看事实怎样变化，再到[第 26 章](./analysis/proof.md)判断哪一次比较可以替换。想弄清为什么有的优化只在展开以后发生，可以直接对照[两种表示上的求解](./analysis/lowering.md)。
 
-可以先[为多出口程序设计一项有条件的调度](./scheduling/practice.md)。后续研究向量表示与目标代码时，保留[同一份分块程序](../../../../examples/mlir/tensor-compiler/scheduling/results/tile.mlir)作对照。[全书目录](../../compiler/curriculum.md#course-mlir)列出了详细分章。
+可以先[为多出口程序设计一项有条件的调度](./scheduling/practice.md)。想自己验证一项目标选择，可以[为相邻元素求和设计两种向量化实现](./vectors/practice.md)。[全书目录](../../compiler/curriculum.md#course-mlir)列出了详细分章。
 
 要查一种机制，可以直接看[内存与效果](../../../notes/compile/mlir/core/effects.md)、[条件循环](../../../notes/compile/mlir/dialects/scf/while.md)或[方言索引](../../../notes/compile/mlir/dialects/index.md)。已有的[专题补读目录](../../../notes/compile/mlir/chapter_plan.md)另有顺序。

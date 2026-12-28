@@ -1,0 +1,3 @@
+fold before lowering transfer masks: 0 outer products, 12 reductions
+outerproduct: 8 vector.outerproduct across both functions, 40 shapes x 16 layouts OK
+dot: 12 vector.reduction across both functions, 40 shapes x 16 layouts OK

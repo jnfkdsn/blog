@@ -23,6 +23,8 @@ function copySelected(from, to) {
       (from === join(root, 'examples/mlir/scalar-compiler/dialect') && ['.h', '.td', '.pdll'].includes(extname(entry.name))) ||
       (src === join(root, 'examples/mlir/tensor-compiler/structured/Lesson.td')) ||
       (src === join(root, 'examples/mlir/tensor-compiler/scheduling/Schedule.td')) ||
+      (from === join(root, 'examples/mlir/tensor-compiler/vectors/results') &&
+        ['scalar.s', 'auto.s', 'masked.s', 'split.s', 'vl.s', 'round.s'].includes(entry.name)) ||
       (src === join(root, 'examples/program-analysis/placement/llvm.sh')) ||
       (src === join(root, 'examples/program-analysis/memory/compare.sh')) ||
       (from === join(root, 'examples/program-analysis/placement/results') && ['lift.s', 'scale2.s'].includes(entry.name)) ||
@@ -59,7 +61,7 @@ for (const course of [
   'compilation-principles/storage', 'compilation-principles/versions',
   'compilation-principles/state', 'compilation-principles/selection',
   'traditional', 'programming-languages/semantics', 'program-analysis/dataflow', 'program-analysis/abstract', 'program-analysis/sparse', 'program-analysis/placement', 'program-analysis/memory', 'program-analysis/calls', 'program-analysis/precision', 'program-analysis/project',
-  'mlir/ir-construction', 'mlir/scalar-compiler', 'mlir/tensor-compiler/structured', 'mlir/tensor-compiler/buffers', 'mlir/tensor-compiler/scheduling', 'mlir/bufferization', 'tvm', 'pytorch-compiler/inductor',
+  'mlir/ir-construction', 'mlir/scalar-compiler', 'mlir/tensor-compiler/structured', 'mlir/tensor-compiler/buffers', 'mlir/tensor-compiler/scheduling', 'mlir/tensor-compiler/vectors', 'mlir/bufferization', 'tvm', 'pytorch-compiler/inductor',
   'triton', 'hardware', 'environments',
 ]) {
   copySelected(join(root, 'examples', course), join(output, course))

@@ -7,3 +7,5 @@
 [张量、缓冲与一条可调用的基线](./tensor-compiler/buffers/README.md)继续使用上述结构化函数。检查 One-Shot 的复制决策，给已有方言接入模型，追踪归还责任，再让 C 和 Python 传入带间距的矩阵。
 
 [结构化调度与依赖](./tensor-compiler/scheduling/README.md)重新从张量程序分支，核对分块次序与并行组装，为加一操作实现分块接口。用相同调用者检验直接分块、Transform 扩展和生产者融合。
+
+[向量语义与目标选择](./tensor-compiler/vectors/README.md)沿用这个分块结果，核对点积和外积两种形式。另用四版逐项计算比较显式与自动向量化，在同一调用入口检查余块、汇编和原始时间。

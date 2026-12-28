@@ -1,0 +1,4 @@
+scalar: 18 lengths x 16 alignments, 33 guarded tails OK
+auto: 18 lengths x 16 alignments, 33 guarded tails OK
+masked: 18 lengths x 16 alignments, 33 guarded tails OK
+split: 18 lengths x 16 alignments, 33 guarded tails OK

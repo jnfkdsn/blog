@@ -504,6 +504,9 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'scheduling/blocking', 'scheduling/repair', 'scheduling/parallel', 'scheduling/workers', 'scheduling/writeback',
     'scheduling/language', 'scheduling/scope', 'scheduling/lifetime', 'scheduling/producer',
     'scheduling/extension', 'scheduling/effects', 'scheduling/alternatives', 'scheduling/costs', 'scheduling/compare', 'scheduling/practice',
+    'vectors/values', 'vectors/transfer', 'vectors/mask', 'vectors/bias', 'vectors/remainder',
+    'vectors/products', 'vectors/contract', 'vectors/paths', 'vectors/selection', 'vectors/rounding', 'vectors/lowering',
+    'vectors/controls', 'vectors/automatic', 'vectors/machine', 'vectors/bounds', 'vectors/measure', 'vectors/practice',
   ])
   assert(!pages.has('notes/compile/mlir/core/effects.md'))
   order('program-analysis', [
