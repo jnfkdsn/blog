@@ -27,7 +27,7 @@ import EventChain from './EventChain.vue'
 
 ```python
 # 当前流执行前向和采样
-picked, short, prob = sample(logits, draws)
+picked, short, prob, cuts = sample(logits, draws)
 ready = torch.cuda.current_stream().record_event()
 
 with torch.cuda.stream(send):
@@ -38,6 +38,8 @@ with torch.cuda.stream(send):
 copied.synchronize()
 delivered = host.tolist()
 ```
+
+这份时间线采集时已经计算了两条采样分界。为方便[离线复算](./sample.md#采样恰好落在-fp32-分界上)，当前代码还把它们作为 `cuts` 返回。这里只把选出的两个编号送往主机，两条流之间的交接次序不变。
 
 - `ready` 记录的是计算流到此处为止的工作。复制流等待这个事件，随后才能读取 `picked`。等待约束的是复制流后续的工作，主机可以继续提交。
 - `copied` 排在复制之后。主机调用 `synchronize()`，等这次复制完成，才从 `host` 读取两个编号。若这里只等待 `ready`，生产者已经写好显存，主机内存里的副本仍可能没有写完。

@@ -1,9 +1,11 @@
 """Reconstruct placements, state checks and GPU launches. Standard library only."""
 import argparse
+from bisect import bisect_right
 from collections import Counter
 from copy import deepcopy
 import json
 from pathlib import Path
+import struct
 
 
 def load(folder, name):
@@ -69,6 +71,66 @@ def counterexample(s):
         raise AssertionError("未检出错误页表")
 
 
+def fp32(x):
+    return struct.unpack("<f", struct.pack("<f", x))[0]
+
+
+def pick(u, cuts, ids):
+    """Two recorded FP32 boundaries. A tie selects the interval to the right."""
+    return ids[bisect_right(cuts, fp32(u))]
+
+
+def check_cuts(p, cuts):
+    # This is specific to Top-3: the second cut has only two FP32 summands.
+    assert len(p) == 3 and all(0 <= v <= 1 and fp32(v) == v for v in p)
+    assert abs(sum(p)-1) < 1e-6
+    assert list(cuts) == [p[0], fp32(p[0]+p[1])]
+
+
+def boundary(m):
+    t = m["schedule"]["turns"][0]
+    j = t["names"].index("B")
+    p, cuts, ids = t["p"][j], t["cuts"][j], t["top3"][j]
+    check_cuts(p, cuts)
+    wide = [p[0], p[0]+p[1]]
+    print("FP32", cuts, "Python 重新求和", wide)
+    observed = m["controls"]["boundary_B"]
+    bits = struct.unpack("<I", struct.pack("<f", cuts[1]))[0]
+    assert len(observed) == 3 and observed[1][0] == cuts[1]
+    for step, (u, actual) in enumerate(observed, -1):
+        # Adjacent positive finite FP32 values have consecutive bit patterns here.
+        assert fp32(u) == u and struct.unpack("<I", struct.pack("<f", u))[0] == bits+step
+        token = pick(u, cuts, ids)
+        assert token == actual == ids[1 if step < 0 else 2]
+        print(f"u={u!r}  设备与离线 {token}  双精度重加 {pick(u, wide, ids)}")
+
+
+def reorder(m):
+    base = m["schedule"]["turns"][1]
+    changed = m["controls"]["reverse_turn"]
+    assert changed["names"] == base["names"][::-1] == "AC"
+    check_history(m["schedule"])
+    check_history({"turns": [m["schedule"]["turns"][0], changed]})
+    def inspect(t):
+        flat = list(rows(t))
+        take = [b-1 for b in t["layout"][0][1:]]
+        assert take == t["take"]
+        assert t["ids"] == [v[2] for v in flat] and t["pos"] == [v[1] for v in flat]
+        assert t["writes"] == [list(v[3:]) for v in flat]
+        print(t["names"], "行指针", t["layout"][0], "取行", take, "内部输出", t["delivered"])
+        for row, v in enumerate(flat):
+            print(" ", row, *v[:3], "页槽", v[3:])
+        for j, name in enumerate(t["names"]):
+            assert flat[take[j]][:2] == (name, len(t["inputs"][name])-1)
+            check_cuts(t["p"][j], t["cuts"][j])
+            assert pick(t["draws"][j], t["cuts"][j], t["top3"][j]) == t["delivered"][j]
+        return {name:(t["inputs"][name], t["draws"][j], t["delivered"][j])
+                for j,name in enumerate(t["names"])}
+    expected, actual = inspect(base), inspect(changed)
+    assert expected == actual and not m["controls"]["reverse_changed_slots"]
+    print("按外部请求次序还原", [actual[n][-1] for n in base["names"]])
+
+
 def turns(s):
     check_history(s)
     # Both requests here consume all known input and sample once per turn.
@@ -87,9 +149,11 @@ def turns(s):
             print(f"  {row}  {name}[{pos}]  token {token:<6} → 页 {page} 槽 {slot}")
         for j, n in enumerate(t["names"]):
             u, p = t["draws"][j], t["p"][j]
-            assert 0 <= u < 1 and abs(sum(p)-1) < 1e-6
-            rank = int(u >= p[0]) + int(u >= p[0]+p[1])
-            token = t["top3"][j][rank]
+            cuts = t["cuts"][j]
+            check_cuts(p, cuts)
+            assert 0 <= u <= 1 and fp32(u) == u
+            token = pick(u, cuts, t["top3"][j])
+            rank = t["top3"][j].index(token)
             assert token == t["delivered"][j]
             print(f"  {n}  u={u:.6f} → 候选 {rank+1} → {token} {t['text'][j]!r}")
 
@@ -115,6 +179,8 @@ def state(m, split, prefix):
     print("B 所有路径，概率与 u=0.55 时的编号")
     assert split["ids"] == m["schedule"]["turns"][0]["inputs"]["B"]
     for key, r in split["distributions"].items():
+        check_cuts(r["p"], r["cuts"])
+        assert pick(0.55, r["cuts"], r["ids"]) == r["hypothetical"]
         print(key, [round(p, 6) for p in r["p"]], r["hypothetical"])
     for name, distances in split["pairs"].items():
         print(name, "第 14–16 位 TV", [round(x["tv"], 6) for x in distances])
@@ -175,7 +241,7 @@ def inspect_trace(data):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
-    cli.add_argument("part", choices=["turns", "counterexample", "state", "trace"], nargs="?", default="turns")
+    cli.add_argument("part", choices=["turns", "boundary", "reorder", "counterexample", "state", "trace"], nargs="?", default="turns")
     cli.add_argument("--id", type=int, help="one correlation ID in trace")
     cli.add_argument("--dir", type=Path, default=Path(__file__).resolve().parent/"results")
     args = cli.parse_args()
@@ -185,6 +251,10 @@ if __name__ == "__main__":
             inspect_trace(load(args.dir, "focus"))
     elif args.part == "counterexample":
         counterexample(load(args.dir, "model")["schedule"])
+    elif args.part == "boundary":
+        boundary(load(args.dir, "model"))
+    elif args.part == "reorder":
+        reorder(load(args.dir, "model"))
     elif args.part == "state":
         state(load(args.dir, "model"), load(args.dir, "split"), load(args.dir, "prefix"))
     else:

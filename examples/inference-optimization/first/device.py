@@ -31,11 +31,26 @@ nvtx = torch.cuda.nvtx.range
 
 
 def sample(logits, draws):
-    # Inverse CDF in descending score order, with the final interval closed.
+    # The two FP32 cuts actually compared on the device. Equality goes right.
     scores, ids = logits.float().topk(3)
     weights = scores.softmax(-1)
-    rank = (weights.cumsum(-1)[:, :2] <= draws[:, None]).sum(-1, keepdim=True)
-    return ids.gather(1, rank).flatten(), ids, weights
+    cuts = weights.cumsum(-1)[:, :2]
+    rank = (cuts <= draws[:, None]).sum(-1, keepdim=True)
+    return ids.gather(1, rank).flatten(), ids, weights, cuts
+
+
+def boundary_probe(session):
+    """Replay B's actual logits at adjacent FP32 draws, outside the service trace."""
+    logits = session.logits[0][1:2]
+    cut = session.records[0][-1][1, 1]
+    draws = (torch.nextafter(cut, cut.new_tensor(0.)), cut,
+             torch.nextafter(cut, cut.new_tensor(1.)))
+    results = []
+    for u in draws:
+        picked, _, _, cuts = sample(logits, u.reshape(1))
+        assert torch.equal(cuts[0], session.records[0][-1][1])
+        results.append([u.item(), picked.item()])
+    return results
 
 
 class Marked(Batch):
@@ -132,11 +147,11 @@ class Session:
             self.arena[0].copy_(f.ids)
             self.arena[1].copy_(f.pos[0])
             f.ids, f.pos = self.arena[0], self.arena[1:]
-            draws = torch.tensor([self.rng[n].random() for n in names], device="cuda")
+            draws = torch.tensor([self.rng[n].random() for n in names], dtype=torch.float32, device="cuda")
         with nvtx("forward"):
             logits = f(self.net)
         with nvtx("sample"):
-            picked, short, prob = sample(logits, draws)
+            picked, short, prob, cuts = sample(logits, draws)
             ready = torch.cuda.current_stream().record_event()
         # No reuse of the source, pinned destination or page pool while in flight.
         with nvtx("return"), torch.cuda.stream(self.send):
@@ -151,7 +166,7 @@ class Session:
                 self.ids[name].append(token)
         # Read metadata after *both* turns on the profile path. Save no
         # incidental stream addresses. Views are deliberately kept alive.
-        self.records.append((names, inputs, tables, batch, f, draws, delivered, short, prob))
+        self.records.append((names, inputs, tables, batch, f, draws, delivered, short, prob, cuts))
         self.logits.append(logits)
         if check:
             with nvtx("snapshot"):
@@ -175,7 +190,7 @@ class Session:
 
     def report(self):
         turns = []
-        for names, inputs, tables, batch, f, draws, delivered, short, prob in self.records:
+        for names, inputs, tables, batch, f, draws, delivered, short, prob, cuts in self.records:
             rows = [t.locate(i, 16) for t, (_, start, end) in zip(tables, f.segments)
                     for i in range(start, end)]
             assert rows == list(zip(*[x.tolist() for x in batch.where]))
@@ -185,6 +200,7 @@ class Session:
                               pages=[t.pages for t in tables], writes=rows,
                               layout=[x.tolist() for x in batch.args], take=f.take.tolist(),
                               draws=draws.tolist(), top3=short.tolist(), p=prob.tolist(),
+                              cuts=cuts.tolist(),
                               delivered=delivered, text=[self.tok.decode([x]) for x in delivered],
                               **{"ids_view_after_second": f.ids.tolist()}))
         return dict(seed_greedy=self.start, turns=turns)
@@ -331,14 +347,17 @@ def main(profile, inspect=False):
             return
         s.play(audit=True)
         check = verify(s)
-        controls = {}
+        controls = {"boundary_B": boundary_probe(s)}
         for kind in ["unused", "live", "reverse", "take", "remap"]:
             other = Session(net, tok, ids, [1, 2, 0] if kind=="remap" else ORDER)
             other.play(fault=kind, reverse=kind=="reverse")
             controls[kind] = compare(s, other)
-            controls[kind+"_out"] = other.report()["turns"][1]["delivered"]
+            second = other.report()["turns"][1]
+            if kind == "reverse":
+                controls["reverse_turn"] = second
+            controls[kind+"_out"] = second["delivered"]
             controls[kind+"_take"] = other.records[1][4].take.tolist()
-            controls[kind+"_layout"] = other.report()["turns"][1]["layout"]
+            controls[kind+"_layout"] = second["layout"]
             controls[kind+"_changed_slots"] = state_delta(s, other)
         save("model", dict(torch=str(torch.__version__), transformers=transformers.__version__,
                            cuda=torch.version.cuda, gpu=torch.cuda.get_device_name(),

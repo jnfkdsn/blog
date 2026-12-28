@@ -31,6 +31,8 @@ import Material from './Material.vue'
 
 再对照[调度器的双输出记录](../../../../../examples/inference-optimization/results/partition/ir.txt)与包装函数。在 `expose` 中，融合节点还列出三份写入，依次为 65536 项的 `buf0`、32 项的 `buf1` 和 65536 项的 `buf2`。包装程序却只交付 `(buf2, buf0)`，分别是归一化结果和残差。32 个行统计量仍要算出来，但没有单独分配全局张量。缓冲编号只在各自的编译记录里有效，不能把 `whole` 的 `buf0` 也当作残差。
 
+同一版本还可能有不同的启动配置。对照[首次记录](../../../../../examples/inference-optimization/results/partition/cuts.json)与[独立复跑](../../../../../examples/inference-optimization/results/partition/recut.json)的 `split.kernels[0]`，第一个核的网格从 256 个块变成 128 个块，每块仍是 128 个线程。两份记录里，输入图、子模块切口、包装函数传递残差的方式以及两次启动都相同。网格改变本身不足以判断分区变了，也不能据此断定哪一次更快。
+
 ## 区分中间张量的大小、访问量和显存流量
 
 一份 BF16 输入有 $32\times2048\times2=128$ KiB，FP32 残差有 256 KiB。先把三种实现共有的增益读取和最终结果写入放在一边，按生成循环中的有效元素计算。

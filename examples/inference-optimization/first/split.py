@@ -35,9 +35,9 @@ def main():
     res = dict(revision=REV, ids=ids, distributions={}, pairs={})
     for name, x in output.items():
         assert torch.isfinite(x).all()
-        picked, short, p = sample(x[-1:], torch.tensor([0.55], device="cuda"))
+        picked, short, p, cuts = sample(x[-1:], torch.tensor([0.55], device="cuda"))
         res["distributions"][name] = dict(ids=short[0].tolist(), p=p[0].tolist(),
-                                           hypothetical=picked.item())
+                                           cuts=cuts[0].tolist(), hypothetical=picked.item())
         for ref, y in output.items():
             if ref < name:
                 res["pairs"][ref+"-"+name] = [distance(a, b) for a, b in zip(y, x, strict=True)]

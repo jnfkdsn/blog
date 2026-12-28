@@ -5,6 +5,8 @@
 | 内容 | 命令 | 可先检查的地方 |
 |---|---|---|
 | [两轮进度](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/entry/rows.html) | `python3 read.py` | 查找第一轮 A 交付的编号，核对它下一次出现的位置和写槽 |
+| [采样边界](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/entry/sample.html) | `python3 read.py boundary` | 在 B 的第二条 FP32 分界及其相邻值上复核 GPU 选择 |
+| [第二轮换序](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/partition/groups.html) | `python3 read.py reorder` | 比较 CA 和 AC 的页槽、取行与返回顺序 |
 | [分页读写](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/entry/pages.html) | `python3 read.py counterexample` | 把 A 的第一页指向 C，观察新增写槽和旧历史的检查为何意见不同 |
 | [历史与输出](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/entry/observable.html) | `python3 read.py state` | 改取行、改有效槽、只改变无效槽，找出三种后果。继续查看不同实现和切法 |
 | [设备轨迹](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/entry/launch.html) | `python3 read.py trace` | 核对 1588 个前向内核，追踪结果复制和主机取回 |
@@ -37,14 +39,16 @@
 | `python3 partition/report.py 11 --code` | [五进程区间](results/partition/cold.json)、[实际键与尺寸守卫](results/partition/keys.txt)以及一条合成队列的 P99 |
 | `python3 partition/report.py 12` | 在[第一进程](results/partition/padding.json)指定长度上拟合，在其余长度和[另一进程](results/partition/repeat.json)上检查。`timings_us` 每对按七条、八条排列，顺序交替采集 |
 
-[plan.py](partition/plan.py) 另含小规模精确算法与穷举对照。链上费用取自实际测量，分桶与显存例的价格为合成值。留出检验只用实测配对差，部署费和负载权重是假设。独立实践见[混合长度的常驻程序](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/partition/practice.html)。
+第 9 章另附一次独立进程的[分区复测](results/partition/recut.json)。第 10 章在 CPU 调用 vLLM 的分组与换序函数，实际模型的换序对照来自 `read.py reorder`。这两项记录可以对照行指针，采集时各自独立。
+
+[plan.py](partition/plan.py) 另含小规模精确算法与穷举对照。运行 `python3 partition/check_plan.py`，从返回路径和分派重算费用并检查一次性迭代器。链上费用取自实际测量，分桶与显存例的价格为合成值。留出检验只用实测配对差，部署费和负载权重是假设。独立实践见[混合长度的常驻程序](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/partition/practice.html)。
 
 ## 第 1–3 章的随包设备数据
 
 - [model.json](results/model.json) 记录固定提示、初始词元、采样随机数、分支选择、实际布局、代表性存储描述符和独立对照。以同一模型的普通前向在检查运行中复制逐轮输入和页池，用它们核对元数据和历史。`ids_view_after_second` 故意延后到第二轮后才读。`live` 错写一处有效历史，`unused` 改无效槽，`take` 保留旧取行，`reverse` 换请求顺序，`remap` 换页分配次序。`verification` 用 Transformers 逐请求整段重算，`isolated` 用同一分块方式逐请求执行并投影所有新增行。
 - [split.json](results/split.json) 单独重算 B。`direct` 是 FlashInfer，`gather` 是先收集再调用 PyTorch SDPA，`transformers` 是原生模型。后缀 0 表示整段，14 表示先 14 后 3。`pairs` 各列按位置 14、15、16 排列。`hypothetical` 只用于说明替换随机数后的结果。
 - [prefix.json](results/prefix.json) 取 A 的 15 个已有位置。将同样的前缀放进 15 行与 17 行的计算，逐层比较。再保持长度 17 不变，只改最后两个词元。输入沿用随包记录，避免本机采样不同而换了对照对象。
-- [activity.json](results/activity.json) 来自另一进程，未在每轮复制页池。两次 `schedule` 对照一致。`ranges` 为 NVTX 范围，`host` 记录 API，`gpu` 记录内核、复制和填充，列名见各自的 `fields`，时间以 `service` 起点为零，单位为 ns。`events` 用 CUDA 事件编号和记录代次对应记录与等待。主机与设备时间戳有微秒级的表观倒置。用依赖关系判断能否读取，避免跨轨道相减求微小间隔。
+- [activity.json](results/activity.json) 来自另一进程，未在每轮复制页池。原采集的输入、页表、随机数和采样结果都与 `model.json` 对应，`activity.json` 只保留时间线。时间线沿用初次采集。复测时另存了 `model.json` 每轮的 `cuts`（GPU 实际使用的两条 FP32 累计分界）、`controls.reverse_turn`（换序的完整第二轮）和 `controls.boundary_B`（在 B 的分界附近单独重采样）。`ranges` 为 NVTX 范围，`host` 记录 API，`gpu` 记录内核、复制和填充，列名见各自的 `fields`，时间以 `service` 起点为零，单位为 ns。`events` 用 CUDA 事件编号和记录代次对应记录与等待。主机与设备时间戳有微秒级的表观倒置。用依赖关系判断能否读取，避免跨轨道相减求微小间隔。
 
 - [focus.json](results/focus.json) 来自单独的细查采集，只保留 `plan`、`embedding`、`rotary`、`snapshot` 四个范围内的调用和活动。最后一项会额外读取输入与页池，两次采集的事件、时间、关联号分别解释。`read.py trace` 在主报告之后列出细查结果。`--id` 只查主报告。
 
@@ -64,6 +68,8 @@ python first/split.py
 python first/prefix.py
 python read.py --dir "$TRACE_OUT"
 python read.py state --dir "$TRACE_OUT"
+python read.py boundary --dir "$TRACE_OUT"
+python read.py reorder --dir "$TRACE_OUT"
 ```
 
 [device.py](first/device.py) 的 `Session.turn` 在前向前完成页表、计划和取行准备。A 的前 15 个词元和 B 的前 14 个词元提前处理，A 还用贪心选出第一个逗号。正式两轮为 Top-3 随机选择。采集时用 [split.py](first/split.py) 独立复验切分，用 [prefix.py](first/prefix.py) 单独检查前缀。只在跟踪运行中记录 NVTX 指定范围的时间线。
@@ -100,7 +106,7 @@ python read.py trace --dir "$TRACE_OUT"
 ```bash
 export RUN_DIR="$(mktemp -d)"
 echo "$RUN_DIR"
-TORCH_LOGS=graph_breaks,recompiles python capture/branch.py 2>"$RUN_DIR/branch.log"
+TORCH_LOGS=guards,graph_breaks,recompiles python capture/branch.py 2>"$RUN_DIR/branch.log"
 TORCH_LOGS=dynamic,recompiles python capture/symbolic.py 2>"$RUN_DIR/symbolic.log"
 python capture/width.py
 python capture/domain.py

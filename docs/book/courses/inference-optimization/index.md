@@ -36,11 +36,12 @@ description: 从一次前向的输入、状态更新和设备执行出发，研�
 - [图分区](./partition/boundaries.md)和[代码生成](./partition/lowering.md)　从同一份残差归一化追到设备内核，检验最优切分的计时假设和跨轮写入。
 - [实现选择](./partition/selection.md)　查明哪些矩阵模板真正参与了测速，按照分派源码复算注意力的并行度。
 - [编译缓存与预热](./partition/cache.md)　跟踪五个新进程的首次调用，计算冷启动如何影响后续请求。
-- [分桶与特化](./partition/buckets.md)　推导常驻方案，用从同一套真实权重取得的两组首层输入检验给七条请求补一条是否合算。
+- [分桶与特化](./partition/buckets.md)　推导常驻方案，用同一套真实权重的两组首层输入检验给七条请求补一条是否合算。再用[逐组计时记录](./partition/holdout.md)比较典型收益与累计费用。
+- [选做实现](./partition/practice.md#亲手改写捕获或分区逻辑)　有 GPU 可以改变归一化程序的分区。只用 CPU 也可以改写停止条件，检查同一份程序在多次调用中怎样复用。
 
 ## 对照同一份实验
 
-[下载实验包](../../labs/index.md#inference-optimization)，解压后进入 `examples/inference-optimization`。运行 `python3 read.py` 核对输入和输出，`python3 read.py state` 比较历史，`python3 read.py trace` 回查设备记录。运行 `python3 capture/report.py 4 --fx` 查对实际图，把章号换成 5、6 或 7 查看对应证据。`python3 partition/report.py 9 --code` 显示生成程序，章号可选 8 至 12。这些命令只用 Python 标准库。[实验说明](../../../../examples/inference-optimization/README.md)另列真实权重与 GPU 复采条件。
+[下载实验包](../../labs/index.md#inference-optimization)，解压后进入 `examples/inference-optimization`。运行 `python3 read.py` 核对输入和输出，`python3 read.py boundary` 检查采样分界，`python3 read.py reorder` 核对请求重排，`python3 read.py state` 比较历史，`python3 read.py trace` 回查设备记录。运行 `python3 capture/report.py 4 --fx` 查对实际图，把章号换成 5、6 或 7 查看对应证据。`python3 partition/report.py 9 --code` 显示生成程序，章号可选 8 至 12。这些命令只用 Python 标准库。[实验说明](../../../../examples/inference-optimization/README.md)另列真实权重与 GPU 复采条件。
 
 ## 按章阅读
 
@@ -113,7 +114,7 @@ description: 从一次前向的输入、状态更新和设备执行出发，研�
 
 <!-- chapter 9 Inductor 的算子融合与生成代码 -->
 
-- [第 9 章 · 1　从 FX 的张量表达式到 Inductor 的循环与依赖](./partition/lowering.md)　追踪同一个残差相加在捕获图、分解图和调度节点中的表示，读出哪一层决定了重算。
+- [第 9 章 · 1　从 FX 的张量表达式到 Inductor 的循环与依赖](./partition/lowering.md)　追踪同一个残差相加在捕获图、分解图和调度节点中的表示，辨认最早在哪一层可以看到重算。
 - [第 9 章 · 2　归约与广播怎样融合进一个 GPU 内核](./partition/loops.md)　从行内依赖推导融合条件，在真实 Triton 内核中辨认两次遍历、部分和与结果写入。
 - [第 9 章 · 3　残差该保留还是重算？对照三份生成程序的访存](./partition/material.md)　用切分版、单输出版和双输出版分别核对残差的生命周期、逻辑访问量及设备启动。
 - [第 9 章 · 4　函数式图中的 KV 写回，怎样变成对原页池的调用](./partition/writeback.md)　追踪 Qwen3 首层从函数式更新到原位调用和视图读取的全过程，用换页与丢失写入检验行为。

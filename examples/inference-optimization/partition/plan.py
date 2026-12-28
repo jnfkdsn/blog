@@ -4,13 +4,29 @@ from math import ceil, inf
 from statistics import mean, median
 
 
-def chain(cost, n):
-    # Positions 0..n. Arc (i,j) executes operations i+1 through j.
-    table = [(0,(0,))]
-    for j in range(1,n+1):
-        table.append(min((v + cost.get((i,j),inf), path+(j,))
-                         for i,(v,path) in enumerate(table)))
+def chain_table(cost, n):
+    """Best prefix cost and last cut at each position. Missing arcs are illegal."""
+    table = [(0, None)]
+    for j in range(1, n+1):
+        value, pred = min((table[i][0] + cost.get((i, j), inf), i) for i in range(j))
+        table.append((value, pred if value < inf else None))
     return table
+
+
+def path_to(table, j):
+    if table[j][0] == inf:
+        return ()
+    path = []
+    while j is not None:
+        path.append(j)
+        j = table[j][1]
+    return tuple(reversed(path))
+
+
+def chain(cost, n):
+    """Display all optimal prefixes. For the final path alone use path_to(table, n)."""
+    table = chain_table(cost, n)
+    return [(v, path_to(table, j)) for j, (v, _) in enumerate(table)]
 
 
 def chain_check(times):
@@ -27,26 +43,49 @@ def chain_check(times):
     return table,rows
 
 
+def bucket_inputs(samples, capacity, limit):
+    samples, capacity = tuple(samples), tuple(capacity)
+    if any(r <= 0 or w <= 0 for r, w, _ in samples):
+        raise ValueError("positive demand sizes and weights required")
+    if any(i >= j for i, j in zip((0,)+capacity, capacity)):
+        raise ValueError("capacities must be positive and strictly increasing")
+    if limit < 0:
+        raise ValueError("negative bucket limit")
+    return samples, capacity, min(limit, len(capacity))
+
+
 def cover(samples, capacity, opening, runtime, limit):
     """Smallest fitting selected bucket. samples are (rows, weight, context)."""
-    assert list(capacity)==sorted(set(capacity)) and min(capacity)>0
-    assert all(r>0 and w>0 for r,w,_ in samples)
-    b = [0]+list(capacity)
+    samples, capacity, limit = bucket_inputs(samples, capacity, limit)
+    if not samples:
+        return 0, ()
+    largest = max(r for r, _, _ in samples)
     edge = {(i,j):opening[j]+sum(w*runtime(x,j) for r,w,x in samples if i<r<=j)
-            for i,j in combinations(b,2)}
-    prev, best = {0:(0,())}, (inf,()) if samples else (0,())
-    for _ in range(limit):
+            for i,j in combinations((0,)+capacity, 2)}
+    prev, parent = {0: 0}, {}
+    best = (inf, 0, 0)
+    for k in range(1, limit+1):
         nxt = {}
-        for j in b[1:]:
-            nxt[j] = min(((v+edge[i,j],p+(j,)) for i,(v,p) in prev.items() if i<j),
-                         default=(inf,()))
-            if all(r<=j for r,_,_ in samples):
-                best = min(best,nxt[j])
+        for j in capacity:
+            value, pred = min(((v+edge[i,j], i) for i,v in prev.items() if i<j),
+                              default=(inf, None))
+            if value == inf:
+                continue
+            nxt[j], parent[k,j] = value, pred
+            if j >= largest:
+                best = min(best, (value, k, j))
         prev = nxt
-    return best
+    value, k, j = best
+    path = []
+    while k:
+        path.append(j)
+        j = parent[k,j]
+        k -= 1
+    return value, tuple(reversed(path))
 
 
 def enumerate_cover(samples, capacity, opening, runtime, limit):
+    samples, capacity, limit = bucket_inputs(samples, capacity, limit)
     def cost(p):
         total = sum(opening[j] for j in p)
         for r,w,x in samples:
@@ -55,11 +94,17 @@ def enumerate_cover(samples, capacity, opening, runtime, limit):
                 return inf
             total += w*runtime(x,j)
         return total
-    return min((cost(p),p) for k in range(limit+1) for p in combinations(capacity,k))
+    # Both algorithms break ties by fewer buckets, then smaller cuts from the end.
+    choices = (p for k in range(limit+1) for p in combinations(capacity,k))
+    return min(((cost(p),p) for p in choices),
+               key=lambda z: (z[0], len(z[1]), z[1][::-1]))
 
 
 def facility(variants, groups, opening, space, budget, cost, feature=0):
     """cost[g,j] already includes every member's weight. inf means illegal."""
+    variants, groups = tuple(variants), tuple(groups)
+    if not groups:
+        return feature, (), ()
     best = (inf,(),())
     for k in range(1,len(variants)+1):
         for p in combinations(variants,k):
@@ -115,6 +160,17 @@ def paired(sample,method):
     return [b-a for a,b in sample["timings_us"][method]]
 
 
+def savings(sample, method, uses=100, setup_us=5000):
+    """One observation is the difference of two batch means (100 calls each)."""
+    diff = paired(sample, method)
+    threshold = setup_us / uses
+    above = [v - threshold for v in diff if v > threshold]
+    below = [v - threshold for v in diff if v < threshold]
+    return dict(median_us=median(diff), mean_us=mean(diff), above=len(above),
+                gain_us=sum(above), loss_us=-sum(below),
+                estimated_net_us=uses * mean(diff) - setup_us)
+
+
 def fit(d):
     # Fit on the first process's four designated lengths only.
     values = {x["length"]:median(paired(x,"replay")) for x in d["samples"] if x["length"] in d["train"]}
@@ -133,7 +189,7 @@ def evaluate(models, d):
             # resident variant per cohort, 50 us per call in amortized cost.
             regret = sum(n*abs(true[h]-50) for n,h in zip(w,d["test"])
                          if (predict(h)>50)!=(true[h]>50))/sum(w)
-            print("  weights",w,"mean regret (us)",round(regret,3))
+            print("  weights",w,"weighted mean regret vs paired medians (us)",round(regret,3))
 
 
 if __name__=="__main__":

@@ -53,5 +53,50 @@
         4
       ]
     }
-  ]
+  ],
+  "second_turn": {
+    "before": "CA",
+    "skipped_reorder": {
+      "ptr": [
+        0,
+        3,
+        4
+      ],
+      "split": [
+        0,
+        2,
+        0,
+        4
+      ],
+      "prefill_local": [
+        0,
+        3,
+        4
+      ]
+    },
+    "swaps": [
+      [
+        1,
+        0
+      ]
+    ],
+    "after": "AC",
+    "grouped": {
+      "ptr": [
+        0,
+        1,
+        4
+      ],
+      "split": [
+        1,
+        1,
+        1,
+        3
+      ],
+      "prefill_local": [
+        0,
+        3
+      ]
+    }
+  }
 }

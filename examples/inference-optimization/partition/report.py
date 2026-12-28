@@ -51,6 +51,11 @@ def chapter(n,code):
             dump(v["kernels"])
             if code:
                 dump(v["parts"])
+        other = read("recut")["data"]
+        for arm, v in read("cuts")["data"].items():
+            assert v["parts"] == other[arm]["parts"] and v["input"] == other[arm]["input"]
+            print(arm, "grid", [x["grid"] for x in v["kernels"]],
+                  "second run", [x["grid"] for x in other[arm]["kernels"]])
         u = read("update")["data"]
         for r in u["results"]:
             print(r["order"],r["names"],r["snapshot"],r["alias"],r.get("discard",""))
@@ -71,7 +76,7 @@ def chapter(n,code):
             b = e["b"]
             print(b,e["counts"],plan.splits(b,2177,f["env"]["sms"]),e["error"])
             dump(e["kernels"])
-        print("vLLM metadata helper")
+        print("vLLM CPU reorder and split (skipped_reorder violates the precondition)")
         dump(read("groups"))
         extra(code,["selection","loops"])
     if n==11:
@@ -98,6 +103,14 @@ def chapter(n,code):
                     dump(x["kernels"])
                     dump(x["errors"])
             plan.evaluate(models,d)
+            row = next(s for s in d["samples"] if s["length"] == 2177)
+            print(k, "H=2177, 100 uses, setup 5000 us")
+            for name in ("replay", "append"):
+                stats = plan.savings(row, name)
+                print(name, {key: round(v, 3) for key,v in stats.items()})
+                if code:
+                    for i, (a, b) in enumerate(row["timings_us"][name], 1):
+                        print(i, "seven, eight, diff (us)", round(a,3), round(b,3), round(b-a,3))
 
 
 if __name__=="__main__":

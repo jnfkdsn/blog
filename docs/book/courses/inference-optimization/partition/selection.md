@@ -1,6 +1,6 @@
 ---
 description: 追踪 Inductor 的矩阵乘法候选生成、设备筛选和调优记录，分辨没有入选与实测落败。
-keywords: TorchInductor、GEMM、模板、ATen、自动调优、实现选择
+keywords: TorchInductor、GEMM、模板、ATen、自动调优、Autotuning、实现选择
 updated: 2026-12-28
 pageClass: compact-tables
 ---
@@ -38,6 +38,8 @@ ExternKernelCaller   mm
 <Choices />
 
 ## 调优日志能解释哪个决定
+
+自动调优（Autotuning）只能在实际送去评测的候选里比较。要解释一条调优记录，先要知道谁有资格参加。
 
 第二次有 16 个候选，其中 15 个为 Triton 模板实例。[日志节选](../../../../../examples/inference-optimization/results/partition/selection.txt)中 `triton_mm_9` 的读数是 0.0424 ms，外部 `mm` 为 0.0587 ms。完整候选名单有 16 项，日志中却只有 10 项计时。这是因为[打印逻辑](https://github.com/pytorch/pytorch/blob/0fabc3ba44823f257e70ce397d989c8de5e362c1/torch/_inductor/select_algorithm.py#L3236-L3245)把候选按时间排序，再按[默认显示上限 10](https://github.com/pytorch/pytorch/blob/0fabc3ba44823f257e70ce397d989c8de5e362c1/torch/_inductor/config.py#L448-L451)截取。这一次编译最终选中了模板。日志还记录了预编译 2.2186 秒、基准测试 0.6167 秒。每次调用的读数以微秒计，搜索时间却以秒计。少运行几次就换形状时，省下的执行时间可能抵不回这项支出。
 

@@ -24,12 +24,12 @@ function loss(n){
     <div class="heading">不同部署组的权重与单次摊销成本</div>
     <div class="controls"><button type="button" v-for="(label,j) in ['四组等权','短历史较多','长历史较多']" :key="label" :aria-pressed="i===j" @click="i=j">{{ label }}</button></div><label>准备七条的单次摊销 {{fee}} µs<input type="range" min="0" max="160" step="5" v-model.number="fee"></label>
     <div class="canvas">
-<div class="grid"><b>历史 × 权重</b><b>实测</b><b>行数</b><b>长度</b></div>
+<div class="grid"><b>历史 × 权重</b><b>中位差</b><b>行数</b><b>长度</b></div>
 <div class="grid" v-for="r in rows" :key="r.h">
   <span>{{r.h}} × {{r.w}}</span><span v-for="(v,n) in r.v" :key="n" :class="{warn:choose(v)!==choose(r.v[0])}">{{choose(v)}}{{choose(v)!==choose(r.v[0])?'*':''}}</span>
-</div></div><div class="result" aria-live="polite">平均选择损失，单位 µs<br>只看行数 {{loss(1)}}　加入长度 {{loss(2)}}</div>
+</div></div><div class="result" aria-live="polite">按中位差计算的平均选择损失，单位 µs<br>只看行数 {{loss(1)}}　加入长度 {{loss(2)}}</div>
   </div>
-  <figcaption>数字是所选容量，星号表示和按实测差做出的决定不同。比较的是折算到每次调用的成本。</figcaption>
+  <figcaption>数字是所选容量，星号表示和按实测中位差做出的决定不同。比较的是折算到每次调用的成本。</figcaption>
 </figure>
 </template>
 
