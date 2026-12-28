@@ -22,7 +22,7 @@ D:\ (i,j,k)&\mapsto(i,j).
 \end{aligned}
 $$
 
-迭代器依次是 `parallel, parallel, reduction`，A 和 B 是输入，D 是目标。能仅凭这些信息认定它在做矩阵乘法吗？
+[迭代器](./iterators.md)依次是 `parallel, parallel, reduction`，A 和 B 是输入，D 是目标。能仅凭这些信息认定它在做矩阵乘法吗？
 
 ## 先找共同变化的轴
 

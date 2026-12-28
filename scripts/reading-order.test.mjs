@@ -489,7 +489,7 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'conversion/relation', 'conversion/simulation', 'conversion/observer',
     'conversion/front', 'conversion/decision', 'conversion/library', 'conversion/delivery', 'conversion/events', 'conversion/practice',
     'structured/versions', 'structured/slices', 'structured/coverage', 'structured/reshape',
-    'structured/generic', 'structured/bounds', 'structured/reduction', 'structured/matmul', 'structured/import', 'structured/convolution',
+    'structured/generic', 'structured/bounds', 'structured/reduction', 'structured/iterators', 'structured/matmul', 'structured/import', 'structured/convolution',
     'structured/contract', 'structured/constraints', 'structured/split', 'structured/placement', 'structured/execution', 'structured/practice',
     'buffers/object', 'buffers/address', 'buffers/subviews', 'buffers/overlap',
     'buffers/reuse', 'buffers/versions', 'buffers/analysis', 'buffers/windows', 'buffers/copies',

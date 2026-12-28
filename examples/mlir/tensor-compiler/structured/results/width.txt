@@ -1,5 +1,6 @@
 stamp linalg.generic
   shapes -> loops (d0, d1, d2) -> (d1, d0)
+  iterators parallel parallel
   bounds 2 3
   0 (d0, d1) -> (d1) used=1
   1 (d0, d1) -> (d0, d1) used=0

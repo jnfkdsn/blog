@@ -1,5 +1,6 @@
 both linalg.matmul
   shapes -> loops (d0, d1, d2, d3, d4, d5) -> (d0, d3, d1)
+  iterators parallel parallel reduction
   bounds ? ? ?
   0 (d0, d1, d2) -> (d0, d2) used=1
   1 (d0, d1, d2) -> (d2, d1) used=1
@@ -7,12 +8,14 @@ both linalg.matmul
   contraction=1
 both linalg.generic
   shapes -> loops (d0, d1, d2) -> (d1, d0)
+  iterators parallel parallel
   bounds ? ?
   0 (d0, d1) -> (d1) used=1
   1 (d0, d1) -> (d0, d1) used=1
   contraction=0
 last linalg.matmul
   shapes -> loops (d0, d1, d2, d3, d4, d5) -> (d0, d3, d1)
+  iterators parallel parallel reduction
   bounds ? ? ?
   0 (d0, d1, d2) -> (d0, d2) used=1
   1 (d0, d1, d2) -> (d2, d1) used=1
@@ -20,6 +23,7 @@ last linalg.matmul
   contraction=1
 last linalg.generic
   shapes -> loops (d0, d1, d2) -> (d1, d0)
+  iterators parallel parallel
   bounds ? ?
   0 (d0, d1) -> (d1) used=1
   1 (d0, d1) -> (d0, d1) used=1

@@ -55,6 +55,77 @@ def attach(module, *fragments):
     return start + "\n".join(fragments) + "\n}\n"
 
 
+def empty_rows(out):
+    # Inspect the same pair of functions by three independent paths.
+    source = input_text("empty-rows")
+
+    def transform(library):
+        return run(OPT, "--transform-preload-library=transform-library-paths=" + library,
+                   "--transform-interpreter", "--verify-each", text=source)
+
+    canonical = run(OPT, "--canonicalize", "--verify-each", text=source)
+    resolved = run(OPT, "--resolve-ranked-shaped-type-result-dims", "--verify-each",
+                   text=source)
+    folded = transform("inputs/concat.mlir")
+    empty = RUN / "empty-patterns.mlir"
+    empty.write_text(input_text("concat").replace(
+        "      transform.apply_patterns.tensor.decompose_concat\n", ""))
+    assert "decompose_concat" not in empty.read_text()
+    assert transform(str(empty)) == folded
+    # These expectations document a discrepancy in 20.1.8, not desired semantics.
+    for key, module, concrete, explicit in [
+            ("resolved", resolved, 7, True), ("canonical", canonical, 7, False),
+            ("folded", folded, 4, False)]:
+        fixed, dynamic = module.split("func.func @rows(")
+        assert f"return %c{concrete} : index" in fixed
+        if explicit:
+            assert "return %arg1 : index" in dynamic
+        else:
+            assert "tensor.dim %arg0," in dynamic and "return %dim : index" in dynamic
+        out[f"rows-{key}.mlir"] = module
+
+
+def iterator_check(maps, out):
+    # Isolate one operation and change only the declaration of the first axis.
+    source = maps[:maps.index("func.func @stamp")] + maps[
+        maps.index("func.func @sum"):maps.index("func.func @dot")]
+    wrong = source.replace('"reduction"', '"parallel"')
+    assert source.count('"reduction"') == 1
+    serial, parallel, notes = [], [], []
+    for name, program in [("sum", source), ("misdeclared", wrong)]:
+        (RUN / (name + ".mlir")).write_text(program)
+        notes.append(run(TOOL, "--inspect-structured", text=program, messages=True))
+        # Neither variant is executed. In particular the second parallel loop races.
+        serial.append(run(OPT, BUFFERIZE, "--convert-linalg-to-loops",
+                          "--verify-each", text=program))
+        parallel.append(run(OPT, BUFFERIZE, "--convert-linalg-to-parallel-loops",
+                            "--verify-each", text=program))
+    assert notes[0].replace("iterators reduction", "iterators parallel") == notes[1]
+    assert serial[0] == serial[1] and serial[0].count("scf.for ") == 2
+    assert parallel[0].count("scf.for ") == 1 and "scf.parallel (%arg3)" in parallel[0]
+    assert "scf.for " not in parallel[1] and "scf.parallel (%arg2, %arg3)" in parallel[1]
+    assert all("%arg1[%arg3]" in code for code in parallel)
+    out["iterators.txt"] = "original\n" + notes[0] + "\nmisdeclared (IR only)\n" + notes[1]
+    out["sum-serial.mlir"], out["sum-parallel.mlir"] = serial[0], parallel[0]
+    out["sum-misdeclared.mlir"] = "// IR only. Conflicting writes. Do not execute.\n" + parallel[1]
+
+
+def delivery(loops):
+    lines = ["Excerpts from main-loops.mlir in program order. Unrelated operations omitted."]
+    for name, count in [("last", 1), ("both", 2)]:
+        for fn in (name, "read_" + name):
+            body = loops.split("func.func @" + fn + "(")[1].split("\n  }")[0]
+            assert body.count("memref.copy") == count
+            if fn != name:
+                assert body.index("call @" + name + "(") < body.index("memref.copy")
+            lines.append("\n@" + fn)
+            ops = ("memref.copy", "memref.store", "return %") if fn == name else (
+                "call @" + name + "(", "memref.copy")
+            lines.extend(line.strip() for line in body.splitlines()
+                         if any(part in line for part in ops))
+    return "\n".join(lines)
+
+
 def generate():
     import native
     out = {}
@@ -73,11 +144,13 @@ def generate():
     assert all(op in direct for op in ("memref.collapse_shape", "arith.divsi",
                                        "memref.expand_shape"))
     out["direct.mlir"] = direct
+    empty_rows(out)
     out["restore.mlir"] = run(OPT, "inputs/two-dynamic.mlir", "--verify-each")
     native_code("values", attach(values, input_text("observe")))
     out["elements.txt"] = "\n".join(native.values())
 
     maps = input_text("maps")
+    iterator_check(maps, out)
     facts = run(TOOL, "--inspect-structured", text=maps, messages=True)
     assert "bounds 2 3 2" in facts and facts.count("contraction=1") == 1
     out["maps.txt"] = facts
@@ -129,6 +202,16 @@ def generate():
                 "--transform-interpreter", "--canonicalize", "--cse")
     assert tiled.count("scf.for") == 4 and "linalg.conv_1d_nwc_wcf" in tiled
     out["tiled-conv.mlir"] = tiled
+    # Preserve the output width. 2 * (988 - 1) + 3 = 1977.
+    stride = input_text("conv").replace("x990x", "x1977x").replace(
+        "strides = dense<1>", "strides = dense<2>")
+    (RUN / "stride.mlir").write_text(stride)
+    stepped = run(OPT, "--transform-preload-library=transform-library-paths=inputs/tile-conv.mlir",
+                  "--transform-interpreter", "--canonicalize", "--cse", "--verify-each",
+                  text=stride)
+    assert all(part in stepped for part in ("d0 * 2 + d1", "d0 * 2 - 1",
+                                           "[1, %6, 8] [1, 1, 1]", "strides = dense<2>"))
+    out["tiled-stride.mlir"] = stepped
 
     errors = [run(OPT, "inputs/missing-axis.mlir", error="shape-to-loops"),
               run(TOOL, "inputs/bad-width.mlir", error="N mismatch: 4 vs 5")]
@@ -164,6 +247,7 @@ def generate():
         assert body.count("cf.assert") == 4
         assert all(body.rindex("cf.assert") < body.index(op)
                    for op in ("memref.load", "memref.copy", "memref.store"))
+    out["delivery.txt"] = delivery(loops)
     out["calls.txt"] = "\n".join(native.valid())
     out["rejections.txt"] = "\n".join(errors + native.invalid())
     return {k: v.rstrip() + "\n" for k, v in out.items()}

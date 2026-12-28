@@ -36,10 +36,11 @@ $$
 runs/tensor-opt inputs/maps.mlir --inspect-structured -o /dev/null
 ```
 
-[打印结果](../../../../../examples/mlir/tensor-compiler/structured/results/maps.txt)中 `stamp` 的前两行与刚才的推导相同。
+[打印结果](../../../../../examples/mlir/tensor-compiler/structured/results/maps.txt)中 `stamp` 的 `shapes -> loops` 选出了两个长度，`bounds` 给出了它们的值。中间的 `iterators` 标明这两个轴都可以[并行执行](./iterators.md)。
 
 ```text
 shapes -> loops (d0, d1, d2) -> (d1, d0)
+iterators parallel parallel
 bounds 2 3
 ```
 

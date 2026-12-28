@@ -2556,11 +2556,12 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <details id="chapter-mlir-36" class="outline-chapter" data-keys="linalg">
 <summary><span>36</span><strong>Linalg 的索引映射与结构化计算</strong><small>正文</small></summary>
-<p class="chapter-points">由迭代器、索引映射、目的操作数与标量区域恢复一次写入 · 广播、置换、归约、收缩与命名操作 · 输出维度如何约束循环域 · 初值是否被读取和 K 为零时的结果 · 从导入的乘法重新识别</p>
+<p class="chapter-points">由迭代器、索引映射、目的操作数与标量区域恢复一次写入 · 广播、置换、归约、收缩与命名操作 · 输出维度如何约束循环域 · 并行轴的声明与归约写冲突 · 初值是否被读取和 K 为零时的结果 · 从导入的乘法重新识别</p>
 
 - 正文　[从 linalg.generic 读出一次结构化计算](../../book/courses/mlir/structured/generic.md)
 - 正文　[从操作数形状推导迭代域](../../book/courses/mlir/structured/bounds.md)
 - 正文　[目的操作数、归约初值与空迭代域](../../book/courses/mlir/structured/reduction.md)
+- 正文　[迭代器类型与并行执行的合法性](../../book/courses/mlir/structured/iterators.md)
 - 正文　[矩阵乘加的收缩维与累加过程](../../book/courses/mlir/structured/matmul.md)
 - 正文　[从 torch.mm 到命名操作与通用标量区域](../../book/courses/mlir/structured/import.md)
 - 正文　[卷积索引映射与尾块的输入范围](../../book/courses/mlir/structured/convolution.md)

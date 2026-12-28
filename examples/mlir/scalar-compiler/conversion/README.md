@@ -4,6 +4,8 @@
 
 ## 让程序从源文件跑到 CPU
 
+检查器用 Python 断言核对结果。若 `-O`、`-OO` 或环境变量 `PYTHONOPTIMIZE` 关闭了断言，脚本会在读取记录或构建之前退出。
+
 只读已有观察，运行 `python3 check.py`，需要 Python 3.10 或更新版本的标准库。先看 `probe(1,20)` 两次记录里的差，再看 `border(0,120)` 最后一条外部调用。这里只检查随书记录，没有构建代码。
 
 自行编译用带开发库的 LLVM/MLIR 20.1.8 构建目录。需要 `bin` 中的 `mlir-opt`、`mlir-translate`、`mlir-tblgen`、`mlir-pdll` 和 `llc`，以及 `lib/cmake/mlir`、PDL 支持与本机目标。使用 Linux x86-64、CMake、Ninja、C++17 工具链、`cc` 与支持 `-z defs` 和 `-Bsymbolic-functions` 的 ELF 链接器。

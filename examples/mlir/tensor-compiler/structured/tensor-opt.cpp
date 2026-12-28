@@ -129,7 +129,10 @@ struct Inspect : PassWrapper<Inspect, OperationPass<ModuleOp>> {
       os << (fn ? fn.getSymName() : StringRef("<module>"))
          << " " << op->getName() << "\n";
       os << "  shapes -> loops " << op.getShapesToLoopsMap() << "\n";
-      os << "  bounds";
+      os << "  iterators";
+      for (auto kind : op.getIteratorTypesArray())
+        os << " " << utils::stringifyIteratorType(kind);
+      os << "\n  bounds";
       for (int64_t n : op.getStaticLoopRanges()) {
         if (ShapedType::isDynamic(n)) os << " ?";
         else os << " " << n;

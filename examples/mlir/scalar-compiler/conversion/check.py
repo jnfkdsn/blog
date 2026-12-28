@@ -430,6 +430,8 @@ def main():
     parser.add_argument("--build", action="store_true")
     parser.add_argument("--compare", action="store_true")
     args = parser.parse_args()
+    if not __debug__:
+        parser.error("Run without -O; the lab checks use assertions.")
     if not args.build:
         if args.compare:
             parser.error("--compare requires --build")

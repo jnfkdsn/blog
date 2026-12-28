@@ -20,7 +20,7 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 
 第 27–34 章把这些工作接到一起。从[两条限幅的去向](./conversion/target.md)出发，可以先[为条件跳转补一个转换模式](./conversion/edges.md#条件跳转的独立实现练习)，再跟踪[一对多的分量](./conversion/route.md)。最后看[同一份源文件的三条路径](./conversion/front.md#一棵树的两个用途)，核对返回值和外部事件，再独立为调用者[多交付一个结果](./conversion/practice.md)。
 
-第 35–37 章回到第 1 章的矩阵乘法。想从张量开始，可以先读第 1、2 章和第 4–6 章，再看[局部更新保留了哪个版本](./structured/versions.md)。从[一个输出元素的累加](./structured/matmul.md)出发，为同一段计算接上[两种调用者](./structured/contract.md)。最后在[独立实践](./structured/practice.md)里改变偏置的形状约定。
+第 35–37 章回到第 1 章的矩阵乘法。想从张量开始，可以先读第 1、2 章和第 4–6 章，再看[局部更新保留了哪个版本](./structured/versions.md)。读懂[哪些迭代可以同时执行](./structured/iterators.md)后，从[一个输出元素的累加](./structured/matmul.md)出发，为同一段计算接上[两种调用者](./structured/contract.md)。最后在[独立实践](./structured/practice.md)里改变偏置的形状约定。
 
 第 38–44 章沿用这两个入口。从[矩阵的一个坐标](./buffers/address.md)出发，看[两次复制各自保留了什么](./buffers/copies.md)，再替第 19 章的操作[实现缓冲化](./buffers/model.md)。遇到传参或释放问题，可以对照[调用者与被调者的分工](./buffers/returned.md)和[两次原生调用](./buffers/host.md)。最后独立设计一条[写入指定窗口的接口](./buffers/practice.md)。
 
@@ -253,9 +253,10 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 - [第 36 章 · 1　从 linalg.generic 读出一次结构化计算](./structured/generic.md)　把迭代点、输入坐标、输出坐标和标量块参数对应起来，辨认广播与转置。
 - [第 36 章 · 2　从操作数形状推导迭代域](./structured/bounds.md)　用广播和矩阵乘法推导形状到循环的映射，分清求出边界和检查尺寸相容。
 - [第 36 章 · 3　目的操作数、归约初值与空迭代域](./structured/reduction.md)　对照广播、按列求和与零次归约，判断 outs 提供了哪些形状和旧值。
-- [第 36 章 · 4　矩阵乘加的收缩维与累加过程](./structured/matmul.md)　从三张索引映射重建矩阵乘加，逐步检查一格的部分和，再改变标量运算检验识别条件。
-- [第 36 章 · 5　从 torch.mm 到命名操作与通用标量区域](./structured/import.md)　跟踪一次真实导出，比较矩阵乘法导入、通用化与专门化各自需要的证据。
-- [第 36 章 · 6　卷积索引映射与尾块的输入范围](./structured/convolution.md)　复算论文中一维卷积的末块，比较单次核偏移和完整窗口在输入轴上的投影。
+- [第 36 章 · 4　迭代器类型与并行执行的合法性](./structured/iterators.md)　用按列求和区分共享读取与冲突写入，比较只改一个迭代器声明后的两种循环。
+- [第 36 章 · 5　矩阵乘加的收缩维与累加过程](./structured/matmul.md)　从三张索引映射重建矩阵乘加，逐步检查一格的部分和，再改变标量运算检验识别条件。
+- [第 36 章 · 6　从 torch.mm 到命名操作与通用标量区域](./structured/import.md)　跟踪一次真实导出，比较矩阵乘法导入、通用化与专门化各自需要的证据。
+- [第 36 章 · 7　卷积索引映射与尾块的输入范围](./structured/convolution.md)　复算论文中一维卷积的末块，比较单次核偏移和完整窗口在输入轴上的投影。
 
 <!-- chapter 37 张量操作的结构化分解与形状约束 -->
 

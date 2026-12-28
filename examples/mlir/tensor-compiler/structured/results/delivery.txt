@@ -1,0 +1,23 @@
+Excerpts from main-loops.mlir in program order. Unrelated operations omitted.
+
+@last
+memref.copy %arg2, %alloc : memref<?x?xi32> to memref<?x?xi32>
+memref.store %8, %alloc[%arg4, %arg5] : memref<?x?xi32>
+memref.store %6, %alloc[%arg4, %arg5] : memref<?x?xi32>
+return %alloc : memref<?x?xi32>
+
+@read_last
+%0 = call @last(%arg0, %arg1, %arg2, %arg3) : (memref<?x?xi32>, memref<?x?xi32>, memref<?x?xi32>, memref<?xi32>) -> memref<?x?xi32>
+memref.copy %0, %arg4 : memref<?x?xi32> to memref<?x?xi32>
+
+@both
+memref.copy %arg2, %alloc : memref<?x?xi32> to memref<?x?xi32>
+memref.store %8, %alloc[%arg4, %arg5] : memref<?x?xi32>
+memref.copy %alloc, %alloc_9 : memref<?x?xi32> to memref<?x?xi32>
+memref.store %6, %alloc_9[%arg4, %arg5] : memref<?x?xi32>
+return %alloc, %alloc_9 : memref<?x?xi32>, memref<?x?xi32>
+
+@read_both
+%0:2 = call @both(%arg0, %arg1, %arg2, %arg3) : (memref<?x?xi32>, memref<?x?xi32>, memref<?x?xi32>, memref<?xi32>) -> (memref<?x?xi32>, memref<?x?xi32>)
+memref.copy %0#0, %arg4 : memref<?x?xi32> to memref<?x?xi32>
+memref.copy %0#1, %arg5 : memref<?x?xi32> to memref<?x?xi32>

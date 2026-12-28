@@ -14,6 +14,10 @@
 
 推理算子包的第一条命令仍只需 `py310`。设备复采按任务区分 `kernels-gpu`、`vllm-sync`、`pages-gpu` 及 `kernels-fla`。后者固定 FLA 的来源、配套依赖和 Qwen3.5-2B 修订。`check.py` 只核对已列的本机工具或 Python 包，源码、权重、设备和跨课程目录另见[环境选择](./README.md#kernel-options)。
 
+## 2026-12-28 MLIR 第 22–37 章复核
+
+[结构化算子](../mlir/tensor-compiler/structured/README.md)沿用 LLVM/MLIR 20.1.8，增加零宽重塑、迭代器声明、跨步卷积和返回缓冲的对照。记录了本版两条形状处理路径产生的差异。并行声明错误的反例只生成 IR。[标量转换](../mlir/scalar-compiler/conversion/README.md)与张量工程都要求 Python 启用断言。
+
 ## 2026-12-28 MLIR 第 38–44 章
 
 [张量、缓冲与一条可调用的基线](../mlir/tensor-compiler/buffers/README.md)继续用 LLVM/MLIR 20.1.8 与 Python 3.10 以上版本。新增外部模型、动态视图、所有权与本机调用。构建路径使用 Linux x86-64、C++17、CMake、Ninja、GNU 兼容链接器、同一构建的运行库及 `mlir-runner`。查看存档只用标准库。

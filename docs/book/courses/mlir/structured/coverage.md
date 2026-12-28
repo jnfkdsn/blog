@@ -17,7 +17,9 @@ pageClass: compact-tables mlir-structured
 
 `dim(1)` 指定沿列拼。列数相加，行数必须相同。若改成三个输入，第二个输入的列起点是第一个的宽度，第三个的起点是前两个宽度之和。宽度可以来自运行时的 `tensor.dim`。这些前缀和已经给出了把拼接分解成多次插入的办法。
 
-## 空张量的哪些位置能读
+<span id="空张量的哪些位置能读"></span>
+
+## tensor.empty 的哪些元素已经有确定的值
 
 按[手册](../../../../../examples/mlir/tensor-compiler/structured/README.md)运行 `inputs/concat.mlir` 中的分解，找到[结果](../../../../../examples/mlir/tensor-compiler/structured/results/values.mlir)的 `@join`。改用便于辨认的名字，得到
 
@@ -29,7 +31,7 @@ pageClass: compact-tables mlir-structured
     : tensor<2x3xi32> into tensor<2x5xi32>
 ```
 
-`tensor.empty` 在这里有十个元素。[操作定义](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Dialect/Tensor/IR/TensorOps.td#L257-L285)只提供形状，不保证这些元素是什么值。它也没有保证初始化为 0。第一步插入之后，`%u[0,1]` 已经等于 `%l[0,1]`，`%u[0,2]` 还没有这样的保证。
+这里容易混淆两种“空”。形状为 `2×0` 的张量没有合法的元素坐标。这里 `tensor.empty` 产生的 `%t` 却有两行五列，十个坐标全都合法。[操作定义](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Dialect/Tensor/IR/TensorOps.td#L257-L285)只提供形状，不保证这些元素是什么值。它也没有保证初始化为 0。第一步插入之后，`%u[0,1]` 已经等于 `%l[0,1]`，`%u[0,2]` 还没有这样的保证。
 
 任选一个要交付的坐标 $(i,j)$，从最后一次插入往回找。若 $j\ge2$，拿到 $R[i,j-2]$。若 $j<2$，从 U 继承 $U[i,j]$，再往前一步得到 $L[i,j]$。所有坐标都能找到来源，没有一个会追到 `%t` 的初始内容。
 
@@ -54,7 +56,7 @@ $$
 
 ## 为什么内部循环要携带上次的结果
 
-在刚才的 IR 里，`%0` 是空张量，`%1` 由 `fill` 填成 5。乘法从 `%1` 取累加初值，逐元素乘 2 的结果则逐块插到另一张表里。后者从 `%0` 开始。
+在刚才的 IR 里，`%0` 是 `tensor.empty` 创建的 3×5 张量，`%1` 由 `fill` 填成 5。乘法从 `%1` 取累加初值，逐元素乘 2 的结果则逐块插到另一张表里。后者从 `%0` 开始。
 
 每轮开始，循环携带的张量在**已经完成的块**上等于最终答案。最初没有完成的块，条件自然成立。插入下一块时，新算出的值填满这一块，上一段证明它与已完成的块不相交，所以旧的结论仍成立。内层的 `scf.yield` 把更新结果传到下一列，外层的 `scf.yield` 再把整排行块的进度传到下一排行块。循环结束时，这条性质覆盖全部坐标。
 

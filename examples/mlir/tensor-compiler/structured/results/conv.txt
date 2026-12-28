@@ -1,5 +1,6 @@
 conv linalg.conv_1d_nwc_wcf
   shapes -> loops (d0, d1, d2, d3, d4, d5, d6, d7, d8) -> (d0, d7, d5, d3, d2)
+  iterators parallel parallel parallel reduction reduction
   bounds 1 988 64 3 32
   0 (d0, d1, d2, d3, d4) -> (d0, d1 + d3, d4) used=1
   1 (d0, d1, d2, d3, d4) -> (d3, d4, d2) used=1
