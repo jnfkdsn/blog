@@ -516,6 +516,10 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'tools/ownership', 'tools/transfer', 'tools/bindings', 'tools/drivers',
     'tools/format', 'tools/resources', 'tools/migration', 'tools/compatibility',
     'tools/registry', 'tools/plugins', 'tools/constraints', 'tools/consumers', 'tools/practice',
+    'domains/broadcast', 'domains/maps', 'domains/dynamic', 'domains/axes', 'domains/exchange',
+    'domains/grid', 'domains/channels', 'domains/casts', 'domains/rescale', 'domains/integer',
+    'domains/levels', 'domains/matvec', 'domains/order', 'domains/merge',
+    'domains/assembly', 'domains/absence', 'domains/practice',
   ])
   assert(!pages.has('notes/compile/mlir/core/effects.md'))
   order('program-analysis', [

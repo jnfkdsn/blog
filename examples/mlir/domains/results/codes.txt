@@ -1,0 +1,17 @@
+20.1.8 tosa-validate (bi, strict): integer.mlir accepted, outside.mlir also accepted
+grid: 256 codes round-trip
+encode(-0.125)=127 decoded=-0.25
+encode(0.0)=128 decoded=0.0
+encode(0.1875)=128 decoded=0.0
+encode(0.75)=131 decoded=0.75
+u=0 v=0 n=-256 result=0
+u=42 v=128 n=-86 result=0
+u=43 v=128 n=-85 result=1
+u=127 v=128 n=-1 result=127
+u=128 v=128 n=0 result=128
+u=129 v=128 n=1 result=130
+u=131 v=128 n=3 result=133
+u=212 v=128 n=84 result=254
+u=213 v=128 n=85 result=255
+u=255 v=255 n=254 result=255
+native rescale: 65536 pairs checked against exact fractions

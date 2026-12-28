@@ -1,0 +1,7 @@
+# Only for the separate StableHLO experiment (CPython 3.12, CPU).
+jax==0.7.2
+jaxlib==0.7.2
+numpy==2.2.6
+scipy==1.15.3
+ml_dtypes==0.5.3
+opt_einsum==3.4.0

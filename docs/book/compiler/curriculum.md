@@ -2937,24 +2937,44 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-mlir-12" class="outline-topic"><span>领域方言与互操作</span><a href="#course-mlir">回到课首 ↑</a></p>
 
 <details id="chapter-mlir-63" class="outline-chapter" data-keys="">
-<summary><span>63</span><strong>从 TOSA 到 Linalg 的语义边界</strong><small>可参阅</small></summary>
+<summary><span>63</span><strong>从 TOSA 到 Linalg 的语义边界</strong><small>正文</small></summary>
 <p class="chapter-points">追踪图操作的广播、形状和数值约束 · 对照实际 Linalg 的迭代域与标量区 · 用 StableHLO 的独立语义规范比较交换边界 · 区分解析、注册、合法化与导入链依赖</p>
+
+- 正文　[TOSA 逐元素加法的形状与广播规则](../../book/courses/mlir/domains/broadcast.md)
+- 正文　[从 TOSA 广播生成 Linalg 索引映射](../../book/courses/mlir/domains/maps.md)
+- 正文　[动态广播的形状条件与分支生成](../../book/courses/mlir/domains/dynamic.md)
+- 正文　[StableHLO 的显式广播与轴对应](../../book/courses/mlir/domains/axes.md)
+- 正文　[跨工具交换中的解析、验证与合法化](../../book/courses/mlir/domains/exchange.md)
 
 参阅　[StableHLO、TOSA 与后端可优化表示](../../notes/compile/mlir/dialects/extensions/graph_ir.md) · [从 PyTorch 矩阵乘法到 Linalg](../../notes/compile/mlir/tutorials/pipelines/frontend.md)
 
 </details>
 
 <details id="chapter-mlir-64" class="outline-chapter" data-keys="">
-<summary><span>64</span><strong>量化类型与整数实现</strong><small>可参阅</small></summary>
+<summary><span>64</span><strong>量化类型与整数实现</strong><small>正文</small></summary>
 <p class="chapter-points">还原存储整数、表达值、尺度、零点与量化轴 · 对照类型、属性和显式操作 · 在重标度边界检验舍入与饱和 · 分清仅有类型转换和已经实现整数计算的产物</p>
+
+- 正文　[均匀量化的存储码、尺度与零点](../../book/courses/mlir/domains/grid.md)
+- 正文　[按轴量化如何生成参数索引](../../book/courses/mlir/domains/channels.md)
+- 正文　[量化转换、存储重解释与整数接口](../../book/courses/mlir/domains/casts.md)
+- 正文　[量化加法的重标度、舍入与饱和](../../book/courses/mlir/domains/rescale.md)
+- 正文　[从 tosa.rescale 到可执行的整数加法](../../book/courses/mlir/domains/integer.md)
 
 参阅　[量化类型与整数计算的边界](../../notes/compile/mlir/dialects/extensions/quantization.md)
 
 </details>
 
 <details id="chapter-mlir-65" class="outline-chapter" data-keys="">
-<summary><span>65</span><strong>稀疏表示与迭代生成</strong><small>可参阅</small></summary>
+<summary><span>65</span><strong>稀疏表示与迭代生成</strong><small>正文</small></summary>
 <p class="chapter-points">从逻辑坐标到存储层级、位置和坐标数组 · 由编码推导遍历与输出装配 · 空行、隐式零、重复项和非零缺省值 · 观察生成循环并分开报告运行库与成本</p>
+
+- 正文　[稀疏张量的逻辑维度与存储层级](../../book/courses/mlir/domains/levels.md)
+- 正文　[CSR 矩阵向量乘法的循环生成](../../book/courses/mlir/domains/matvec.md)
+- 正文　[从 CSR 换到 CSC，归约和并行性怎样变化](../../book/courses/mlir/domains/order.md)
+- 正文　[稀疏表达式的迭代格与双路合并](../../book/courses/mlir/domains/merge.md)
+- 正文　[稀疏输出的装配、显式零与运行库](../../book/courses/mlir/domains/assembly.md)
+- 正文　[跳过缺项的语义条件，浮点例外与量化零点](../../book/courses/mlir/domains/absence.md)
+- 正文　[独立实践　为按列校正的稀疏数据实现一个接收端](../../book/courses/mlir/domains/practice.md)
 
 参阅　[稀疏编码与按存储坐标生成循环](../../notes/compile/mlir/dialects/extensions/sparse.md)
 

@@ -1,0 +1,16 @@
+@import '../device/devices.css';
+.domain .cells {grid-template-columns:repeat(var(--n,3), minmax(0,1fr))}
+.domain .cells b {display:block;font-size:.83rem}
+.domain .pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.domain .cells button {padding:.36rem .1rem}
+.domain .cells .empty {border-style:dashed;color:var(--vp-c-text-2)}
+.domain .stack small {flex:1}
+.domain .cap {display:flex;justify-content:space-between;flex-wrap:wrap;align-items:baseline;gap:.32rem}
+.domain .cap b {font-weight:550}
+.domain .result {margin-top:.65rem;padding-top:.6rem;min-height:3.6rem}
+.domain .stack .hit {background:var(--vp-c-brand-soft);border-color:var(--tone)}
+.domain button {touch-action:manipulation}
+@media(max-width:460px) {
+  .domain .pair {gap:.5rem}
+  .domain .cells button {min-height:39px}
+}

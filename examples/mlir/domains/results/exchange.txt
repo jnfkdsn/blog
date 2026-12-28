@@ -1,0 +1,5 @@
+jax=0.7.2 jaxlib=0.7.2 backend=cpu
+StableHLO current=1.13.0 portable target=1.10.0
+(2, 3) dims=[1] compiled=[[11.0, 22.0, 33.0], [14.0, 25.0, 36.0]] restored=[[11.0, 22.0, 33.0], [14.0, 25.0, 36.0]]
+(2, 2) dims=[1] compiled=[[11.0, 22.0], [13.0, 24.0]] restored=[[11.0, 22.0], [13.0, 24.0]]
+(2, 2) dims=[0] compiled=[[11.0, 12.0], [23.0, 24.0]] restored=[[11.0, 12.0], [23.0, 24.0]]

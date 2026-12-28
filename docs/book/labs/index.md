@@ -102,6 +102,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 第 59–62 章的[工具实验](../../../examples/mlir/tools/README.md)从[三条管线的错算差别](../courses/mlir/tools/reduction.md)出发，用三种语言编辑 IR，在[新旧工具间交换文件](../courses/mlir/tools/compatibility.md)，给同一个宿主加载插件和动态定义。最后独立[接手一份丢失单位的制品](../courses/mlir/tools/practice.md)。
 
+第 63–65 章的[领域实验](../../../examples/mlir/domains/README.md)里可以单独核对[广播轴的交换](../courses/mlir/domains/exchange.md)、[量化加法的舍入](../courses/mlir/domains/integer.md)和[稀疏结果的装配](../courses/mlir/domains/assembly.md)。最后为[两种采样协议](../courses/mlir/domains/practice.md)独立实现接收端。
+
 ## 模型与执行
 
 ### AI 编译通用原理 {#principles}

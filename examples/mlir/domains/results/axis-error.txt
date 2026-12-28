@@ -1,0 +1,2 @@
+Unable to parse module assembly:
+error: "-":4:10: size of operand dimension 0 (3) is not equal to 1 or size of result dimension 0 (2)

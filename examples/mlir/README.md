@@ -13,3 +13,5 @@
 [设备程序与异构交付](./tensor-compiler/device/README.md)用分组交换追踪尾部线程、共享槽、参数打包与两版真实启动。[依赖和容量模型](./tensor-compiler/device/models.py)及随书结果只需要 Python。
 
 [开发调试与交付工具](./tools/README.md)提供两版方言工具、失败缩减、C/C++/Python 编辑入口与插件。可单独从一个下标计算开始，无需运行设备工程。
+
+[领域方言与互操作](./domains/README.md)从 TOSA 和 StableHLO 追踪广播轴，用定点整数实现量化加法，切换压缩方向和运行库核对稀疏循环。三个案例可以分开读。

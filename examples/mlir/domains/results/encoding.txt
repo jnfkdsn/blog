@@ -1,0 +1,2 @@
+sparsification only: linalg.generic retained
+<stdin>:2:43: error: implicit value must be zero

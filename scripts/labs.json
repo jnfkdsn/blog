@@ -37,6 +37,7 @@
       "mlir/tensor-compiler/vectors",
       "mlir/tensor-compiler/device",
       "mlir/tools",
+      "mlir/domains",
       "mlir/bufferization",
       "traditional/toycc/__init__.py",
       "traditional/toycc/frontend",
@@ -111,6 +112,12 @@
         "folder": "mlir/tools",
         "command": "python3 check.py",
         "expect": "复算 48 个共享使用者样例并检查记录。按手册重建缩减器、三种编辑入口、版本工具与插件。"
+      },
+      {
+        "title": "第 63–65 章 · 领域方言与互操作",
+        "folder": "mlir/domains",
+        "command": "python3 check.py",
+        "expect": "检查广播、量化与稀疏记录。按手册实调动态加法与整数重标度，执行稀疏循环，独立读回 StableHLO 制品。"
       }
     ],
     "command": "mlir-opt results/choose.mlir --convert-scf-to-cf",

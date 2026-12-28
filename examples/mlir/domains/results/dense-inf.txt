@@ -1,0 +1,4 @@
+enable-runtime-library=true newSparseTensor=False
+( -nan, -nan, -nan )
+enable-runtime-library=false newSparseTensor=False
+( -nan, -nan, -nan )
