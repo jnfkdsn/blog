@@ -1,0 +1,84 @@
+{
+ "input_checks": [
+  [
+   600,
+   "if (arg1_1_size[0] < 2) {"
+  ],
+  [
+   608,
+   "if (arg1_1_size[0] > 8) {"
+  ],
+  [
+   616,
+   "if (2048 != arg1_1_size[1]) {"
+  ],
+  [
+   670,
+   "if (arg2_1_size[0] < 2) {"
+  ],
+  [
+   678,
+   "if (arg2_1_size[0] > 8) {"
+  ],
+  [
+   686,
+   "if (1024 != arg2_1_size[1]) {"
+  ],
+  [
+   724,
+   "const static char* env_var_value = getenv(\"AOTI_RUNTIME_CHECK_INPUTS\");"
+  ],
+  [
+   735,
+   "check_input_0(input_handles);"
+  ],
+  [
+   736,
+   "check_input_1(input_handles);"
+  ]
+ ],
+ "alignment": [
+  [
+   757,
+   "if ((long(arg1_1.data_ptr()) & (16 -1)) != 0) {"
+  ],
+  [
+   760,
+   "aoti_torch_clone_preserve_strides(arg1_1, &arg1_1_aligned);"
+  ],
+  [
+   764,
+   "if ((long(arg2_1.data_ptr()) & (16 -1)) != 0) {"
+  ],
+  [
+   767,
+   "aoti_torch_clone_preserve_strides(arg2_1, &arg2_1_aligned);"
+  ]
+ ],
+ "projection": [
+  [
+   771,
+   "int64_t s52 = arg1_1_size[0];"
+  ],
+  [
+   776,
+   "const int64_t int_array_0[] = {s52, 1024L};"
+  ],
+  [
+   777,
+   "static constexpr int64_t int_array_1[] = {1024L, 1L};"
+  ],
+  [
+   782,
+   "static constexpr int64_t int_array_2[] = {2048L, 1024L};"
+  ],
+  [
+   783,
+   "static constexpr int64_t int_array_3[] = {1L, 2048L};"
+  ],
+  [
+   784,
+   "AOTI_TORCH_ERROR_CODE_CHECK(aoti_torch_cuda_addmm_out(buf0, arg2_1, arg1_1, wrap_with_raii_handle_if_needed(reinterpret_tensor_wrapper(weight, 2, int_array_2, int_array_3, 0L)), 1L, 1L));"
+  ]
+ ]
+}

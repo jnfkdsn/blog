@@ -1,0 +1,15 @@
+@import '../capture/panels.css';
+.deploy-plot .track {display:flex; background:var(--box); min-height:12px; border-radius:4px;overflow:hidden;margin:5px 0}
+.deploy-plot .track i{background:var(--tone)}
+.deploy-plot .track .gold{background:var(--alert);opacity:.86}
+.deploy-plot .track .dim{background:var(--quiet);opacity:.4}
+.deploy-plot .ticks{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px;text-align:center;margin:.35rem 0}
+.deploy-plot .ticks span{background:var(--box);border-radius:3px;min-width:0;font-size:12px;padding:5px 0}
+.deploy-plot .ticks .yes{color:var(--tone);background:var(--sel);font-weight:650}
+.deploy-plot .ticks .focus{outline:2px solid var(--tone);outline-offset:-2px}
+.deploy-plot .ticks .opt{box-shadow:inset 0 -3px var(--alert)}
+.deploy-plot .focus-text{color:var(--tone);font-weight:600}
+.deploy-plot .smallrow{display:grid;grid-template-columns:minmax(6em,auto) 1fr auto;gap:8px;align-items:center;margin:6px 0}
+.deploy-plot .number{font-family:var(--vp-font-family-mono);font-size:.9em}
+.deploy-plot .pad{color:var(--quiet)}
+@media(max-width:430px){.deploy-plot .frame{padding:11px}.deploy-plot .smallrow{gap:4px}.deploy-plot .ticks{gap:1px}}

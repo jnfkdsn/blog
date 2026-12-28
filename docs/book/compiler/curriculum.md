@@ -8547,27 +8547,49 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p id="topic-inference-optimization-6" class="outline-topic"><span>部署选择与跨层验证</span><a href="#course-inference-optimization">回到课首 ↑</a></p>
 
 <details id="chapter-inference-optimization-21" class="outline-chapter" data-keys="">
-<summary><span>21</span><strong>导出、提前编译与推理引擎的形状范围</strong><small>规划中</small></summary>
+<summary><span>21</span><strong>导出、提前编译与推理引擎的形状范围</strong><small>正文</small></summary>
 <p class="chapter-points">导出模型的输入约束和状态接口 · AOTInductor 的交付物 · TensorRT 的优化配置、执行上下文和插件边界 · 首次成本转移到何处 · 超出范围时如何处理</p>
+
+- 正文　[导出模型的输入约束与状态写回](../../book/courses/inference-optimization/deploy/contract.md)
+- 正文　[AOTInductor 怎样把导出图编译成交付物](../../book/courses/inference-optimization/deploy/package.md)
+- 正文　[TensorRT 动态形状、优化配置与执行上下文](../../book/courses/inference-optimization/deploy/profiles.md)
+- 正文　[形状越界时的拆批、等待和备用路径](../../book/courses/inference-optimization/deploy/routing.md)
 
 </details>
 
 <details id="chapter-inference-optimization-22" class="outline-chapter" data-keys="">
-<summary><span>22</span><strong>异构设备的布局转换、精度与回退代价</strong><small>规划中</small></summary>
+<summary><span>22</span><strong>异构设备的布局转换、精度与回退代价</strong><small>正文</small></summary>
 <p class="chapter-points">同一逻辑批次交给不同后端 · 算子能力与实际执行位置 · 跨设备搬运、格式重排与同步 · 首个偏离位置和整轮结果 · 能否迁移原有编译策略</p>
+
+- 正文　[异构后端怎样接收有步幅的张量](../../book/courses/inference-optimization/deploy/layout.md)
+- 正文　[跨设备回退的复制量、同步与返回接口](../../book/courses/inference-optimization/deploy/boundary.md)
+- 正文　[分数误差怎样改变贪心选词和下一轮输入](../../book/courses/inference-optimization/deploy/rounding.md)
+- 正文　[迁移编译策略时，哪些执行条件需要重新验证](../../book/courses/inference-optimization/deploy/port.md)
 
 </details>
 
 <details id="chapter-inference-optimization-23" class="outline-chapter" data-keys="">
-<summary><span>23</span><strong>从请求表到设备轨迹的两轮全模型追踪</strong><small>规划中</small></summary>
+<summary><span>23</span><strong>从请求表到设备轨迹的两轮全模型追踪</strong><small>正文</small></summary>
 <p class="chapter-points"><b>逐层恢复调用</b>　形状、守卫、计划、分段和设备活动 · 词表取行、采样、输出与下一轮</p>
 <p class="chapter-points"><b>建立归因</b>　版本与调用者 · 对齐未捕获和重放的结果 · 每次只替换一项决策 · 哪一处变化影响关键路径</p>
+
+- 正文　[两轮 vLLM 执行中的请求表、位置与 KV 页号](../../book/courses/inference-optimization/deploy/requests.md)
+- 正文　[一个动态主干怎样分成 57 段和 203 个图实例](../../book/courses/inference-optimization/deploy/backbone.md)
+- 正文　[从图启动追到注意力写页、词表投影与选词](../../book/courses/inference-optimization/deploy/activities.md)
+- 正文　[分段重放省下了什么，怎样隔离编译与提交的影响](../../book/courses/inference-optimization/deploy/attribution.md)
 
 </details>
 
 <details id="chapter-inference-optimization-24" class="outline-chapter" data-keys="">
-<summary><span>24</span><strong>前缀缓存与形状分桶的联合实验</strong><small>规划中</small></summary>
+<summary><span>24</span><strong>前缀缓存与形状分桶的联合实验</strong><small>正文</small></summary>
 <p class="chapter-points">前缀命中后仍需计算的位置 · 单独开启和同时开启 · 差中之差与相同桶反例 · 分开核算首次、稳态、驻留与排队 · 换一组到达和长度分布检验结论</p>
+
+- 正文　[前缀缓存命中后，哪些位置还要重新计算](../../book/courses/inference-optimization/deploy/prefix.md)
+- 正文　[前缀复用和形状分桶怎样共同改变设备工作](../../book/courses/inference-optimization/deploy/buckets.md)
+- 正文　[缓存页的数值从哪里来，怎样区分旧历史与新计算的偏差](../../book/courses/inference-optimization/deploy/history.md)
+- 正文　[两套分桶的启动成本与前缀复用后的时间、显存变化](../../book/courses/inference-optimization/deploy/measurement.md)
+- 正文　[到达时间如何改变混批、首词延迟与部署选择](../../book/courses/inference-optimization/deploy/service.md)
+- 阶段实践六　[为一条未见的部署记录设计复核与回退方案](../../book/courses/inference-optimization/deploy/practice.md)
 
 </details>
 

@@ -58,6 +58,8 @@ MoE 从[一次 Top-k 选择](../courses/inference-kernels/moe/routes.md)出发�
 
 [多批次在途时的正确性与性能](../courses/inference-optimization/inflight/transfer.md)从三条流的传输与计算讲到[验证树的状态提交](../courses/inference-optimization/inflight/commit.md)，对照[专家任务排列](../courses/inference-optimization/inflight/experts.md)和[多模态前缀](../courses/inference-optimization/inflight/positions.md)。
 
+[部署选择与跨层验证](../courses/inference-optimization/deploy/contract.md)从导出投影与跨设备回退进入[两轮 vLLM 追踪](../courses/inference-optimization/deploy/requests.md)，把[前缀复用与分桶](../courses/inference-optimization/deploy/buckets.md)的联合作用追到下一轮输出和首词延迟。
+
 ## 换一条入口
 
 - **想拆开一层网络**　从[一次前向](../courses/workloads/decoder/forward.md)追踪一行输入。再看[旋转位置嵌入](../courses/language-models/transformer/position.md)怎样改变注意力打分，以及 [RMSNorm](../courses/language-models/transformer/residual.md)怎样调整残差流。

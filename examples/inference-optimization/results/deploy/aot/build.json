@@ -1,0 +1,85 @@
+{
+ "export_ms": 4798.989073,
+ "build_ms": 7696.704566,
+ "graph_bytes": 8446908,
+ "package_bytes": 8791077,
+ "archive": [
+  "head/data/aotinductor/model/cjcz67z3iygdkcdsqsl6ofr4nare4dqbtg7eh3voyelkawxhfwmt.wrapper.cpp",
+  "head/data/aotinductor/model/corwfbrblmmvapewfzctcm3hfqir6senw32fimnttbzihgxhurhl.kernel.cpp",
+  "head/data/aotinductor/model/cjcz67z3iygdkcdsqsl6ofr4nare4dqbtg7eh3voyelkawxhfwmt.wrapper_metadata.json",
+  "head/data/aotinductor/model/corwfbrblmmvapewfzctcm3hfqir6senw32fimnttbzihgxhurhl.kernel_metadata.json",
+  "head/data/aotinductor/model/cjcz67z3iygdkcdsqsl6ofr4nare4dqbtg7eh3voyelkawxhfwmt.wrapper.so",
+  "head/archive_format",
+  "head/archive_version",
+  "head/.data/version",
+  "head/byteorder",
+  "head/.data/serialization_id"
+ ],
+ "graph": "\n\n\ndef forward(self, b_weight, x, b):\n    numpy_t = torch.ops.aten.numpy_T.default(b_weight);  b_weight = None\n    matmul = torch.ops.aten.matmul.default(x, numpy_t);  x = numpy_t = None\n    add = torch.ops.aten.add.Tensor(matmul, b);  matmul = b = None\n    return (add,)\n    ",
+ "bounds": "{s52: VR[2, 8]}",
+ "signature": "\n# inputs\nb_weight: BUFFER target='weight' persistent=True\nx: USER_INPUT\nb: USER_INPUT\n\n# outputs\nadd: USER_OUTPUT\n",
+ "guards": [
+  [
+   1,
+   1,
+   "ok",
+   "outside package contract"
+  ],
+  [
+   2,
+   2,
+   "ok",
+   "ok"
+  ],
+  [
+   4,
+   3,
+   "Guard failed: b.size()[0] == x.size()[0]",
+   "outside package contract"
+  ],
+  [
+   8,
+   8,
+   "ok",
+   "ok"
+  ],
+  [
+   9,
+   9,
+   "Guard failed: x.size()[0] <= 8",
+   "outside package contract"
+  ]
+ ],
+ "functional": "\n\n\ndef forward(self, previous, update):\n    add = torch.ops.aten.add.Tensor(previous, update);  previous = update = None\n    sum_1 = torch.ops.aten.sum.dim_IntList(add, [-1])\n    return (add, sum_1)\n    ",
+ "state_signature": "\n# inputs\nprevious: USER_INPUT\nupdate: USER_INPUT\n\n# outputs\nadd: USER_INPUT_MUTATION target='previous'\nsum_1: USER_OUTPUT\n",
+ "before": [
+  [
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.0,
+   0.0
+  ]
+ ],
+ "after": [
+  [
+   1.0,
+   1.0,
+   1.0
+  ],
+  [
+   1.0,
+   1.0,
+   1.0
+  ]
+ ],
+ "result": [
+  3.0,
+  3.0
+ ],
+ "torch": "2.9.0+cu126",
+ "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

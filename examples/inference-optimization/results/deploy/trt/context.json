@@ -1,0 +1,142 @@
+{
+ "load_ms": 12.553397,
+ "context_ms": 4.156716,
+ "profiles": [
+  [
+   [
+    2,
+    2048
+   ],
+   [
+    4,
+    2048
+   ],
+   [
+    8,
+    2048
+   ]
+  ],
+  [
+   [
+    6,
+    2048
+   ],
+   [
+    8,
+    2048
+   ],
+   [
+    12,
+    2048
+   ]
+  ]
+ ],
+ "context_bytes": 1098752,
+ "layers": 6,
+ "constant_shape": [
+  -1,
+  1024
+ ],
+ "cases": [
+  {
+   "profile": 0,
+   "n": 4,
+   "accepted": true,
+   "inside": true,
+   "ms": 60.150734,
+   "shape": [
+    4,
+    1024
+   ],
+   "max_diff": 3.814697265625e-06,
+   "tokens": [
+    6602,
+    26081,
+    11,
+    882
+   ]
+  },
+  {
+   "profile": 0,
+   "n": 7,
+   "accepted": true,
+   "inside": true,
+   "ms": 0.247219,
+   "shape": [
+    7,
+    1024
+   ],
+   "max_diff": 3.814697265625e-06,
+   "tokens": [
+    6602,
+    26081,
+    11,
+    882,
+    6602,
+    26081,
+    11
+   ]
+  },
+  {
+   "profile": 1,
+   "n": 7,
+   "accepted": true,
+   "inside": true,
+   "ms": 0.239991,
+   "shape": [
+    7,
+    1024
+   ],
+   "max_diff": 3.814697265625e-06,
+   "tokens": [
+    6602,
+    26081,
+    11,
+    882,
+    6602,
+    26081,
+    11
+   ]
+  },
+  {
+   "profile": 1,
+   "n": 12,
+   "accepted": true,
+   "inside": true,
+   "ms": 0.132991,
+   "shape": [
+    12,
+    1024
+   ],
+   "max_diff": 3.814697265625e-06,
+   "tokens": [
+    6602,
+    26081,
+    11,
+    882,
+    6602,
+    26081,
+    11,
+    882,
+    6602,
+    26081,
+    11,
+    882
+   ]
+  },
+  {
+   "profile": 1,
+   "n": 13,
+   "accepted": false,
+   "inside": false
+  },
+  {
+   "profile": 0,
+   "n": 1,
+   "accepted": false,
+   "inside": false
+  }
+ ],
+ "torch": "2.9.0+cu126",
+ "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

@@ -1,0 +1,7 @@
+{
+ "version": "10.13.3.9",
+ "build_ms": 4319.022659,
+ "bytes": 8682556,
+ "torch": "2.9.0+cu126",
+ "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

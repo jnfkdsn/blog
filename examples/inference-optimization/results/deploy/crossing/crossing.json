@@ -1,0 +1,736 @@
+{
+ "stride": [
+  4096,
+  2
+ ],
+ "gap": [
+  3.5258482900680974,
+  0.31654689740389585,
+  3.3666462776018307,
+  13.62649083987344
+ ],
+ "cpu": {
+  "max_error": [
+   2.734013833105564e-06,
+   2.7529895305633545e-06,
+   3.867666237056255e-06,
+   1.6998965293169022e-06
+  ],
+  "tv": [
+   5.037589371781178e-08,
+   3.4383986768826735e-07,
+   1.5020226681370688e-08,
+   4.041829584887759e-12
+  ],
+  "winners": [
+   6602,
+   26081,
+   11,
+   882
+  ]
+ },
+ "device_fp32": {
+  "max_error": [
+   1.873238943517208e-06,
+   2.700136974453926e-06,
+   2.341344952583313e-06,
+   1.5974510461091995e-06
+  ],
+  "tv": [
+   2.816758630811431e-09,
+   8.084603834272251e-07,
+   1.084603888422257e-07,
+   3.4162981902335004e-12
+  ],
+  "winners": [
+   6602,
+   26081,
+   11,
+   882
+  ]
+ },
+ "bf16": {
+  "max_error": [
+   0.04586086212657392,
+   0.06202300917357206,
+   0.05609160359017551,
+   0.04188642359804362
+  ],
+  "tv": [
+   0.000727329485128282,
+   0.014191642707410254,
+   0.00028140295507960876,
+   1.876672613138383e-07
+  ],
+  "winners": [
+   6602,
+   26081,
+   11,
+   882
+  ]
+ },
+ "before_bias": 3093,
+ "after_bias": 3093,
+ "stress": {
+  "indices": [
+   323,
+   1021
+  ],
+  "bias": [
+   -15.242923736572266,
+   -18.758771896362305
+  ],
+  "reference": {
+   "raw": {
+    "pair": [
+     9.999999866238795,
+     10.009999996516854
+    ],
+    "winner": 1021
+   },
+   "rounded": {
+    "pair": [
+     10.0,
+     10.0
+    ],
+    "winner": 323
+   }
+  },
+  "gpu": {
+   "raw": {
+    "pair": [
+     10.0,
+     10.010000228881836
+    ],
+    "winner": 1021
+   },
+   "rounded": {
+    "pair": [
+     10.0,
+     10.0
+    ],
+    "winner": 323
+   }
+  },
+  "host": {
+   "raw": {
+    "pair": [
+     10.0,
+     10.009998321533203
+    ],
+    "winner": 1021
+   },
+   "rounded": {
+    "pair": [
+     10.0,
+     10.0
+    ],
+    "winner": 323
+   }
+  }
+ },
+ "threads": 2,
+ "us": [
+  {
+   "view": 117.52600000000001,
+   "packed": 71.086,
+   "scores": 562.403,
+   "winners": 533.343,
+   "rounded": 589.347,
+   "local": 65.70700000000001,
+   "raw": 559.1819999999999,
+   "pack": 48.448,
+   "push": 87.00099999999999
+  },
+  {
+   "packed": 88.456,
+   "scores": 616.3499999999999,
+   "winners": 569.92,
+   "rounded": 585.142,
+   "local": 78.571,
+   "raw": 556.543,
+   "pack": 35.613,
+   "push": 43.259,
+   "view": 69.771
+  },
+  {
+   "scores": 612.427,
+   "winners": 548.175,
+   "rounded": 607.7,
+   "local": 75.37,
+   "raw": 560.567,
+   "pack": 35.121,
+   "push": 43.26,
+   "view": 72.872,
+   "packed": 65.728
+  },
+  {
+   "winners": 572.568,
+   "rounded": 591.9060000000001,
+   "local": 74.719,
+   "raw": 560.236,
+   "pack": 37.349000000000004,
+   "push": 42.336999999999996,
+   "view": 73.785,
+   "packed": 65.657,
+   "scores": 565.915
+  },
+  {
+   "rounded": 605.332,
+   "local": 76.313,
+   "raw": 552.3789999999999,
+   "pack": 35.020999999999994,
+   "push": 42.006,
+   "view": 73.434,
+   "packed": 67.724,
+   "scores": 552.078,
+   "winners": 531.587
+  },
+  {
+   "local": 68.878,
+   "raw": 558.961,
+   "pack": 41.132000000000005,
+   "push": 48.065999999999995,
+   "view": 71.67800000000001,
+   "packed": 66.61,
+   "scores": 553.683,
+   "winners": 594.143,
+   "rounded": 594.976
+  },
+  {
+   "raw": 529.52,
+   "pack": 35.623000000000005,
+   "push": 41.894,
+   "view": 72.51,
+   "packed": 66.982,
+   "scores": 583.005,
+   "winners": 595.93,
+   "rounded": 887.0360000000001,
+   "local": 82.69500000000001
+  },
+  {
+   "pack": 36.315,
+   "push": 51.729,
+   "view": 68.066,
+   "packed": 86.67,
+   "scores": 759.043,
+   "winners": 744.212,
+   "rounded": 594.967,
+   "local": 84.06,
+   "raw": 566.5179999999999
+  },
+  {
+   "push": 51.257,
+   "view": 74.578,
+   "packed": 68.728,
+   "scores": 580.6869999999999,
+   "winners": 579.623,
+   "rounded": 571.7149999999999,
+   "local": 72.711,
+   "raw": 545.616,
+   "pack": 37.258
+  },
+  {
+   "view": 71.708,
+   "packed": 265.307,
+   "scores": 956.114,
+   "winners": 579.844,
+   "rounded": 573.0699999999999,
+   "local": 81.25,
+   "raw": 572.348,
+   "pack": 40.36,
+   "push": 49.3
+  },
+  {
+   "packed": 82.43499999999999,
+   "scores": 671.4,
+   "winners": 529.55,
+   "rounded": 636.7,
+   "local": 90.68299999999999,
+   "raw": 645.521,
+   "pack": 42.196,
+   "push": 51.839000000000006,
+   "view": 102.103
+  },
+  {
+   "scores": 597.636,
+   "winners": 544.552,
+   "rounded": 670.648,
+   "local": 90.974,
+   "raw": 549.5889999999999,
+   "pack": 32.954,
+   "push": 49.662,
+   "view": 73.795,
+   "packed": 66.078
+  },
+  {
+   "winners": 610.64,
+   "rounded": 723.009,
+   "local": 91.446,
+   "raw": 573.141,
+   "pack": 35.473,
+   "push": 47.113,
+   "view": 148.21300000000002,
+   "packed": 97.37700000000001,
+   "scores": 612.426
+  },
+  {
+   "rounded": 651.832,
+   "local": 78.3,
+   "raw": 573.1610000000001,
+   "pack": 36.245,
+   "push": 43.611,
+   "view": 74.47800000000001,
+   "packed": 69.15899999999999,
+   "scores": 570.3209999999999,
+   "winners": 841.8290000000001
+  },
+  {
+   "local": 92.339,
+   "raw": 569.9689999999999,
+   "pack": 37.047999999999995,
+   "push": 48.819,
+   "view": 71.095,
+   "packed": 75.25999999999999,
+   "scores": 635.707,
+   "winners": 538.1899999999999,
+   "rounded": 575.759
+  },
+  {
+   "raw": 530.252,
+   "pack": 37.128,
+   "push": 43.681,
+   "view": 355.819,
+   "packed": 111.89699999999999,
+   "scores": 572.388,
+   "winners": 556.865,
+   "rounded": 609.537,
+   "local": 292.571
+  },
+  {
+   "pack": 167.69,
+   "push": 49.931999999999995,
+   "view": 75.58099999999999,
+   "packed": 64.503,
+   "scores": 678.454,
+   "winners": 586.9590000000001,
+   "rounded": 695.192,
+   "local": 95.379,
+   "raw": 593.592
+  },
+  {
+   "push": 109.168,
+   "view": 102.354,
+   "packed": 75.982,
+   "scores": 818.5989999999999,
+   "winners": 686.532,
+   "rounded": 729.993,
+   "local": 106.709,
+   "raw": 722.6179999999999,
+   "pack": 52.07
+  },
+  {
+   "view": 101.12,
+   "packed": 98.902,
+   "scores": 615.979,
+   "winners": 578.3190000000001,
+   "rounded": 838.759,
+   "local": 114.164,
+   "raw": 585.092,
+   "pack": 36.336,
+   "push": 45.858000000000004
+  },
+  {
+   "packed": 77.568,
+   "scores": 719.3100000000001,
+   "winners": 589.615,
+   "rounded": 633.408,
+   "local": 83.16999999999999,
+   "raw": 572.4749999999999,
+   "pack": 238.732,
+   "push": 187.674,
+   "view": 102.688
+  },
+  {
+   "scores": 592.245,
+   "winners": 594.442,
+   "rounded": 687.597,
+   "local": 79.557,
+   "raw": 641.104,
+   "pack": 37.832,
+   "push": 54.108999999999995,
+   "view": 82.87899999999999,
+   "packed": 66.16
+  },
+  {
+   "winners": 554.132,
+   "rounded": 897.137,
+   "local": 82.819,
+   "raw": 617.362,
+   "pack": 53.547,
+   "push": 45.328,
+   "view": 87.71600000000001,
+   "packed": 69.03,
+   "scores": 888.9789999999999
+  },
+  {
+   "rounded": 633.799,
+   "local": 79.738,
+   "raw": 620.392,
+   "pack": 188.136,
+   "push": 62.327,
+   "view": 86.28099999999999,
+   "packed": 78.71499999999999,
+   "scores": 682.63,
+   "winners": 574.864
+  },
+  {
+   "local": 140.64,
+   "raw": 541.036,
+   "pack": 37.722,
+   "push": 48.84,
+   "view": 583.995,
+   "packed": 97.229,
+   "scores": 570.659,
+   "winners": 556.289,
+   "rounded": 597.934
+  },
+  {
+   "raw": 532.7769999999999,
+   "pack": 33.748,
+   "push": 60.21,
+   "view": 75.102,
+   "packed": 67.37400000000001,
+   "scores": 811.5989999999999,
+   "winners": 552.3249999999999,
+   "rounded": 574.121,
+   "local": 71.088
+  },
+  {
+   "pack": 39.889,
+   "push": 45.188,
+   "view": 63.330999999999996,
+   "packed": 61.725,
+   "scores": 584.5780000000001,
+   "winners": 623.052,
+   "rounded": 613.468,
+   "local": 83.802,
+   "raw": 544.187
+  },
+  {
+   "push": 378.83,
+   "view": 123.049,
+   "packed": 96.577,
+   "scores": 576.6099999999999,
+   "winners": 547.338,
+   "rounded": 851.067,
+   "local": 91.449,
+   "raw": 587.7289999999999,
+   "pack": 36.236
+  },
+  {
+   "view": 81.765,
+   "packed": 96.416,
+   "scores": 1299.136,
+   "winners": 661.736,
+   "rounded": 1011.396,
+   "local": 134.299,
+   "raw": 649.836,
+   "pack": 41.414,
+   "push": 62.327
+  },
+  {
+   "packed": 128.257,
+   "scores": 706.091,
+   "winners": 807.495,
+   "rounded": 775.203,
+   "local": 102.517,
+   "raw": 662.813,
+   "pack": 35.936,
+   "push": 62.929,
+   "view": 85.589
+  },
+  {
+   "scores": 635.435,
+   "winners": 533.791,
+   "rounded": 676.8499999999999,
+   "local": 72.894,
+   "raw": 580.664,
+   "pack": 36.608000000000004,
+   "push": 53.898,
+   "view": 90.20400000000001,
+   "packed": 71.188
+  },
+  {
+   "winners": 689.313,
+   "rounded": 775.835,
+   "local": 214.006,
+   "raw": 551.884,
+   "pack": 33.748,
+   "push": 43.11,
+   "view": 103.009,
+   "packed": 74.10799999999999,
+   "scores": 721.395
+  },
+  {
+   "rounded": 609.163,
+   "local": 109.682,
+   "raw": 548.573,
+   "pack": 38.876,
+   "push": 52.001,
+   "view": 114.308,
+   "packed": 109.763,
+   "scores": 895.7420000000001,
+   "winners": 671.049
+  },
+  {
+   "local": 323.11600000000004,
+   "raw": 978.742,
+   "pack": 47.897000000000006,
+   "push": 47.064,
+   "view": 113.074,
+   "packed": 103.28,
+   "scores": 628.15,
+   "winners": 810.144,
+   "rounded": 712.8149999999999
+  },
+  {
+   "raw": 553.179,
+   "pack": 30.226,
+   "push": 62.778,
+   "view": 93.908,
+   "packed": 88.78999999999999,
+   "scores": 684.3249999999999,
+   "winners": 540.123,
+   "rounded": 843.981,
+   "local": 192.903
+  },
+  {
+   "pack": 41.584999999999994,
+   "push": 50.636,
+   "view": 87.896,
+   "packed": 69.493,
+   "scores": 580.272,
+   "winners": 545.852,
+   "rounded": 597.1610000000001,
+   "local": 320.627,
+   "raw": 557.001
+  },
+  {
+   "push": 45.86,
+   "view": 100.65,
+   "packed": 65.839,
+   "scores": 572.055,
+   "winners": 598.456,
+   "rounded": 841.193,
+   "local": 75.012,
+   "raw": 529.686,
+   "pack": 35.173
+  }
+ ],
+ "median_us": {
+  "view": 85.935,
+  "packed": 74.684,
+  "scores": 616.1645,
+  "winners": 578.971,
+  "rounded": 635.2495,
+  "local": 83.93100000000001,
+  "raw": 563.5425,
+  "pack": 37.193,
+  "push": 49.480999999999995
+ },
+ "traces": {
+  "view": [
+   [
+    "aten::mm",
+    2468.33
+   ],
+   [
+    "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::nativ",
+    2.5
+   ],
+   [
+    "void gemmSN_TN_kernel<float, 128, 16, 2, 4, 4, 4, true, cublasGemvTensorStridedBatched<f",
+    39.83
+   ],
+   [
+    "aten::argmax",
+    30.04
+   ],
+   [
+    "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, st",
+    1.44
+   ],
+   [
+    "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::ArgMaxOps",
+    5.29
+   ]
+  ],
+  "packed": [
+   [
+    "aten::contiguous",
+    2072.18
+   ],
+   [
+    "aten::mm",
+    53.09
+   ],
+   [
+    "aten::argmax",
+    22.35
+   ],
+   [
+    "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::nativ",
+    2.47
+   ],
+   [
+    "void gemmSN_TN_kernel<float, 128, 16, 2, 4, 4, 4, true, cublasGemvTensorStridedBatched<f",
+    42.31
+   ],
+   [
+    "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, st",
+    1.47
+   ],
+   [
+    "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::ArgMaxOps",
+    5.32
+   ]
+  ],
+  "scores": [
+   [
+    "aten::contiguous",
+    2031.62
+   ],
+   [
+    "cudaMemcpyAsync",
+    316.13
+   ],
+   [
+    "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::nativ",
+    2.54
+   ],
+   [
+    "Memcpy DtoH (Device -> Pageable)",
+    32768
+   ],
+   [
+    "cudaStreamSynchronize",
+    3.68
+   ],
+   [
+    "aten::mm",
+    736.19
+   ],
+   [
+    "cudaMemcpyAsync",
+    23.63
+   ],
+   [
+    "cudaStreamSynchronize",
+    50.37
+   ],
+   [
+    "Memcpy HtoD (Pageable -> Device)",
+    16384
+   ],
+   [
+    "aten::argmax",
+    33.44
+   ],
+   [
+    "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::ArgMaxOps",
+    5.36
+   ]
+  ],
+  "winners": [
+   [
+    "aten::contiguous",
+    2042.68
+   ],
+   [
+    "cudaMemcpyAsync",
+    94.7
+   ],
+   [
+    "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::nativ",
+    2.41
+   ],
+   [
+    "Memcpy DtoH (Device -> Pageable)",
+    32768
+   ],
+   [
+    "cudaStreamSynchronize",
+    2.65
+   ],
+   [
+    "aten::mm",
+    627.07
+   ],
+   [
+    "aten::argmax",
+    13.5
+   ],
+   [
+    "cudaMemcpyAsync",
+    20.43
+   ],
+   [
+    "cudaStreamSynchronize",
+    50.43
+   ],
+   [
+    "Memcpy HtoD (Pageable -> Device)",
+    32
+   ]
+  ],
+  "rounded": [
+   [
+    "aten::contiguous",
+    170.43
+   ],
+   [
+    "cudaMemcpyAsync",
+    83.66
+   ],
+   [
+    "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::nativ",
+    2.44
+   ],
+   [
+    "Memcpy DtoH (Device -> Pageable)",
+    32768
+   ],
+   [
+    "cudaStreamSynchronize",
+    2.7
+   ],
+   [
+    "aten::mm",
+    695.72
+   ],
+   [
+    "cudaMemcpyAsync",
+    23.04
+   ],
+   [
+    "cudaStreamSynchronize",
+    102.15
+   ],
+   [
+    "Memcpy HtoD (Pageable -> Device)",
+    8192
+   ],
+   [
+    "aten::argmax",
+    44.48
+   ],
+   [
+    "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<c10::BFloat16, at::native::A",
+    5.04
+   ]
+  ]
+ },
+ "torch": "2.9.0+cu126",
+ "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

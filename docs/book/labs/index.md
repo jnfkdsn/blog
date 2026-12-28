@@ -232,6 +232,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 `python3 inflight/ordering.py` 枚举双缓冲的跨流次序。`python3 inflight/report.py 17` 复算[传输重叠](../courses/inference-optimization/inflight/overlap.md)，换成 18、19、20 可查混批、验证树和动态状态。[独立实践五](../courses/inference-optimization/inflight/practice.md)要求在下一批已经就绪时处理尚未完成的回传与历史收拢。
 
+`python3 deploy/report.py 23` 核对 vLLM 的两轮执行。21、22、24 分别检查部署、异构与前缀复用，`python3 deploy/report.py service` 从实际到达记录复算用户等待。[独立实践六](../courses/inference-optimization/deploy/practice.md)提供两份未讲解的执行记录。
+
 <LabEntry name="inference-optimization" />
 
 ## 编译系统与硬件专题

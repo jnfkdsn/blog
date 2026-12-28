@@ -1,0 +1,116 @@
+{
+ "view": [
+  {
+   "stack": [
+    "aten::matmul",
+    "aten::mm",
+    "aten::clone",
+    "aten::copy_"
+   ],
+   "cpu_ids": [
+    4,
+    5,
+    6,
+    9
+   ],
+   "external": 9,
+   "correlation": 15,
+   "api": "cudaLaunchKernel",
+   "device": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::dire"
+  },
+  {
+   "stack": [
+    "aten::matmul",
+    "aten::mm"
+   ],
+   "cpu_ids": [
+    4,
+    5
+   ],
+   "external": 5,
+   "correlation": 25,
+   "api": "cudaLaunchKernel",
+   "device": "void gemmSN_TN_kernel<float, 128, 16, 2, 4, 4, 4, true, cublasGemvTensorStridedBatched<float co"
+  },
+  {
+   "stack": [
+    "aten::add"
+   ],
+   "cpu_ids": [
+    10
+   ],
+   "external": 10,
+   "correlation": 35,
+   "api": "cudaLaunchKernel",
+   "device": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::arra"
+  },
+  {
+   "stack": [
+    "aten::argmax"
+   ],
+   "cpu_ids": [
+    11
+   ],
+   "external": 11,
+   "correlation": 49,
+   "api": "cudaLaunchKernel",
+   "device": "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::ArgMaxOps<float>"
+  }
+ ],
+ "packed": [
+  {
+   "stack": [
+    "aten::contiguous",
+    "aten::clone",
+    "aten::copy_"
+   ],
+   "cpu_ids": [
+    513,
+    514,
+    517
+   ],
+   "external": 517,
+   "correlation": 73,
+   "api": "cudaLaunchKernel",
+   "device": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::dire"
+  },
+  {
+   "stack": [
+    "aten::matmul",
+    "aten::mm"
+   ],
+   "cpu_ids": [
+    521,
+    522
+   ],
+   "external": 522,
+   "correlation": 90,
+   "api": "cudaLaunchKernel",
+   "device": "void gemmSN_TN_kernel<float, 128, 16, 2, 4, 4, 4, true, cublasGemvTensorStridedBatched<float co"
+  },
+  {
+   "stack": [
+    "aten::add"
+   ],
+   "cpu_ids": [
+    523
+   ],
+   "external": 523,
+   "correlation": 100,
+   "api": "cudaLaunchKernel",
+   "device": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::arra"
+  },
+  {
+   "stack": [
+    "aten::argmax"
+   ],
+   "cpu_ids": [
+    524
+   ],
+   "external": 524,
+   "correlation": 114,
+   "api": "cudaLaunchKernel",
+   "device": "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::ArgMaxOps<float>"
+  }
+ ]
+}

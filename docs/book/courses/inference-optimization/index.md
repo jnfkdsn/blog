@@ -59,9 +59,19 @@ description: 从一次前向的输入、状态更新和设备执行出发，研�
 - [递推模型的状态回退](./inflight/recurrent.md)　再换成[专家路由](./inflight/experts.md)和[多模态前缀](./inflight/positions.md)，判断哪些值必须重新计算。
 - [独立实践](./inflight/practice.md)　给验证、回传和历史收拢分配执行顺序，处理一次中途取消。
 
+## 部署后，哪些变化会影响下一轮请求
+
+第 21–24 章从完整的 Qwen3 前向抽出小型投影，比较不同后端，再回到原引擎追踪两次调用。主干执行 64 行、注意力写 33 个槽、投影只取两行，可以同时发生在一次前向中。
+
+- [导出与提前编译](./deploy/contract.md)　检查模型的状态接口，选择 [TensorRT 的形状配置](./deploy/profiles.md)，处理越界输入。
+- [跨设备回退](./deploy/layout.md)　跟踪步幅、复制和等待，让一次舍入差异进入[下一轮生成](./deploy/rounding.md)。
+- [两轮 vLLM 实测](./deploy/requests.md)　沿请求追到图分派与设备活动，固定程序和行数，估计[分段重放的收益](./deploy/attribution.md)。
+- [前缀缓存与分桶](./deploy/prefix.md)　改变建页和执行规格，从[历史差异](./deploy/history.md)追到[首词延迟](./deploy/service.md)。
+- [独立实践](./deploy/practice.md)　评估两份未讲解的执行记录，设计追加对照与异常回退。
+
 ## 对照同一份实验
 
-[下载实验包](../../labs/index.md#inference-optimization)，解压后进入 `examples/inference-optimization`。运行 `python3 read.py` 核对输入和输出，`python3 read.py boundary` 检查采样分界，`python3 read.py reorder` 核对请求重排，`python3 read.py state` 比较历史，`python3 read.py trace` 回查设备记录。运行 `python3 capture/report.py 4 --fx` 查对实际图，把章号换成 5、6 或 7 查看对应证据。`python3 partition/report.py 9 --code` 显示生成程序，章号可选 8 至 12。`python3 graphs/report.py 13` 可以复算分页计划，换成 14 至 16 则查看重放、计时和内存池。`python3 inflight/report.py 17` 至 `20` 复算在途执行数据，`python3 inflight/ordering.py` 枚举等待与复用次序。这些命令只用 Python 标准库。[实验说明](../../../../examples/inference-optimization/README.md)另列真实权重与 GPU 复采条件。
+[下载实验包](../../labs/index.md#inference-optimization)，解压后进入 `examples/inference-optimization`。运行 `python3 read.py` 核对输入和输出，`python3 read.py boundary` 检查采样分界，`python3 read.py reorder` 核对请求重排，`python3 read.py state` 比较历史，`python3 read.py trace` 回查设备记录。运行 `python3 capture/report.py 4 --fx` 查对实际图，把章号换成 5、6 或 7 查看对应证据。`python3 partition/report.py 9 --code` 显示生成程序，章号可选 8 至 12。`python3 graphs/report.py 13` 可以复算分页计划，换成 14 至 16 则查看重放、计时和内存池。`python3 inflight/report.py 17` 至 `20` 复算在途执行数据，`python3 inflight/ordering.py` 枚举等待与复用次序。`python3 deploy/report.py 21` 至 `24` 复查部署输入、分派与联合实验，`python3 deploy/report.py service` 由到达和返回时刻还原请求延迟。这些命令只用 Python 标准库。[实验说明](../../../../examples/inference-optimization/README.md)另列真实权重与 GPU 复采条件。
 
 ## 按章阅读
 
@@ -225,5 +235,38 @@ description: 从一次前向的输入、状态更新和设备执行出发，研�
 - [第 20 章 · 3　多模态前缀的特征行数与下一步位置](./inflight/positions.md)　从图像网格推导 Qwen3.5 的视觉行数、三轴位置和下一步位置，比较相同输入形状下复用旧坐标的后果。
 - [第 20 章 · 4　多批次在途时，何时更新数据、切换程序或回退](./inflight/fallback.md)　从可变路由与前缀出发，为多个在途批次选择更新数据、换程序、等待、分段或回退，分析发布前后的恢复责任。
 - [阶段实践五　为在途的验证批次设计一次可恢复的执行](./inflight/practice.md)　针对新给出的提交次序、混合请求、非连续路径和故障注入，自行构造可复核的执行与回退方案。
+
+### 部署选择与跨层验证
+
+
+<!-- chapter 21 导出、提前编译与推理引擎的形状范围 -->
+
+- [第 21 章 · 1　导出模型的输入约束与状态写回](./deploy/contract.md)　通过同一行数符号和一次原地更新，辨认导出图的形状约束、参数、外部状态及调用者责任。
+- [第 21 章 · 2　AOTInductor 怎样把导出图编译成交付物](./deploy/package.md)　拆开图文件与本机编译包，比较装载、首次执行和再次调用的费用，推导多进程部署的回本条件。
+- [第 21 章 · 3　TensorRT 动态形状、优化配置与执行上下文](./deploy/profiles.md)　在一份 TensorRT 引擎里建立两段重叠的行数范围，观察建造、选择配置、推导形状与绑定地址的实际顺序。
+- [第 21 章 · 4　形状越界时的拆批、等待和备用路径](./deploy/routing.md)　从逐行投影的可分性推导拆批条件，比较越界后的可行方案与下一次状态提交。
+
+<!-- chapter 22 异构设备的布局转换、精度与回退代价 -->
+
+- [第 22 章 · 1　异构后端怎样接收有步幅的张量](./deploy/layout.md)　从地址公式区分共享存储、布局重排和设备迁移，比较图分区、运行期回退和真实执行位置。
+- [第 22 章 · 2　跨设备回退的复制量、同步与返回接口](./deploy/boundary.md)　以投影与选词为例算出两个方向的字节量，核对主机等待和实测时间，比较同一任务的三种切分。
+- [第 22 章 · 3　分数误差怎样改变贪心选词和下一轮输入](./deploy/rounding.md)　推导最高分间隔能容忍的误差，用真实隐藏状态构造近并列分数，分离当前舍入和后继分布变化。
+- [第 22 章 · 4　迁移编译策略时，哪些执行条件需要重新验证](./deploy/port.md)　将真实投影的实验结果放回异构子图，推导跨设备放置条件，讨论权重驻留、状态迁移与备用实现的边界。
+
+<!-- chapter 23 从请求表到设备轨迹的两轮全模型追踪 -->
+
+- [第 23 章 · 1　两轮 vLLM 执行中的请求表、位置与 KV 页号](./deploy/requests.md)　沿 Qwen3 的两次真实调用重建请求顺序、输入行、位置、物理槽与取分行，区分调度和模型执行。
+- [第 23 章 · 2　一个动态主干怎样分成 57 段和 203 个图实例](./deploy/backbone.md)　对照 vLLM 编译缓存、动态维、守卫过滤和图分派，从第一层 QKV 推导注意力边界与图实例数量。
+- [第 23 章 · 3　从图启动追到注意力写页、词表投影与选词](./deploy/activities.md)　根据同一轮采集的关联编号识别图内外工作，解释主干 64 行、注意力 33 行和投影 2 行同时出现的原因。
+- [第 23 章 · 4　分段重放省下了什么，怎样隔离编译与提交的影响](./deploy/attribution.md)　保留同一批次和相同行数，切换图分派，比较普通前向、编译后逐个提交和重放的结果与关键路径。
+
+<!-- chapter 24 前缀缓存与形状分桶的联合实验 -->
+
+- [第 24 章 · 1　前缀缓存命中后，哪些位置还要重新计算](./deploy/prefix.md)　把逻辑公共前缀、可用的整页历史与真正省下的查询分开，计算复用后的注意力工作量。
+- [第 24 章 · 2　前缀复用和形状分桶怎样共同改变设备工作](./deploy/buckets.md)　构造固定请求的四组对照，推导有效行与主干行的差中之差，复查图规格和每层新增的归约内核。
+- [第 24 章 · 3　缓存页的数值从哪里来，怎样区分旧历史与新计算的偏差](./deploy/history.md)　按层和位置比较有效 KV，固定读取者改变建页请求，再单独切换后缀的图规格，重现一次真实的贪心分歧。
+- [第 24 章 · 4　两套分桶的启动成本与前缀复用后的时间、显存变化](./deploy/measurement.md)　分别测量两套规格的启动代价，再用轮换次序的四组对照估计前缀复用与分桶对单步时间和显存峰值的交互效应。
+- [第 24 章 · 5　到达时间如何改变混批、首词延迟与部署选择](./deploy/service.md)　用同一到达序列比较固定词元与自由生成，复原一个请求的首词等待，并在更换负载后判断部署证据是否充分。
+- [阶段实践六　为一条未见的部署记录设计复核与回退方案](./deploy/practice.md)　独立审读两种部署配置的运行记录，设计能够区分竞争解释的干预，并说明上线前还需要的证据。
 
 <!-- /chapters -->

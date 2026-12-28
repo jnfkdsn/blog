@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-28 推理图编译与运行时执行第 21–24 章
+
+`deploy/report.py` 复算导出边界、设备复制、vLLM 0.11.2 两轮追踪与前缀缓存联合实验。GPU 采集用 PyTorch 2.9.0+cu126 和 Qwen3-1.7B，独立 plan 对照另用 TensorRT 10.13.3.9。
+
 ## 2026-12-28 推理图编译与运行时执行第 17–20 章
 
 `inflight/report.py` 复算六份数据，`ordering.py` 枚举依赖次序。设备实验使用 PyTorch 2.9.0+cu126、Qwen3-1.7B、vLLM 0.11.2 的专家对齐操作与部分 LFM2 路由权重。另用 Transformers 5.8.1 复查 Qwen3.5-0.8B 图文位置与状态恢复。
