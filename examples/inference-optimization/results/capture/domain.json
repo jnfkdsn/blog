@@ -1,0 +1,58 @@
+{
+  "python": "3.12.4",
+  "torch": "2.9.0+cu126",
+  "commit": "0fabc3ba44823f257e70ce397d989c8de5e362c1",
+  "data": {
+    "interval": {
+      "rejected": [
+        "Constraints violated (n)! For more information, run with TORCH_LOGS=\"+dynamic\".",
+        "- Not all values of n = L['hidden'].size()[0] in the specified range 8 <= n <= 16 satisfy the generated guard (L['hidden'].size()[0] % 4) == 0.",
+        "- Not all values of n = L['hidden'].size()[0] in the specified range 8 <= n <= 16 satisfy the generated guard (13*L['hidden'].size()[0]) == (52*(L['hidden'].size()[0] // 4)).",
+        "- Not all values of n = L['hidden'].size()[0] in the specified range 8 <= n <= 16 satisfy the generated guard (L['hidden'].size()[0] % (L['hidden'].size()[0] // 4)) == 0.",
+        "n = 4*_n"
+      ]
+    },
+    "multiples": {
+      "code": "def forward(self, hidden, take):\n    sym_size_int = torch.ops.aten.sym_size.int(hidden, 0)\n    floordiv = sym_size_int // 4;  sym_size_int = None\n    view = torch.ops.aten.view.default(hidden, [floordiv, 4, 13]);  hidden = floordiv = None\n    sum_1 = torch.ops.aten.sum.dim_IntList(view, [-1]);  view = None\n    flatten = torch.ops.aten.flatten.using_ints(sum_1);  sum_1 = None\n    index_select = torch.ops.aten.index_select.default(flatten, 0, take);  flatten = take = None\n    return (index_select,)",
+      "constraints": "{4*s79: VR[8, 16], s79: VR[2, 4]}",
+      "calls": [
+        {
+          "n": 4,
+          "error": [
+            "Guard failed: hidden.size()[0] >= 8"
+          ]
+        },
+        {
+          "n": 7,
+          "error": [
+            "Guard failed: hidden.size()[0] >= 8"
+          ]
+        },
+        {
+          "n": 8,
+          "ok": true
+        },
+        {
+          "n": 10,
+          "error": [
+            "Guard failed: hidden.size()[0] % 4 == 0"
+          ]
+        },
+        {
+          "n": 12,
+          "ok": true
+        },
+        {
+          "n": 16,
+          "ok": true
+        },
+        {
+          "n": 20,
+          "error": [
+            "Guard failed: hidden.size()[0] <= 16"
+          ]
+        }
+      ]
+    }
+  }
+}

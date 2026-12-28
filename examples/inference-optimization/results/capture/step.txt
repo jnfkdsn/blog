@@ -1,0 +1,35 @@
+ 11           0 RESUME                   0
+
+ 12           2 LOAD_GLOBAL              1 (NULL + choose)
+             12 LOAD_FAST                0 (scores)
+             14 CALL                     1
+             22 STORE_FAST               2 (token)
+
+ 13          24 LOAD_FAST                1 (count)
+             26 LOAD_CONST               1 (1)
+             28 BINARY_OP                0 (+)
+             32 STORE_FAST               3 (new)
+
+ 14          34 LOAD_FAST                2 (token)
+             36 LOAD_ATTR                3 (NULL|self + item)
+             56 CALL                     0
+             64 LOAD_CONST               2 (11)
+             66 COMPARE_OP              40 (==)
+             70 POP_JUMP_IF_FALSE       24 (to 120)
+
+ 15          72 LOAD_FAST                2 (token)
+             74 LOAD_FAST                3 (new)
+             76 LOAD_GLOBAL              5 (NULL + torch)
+             86 LOAD_ATTR                6 (zeros_like)
+            106 LOAD_FAST                3 (new)
+            108 CALL                     1
+            116 BUILD_TUPLE              3
+            118 RETURN_VALUE
+
+ 16     >>  120 LOAD_FAST                2 (token)
+            122 LOAD_FAST                3 (new)
+            124 LOAD_FAST                3 (new)
+            126 LOAD_CONST               1 (1)
+            128 BINARY_OP                0 (+)
+            132 BUILD_TUPLE              3
+            134 RETURN_VALUE

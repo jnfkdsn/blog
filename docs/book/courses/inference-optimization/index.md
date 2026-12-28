@@ -20,9 +20,18 @@ description: 从一次前向的输入、状态更新和设备执行出发，研�
 
 会读张量形状和简单的 Python 前向就能开始。课内会说明本次调用所需的缓存、流和事件。想深入研究请求如何选入批次，可以读[大模型推理原理](../inference-systems/index.md)。想追进一次注意力调用内部，可以读[大模型推理算子与 GPU 优化](../inference-kernels/index.md)。
 
+## 换一批请求，已经捕获的程序还能用吗
+
+第二个专题把同一份前向交给 PyTorch。两批输入的形状完全相同，词表投影却要选不同的行。即使程序每次都复用成功，取错行、忘记写回历史仍会让引擎给出错误的回答。
+
+- [从 Python 到 FX](./capture/capture.md)　把图、守卫和执行结果放在一起，追到生成代码里的一处舍入差异。
+- [数据相关的分支](./capture/breaks.md)　恢复断图后继续执行的位置，分清一次断图和一次设备同步。
+- [变化的批次](./capture/axes.md)　用整除、分组和筛选推导一张图能接受的输入。
+- [有状态的注意力](./capture/operator.md)　追踪没有返回值的写入，用下一次查询检验保存下来的状态。
+
 ## 对照同一份实验
 
-[下载实验包](../../labs/index.md#inference-optimization)，解压后进入 `examples/inference-optimization`。运行 `python3 read.py` 核对输入和输出，`python3 read.py state` 比较历史，`python3 read.py trace` 回查设备记录。三条命令只用 Python 标准库。[实验说明](../../../../examples/inference-optimization/README.md)另列真实权重与 GPU 复采条件。
+[下载实验包](../../labs/index.md#inference-optimization)，解压后进入 `examples/inference-optimization`。运行 `python3 read.py` 核对输入和输出，`python3 read.py state` 比较历史，`python3 read.py trace` 回查设备记录。运行 `python3 capture/report.py 4 --fx` 查对实际图，把章号换成 5、6 或 7 查看对应证据。这些命令只用 Python 标准库。[实验说明](../../../../examples/inference-optimization/README.md)另列真实权重与 GPU 复采条件。
 
 ## 按章阅读
 
@@ -50,5 +59,37 @@ description: 从一次前向的输入、状态更新和设备执行出发，研�
 - [第 3 章 · 2　CUDA 流和事件怎样保证采样结果可读](./entry/events.md)　追踪一对事件的记录和等待，区分主机提交、流间依赖、复制完成和缓冲区可复用的时刻。
 - [第 3 章 · 3　从读写依赖推导关键路径与缓冲复用条件](./entry/path.md)　把一层前向拆成依赖图，证明最长路径的界，加入存储复用和资源约束，再判断两轮之间哪些工作可以提前。
 - [阶段实践一　按请求还原一次换批，审查两处提前执行](./entry/practice.md)　在新的请求次序和页池约束下重建调用记录，从实测轨迹找出需要保护的最后一次读取。
+
+### 捕获有状态的动态推理程序
+
+
+<!-- chapter 4 TorchDynamo 捕获的前向图与守卫 -->
+
+- [第 4 章 · 1　TorchDynamo 从一次 Python 调用中捕获什么](./capture/capture.md)　从 Qwen3 的词表投影划出捕获范围，跟踪 Python 栈帧怎样变成带守卫的程序，以及程序下次怎样被调用。
+- [第 4 章 · 2　读懂 FX 图的输入、节点和返回值](./capture/fx.md)　逐步还原取行、RMSNorm 和词表投影，解释权重怎样进入图、Python 常量去了哪里，以及调用方怎样取回一份张量。
+- [第 4 章 · 3　守卫怎样选择已有的编译版本](./capture/guards.md)　用六次实测区分取行内容、步长与模块属性，解释版本命中、守卫失效、重新捕获和回退。
+- [第 4 章 · 4　同一张 FX 图交给 Inductor，词表分数为何改变](./capture/backend.md)　从生成代码找到额外的投影行和舍入位置，交叉替换乘法输入，定位两轮 Qwen3 的数值差异。
+
+<!-- chapter 5 断图、控制流与设备到主机的同步 -->
+
+- [第 5 章 · 1　图中断后，Python 从哪条指令继续执行](./capture/breaks.md)　沿一次停止判断读原字节码、两段 FX 和恢复函数，找出跨过中断点仍要保留的值。
+- [第 5 章 · 2　数据相关分支怎样进入一张图](./capture/branches.md)　比较捕获标量、逐元素选择和结构化条件，说明整图要求为什么会在不同位置失败。
+- [第 5 章 · 3　断图和 GPU 同步可以分别发生](./capture/sync.md)　对同一停止条件做四组设备采集，从 CUDA 复制和流等待记录判断一次主机决策发生在哪里。
+
+<!-- chapter 6 符号维度、形状约束与重新特化 -->
+
+- [第 6 章 · 1　动态形状怎样改变守卫与重新编译](./capture/axes.md)　用新增行数、取行数与历史容量读懂 SymInt、相等约束、零与一特化，以及守卫通过却漏读历史的情形。
+- [第 6 章 · 2　整除、视图和填充怎样限制一个动态版本](./capture/tiles.md)　从四行分组推导取整关系，复查 4 行与 8 行为何走同一条 Python 分支却使用不同图。
+- [第 6 章 · 3　导出图能接受哪些输入，怎样声明尺寸之间的关系](./capture/domain.md)　用同一段分组程序比较运行时特化与导出约束，从一个失败的区间声明推导合法的输入集合。
+- [第 6 章 · 4　数据决定输出长度时，符号从哪里来](./capture/compact.md)　跟踪一次活跃请求筛选，区分输入尺寸、数据相关的符号整数、运行时断言和固定容量表示。
+
+<!-- chapter 7 自定义注意力算子的缓存写入与副作用 -->
+
+- [第 7 章 · 1　自定义注意力算子怎样向编译器描述输入、输出与写入](./capture/operator.md)　用分页 KV 的写入和读取区分自定义算子的真实实现、修改声明与 FakeTensor 实现。
+- [第 7 章 · 2　为什么没有返回值的 KV 写入不能被消除](./capture/effect.md)　对照两个写入声明，追踪 FX 死代码消除怎样影响当前视图和后续查询。
+- [第 7 章 · 3　函数式化怎样把缓存更新变成图输出](./capture/mutation.md)　读懂 ExportedProgram 的 BUFFER_MUTATION、视图重建和 module 包装中的原位回写。
+- [第 7 章 · 4　用下一轮查询检验分页注意力的状态更新](./capture/paged.md)　取出 Qwen3 两轮真实前向的首层输入，分别对照分页注意力输出、页池状态与后继查询。
+- [第 7 章 · 5　vLLM 的注意力节点从哪里取得 KV Cache](./capture/vllm.md)　沿 vLLM 的输出缓冲、前向上下文与 FlashAttention 调用，找出图中没有列出的缓存依赖。
+- [阶段实践二　审查带停止条件的批量评分与缓存更新](./capture/practice.md)　独立判断一次评分接口改动的复用条件、同步位置和跨调用写入，设计可区分错误的后继。
 
 <!-- /chapters -->

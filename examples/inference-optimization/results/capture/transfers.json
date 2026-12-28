@@ -1,0 +1,390 @@
+{
+  "step0": [
+    {
+      "id": 71,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "reduce_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 81,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 87,
+      "api": "cudaMemcpyAsync_v3020",
+      "kernels": [],
+      "copies": [
+        [
+          2,
+          8
+        ]
+      ]
+    },
+    {
+      "id": 88,
+      "api": "cudaStreamSynchronize_v3020",
+      "kernels": [],
+      "copies": []
+    },
+    {
+      "id": 97,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    }
+  ],
+  "step1": [
+    {
+      "id": 111,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "reduce_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 121,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 127,
+      "api": "cudaMemcpyAsync_v3020",
+      "kernels": [],
+      "copies": [
+        [
+          2,
+          8
+        ]
+      ]
+    },
+    {
+      "id": 128,
+      "api": "cudaStreamSynchronize_v3020",
+      "kernels": [],
+      "copies": []
+    },
+    {
+      "id": 141,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    }
+  ],
+  "gap0": [
+    {
+      "id": 157,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "reduce_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 167,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 177,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 191,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 203,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 220,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    }
+  ],
+  "gap1": [
+    {
+      "id": 234,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "reduce_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 244,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 254,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 268,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 280,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 297,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    }
+  ],
+  "on_tensor0": [
+    {
+      "id": 311,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "reduce_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 321,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 331,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 345,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 357,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 374,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    }
+  ],
+  "on_tensor1": [
+    {
+      "id": 388,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "reduce_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 398,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 408,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 422,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 434,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 451,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    }
+  ],
+  "control0": [
+    {
+      "id": 465,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "reduce_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 475,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 485,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 491,
+      "api": "cudaMemcpyAsync_v3020",
+      "kernels": [],
+      "copies": [
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "id": 492,
+      "api": "cudaStreamSynchronize_v3020",
+      "kernels": [],
+      "copies": []
+    },
+    {
+      "id": 501,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    }
+  ],
+  "control1": [
+    {
+      "id": 515,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "reduce_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 525,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 535,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    },
+    {
+      "id": 541,
+      "api": "cudaMemcpyAsync_v3020",
+      "kernels": [],
+      "copies": [
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "id": 542,
+      "api": "cudaStreamSynchronize_v3020",
+      "kernels": [],
+      "copies": []
+    },
+    {
+      "id": 555,
+      "api": "cudaLaunchKernel_v7000",
+      "kernels": [
+        "vectorized_elementwise_kernel"
+      ],
+      "copies": []
+    }
+  ]
+}

@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-28 推理图编译与运行时执行第 4–7 章
+
+`capture/report.py` 用标准库查看记录。捕获、导出和形状实验使用 `pages-gpu` 中的 PyTorch 2.9.0+cu126，CPU 对照无需模型和设备。CUDA 分支另采 Nsight Systems 时间线，词表投影与分页读写沿用第 1–3 章的本地权重和依赖。未更换环境版本。
+
 ## 2026-12-28 推理图编译与运行时执行第 1–3 章
 
 `inference-optimization` 的离线入口只用 `py310`。两轮前向与切分对照沿用 `pages-gpu` 的 PyTorch 2.9.0+cu126、Transformers 4.57.3、FlashInfer 0.5.2 和 Qwen3-1.7B 70d244c，复用 `inference` 的模型前向和页池。采集机为 RTX 4060 Laptop GPU、WSL2、驱动 617.71，Nsight Systems 2026.1.3。重跑时按新报告中的关联号定位。

@@ -50,7 +50,7 @@ MoE 从[一次 Top-k 选择](../courses/inference-kernels/moe/routes.md)出发�
 
 ## 从推理程序到运行时执行
 
-[推理图编译与运行时执行](../courses/inference-optimization/index.md)沿两轮 Qwen3 调用，先看[怎样把不同进度的请求放进一次前向](../courses/inference-optimization/entry/forward.md)，再追踪[本轮更新由谁读取](../courses/inference-optimization/entry/observable.md)。结合 [Nsight Systems 记录](../courses/inference-optimization/entry/launch.md)，判断[输入准备和存储复用能否提前](../courses/inference-optimization/entry/path.md)。
+[推理图编译与运行时执行](../courses/inference-optimization/index.md)沿两轮 Qwen3 调用，先看[怎样把不同进度的请求放进一次前向](../courses/inference-optimization/entry/forward.md)，再追踪[本轮更新由谁读取](../courses/inference-optimization/entry/observable.md)。结合 [Nsight Systems 记录](../courses/inference-optimization/entry/launch.md)，判断[输入准备和存储复用能否提前](../courses/inference-optimization/entry/path.md)。接着读[捕获图与守卫](../courses/inference-optimization/capture/capture.md)，检查[动态批次](../courses/inference-optimization/capture/axes.md)如何改变程序选择，以及[下一次查询怎样发现漏写](../courses/inference-optimization/capture/paged.md)。
 
 ## 换一条入口
 

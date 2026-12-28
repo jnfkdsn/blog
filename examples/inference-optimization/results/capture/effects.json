@@ -1,0 +1,146 @@
+{
+  "python": "3.12.4",
+  "torch": "2.9.0+cu126",
+  "commit": "0fabc3ba44823f257e70ce397d989c8de5e362c1",
+  "data": {
+    "put": {
+      "schema": "lesson::put(Tensor(a0!) pool, Tensor page, Tensor slot, Tensor rows) -> ()",
+      "opcheck": {
+        "test_schema": "SUCCESS",
+        "test_faketensor": "SUCCESS"
+      },
+      "fx": [
+        {
+          "fx": {
+            "root": "def forward(self, L_self_buffers_pool_ : torch.Tensor, L_page_ : torch.Tensor, L_slot_ : torch.Tensor, L_rows_ : torch.Tensor):\n    l_self_buffers_pool_ = L_self_buffers_pool_\n    l_page_ = L_page_\n    l_slot_ = L_slot_\n    l_rows_ = L_rows_\n    before = l_self_buffers_pool_[(0, 1, slice(None, None, None), 0, 0)]\n    put_default = torch.ops.lesson.put.default(l_self_buffers_pool_, l_page_, l_slot_, l_rows_);  l_self_buffers_pool_ = l_page_ = l_slot_ = l_rows_ = put_default = None\n    getitem_1 = before[0];  before = None\n    clone = getitem_1.clone();  getitem_1 = None\n    return (clone,)"
+          },
+          "names": [
+            "l_self_buffers_pool_",
+            "l_page_",
+            "l_slot_",
+            "l_rows_",
+            "before",
+            "put_default",
+            "getitem_1",
+            "clone",
+            "output"
+          ]
+        }
+      ],
+      "current": 11.0,
+      "later": 31.0,
+      "pruned": {
+        "fx": [
+          {
+            "fx": {
+              "root": "def forward(self, L_self_buffers_pool_ : torch.Tensor, L_page_ : torch.Tensor, L_slot_ : torch.Tensor, L_rows_ : torch.Tensor):\n    l_self_buffers_pool_ = L_self_buffers_pool_\n    l_page_ = L_page_\n    l_slot_ = L_slot_\n    l_rows_ = L_rows_\n    before = l_self_buffers_pool_[(0, 1, slice(None, None, None), 0, 0)]\n    put_default = torch.ops.lesson.put.default(l_self_buffers_pool_, l_page_, l_slot_, l_rows_);  l_self_buffers_pool_ = l_page_ = l_slot_ = l_rows_ = put_default = None\n    getitem_1 = before[0];  before = None\n    clone = getitem_1.clone();  getitem_1 = None\n    return (clone,)"
+            },
+            "names": [
+              "l_self_buffers_pool_",
+              "l_page_",
+              "l_slot_",
+              "l_rows_",
+              "before",
+              "put_default",
+              "getitem_1",
+              "clone",
+              "output"
+            ]
+          }
+        ],
+        "current": 11.0,
+        "later": 31.0
+      }
+    },
+    "wrong": {
+      "schema": "lesson::wrong(Tensor pool, Tensor page, Tensor slot, Tensor rows) -> ()",
+      "opcheck": {
+        "test_schema": "Argument pool is not defined as mutable but was mutated",
+        "test_faketensor": "SUCCESS"
+      },
+      "fx": [
+        {
+          "fx": {
+            "root": "def forward(self, L_self_buffers_pool_ : torch.Tensor, L_page_ : torch.Tensor, L_slot_ : torch.Tensor, L_rows_ : torch.Tensor):\n    l_self_buffers_pool_ = L_self_buffers_pool_\n    l_page_ = L_page_\n    l_slot_ = L_slot_\n    l_rows_ = L_rows_\n    before = l_self_buffers_pool_[(0, 1, slice(None, None, None), 0, 0)]\n    wrong_default = torch.ops.lesson.wrong.default(l_self_buffers_pool_, l_page_, l_slot_, l_rows_);  l_self_buffers_pool_ = l_page_ = l_slot_ = l_rows_ = wrong_default = None\n    getitem_1 = before[0];  before = None\n    clone = getitem_1.clone();  getitem_1 = None\n    return (clone,)"
+          },
+          "names": [
+            "l_self_buffers_pool_",
+            "l_page_",
+            "l_slot_",
+            "l_rows_",
+            "before",
+            "wrong_default",
+            "getitem_1",
+            "clone",
+            "output"
+          ]
+        }
+      ],
+      "current": 11.0,
+      "later": 31.0,
+      "pruned": {
+        "fx": [
+          {
+            "fx": {
+              "root": "def forward(self, L_self_buffers_pool_ : torch.Tensor, L_page_ : torch.Tensor, L_slot_ : torch.Tensor, L_rows_ : torch.Tensor):\n    l_self_buffers_pool_ = L_self_buffers_pool_\n    l_page_ = L_page_\n    l_slot_ = L_slot_\n    l_rows_ = L_rows_\n    before = l_self_buffers_pool_[(0, 1, slice(None, None, None), 0, 0)];  l_self_buffers_pool_ = None\n    getitem_1 = before[0];  before = None\n    clone = getitem_1.clone();  getitem_1 = None\n    return (clone,)"
+            },
+            "names": [
+              "l_self_buffers_pool_",
+              "l_page_",
+              "l_slot_",
+              "l_rows_",
+              "before",
+              "getitem_1",
+              "clone",
+              "output"
+            ]
+          }
+        ],
+        "current": 4.0,
+        "later": 6.0
+      }
+    },
+    "export": {
+      "raw": {
+        "code": "def forward(self, b_pool, page, slot, rows):\n    select = torch.ops.aten.select.int(b_pool, 0, 0)\n    select_1 = torch.ops.aten.select.int(select, 0, 1);  select = None\n    select_2 = torch.ops.aten.select.int(select_1, 1, 0);  select_1 = None\n    select_3 = torch.ops.aten.select.int(select_2, 1, 0);  select_2 = None\n    put = torch.ops.lesson.put.default(b_pool, page, slot, rows);  b_pool = page = slot = rows = put = None\n    select_4 = torch.ops.aten.select.int(select_3, 0, 0);  select_3 = None\n    clone = torch.ops.aten.clone.default(select_4);  select_4 = None\n    return (clone,)",
+        "signature": "\n# inputs\nb_pool: BUFFER target='pool' persistent=True\npage: USER_INPUT\nslot: USER_INPUT\nrows: USER_INPUT\n\n# outputs\nclone: USER_OUTPUT\n"
+      },
+      "functional": {
+        "code": "def forward(self, b_pool, page, slot, rows):\n    auto_functionalized = torch.ops.higher_order.auto_functionalized(torch.ops.lesson.put.default, pool = b_pool, page = page, slot = slot, rows = rows);  b_pool = page = slot = rows = None\n    getitem_1 = auto_functionalized[1];  auto_functionalized = None\n    select_5 = torch.ops.aten.select.int(getitem_1, 0, 0)\n    select_6 = torch.ops.aten.select.int(select_5, 0, 1);  select_5 = None\n    select_7 = torch.ops.aten.select.int(select_6, 1, 0);  select_6 = None\n    select_8 = torch.ops.aten.select.int(select_7, 1, 0);  select_7 = None\n    select_9 = torch.ops.aten.select.int(select_8, 0, 0);  select_8 = None\n    clone = torch.ops.aten.clone.default(select_9);  select_9 = None\n    return (getitem_1, clone)",
+        "signature": "\n# inputs\nb_pool: BUFFER target='pool' persistent=True\npage: USER_INPUT\nslot: USER_INPUT\nrows: USER_INPUT\n\n# outputs\ngetitem_1: BUFFER_MUTATION target='pool'\nclone: USER_OUTPUT\n"
+      },
+      "module": "def forward(self, page, slot, rows):\n    page, slot, rows, = fx_pytree.tree_flatten_spec(([page, slot, rows], {}), self._in_spec)\n    pool = self.pool\n    _guards_fn = self._guards_fn(page, slot, rows);  _guards_fn = None\n    auto_functionalized = torch.ops.higher_order.auto_functionalized(torch.ops.lesson.put.default, pool = pool, page = page, slot = slot, rows = rows);  page = slot = rows = None\n    getitem_1 = auto_functionalized[1];  auto_functionalized = None\n    select_5 = torch.ops.aten.select.int(getitem_1, 0, 0)\n    select_6 = torch.ops.aten.select.int(select_5, 0, 1);  select_5 = None\n    select_7 = torch.ops.aten.select.int(select_6, 1, 0);  select_6 = None\n    select_8 = torch.ops.aten.select.int(select_7, 1, 0);  select_7 = None\n    select_9 = torch.ops.aten.select.int(select_8, 0, 0);  select_8 = None\n    clone = torch.ops.aten.clone.default(select_9);  select_9 = None\n    copy__default = torch.ops.aten.copy_.default(pool, getitem_1);  pool = getitem_1 = copy__default = None\n    return pytree.tree_unflatten((clone,), self._out_spec)",
+      "old": [
+        0.0,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0
+      ],
+      "new": [
+        10.0,
+        1.0,
+        30.0,
+        3.0,
+        11.0,
+        5.0,
+        31.0,
+        7.0
+      ],
+      "now": 11.0,
+      "copied": [
+        10.0,
+        1.0,
+        30.0,
+        3.0,
+        11.0,
+        5.0,
+        31.0,
+        7.0
+      ]
+    }
+  }
+}

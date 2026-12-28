@@ -1,4 +1,4 @@
-# 推理图编译与运行时执行 · 第 1–3 章
+# 推理图编译与运行时执行 · 第 1–7 章
 
 解压后进入 `examples/inference-optimization`。以下命令只使用 Python 3.10+ 标准库，读取同一份两轮运行记录及配套对照。
 
@@ -12,7 +12,20 @@
 
 [read.py](read.py) 中的 `rows` 按查询行指针、页指针、物理页号、末页长度解码，和采集的写入下标逐行对照。每请求一段，不填充，页宽为 16。`take` 在整批隐藏状态中取行。这里每段恰好只需末行。`state` 中 `changed_slots` 按请求和逻辑位置比较。`trace` 按提交 API 所在范围归类设备活动。输入记录和检查程序都可直接查看。
 
-## 随包设备数据
+## 第 4–7 章的捕获图、守卫和状态
+
+以下命令同样只用标准库，只读 [results/capture](results/capture) 中的随包记录。运行 `python3 capture/report.py` 依次查看四章，带 `--fx` 展开各程序。不同实验各自编号，图号不能跨程序比较。
+
+| 命令 | 读数和原始依据 |
+|---|---|
+| `python3 capture/report.py 4 --fx` | [Qwen3 词表投影](results/capture/qwen.json)的六次调用、图、守卫与字节码。对照 [Inductor 默认设置](results/capture/bridge.json)和[保留精度转换](results/capture/keep.json)的矩阵输入与分数 |
+| `python3 capture/report.py 5 --fx` | [断图、继续执行与分支图](results/capture/branch-cpu.json)，另查[反汇编](results/capture/step.txt)。[预热后的八次调用](results/capture/warm.json)与[设备复制和同步](results/capture/transfers.json)按范围对应 |
+| `python3 capture/report.py 6 --fx` | [输入形状、分组、筛选与重编译](results/capture/shapes.json)、[历史长度与容量](results/capture/width.json)和[两种导出声明](results/capture/domain.json)，比较 4 行与 8 行的分组，找出 10 行在哪个接口失败 |
+| `python3 capture/report.py 7 --fx` | [写入声明、死代码消除、导出图和包装函数](results/capture/effects.json)。[同一批真实输入的首层注意力](results/capture/qwen.json)位于 `data.attention`，`discard` 固定第二轮输入、只改变收到的历史 |
+
+[lines.txt](results/capture/lines.txt) 保留诊断日志和生成代码的相关行。`new` 是本次调用中新交付给观察后端的图号，`run` 是执行顺序。返回 `gm.forward` 的[观察后端](capture/observe.py)只用来分清捕获和执行。只有 `bridge.py` 在这组实验中另行调用 Inductor。第 7 章 [effects.py](capture/effects.py) 的 `wrong` 故意违反注册约定，只用于复现接口错误。
+
+## 第 1–3 章的随包设备数据
 
 - [model.json](results/model.json) 记录固定提示、初始词元、采样随机数、分支选择、实际布局、代表性存储描述符和独立对照。以同一模型的普通前向在检查运行中复制逐轮输入和页池，用它们核对元数据和历史。`ids_view_after_second` 故意延后到第二轮后才读。`live` 错写一处有效历史，`unused` 改无效槽，`take` 保留旧取行，`reverse` 换请求顺序，`remap` 换页分配次序。`verification` 用 Transformers 逐请求整段重算，`isolated` 用同一分块方式逐请求执行并投影所有新增行。
 - [split.json](results/split.json) 单独重算 B。`direct` 是 FlashInfer，`gather` 是先收集再调用 PyTorch SDPA，`transformers` 是原生模型。后缀 0 表示整段，14 表示先 14 后 3。`pairs` 各列按位置 14、15、16 排列。`hypothetical` 只用于说明替换随机数后的结果。
@@ -65,3 +78,40 @@ python read.py trace --dir "$TRACE_OUT"
 程序以新建方式保存结果。再次采集请换一个空目录。若配置不同，采样、浮点误差、短名、流编号和关联号都可能变化。先核对两个运行的行表和输出是否一致，再决定能否连读。`extract.py` 依赖本版单设备、单进程导出表，要求服务区间内的主机调用能唯一对应活动。没有有效的设备记录时，检查工具版本和设备访问权限。
 
 **时间线用于恢复依赖。** 这些短提示、一个已预置的前缀和同步交付不能代表高并发服务，不能用这份采集比较吞吐。独立实践见[审查提前执行](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/entry/practice.html)。
+
+## 可选的第 4–7 章重新采集
+
+从 `examples/inference-optimization` 运行。原记录使用上面的 `pages-gpu` 环境和 Python 3.12.4。CPU 组只需其中的 PyTorch 和标准库，无需权重和 GPU。请用新目录，结果文件不覆盖。报告工具始终读随包数据，自己跑出的记录到 `RUN_DIR` 中查看。
+
+```bash
+export RUN_DIR="$(mktemp -d)"
+echo "$RUN_DIR"
+TORCH_LOGS=graph_breaks,recompiles python capture/branch.py 2>"$RUN_DIR/branch.log"
+TORCH_LOGS=dynamic,recompiles python capture/symbolic.py 2>"$RUN_DIR/symbolic.log"
+python capture/width.py
+python capture/domain.py
+python capture/effects.py
+```
+
+`domain.py` 包含预期的导出失败。`symbolic.py` 有意达到重编译限制。优先核对程序路径、断图原因和具体输入，私有诊断接口、字节码偏移、守卫文本、源码临时变量名都可能随版本改变。
+
+测同步只需 CUDA、PyTorch 与 Nsight Systems，不用模型。采集在预热后开始，命令接续上面的 `RUN_DIR`。
+
+```bash
+nsys profile -t cuda,nvtx --sample=none --cpuctxsw=none \
+  --capture-range=cudaProfilerApi --capture-range-end=stop \
+  --export=sqlite --output="$RUN_DIR/sync" python capture/sync.py
+python capture/unpack.py "$RUN_DIR"
+```
+
+重做真实输入对照还需要上面的 `XFER`、`Q3`、CUDA 工具链和依赖。程序各自采集模型输入，彼此独立，不用先跑 `first/device.py`。两次 Inductor 试验分别在新进程和新缓存目录中执行，首次编译需要等待。
+
+```bash
+TORCH_LOGS=guards,recompiles python capture/qwen.py 2>"$RUN_DIR/qwen.log"
+TORCHINDUCTOR_CACHE_DIR="$RUN_DIR/default" TORCH_LOGS=output_code \
+  python capture/bridge.py 2>"$RUN_DIR/bridge.log"
+TORCHINDUCTOR_CACHE_DIR="$RUN_DIR/keep" TORCH_LOGS=output_code \
+  python capture/bridge.py --keep-casts 2>"$RUN_DIR/keep.log"
+```
+
+先查 `qwen.json` 的 `same_schedule`，请求或采样不同就先比较实际行表。`bridge.py` 使用 PyTorch 2.9 的内部诊断接口观察外部矩阵乘法，只适用于保留这种调用的生成代码。若调用消失或后端改用其他模板，先读自己的 `output_code` 再选观察点。日志和设备事件含有额外工作，不能用这几次运行估计服务延迟。

@@ -1,0 +1,47 @@
+# qwen.py / recompiles
+- 0/0: tensor 'take' stride mismatch at index 0. expected 1, actual 2
+- 0/1: tensor 'take' stride mismatch at index 0. expected 2, actual 1
+- 0/0: self.scaled == False
+
+# branch.py / graph_breaks
+Graph Break Reason: Unsupported Tensor.item() call with capture_scalar_outputs=False
+Graph Break Reason: Data-dependent branching
+
+# symbolic.py / selected recompiles, limit
+- 0/0: take.size()[0] == hidden.size()[0]
+- 0/0: (hidden.size()[0] % 4) == 0
+- 0/1: (hidden.size()[0] % 4) != 0
+- 0/0: (hidden.size()[0] // 4) != 1
+- 0/0: ((3 + hidden.size()[0]) // 4) != 1
+torch._dynamo hit config.recompile_limit (2)
+
+# bridge.py / emulate_precision_casts=False / selected output_code
+tmp24 = libdevice.rsqrt(tmp23)
+tmp25 = tmp19 * tmp24
+tmp26 = tmp25.to(tl.float32)
+tmp27 = tmp12 * tmp26
+buf1 = empty_strided_cuda((2, 2048), (2048, 1), torch.bfloat16)
+triton_red_fused__to_copy_add_index_select_mean_mul_pow_rsqrt_0.run(arg1_1, arg0_1, arg2_1, buf1, 2, 2048, stream=stream0)
+buf2 = empty_strided_cuda((8, 2048), (2048, 1), torch.bfloat16)
+triton_poi_fused__to_copy_add_index_select_mean_mm_mul_pow_rsqrt_1.run(buf1, buf2, 16384, stream=stream0)
+buf3 = empty_strided_cuda((8, 151936), (151936, 1), torch.bfloat16)
+extern_kernels.mm(buf2, reinterpret_tensor(arg3_1, (2048, 151936), (1, 2048), 0), out=buf3)
+return (reinterpret_tensor(buf3, (2, 151936), (151936, 1), 0), )
+
+# bridge.py / emulate_precision_casts=True / selected output_code
+tmp24 = 1e-06
+tmp25 = tmp23 + tmp24
+tmp26 = libdevice.rsqrt(tmp25)
+tmp27 = tmp21 * tmp26
+tmp28 = tmp27.to(tl.float32)
+tmp29 = tmp28.to(tl.bfloat16)
+tmp30 = tmp29.to(tl.float32)
+tmp31 = tmp14 * tmp30
+tmp32 = tmp31.to(tl.bfloat16)
+buf1 = empty_strided_cuda((2, 2048), (2048, 1), torch.bfloat16)
+triton_red_fused__to_copy_add_index_select_mean_mul_pow_rsqrt_0.run(arg1_1, arg0_1, arg2_1, buf1, 2, 2048, stream=stream0)
+buf2 = empty_strided_cuda((8, 2048), (2048, 1), torch.bfloat16)
+triton_poi_fused__to_copy_add_index_select_mean_mm_mul_pow_rsqrt_1.run(buf1, buf2, 16384, stream=stream0)
+buf3 = empty_strided_cuda((8, 151936), (151936, 1), torch.bfloat16)
+extern_kernels.mm(buf2, reinterpret_tensor(arg3_1, (2048, 151936), (1, 2048), 0), out=buf3)
+return (reinterpret_tensor(buf3, (2, 151936), (151936, 1), 0), )

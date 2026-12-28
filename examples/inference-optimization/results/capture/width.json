@@ -1,0 +1,325 @@
+{
+  "python": "3.12.4",
+  "torch": "2.9.0+cu126",
+  "commit": "0fabc3ba44823f257e70ce397d989c8de5e362c1",
+  "data": [
+    {
+      "dynamic": false,
+      "graphs": [
+        {
+          "fx": {
+            "root": "def forward(self, L_columns_ : torch.Tensor, L_lengths_ : torch.Tensor):\n    l_columns_ = L_columns_\n    l_lengths_ = L_lengths_\n    getitem = l_columns_[(None, slice(None, None, None))];  l_columns_ = None\n    getitem_1 = l_lengths_[(slice(None, None, None), None)];  l_lengths_ = None\n    lt = getitem < getitem_1;  getitem = getitem_1 = None\n    sum_1 = lt.sum(1);  lt = None\n    return (sum_1,)"
+          },
+          "names": [
+            "l_columns_",
+            "l_lengths_",
+            "getitem",
+            "getitem_1",
+            "lt",
+            "sum_1",
+            "output"
+          ]
+        },
+        {
+          "fx": {
+            "root": "def forward(self, L_columns_ : torch.Tensor, L_lengths_ : torch.Tensor):\n    l_columns_ = L_columns_\n    l_lengths_ = L_lengths_\n    getitem = l_columns_[(None, slice(None, None, None))];  l_columns_ = None\n    getitem_1 = l_lengths_[(slice(None, None, None), None)];  l_lengths_ = None\n    lt = getitem < getitem_1;  getitem = getitem_1 = None\n    sum_1 = lt.sum(1);  lt = None\n    return (sum_1,)"
+          },
+          "names": [
+            "l_columns_",
+            "l_lengths_",
+            "getitem",
+            "getitem_1",
+            "lt",
+            "sum_1",
+            "output"
+          ]
+        },
+        {
+          "fx": {
+            "root": "def forward(self, L_columns_ : torch.Tensor, L_lengths_ : torch.Tensor):\n    l_columns_ = L_columns_\n    l_lengths_ = L_lengths_\n    getitem = l_columns_[(None, slice(None, None, None))];  l_columns_ = None\n    getitem_1 = l_lengths_[(slice(None, None, None), None)];  l_lengths_ = None\n    lt = getitem < getitem_1;  getitem = getitem_1 = None\n    sum_1 = lt.sum(1);  lt = None\n    return (sum_1,)"
+          },
+          "names": [
+            "l_columns_",
+            "l_lengths_",
+            "getitem",
+            "getitem_1",
+            "lt",
+            "sum_1",
+            "output"
+          ]
+        }
+      ],
+      "records": [
+        {
+          "lengths": [
+            16,
+            15,
+            16,
+            17
+          ],
+          "width": 17,
+          "seen": [
+            16,
+            15,
+            16,
+            17
+          ],
+          "legal": true,
+          "new": [
+            1
+          ],
+          "run": [
+            1
+          ]
+        },
+        {
+          "lengths": [
+            1,
+            2,
+            3,
+            17
+          ],
+          "width": 17,
+          "seen": [
+            1,
+            2,
+            3,
+            17
+          ],
+          "legal": true,
+          "new": [],
+          "run": [
+            1
+          ]
+        },
+        {
+          "lengths": [
+            4,
+            5,
+            6,
+            18
+          ],
+          "width": 17,
+          "seen": [
+            4,
+            5,
+            6,
+            17
+          ],
+          "legal": false,
+          "new": [],
+          "run": [
+            1
+          ]
+        },
+        {
+          "lengths": [
+            4,
+            5,
+            6,
+            18
+          ],
+          "width": 18,
+          "seen": [
+            4,
+            5,
+            6,
+            18
+          ],
+          "legal": true,
+          "new": [
+            2
+          ],
+          "run": [
+            2
+          ]
+        },
+        {
+          "lengths": [
+            4,
+            5,
+            6,
+            18
+          ],
+          "width": 32,
+          "seen": [
+            4,
+            5,
+            6,
+            18
+          ],
+          "legal": true,
+          "new": [
+            3
+          ],
+          "run": [
+            3
+          ]
+        }
+      ],
+      "entries": [
+        {
+          "compile_id": "0/2",
+          "checks": [
+            "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+            "TENSOR_MATCH: check_tensor(L['columns'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[32], stride=[1])",
+            "TENSOR_MATCH: check_tensor(L['lengths'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[4], stride=[1])"
+          ]
+        },
+        {
+          "compile_id": "0/1",
+          "checks": [
+            "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+            "TENSOR_MATCH: check_tensor(L['columns'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[18], stride=[1])",
+            "TENSOR_MATCH: check_tensor(L['lengths'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[4], stride=[1])"
+          ]
+        },
+        {
+          "compile_id": "0/0",
+          "checks": [
+            "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+            "TENSOR_MATCH: check_tensor(L['columns'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[17], stride=[1])",
+            "TENSOR_MATCH: check_tensor(L['lengths'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[4], stride=[1])"
+          ]
+        }
+      ]
+    },
+    {
+      "dynamic": true,
+      "graphs": [
+        {
+          "fx": {
+            "root": "def forward(self, s57 : torch.SymInt, L_columns_ : torch.Tensor, s2 : torch.SymInt, L_lengths_ : torch.Tensor):\n    l_columns_ = L_columns_\n    l_lengths_ = L_lengths_\n    getitem = l_columns_[(None, slice(None, None, None))];  l_columns_ = None\n    getitem_1 = l_lengths_[(slice(None, None, None), None)];  l_lengths_ = None\n    lt = getitem < getitem_1;  getitem = getitem_1 = None\n    sum_1 = lt.sum(1);  lt = None\n    return (sum_1,)"
+          },
+          "names": [
+            "s57",
+            "l_columns_",
+            "s2",
+            "l_lengths_",
+            "getitem",
+            "getitem_1",
+            "lt",
+            "sum_1",
+            "output"
+          ]
+        }
+      ],
+      "records": [
+        {
+          "lengths": [
+            16,
+            15,
+            16,
+            17
+          ],
+          "width": 17,
+          "seen": [
+            16,
+            15,
+            16,
+            17
+          ],
+          "legal": true,
+          "new": [
+            1
+          ],
+          "run": [
+            1
+          ]
+        },
+        {
+          "lengths": [
+            1,
+            2,
+            3,
+            17
+          ],
+          "width": 17,
+          "seen": [
+            1,
+            2,
+            3,
+            17
+          ],
+          "legal": true,
+          "new": [],
+          "run": [
+            1
+          ]
+        },
+        {
+          "lengths": [
+            4,
+            5,
+            6,
+            18
+          ],
+          "width": 17,
+          "seen": [
+            4,
+            5,
+            6,
+            17
+          ],
+          "legal": false,
+          "new": [],
+          "run": [
+            1
+          ]
+        },
+        {
+          "lengths": [
+            4,
+            5,
+            6,
+            18
+          ],
+          "width": 18,
+          "seen": [
+            4,
+            5,
+            6,
+            18
+          ],
+          "legal": true,
+          "new": [],
+          "run": [
+            1
+          ]
+        },
+        {
+          "lengths": [
+            4,
+            5,
+            6,
+            18
+          ],
+          "width": 32,
+          "seen": [
+            4,
+            5,
+            6,
+            18
+          ],
+          "legal": true,
+          "new": [],
+          "run": [
+            1
+          ]
+        }
+      ],
+      "entries": [
+        {
+          "compile_id": "0/0",
+          "checks": [
+            "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+            "TENSOR_MATCH: check_tensor(L['columns'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[None], stride=[1])",
+            "SYMBOLIC_SHAPE_GUARD: 2 <= L['columns'].size()[0]",
+            "SYMBOLIC_SHAPE_GUARD: 2 <= L['lengths'].size()[0]",
+            "TENSOR_MATCH: check_tensor(L['lengths'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[None], stride=[1])"
+          ]
+        }
+      ]
+    }
+  ]
+}

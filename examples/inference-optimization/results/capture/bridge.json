@@ -1,0 +1,504 @@
+{
+  "python": "3.12.4",
+  "torch": "2.9.0+cu126",
+  "commit": "0fabc3ba44823f257e70ce397d989c8de5e362c1",
+  "data": {
+    "keep_casts": false,
+    "schedule": {
+      "seed_greedy": 11,
+      "turns": [
+        {
+          "names": "AB",
+          "inputs": {
+            "A": [
+              785,
+              1156,
+              2421,
+              2849,
+              315,
+              279,
+              2003,
+              525,
+              7014,
+              11,
+              7589,
+              11,
+              7920,
+              11,
+              7794,
+              11
+            ],
+            "B": [
+              5501,
+              4226,
+              304,
+              825,
+              3409,
+              1172,
+              13,
+              15920,
+              3283,
+              374,
+              279,
+              6722,
+              315,
+              9625,
+              30,
+              21806,
+              25
+            ]
+          },
+          "ids": [
+            11,
+            30,
+            21806,
+            25
+          ],
+          "pos": [
+            15,
+            14,
+            15,
+            16
+          ],
+          "pages": [
+            [
+              2
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "writes": [
+            [
+              2,
+              15
+            ],
+            [
+              0,
+              14
+            ],
+            [
+              0,
+              15
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "layout": [
+            [
+              0,
+              1,
+              4
+            ],
+            [
+              0,
+              1,
+              3
+            ],
+            [
+              2,
+              0,
+              1
+            ],
+            [
+              16,
+              1
+            ]
+          ],
+          "take": [
+            0,
+            3
+          ],
+          "draws": [
+            0.32383275032043457,
+            0.9248652458190918
+          ],
+          "top3": [
+            [
+              6602,
+              323,
+              60353
+            ],
+            [
+              26081,
+              12095,
+              40858
+            ]
+          ],
+          "p": [
+            [
+              0.976918637752533,
+              0.022974925115704536,
+              0.00010639501124387607
+            ],
+            [
+              0.4995180368423462,
+              0.44082310795783997,
+              0.059658922255039215
+            ]
+          ],
+          "delivered": [
+            6602,
+            12095
+          ],
+          "text": [
+            " Friday",
+            " Paris"
+          ],
+          "ids_view_after_second": [
+            12522,
+            5193,
+            264,
+            6602
+          ]
+        },
+        {
+          "names": "CA",
+          "inputs": {
+            "C": [
+              12522,
+              5193,
+              264
+            ],
+            "A": [
+              785,
+              1156,
+              2421,
+              2849,
+              315,
+              279,
+              2003,
+              525,
+              7014,
+              11,
+              7589,
+              11,
+              7920,
+              11,
+              7794,
+              11,
+              6602
+            ]
+          },
+          "ids": [
+            12522,
+            5193,
+            264,
+            6602
+          ],
+          "pos": [
+            0,
+            1,
+            2,
+            16
+          ],
+          "pages": [
+            [
+              0
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "writes": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "layout": [
+            [
+              0,
+              3,
+              4
+            ],
+            [
+              0,
+              1,
+              3
+            ],
+            [
+              0,
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "take": [
+            2,
+            3
+          ],
+          "draws": [
+            0.6229016780853271,
+            0.15084917843341827
+          ],
+          "top3": [
+            [
+              882,
+              4120,
+              19031
+            ],
+            [
+              11,
+              323,
+              13
+            ]
+          ],
+          "p": [
+            [
+              0.999971866607666,
+              1.6701231288607232e-05,
+              1.1478577107482124e-05
+            ],
+            [
+              0.9666985869407654,
+              0.03307860344648361,
+              0.00022288189211394638
+            ]
+          ],
+          "delivered": [
+            882,
+            11
+          ],
+          "text": [
+            " time",
+            ","
+          ],
+          "ids_view_after_second": [
+            12522,
+            5193,
+            264,
+            6602
+          ]
+        }
+      ]
+    },
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "fx": [
+      "def forward(self, L_hidden_ : torch.Tensor, L_take_ : torch.Tensor, L_self_modules_norm_parameters_weight_ : torch.nn.parameter.Parameter, L_self_modules_head_parameters_weight_ : torch.nn.parameter.Parameter):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    l_self_modules_norm_parameters_weight_ = L_self_modules_norm_parameters_weight_\n    l_self_modules_head_parameters_weight_ = L_self_modules_head_parameters_weight_\n    x = l_hidden_.index_select(0, l_take_);  l_hidden_ = l_take_ = None\n    hidden_states = x.to(torch.float32);  x = None\n    pow_1 = hidden_states.pow(2)\n    variance = pow_1.mean(-1, keepdim = True);  pow_1 = None\n    add = variance + 1e-06;  variance = None\n    rsqrt = torch.rsqrt(add);  add = None\n    hidden_states_1 = hidden_states * rsqrt;  hidden_states = rsqrt = None\n    to_1 = hidden_states_1.to(torch.bfloat16);  hidden_states_1 = None\n    mul_1 = l_self_modules_norm_parameters_weight_ * to_1;  l_self_modules_norm_parameters_weight_ = to_1 = None\n    y = torch._C._nn.linear(mul_1, l_self_modules_head_parameters_weight_, None);  mul_1 = l_self_modules_head_parameters_weight_ = None\n    return (y,)"
+    ],
+    "runs": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "changes": [
+      [
+        {
+          "tv": 4.9759403695869425e-06,
+          "linf": 0.125,
+          "top": [
+            6602,
+            6602
+          ],
+          "changed": 124225
+        },
+        {
+          "tv": 1.5656662190026348e-05,
+          "linf": 0.125,
+          "top": [
+            26081,
+            26081
+          ],
+          "changed": 74541
+        }
+      ],
+      [
+        {
+          "tv": 1.2171750936054187e-07,
+          "linf": 0.0625,
+          "top": [
+            882,
+            882
+          ],
+          "changed": 82716
+        },
+        {
+          "tv": 1.5239250404988348e-06,
+          "linf": 0.125,
+          "top": [
+            11,
+            11
+          ],
+          "changed": 105649
+        }
+      ]
+    ],
+    "probe": [
+      {
+        "shape": [
+          2,
+          151936
+        ],
+        "stride": [
+          151936,
+          1
+        ],
+        "storage": 2430976,
+        "observed_mm": 1,
+        "rows": 8,
+        "others_nonzero": 0,
+        "norm": {
+          "changed": 967,
+          "max_abs": 0.25
+        },
+        "late": {
+          "changed": 0,
+          "max_abs": 0.0
+        },
+        "rounding": {
+          "changed": 967,
+          "max_abs": 0.25
+        },
+        "example": {
+          "row": 0,
+          "col": 9,
+          "normalized": -0.3194626271724701,
+          "gain": 2.4375,
+          "early": -0.78125,
+          "late": -0.77734375,
+          "actual": -0.77734375
+        },
+        "test": {
+          "ordinary2": {
+            "vs_ref": {
+              "changed": 0,
+              "max_abs": 0.0
+            },
+            "vs_compiled": {
+              "changed": 198766,
+              "max_abs": 0.125
+            }
+          },
+          "ordinary8": {
+            "vs_ref": {
+              "changed": 0,
+              "max_abs": 0.0
+            },
+            "vs_compiled": {
+              "changed": 198766,
+              "max_abs": 0.125
+            }
+          },
+          "captured2": {
+            "vs_ref": {
+              "changed": 198766,
+              "max_abs": 0.125
+            },
+            "vs_compiled": {
+              "changed": 0,
+              "max_abs": 0.0
+            }
+          },
+          "captured8": {
+            "vs_ref": {
+              "changed": 198766,
+              "max_abs": 0.125
+            },
+            "vs_compiled": {
+              "changed": 0,
+              "max_abs": 0.0
+            }
+          }
+        }
+      },
+      {
+        "shape": [
+          2,
+          151936
+        ],
+        "stride": [
+          151936,
+          1
+        ],
+        "storage": 2430976,
+        "observed_mm": 1,
+        "rows": 8,
+        "others_nonzero": 0,
+        "norm": {
+          "changed": 1041,
+          "max_abs": 0.25
+        },
+        "late": {
+          "changed": 0,
+          "max_abs": 0.0
+        },
+        "rounding": {
+          "changed": 1041,
+          "max_abs": 0.25
+        },
+        "example": {
+          "row": 0,
+          "col": 3,
+          "normalized": -0.15190072357654572,
+          "gain": 2.046875,
+          "early": -0.3125,
+          "late": -0.310546875,
+          "actual": -0.310546875
+        },
+        "test": {
+          "ordinary2": {
+            "vs_ref": {
+              "changed": 0,
+              "max_abs": 0.0
+            },
+            "vs_compiled": {
+              "changed": 188365,
+              "max_abs": 0.125
+            }
+          },
+          "ordinary8": {
+            "vs_ref": {
+              "changed": 0,
+              "max_abs": 0.0
+            },
+            "vs_compiled": {
+              "changed": 188365,
+              "max_abs": 0.125
+            }
+          },
+          "captured2": {
+            "vs_ref": {
+              "changed": 188365,
+              "max_abs": 0.125
+            },
+            "vs_compiled": {
+              "changed": 0,
+              "max_abs": 0.0
+            }
+          },
+          "captured8": {
+            "vs_ref": {
+              "changed": 188365,
+              "max_abs": 0.125
+            },
+            "vs_compiled": {
+              "changed": 0,
+              "max_abs": 0.0
+            }
+          }
+        }
+      }
+    ]
+  }
+}

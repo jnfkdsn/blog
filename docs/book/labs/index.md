@@ -218,6 +218,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 从[相邻两轮的真实请求](../courses/inference-optimization/entry/rows.md)开始，运行 `python3 read.py` 从设备描述符恢复输入行与写入位置。用 `python3 read.py state` 比较[取错行和写错历史](../courses/inference-optimization/entry/observable.md)，用 `python3 read.py trace` 从[主机标记查到内核、事件和复制](../courses/inference-optimization/entry/launch.md)。只需 Python 标准库。也可以在另一组请求上[独立检查提前执行的条件](../courses/inference-optimization/entry/practice.md)。
 
+运行 `python3 capture/report.py 4 --fx` 查阅[词表投影的捕获图](../courses/inference-optimization/capture/fx.md)。章号换成 5、6、7，可以查看[断图与同步](../courses/inference-optimization/capture/sync.md)、[动态形状](../courses/inference-optimization/capture/tiles.md)和[缓存写回](../courses/inference-optimization/capture/mutation.md)。同样只用标准库。另有[独立实践](../courses/inference-optimization/capture/practice.md)和可选的重新采集命令。
+
 <LabEntry name="inference-optimization" />
 
 ## 编译系统与硬件专题

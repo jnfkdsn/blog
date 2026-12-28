@@ -8256,27 +8256,52 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 <p id="topic-inference-optimization-2" class="outline-topic"><span>捕获有状态的动态推理程序</span><a href="#course-inference-optimization">回到课首 ↑</a></p>
 
-<details id="chapter-inference-optimization-4" class="outline-chapter" data-keys="">
-<summary><span>4</span><strong>TorchDynamo 捕获的前向图与守卫</strong><small>规划中</small></summary>
-<p class="chapter-points">把一次 Python 前向交给后端 · FX 节点、图输入和模块参数 · 从日志恢复守卫 · 同一模型两次调用何时复用已有程序</p>
+<details id="chapter-inference-optimization-4" class="outline-chapter" data-keys="torchdynamo">
+<summary><span>4</span><strong>TorchDynamo 捕获的前向图与守卫</strong><small>正文</small></summary>
+<p class="chapter-points"><b>前端捕获</b>　Python 栈帧、FX 节点与模块参数 · 从六次词表投影恢复守卫和版本选择</p>
+<p class="chapter-points"><b>生成代码</b>　逻辑行数和矩阵填充 · 分离行数与 BF16 舍入对分数的影响</p>
+
+- 正文　[TorchDynamo 从一次 Python 调用中捕获什么](../../book/courses/inference-optimization/capture/capture.md)
+- 正文　[读懂 FX 图的输入、节点和返回值](../../book/courses/inference-optimization/capture/fx.md)
+- 正文　[守卫怎样选择已有的编译版本](../../book/courses/inference-optimization/capture/guards.md)
+- 正文　[同一张 FX 图交给 Inductor，词表分数为何改变](../../book/courses/inference-optimization/capture/backend.md)
 
 </details>
 
-<details id="chapter-inference-optimization-5" class="outline-chapter" data-keys="">
-<summary><span>5</span><strong>断图、控制流与设备到主机的同步</strong><small>规划中</small></summary>
-<p class="chapter-points">Python 分支依赖哪些值 · 取回标量、图外采样和停止条件 · 断图前后的继续执行 · 用重复捕获、显式控制流或保留图外逻辑处理变化</p>
+<details id="chapter-inference-optimization-5" class="outline-chapter" data-keys="断图">
+<summary><span>5</span><strong>断图、控制流与设备到主机的同步</strong><small>正文</small></summary>
+<p class="chapter-points"><b>程序分段</b>　标量读取、继续执行的位置与跨段传值 · 停止条件放在图内或图外</p>
+<p class="chapter-points"><b>设备观察</b>　张量选择与显式条件分支 · 对照四种写法的图调用和主机等待</p>
+
+- 正文　[图中断后，Python 从哪条指令继续执行](../../book/courses/inference-optimization/capture/breaks.md)
+- 正文　[数据相关分支怎样进入一张图](../../book/courses/inference-optimization/capture/branches.md)
+- 正文　[断图和 GPU 同步可以分别发生](../../book/courses/inference-optimization/capture/sync.md)
 
 </details>
 
-<details id="chapter-inference-optimization-6" class="outline-chapter" data-keys="">
-<summary><span>6</span><strong>符号维度、形状约束与重新特化</strong><small>规划中</small></summary>
-<p class="chapter-points">行数、序列数和历史长度怎样进入程序 · 取整、整除与大小为一的维度 · 动态输出和数据相关约束 · 从失败守卫构造最小反例</p>
+<details id="chapter-inference-optimization-6" class="outline-chapter" data-keys="符号形状">
+<summary><span>6</span><strong>符号维度、形状约束与重新特化</strong><small>正文</small></summary>
+<p class="chapter-points"><b>输入变化</b>　新增行数、取行数与历史长度 · 相等、取整、整除与大小为一的中间维度</p>
+<p class="chapter-points"><b>适用范围</b>　从失败守卫反推输入 · 导出图的派生维度 · 数据相关的输出长度</p>
+
+- 正文　[动态形状怎样改变守卫与重新编译](../../book/courses/inference-optimization/capture/axes.md)
+- 正文　[整除、视图和填充怎样限制一个动态版本](../../book/courses/inference-optimization/capture/tiles.md)
+- 正文　[导出图能接受哪些输入，怎样声明尺寸之间的关系](../../book/courses/inference-optimization/capture/domain.md)
+- 正文　[数据决定输出长度时，符号从哪里来](../../book/courses/inference-optimization/capture/compact.md)
 
 </details>
 
-<details id="chapter-inference-optimization-7" class="outline-chapter" data-keys="">
-<summary><span>7</span><strong>自定义注意力算子的缓存写入与副作用</strong><small>规划中</small></summary>
-<p class="chapter-points">从已有视图读取新 KV · 修改声明和抽象张量 · 图中没有返回值的写操作 · 函数式化后的状态输出与调用方责任</p>
+<details id="chapter-inference-optimization-7" class="outline-chapter" data-keys="自定义算子">
+<summary><span>7</span><strong>自定义注意力算子的缓存写入与副作用</strong><small>正文</small></summary>
+<p class="chapter-points"><b>写入契约</b>　转置视图、抽象张量与修改声明 · 死代码消除和函数式图的状态输出</p>
+<p class="chapter-points"><b>跨调用依赖</b>　两轮 Qwen3 首层读写 · vLLM 注意力节点的输出缓冲与前向上下文</p>
+
+- 正文　[自定义注意力算子怎样向编译器描述输入、输出与写入](../../book/courses/inference-optimization/capture/operator.md)
+- 正文　[为什么没有返回值的 KV 写入不能被消除](../../book/courses/inference-optimization/capture/effect.md)
+- 正文　[函数式化怎样把缓存更新变成图输出](../../book/courses/inference-optimization/capture/mutation.md)
+- 正文　[用下一轮查询检验分页注意力的状态更新](../../book/courses/inference-optimization/capture/paged.md)
+- 正文　[vLLM 的注意力节点从哪里取得 KV Cache](../../book/courses/inference-optimization/capture/vllm.md)
+- 阶段实践二　[审查带停止条件的批量评分与缓存更新](../../book/courses/inference-optimization/capture/practice.md)
 
 </details>
 

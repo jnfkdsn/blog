@@ -1,0 +1,1405 @@
+{
+  "python": "3.12.4",
+  "torch": "2.9.0+cu126",
+  "commit": "0fabc3ba44823f257e70ce397d989c8de5e362c1",
+  "data": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "model": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "schedule": {
+      "seed_greedy": 11,
+      "turns": [
+        {
+          "names": "AB",
+          "inputs": {
+            "A": [
+              785,
+              1156,
+              2421,
+              2849,
+              315,
+              279,
+              2003,
+              525,
+              7014,
+              11,
+              7589,
+              11,
+              7920,
+              11,
+              7794,
+              11
+            ],
+            "B": [
+              5501,
+              4226,
+              304,
+              825,
+              3409,
+              1172,
+              13,
+              15920,
+              3283,
+              374,
+              279,
+              6722,
+              315,
+              9625,
+              30,
+              21806,
+              25
+            ]
+          },
+          "ids": [
+            11,
+            30,
+            21806,
+            25
+          ],
+          "pos": [
+            15,
+            14,
+            15,
+            16
+          ],
+          "pages": [
+            [
+              2
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "writes": [
+            [
+              2,
+              15
+            ],
+            [
+              0,
+              14
+            ],
+            [
+              0,
+              15
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "layout": [
+            [
+              0,
+              1,
+              4
+            ],
+            [
+              0,
+              1,
+              3
+            ],
+            [
+              2,
+              0,
+              1
+            ],
+            [
+              16,
+              1
+            ]
+          ],
+          "take": [
+            0,
+            3
+          ],
+          "draws": [
+            0.32383275032043457,
+            0.9248652458190918
+          ],
+          "top3": [
+            [
+              6602,
+              323,
+              60353
+            ],
+            [
+              26081,
+              12095,
+              40858
+            ]
+          ],
+          "p": [
+            [
+              0.976918637752533,
+              0.022974925115704536,
+              0.00010639501124387607
+            ],
+            [
+              0.4995180368423462,
+              0.44082310795783997,
+              0.059658922255039215
+            ]
+          ],
+          "delivered": [
+            6602,
+            12095
+          ],
+          "text": [
+            " Friday",
+            " Paris"
+          ],
+          "ids_view_after_second": [
+            12522,
+            5193,
+            264,
+            6602
+          ]
+        },
+        {
+          "names": "CA",
+          "inputs": {
+            "C": [
+              12522,
+              5193,
+              264
+            ],
+            "A": [
+              785,
+              1156,
+              2421,
+              2849,
+              315,
+              279,
+              2003,
+              525,
+              7014,
+              11,
+              7589,
+              11,
+              7920,
+              11,
+              7794,
+              11,
+              6602
+            ]
+          },
+          "ids": [
+            12522,
+            5193,
+            264,
+            6602
+          ],
+          "pos": [
+            0,
+            1,
+            2,
+            16
+          ],
+          "pages": [
+            [
+              0
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "writes": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "layout": [
+            [
+              0,
+              3,
+              4
+            ],
+            [
+              0,
+              1,
+              3
+            ],
+            [
+              0,
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ]
+          ],
+          "take": [
+            2,
+            3
+          ],
+          "draws": [
+            0.6229016780853271,
+            0.15084917843341827
+          ],
+          "top3": [
+            [
+              882,
+              4120,
+              19031
+            ],
+            [
+              11,
+              323,
+              13
+            ]
+          ],
+          "p": [
+            [
+              0.999971866607666,
+              1.6701231288607232e-05,
+              1.1478577107482124e-05
+            ],
+            [
+              0.9666985869407654,
+              0.03307860344648361,
+              0.00022288189211394638
+            ]
+          ],
+          "delivered": [
+            882,
+            11
+          ],
+          "text": [
+            " time",
+            ","
+          ],
+          "ids_view_after_second": [
+            12522,
+            5193,
+            264,
+            6602
+          ]
+        }
+      ]
+    },
+    "same_schedule": true,
+    "tail": {
+      "records": [
+        {
+          "label": "AB",
+          "take": [
+            0,
+            3
+          ],
+          "stride": 1,
+          "scale": false,
+          "new": [
+            1
+          ],
+          "run": [
+            1
+          ],
+          "versus_original": [
+            {
+              "tv": 0.0,
+              "linf": 0.0,
+              "top": [
+                6602,
+                6602
+              ],
+              "changed": 0
+            },
+            {
+              "tv": 0.0,
+              "linf": 0.0,
+              "top": [
+                26081,
+                26081
+              ],
+              "changed": 0
+            }
+          ]
+        },
+        {
+          "label": "CA",
+          "take": [
+            2,
+            3
+          ],
+          "stride": 1,
+          "scale": false,
+          "new": [],
+          "run": [
+            1
+          ],
+          "versus_original": [
+            {
+              "tv": 0.0,
+              "linf": 0.0,
+              "top": [
+                882,
+                882
+              ],
+              "changed": 0
+            },
+            {
+              "tv": 0.0,
+              "linf": 0.0,
+              "top": [
+                11,
+                11
+              ],
+              "changed": 0
+            }
+          ]
+        },
+        {
+          "label": "old index",
+          "take": [
+            0,
+            3
+          ],
+          "stride": 1,
+          "scale": false,
+          "new": [],
+          "run": [
+            1
+          ],
+          "versus_original": [
+            {
+              "tv": 0.9999440065024912,
+              "linf": 24.75,
+              "top": [
+                25,
+                882
+              ],
+              "changed": 151812
+            },
+            {
+              "tv": 0.0,
+              "linf": 0.0,
+              "top": [
+                11,
+                11
+              ],
+              "changed": 0
+            }
+          ]
+        },
+        {
+          "label": "stride",
+          "take": [
+            2,
+            3
+          ],
+          "stride": 2,
+          "scale": false,
+          "new": [
+            2
+          ],
+          "run": [
+            2
+          ],
+          "versus_original": [
+            {
+              "tv": 0.0,
+              "linf": 0.0,
+              "top": [
+                882,
+                882
+              ],
+              "changed": 0
+            },
+            {
+              "tv": 0.0,
+              "linf": 0.0,
+              "top": [
+                11,
+                11
+              ],
+              "changed": 0
+            }
+          ]
+        },
+        {
+          "label": "scaled",
+          "take": [
+            2,
+            3
+          ],
+          "stride": 1,
+          "scale": true,
+          "new": [
+            3
+          ],
+          "run": [
+            3
+          ],
+          "versus_original": [
+            {
+              "tv": 0.2535695240910561,
+              "linf": 14.375,
+              "top": [
+                882,
+                882
+              ],
+              "changed": 151936
+            },
+            {
+              "tv": 0.4286556501541772,
+              "linf": 14.8125,
+              "top": [
+                11,
+                11
+              ],
+              "changed": 151936
+            }
+          ]
+        },
+        {
+          "label": "back",
+          "take": [
+            0,
+            3
+          ],
+          "stride": 1,
+          "scale": false,
+          "new": [],
+          "run": [
+            1
+          ],
+          "versus_original": [
+            {
+              "tv": 0.0,
+              "linf": 0.0,
+              "top": [
+                6602,
+                6602
+              ],
+              "changed": 0
+            },
+            {
+              "tv": 0.0,
+              "linf": 0.0,
+              "top": [
+                26081,
+                26081
+              ],
+              "changed": 0
+            }
+          ]
+        }
+      ],
+      "graphs": [
+        {
+          "fx": {
+            "root": "def forward(self, L_hidden_ : torch.Tensor, L_take_ : torch.Tensor, L_self_modules_norm_parameters_weight_ : torch.nn.parameter.Parameter, L_self_modules_head_parameters_weight_ : torch.nn.parameter.Parameter):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    l_self_modules_norm_parameters_weight_ = L_self_modules_norm_parameters_weight_\n    l_self_modules_head_parameters_weight_ = L_self_modules_head_parameters_weight_\n    x = l_hidden_.index_select(0, l_take_);  l_hidden_ = l_take_ = None\n    hidden_states = x.to(torch.float32);  x = None\n    pow_1 = hidden_states.pow(2)\n    variance = pow_1.mean(-1, keepdim = True);  pow_1 = None\n    add = variance + 1e-06;  variance = None\n    rsqrt = torch.rsqrt(add);  add = None\n    hidden_states_1 = hidden_states * rsqrt;  hidden_states = rsqrt = None\n    to_1 = hidden_states_1.to(torch.bfloat16);  hidden_states_1 = None\n    mul_1 = l_self_modules_norm_parameters_weight_ * to_1;  l_self_modules_norm_parameters_weight_ = to_1 = None\n    y = torch._C._nn.linear(mul_1, l_self_modules_head_parameters_weight_, None);  mul_1 = l_self_modules_head_parameters_weight_ = None\n    return (y,)"
+          },
+          "names": [
+            "l_hidden_",
+            "l_take_",
+            "l_self_modules_norm_parameters_weight_",
+            "l_self_modules_head_parameters_weight_",
+            "x",
+            "hidden_states",
+            "pow_1",
+            "variance",
+            "add",
+            "rsqrt",
+            "hidden_states_1",
+            "to_1",
+            "mul_1",
+            "y",
+            "output"
+          ]
+        },
+        {
+          "fx": {
+            "root": "def forward(self, L_hidden_ : torch.Tensor, L_take_ : torch.Tensor, L_self_modules_norm_parameters_weight_ : torch.nn.parameter.Parameter, L_self_modules_head_parameters_weight_ : torch.nn.parameter.Parameter):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    l_self_modules_norm_parameters_weight_ = L_self_modules_norm_parameters_weight_\n    l_self_modules_head_parameters_weight_ = L_self_modules_head_parameters_weight_\n    x = l_hidden_.index_select(0, l_take_);  l_hidden_ = l_take_ = None\n    hidden_states = x.to(torch.float32);  x = None\n    pow_1 = hidden_states.pow(2)\n    variance = pow_1.mean(-1, keepdim = True);  pow_1 = None\n    add = variance + 1e-06;  variance = None\n    rsqrt = torch.rsqrt(add);  add = None\n    hidden_states_1 = hidden_states * rsqrt;  hidden_states = rsqrt = None\n    to_1 = hidden_states_1.to(torch.bfloat16);  hidden_states_1 = None\n    mul_1 = l_self_modules_norm_parameters_weight_ * to_1;  l_self_modules_norm_parameters_weight_ = to_1 = None\n    y = torch._C._nn.linear(mul_1, l_self_modules_head_parameters_weight_, None);  mul_1 = l_self_modules_head_parameters_weight_ = None\n    return (y,)"
+          },
+          "names": [
+            "l_hidden_",
+            "l_take_",
+            "l_self_modules_norm_parameters_weight_",
+            "l_self_modules_head_parameters_weight_",
+            "x",
+            "hidden_states",
+            "pow_1",
+            "variance",
+            "add",
+            "rsqrt",
+            "hidden_states_1",
+            "to_1",
+            "mul_1",
+            "y",
+            "output"
+          ]
+        },
+        {
+          "fx": {
+            "root": "def forward(self, L_hidden_ : torch.Tensor, L_take_ : torch.Tensor, L_self_modules_norm_parameters_weight_ : torch.nn.parameter.Parameter, L_self_modules_head_parameters_weight_ : torch.nn.parameter.Parameter):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    l_self_modules_norm_parameters_weight_ = L_self_modules_norm_parameters_weight_\n    l_self_modules_head_parameters_weight_ = L_self_modules_head_parameters_weight_\n    x = l_hidden_.index_select(0, l_take_);  l_hidden_ = l_take_ = None\n    hidden_states = x.to(torch.float32);  x = None\n    pow_1 = hidden_states.pow(2)\n    variance = pow_1.mean(-1, keepdim = True);  pow_1 = None\n    add = variance + 1e-06;  variance = None\n    rsqrt = torch.rsqrt(add);  add = None\n    hidden_states_1 = hidden_states * rsqrt;  hidden_states = rsqrt = None\n    to_1 = hidden_states_1.to(torch.bfloat16);  hidden_states_1 = None\n    mul_1 = l_self_modules_norm_parameters_weight_ * to_1;  l_self_modules_norm_parameters_weight_ = to_1 = None\n    y = torch._C._nn.linear(mul_1, l_self_modules_head_parameters_weight_, None);  mul_1 = l_self_modules_head_parameters_weight_ = None\n    y_1 = y * 0.5;  y = None\n    return (y_1,)"
+          },
+          "names": [
+            "l_hidden_",
+            "l_take_",
+            "l_self_modules_norm_parameters_weight_",
+            "l_self_modules_head_parameters_weight_",
+            "x",
+            "hidden_states",
+            "pow_1",
+            "variance",
+            "add",
+            "rsqrt",
+            "hidden_states_1",
+            "to_1",
+            "mul_1",
+            "y",
+            "y_1",
+            "output"
+          ]
+        }
+      ],
+      "entries": [
+        {
+          "compile_id": "0/0",
+          "checks": [
+            "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CUDA, BackendSelect, ADInplaceOrView, AutogradCUDA), torch.int64, device=0, requires_grad=False, size=[2], stride=[1])",
+            "GuardManager: source=L['self'].scaled, accessed_by=DictGetItemGuardAccessor('scaled'), type=<class 'bool'>, tag_safe=(True, False)",
+            "FALSE_MATCH: L['self'].scaled == False",
+            "TENSOR_MATCH: check_tensor(L['self']._modules['norm']._parameters['weight'], Parameter, DispatchKeySet(CUDA, BackendSelect, ADInplaceOrView, AutogradCUDA), torch.bfloat16, device=0, requires_grad=True, size=[2048], stride=[1])",
+            "GuardManager: source=L['self']._modules['norm'].variance_epsilon, accessed_by=DictGetItemGuardAccessor('variance_epsilon'), type=<class 'float'>, tag_safe=(True, False)",
+            "EQUALS_MATCH: L['self']._modules['norm'].variance_epsilon == 1e-06",
+            "TENSOR_MATCH: check_tensor(L['self']._modules['head']._parameters['weight'], Parameter, DispatchKeySet(CUDA, BackendSelect, ADInplaceOrView, AutogradCUDA), torch.bfloat16, device=0, requires_grad=True, size=[151936, 2048], stride=[2048, 1])",
+            "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CUDA, BackendSelect, ADInplaceOrView, AutogradCUDA), torch.bfloat16, device=0, requires_grad=False, size=[4, 2048], stride=[2048, 1])"
+          ],
+          "code": [
+            [
+              0,
+              "RESUME",
+              ""
+            ],
+            [
+              2,
+              "LOAD_GLOBAL",
+              "NULL + __compiled_fn_1_5f84275a_4d2a_4960_b8a7_6046bbf9e756"
+            ],
+            [
+              12,
+              "LOAD_GLOBAL",
+              "NULL + __import_torch_dot__dynamo_dot_utils"
+            ],
+            [
+              22,
+              "LOAD_ATTR",
+              "record_pregraph_bytecode_enter"
+            ],
+            [
+              42,
+              "COPY",
+              ""
+            ],
+            [
+              44,
+              "STORE_FAST",
+              "tmp_1"
+            ],
+            [
+              46,
+              "CALL",
+              ""
+            ],
+            [
+              54,
+              "STORE_FAST",
+              "tmp_2"
+            ],
+            [
+              56,
+              "LOAD_FAST",
+              "hidden"
+            ],
+            [
+              58,
+              "LOAD_FAST",
+              "take"
+            ],
+            [
+              60,
+              "LOAD_FAST",
+              "self"
+            ],
+            [
+              62,
+              "LOAD_ATTR",
+              "_modules"
+            ],
+            [
+              82,
+              "COPY",
+              ""
+            ],
+            [
+              84,
+              "STORE_FAST",
+              "tmp_3"
+            ],
+            [
+              86,
+              "LOAD_CONST",
+              "'norm'"
+            ],
+            [
+              88,
+              "BINARY_SUBSCR",
+              ""
+            ],
+            [
+              92,
+              "LOAD_ATTR",
+              "_parameters"
+            ],
+            [
+              112,
+              "LOAD_CONST",
+              "'weight'"
+            ],
+            [
+              114,
+              "BINARY_SUBSCR",
+              ""
+            ],
+            [
+              118,
+              "LOAD_FAST",
+              "tmp_3"
+            ],
+            [
+              120,
+              "LOAD_CONST",
+              "'head'"
+            ],
+            [
+              122,
+              "BINARY_SUBSCR",
+              ""
+            ],
+            [
+              126,
+              "LOAD_ATTR",
+              "_parameters"
+            ],
+            [
+              146,
+              "LOAD_CONST",
+              "'weight'"
+            ],
+            [
+              148,
+              "BINARY_SUBSCR",
+              ""
+            ],
+            [
+              152,
+              "LOAD_GLOBAL",
+              "NULL + __import_torch_dot__dynamo_dot_utils"
+            ],
+            [
+              162,
+              "LOAD_ATTR",
+              "record_pregraph_bytecode_exit"
+            ],
+            [
+              182,
+              "COPY",
+              ""
+            ],
+            [
+              184,
+              "STORE_FAST",
+              "tmp_4"
+            ],
+            [
+              186,
+              "LOAD_FAST",
+              "tmp_2"
+            ],
+            [
+              188,
+              "CALL",
+              ""
+            ],
+            [
+              196,
+              "POP_TOP",
+              ""
+            ],
+            [
+              198,
+              "CALL",
+              ""
+            ],
+            [
+              206,
+              "STORE_FAST",
+              "graph_out_0"
+            ],
+            [
+              208,
+              "LOAD_FAST",
+              "graph_out_0"
+            ],
+            [
+              210,
+              "LOAD_CONST",
+              "0"
+            ],
+            [
+              212,
+              "BINARY_SUBSCR",
+              ""
+            ],
+            [
+              216,
+              "BUILD_LIST",
+              ""
+            ],
+            [
+              218,
+              "BUILD_LIST",
+              ""
+            ],
+            [
+              220,
+              "SWAP",
+              ""
+            ],
+            [
+              222,
+              "BUILD_LIST",
+              ""
+            ],
+            [
+              224,
+              "LIST_EXTEND",
+              ""
+            ],
+            [
+              226,
+              "POP_TOP",
+              ""
+            ],
+            [
+              228,
+              "BUILD_LIST",
+              ""
+            ],
+            [
+              230,
+              "SWAP",
+              ""
+            ],
+            [
+              232,
+              "DELETE_FAST",
+              "graph_out_0"
+            ],
+            [
+              234,
+              "RETURN_VALUE",
+              ""
+            ]
+          ]
+        },
+        {
+          "compile_id": "0/2",
+          "checks": [
+            "GuardManager: source=L['self'].scaled, accessed_by=DictGetItemGuardAccessor('scaled'), type=<class 'bool'>, tag_safe=(True, False)",
+            "TRUE_MATCH: L['self'].scaled == True",
+            "TENSOR_MATCH: check_tensor(L['self']._modules['norm']._parameters['weight'], Parameter, DispatchKeySet(CUDA, BackendSelect, ADInplaceOrView, AutogradCUDA), torch.bfloat16, device=0, requires_grad=True, size=[2048], stride=[1])",
+            "GuardManager: source=L['self']._modules['norm'].variance_epsilon, accessed_by=DictGetItemGuardAccessor('variance_epsilon'), type=<class 'float'>, tag_safe=(True, False)",
+            "EQUALS_MATCH: L['self']._modules['norm'].variance_epsilon == 1e-06",
+            "TENSOR_MATCH: check_tensor(L['self']._modules['head']._parameters['weight'], Parameter, DispatchKeySet(CUDA, BackendSelect, ADInplaceOrView, AutogradCUDA), torch.bfloat16, device=0, requires_grad=True, size=[151936, 2048], stride=[2048, 1])",
+            "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CUDA, BackendSelect, ADInplaceOrView, AutogradCUDA), torch.int64, device=0, requires_grad=False, size=[2], stride=[1])",
+            "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CUDA, BackendSelect, ADInplaceOrView, AutogradCUDA), torch.bfloat16, device=0, requires_grad=False, size=[4, 2048], stride=[2048, 1])"
+          ],
+          "code": [
+            [
+              0,
+              "RESUME",
+              ""
+            ],
+            [
+              2,
+              "LOAD_GLOBAL",
+              "NULL + __compiled_fn_5_08dd4741_e98d_4bbb_a493_0b175c5ca036"
+            ],
+            [
+              12,
+              "LOAD_GLOBAL",
+              "NULL + __import_torch_dot__dynamo_dot_utils"
+            ],
+            [
+              22,
+              "LOAD_ATTR",
+              "record_pregraph_bytecode_enter"
+            ],
+            [
+              42,
+              "COPY",
+              ""
+            ],
+            [
+              44,
+              "STORE_FAST",
+              "tmp_1"
+            ],
+            [
+              46,
+              "CALL",
+              ""
+            ],
+            [
+              54,
+              "STORE_FAST",
+              "tmp_2"
+            ],
+            [
+              56,
+              "LOAD_FAST",
+              "hidden"
+            ],
+            [
+              58,
+              "LOAD_FAST",
+              "take"
+            ],
+            [
+              60,
+              "LOAD_FAST",
+              "self"
+            ],
+            [
+              62,
+              "LOAD_ATTR",
+              "_modules"
+            ],
+            [
+              82,
+              "COPY",
+              ""
+            ],
+            [
+              84,
+              "STORE_FAST",
+              "tmp_3"
+            ],
+            [
+              86,
+              "LOAD_CONST",
+              "'norm'"
+            ],
+            [
+              88,
+              "BINARY_SUBSCR",
+              ""
+            ],
+            [
+              92,
+              "LOAD_ATTR",
+              "_parameters"
+            ],
+            [
+              112,
+              "LOAD_CONST",
+              "'weight'"
+            ],
+            [
+              114,
+              "BINARY_SUBSCR",
+              ""
+            ],
+            [
+              118,
+              "LOAD_FAST",
+              "tmp_3"
+            ],
+            [
+              120,
+              "LOAD_CONST",
+              "'head'"
+            ],
+            [
+              122,
+              "BINARY_SUBSCR",
+              ""
+            ],
+            [
+              126,
+              "LOAD_ATTR",
+              "_parameters"
+            ],
+            [
+              146,
+              "LOAD_CONST",
+              "'weight'"
+            ],
+            [
+              148,
+              "BINARY_SUBSCR",
+              ""
+            ],
+            [
+              152,
+              "LOAD_GLOBAL",
+              "NULL + __import_torch_dot__dynamo_dot_utils"
+            ],
+            [
+              162,
+              "LOAD_ATTR",
+              "record_pregraph_bytecode_exit"
+            ],
+            [
+              182,
+              "COPY",
+              ""
+            ],
+            [
+              184,
+              "STORE_FAST",
+              "tmp_4"
+            ],
+            [
+              186,
+              "LOAD_FAST",
+              "tmp_2"
+            ],
+            [
+              188,
+              "CALL",
+              ""
+            ],
+            [
+              196,
+              "POP_TOP",
+              ""
+            ],
+            [
+              198,
+              "CALL",
+              ""
+            ],
+            [
+              206,
+              "STORE_FAST",
+              "graph_out_0"
+            ],
+            [
+              208,
+              "LOAD_FAST",
+              "graph_out_0"
+            ],
+            [
+              210,
+              "LOAD_CONST",
+              "0"
+            ],
+            [
+              212,
+              "BINARY_SUBSCR",
+              ""
+            ],
+            [
+              216,
+              "BUILD_LIST",
+              ""
+            ],
+            [
+              218,
+              "BUILD_LIST",
+              ""
+            ],
+            [
+              220,
+              "SWAP",
+              ""
+            ],
+            [
+              222,
+              "BUILD_LIST",
+              ""
+            ],
+            [
+              224,
+              "LIST_EXTEND",
+              ""
+            ],
+            [
+              226,
+              "POP_TOP",
+              ""
+            ],
+            [
+              228,
+              "BUILD_LIST",
+              ""
+            ],
+            [
+              230,
+              "SWAP",
+              ""
+            ],
+            [
+              232,
+              "DELETE_FAST",
+              "graph_out_0"
+            ],
+            [
+              234,
+              "RETURN_VALUE",
+              ""
+            ]
+          ]
+        },
+        {
+          "compile_id": "0/1",
+          "checks": [
+            "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CUDA, BackendSelect, ADInplaceOrView, AutogradCUDA), torch.int64, device=0, requires_grad=False, size=[2], stride=[2])",
+            "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CUDA, BackendSelect, ADInplaceOrView, AutogradCUDA), torch.bfloat16, device=0, requires_grad=False, size=[4, 2048], stride=[2048, 1])",
+            "GuardManager: source=L['self'].scaled, accessed_by=DictGetItemGuardAccessor('scaled'), type=<class 'bool'>, tag_safe=(True, False)",
+            "FALSE_MATCH: L['self'].scaled == False",
+            "TENSOR_MATCH: check_tensor(L['self']._modules['norm']._parameters['weight'], Parameter, DispatchKeySet(CUDA, BackendSelect, ADInplaceOrView, AutogradCUDA), torch.bfloat16, device=0, requires_grad=True, size=[2048], stride=[1])",
+            "GuardManager: source=L['self']._modules['norm'].variance_epsilon, accessed_by=DictGetItemGuardAccessor('variance_epsilon'), type=<class 'float'>, tag_safe=(True, False)",
+            "EQUALS_MATCH: L['self']._modules['norm'].variance_epsilon == 1e-06",
+            "TENSOR_MATCH: check_tensor(L['self']._modules['head']._parameters['weight'], Parameter, DispatchKeySet(CUDA, BackendSelect, ADInplaceOrView, AutogradCUDA), torch.bfloat16, device=0, requires_grad=True, size=[151936, 2048], stride=[2048, 1])"
+          ],
+          "code": [
+            [
+              0,
+              "RESUME",
+              ""
+            ],
+            [
+              2,
+              "LOAD_GLOBAL",
+              "NULL + __compiled_fn_3_d9d5ebbc_748b_4c78_b70c_57c63a4ef848"
+            ],
+            [
+              12,
+              "LOAD_GLOBAL",
+              "NULL + __import_torch_dot__dynamo_dot_utils"
+            ],
+            [
+              22,
+              "LOAD_ATTR",
+              "record_pregraph_bytecode_enter"
+            ],
+            [
+              42,
+              "COPY",
+              ""
+            ],
+            [
+              44,
+              "STORE_FAST",
+              "tmp_1"
+            ],
+            [
+              46,
+              "CALL",
+              ""
+            ],
+            [
+              54,
+              "STORE_FAST",
+              "tmp_2"
+            ],
+            [
+              56,
+              "LOAD_FAST",
+              "hidden"
+            ],
+            [
+              58,
+              "LOAD_FAST",
+              "take"
+            ],
+            [
+              60,
+              "LOAD_FAST",
+              "self"
+            ],
+            [
+              62,
+              "LOAD_ATTR",
+              "_modules"
+            ],
+            [
+              82,
+              "COPY",
+              ""
+            ],
+            [
+              84,
+              "STORE_FAST",
+              "tmp_3"
+            ],
+            [
+              86,
+              "LOAD_CONST",
+              "'norm'"
+            ],
+            [
+              88,
+              "BINARY_SUBSCR",
+              ""
+            ],
+            [
+              92,
+              "LOAD_ATTR",
+              "_parameters"
+            ],
+            [
+              112,
+              "LOAD_CONST",
+              "'weight'"
+            ],
+            [
+              114,
+              "BINARY_SUBSCR",
+              ""
+            ],
+            [
+              118,
+              "LOAD_FAST",
+              "tmp_3"
+            ],
+            [
+              120,
+              "LOAD_CONST",
+              "'head'"
+            ],
+            [
+              122,
+              "BINARY_SUBSCR",
+              ""
+            ],
+            [
+              126,
+              "LOAD_ATTR",
+              "_parameters"
+            ],
+            [
+              146,
+              "LOAD_CONST",
+              "'weight'"
+            ],
+            [
+              148,
+              "BINARY_SUBSCR",
+              ""
+            ],
+            [
+              152,
+              "LOAD_GLOBAL",
+              "NULL + __import_torch_dot__dynamo_dot_utils"
+            ],
+            [
+              162,
+              "LOAD_ATTR",
+              "record_pregraph_bytecode_exit"
+            ],
+            [
+              182,
+              "COPY",
+              ""
+            ],
+            [
+              184,
+              "STORE_FAST",
+              "tmp_4"
+            ],
+            [
+              186,
+              "LOAD_FAST",
+              "tmp_2"
+            ],
+            [
+              188,
+              "CALL",
+              ""
+            ],
+            [
+              196,
+              "POP_TOP",
+              ""
+            ],
+            [
+              198,
+              "CALL",
+              ""
+            ],
+            [
+              206,
+              "STORE_FAST",
+              "graph_out_0"
+            ],
+            [
+              208,
+              "LOAD_FAST",
+              "graph_out_0"
+            ],
+            [
+              210,
+              "LOAD_CONST",
+              "0"
+            ],
+            [
+              212,
+              "BINARY_SUBSCR",
+              ""
+            ],
+            [
+              216,
+              "BUILD_LIST",
+              ""
+            ],
+            [
+              218,
+              "BUILD_LIST",
+              ""
+            ],
+            [
+              220,
+              "SWAP",
+              ""
+            ],
+            [
+              222,
+              "BUILD_LIST",
+              ""
+            ],
+            [
+              224,
+              "LIST_EXTEND",
+              ""
+            ],
+            [
+              226,
+              "POP_TOP",
+              ""
+            ],
+            [
+              228,
+              "BUILD_LIST",
+              ""
+            ],
+            [
+              230,
+              "SWAP",
+              ""
+            ],
+            [
+              232,
+              "DELETE_FAST",
+              "graph_out_0"
+            ],
+            [
+              234,
+              "RETURN_VALUE",
+              ""
+            ]
+          ]
+        }
+      ]
+    },
+    "attention": {
+      "records": [
+        {
+          "mask_count": 64,
+          "versus_fa2": {
+            "changed": 1325,
+            "max_abs": 0.00390625
+          },
+          "new": [
+            1
+          ],
+          "run": [
+            1
+          ],
+          "matches_eager": true
+        },
+        {
+          "mask_count": 23,
+          "versus_fa2": {
+            "changed": 712,
+            "max_abs": 0.00390625
+          },
+          "new": [],
+          "run": [
+            1
+          ],
+          "matches_eager": true
+        }
+      ],
+      "graphs": [
+        {
+          "fx": {
+            "root": "def forward(self, L_pool_ : torch.Tensor, L_page_ : torch.Tensor, L_slot_ : torch.Tensor, L_rows_ : torch.Tensor, L_q_ : torch.Tensor, L_loc_ : torch.Tensor, L_valid_ : torch.Tensor):\n    l_pool_ = L_pool_\n    l_page_ = L_page_\n    l_slot_ = L_slot_\n    l_rows_ = L_rows_\n    l_q_ = L_q_\n    l_loc_ = L_loc_\n    l_valid_ = L_valid_\n    table = l_pool_.transpose(1, 2)\n    put_default = torch.ops.lesson.put.default(l_pool_, l_page_, l_slot_, l_rows_);  l_pool_ = l_page_ = l_slot_ = l_rows_ = put_default = None\n    read_pages_default = torch.ops.lesson.read_pages.default(l_q_, table, l_loc_, l_valid_);  l_q_ = table = l_loc_ = l_valid_ = None\n    return (read_pages_default,)"
+          },
+          "names": [
+            "l_pool_",
+            "l_page_",
+            "l_slot_",
+            "l_rows_",
+            "l_q_",
+            "l_loc_",
+            "l_valid_",
+            "table",
+            "put_default",
+            "read_pages_default",
+            "output"
+          ]
+        }
+      ],
+      "discard": [
+        {
+          "changed": 0,
+          "max_abs": 0.0
+        },
+        {
+          "changed": 0,
+          "max_abs": 0.0
+        },
+        {
+          "changed": 0,
+          "max_abs": 0.0
+        },
+        {
+          "changed": 1367,
+          "max_abs": 1.13671875
+        }
+      ],
+      "opcheck": [
+        {
+          "test_schema": "SUCCESS",
+          "test_faketensor": "SUCCESS"
+        },
+        {
+          "test_schema": "SUCCESS",
+          "test_faketensor": "SUCCESS"
+        }
+      ]
+    }
+  }
+}

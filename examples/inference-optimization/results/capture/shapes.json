@@ -1,0 +1,1325 @@
+{
+  "python": "3.12.4",
+  "torch": "2.9.0+cu126",
+  "commit": "0fabc3ba44823f257e70ce397d989c8de5e362c1",
+  "data": {
+    "cases": {
+      "False": {
+        "name": "select",
+        "dynamic": false,
+        "records": [
+          {
+            "n": 4,
+            "b": 2,
+            "new": [
+              1
+            ],
+            "run": [
+              1
+            ],
+            "values": [
+              416.0,
+              585.0
+            ]
+          },
+          {
+            "n": 6,
+            "b": 2,
+            "new": [
+              2
+            ],
+            "run": [
+              2
+            ],
+            "values": [
+              754.0,
+              923.0
+            ]
+          },
+          {
+            "n": 8,
+            "b": 2,
+            "new": [
+              3
+            ],
+            "run": [
+              3
+            ],
+            "values": [
+              1092.0,
+              1261.0
+            ]
+          },
+          {
+            "n": 4,
+            "b": 2,
+            "new": [],
+            "run": [
+              1
+            ],
+            "values": [
+              416.0,
+              585.0
+            ]
+          },
+          {
+            "n": 4,
+            "b": 1,
+            "new": [
+              4
+            ],
+            "run": [
+              4
+            ],
+            "values": [
+              585.0
+            ]
+          },
+          {
+            "n": 4,
+            "b": 0,
+            "new": [
+              5
+            ],
+            "run": [
+              5
+            ],
+            "values": []
+          },
+          {
+            "n": 7,
+            "b": 2,
+            "new": [
+              6
+            ],
+            "run": [
+              6
+            ],
+            "values": [
+              923.0,
+              1092.0
+            ]
+          }
+        ],
+        "graphs": [
+          {
+            "fx": {
+              "root": "def forward(self, L_hidden_ : torch.Tensor, L_take_ : torch.Tensor):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    index_select = l_hidden_.index_select(0, l_take_);  l_hidden_ = l_take_ = None\n    sum_1 = index_select.sum(-1);  index_select = None\n    return (sum_1,)"
+            },
+            "names": [
+              "l_hidden_",
+              "l_take_",
+              "index_select",
+              "sum_1",
+              "output"
+            ]
+          },
+          {
+            "fx": {
+              "root": "def forward(self, L_hidden_ : torch.Tensor, L_take_ : torch.Tensor):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    index_select = l_hidden_.index_select(0, l_take_);  l_hidden_ = l_take_ = None\n    sum_1 = index_select.sum(-1);  index_select = None\n    return (sum_1,)"
+            },
+            "names": [
+              "l_hidden_",
+              "l_take_",
+              "index_select",
+              "sum_1",
+              "output"
+            ]
+          },
+          {
+            "fx": {
+              "root": "def forward(self, L_hidden_ : torch.Tensor, L_take_ : torch.Tensor):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    index_select = l_hidden_.index_select(0, l_take_);  l_hidden_ = l_take_ = None\n    sum_1 = index_select.sum(-1);  index_select = None\n    return (sum_1,)"
+            },
+            "names": [
+              "l_hidden_",
+              "l_take_",
+              "index_select",
+              "sum_1",
+              "output"
+            ]
+          },
+          {
+            "fx": {
+              "root": "def forward(self, L_hidden_ : torch.Tensor, L_take_ : torch.Tensor):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    index_select = l_hidden_.index_select(0, l_take_);  l_hidden_ = l_take_ = None\n    sum_1 = index_select.sum(-1);  index_select = None\n    return (sum_1,)"
+            },
+            "names": [
+              "l_hidden_",
+              "l_take_",
+              "index_select",
+              "sum_1",
+              "output"
+            ]
+          },
+          {
+            "fx": {
+              "root": "def forward(self, L_hidden_ : torch.Tensor, L_take_ : torch.Tensor):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    index_select = l_hidden_.index_select(0, l_take_);  l_hidden_ = l_take_ = None\n    sum_1 = index_select.sum(-1);  index_select = None\n    return (sum_1,)"
+            },
+            "names": [
+              "l_hidden_",
+              "l_take_",
+              "index_select",
+              "sum_1",
+              "output"
+            ]
+          },
+          {
+            "fx": {
+              "root": "def forward(self, L_hidden_ : torch.Tensor, L_take_ : torch.Tensor):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    index_select = l_hidden_.index_select(0, l_take_);  l_hidden_ = l_take_ = None\n    sum_1 = index_select.sum(-1);  index_select = None\n    return (sum_1,)"
+            },
+            "names": [
+              "l_hidden_",
+              "l_take_",
+              "index_select",
+              "sum_1",
+              "output"
+            ]
+          }
+        ],
+        "entries": [
+          {
+            "compile_id": "0/5",
+            "checks": [
+              "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+              "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[2], stride=[1])",
+              "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.float32, device=None, requires_grad=False, size=[7, 13], stride=[13, 1])"
+            ]
+          },
+          {
+            "compile_id": "0/4",
+            "checks": [
+              "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+              "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[0], stride=[1])",
+              "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.float32, device=None, requires_grad=False, size=[4, 13], stride=[13, 1])"
+            ]
+          },
+          {
+            "compile_id": "0/3",
+            "checks": [
+              "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+              "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[1], stride=[1])",
+              "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.float32, device=None, requires_grad=False, size=[4, 13], stride=[13, 1])"
+            ]
+          },
+          {
+            "compile_id": "0/0",
+            "checks": [
+              "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+              "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.float32, device=None, requires_grad=False, size=[4, 13], stride=[13, 1])",
+              "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[2], stride=[1])"
+            ]
+          },
+          {
+            "compile_id": "0/2",
+            "checks": [
+              "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+              "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.float32, device=None, requires_grad=False, size=[8, 13], stride=[13, 1])",
+              "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[2], stride=[1])"
+            ]
+          },
+          {
+            "compile_id": "0/1",
+            "checks": [
+              "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+              "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.float32, device=None, requires_grad=False, size=[6, 13], stride=[13, 1])",
+              "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[2], stride=[1])"
+            ]
+          }
+        ]
+      },
+      "None": {
+        "name": "select",
+        "dynamic": null,
+        "records": [
+          {
+            "n": 4,
+            "b": 2,
+            "new": [
+              1
+            ],
+            "run": [
+              1
+            ],
+            "values": [
+              416.0,
+              585.0
+            ]
+          },
+          {
+            "n": 6,
+            "b": 2,
+            "new": [
+              2
+            ],
+            "run": [
+              2
+            ],
+            "values": [
+              754.0,
+              923.0
+            ]
+          },
+          {
+            "n": 8,
+            "b": 2,
+            "new": [],
+            "run": [
+              2
+            ],
+            "values": [
+              1092.0,
+              1261.0
+            ]
+          },
+          {
+            "n": 4,
+            "b": 2,
+            "new": [],
+            "run": [
+              2
+            ],
+            "values": [
+              416.0,
+              585.0
+            ]
+          },
+          {
+            "n": 4,
+            "b": 1,
+            "new": [
+              3
+            ],
+            "run": [
+              3
+            ],
+            "values": [
+              585.0
+            ]
+          },
+          {
+            "n": 4,
+            "b": 0,
+            "new": [
+              4
+            ],
+            "run": [
+              4
+            ],
+            "values": []
+          },
+          {
+            "n": 7,
+            "b": 2,
+            "new": [],
+            "run": [
+              2
+            ],
+            "values": [
+              923.0,
+              1092.0
+            ]
+          }
+        ],
+        "graphs": [
+          {
+            "fx": {
+              "root": "def forward(self, L_hidden_ : torch.Tensor, L_take_ : torch.Tensor):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    index_select = l_hidden_.index_select(0, l_take_);  l_hidden_ = l_take_ = None\n    sum_1 = index_select.sum(-1);  index_select = None\n    return (sum_1,)"
+            },
+            "names": [
+              "l_hidden_",
+              "l_take_",
+              "index_select",
+              "sum_1",
+              "output"
+            ]
+          },
+          {
+            "fx": {
+              "root": "def forward(self, s59 : torch.SymInt, L_hidden_ : torch.Tensor, L_take_ : torch.Tensor):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    index_select = l_hidden_.index_select(0, l_take_);  l_hidden_ = l_take_ = None\n    sum_1 = index_select.sum(-1);  index_select = None\n    return (sum_1,)"
+            },
+            "names": [
+              "s59",
+              "l_hidden_",
+              "l_take_",
+              "index_select",
+              "sum_1",
+              "output"
+            ]
+          },
+          {
+            "fx": {
+              "root": "def forward(self, s59 : torch.SymInt, L_hidden_ : torch.Tensor, L_take_ : torch.Tensor):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    index_select = l_hidden_.index_select(0, l_take_);  l_hidden_ = l_take_ = None\n    sum_1 = index_select.sum(-1);  index_select = None\n    return (sum_1,)"
+            },
+            "names": [
+              "s59",
+              "l_hidden_",
+              "l_take_",
+              "index_select",
+              "sum_1",
+              "output"
+            ]
+          },
+          {
+            "fx": {
+              "root": "def forward(self, s59 : torch.SymInt, L_hidden_ : torch.Tensor, L_take_ : torch.Tensor):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    index_select = l_hidden_.index_select(0, l_take_);  l_hidden_ = l_take_ = None\n    sum_1 = index_select.sum(-1);  index_select = None\n    return (sum_1,)"
+            },
+            "names": [
+              "s59",
+              "l_hidden_",
+              "l_take_",
+              "index_select",
+              "sum_1",
+              "output"
+            ]
+          }
+        ],
+        "entries": [
+          {
+            "compile_id": "0/1",
+            "checks": [
+              "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+              "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[2], stride=[1])",
+              "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.float32, device=None, requires_grad=False, size=[None, 13], stride=[13, 1])",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[0]"
+            ]
+          },
+          {
+            "compile_id": "0/3",
+            "checks": [
+              "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+              "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[0], stride=[1])",
+              "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.float32, device=None, requires_grad=False, size=[None, 13], stride=[13, 1])",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[0]"
+            ]
+          },
+          {
+            "compile_id": "0/2",
+            "checks": [
+              "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+              "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[1], stride=[1])",
+              "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.float32, device=None, requires_grad=False, size=[None, 13], stride=[13, 1])",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[0]"
+            ]
+          },
+          {
+            "compile_id": "0/0",
+            "checks": [
+              "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+              "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[2], stride=[1])",
+              "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.float32, device=None, requires_grad=False, size=[4, 13], stride=[13, 1])"
+            ]
+          }
+        ]
+      },
+      "True": {
+        "name": "select",
+        "dynamic": true,
+        "records": [
+          {
+            "n": 4,
+            "b": 2,
+            "new": [
+              1
+            ],
+            "run": [
+              1
+            ],
+            "values": [
+              416.0,
+              585.0
+            ]
+          },
+          {
+            "n": 6,
+            "b": 2,
+            "new": [],
+            "run": [
+              1
+            ],
+            "values": [
+              754.0,
+              923.0
+            ]
+          },
+          {
+            "n": 8,
+            "b": 2,
+            "new": [],
+            "run": [
+              1
+            ],
+            "values": [
+              1092.0,
+              1261.0
+            ]
+          },
+          {
+            "n": 4,
+            "b": 2,
+            "new": [],
+            "run": [
+              1
+            ],
+            "values": [
+              416.0,
+              585.0
+            ]
+          },
+          {
+            "n": 4,
+            "b": 1,
+            "new": [
+              2
+            ],
+            "run": [
+              2
+            ],
+            "values": [
+              585.0
+            ]
+          },
+          {
+            "n": 4,
+            "b": 0,
+            "new": [
+              3
+            ],
+            "run": [
+              3
+            ],
+            "values": []
+          },
+          {
+            "n": 7,
+            "b": 2,
+            "new": [],
+            "run": [
+              1
+            ],
+            "values": [
+              923.0,
+              1092.0
+            ]
+          }
+        ],
+        "graphs": [
+          {
+            "fx": {
+              "root": "def forward(self, s59 : torch.SymInt, s81 : torch.SymInt, L_hidden_ : torch.Tensor, s55 : torch.SymInt, L_take_ : torch.Tensor):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    index_select = l_hidden_.index_select(0, l_take_);  l_hidden_ = l_take_ = None\n    sum_1 = index_select.sum(-1);  index_select = None\n    return (sum_1,)"
+            },
+            "names": [
+              "s59",
+              "s81",
+              "l_hidden_",
+              "s55",
+              "l_take_",
+              "index_select",
+              "sum_1",
+              "output"
+            ]
+          },
+          {
+            "fx": {
+              "root": "def forward(self, s59 : torch.SymInt, s81 : torch.SymInt, L_hidden_ : torch.Tensor, L_take_ : torch.Tensor):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    index_select = l_hidden_.index_select(0, l_take_);  l_hidden_ = l_take_ = None\n    sum_1 = index_select.sum(-1);  index_select = None\n    return (sum_1,)"
+            },
+            "names": [
+              "s59",
+              "s81",
+              "l_hidden_",
+              "l_take_",
+              "index_select",
+              "sum_1",
+              "output"
+            ]
+          },
+          {
+            "fx": {
+              "root": "def forward(self, s59 : torch.SymInt, s81 : torch.SymInt, L_hidden_ : torch.Tensor, L_take_ : torch.Tensor):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    index_select = l_hidden_.index_select(0, l_take_);  l_hidden_ = l_take_ = None\n    sum_1 = index_select.sum(-1);  index_select = None\n    return (sum_1,)"
+            },
+            "names": [
+              "s59",
+              "s81",
+              "l_hidden_",
+              "l_take_",
+              "index_select",
+              "sum_1",
+              "output"
+            ]
+          }
+        ],
+        "entries": [
+          {
+            "compile_id": "0/0",
+            "checks": [
+              "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+              "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.float32, device=None, requires_grad=False, size=[None, None], stride=[None, 1])",
+              "SYMBOLIC_SHAPE_GUARD: L['hidden'].stride()[0] == L['hidden'].size()[1]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[0]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[1]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['take'].size()[0]",
+              "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[None], stride=[1])"
+            ]
+          },
+          {
+            "compile_id": "0/2",
+            "checks": [
+              "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+              "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[0], stride=[1])",
+              "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.float32, device=None, requires_grad=False, size=[None, None], stride=[None, 1])",
+              "SYMBOLIC_SHAPE_GUARD: L['hidden'].stride()[0] == L['hidden'].size()[1]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[0]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[1]"
+            ]
+          },
+          {
+            "compile_id": "0/1",
+            "checks": [
+              "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+              "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[1], stride=[1])",
+              "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.float32, device=None, requires_grad=False, size=[None, None], stride=[None, 1])",
+              "SYMBOLIC_SHAPE_GUARD: L['hidden'].stride()[0] == L['hidden'].size()[1]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[0]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[1]"
+            ]
+          }
+        ]
+      },
+      "equal": {
+        "name": "select",
+        "dynamic": true,
+        "records": [
+          {
+            "n": 4,
+            "b": 4,
+            "new": [
+              1
+            ],
+            "run": [
+              1
+            ],
+            "values": [
+              78.0,
+              247.0,
+              416.0,
+              585.0
+            ]
+          },
+          {
+            "n": 6,
+            "b": 6,
+            "new": [],
+            "run": [
+              1
+            ],
+            "values": [
+              78.0,
+              247.0,
+              416.0,
+              585.0,
+              754.0,
+              923.0
+            ]
+          },
+          {
+            "n": 6,
+            "b": 2,
+            "new": [
+              2
+            ],
+            "run": [
+              2
+            ],
+            "values": [
+              754.0,
+              923.0
+            ]
+          },
+          {
+            "n": 5,
+            "b": 2,
+            "new": [],
+            "run": [
+              2
+            ],
+            "values": [
+              585.0,
+              754.0
+            ]
+          },
+          {
+            "n": 8,
+            "b": 8,
+            "new": [],
+            "run": [
+              2
+            ],
+            "values": [
+              78.0,
+              247.0,
+              416.0,
+              585.0,
+              754.0,
+              923.0,
+              1092.0,
+              1261.0
+            ]
+          }
+        ],
+        "graphs": [
+          {
+            "fx": {
+              "root": "def forward(self, s59 : torch.SymInt, s81 : torch.SymInt, L_hidden_ : torch.Tensor, L_take_ : torch.Tensor):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    index_select = l_hidden_.index_select(0, l_take_);  l_hidden_ = l_take_ = None\n    sum_1 = index_select.sum(-1);  index_select = None\n    return (sum_1,)"
+            },
+            "names": [
+              "s59",
+              "s81",
+              "l_hidden_",
+              "l_take_",
+              "index_select",
+              "sum_1",
+              "output"
+            ]
+          },
+          {
+            "fx": {
+              "root": "def forward(self, s59 : torch.SymInt, s81 : torch.SymInt, L_hidden_ : torch.Tensor, s55 : torch.SymInt, L_take_ : torch.Tensor):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    index_select = l_hidden_.index_select(0, l_take_);  l_hidden_ = l_take_ = None\n    sum_1 = index_select.sum(-1);  index_select = None\n    return (sum_1,)"
+            },
+            "names": [
+              "s59",
+              "s81",
+              "l_hidden_",
+              "s55",
+              "l_take_",
+              "index_select",
+              "sum_1",
+              "output"
+            ]
+          }
+        ],
+        "entries": [
+          {
+            "compile_id": "0/1",
+            "checks": [
+              "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+              "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[None], stride=[1])",
+              "SYMBOLIC_SHAPE_GUARD: L['hidden'].stride()[0] == L['hidden'].size()[1]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[0]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[1]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['take'].size()[0]",
+              "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.float32, device=None, requires_grad=False, size=[None, None], stride=[None, 1])"
+            ]
+          },
+          {
+            "compile_id": "0/0",
+            "checks": [
+              "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+              "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.float32, device=None, requires_grad=False, size=[None, None], stride=[None, 1])",
+              "SYMBOLIC_SHAPE_GUARD: L['hidden'].stride()[0] == L['hidden'].size()[1]",
+              "SYMBOLIC_SHAPE_GUARD: L['take'].size()[0] == L['hidden'].size()[0]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[0]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[1]",
+              "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[None], stride=[1])"
+            ]
+          }
+        ]
+      },
+      "grouped": {
+        "name": "grouped",
+        "dynamic": true,
+        "records": [
+          {
+            "n": 8,
+            "b": 2,
+            "new": [
+              1
+            ],
+            "run": [
+              1
+            ],
+            "values": [
+              1092.0,
+              1261.0
+            ]
+          },
+          {
+            "n": 12,
+            "b": 2,
+            "new": [],
+            "run": [
+              1
+            ],
+            "values": [
+              1768.0,
+              1937.0
+            ]
+          },
+          {
+            "n": 7,
+            "b": 2,
+            "new": [
+              2
+            ],
+            "run": [
+              2
+            ],
+            "values": [
+              923.0,
+              1092.0
+            ]
+          },
+          {
+            "n": 9,
+            "b": 2,
+            "new": [],
+            "run": [
+              2
+            ],
+            "values": [
+              1261.0,
+              1430.0
+            ]
+          },
+          {
+            "n": 4,
+            "b": 2,
+            "new": [
+              3
+            ],
+            "run": [
+              3
+            ],
+            "values": [
+              416.0,
+              585.0
+            ]
+          },
+          {
+            "n": 8,
+            "b": 2,
+            "new": [],
+            "run": [
+              1
+            ],
+            "values": [
+              1092.0,
+              1261.0
+            ]
+          }
+        ],
+        "graphs": [
+          {
+            "fx": {
+              "root": "def forward(self, s59 : torch.SymInt, s81 : torch.SymInt, L_hidden_ : torch.Tensor, s55 : torch.SymInt, L_take_ : torch.Tensor):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    floordiv = s59 // 4;  s59 = None\n    view = l_hidden_.view(floordiv, 4, s81);  l_hidden_ = floordiv = s81 = None\n    sum_1 = view.sum(-1);  view = None\n    y = sum_1.flatten();  sum_1 = None\n    index_select = y.index_select(0, l_take_);  y = l_take_ = None\n    return (index_select,)"
+            },
+            "names": [
+              "s59",
+              "s81",
+              "l_hidden_",
+              "s55",
+              "l_take_",
+              "floordiv",
+              "view",
+              "sum_1",
+              "y",
+              "index_select",
+              "output"
+            ]
+          },
+          {
+            "fx": {
+              "root": "def forward(self, s59 : torch.SymInt, s81 : torch.SymInt, L_hidden_ : torch.Tensor, s55 : torch.SymInt, L_take_ : torch.Tensor):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    y = l_hidden_.sum(-1);  l_hidden_ = None\n    index_select = y.index_select(0, l_take_);  y = l_take_ = None\n    return (index_select,)"
+            },
+            "names": [
+              "s59",
+              "s81",
+              "l_hidden_",
+              "s55",
+              "l_take_",
+              "y",
+              "index_select",
+              "output"
+            ]
+          },
+          {
+            "fx": {
+              "root": "def forward(self, s59 : torch.SymInt, s81 : torch.SymInt, L_hidden_ : torch.Tensor, s55 : torch.SymInt, L_take_ : torch.Tensor):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    floordiv = s59 // 4;  s59 = None\n    view = l_hidden_.view(floordiv, 4, s81);  l_hidden_ = floordiv = s81 = None\n    sum_1 = view.sum(-1);  view = None\n    y = sum_1.flatten();  sum_1 = None\n    index_select = y.index_select(0, l_take_);  y = l_take_ = None\n    return (index_select,)"
+            },
+            "names": [
+              "s59",
+              "s81",
+              "l_hidden_",
+              "s55",
+              "l_take_",
+              "floordiv",
+              "view",
+              "sum_1",
+              "y",
+              "index_select",
+              "output"
+            ]
+          }
+        ],
+        "entries": [
+          {
+            "compile_id": "0/0",
+            "checks": [
+              "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+              "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.float32, device=None, requires_grad=False, size=[None, None], stride=[None, 1])",
+              "SYMBOLIC_SHAPE_GUARD: L['hidden'].stride()[0] == L['hidden'].size()[1]",
+              "SYMBOLIC_SHAPE_GUARD: (L['hidden'].size()[0] % 4) == 0",
+              "SYMBOLIC_SHAPE_GUARD: (L['hidden'].size()[0]*L['hidden'].size()[1]) == (4*L['hidden'].size()[1]*(L['hidden'].size()[0] // 4))",
+              "SYMBOLIC_SHAPE_GUARD: (L['hidden'].size()[0] // 4) != L['hidden'].size()[0]",
+              "SYMBOLIC_SHAPE_GUARD: (L['hidden'].size()[0] % (L['hidden'].size()[0] // 4)) == 0",
+              "SYMBOLIC_SHAPE_GUARD: (L['hidden'].size()[0] // 4) != 0",
+              "SYMBOLIC_SHAPE_GUARD: (L['hidden'].size()[0] // 4) != 1",
+              "SYMBOLIC_SHAPE_GUARD: 4*(L['hidden'].size()[0] // 4) >= 2",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[0]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[1]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['take'].size()[0]",
+              "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[None], stride=[1])"
+            ]
+          },
+          {
+            "compile_id": "0/2",
+            "checks": [
+              "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+              "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.float32, device=None, requires_grad=False, size=[None, None], stride=[None, 1])",
+              "SYMBOLIC_SHAPE_GUARD: L['hidden'].stride()[0] == L['hidden'].size()[1]",
+              "SYMBOLIC_SHAPE_GUARD: (L['hidden'].size()[0] % 4) == 0",
+              "SYMBOLIC_SHAPE_GUARD: (L['hidden'].size()[0]*L['hidden'].size()[1]) == (4*L['hidden'].size()[1]*(L['hidden'].size()[0] // 4))",
+              "SYMBOLIC_SHAPE_GUARD: (L['hidden'].size()[0] // 4) != L['hidden'].size()[0]",
+              "SYMBOLIC_SHAPE_GUARD: (L['hidden'].size()[0] % (L['hidden'].size()[0] // 4)) == 0",
+              "SYMBOLIC_SHAPE_GUARD: (L['hidden'].size()[0] // 4) != 0",
+              "SYMBOLIC_SHAPE_GUARD: (L['hidden'].size()[0] // 4) == 1",
+              "SYMBOLIC_SHAPE_GUARD: 4*(L['hidden'].size()[0] // 4) >= 2",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[0]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[1]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['take'].size()[0]",
+              "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[None], stride=[1])"
+            ]
+          },
+          {
+            "compile_id": "0/1",
+            "checks": [
+              "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+              "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.float32, device=None, requires_grad=False, size=[None, None], stride=[None, 1])",
+              "SYMBOLIC_SHAPE_GUARD: L['hidden'].stride()[0] == L['hidden'].size()[1]",
+              "SYMBOLIC_SHAPE_GUARD: (L['hidden'].size()[0] % 4) != 0",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[0]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[1]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['take'].size()[0]",
+              "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[None], stride=[1])"
+            ]
+          }
+        ]
+      },
+      "padded": {
+        "name": "padded",
+        "dynamic": true,
+        "records": [
+          {
+            "n": 8,
+            "b": 2,
+            "new": [
+              1
+            ],
+            "run": [
+              1
+            ],
+            "values": [
+              1092.0,
+              1261.0
+            ]
+          },
+          {
+            "n": 12,
+            "b": 2,
+            "new": [],
+            "run": [
+              1
+            ],
+            "values": [
+              1768.0,
+              1937.0
+            ]
+          },
+          {
+            "n": 7,
+            "b": 2,
+            "new": [],
+            "run": [
+              1
+            ],
+            "values": [
+              923.0,
+              1092.0
+            ]
+          },
+          {
+            "n": 9,
+            "b": 2,
+            "new": [],
+            "run": [
+              1
+            ],
+            "values": [
+              1261.0,
+              1430.0
+            ]
+          },
+          {
+            "n": 4,
+            "b": 2,
+            "new": [
+              2
+            ],
+            "run": [
+              2
+            ],
+            "values": [
+              416.0,
+              585.0
+            ]
+          },
+          {
+            "n": 8,
+            "b": 2,
+            "new": [],
+            "run": [
+              1
+            ],
+            "values": [
+              1092.0,
+              1261.0
+            ]
+          }
+        ],
+        "graphs": [
+          {
+            "fx": {
+              "root": "def forward(self, s59 : torch.SymInt, s81 : torch.SymInt, L_hidden_ : torch.Tensor, s55 : torch.SymInt, L_take_ : torch.Tensor):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    add = s59 + 3\n    floordiv = add // 4;  add = None\n    mul = floordiv * 4\n    sub = mul - s59;  mul = None\n    y = torch._C._nn.pad(l_hidden_, (0, 0, 0, sub), 'constant', None);  l_hidden_ = sub = None\n    view = y.view(floordiv, 4, s81);  y = floordiv = s81 = None\n    sum_1 = view.sum(-1);  view = None\n    flatten = sum_1.flatten();  sum_1 = None\n    getitem_2 = flatten[slice(None, s59, None)];  flatten = s59 = None\n    index_select = getitem_2.index_select(0, l_take_);  getitem_2 = l_take_ = None\n    return (index_select,)"
+            },
+            "names": [
+              "s59",
+              "s81",
+              "l_hidden_",
+              "s55",
+              "l_take_",
+              "add",
+              "floordiv",
+              "mul",
+              "sub",
+              "y",
+              "view",
+              "sum_1",
+              "flatten",
+              "getitem_2",
+              "index_select",
+              "output"
+            ]
+          },
+          {
+            "fx": {
+              "root": "def forward(self, s59 : torch.SymInt, s81 : torch.SymInt, L_hidden_ : torch.Tensor, s55 : torch.SymInt, L_take_ : torch.Tensor):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    add = s59 + 3\n    floordiv = add // 4;  add = None\n    mul = floordiv * 4\n    sub = mul - s59;  mul = None\n    y = torch._C._nn.pad(l_hidden_, (0, 0, 0, sub), 'constant', None);  l_hidden_ = sub = None\n    view = y.view(floordiv, 4, s81);  y = floordiv = s81 = None\n    sum_1 = view.sum(-1);  view = None\n    flatten = sum_1.flatten();  sum_1 = None\n    getitem_2 = flatten[slice(None, s59, None)];  flatten = s59 = None\n    index_select = getitem_2.index_select(0, l_take_);  getitem_2 = l_take_ = None\n    return (index_select,)"
+            },
+            "names": [
+              "s59",
+              "s81",
+              "l_hidden_",
+              "s55",
+              "l_take_",
+              "add",
+              "floordiv",
+              "mul",
+              "sub",
+              "y",
+              "view",
+              "sum_1",
+              "flatten",
+              "getitem_2",
+              "index_select",
+              "output"
+            ]
+          }
+        ],
+        "entries": [
+          {
+            "compile_id": "0/0",
+            "checks": [
+              "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+              "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.float32, device=None, requires_grad=False, size=[None, None], stride=[None, 1])",
+              "SYMBOLIC_SHAPE_GUARD: L['hidden'].stride()[0] == L['hidden'].size()[1]",
+              "SYMBOLIC_SHAPE_GUARD: ((3 + L['hidden'].size()[0]) // 4) != 1",
+              "SYMBOLIC_SHAPE_GUARD: L['hidden'].size()[0] <= 4*((3 + L['hidden'].size()[0]) // 4)",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[0]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[1]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['take'].size()[0]",
+              "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[None], stride=[1])",
+              "LAMBDA_GUARD: G['torch'].nn.functional is G['__import_torch_dot_nn_dot_functional']",
+              "LAMBDA_GUARD: G['torch'] is G['__import_torch_dot_nn_dot_functional'].torch"
+            ]
+          },
+          {
+            "compile_id": "0/1",
+            "checks": [
+              "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+              "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.float32, device=None, requires_grad=False, size=[None, None], stride=[None, 1])",
+              "SYMBOLIC_SHAPE_GUARD: L['hidden'].stride()[0] == L['hidden'].size()[1]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[0] <= 4",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[1]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['take'].size()[0]",
+              "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[None], stride=[1])",
+              "LAMBDA_GUARD: G['torch'].nn.functional is G['__import_torch_dot_nn_dot_functional']",
+              "LAMBDA_GUARD: G['torch'] is G['__import_torch_dot_nn_dot_functional'].torch"
+            ]
+          }
+        ]
+      },
+      "no_view": {
+        "name": "no_view",
+        "dynamic": true,
+        "records": [
+          {
+            "n": 8,
+            "b": 2,
+            "new": [
+              1
+            ],
+            "run": [
+              1
+            ],
+            "values": [
+              1092.0,
+              1261.0
+            ]
+          },
+          {
+            "n": 12,
+            "b": 2,
+            "new": [],
+            "run": [
+              1
+            ],
+            "values": [
+              1768.0,
+              1937.0
+            ]
+          },
+          {
+            "n": 7,
+            "b": 2,
+            "new": [],
+            "run": [
+              1
+            ],
+            "values": [
+              923.0,
+              1092.0
+            ]
+          },
+          {
+            "n": 9,
+            "b": 2,
+            "new": [],
+            "run": [
+              1
+            ],
+            "values": [
+              1261.0,
+              1430.0
+            ]
+          },
+          {
+            "n": 4,
+            "b": 2,
+            "new": [],
+            "run": [
+              1
+            ],
+            "values": [
+              416.0,
+              585.0
+            ]
+          },
+          {
+            "n": 8,
+            "b": 2,
+            "new": [],
+            "run": [
+              1
+            ],
+            "values": [
+              1092.0,
+              1261.0
+            ]
+          }
+        ],
+        "graphs": [
+          {
+            "fx": {
+              "root": "def forward(self, s59 : torch.SymInt, s81 : torch.SymInt, L_hidden_ : torch.Tensor, s55 : torch.SymInt, L_take_ : torch.Tensor):\n    l_hidden_ = L_hidden_\n    l_take_ = L_take_\n    sum_1 = l_hidden_.sum(-1);  l_hidden_ = None\n    index_select = sum_1.index_select(0, l_take_);  sum_1 = l_take_ = None\n    return (index_select,)"
+            },
+            "names": [
+              "s59",
+              "s81",
+              "l_hidden_",
+              "s55",
+              "l_take_",
+              "sum_1",
+              "index_select",
+              "output"
+            ]
+          }
+        ],
+        "entries": [
+          {
+            "compile_id": "0/0",
+            "checks": [
+              "LAMBDA_GUARD: torch._functorch.aot_autograd.utils.top_saved_tensors_hooks ids == None",
+              "TENSOR_MATCH: check_tensor(L['take'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.int64, device=None, requires_grad=False, size=[None], stride=[1])",
+              "SYMBOLIC_SHAPE_GUARD: L['hidden'].stride()[0] == L['hidden'].size()[1]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[0]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['hidden'].size()[1]",
+              "SYMBOLIC_SHAPE_GUARD: 2 <= L['take'].size()[0]",
+              "TENSOR_MATCH: check_tensor(L['hidden'], Tensor, DispatchKeySet(CPU, BackendSelect, ADInplaceOrView, AutogradCPU), torch.float32, device=None, requires_grad=False, size=[None, None], stride=[None, 1])"
+            ]
+          }
+        ]
+      }
+    },
+    "budget": [
+      {
+        "n": 4,
+        "new": [
+          1
+        ],
+        "run": [
+          1
+        ],
+        "values": [
+          78.0,
+          585.0
+        ]
+      },
+      {
+        "n": 6,
+        "new": [
+          2
+        ],
+        "run": [
+          2
+        ],
+        "values": [
+          78.0,
+          923.0
+        ]
+      },
+      {
+        "n": 8,
+        "new": [],
+        "run": [],
+        "values": [
+          78.0,
+          1261.0
+        ]
+      },
+      {
+        "n": 4,
+        "new": [],
+        "run": [
+          1
+        ],
+        "values": [
+          78.0,
+          585.0
+        ]
+      },
+      {
+        "n": 8,
+        "new": [],
+        "run": [],
+        "values": [
+          78.0,
+          1261.0
+        ]
+      }
+    ],
+    "counts": [
+      {
+        "enabled": false,
+        "failure": "Dynamic shape operator"
+      },
+      {
+        "enabled": true,
+        "graphs": [
+          {
+            "fx": {
+              "root": "def forward(self, L_positions_ : torch.Tensor):\n    l_positions_ = L_positions_\n    ge = l_positions_ >= 0\n    getitem = l_positions_[ge];  l_positions_ = ge = None\n    sym_size_int = torch.ops.aten.sym_size.int(getitem, 0)\n    _check_is_size = torch._check_is_size(sym_size_int);  _check_is_size = None\n    ge_1 = sym_size_int >= 0\n    _assert_scalar_default = torch.ops.aten._assert_scalar.default(ge_1, \"Runtime assertion failed for expression u0 >= 0 on node 'ge_1'\");  ge_1 = _assert_scalar_default = None\n    le = sym_size_int <= 4;  sym_size_int = None\n    _assert_scalar_default_1 = torch.ops.aten._assert_scalar.default(le, \"Runtime assertion failed for expression u0 <= 4 on node 'le'\");  le = _assert_scalar_default_1 = None\n    add = getitem + 1;  getitem = None\n    return (add,)"
+            },
+            "names": [
+              "l_positions_",
+              "ge",
+              "getitem",
+              "sym_size_int",
+              "_check_is_size",
+              "ge_1",
+              "_assert_scalar_default",
+              "le",
+              "_assert_scalar_default_1",
+              "add",
+              "output"
+            ]
+          }
+        ],
+        "records": [
+          {
+            "ids": [
+              3,
+              -1,
+              0,
+              8
+            ],
+            "values": [
+              4,
+              1,
+              9
+            ],
+            "new": [
+              1
+            ],
+            "run": [
+              1
+            ]
+          },
+          {
+            "ids": [
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "values": [],
+            "new": [],
+            "run": [
+              1
+            ]
+          },
+          {
+            "ids": [
+              -1,
+              -1,
+              1,
+              -1
+            ],
+            "values": [
+              2
+            ],
+            "new": [],
+            "run": [
+              1
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
