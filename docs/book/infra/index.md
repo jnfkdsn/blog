@@ -56,6 +56,8 @@ MoE 从[一次 Top-k 选择](../courses/inference-kernels/moe/routes.md)出发�
 
 [计划复用与 CUDA Graph](../courses/inference-optimization/graphs/workload.md)从一份过期的注意力计划讲到[流捕获](../courses/inference-optimization/graphs/record.md)，再对照[编译与重放](../courses/inference-optimization/graphs/variants.md)和[图内存池](../courses/inference-optimization/graphs/pools.md)。
 
+[多批次在途时的正确性与性能](../courses/inference-optimization/inflight/transfer.md)从三条流的传输与计算讲到[验证树的状态提交](../courses/inference-optimization/inflight/commit.md)，对照[专家任务排列](../courses/inference-optimization/inflight/experts.md)和[多模态前缀](../courses/inference-optimization/inflight/positions.md)。
+
 ## 换一条入口
 
 - **想拆开一层网络**　从[一次前向](../courses/workloads/decoder/forward.md)追踪一行输入。再看[旋转位置嵌入](../courses/language-models/transformer/position.md)怎样改变注意力打分，以及 [RMSNorm](../courses/language-models/transformer/residual.md)怎样调整残差流。

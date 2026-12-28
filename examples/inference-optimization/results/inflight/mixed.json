@@ -1,0 +1,538 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "torch": "2.9.0+cu126",
+  "transformers": "5.8.1",
+  "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "state": {
+    "n": 10,
+    "first": 3565,
+    "correct": 13,
+    "rejected": 11,
+    "fields": {
+      "conv_states": {
+        "shape": [
+          1,
+          6144,
+          4
+        ],
+        "dtype": "torch.bfloat16",
+        "count": 18,
+        "size": 884736
+      },
+      "recurrent_states": {
+        "shape": [
+          1,
+          16,
+          128,
+          128
+        ],
+        "dtype": "torch.bfloat16",
+        "count": 18,
+        "size": 9437184
+      },
+      "keys": {
+        "shape": [
+          1,
+          2,
+          11,
+          256
+        ],
+        "dtype": "torch.bfloat16",
+        "count": 6,
+        "size": 67584
+      },
+      "values": {
+        "shape": [
+          1,
+          2,
+          11,
+          256
+        ],
+        "dtype": "torch.bfloat16",
+        "count": 6,
+        "size": 67584
+      }
+    },
+    "trials": {
+      "crop": {
+        "before": {
+          "conv_states": 18,
+          "recurrent_states": 18,
+          "keys": 0,
+          "values": 0
+        },
+        "result": {
+          "tv": 0.21692437707688597,
+          "top": [
+            198,
+            198
+          ],
+          "changed": 247632
+        },
+        "after": {
+          "conv_states": 18,
+          "recurrent_states": 18,
+          "keys": 6,
+          "values": 6
+        }
+      },
+      "repair conv": {
+        "before": {
+          "conv_states": 0,
+          "recurrent_states": 18,
+          "keys": 0,
+          "values": 0
+        },
+        "result": {
+          "tv": 0.025926606321759117,
+          "top": [
+            198,
+            198
+          ],
+          "changed": 225391
+        },
+        "after": {
+          "conv_states": 17,
+          "recurrent_states": 18,
+          "keys": 6,
+          "values": 6
+        }
+      },
+      "repair matrix": {
+        "before": {
+          "conv_states": 18,
+          "recurrent_states": 0,
+          "keys": 0,
+          "values": 0
+        },
+        "result": {
+          "tv": 0.2307257746763739,
+          "top": [
+            198,
+            198
+          ],
+          "changed": 247678
+        },
+        "after": {
+          "conv_states": 18,
+          "recurrent_states": 18,
+          "keys": 6,
+          "values": 6
+        }
+      },
+      "repair both": {
+        "before": {
+          "conv_states": 0,
+          "recurrent_states": 0,
+          "keys": 0,
+          "values": 0
+        },
+        "result": {
+          "tv": 0.0,
+          "top": [
+            198,
+            198
+          ],
+          "changed": 0
+        },
+        "after": {
+          "conv_states": 0,
+          "recurrent_states": 0,
+          "keys": 0,
+          "values": 0
+        }
+      },
+      "shift one": {
+        "before": {
+          "conv_states": 18,
+          "recurrent_states": 0,
+          "keys": 0,
+          "values": 0
+        },
+        "result": {
+          "tv": 0.0,
+          "top": [
+            198,
+            198
+          ],
+          "changed": 0
+        },
+        "after": {
+          "conv_states": 0,
+          "recurrent_states": 0,
+          "keys": 0,
+          "values": 0
+        }
+      }
+    }
+  },
+  "vision": [
+    {
+      "pixels": [
+        128,
+        192
+      ],
+      "grid": [
+        1,
+        8,
+        12
+      ],
+      "features": [
+        24,
+        1024
+      ],
+      "submitted": 32,
+      "delta": -18,
+      "next_pos": 14,
+      "forced": 220,
+      "coords": [
+        [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      ]
+    },
+    {
+      "pixels": [
+        96,
+        256
+      ],
+      "grid": [
+        1,
+        6,
+        16
+      ],
+      "features": [
+        24,
+        1024
+      ],
+      "submitted": 32,
+      "delta": -16,
+      "next_pos": 16,
+      "forced": 220,
+      "coords": [
+        [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      ],
+      "wrong_prompt": {
+        "tv": 0.03253779311582851,
+        "top": [
+          220,
+          220
+        ],
+        "changed": 220450
+      },
+      "wrong_both": {
+        "tv": 0.03336203534596839,
+        "top": [
+          3605,
+          3605
+        ],
+        "changed": 220829
+      },
+      "wrong_next": {
+        "tv": 0.036671119301994425,
+        "top": [
+          3605,
+          3605
+        ],
+        "changed": 228886
+      },
+      "interleaved": {
+        "deltas": [
+          -16,
+          -18
+        ],
+        "implicit": {
+          "tv": 0.036671119301994425,
+          "top": [
+            3605,
+            3605
+          ],
+          "changed": 228886
+        },
+        "explicit": {
+          "tv": 0.0,
+          "top": [
+            3605,
+            3605
+          ],
+          "changed": 0
+        }
+      }
+    },
+    {
+      "pixels": [
+        128,
+        256
+      ],
+      "grid": [
+        1,
+        8,
+        16
+      ],
+      "features": [
+        32,
+        1024
+      ],
+      "submitted": 40,
+      "delta": -24,
+      "next_pos": 16,
+      "forced": 220,
+      "coords": [
+        [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ],
+        [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      ]
+    }
+  ]
+}

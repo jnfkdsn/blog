@@ -228,6 +228,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 运行 `python3 graphs/report.py 13` 复算[分页任务与归并范围](../courses/inference-optimization/graphs/metadata.md)。换成 14、15、16 可以对照[图实例的八次读数](../courses/inference-optimization/graphs/binding.md)、[两次采集的重放收益](../courses/inference-optimization/graphs/payoff.md)和[图池快照](../courses/inference-optimization/graphs/pools.md)。[独立实践四](../courses/inference-optimization/graphs/practice.md)要求为变长请求安排重放区域和结果缓冲。
 
+`python3 inflight/ordering.py` 枚举双缓冲的跨流次序。`python3 inflight/report.py 17` 复算[传输重叠](../courses/inference-optimization/inflight/overlap.md)，换成 18、19、20 可查混批、验证树和动态状态。[独立实践五](../courses/inference-optimization/inflight/practice.md)要求在下一批已经就绪时处理尚未完成的回传与历史收拢。
+
 <LabEntry name="inference-optimization" />
 
 ## 编译系统与硬件专题

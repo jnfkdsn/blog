@@ -8474,29 +8474,47 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p id="topic-inference-optimization-5" class="outline-topic"><span>多批次在途时的正确性与性能</span><a href="#course-inference-optimization">回到课首 ↑</a></p>
 
 <details id="chapter-inference-optimization-17" class="outline-chapter" data-keys="">
-<summary><span>17</span><strong>异步拷贝、流间事件与双缓冲</strong><small>规划中</small></summary>
-<p class="chapter-points">锁页内存和异步提交 · 下一批的输入依赖 · 用读写区间放置事件 · 从延迟推导最少缓冲份数 · 重叠、争用与时间线上的等待</p>
+<summary><span>17</span><strong>异步拷贝、流间事件与双缓冲</strong><small>正文</small></summary>
+<p class="chapter-points">锁页与主机访问 · 三条流的读写依赖 · 区间重叠的最小份数证明 · 双缓冲、三缓冲和提前提交的实测</p>
+
+- 正文　[锁页内存与异步拷贝的完成时刻](../../book/courses/inference-optimization/inflight/transfer.md)
+- 正文　[双缓冲的跨流依赖与事件放置](../../book/courses/inference-optimization/inflight/fences.md)
+- 正文　[从启动间隔与最后一次读取推导缓冲份数](../../book/courses/inference-optimization/inflight/buffers.md)
+- 正文　[从设备时间线区分缓冲容量与提交顺序的影响](../../book/courses/inference-optimization/inflight/overlap.md)
 
 </details>
 
 <details id="chapter-inference-optimization-18" class="outline-chapter" data-keys="">
-<summary><span>18</span><strong>混合批次的合法填充与结果回收</strong><small>规划中</small></summary>
-<p class="chapter-points">行表重排与真实输出索引 · 隐藏的 KV 写入、随机数消耗与归约参与者 · 独立废弃槽或掩码 · 取消后在途操作和旧结果归属</p>
+<summary><span>18</span><strong>混合批次的合法填充与结果回收</strong><small>正文</small></summary>
+<p class="chapter-points">从分页元数据恢复取行与写槽 · 下一步才能读到的填充错误 · 随机流、归约与专家容量 · 取消期间的结果归属和回收</p>
+
+- 正文　[混合批次的输入行、输出索引与分页地址](../../book/courses/inference-optimization/inflight/packing.md)
+- 正文　[填充行写错 KV，为什么当前输出仍然正确](../../book/courses/inference-optimization/inflight/invisible.md)
+- 正文　[填充行怎样改变随机数分配与归约结果](../../book/courses/inference-optimization/inflight/random.md)
+- 正文　[请求取消与批次重排后的结果归属](../../book/courses/inference-optimization/inflight/cancel.md)
 
 </details>
 
 <details id="chapter-inference-optimization-19" class="outline-chapter" data-keys="">
-<summary><span>19</span><strong>投机验证的动态接受长度与状态提交</strong><small>规划中</small></summary>
-<p class="chapter-points">验证树展开为行 · 候选掩码与静态上限 · 接受、拒绝和提前结束的写入集合 · 分离设备结果、可见进度与提交 · 固定随机输入核对后继分布</p>
+<summary><span>19</span><strong>投机验证的动态接受长度与状态提交</strong><small>正文</small></summary>
+<p class="chapter-points">验证树的位置与祖先掩码 · 目标抽样、命中概率和提前终止 · 非连续路径的收拢与发布 · 固定随机数时的 top-k 分歧</p>
+
+- 正文　[验证树的行布局、位置编码与祖先掩码](../../book/courses/inference-optimization/inflight/tree.md)
+- 正文　[从目标分布抽样，确定验证树的接受长度](../../book/courses/inference-optimization/inflight/walk.md)
+- 正文　[验证结束后，怎样只提交被选路径的 KV](../../book/courses/inference-optimization/inflight/commit.md)
+- 正文　[相同的随机数与采样区间，为什么仍选出不同词元](../../book/courses/inference-optimization/inflight/compare.md)
 
 </details>
 
 <details id="chapter-inference-optimization-20" class="outline-chapter" data-keys="">
-<summary><span>20</span><strong>递推状态、专家路由与多模态输入的动态执行</strong><small>规划中</small></summary>
-<p class="chapter-points"><b>状态更新</b>　逐步覆盖与回退所需的副本</p>
-<p class="chapter-points"><b>专家分派</b>　同形状的任务数与临时空间变化</p>
-<p class="chapter-points"><b>多模态输入</b>　变长视觉或语音前缀怎样进入解码器</p>
-<p class="chapter-points"><b>切换执行方式</b>　决定更新计划、切换变体或回退时要保留什么</p>
+<summary><span>20</span><strong>递推状态、专家路由与多模态输入的动态执行</strong><small>正文</small></summary>
+<p class="chapter-points">卷积与矩阵的检查点恢复 · 固定网格与专家分块数 · 图像网格与语音有效长度 · 多批次在途时的更新、切换与回退</p>
+
+- 正文　[递推模型回退一步，哪些状态必须恢复](../../book/courses/inference-optimization/inflight/recurrent.md)
+- 正文　[MoE 路由改变时，固定的 CUDA 图执行多少工作](../../book/courses/inference-optimization/inflight/experts.md)
+- 正文　[多模态前缀的特征行数与下一步位置](../../book/courses/inference-optimization/inflight/positions.md)
+- 正文　[多批次在途时，何时更新数据、切换程序或回退](../../book/courses/inference-optimization/inflight/fallback.md)
+- 阶段实践五　[为在途的验证批次设计一次可恢复的执行](../../book/courses/inference-optimization/inflight/practice.md)
 
 </details>
 

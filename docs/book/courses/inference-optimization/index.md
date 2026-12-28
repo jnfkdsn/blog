@@ -49,9 +49,19 @@ description: 从一次前向的输入、状态更新和设备执行出发，研�
 - [输出与内存池](./graphs/ownership.md)　追查一份被覆盖的预测，再给两张图安排临时空间。
 - [独立实践](./graphs/practice.md)　新的请求组合里多了一个主机分支和一个迟到的读者。请为它们重新安排设备执行。
 
+## 多批次同时在途，哪个结果可以交给下一轮
+
+第 17–20 章研究同一套程序连续处理不同请求时，完成一次设备操作与允许使用其结果之间还差什么。
+
+- [异步拷贝与双缓冲](./inflight/transfer.md)　先给三个流放置事件，再从[设备时间线](./inflight/overlap.md)判断多给一份缓冲是否值得。
+- [混合批次的行表](./inflight/packing.md)　当前输出完全一样，为什么下一步读出的历史相差很大？取消一条请求后，其他行还能继续交付吗？
+- [验证树](./inflight/tree.md)　一次前向计算多条候选，用目标分布选路径。分开检查[历史提交](./inflight/commit.md)和[抽样分歧](./inflight/compare.md)。
+- [递推模型的状态回退](./inflight/recurrent.md)　再换成[专家路由](./inflight/experts.md)和[多模态前缀](./inflight/positions.md)，判断哪些值必须重新计算。
+- [独立实践](./inflight/practice.md)　给验证、回传和历史收拢分配执行顺序，处理一次中途取消。
+
 ## 对照同一份实验
 
-[下载实验包](../../labs/index.md#inference-optimization)，解压后进入 `examples/inference-optimization`。运行 `python3 read.py` 核对输入和输出，`python3 read.py boundary` 检查采样分界，`python3 read.py reorder` 核对请求重排，`python3 read.py state` 比较历史，`python3 read.py trace` 回查设备记录。运行 `python3 capture/report.py 4 --fx` 查对实际图，把章号换成 5、6 或 7 查看对应证据。`python3 partition/report.py 9 --code` 显示生成程序，章号可选 8 至 12。`python3 graphs/report.py 13` 可以复算分页计划，换成 14 至 16 则查看重放、计时和内存池。这些命令只用 Python 标准库。[实验说明](../../../../examples/inference-optimization/README.md)另列真实权重与 GPU 复采条件。
+[下载实验包](../../labs/index.md#inference-optimization)，解压后进入 `examples/inference-optimization`。运行 `python3 read.py` 核对输入和输出，`python3 read.py boundary` 检查采样分界，`python3 read.py reorder` 核对请求重排，`python3 read.py state` 比较历史，`python3 read.py trace` 回查设备记录。运行 `python3 capture/report.py 4 --fx` 查对实际图，把章号换成 5、6 或 7 查看对应证据。`python3 partition/report.py 9 --code` 显示生成程序，章号可选 8 至 12。`python3 graphs/report.py 13` 可以复算分页计划，换成 14 至 16 则查看重放、计时和内存池。`python3 inflight/report.py 17` 至 `20` 复算在途执行数据，`python3 inflight/ordering.py` 枚举等待与复用次序。这些命令只用 Python 标准库。[实验说明](../../../../examples/inference-optimization/README.md)另列真实权重与 GPU 复采条件。
 
 ## 按章阅读
 
@@ -183,5 +193,37 @@ description: 从一次前向的输入、状态更新和设备执行出发，研�
 - [第 16 章 · 3　两张图怎样安全地共用同一块临时空间](./graphs/sharing.md)　从两个程序的同址临时结果解释图池共享的顺序条件，区分捕获次序、输出保护和多流并发。
 - [第 16 章 · 4　选择常驻程序时，峰值显存应该怎样算](./graphs/budget.md)　用生命周期、连续地址分配和保留段三个层次修正程序常驻预算，推导给定重放次序下的内存下界。
 - [阶段实践四　给变长请求安排重放区域和结果缓冲](./graphs/practice.md)　为一组从未出现的请求安排分页任务、重放区域和输出存储，给出能否复用的证据并独立改写一次程序。
+
+### 多批次在途时的正确性与性能
+
+
+<!-- chapter 17 异步拷贝、流间事件与双缓冲 -->
+
+- [第 17 章 · 1　锁页内存与异步拷贝的完成时刻](./inflight/transfer.md)　沿一次双向传输区分提交返回、DMA 完成、设备和主机可以读取的时刻，分析锁页内存与异步输出。
+- [第 17 章 · 2　双缓冲的跨流依赖与事件放置](./inflight/fences.md)　在三条 CUDA 流上为双缓冲定位写后读与读后写依赖，枚举删除等待后仍合法的错误执行次序。
+- [第 17 章 · 3　从启动间隔与最后一次读取推导缓冲份数](./inflight/buffers.md)　从周期性提交推导缓冲份数，再用固定区间的重叠下界证明最早释放分配的最优性，区分在线等待。
+- [第 17 章 · 4　从设备时间线区分缓冲容量与提交顺序的影响](./inflight/overlap.md)　对照五种提交方式与两轮设备记录，在真实投影上分开考察缓冲容量、等待位置和主机下发顺序。
+
+<!-- chapter 18 混合批次的合法填充与结果回收 -->
+
+- [第 18 章 · 1　混合批次的输入行、输出索引与分页地址](./inflight/packing.md)　从四行有效输入恢复六行混批的输出索引和写入地址，分开表示请求位置、物理页、批内行与输出行。
+- [第 18 章 · 2　填充行写错 KV，为什么当前输出仍然正确](./inflight/invisible.md)　用 Qwen3 复现当前输出完全相同而下一轮分布错误的写入，比较独立废弃页、掩码与无效行的边界。
+- [第 18 章 · 3　填充行怎样改变随机数分配与归约结果](./inflight/random.md)　从共享计数器、带掩码的归约和专家容量三个例子，区分分布等价、逐请求复现和跨行影响。
+- [第 18 章 · 4　请求取消与批次重排后的结果归属](./inflight/cancel.md)　沿 vLLM 异步输出源码和一个取消时序，说明怎样保留输出身份、过滤迟到结果并在最后一个读者结束后回收地址。
+
+<!-- chapter 19 投机验证的动态接受长度与状态提交 -->
+
+- [第 19 章 · 1　验证树的行布局、位置编码与祖先掩码](./inflight/tree.md)　将分叉候选展开到固定八行，构造树形注意力和位置编号，用 Qwen3 的 CUDA 图检查兄弟隔离与跨层传播。
+- [第 19 章 · 2　从目标分布抽样，确定验证树的接受长度](./inflight/walk.md)　由每个已访问节点的条件分布证明沿树抽样的语义，区分候选覆盖、已消费输入、待处理词元与提前结束。
+- [第 19 章 · 3　验证结束后，怎样只提交被选路径的 KV](./inflight/commit.md)　用非连续路径验证 KV 收拢、回写顺序和跨流回收条件，以相同待处理词元区分错误截断与数值误差。
+- [第 19 章 · 4　相同的随机数与采样区间，为什么仍选出不同词元](./inflight/compare.md)　对比树前向和独立整句前向在 top-k 边界的实际分数，说明相同随机数、相同切分点仍可能产生不同的词元。
+
+<!-- chapter 20 递推状态、专家路由与多模态输入的动态执行 -->
+
+- [第 20 章 · 1　递推模型回退一步，哪些状态必须恢复](./inflight/recurrent.md)　在 Qwen3.5 的全注意力、卷积与递推状态上撤销一次输入，测量截短、分别恢复与重算后的下一步分布。
+- [第 20 章 · 2　MoE 路由改变时，固定的 CUDA 图执行多少工作](./inflight/experts.md)　将真实路由权重、vLLM 专家对齐算子和小矩阵乘法连接到同一张 CUDA 图，区分地址上限、工作块与任务排列。
+- [第 20 章 · 3　多模态前缀的特征行数与下一步位置](./inflight/positions.md)　从图像网格推导 Qwen3.5 的视觉行数、三轴位置和下一步位置，比较相同输入形状下复用旧坐标的后果。
+- [第 20 章 · 4　多批次在途时，何时更新数据、切换程序或回退](./inflight/fallback.md)　从可变路由与前缀出发，为多个在途批次选择更新数据、换程序、等待、分段或回退，分析发布前后的恢复责任。
+- [阶段实践五　为在途的验证批次设计一次可恢复的执行](./inflight/practice.md)　针对新给出的提交次序、混合请求、非连续路径和故障注入，自行构造可复核的执行与回退方案。
 
 <!-- /chapters -->

@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-28 推理图编译与运行时执行第 17–20 章
+
+`inflight/report.py` 复算六份数据，`ordering.py` 枚举依赖次序。设备实验使用 PyTorch 2.9.0+cu126、Qwen3-1.7B、vLLM 0.11.2 的专家对齐操作与部分 LFM2 路由权重。另用 Transformers 5.8.1 复查 Qwen3.5-0.8B 图文位置与状态恢复。
+
 ## 2026-12-28 推理图编译与运行时执行第 13–16 章
 
 `graphs/report.py` 用标准库复查七份随包数据。设备采集沿用 PyTorch 2.9.0+cu126、Qwen3-1.7B 和 FlashInfer 0.5.2，另有 CUDA 12.4 流捕获与更新实验。vLLM 0.11.2 只运行分派器。

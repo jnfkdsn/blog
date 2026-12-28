@@ -1,4 +1,4 @@
-# 推理图编译与运行时执行 · 第 1–16 章
+# 推理图编译与运行时执行 · 第 1–20 章
 
 解压后进入 `examples/inference-optimization`。以下命令只使用 Python 3.10+ 标准库，读取同一份两轮运行记录及配套对照。
 
@@ -55,6 +55,23 @@
 | [图内存池](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/graphs/pools.html) | `python3 graphs/report.py 16 --code` | 输出视图、两种池、六个时点的段与块 |
 
 [独立实践四](https://jnfkdsn.github.io/blog/book/courses/inference-optimization/graphs/practice.html)可以只用标准库尝试新计划的边界条件，或另写一个 GPU 程序改动捕获区域。离线命令读的是随包数据，不能用来判断自己的设备快慢。
+
+## 第 17–20 章的并发、验证与状态
+
+```bash
+python3 inflight/ordering.py
+python3 inflight/report.py 17
+python3 inflight/report.py 18
+python3 inflight/report.py 19
+python3 inflight/report.py 20
+```
+
+第一条在 CPU 上枚举依赖允许的次序，模拟取消与旧结果到达。其余命令从 `results/inflight` 复算，也可省略章号一次看完。
+
+- 17 读 `lane.json` 和 `repeat.json`。每项活动给出相对开始时间、持续时间（均为微秒）、流号与传输字节数。`us` 各行是同一轮的设备事件时间与主机时间。程序把所有区间端点排序，按相邻两点间的活跃类型计算交集和空档。
+- 18 用 `rows.json` 的四张短表重新推算取行和分页写入，核对当前与后继差异。`top` 顺序为试验、参照。
+- 19 从 `tree.json` 的父行恢复祖先、复算接受路径与停止，检查第 2 行的两份目标分布与原始分数 `row2`，枚举本轮所有输出序列。全词表 TV 和分数差是设备采集的摘要，包内不含完整 logits。
+- 20 从 `mixed.json` 复算检查点容量和空间坐标，对照不恢复全部窗口的单步回退及同实例交错预填充，再对 `router.json` 的有效排列逐块核对。恢复与视觉试验用普通前向，专家排列与小矩阵乘法一起在图上重放。
 
 ## 第 1–3 章的随包设备数据
 
@@ -219,3 +236,23 @@ python3 graphs/report.py --dir "$RUN_DIR"
 ```
 
 `modes.json` 和 `repeat.json` 中的每对时间依次为 CUDA 事件间隔和主机等待完成的墙钟时间，均按组除以调用次数，单位为微秒。采集脚本保留原始轨迹在本地，随包 JSON 只列与比较有关的活动。跨设备、软件版本或输入重新测量时应重新检查数值与路径，不能把两次物理采集当作固定答案。
+
+## 可选的第 17–20 章设备实验
+
+以下各命令都从本工程根目录启动独立进程，使用新的输出目录。已有的 JSON 不会被覆盖。若重采，请改用新目录名。第 17–19 章沿用上文的 `Q3`、`XFER` 和 GPU 环境（Python 3.12、PyTorch 2.9.0+cu126、Transformers 4.57.3、FlashInfer 0.5.2）。第 17 章还需 CUPTI 设备跟踪可用，跟踪缺失时不能据此认定零重叠。
+
+```bash
+export RUN_DIR="$PWD/runs/inflight"
+mkdir -p "$RUN_DIR"
+python inflight/lane.py
+RUN_DIR="$RUN_DIR/second" python inflight/lane.py
+python inflight/tail_rows.py
+python inflight/branches.py
+```
+
+`lane.py` 读取首层投影权重，其余两项需要完整 Qwen3。第二轮时间线仍名为 `lane.json`，在随包记录中改名为 `repeat.json`。树程序用固定权重、采样输入与路径作回归断言，换设备或内核有可能改变 top-k 和分界，先查标准输出的分数表与路径。0.05 是对这里固定样本的宽松复查值，不代表一般允许误差。
+
+第 20 章两个程序分别运行。都保留上面的 `XFER` 与已建立的 `RUN_DIR`，沿用[推理原理迁移实验](https://github.com/jnfkdsn/blog/blob/main/examples/inference-systems/transfer/README.md)的固定材料。只使用本地模型，不自动下载。
+
+- 路由程序沿用 vLLM 0.11.2、Triton 3.5.0 和 PyTorch 2.9.0+cu126。将 `M35` 指向上述迁移实验中 LFM2-8B-A1B 的 `moe` 目录，只需其分片中抽出的 `gate.weight` 和 `expert_bias`，由迁移程序核对字节摘要。运行 `python inflight/route.py`。只采集对齐与分派后的一次小投影。
+- 图文与递推实验另用 Transformers 5.8.1、tokenizers 0.22.2、Pillow、PyTorch 2.9.0+cu126。将 `Q08` 指向迁移实验的 Qwen3.5-0.8B 目录（版本 `2fc06364715b967f1860aea9cf38778875588b17`）。运行 `python inflight/mixed.py`。本次使用 PyTorch 的门控递推实现，不安装 FLA 和 causal-conv1d 快速路径。图像现场构造，无外部图片依赖。
