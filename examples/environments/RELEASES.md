@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-28 推理图编译与运行时执行第 1–3 章
+
+`inference-optimization` 的离线入口只用 `py310`。两轮前向与切分对照沿用 `pages-gpu` 的 PyTorch 2.9.0+cu126、Transformers 4.57.3、FlashInfer 0.5.2 和 Qwen3-1.7B 70d244c，复用 `inference` 的模型前向和页池。采集机为 RTX 4060 Laptop GPU、WSL2、驱动 617.71，Nsight Systems 2026.1.3。重跑时按新报告中的关联号定位。
+
 ## 2026-12-28 推理算子第 1–42 章
 
 推理算子包的第一条命令仍只需 `py310`。设备复采按任务区分 `kernels-gpu`、`vllm-sync`、`pages-gpu` 及 `kernels-fla`。后者固定 FLA 的来源、配套依赖和 Qwen3.5-2B 修订。`check.py` 只核对已列的本机工具或 Python 包，源码、权重、设备和跨课程目录另见[环境选择](./README.md#kernel-options)。

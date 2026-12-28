@@ -276,6 +276,12 @@
     "command": "python3 trace.py",
     "expect": "从同一层注意力找出一次 40 块的启动，再看每四条请求怎样分成 40 块计算和 8 块合并。两种分组的输出有 686 个分量不同。"
   },
+  "inference-optimization": {
+    "title": "推理图编译与运行时执行",
+    "include": ["inference-optimization"],
+    "command": "python3 read.py",
+    "expect": "两轮各输入四行，每个查询头分别有 64 和 23 个有效配对。编号 6602 由第一轮请求 A 生成，进入第二轮的第 3 行。"
+  },
   "inference-rows": {
     "title": "独立实践 · 混批取行",
     "include": ["inference-systems/workshop"],

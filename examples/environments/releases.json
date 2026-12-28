@@ -11,6 +11,7 @@
     "workloads": ["torch-cpu"],
     "language-models": ["py312", "torch-cpu", "hf-text", "hf-qwen", "lm-weights", "lm-qwen553", "lm-hf581", "lm-omni"],
     "inference": ["py310", "torch-cpu", "hf-qwen", "torch-gpu", "vllm-sync", "qwen3-gpu", "pages-gpu"],
+    "inference-optimization": ["py310", "pages-gpu"],
     "inference-kernels": ["py310", "kernels-gpu", "cuda", "lm-hf581", "vllm-sync", "pages-gpu", "kernels-fla"],
     "inference-rows": ["py310"],
     "gemm": ["py39", "triton", "torch-gpu"],

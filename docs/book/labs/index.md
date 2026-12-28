@@ -212,6 +212,12 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 <LabEntry name="inference-kernels" />
 
+### 推理图编译与运行时执行 {#inference-optimization}
+
+从[相邻两轮的真实请求](../courses/inference-optimization/entry/rows.md)开始，运行 `python3 read.py` 从设备描述符恢复输入行与写入位置。用 `python3 read.py state` 比较[取错行和写错历史](../courses/inference-optimization/entry/observable.md)，用 `python3 read.py trace` 从[主机标记查到内核、事件和复制](../courses/inference-optimization/entry/launch.md)。只需 Python 标准库。也可以在另一组请求上[独立检查提前执行的条件](../courses/inference-optimization/entry/practice.md)。
+
+<LabEntry name="inference-optimization" />
+
 ## 编译系统与硬件专题
 
 ### TVM 与 Relax {#tvm}

@@ -48,6 +48,10 @@ MoE 从[一次 Top-k 选择](../courses/inference-kernels/moe/routes.md)出发�
 
 最后用[同一条请求的换批对照](../courses/inference-kernels/capstone/batch.md)追查浮点差异，再从[硬件计数](../courses/inference-kernels/capstone/traffic.md)回到[替换分页注意力后的整轮交付](../courses/inference-kernels/capstone/delivery.md)。
 
+## 从推理程序到运行时执行
+
+[推理图编译与运行时执行](../courses/inference-optimization/index.md)沿两轮 Qwen3 调用，先看[怎样把不同进度的请求放进一次前向](../courses/inference-optimization/entry/forward.md)，再追踪[本轮更新由谁读取](../courses/inference-optimization/entry/observable.md)。结合 [Nsight Systems 记录](../courses/inference-optimization/entry/launch.md)，判断[输入准备和存储复用能否提前](../courses/inference-optimization/entry/path.md)。
+
 ## 换一条入口
 
 - **想拆开一层网络**　从[一次前向](../courses/workloads/decoder/forward.md)追踪一行输入。再看[旋转位置嵌入](../courses/language-models/transformer/position.md)怎样改变注意力打分，以及 [RMSNorm](../courses/language-models/transformer/residual.md)怎样调整残差流。

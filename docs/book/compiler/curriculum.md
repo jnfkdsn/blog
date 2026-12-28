@@ -8173,28 +8173,44 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <details id="course-inference-optimization" class="outline-course" data-keys="推理编译">
 <summary>推理图编译与运行时执行 <small>· 24 章</small></summary>
 
-有状态捕获、图分段、形状特化、算子计划、CUDA Graph、异步执行、部署与两轮全模型追踪
+有状态捕获、图分段、形状特化、算子计划、CUDA Graph、异步执行、部署与两轮全模型追踪　[进入课程](../courses/inference-optimization/index.md)
 
 <nav class="topic-jumps" aria-label="推理图编译与运行时执行的专题"><a href="#topic-inference-optimization-1">从请求批次到模型执行</a><a href="#topic-inference-optimization-2">捕获有状态的动态推理程序</a><a href="#topic-inference-optimization-3">图分区、代码生成与实现选择</a><a href="#topic-inference-optimization-4">计划复用与 CUDA Graph 重放</a><a href="#topic-inference-optimization-5">多批次在途时的正确性与性能</a><a href="#topic-inference-optimization-6">部署选择与跨层验证</a></nav>
 
 <p id="topic-inference-optimization-1" class="outline-topic"><span>从请求批次到模型执行</span><a href="#course-inference-optimization">回到课首 ↑</a></p>
 
-<details id="chapter-inference-optimization-1" class="outline-chapter" data-keys="">
-<summary><span>1</span><strong>从两轮请求到一份模型调用记录</strong><small>规划中</small></summary>
-<p class="chapter-points"><b>请求进度</b>　命中前缀、新输入、待采样行与退出请求 · 请求身份、逻辑位置和批内行的对应</p>
-<p class="chapter-points"><b>一次完整前向</b>　模型主干、词表投影、采样和下一次提交 · 给定时间线上的主机与设备活动</p>
+<details id="chapter-inference-optimization-1" class="outline-chapter" data-keys="行指针">
+<summary><span>1</span><strong>从两轮请求到一份模型调用记录</strong><small>正文</small></summary>
+<p class="chapter-points"><b>请求进度</b>　已知序列与可读历史 · 变长行边界和逻辑位置</p>
+<p class="chapter-points"><b>模型调用</b>　投影、分段注意力、词表取行 · 采样与下一轮输入</p>
+
+- 正文　[从请求进度构造一轮推理的输入行](../../book/courses/inference-optimization/entry/rows.md)
+- 正文　[从词元嵌入到词表投影，哪些计算可以合批](../../book/courses/inference-optimization/entry/forward.md)
+- 正文　[词表取行、采样与下一轮请求的提交](../../book/courses/inference-optimization/entry/sample.md)
 
 </details>
 
-<details id="chapter-inference-optimization-2" class="outline-chapter" data-keys="">
-<summary><span>2</span><strong>持久状态、输入缓冲和可观察的写入</strong><small>规划中</small></summary>
-<p class="chapter-points">模型参数与 KV 页 · 形状、步长、存储偏移和别名 · 有效读写域、暂存区与失效行 · 通过后继调用识别静默覆盖</p>
+<details id="chapter-inference-optimization-2" class="outline-chapter" data-keys="存储别名">
+<summary><span>2</span><strong>持久状态、输入缓冲和可观察的写入</strong><small>正文</small></summary>
+<p class="chapter-points"><b>物理存储</b>　权重、输入视图、步长与存储偏移 · 页表、写槽、发布与回收</p>
+<p class="chapter-points"><b>可观察状态</b>　后继调用、有效范围与重排验证 · 整段和分块前向的数值对照</p>
+
+- 正文　[张量视图、步长与存储别名](../../book/courses/inference-optimization/entry/views.md)
+- 正文　[分页 KV 的写入、发布与回收](../../book/courses/inference-optimization/entry/pages.md)
+- 正文　[用后继调用检验 KV 写入是否正确](../../book/courses/inference-optimization/entry/observable.md)
+- 正文　[整段与分块前向的数值差异怎样定位](../../book/courses/inference-optimization/entry/reference.md)
 
 </details>
 
-<details id="chapter-inference-optimization-3" class="outline-chapter" data-keys="">
-<summary><span>3</span><strong>从算子调用到流上的执行依赖</strong><small>规划中</small></summary>
-<p class="chapter-points">函数调用、启动与完成 · 库函数、定制算子和生成代码 · 流内顺序和跨流事件 · 依赖图、资源冲突与关键路径 · 多个调用共用一次提交时怎样读轨迹</p>
+<details id="chapter-inference-optimization-3" class="outline-chapter" data-keys="cuda stream、关键路径">
+<summary><span>3</span><strong>从算子调用到流上的执行依赖</strong><small>正文</small></summary>
+<p class="chapter-points"><b>设备活动</b>　从主机标记和关联号还原内核与复制 · 流间事件、主机等待和存储寿命</p>
+<p class="chapter-points"><b>可行次序</b>　读写依赖、资源冲突与关键路径 · 多个节点共用一次提交</p>
+
+- 正文　[用 Nsight Systems 从模型调用追到 GPU 内核](../../book/courses/inference-optimization/entry/launch.md)
+- 正文　[CUDA 流和事件怎样保证采样结果可读](../../book/courses/inference-optimization/entry/events.md)
+- 正文　[从读写依赖推导关键路径与缓冲复用条件](../../book/courses/inference-optimization/entry/path.md)
+- 阶段实践一　[按请求还原一次换批，审查两处提前执行](../../book/courses/inference-optimization/entry/practice.md)
 
 </details>
 
