@@ -1,0 +1,8 @@
+identity returned an owned copy
+choose False: result 6 allocations 0 live 0
+choose True: result 19 allocations 1 live 0
+carry 0: result 6 allocations 0 peak 0 live 0
+carry 1: result 7 allocations 1 peak 1 live 0
+carry 2: result 8 allocations 2 peak 2 live 0
+carry 5: result 11 allocations 5 peak 2 live 0
+carry 13: result 19 allocations 13 peak 2 live 0

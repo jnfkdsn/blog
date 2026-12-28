@@ -491,6 +491,13 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'structured/versions', 'structured/slices', 'structured/coverage', 'structured/reshape',
     'structured/generic', 'structured/bounds', 'structured/reduction', 'structured/matmul', 'structured/import', 'structured/convolution',
     'structured/contract', 'structured/constraints', 'structured/split', 'structured/placement', 'structured/execution', 'structured/practice',
+    'buffers/object', 'buffers/address', 'buffers/subviews', 'buffers/overlap',
+    'buffers/reuse', 'buffers/versions', 'buffers/analysis', 'buffers/windows', 'buffers/copies',
+    'buffers/model', 'buffers/interface', 'buffers/rewrite', 'buffers/order', 'buffers/unknown',
+    'buffers/ownership', 'buffers/retain', 'buffers/branch', 'buffers/carry', 'buffers/returned',
+    'buffers/loops', 'buffers/control', 'buffers/division', 'buffers/math', 'buffers/complex',
+    'buffers/descriptor', 'buffers/gep', 'buffers/phi', 'buffers/translation',
+    'buffers/abi', 'buffers/link', 'buffers/host', 'buffers/checks', 'buffers/practice',
   ])
   assert(!pages.has('notes/compile/mlir/core/effects.md'))
   order('program-analysis', [

@@ -1,0 +1,17 @@
+36 shapes x 16 input layouts: both and last, returned shapes and values OK
+kept C and Z across last, changed Z, released last, Z, C; inputs and padding unchanged
+D offset 2 strides (8, 2): D,C,Z[1,2] = 10,15,19
+D offset 2 strides (6, 2): D,C,Z[1,2] = 9,14,18
+D offset 2 strides (8, 1): D,C,Z[1,2] = 9,14,18
+D offset 2 strides (3, 1): D,C,Z[1,2] = -77,-72,-68
+D offset 0 strides (1, 2): D,C,Z[1,2] = 10,15,19
+both rows: M mismatch
+both inner: K mismatch
+both columns: N mismatch
+both bias: N mismatch
+both empty: M mismatch
+last rows: M mismatch
+last inner: K mismatch
+last columns: N mismatch
+last bias: N mismatch
+last empty: M mismatch

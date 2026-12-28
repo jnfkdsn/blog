@@ -3,3 +3,5 @@
 [构造、检查与执行](./ir-construction/README.md)从对象到 CPU，涉及传统编译课的树和普通图。[修改标量编译器](./scalar-compiler/README.md)接着改写这两种控制流，跟踪规则与分析，保留新的分支作为独立实践。[定义方言](./scalar-compiler/dialect/README.md)用同一个驱动读取新操作，查上界、改写比较并验证 CPU 返回值。[分析与变换](./scalar-compiler/analysis/README.md)把上界传过块、区域与调用，再用它消去比较。[跨方言转换](./scalar-compiler/conversion/README.md)从同一份源文件生成两版共享库，检查调用与事件。[缓冲化](./bufferization/README.md)只需要 `mlir-opt` 与一份输入。
 
 [张量值与结构化算子](./tensor-compiler/structured/README.md)从张量的局部更新和迭代域开始，把带偏置的矩阵乘法分解成两个算子。实调只取最终结果和同时取两个结果的入口，比较偏置放进归约前后的差异。
+
+[张量、缓冲与一条可调用的基线](./tensor-compiler/buffers/README.md)继续使用上述结构化函数。检查 One-Shot 的复制决策，给已有方言接入模型，追踪归还责任，再让 C 和 Python 传入带间距的矩阵。

@@ -1,0 +1,3 @@
+without C runner library: unresolved memrefCopy
+AOT C[1,2]=15 Z[1,2]=19 probe=46
+JIT probe=46

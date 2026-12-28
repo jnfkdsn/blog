@@ -32,6 +32,7 @@
       "mlir/ir-construction",
       "mlir/scalar-compiler",
       "mlir/tensor-compiler/structured",
+      "mlir/tensor-compiler/buffers",
       "mlir/bufferization",
       "traditional/toycc/__init__.py",
       "traditional/toycc/frontend",
@@ -76,6 +77,12 @@
         "folder": "mlir/tensor-compiler/structured",
         "command": "python3 check.py",
         "expect": "核对 K 为 0、1、2 时的偏置贡献。按手册设置 LLVM 后加 --build --compare，生成结构化 IR，调用两个入口并检查形状不相容的输入。"
+      },
+      {
+        "title": "第 38–44 章 · 张量、缓冲与一条可调用的基线",
+        "folder": "mlir/tensor-compiler/buffers",
+        "command": "python3 check.py",
+        "expect": "核对两个入口的分配和复制。按手册设置 LLVM 后加 --build --compare，接入自定义模型，编译调用并检查返回对象的生命周期。"
       }
     ],
     "command": "mlir-opt results/choose.mlir --convert-scf-to-cf",

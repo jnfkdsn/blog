@@ -1,0 +1,8 @@
+0: ceildiv 0, naive 0
+1: ceildiv 1, naive 1
+4: ceildiv 1, naive 1
+5: ceildiv 2, naive 2
+4294967292: ceildiv 1073741823, naive 1073741823
+4294967295: ceildiv 1073741824, naive 0
+0xffffffff < 1: signed true, unsigned false; cover 0..13 OK
+real((2+3i)*(4+5i)) = -7; exp and erf: 4 finite inputs OK

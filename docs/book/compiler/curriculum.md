@@ -2585,56 +2585,96 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-mlir-7" class="outline-topic"><span>张量、缓冲与一条可调用的基线</span><a href="#course-mlir">回到课首 ↑</a></p>
 
 <details id="chapter-mlir-38" class="outline-chapter" data-keys="">
-<summary><span>38</span><strong>MemRef 与视图</strong><small>可参阅</small></summary>
+<summary><span>38</span><strong>MemRef 与视图</strong><small>正文</small></summary>
 <p class="chapter-points">从分配、地址空间和数据指针恢复对象身份 · 用 offset、size、stride 复算地址 · 嵌套 subview 与重新解释的基准差异 · 从两份视图检查重叠与写入条件 · 改布局后调用者仍能看到什么</p>
+
+- 正文　[从张量值到 MemRef 的存储对象](../../book/courses/mlir/buffers/object.md)
+- 正文　[偏移、尺寸与步长怎样决定元素地址](../../book/courses/mlir/buffers/address.md)
+- 正文　[嵌套 subview 与 reinterpret_cast 的坐标基准](../../book/courses/mlir/buffers/subviews.md)
+- 正文　[两个视图何时访问同一格](../../book/courses/mlir/buffers/overlap.md)
 
 参阅　[存储对象与索引访问](../../notes/compile/mlir/dialects/memref/storage.md) · [布局、偏移与步长](../../notes/compile/mlir/dialects/memref/layout.md) · [Subview 与别名关系](../../notes/compile/mlir/dialects/memref/views.md)
 
 </details>
 
 <details id="chapter-mlir-39" class="outline-chapter" data-keys="bufferization">
-<summary><span>39</span><strong>缓冲化中的复用、分配与复制</strong><small>可参阅</small></summary>
+<summary><span>39</span><strong>缓冲化中的复用、分配与复制</strong><small>正文</small></summary>
 <p class="chapter-points">目的操作数为什么只是候选 · 分别变化旧读、输入写权限和局部覆盖 · 识别写入后仍需读旧值的路径 · 沿结果反查 One-Shot 的决定 · 保留别名和版本推导</p>
+
+- 正文　[缓冲化中的三个决定，复用、分配与复制](../../book/courses/mlir/buffers/reuse.md)
+- 正文　[从定义、写入和读取判定版本冲突](../../book/courses/mlir/buffers/versions.md)
+- 正文　[One-Shot 怎样为操作数选择缓冲](../../book/courses/mlir/buffers/analysis.md)
+- 正文　[切片别名与保守复制](../../book/courses/mlir/buffers/windows.md)
+- 正文　[矩阵乘加与偏置的两次复制](../../book/courses/mlir/buffers/copies.md)
 
 参阅　[Tensor 到 Buffer 的表示变化](../../notes/compile/mlir/compiler/memory/bufferization.md) · [One-Shot Bufferization 的决策](../../notes/compile/mlir/compiler/memory/one_shot.md)
 
 </details>
 
 <details id="chapter-mlir-40" class="outline-chapter" data-keys="one-shot bufferize、bufferizableopinterface">
-<summary><span>40</span><strong>为自定义操作接入 One-Shot Bufferize</strong><small>可参阅</small></summary>
+<summary><span>40</span><strong>为自定义操作接入 One-Shot Bufferize</strong><small>正文</small></summary>
 <p class="chapter-points">为 my.add_one 接入 BufferizableOpInterface · 逐项说明读写、可能别名、确定等价和可写性 · 分离接口报告、分析选择与实际重写 · 改变分析次序、撤下模型或留下未知操作，比较冲突、分配与复制</p>
+
+- 正文　[给 my.add_one 选择一个缓冲化实现](../../book/courses/mlir/buffers/model.md)
+- 正文　[BufferizableOpInterface 的读写与别名契约](../../book/courses/mlir/buffers/interface.md)
+- 正文　[从操作数的缓冲生成逐元素循环](../../book/courses/mlir/buffers/rewrite.md)
+- 正文　[分析顺序怎样改变原地选择与复制代价](../../book/courses/mlir/buffers/order.md)
+- 正文　[缺少缓冲化模型时，转换在哪里停下](../../book/courses/mlir/buffers/unknown.md)
 
 参阅　[One-Shot Bufferization 的决策](../../notes/compile/mlir/compiler/memory/one_shot.md) · [自定义操作接入 Bufferization](../../notes/compile/mlir/compiler/memory/custom_operations.md)
 
 </details>
 
 <details id="chapter-mlir-41" class="outline-chapter" data-keys="所有权">
-<summary><span>41</span><strong>跨函数的缓冲区所有权与释放</strong><small>可参阅</small></summary>
+<summary><span>41</span><strong>跨函数的缓冲区所有权与释放</strong><small>正文</small></summary>
 <p class="chapter-points">调用者的借用与返回别名 · 跨分支交接每个分配的释放责任 · 循环携带新旧缓冲区时谁还持有它 · 分开 One-Shot 与所有权驱动的释放流程 · 由最后一次访问追到真正释放或交还的地方</p>
+
+- 正文　[函数边界上的借用与所有权转移](../../book/courses/mlir/buffers/ownership.md)
+- 正文　[bufferization.dealloc 怎样保留仍在使用的分配](../../book/courses/mlir/buffers/retain.md)
+- 正文　[分支合流后的条件释放](../../book/courses/mlir/buffers/branch.md)
+- 正文　[循环携带的缓冲与释放责任](../../book/courses/mlir/buffers/carry.md)
+- 正文　[返回独立结果为什么会增加复制](../../book/courses/mlir/buffers/returned.md)
 
 参阅　[函数边界、所有权与释放](../../notes/compile/mlir/compiler/memory/ownership.md)
 
 </details>
 
 <details id="chapter-mlir-42" class="outline-chapter" data-keys="">
-<summary><span>42</span><strong>从 Linalg 结构化计算到显式循环</strong><small>可参阅</small></summary>
+<summary><span>42</span><strong>从 Linalg 结构化计算到显式循环</strong><small>正文</small></summary>
 <p class="chapter-points">按 Linalg 映射生成循环和标量读写 · 从 SCF 到 CFG · 有符号谓词、index 宽度、向上整除与溢出 · 浮点约定、数学库、复数展开与类型降低 · 检查零次迭代与尾块</p>
+
+- 正文　[从 Linalg 索引映射生成循环与标量读写](../../book/courses/mlir/buffers/loops.md)
+- 正文　[从 scf.for 到控制流图，尾块与循环携带值](../../book/courses/mlir/buffers/control.md)
+- 正文　[向上整除的有限位宽实现与比较谓词](../../book/courses/mlir/buffers/division.md)
+- 正文　[浮点表达式的求值顺序、内建函数与数学库](../../book/courses/mlir/buffers/math.md)
+- 正文　[复数乘法的运算展开与类型表示](../../book/courses/mlir/buffers/complex.md)
 
 参阅　[结构化计算到显式循环](../../notes/compile/mlir/compiler/lowering/loops.md) · [Arith：标量计算与数值语义](../../notes/compile/mlir/dialects/arith.md) · [Index 运算与尺寸计算](../../notes/compile/mlir/dialects/math/index_arithmetic.md) · [标量数学、指数与数值实现](../../notes/compile/mlir/dialects/math/scalar_math.md) · [复数语义与标量展开](../../notes/compile/mlir/dialects/math/complex.md)
 
 </details>
 
 <details id="chapter-mlir-43" class="outline-chapter" data-keys="">
-<summary><span>43</span><strong>从 LLVM 方言到 LLVM IR</strong><small>可参阅</small></summary>
+<summary><span>43</span><strong>从 LLVM 方言到 LLVM IR</strong><small>正文</small></summary>
 <p class="chapter-points">块参数与 PHI、指针与地址计算 · DataLayout、索引位宽和描述符字段 · 复算一次带步长访问 · 操作转换与翻译注册的不同职责 · 从残留方言定位失败</p>
+
+- 正文　[LLVM 方言中的 MemRef 描述符与 DataLayout](../../book/courses/mlir/buffers/descriptor.md)
+- 正文　[从 memref.load 到 getelementptr 与 load](../../book/courses/mlir/buffers/gep.md)
+- 正文　[LLVM 方言的块参数如何翻译成 PHI](../../book/courses/mlir/buffers/phi.md)
+- 正文　[操作转换与 LLVM IR 翻译的失败边界](../../book/courses/mlir/buffers/translation.md)
 
 参阅　[LLVM 类型、指针与低层操作](../../notes/compile/mlir/dialects/llvm/operations.md) · [DataLayout 与 MemRef 描述符](../../notes/compile/mlir/dialects/llvm/data_layout.md) · [LLVM Dialect 与 LLVM IR](../../notes/compile/mlir/dialects/llvm/translation.md)
 
 </details>
 
 <details id="chapter-mlir-44" class="outline-chapter" data-keys="memrefcopy">
-<summary><span>44</span><strong>宿主如何调用生成程序</strong><small>可参阅</small></summary>
+<summary><span>44</span><strong>宿主如何调用生成程序</strong><small>正文</small></summary>
 <p class="chapter-points">从第 34 章的标量接口扩展到描述符、展开参数及返回对象 · 比较 C 包装函数、JIT 解析与 AOT 链接 · 保持非连续输入和保护区 · 区分缺失运行库、错误步长和所有权故障 · 给调度版留下一份可复用基线</p>
+
+- 正文　[从展开参数到 C 包装函数的调用约定](../../book/courses/mlir/buffers/abi.md)
+- 正文　[JIT 装载与 AOT 链接中的运行库依赖](../../book/courses/mlir/buffers/link.md)
+- 正文　[用带间距的输入和连续两次调用检验返回对象](../../book/courses/mlir/buffers/host.md)
+- 正文　[为后续调度保留一条可复核的执行基线](../../book/courses/mlir/buffers/checks.md)
+- 正文　[独立实践　把两个结果写进调用者的矩阵窗口](../../book/courses/mlir/buffers/practice.md)
 
 参阅　[类型降低、ABI 与函数边界](../../notes/compile/mlir/compiler/lowering/abi.md) · [Translation、JIT 与 AOT](../../notes/compile/mlir/compiler/lowering/execution.md) · [Linalg 到 CPU 的最小执行链](../../notes/compile/mlir/tutorials/pipelines/cpu.md) · [从张量计算到执行结果](../../notes/compile/mlir/tutorials/pipelines/overview.md)
 

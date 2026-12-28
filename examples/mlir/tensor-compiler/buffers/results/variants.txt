@@ -1,0 +1,8 @@
+alloc/copy after One-Shot, then after ownership
+separate both (2, 1) -> (2, 1)
+separate last (1, 1) -> (1, 1)
+scratch both (1, 1) -> (2, 2)
+scratch last (0, 0) -> (1, 1)
+separate: values and caller checks OK on 16 layouts
+scratch last: D[1,2]=19, Z[1,2]=19, live 0
+scratch both: D[1,2]=15, Z[1,2]=19, live 0

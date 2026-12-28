@@ -1,0 +1,9 @@
+write  old  update   alloc copy
+True   False partial 0     0
+True   False fill    0     0
+True   True  partial 1     1
+True   True  fill    1     0
+False  False partial 1     1
+False  False fill    1     0
+False  True  partial 1     1
+False  True  fill    1     0

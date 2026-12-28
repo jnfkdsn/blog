@@ -92,6 +92,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 第 35–37 章的[张量工程](../../../examples/mlir/tensor-compiler/structured/README.md)可以单独开始。从[矩阵乘法的一次归约](../courses/mlir/structured/matmul.md)读出初值，沿[两种返回约定](../courses/mlir/structured/contract.md)检查生成的函数。再独立[扩展偏置的形状约定](../courses/mlir/structured/practice.md)。
 
+第 38–44 章的[可调用基线](../../../examples/mlir/tensor-compiler/buffers/README.md)继续编译相同的两个函数。可以从[为什么要复制两次](../courses/mlir/buffers/copies.md)开始，也可以先实调一份[带间距的输入](../courses/mlir/buffers/host.md)，再去看[自定义操作的缓冲化模型](../courses/mlir/buffers/interface.md)。最后独立把[结果写进调用者的窗口](../courses/mlir/buffers/practice.md)。
+
 ## 模型与执行
 
 ### AI 编译通用原理 {#principles}
