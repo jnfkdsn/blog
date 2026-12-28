@@ -1,6 +1,6 @@
 ---
 description: 固定残差归一化的捕获图，分别改变编译区间和 CUDA Graph 的提交边界，辨别三种分段。
-keywords: 图分区、图分割、图切分、Graph Partitioning、graph break、FX、split_module、vLLM、CUDA Graph
+keywords: 分图、图分区、图分割、图切分、Graph Partitioning、graph break、FX、split_module、vLLM、CUDA Graph
 updated: 2026-12-28
 pageClass: compact-tables
 ---

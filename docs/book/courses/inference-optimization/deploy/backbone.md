@@ -1,6 +1,6 @@
 ---
 description: 对照 vLLM 编译缓存、动态维、守卫过滤和图分派，从第一层 QKV 推导注意力边界与图实例数量。
-keywords: torch.compile、vLLM、CUDA Graph、图分段、动态维、守卫
+keywords: torch.compile、vLLM、CUDA Graph、PIECEWISE、分段重放、分图、图分段、57 段、203 个图实例、动态维、守卫
 updated: 2026-12-28
 pageClass: compact-tables
 ---
@@ -9,7 +9,7 @@ pageClass: compact-tables
 import GraphParts from './GraphParts.vue'
 </script>
 
-# 一个动态主干怎样分成 57 段和 203 个图实例
+# vLLM 的模型分图与多规格 CUDA Graph 捕获
 
 调度器交付 33 行。模型执行器选择 64 行的重放规格。这两种行数都进了模型，却在不同的地方起作用。
 

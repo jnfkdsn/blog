@@ -31,7 +31,8 @@ class Policy:
 
         def choose(worker, n):
             padded = self.grid[bisect_left(self.grid, n)]
-            assert old_size(worker, padded) == padded
+            if old_size(worker, padded) != padded:
+                raise ValueError(f"unavailable capture size {padded}")
             return padded
 
         def schedule(s):

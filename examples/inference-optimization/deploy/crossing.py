@@ -130,7 +130,8 @@ def main():
     methods = dict(view=gpu, packed=packed, scores=scores, winners=winners, rounded=rounded)
     controls = dict(local=local, raw=raw, pack=pack, push=push)
     for f in methods.values():
-        assert torch.equal(f(), ref.argmax(-1))
+        if not torch.equal(f(), ref.argmax(-1)):
+            raise RuntimeError(f"winner mismatch for {f.__name__}")
     all_ops = {**methods, **controls}
     for f in all_ops.values():
         for _ in range(8):

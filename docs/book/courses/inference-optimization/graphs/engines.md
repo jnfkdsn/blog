@@ -1,6 +1,6 @@
 ---
 description: 用 vLLM 0.11.2 的实际分派器和 TensorRT-LLM 的图键，解释相同批量为何可能需要不同的重放路径。
-keywords: vLLM、CudagraphDispatcher、BatchDescriptor、TensorRT-LLM、图缓存键、级联注意力、图内采样
+keywords: vLLM、PIECEWISE、FULL_AND_PIECEWISE、CudagraphDispatcher、BatchDescriptor、TensorRT-LLM、图缓存键、级联注意力、图内采样
 updated: 2026-12-28
 pageClass: compact-tables
 ---

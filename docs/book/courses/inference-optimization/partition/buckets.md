@@ -1,6 +1,6 @@
 ---
 description: 从请求轨迹、建桶成本和实际运行代价推导一维动态规划，再去掉代价单调的假设。
-keywords: 形状特化、动态批次、分桶、动态规划、最小可用桶
+keywords: 形状分桶、shape bucketing、形状特化、动态批次、分桶、动态规划、最小可用桶
 updated: 2026-12-28
 pageClass: compact-tables
 ---

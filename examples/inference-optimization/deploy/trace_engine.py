@@ -205,12 +205,14 @@ def main(eager):
             with ExitStack() as stack:
                 if off:
                     stack.enter_context(patch.object(CudagraphDispatcher, "dispatch", dispatch_off))
-                assert pair(engine) == expected
+                if pair(engine) != expected:
+                    raise RuntimeError(f"{name} warm-up changed the answers")
                 rows, t = inspect(engine)
                 print(name, rows, flush=True)
                 result[name] = rows
                 torch.save(t, out / (name + ".pt"))
-                assert trace(engine, name) == expected
+                if trace(engine, name) != expected:
+                    raise RuntimeError(f"{name} returned different answers during profiling")
                 if name == "replay":
                     ref = t
                 if off:

@@ -1,6 +1,8 @@
 # 推理图编译与运行时执行 · 第 1–24 章
 
-解压后进入 `examples/inference-optimization`。以下命令只使用 Python 3.10+ 标准库，读取同一份两轮运行记录及配套对照。
+解压后进入 `examples/inference-optimization`。以下命令只使用 Python 3.10+ 标准库，按章复算随包记录。第 21–24 章的设备采集另见[部署实验手册](deploy/README.md)。
+
+## 第 1–3 章的输入、取行与历史
 
 | 内容 | 命令 | 可先检查的地方 |
 |---|---|---|
@@ -14,9 +16,14 @@
 
 [read.py](read.py) 中的 `rows` 按查询行指针、页指针、物理页号、末页长度解码，和采集的写入下标逐行对照。每请求一段，不填充，页宽为 16。`take` 在整批隐藏状态中取行。这里每段恰好只需末行。`state` 中 `changed_slots` 按请求和逻辑位置比较。`trace` 按提交 API 所在范围归类设备活动。输入记录和检查程序都可直接查看。
 
-## 第 21–24 章的部署、两轮追踪与联合实验
+### 随包设备数据
 
-从头读到第 21 章，或已熟悉模型调用、分段与重放的读者，可以直接运行 `python3 deploy/report.py 21`。换成 22、23、24 或 service，复算跨设备、vLLM 双轮、四组对照和请求时间。此处的两轮新增了一个逗号，按实际引擎请求重新采集。详见[采集与证据说明](deploy/README.md)。
+- [model.json](results/model.json) 记录固定提示、初始词元、采样随机数、分支选择、实际布局、代表性存储描述符和独立对照。以同一模型的普通前向在检查运行中复制逐轮输入和页池，用它们核对元数据和历史。`ids_view_after_second` 故意延后到第二轮后才读。`live` 错写一处有效历史，`unused` 改无效槽，`take` 保留旧取行，`reverse` 换请求顺序，`remap` 换页分配次序。`verification` 用 Transformers 逐请求整段重算，`isolated` 用同一分块方式逐请求执行并投影所有新增行。
+- [split.json](results/split.json) 单独重算 B。`direct` 是 FlashInfer，`gather` 是先收集再调用 PyTorch SDPA，`transformers` 是原生模型。后缀 0 表示整段，14 表示先 14 后 3。`pairs` 各列按位置 14、15、16 排列。`hypothetical` 只用于说明替换随机数后的结果。
+- [prefix.json](results/prefix.json) 取 A 的 15 个已有位置。将同样的前缀放进 15 行与 17 行的计算，逐层比较。再保持长度 17 不变，只改最后两个词元。输入沿用随包记录，避免本机采样不同而换了对照对象。
+- [activity.json](results/activity.json) 来自另一进程，未在每轮复制页池。原采集的输入、页表、随机数和采样结果都与 `model.json` 对应，`activity.json` 只保留时间线。时间线沿用初次采集。复测时另存了 `model.json` 每轮的 `cuts`（GPU 实际使用的两条 FP32 累计分界）、`controls.reverse_turn`（换序的完整第二轮）和 `controls.boundary_B`（在 B 的分界附近单独重采样）。`ranges` 为 NVTX 范围，`host` 记录 API，`gpu` 记录内核、复制和填充，列名见各自的 `fields`，时间以 `service` 起点为零，单位为 ns。`events` 用 CUDA 事件编号和记录代次对应记录与等待。主机与设备时间戳有微秒级的表观倒置。用依赖关系判断能否读取，避免跨轨道相减求微小间隔。
+
+- [focus.json](results/focus.json) 来自单独的细查采集，只保留 `plan`、`embedding`、`rotary`、`snapshot` 四个范围内的调用和活动。最后一项会额外读取输入与页池，两次采集的事件、时间、关联号分别解释。`read.py trace` 在主报告之后列出细查结果。`--id` 只查主报告。
 
 ## 第 4–7 章的捕获图、守卫和状态
 
@@ -77,14 +84,9 @@ python3 inflight/report.py 20
 - 19 从 `tree.json` 的父行恢复祖先、复算接受路径与停止，用 `row2` 和 `row3` 的候选分数复算两种抽样分歧，再按末次访问的节点分组，计算本轮输出序列的总变差。全词表 TV 和分数差是设备采集的摘要，包内不含完整 logits。
 - 20 从 `mixed.json` 复算检查点容量和空间坐标，对照不恢复全部窗口的单步回退、同实例交错预填充及零嵌入追加后的历史，再对 `router.json` 的有效排列逐块核对。恢复与视觉试验用普通前向，专家排列与小矩阵乘法一起在图上重放。
 
-## 第 1–3 章的随包设备数据
+## 第 21–24 章的部署、两轮追踪与联合实验
 
-- [model.json](results/model.json) 记录固定提示、初始词元、采样随机数、分支选择、实际布局、代表性存储描述符和独立对照。以同一模型的普通前向在检查运行中复制逐轮输入和页池，用它们核对元数据和历史。`ids_view_after_second` 故意延后到第二轮后才读。`live` 错写一处有效历史，`unused` 改无效槽，`take` 保留旧取行，`reverse` 换请求顺序，`remap` 换页分配次序。`verification` 用 Transformers 逐请求整段重算，`isolated` 用同一分块方式逐请求执行并投影所有新增行。
-- [split.json](results/split.json) 单独重算 B。`direct` 是 FlashInfer，`gather` 是先收集再调用 PyTorch SDPA，`transformers` 是原生模型。后缀 0 表示整段，14 表示先 14 后 3。`pairs` 各列按位置 14、15、16 排列。`hypothetical` 只用于说明替换随机数后的结果。
-- [prefix.json](results/prefix.json) 取 A 的 15 个已有位置。将同样的前缀放进 15 行与 17 行的计算，逐层比较。再保持长度 17 不变，只改最后两个词元。输入沿用随包记录，避免本机采样不同而换了对照对象。
-- [activity.json](results/activity.json) 来自另一进程，未在每轮复制页池。原采集的输入、页表、随机数和采样结果都与 `model.json` 对应，`activity.json` 只保留时间线。时间线沿用初次采集。复测时另存了 `model.json` 每轮的 `cuts`（GPU 实际使用的两条 FP32 累计分界）、`controls.reverse_turn`（换序的完整第二轮）和 `controls.boundary_B`（在 B 的分界附近单独重采样）。`ranges` 为 NVTX 范围，`host` 记录 API，`gpu` 记录内核、复制和填充，列名见各自的 `fields`，时间以 `service` 起点为零，单位为 ns。`events` 用 CUDA 事件编号和记录代次对应记录与等待。主机与设备时间戳有微秒级的表观倒置。用依赖关系判断能否读取，避免跨轨道相减求微小间隔。
-
-- [focus.json](results/focus.json) 来自单独的细查采集，只保留 `plan`、`embedding`、`rotary`、`snapshot` 四个范围内的调用和活动。最后一项会额外读取输入与页池，两次采集的事件、时间、关联号分别解释。`read.py trace` 在主报告之后列出细查结果。`--id` 只查主报告。
+从头读到第 21 章，或已熟悉模型调用、分段与重放的读者，可以直接运行 `python3 deploy/report.py 21`。换成 22、23、24 或 service，复算跨设备、vLLM 双轮、四组对照和请求时间。第 1 章由 A 生成的逗号在这里作为提示末项。先核对两轮取行和页表，再读设备记录。详见[采集与证据说明](deploy/README.md)。
 
 ## 可选的设备采集
 

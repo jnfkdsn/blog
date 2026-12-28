@@ -6,7 +6,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 
-def summarize(path):
+def summarize(path, sequences):
     events = json.loads(path.read_text())["traceEvents"]
     regions = sorted(
         [
@@ -41,9 +41,11 @@ def summarize(path):
     total = Counter()
     examples = []
     first = Counter()
+    reductions = []
     streams = set()
     active = []
     grids = {}
+    kernels = []
     for e in sorted(
         (e for e in events if e.get("cat") in {"kernel", "gpu_memcpy", "gpu_memset"}),
         key=lambda e: e["ts"],
@@ -68,8 +70,10 @@ def summarize(path):
         name = e["name"]
         if cat == "kernel":
             streams.add(args["stream"])
+            kernels.append((name, args["grid"], args["block"], api == "cudaGraphLaunch"))
             if "splitKreduce_kernel" in name:
                 total["splitK"] += 1
+                reductions.append(k)
             for text in ("embedding_mean", "reshape_and_cache", "flash_fwd", "splitKreduce_kernel"):
                 if text in name:
                     grids.setdefault(text, []).append(args["grid"])
@@ -90,6 +94,7 @@ def summarize(path):
                     name[:110],
                 ]
             )
+    sequences[path.stem] = kernels
     timeline = {}
     if len(set(a[3] for a in active)) == 1:
         spans = []
@@ -116,13 +121,44 @@ def summarize(path):
         total=total,
         regions=by,
         graph_sizes=list(first.values()),
+        # Same order as graph_sizes. One entry per reduction, not per graph.
+        graph_ids=list(first),
+        splitK_ids=reductions,
         columns="region correlation api cpu_us device_us stream grid activity",
         sample=examples,
     )
 
 
+def compare(sequences, left, right, graph_only):
+    # The inputs here are single-stream. Align by index only after checking
+    # equal counts (per launch for matrix runs). This is not a semantic match.
+    def select(key):
+        return [
+            (name, grid, block)
+            for name, grid, block, captured in sequences[key]
+            if not graph_only or (captured and "splitKreduce_kernel" not in name)
+        ]
+
+    a, b = select(left), select(right)
+    result = dict(reference=left, graph_without_reductions=graph_only, sizes=[len(a), len(b)])
+    if len(a) == len(b):
+        result.update(
+            name_changes=sum(x[0] != y[0] for x, y in zip(a, b)),
+            launch_changes=sum(x != y for x, y in zip(a, b)),
+        )
+    return result
+
+
 if __name__ == "__main__":
     root = Path(sys.argv[1])
-    result = {p.stem: summarize(p) for p in sorted(root.glob("*.trace"))}
+    sequences = {}
+    result = {p.stem: summarize(p, sequences) for p in sorted(root.glob("*.trace"))}
+    for i in (0, 1):
+        for left, right, graph_only in [
+            (f"ordinary-{i}", f"replay-{i}", False),
+            (f"cross-0{i}", f"cross-1{i}", True),
+        ]:
+            if all(k in result and len(result[k]["streams"]) == 1 for k in (left, right)):
+                result[right]["comparison"] = compare(sequences, left, right, graph_only)
     assert result
     (root / "trace.json").write_text(json.dumps(result, allow_nan=False, ensure_ascii=False) + "\n")

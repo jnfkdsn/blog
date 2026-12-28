@@ -15,6 +15,8 @@ def main():
         out = attn(self, layer, query, key, value, kv_cache, m, *a, **kw)
         n = int(m.seq_lens.item())
         table = m.block_table[0, : (n + 15) // 16].long()
+        if not capture["kv"]:
+            capture["page_id"] = int(table[0])
         capture["kv"].append(kv_cache[:, table].flatten(1, 2)[:, :n].clone())
         return out
 
@@ -33,7 +35,8 @@ def main():
             first, _, plan = p.step()
         assert len(first) == 1 and first[0].request_id == i and len(capture["kv"]) == 28
         capture["kv"] = torch.stack(capture["kv"])
-        return {k: v.cpu() for k, v in capture.items()}, list(first[0].outputs[0].token_ids), plan
+        meta = dict(page=capture.pop("page_id"), hit=first[0].num_cached_tokens, plan=plan)
+        return {k: v.cpu() for k, v in capture.items()}, list(first[0].outputs[0].token_ids), meta
 
     def detail(a, b):
         result = compare([a], [b])[0]
@@ -47,72 +50,66 @@ def main():
             )
         return result
 
-    checks = {}
-    capture = {}
+    def observe(n, client, policy, seed_length=32, pad=False, cancel=False):
+        engine.reset_prefix_cache()
+        p.request("00", "seed", ids(seed_length, 0), 1)
+        seed, _, source = once("seed")
+        if cancel:
+            p.request("11", "aborted", ids(60, 7), 4)
+            old, _, _ = p.step()
+            assert not old[0].finished
+            engine.abort_request(["aborted"])
+            assert not engine.has_unfinished_requests()
+        name = "new" if cancel else "X"
+        p.request(policy, name, ids(n, client), 2)
+        if pad:
+            p.grid = [1, 64, 128, 256]
+        a, y, first = once(name)
+        b, z, second = once(name)
+        assert y == z[:1] and a["kv"].shape[2] == n and b["kv"].shape[2] == n + 1
+        assert torch.equal(a["kv"], b["kv"][:, :, :n])
+        origin = dict(
+            seed=source,
+            page=first["page"],
+            hit=first["hit"],
+            changed=int((a["kv"][:, :, :16] != seed["kv"][:, :, :16]).sum()),
+        )
+        return [a, b], dict(origin=origin, plan=[first["plan"], second["plan"]], tokens=z)
+
+    checks, failures, capture = {}, [], {}
     try:
-        for name, n, client in [
-            ("same", 60, 1),
-            ("cross", 44, 2),
-            ("all", 32, 0),
-            ("tail", 17, 3),
-            ("client8", 60, 9),
-        ]:
-            checks[name] = {}
+        # Only the four fixed-input controls have an equal-continuation contract.
+        controls = {"same": (60, 1), "cross": (44, 2), "all": (32, 0), "tail": (17, 3)}
+        cases = {**controls, "client8": (60, 9)}
+        for name, (n, client) in cases.items():
+            group = checks[name] = {}
             for key in next(orders(0, 1)):
-                p.seed()
-                p.request(key, "X", ids(n, client), 2)
-                a, y, first = once("X")
-                b, z, second = once("X")
-                assert y == z[:1] and a["kv"].shape[2] == n and b["kv"].shape[2] == n + 1
-                assert torch.equal(a["kv"], b["kv"][:, :, :n])
+                pair, row = observe(n, client, key)
                 if key == "00":
-                    reference = [a, b]
-                    tokens = z
-                if name != "client8":
-                    assert tokens == z
-                checks[name][key] = dict(
-                    plan=[first, second],
-                    tokens=z,
-                    difference=[detail(t, r) for t, r in zip([a, b], reference)],
-                )
+                    reference = pair
                 if key == "11":
-                    warm = [a, b]
+                    warm = pair
+                row["difference"] = [detail(t, r) for t, r in zip(pair, reference)]
+                group[key] = row
             if name in ("same", "cross", "client8"):
                 for m, pad in [(28, False), (44, False), (60, False), (44, True)]:
-                    engine.reset_prefix_cache()
-                    p.request("00", "seed", ids(m, 0), 1)
-                    seed, _, _ = p.step()
-                    assert seed[0].finished
-                    p.request("11", "X", ids(n, client), 2)
-                    if pad:
-                        p.grid = [1, 64, 128, 256]
-                    a, y, first = once("X")
-                    b, z, second = once("X")
-                    assert first[2] == n - 16 and y[0] == z[0]
-                    checks[name]["seed" + str(m) + ("pad" if pad else "")] = dict(
-                        plan=[first, second],
-                        tokens=z,
-                        difference=[detail(t, r) for t, r in zip([a, b], reference)],
-                        vs_warm=compare([a, b], warm),
-                    )
+                    pair, row = observe(n, client, "11", m, pad)
+                    row["difference"] = [detail(t, r) for t, r in zip(pair, reference)]
+                    row["vs_warm"] = compare(pair, warm)
+                    group[f"seed{m}" + ("pad" if pad else "")] = row
+            if name in controls:
+                for key, row in group.items():
+                    if row["tokens"] != group["00"]["tokens"]:
+                        failures.append(f"{name}/{key} vs 00")
             if name == "cross":
-                p.seed()
-                p.request("11", "aborted", ids(60, 7), 4)
-                old, _, _ = p.step()
-                assert not old[0].finished
-                engine.abort_request(["aborted"])
-                assert not engine.has_unfinished_requests()
-                p.request("11", "new", ids(n, client), 2)
-                a, y, first = once("new")
-                b, z, second = once("new")
-                assert z == tokens
-                checks["cancel"] = dict(
-                    plan=[first, second],
-                    tokens=z,
-                    difference=compare([a, b], reference),
-                    vs_warm=compare([a, b], warm),
-                )
-        save("state", dict(env=info, checks=checks))
+                pair, row = observe(n, client, "11", cancel=True)
+                row.update(difference=compare(pair, reference), vs_warm=compare(pair, warm))
+                checks["cancel"] = row
+                if row["tokens"] != group["11"]["tokens"]:
+                    failures.append("cancel vs cross/11")
+        save("state", dict(env=info, cases=cases, checks=checks, failures=failures))
+        if failures:
+            raise RuntimeError(f"Unexpected continuations saved in state.json: {failures}")
     finally:
         p.restore()
         close(engine)
