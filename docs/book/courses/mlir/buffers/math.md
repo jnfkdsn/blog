@@ -26,7 +26,7 @@ $$
 
 ## 一个标量操作到了 LLVM 会剩下什么
 
-[`math.mlir`](../../../../../examples/mlir/tensor-compiler/buffers/inputs/math.mlir)单独放了两个 `f64` 函数。先运行 `convert-math-to-llvm`，再用 `convert-math-to-libm` 接手余下可用数学库表示的操作。在这版[翻译结果](../../../../../examples/mlir/tensor-compiler/buffers/results/math.ll)中，有两种相似的调用。
+再往前一步。假如每格写回前还要计算一个数学函数，循环已经告诉我们对哪些元素调用它。把函数名交给后端时，仍要决定由谁提供实现。为单独观察这个选择，[`math.mlir`](../../../../../examples/mlir/tensor-compiler/buffers/inputs/math.mlir)放了两个 `f64` 函数。先运行 `convert-math-to-llvm`，再用 `convert-math-to-libm` 接手余下可用数学库表示的操作。在这版[翻译结果](../../../../../examples/mlir/tensor-compiler/buffers/results/math.ll)中，有两种相似的调用。
 
 ```llvm
 %2 = call double @llvm.exp.f64(double %0)

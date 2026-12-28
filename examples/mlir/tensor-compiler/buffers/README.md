@@ -28,7 +28,7 @@ python3 check.py --build --compare
 
 本机编译、链接和子进程调用都在这条命令中。生成文件放在 `runs/`，其中 `observed/` 存放本次输出。`results/` 只读。若换了构建想先看差异，去掉 `--compare` 仍会做程序内断言。保留不同工具链各自的构建目录，以免 CMake 沿用另一套库。不能把一次文本差异直接判成算错。
 
-[驱动](./check.py)收集 41 份记录。按首次出现顺序重编号冲突标签，去掉行末空白，提取预期失败的诊断要点。出现故意去掉模型、残留操作、未链接运行库、形状不合等情况，必须收到相应失败才算通过。尺寸负例在单独的子进程里运行并关闭 core dump。
+[驱动](./check.py)收集 44 份记录。按首次出现顺序重编号冲突标签，去掉行末空白，提取预期失败的诊断要点。出现故意去掉模型、残留操作、未链接运行库、形状不合等情况，必须收到相应失败才算通过。尺寸负例在单独的子进程里运行并关闭 core dump。
 
 ## 只换一个决定
 
@@ -37,6 +37,8 @@ python3 check.py --build --compare
 用 [views.mlir](./inputs/views.mlir) 计算四个 p 对应的地址。再看 [positions.txt](./results/positions.txt) 与 [views.ll](./results/views.ll) 中的 `at`。两条合法描述符可以观察同一份数据的不同位置。
 
 [局部写入](./inputs/witness.mlir)产生[八组选择](./results/decisions.txt)。驱动独立改变目的操作、能否写入和是否在更新后读取旧元素。每份缓冲化结果在 `runs/` 下。[窗口实验](./inputs/windows.mlir)对照 [相交](./results/window-0.mlir) 与 [分离](./results/window-4.mlir) 两种情形。先根据地址判断哪些旧值必须留下，再看这一版分析实际保护了什么。
+
+驱动把旧窗口起点依次设为 0 至 4，在每个起点只交换取标量和写补丁的次序。它检查分配与复制从 1、2 次降到 0、1 次，并核对读取先于补丁复制。起点为 0 的变体保存在 `runs/early.mlir`。对照[原次序](./results/window-0.mlir)与[提前读取](./results/window-early.mlir)，沿返回的整数找出究竟在哪一步取得了旧值。
 
 ### 自定义操作
 
@@ -49,7 +51,9 @@ runs/buffer-opt inputs/add.mlir \
 
 去掉 `test-analysis-only print-conflicts` 可查看重写结果。若在程序名后第一个位置加 `--no-model`，仍能读入方言，但不会挂接[外部模型](./model.cpp)。再给缓冲化选项追加 `allow-unknown-ops`，对照[未知操作两端留下的边界](./results/unknown.mlir)。
 
-`step`、`witness` 和 `fork` 的工作空间允许写入。输入的后续内容不属于 `fork` 交付的结果。[两次实调](./results/choices.txt)记录了哪些内容发生变化。两种次序都要在完成所有权处理后才按本实验的宿主约定交付。
+固定 `top-down`，将上面命令的输入分别换成 `runs/add-true.mlir` 和 `runs/add-false.mlir`。这两份文件给 `step` 和 `witness` 的参数显式标明写入权限。先看分析输出中参数上的 `bufferization.access`，再去掉分析选项，数两个函数各自的分配和复制。[六行记录](./results/permissions.txt)可供对照。这里只比较 One-Shot 后的 IR。
+
+原程序中 `step`、`witness` 和 `fork` 的工作空间允许写入。输入的后续内容不属于 `fork` 交付的结果。[两次实调](./results/choices.txt)记录了哪些内容发生变化。两种次序都要在完成所有权处理后才按本实验的宿主约定交付。
 
 ### 所有权与循环
 
@@ -64,7 +68,24 @@ mlir-opt inputs/owner.mlir --buffer-deallocation-pipeline --convert-bufferizatio
 
 ### 算术、翻译与正式基线
 
-[尾块与整除](./inputs/scalar.mlir)、[数学函数与复数](./inputs/math.mlir)是独立短程序。[窄索引版](./results/narrow.ll)只比较签名。[未实现的桥接](./inputs/bridge.mlir)用来定位翻译失败。
+[尾块与整除](./inputs/scalar.mlir)、[数学函数与复数](./inputs/math.mlir)是独立短程序。[窄索引版](./results/narrow.ll)只比较签名。对 `scalar.mlir` 分别运行 `--convert-scf-to-cf` 和 `--arith-expand`，在 `@cover` 中查 `scf.for` 和 `arith.minui` 哪个还在。两者都做的结果见 [scalar-cf.mlir](./results/scalar-cf.mlir)。
+
+从这个文件继续，三次尝试分别增加一种转换。下面的脚本在 `runs/` 写入中间文件，前两次翻译预期报错。可逐行执行，或让 `check.py --build --compare` 自动核对[诊断及临时转换数](./results/translation.txt)。
+
+```sh
+mkdir -p runs
+mlir-opt results/scalar-cf.mlir --convert-func-to-llvm --convert-cf-to-llvm > runs/without-arith.mlir
+mlir-translate runs/without-arith.mlir --mlir-to-llvmir
+
+mlir-opt runs/without-arith.mlir --convert-arith-to-llvm > runs/after-arith.mlir
+mlir-translate runs/after-arith.mlir --mlir-to-llvmir
+
+mlir-opt runs/after-arith.mlir --reconcile-unrealized-casts > runs/reconciled.mlir
+mlir-translate runs/reconciled.mlir --mlir-to-llvmir > runs/reconciled.ll
+diff -u results/scalar.ll runs/reconciled.ll
+```
+
+对照[第二步的 IR](./results/after-arith.mlir)与 `runs/reconciled.mlir` 中的 `@width`。再运行 `mlir-opt inputs/bridge.mlir --reconcile-unrealized-casts`，判断[这条桥接](./inputs/bridge.mlir)为何还在。
 
 正式基线的 `baseline` 在原模块内追加 `probe`，保留[分析副本](./results/analysis.mlir)、[缓冲](./results/buffers.mlir)、[所有权](./results/owned.mlir)、[循环](./results/loops.mlir)、[控制流](./results/cfg.mlir)、[LLVM 方言](./results/llvm.mlir)和 [LLVM IR](./results/base.ll)。工具链就绪后也可单独执行最后两种调用。
 

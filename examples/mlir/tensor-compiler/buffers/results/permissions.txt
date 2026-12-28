@@ -1,0 +1,7 @@
+argument    function  access       alloc copy
+default     step      read-write   0     0
+default     witness   read         1     1
+true        step      read-write   0     0
+true        witness   read         1     1
+false       step      read         1     1
+false       witness   read         1     1

@@ -10,7 +10,7 @@ pageClass: compact-tables mlir-buffers
 
 ## 一个整数能否装下中间结果
 
-仍然是四项一块。若只想知道有几块，直接算 $\lfloor(n+3)/4\rfloor$ 不就行了？[实验](../../../../../examples/mlir/tensor-compiler/buffers/inputs/scalar.mlir)中，`@tiles` 使用 `arith.ceildivui`，`@naive` 先在 `i32` 上加 3，再做 `arith.divui`。
+上一节把 `@cover` 的循环展开成了基本块。现在保留每四项一块的规则，只求总块数。这个任务连循环都不需要，却仍要决定怎样把一个标量操作展开成正确的指令。直接算 $\lfloor(n+3)/4\rfloor$ 不就行了？[实验](../../../../../examples/mlir/tensor-compiler/buffers/inputs/scalar.mlir)中，`@tiles` 使用 `arith.ceildivui`，`@naive` 先在 `i32` 上加 3，再做 `arith.divui`。
 
 | n 按无符号解释 | 所需块数 | 先加 3 所得位模式的无符号值 | 再除以 4 |
 |---:|---:|---:|---:|

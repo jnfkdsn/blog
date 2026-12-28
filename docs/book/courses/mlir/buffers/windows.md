@@ -1,6 +1,6 @@
 ---
 title: 切片别名与保守复制
-description: 对照相交和分离的窗口，分清写入补丁与保护旧读分别产生的复制。
+description: 对照相交和分离的窗口，提前读取一个标量，辨认省掉的是哪次复制。
 keywords: tensor.extract_slice、tensor.insert_slice、子集、别名分析、保守性、memref.copy
 updated: 2026-12-28
 pageClass: compact-tables mlir-buffers
@@ -53,4 +53,22 @@ return X, v
 
 把提取起点改为 0，其他不变。此时 v 需要旧的 0，更新后原地再读却会得到 9。[另一份输出](../../../../../examples/mlir/tensor-compiler/buffers/results/window-0.mlir)仍然是两次复制，这次确实需要某种保护。
 
-是否非得保存四格？只要没有中间事件改变行为，这个直线程序还可以在覆盖前先把那一个标量读出来。比较两个起点以后就能区分三层问题。旧值到底需要什么保护，当前分析证明到了哪里，以及专门为这段程序设计的变换还能做什么。
+## 提前读取一个标量，能省掉哪次复制
+
+最值得再试一次的是起点为 0 的情形。两个窗口完全重合，几何分析再精确也无法证明它们分离。可调用者要保留的只有一个整数。把 `tensor.extract` 提到 `tensor.insert_slice` 之前，能否先把这个数取走？
+
+在张量程序里，`%v` 只依赖 `%old` 和 `%i`，这两个值在插入前都已定义。插入产生新的张量值，不改变 `%old`。这里坐标合法，两条操作之间也没有其他可观察的事件，所以交换次序后，返回的 Y 和 v 都不变。
+
+在[提前读取后的 IR](../../../../../examples/mlir/tensor-compiler/buffers/results/window-early.mlir) 里，`%c0` 为 0。沿着 `%0` 找到函数出口。
+
+```mlir
+%subview = memref.subview %arg0[0] [4] [1] : memref<8xi32> to memref<4xi32, strided<[1]>>
+%0 = memref.load %subview[%c0] : memref<4xi32, strided<[1]>>
+%subview_0 = memref.subview %arg0[0] [4] [1] : memref<8xi32> to memref<4xi32, strided<[1]>>
+memref.copy %arg1, %subview_0 : memref<4xi32> to memref<4xi32, strided<[1]>>
+return %arg0, %0 : memref<8xi32>, i32
+```
+
+两个视图都指向前四格。`load` 先得到整数 0，接着复制补丁，把首格改成 9。返回时 `%0` 仍是 0。若只提前取得 `%subview`，把 `load` 留在写入之后，这个视图就会读到 9。
+
+[随书实验](../../../../../examples/mlir/tensor-compiler/buffers/README.md)把旧窗口的起点从 0 逐个换到 4。五种情况下，原程序缓冲化后都有一次分配、两次复制，提前读取后都只剩写入补丁的一次复制。起点为 4 时，证明区域分离也能说明原次序安全。起点为 0 时，让旧读在覆盖之前完成，连证明分离的需要都消失了。

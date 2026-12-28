@@ -1,2 +1,4 @@
-Dialect `arith' not found for custom op 'arith.constant'
-LLVM Translation failed for operation: builtin.unrealized_conversion_cast
+func + cf           9 casts   Dialect `arith' not found for custom op 'arith.constant'
++ arith            10 casts   LLVM Translation failed for operation: builtin.unrealized_conversion_cast
++ reconcile         0 casts   LLVM IR matches scalar.ll
+bridge + reconcile  1 cast    LLVM Translation failed for operation: builtin.unrealized_conversion_cast

@@ -1,7 +1,7 @@
 ---
 title: BufferizableOpInterface 的读写与别名契约
-description: 为一个操作数填写三项查询，区分可能别名、视图等价、一定别名和可写性。
-keywords: BufferizableOpInterface、ExternalModel、getAliasingValues、BufferRelation、isWritable、bufferizesToMemoryRead
+description: 从操作数的读写与别名查询出发，辨别函数参数的写入权限与实际访问。
+keywords: BufferizableOpInterface、ExternalModel、getAliasingValues、BufferRelation、isWritable、bufferizesToMemoryRead、bufferizesToMemoryWrite、bufferization.writable、bufferization.access
 updated: 2026-12-28
 pageClass: compact-tables mlir-buffers
 ---
@@ -50,8 +50,22 @@ AliasingValueList getAliasingValues(Operation *op, OpOperand &,
 
 ## 谁允许向这块空间写入
 
-`bufferizesToMemoryWrite` 描述操作打算做什么。`isWritable` 回答给定值对应的缓冲是否允许被写。常量可能落在只读空间。函数入口参数的权限要看边界模型和属性。不能由一个想写数据的消费者自行批准。
+[上一节](./model.md)的 `@step` 只有一个加一操作，输入 `%x` 没写任何权限属性。它也是块参数。既然[通用接口的 isWritable](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Dialect/Bufferization/IR/BufferizableOpInterface.td#L436-L462)默认对块参数采取保守处理，为什么这里能直接写入？
 
-[本版默认实现](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Dialect/Bufferization/IR/BufferizableOpInterface.td#L436-L462)对操作结果默认允许写入，对块参数保守处理，具体模型可重写。`my.add_one` 沿用默认的结果规则。若别名集合里还关联着不可写的输入，分析仍需检查那条限制。
+要找到给出许可的模型，先找参数属于谁。`%x` 是 `func.func` 的入口参数。开启函数边界缓冲化以后，MLIR 20.1.8 的 [FuncOp 模型](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Dialect/Bufferization/Transforms/FuncBufferizableOpInterfaceImpl.cpp#L472-L492)会先查这个参数上的 `bufferization.writable`。若没有显式设置，默认允许写入。本版源码把这项覆盖开关标作测试用途。宿主传进来的存储能否改动，仍要由调用双方约定。
 
-在前几章，操作可以为自己声明接口。本章选择在驱动中用 `attachInterface` 附加模型。这样同一份 [My 方言](../../../../../examples/mlir/scalar-compiler/dialect/MyOps.cpp)在不需要缓冲化的工具中仍可单独使用。
+保持 `my.add_one` 的模型和分析次序不变，只改参数上的属性。分别省略 `bufferization.writable`、显式设为 `true` 和设为 `false`。[实验记录](../../../../../examples/mlir/tensor-compiler/buffers/results/permissions.txt)里的 `access` 描述入口参数，分配与复制都数到 One-Shot 结束为止。
+
+| 函数与权限 | `access` | 分配 / 复制 |
+|---|---|---|
+| `@step` 省略或设为 `true` | `read-write` | 0 / 0 |
+| `@step` 设为 `false` | `read` | 1 / 1 |
+| `@witness` 三种设置 | `read` | 1 / 1 |
+
+把后两行放在一起看。`@step` 设成只读以后，原输入不能写。`@witness` 即使允许写入，后面还有一次读取需要 X 的旧首项。两条路径都把 X 复制到工作缓冲，在副本上加一。加法确实写了数据，入口的 X 却只被读取。
+
+这里有三个不同的判断。`isWritable` 查的是**这块存储是否允许写入**。`bufferizesToMemoryWrite` 报告**若采用原地方案，这次使用会不会写入**。对于这里没有预先指定 `bufferization.access` 的两个函数，[分析模式](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Dialect/Bufferization/Transforms/OneShotModuleBufferize.cpp#L211-L264)再把**按所选方案对入口参数的读写**标回 IR。这是静态分析的摘要。看到 `read`，无法倒推出入口原本禁止写入。
+
+再看 `my.add_one` 的**结果**。通用接口默认允许写操作结果，`my.add_one` 沿用这一点。如果结果和只读入口参数共享存储，分析还得遵守入口的限制。
+
+本章在驱动中用 `attachInterface` 附加模型。这样同一份 [My 方言](../../../../../examples/mlir/scalar-compiler/dialect/MyOps.cpp)在不需要缓冲化的工具中仍可单独使用。

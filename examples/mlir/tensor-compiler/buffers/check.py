@@ -89,6 +89,32 @@ def emit(name, dialect):
     return ll
 
 
+def permissions(inp, out):
+    """Change the two entry annotations, keeping the operation model fixed."""
+    flag = DENSE + " analysis-heuristic=top-down"
+    rows = ["argument    function  access       alloc copy"]
+    entry = "%x: tensor<2x2xf32>"
+    assert inp.count(entry + ")") == 2
+    for setting in ("default", "true", "false"):
+        if setting == "default":
+            trace, result = out["top-down-trace.mlir"], out["top-down.mlir"]
+        else:
+            arg = entry + " {bufferization.writable = " + setting + "}"
+            ir = inp.replace(entry + ")", arg + ")")
+            (RUN / f"add-{setting}.mlir").write_text(ir)
+            trace = run(TOOL, flag + TRACE, text=ir)
+            result = run(TOOL, flag, text=ir)
+        for name in ("step", "witness"):
+            header = part(trace, name).splitlines()[0]
+            access = re.search(r'bufferization.access = "([^"]+)"', header).group(1)
+            a, c = copies(part(result, name))
+            reuse = name == "step" and setting != "false"
+            assert access == ("read-write" if reuse else "read")
+            assert (a, c) == ((0, 0) if reuse else (1, 1))
+            rows.append(f"{setting:11} {name:9} {access:12} {a}     {c}")
+    return "\n".join(rows)
+
+
 def model_examples(out):
     import native
     inp = source("add")
@@ -111,17 +137,77 @@ def model_examples(out):
         assert (one,own) == ((1,delta),(2,delta+1))
         rows.append(f"{h:12} {one} -> {own}")
         emit(h,opt(after,*LOOPS,"--convert-scf-to-cf","--llvm-request-c-wrappers",*LOW))
+    out["permissions.txt"] = permissions(inp, out)
     out["choices.txt"] = "\n".join([*rows,*native.models()])
+
+
+def windows(out):
+    for start in range(5):
+        window = source("windows").replace("%x[4]", f"%x[{start}]")
+        # Move only the scalar read before the update, leaving the slice intact.
+        lines = window.splitlines()
+        i = next(i for i, line in enumerate(lines) if "tensor.insert_slice" in line)
+        assert "tensor.extract " in lines[i+1]
+        lines[i], lines[i+1] = lines[i+1], lines[i]
+        early = "\n".join(lines) + "\n"
+        original, moved = opt(window, DENSE), opt(early, DENSE)
+        assert copies(original) == (1, 2) and copies(moved) == (0, 1)
+        assert moved.index("memref.load ") < moved.index("memref.copy %arg1,")
+        if start in (0, 4):
+            out[f"window-{start}.mlir"] = original
+            out[f"window-{start}-trace.mlir"] = conflicts(opt(window, DENSE + TRACE))
+        if start == 0:
+            (RUN / "early.mlir").write_text(early)
+            out["window-early.mlir"] = moved
+
+
+def control_examples():
+    scalar = source("scalar")
+    cfg, expand = "--convert-scf-to-cf", "--arith-expand"
+    both = opt(scalar, expand, cfg)
+    for module, has_cf, expanded in ((opt(scalar), False, False),
+                                     (opt(scalar, cfg), True, False),
+                                     (opt(scalar, expand), False, True),
+                                     (both, True, True)):
+        # Inspect only @cover. Other functions have their own comparisons.
+        body = part(module, "cover")
+        assert ("scf.for " in body) == (not has_cf)
+        assert ("cf.cond_br " in body) == has_cf
+        assert ("arith.cmpi slt" in body) == has_cf
+        assert ("arith.minui " in body) == (not expanded)
+        assert ("arith.cmpi ult" in body) == expanded
+        assert ("arith.select " in body) == expanded
+    return both
+
+
+def translation_examples(cf, out):
+    """Keep the intermediate modules so either failing step can be inspected."""
+    partial = opt(cf, "--convert-func-to-llvm", "--convert-cf-to-llvm")
+    (RUN / "without-arith.mlir").write_text(partial)
+    missing = translate(partial, error="not found for custom op 'arith.constant'")
+    arith = opt(partial, "--convert-arith-to-llvm")
+    out["after-arith.mlir"] = arith
+    cast = "builtin.unrealized_conversion_cast"
+    error = "LLVM Translation failed for operation: " + cast
+    pending = translate(arith, error=error)
+    fixed = opt(arith, "--reconcile-unrealized-casts")
+    (RUN / "reconciled.mlir").write_text(fixed)
+    llvm_ir = translate(fixed)
+    assert llvm_ir == out["scalar.ll"]
+    bridge = opt(source("bridge"), "--reconcile-unrealized-casts")
+    standalone = translate(bridge, error=error)
+    assert [ir.count(cast) for ir in (partial, arith, fixed, bridge)] == [9, 10, 0, 1]
+    out["translation.txt"] = "\n".join([
+        f"func + cf          {partial.count(cast):2} casts   {missing}",
+        f"+ arith            {arith.count(cast):2} casts   {pending}",
+        f"+ reconcile        {fixed.count(cast):2} casts   LLVM IR matches scalar.ll",
+        f"bridge + reconcile {bridge.count(cast):2} cast    {standalone}"])
 
 
 def small_examples(out):
     import native
     out["decisions.txt"] = decisions()
-    for start in (4,0):
-        window = source("windows").replace("%x[4]", f"%x[{start}]")
-        out[f"window-{start}.mlir"] = opt(window,DENSE)
-        out[f"window-{start}-trace.mlir"] = conflicts(opt(window,DENSE+TRACE))
-        assert copies(out[f"window-{start}.mlir"]) == (1,2)
+    windows(out)
     views = opt(source("views"),"--expand-strided-metadata","--lower-affine",*LOW)
     out["views.mlir"] = views
     out["views.ll"] = emit("views", views)
@@ -134,7 +220,7 @@ def small_examples(out):
     emit("owner",opt(after,*LOOPS,"--convert-scf-to-cf","--llvm-request-c-wrappers",*LOW))
     out["lifetime.txt"] = "\n".join(native.ownership())
 
-    cf = opt(source("scalar"),"--arith-expand","--convert-scf-to-cf")
+    cf = control_examples()
     out["scalar-cf.mlir"] = cf
     out["scalar.ll"] = emit("scalar",opt(cf,*LOW))
     # Keep pointer width fixed. Change index lowering consistently across passes.
@@ -149,10 +235,7 @@ def small_examples(out):
     math_ir = opt(expanded,"--convert-math-to-llvm","--convert-math-to-libm",*LOW)
     out["math.ll"] = emit("math",math_ir)
     out["numbers.txt"] = "\n".join(native.arithmetic())
-    partial = opt(cf,"--convert-func-to-llvm","--convert-cf-to-llvm")
-    missing = translate(partial,error="not found for custom op")
-    bridge = translate(source("bridge"),error="LLVM Translation failed")
-    out["translation.txt"] = missing+"\n"+bridge
+    translation_examples(cf, out)
 
 
 def baseline(out):

@@ -2641,8 +2641,8 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 </details>
 
 <details id="chapter-mlir-42" class="outline-chapter" data-keys="">
-<summary><span>42</span><strong>从 Linalg 结构化计算到显式循环</strong><small>正文</small></summary>
-<p class="chapter-points">按 Linalg 映射生成循环和标量读写 · 从 SCF 到 CFG · 有符号谓词、index 宽度、向上整除与溢出 · 浮点约定、数学库、复数展开与类型降低 · 检查零次迭代与尾块</p>
+<summary><span>42</span><strong>从结构化计算到循环与标量运算</strong><small>正文</small></summary>
+<p class="chapter-points">从 Linalg 索引映射生成循环，从 SCF 到 CFG · 空归约、尾块与回边 · 循环控制与标量运算的分工 · 比较谓词、index 宽度、向上整除与溢出 · 浮点求值次序、数学函数实现、复数运算与类型表示</p>
 
 - 正文　[从 Linalg 索引映射生成循环与标量读写](../../book/courses/mlir/buffers/loops.md)
 - 正文　[从 scf.for 到控制流图，尾块与循环携带值](../../book/courses/mlir/buffers/control.md)
