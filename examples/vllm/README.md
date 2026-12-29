@@ -1,6 +1,6 @@
 # vLLM 推理引擎与编译实现
 
-第 1–4 章跟踪一次生成如何经过引擎，第 5–9 章追踪每批输入与 KV 页的分配、共享和回收。以下命令在 `examples/vllm` 下运行。可以先读留存记录，再决定是否需要安装 vLLM。
+第 1–4 章跟踪一次生成如何经过引擎，第 5–9 章追踪每批输入与 KV 页的分配、共享和回收，第 10–15 章进入 Model Runner V2，复查 Qwen3 的模型前向、采样和批次差异。以下命令在 `examples/vllm` 下运行。可以先读留存记录，再决定是否需要安装 vLLM。
 
 ## 第 1–4 章，在 CPU 上检查请求与交付
 
@@ -76,6 +76,30 @@ python3 schedule/read.py 9
 - `sample_logits` 记录采样路径的词表投影，`prompt_logits` 记录提示计分路径的投影，并另算目标词的对数概率。`settled` 在调度器处理模型返回之后，`deliver` 在前端输出处理之后。`end` 是请求全部结束时的池状态。
 
 [核对程序](schedule/check.py)从消息和已知编号重建每轮输入，用完整的词元前缀和隔离标记检查每个命中页的身份，按引用恢复空闲页集合，重算排序探测、准入条件、分配前后引用与写入槽，比较对外命中统计与首次成功准入，把采集时独立计算的分数与前端逐项对照。假如一次检查失败，先保留原记录，找到最早的分歧。这些判断只适用于本组的同步、单缓存组、普通文本生成和单请求提示计分。检查不要求不同批形的结果逐位相等。
+
+## 第 10–15 章，从请求状态追到生成结果
+
+[第三组记录](results/runner)可直接用 Python 3.10 及以上标准库阅读。命令在本目录运行，保留断言。
+
+```bash
+python3 runner/read.py 10
+python3 runner/read.py 11
+python3 runner/read.py 12
+python3 runner/read.py 13
+python3 runner/read.py 14
+python3 runner/read.py 15
+```
+
+- 10　先看 [pressure](results/runner/pressure.txt) 的 Q 在第 2、5、6 轮的位置。再查 [chunk](results/runner/chunk.txt) 的 B。打印的两对区间都不含右端点。第一个区间沿请求自身定位，第二个区间沿本批排列定位。最后三列是第一行 KV 槽、候选编号与有效数。
+- 11　查看[排序实验](results/runner/classify.txt)和实际取行。每种分段分别给出请求数和行数。记录来自 [classify.py](runner/classify.py) 调用固定版源码，装载模拟状态，不执行投机前向。执行 `read.py` 不需要 vLLM。
+- 12　[layer](results/runner/layer.txt) 保留首层参数分段、两次前向的局部对照、首层头 0 的注意力权重和最终词表得分。`checkpoint_files` 是完整模型的文件总数，`reference_files` 是首层独立复算打开的文件。每个节点的 `pair` 是实际值和参照值各自末行的前三个分量。`relative` 用全部所比较的行。`reread` 从实际 KV 重算末行，`vocab` 用模型末尾真实隐藏行做独立投影。其余首层参照从磁盘张量对完整序列重算。标准库命令只能复核记录，重新计算完整张量需运行 [layer.py](runner/layer.py) 所在的采集流程。
+- 13　[together](results/runner/together.txt) 与 [flashinfer](results/runner/flashinfer.txt) 先查预热后的空闲槽，再看同一批共享页如何被首层使用。`write` 为首层 K、V 写入后的逐项检查。`forward` 是首层实际元数据，FlashInfer 的 `view` 按工作区是否共用同一存储和布局编号，限本进程内比较。`devices` 为单步设备活动计数，`kernels` 只留名字匹配的部分。程序由长度、块表推导页索引偏移和末页长度。
+- 14　对照 [raw](results/runner/raw.txt) 与 [processed](results/runner/processed.txt)。`choice` 保留八个高分项和必要时额外的被选项，列出过滤前后分数。被排除的分数记为 `null`。`logp` 是对两份完整张量各自独立计算的被选项对数概率。`reply.targets` 直接取前端返回的累计编号和相应对数概率。命令验证有效行与实际分数，支持集足够小时另从留存列重新归一化。
+- 15　[neighbors](results/runner/neighbors.txt) 以单独 B 为参照，`comparison.stages` 中四项为最大绝对差、末行最大绝对差、有差异的行数、首个不同的局部行号（相同时为空）。`history` 沿各自块表读回 28 层缓存，按层给出最大差和不同的位置数。`pair` 另给两组直接比较。`common` 两步都限制只能发 12095，应查看限制之前的分数。[scores](results/runner/scores.txt) 单独重做第 8 章。两组均有 `isolated`，例如 `33@16` 为总行数 33、真实输入从第 16 行开始，值是全部真实行和末行的最大绝对差。`swap` 只在副本中替换末层的预测行。
+
+`python3 runner/read.py all` 顺次复查，`--root 路径` 可指向另一个包含这些文件的目录。[核对程序](runner/read.py)按同步无草稿路径重建有效输入与累计输出。每组会先读预热后的空闲槽数组 `available.free`，再按实际登记和删除顺序重建槽号。除上述特殊事件外，[观察器](runner/tracing.py)沿用第 5–9 章的事件含义，`release` 记录处理删除前后两个映射，`gather.idx` 按批内顺序给出持久槽。文件中的内部请求号只在本次运行中使用。设备读取用于核对数据，记录不含性能结论。
+
+[独立实践三](runner/exercise.json)与[未解读记录](results/runner/exercise.txt)单列。可以按 `t` 和 `event` 分段查看，分析程序不处理这份实践。
 
 ## 在本机重新采集（可选）
 
@@ -163,3 +187,25 @@ python schedule/read.py all --root runs/schedule
 [采集入口](schedule/capture.py)生成指定词元，直接使用本地同步引擎，固定贪心、忽略 EOS。实际池大小见 `init`。若改变预算，要保证单条请求的最大上下文能装入池内。[观察代码](schedule/observe.py)只在这个进程里插入观察点，会拷回设备数据并做额外的词表运算，不能用日志间隔比较性能。记录包含完整输入与输出，只用合成数据。
 
 实践另运行 `python schedule/capture.py investigate "$MODEL"`。改变条件时先复制 [exercise.json](schedule/exercise.json)，例如用 `--exercise my.json --out runs/variant` 采集第二份。按到达次序排列，名字唯一，输入和输出总长不超过 192，最后一条到达前保持引擎还有工作。若某一轮不再推进，程序至多运行 64 轮后会报错，保留未完成的记录供定位。
+
+### 第 10–15 章的采集
+
+使用上面的同一套环境和模型。完整保留 `entry` 与 `schedule`，本专题复用其中的请求和驱动。先试一组，再按研究问题选择。每条 GPU 命令新建一个引擎，串行执行。程序拒绝覆盖已有文件。中断后改用新的 `--out` 目录。
+
+```bash
+python runner/capture.py pressure "$MODEL"
+python runner/read.py 10                       # 默认读随书完整记录
+for tag in chunk layer together flashinfer raw processed neighbors scores
+do
+    python runner/capture.py "$tag" "$MODEL" || break
+done
+python runner/classify.py > runs/runner/classify.log
+grep '^{' runs/runner/classify.log > runs/runner/classify.txt
+python runner/read.py all --root runs/runner
+```
+
+[classify.py](runner/classify.py) 需安装对应 vLLM、Torch、NumPy 和 FlashInfer。用 CPU 张量调用分类逻辑，没有实际启动推理服务。GPU 实验还需按上文准备工具链。两种注意力后端的 [backend.py](runner/backend.py) 使用 Torch Profiler，设备活动依赖可用的 CUPTI。无法采集时以实际结果为准，缺失活动不能推断没有执行。不同设备若自动选中其他后端，先检查实际类型与元数据字段。采集针对本版这两套实现，不保证可直接套用到其他模型或后端。
+
+[compare.py](runner/compare.py)会另算线性层和词表投影，并保存部分中间张量。与 [layer.py](runner/layer.py) 一样需要额外主机和设备内存。换 GPU、精度、工具链或后端，首个差异位置、具体数值与首选编号均可能变化。只在自己的合成输入上运行，记录会包含完整编号。
+
+单独采集实践用 `python runner/capture.py exercise "$MODEL"`。

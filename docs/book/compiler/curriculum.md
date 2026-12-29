@@ -8307,38 +8307,66 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p id="topic-vllm-3" class="outline-topic"><span>Model Runner V2 的批次构造、模型前向与采样</span><a href="#course-vllm">回到课首 ↑</a></p>
 
 <details id="chapter-vllm-10" class="outline-chapter" data-keys="gpu model runner">
-<summary><span>10</span><strong>请求状态槽与 Model Runner V2 的批次重建</strong><small>规划中</small></summary>
+<summary><span>10</span><strong>请求状态槽与 Model Runner V2 的批次重建</strong><small>正文</small></summary>
 <p class="chapter-points">持久状态与当轮行号 · 增量消息怎样更新状态 · 结束请求、释放槽和重新分配 · 两代执行器如何处理同一批变动</p>
+
+- 正文　[请求恢复时，Model Runner V2 要重建哪些状态](../../book/courses/vllm/runner/state.md)
+- 正文　[新请求、增量与抢占怎样更新设备状态](../../book/courses/vllm/runner/update.md)
+- 正文　[两代 GPU 执行器的批次更新与空位复用](../../book/courses/vllm/runner/versions.md)
 
 </details>
 
 <details id="chapter-vllm-11" class="outline-chapter" data-keys="">
-<summary><span>11</span><strong>变长输入、解码排序与注意力元数据</strong><small>规划中</small></summary>
+<summary><span>11</span><strong>变长输入、解码排序与注意力元数据</strong><small>正文</small></summary>
 <p class="chapter-points">批内偏移和逻辑位置 · 块表与 KV 写入地址 · 单行提示和命中后的尾段 · 验证行排序与 logits 索引</p>
+
+- 正文　[变长批次怎样把一维输入还原为多条序列](../../book/courses/vllm/runner/rows.md)
+- 正文　[注意力的两种寻址方式，按表读历史与按槽写新值](../../book/courses/vllm/runner/pages.md)
+- 正文　[解码与短提示混排时，排序怎样影响注意力分段](../../book/courses/vllm/runner/order.md)
+- 正文　[logits_indices 怎样从模型输入行选出预测行](../../book/courses/vllm/runner/take.md)
 
 </details>
 
 <details id="chapter-vllm-12" class="outline-chapter" data-keys="">
-<summary><span>12</span><strong>Qwen3 的权重映射与一层真实前向</strong><small>规划中</small></summary>
+<summary><span>12</span><strong>Qwen3 的权重映射与一层真实前向</strong><small>正文</small></summary>
 <p class="chapter-points">从配置到模型类 · 融合权重和分片加载 · 输入嵌入、注意力与前馈残差 · 中间张量与末行投影验证</p>
+
+- 正文　[从 Qwen3 的配置与权重文件到融合投影](../../book/courses/vllm/runner/weights.md)
+- 正文　[首层注意力怎样生成、写入和再次读取 Qwen3 的键值](../../book/courses/vllm/runner/head.md)
+- 正文　[Qwen3 的残差为何在下一次归一化时才相加](../../book/courses/vllm/runner/residual.md)
+- 正文　[末层隐藏状态如何变成 151936 个词表分数](../../book/courses/vllm/runner/vocab.md)
 
 </details>
 
 <details id="chapter-vllm-13" class="outline-chapter" data-keys="attention backend">
-<summary><span>13</span><strong>注意力后端的选择、元数据与设备调用</strong><small>规划中</small></summary>
+<summary><span>13</span><strong>注意力后端的选择、元数据与设备调用</strong><small>正文</small></summary>
 <p class="chapter-points">平台和模型对后端的限制 · FlashAttention 的 KV 写入与历史读取 · FlashInfer 的计划和工作区 · 不支持的配置与设备调用验证</p>
+
+- 正文　[vLLM 怎样为 Qwen3 选择注意力后端](../../book/courses/vllm/runner/select.md)
+- 正文　[FlashAttention 如何在同一层先写 KV 再读取共享前缀](../../book/courses/vllm/runner/flash.md)
+- 正文　[FlashInfer 怎样规划分页注意力并复用工作区](../../book/courses/vllm/runner/plan.md)
 
 </details>
 
 <details id="chapter-vllm-14" class="outline-chapter" data-keys="">
-<summary><span>14</span><strong>从词表投影到采样结果的回传</strong><small>规划中</small></summary>
+<summary><span>14</span><strong>从词表投影到采样结果的回传</strong><small>正文</small></summary>
 <p class="chapter-points">分块预填充中哪些行需要预测 · logits 处理、随机数与停止判断 · 提示和生成分数的返回 · 从采样行找回请求</p>
+
+- 正文　[分块预填充为何有采样候选却没有输出](../../book/courses/vllm/runner/valid.md)
+- 正文　[温度、Top-k 和 Top-p 怎样改变返回的对数概率](../../book/courses/vllm/runner/prob.md)
+- 正文　[Gumbel 采样的概率推导与请求级随机数](../../book/courses/vllm/runner/seed.md)
+- 正文　[采样结果怎样按请求回传，停止条件在哪里生效](../../book/courses/vllm/runner/return.md)
 
 </details>
 
 <details id="chapter-vllm-15" class="outline-chapter" data-keys="">
-<summary><span>15</span><strong>批次变化、浮点误差与生成可复现性</strong><small>规划中</small></summary>
+<summary><span>15</span><strong>批次变化、浮点误差与生成可复现性</strong><small>正文</small></summary>
 <p class="chapter-points">更换同行请求时应保持什么 · 位置与历史的逐项核对 · 近似并列的分数与舍入翻转 · 区分随机源、行错配和数值差异</p>
+
+- 正文　[同一条请求换一批邻居，哪些结果应当保持不变](../../book/courses/vllm/runner/neighbors.md)
+- 正文　[把混批和提示计分的首处差异定位到降维投影](../../book/courses/vllm/runner/isolate.md)
+- 正文　[分数只差一点，贪心生成为何会走向不同的续写](../../book/courses/vllm/runner/flip.md)
+- 阶段实践三　[核对一次槽位复用后的混批预测与回传](../../book/courses/vllm/runner/practice.md)
 
 </details>
 

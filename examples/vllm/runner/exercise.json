@@ -1,0 +1,6 @@
+[
+  {"after":0,"name":"M","start":800,"length":33,"outputs":3},
+  {"after":0,"name":"N","start":600,"length":18,"outputs":1},
+  {"after":1,"name":"T","start":800,"length":49,"outputs":2},
+  {"after":1,"name":"U","start":400,"length":1,"outputs":2}
+]

@@ -1,0 +1,12 @@
+{"mode": "release", "ids": ["D0", "T"], "split": [1, 1, 2, 1]}
+{"mode": "ascending", "ids": ["T", "D0"], "split": [1, 1, 1, 2]}
+{"mode": "release", "ids": ["D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "T"], "split": [8, 1, 16, 1]}
+{"mode": "ascending", "ids": ["T", "D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7"], "split": [1, 8, 1, 16]}
+{"start": 0, "prefill": 1, "n": 1, "prompt": true, "eligible": false, "uniform": null}
+{"start": 16, "prefill": 17, "n": 1, "prompt": true, "eligible": true, "uniform": 1}
+{"start": 16, "prefill": 16, "n": 1, "prompt": false, "eligible": true, "uniform": 1}
+{"start": 16, "prefill": 18, "n": 2, "prompt": true, "eligible": false, "uniform": null}
+{"start": 16, "prefill": 16, "n": 2, "prompt": false, "eligible": true, "uniform": 2}
+{"d": 96, "fa": true, "fi": false}
+{"d": 128, "fa": true, "fi": true}
+{"d": 130, "fa": false, "fi": false}

@@ -250,6 +250,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 `python3 schedule/read.py 5` 比较[两种行数预算](../courses/vllm/schedule/chunk.md)，第 6、7 章跟踪[页引用与前缀](../courses/vllm/schedule/pool.md)。`python3 schedule/read.py 8` 复算[提示计分](../courses/vllm/schedule/projection.md)，`python3 schedule/read.py 9 --case pressure --detail` 检查一次[抢占后的申请](../courses/vllm/schedule/resume.md)。[独立实践二](../courses/vllm/schedule/practice.md)另给一组请求，可以只读记录。
 
+用 `python3 runner/read.py 10` 从[状态槽](../courses/vllm/runner/state.md)恢复每一行，`python3 runner/read.py 12` 核对[首层与词表](../courses/vllm/runner/head.md)，`python3 runner/read.py 13` 比较两套[注意力后端](../courses/vllm/runner/plan.md)。最后按[采样记录](../courses/vllm/runner/prob.md)回查分数，`python3 runner/read.py 15` 追到[首次差异](../courses/vllm/runner/isolate.md)。[独立实践三](../courses/vllm/runner/practice.md)另给未解读的混批。
+
 有单卡环境时，按包内说明安装 vLLM 0.36.0，用自己的合成提示采集。下载包包含程序和事件记录，不含模型权重。
 
 <LabEntry name="vllm" />
