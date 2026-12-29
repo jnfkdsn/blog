@@ -8373,26 +8373,46 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p id="topic-vllm-4" class="outline-topic"><span>异步调度、迟到结果与取消</span><a href="#course-vllm">回到课首 ↑</a></p>
 
 <details id="chapter-vllm-16" class="outline-chapter" data-keys="async scheduling">
-<summary><span>16</span><strong>异步调度与批次队列</strong><small>规划中</small></summary>
+<summary><span>16</span><strong>异步调度与批次队列</strong><small>正文</small></summary>
 <p class="chapter-points">完整引擎中的状态归属图 · step 与 step_with_batch_queue · 提交、排队与旧批确认 · 进程布局和调度方式的交叉对照 · 空返回与零行维护</p>
+
+- 正文　[多个批次在途时，一条请求的状态分别保存在何处](../../book/courses/vllm/overlap/owners.md)
+- 正文　[异步调度怎样用批次队列分开提交和确认](../../book/courses/vllm/overlap/queue.md)
+- 正文　[零行调度、空返回与增量交付的区别](../../book/courses/vllm/overlap/empty.md)
 
 </details>
 
 <details id="chapter-vllm-17" class="outline-chapter" data-keys="">
-<summary><span>17</span><strong>异步解码中的输出占位与进度校正</strong><small>规划中</small></summary>
+<summary><span>17</span><strong>异步解码中的输出占位与进度校正</strong><small>正文</small></summary>
 <p class="chapter-points">下一次解码需要的设备端输入 · 占位数量与在途步数 · 设备事件、主机确认和进度修正 · 最大生成长度与超发</p>
+
+- 正文　[异步解码的进度如何从已知词元推到下一行](../../book/courses/vllm/overlap/progress.md)
+- 正文　[设备上的下一行输入与主机上的采样结果如何分别就绪](../../book/courses/vllm/overlap/device.md)
+- 正文　[长度上限能提前判断，停止词元为何仍会多算一步](../../book/courses/vllm/overlap/limit.md)
+- 正文　[结构化生成为什么可以提前前向，却要推迟采样](../../book/courses/vllm/overlap/grammar.md)
 
 </details>
 
 <details id="chapter-vllm-18" class="outline-chapter" data-keys="">
-<summary><span>18</span><strong>取消、抢占与迟到结果的处理</strong><small>规划中</small></summary>
+<summary><span>18</span><strong>取消、抢占与迟到结果的处理</strong><small>正文</small></summary>
 <p class="chapter-points">何时仍须交付旧批输出 · 何时可以丢弃结果 · 请求结束、页释放与状态槽复用 · 传输尚未完成时的保护</p>
+
+- 正文　[显存抢占后，旧批次为何还能交付有效输出](../../book/courses/vllm/overlap/pressure.md)
+- 正文　[强制重置后，怎样区分两次相同的预测](../../book/courses/vllm/overlap/reset.md)
+- 正文　[请求撤销后，旧批怎样与同名重试隔离](../../book/courses/vllm/overlap/cancel.md)
+- 正文　[KV 页何时可以再分配，何时要等待在途写入](../../book/courses/vllm/overlap/fence.md)
 
 </details>
 
 <details id="chapter-vllm-19" class="outline-chapter" data-keys="">
-<summary><span>19</span><strong>进程退出、超时与请求失败的传播</strong><small>规划中</small></summary>
+<summary><span>19</span><strong>进程退出、超时与请求失败的传播</strong><small>正文</small></summary>
 <p class="chapter-points">请求协程与核心进程的存活关系 · 从 Worker 异常到前端通知 · 在途任务清理与关闭 · 一条请求的跨进程因果顺序 · 独立实践，局部源码修改与回归测试</p>
+
+- 正文　[调用者超时，生成任务会被取消吗](../../book/courses/vllm/overlap/timeout.md)
+- 正文　[执行器如何在多个响应队列之间共用一个截止时刻](../../book/courses/vllm/overlap/deadline.md)
+- 正文　[一次 Worker 异常如何唤醒所有等待结果的请求](../../book/courses/vllm/overlap/failure.md)
+- 正文　[错误已返回、进程已退出和引擎已恢复怎样分别验证](../../book/courses/vllm/overlap/shutdown.md)
+- 阶段实践四　[修改一处 vLLM 行为并为它建立回归测试](../../book/courses/vllm/overlap/practice.md)
 
 </details>
 

@@ -1,0 +1,7 @@
+{"i":0,"event":"start","pid":289493,"child":289557,"client":"AsyncMPClient"}
+{"i":1,"event":"begin","name":"later","limit":1}
+{"i":2,"event":"submitted","name":"later","uid":"later-9c570176"}
+{"i":3,"event":"yield","name":"later","ids":[6602],"end":true}
+{"i":4,"event":"propagate","error":"EngineDeadError","waiting":[]}
+{"i":5,"event":"closed","waiting":[],"alive":false}
+{"i":6,"event":"propagate","error":"EngineDeadError","waiting":[]}

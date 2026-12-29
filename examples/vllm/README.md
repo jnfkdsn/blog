@@ -1,6 +1,6 @@
 # vLLM 推理引擎与编译实现
 
-第 1–4 章跟踪一次生成如何经过引擎，第 5–9 章追踪每批输入与 KV 页的分配、共享和回收，第 10–15 章进入 Model Runner V2，复查 Qwen3 的模型前向、采样和批次差异。以下命令在 `examples/vllm` 下运行。可以先读留存记录，再决定是否需要安装 vLLM。
+第 1–4 章跟踪一次生成如何经过引擎，第 5–9 章追踪每批输入与 KV 页的分配、共享和回收，第 10–15 章进入 Model Runner V2，复查 Qwen3 的模型前向、采样和批次差异。第 16–19 章沿同批请求复原提前提交、撤销、迟到结果与引擎失败。以下命令在 `examples/vllm` 下运行。可以先读留存记录，再决定是否需要安装 vLLM。
 
 ## 第 1–4 章，在 CPU 上检查请求与交付
 
@@ -111,6 +111,37 @@ python3 runner/read.py 15
 不加 `--case` 会复查该章所有组，`python3 runner/read.py all` 顺次复查六章。[核对程序](runner/read.py)按同步无草稿路径重建有效输入与累计输出。每组会先读预热后的空闲槽数组 `available.free`，再按实际登记和删除顺序重建槽号。除上述特殊事件外，[观察器](runner/tracing.py)沿用第 5–9 章的事件含义，`release` 记录处理删除前后两个映射，`gather.idx` 按批内顺序给出持久槽。文件中的内部请求号只在本次运行中使用。设备读取用于核对数据，记录不含性能结论。
 
 [独立实践三](runner/exercise.json)与[未解读记录](results/runner/exercise.txt)单列。可以按 `t` 和 `event` 分段查看，分析程序不处理这份实践。
+
+## 第 16–19 章，在 CPU 上重建在途批次
+
+[读回程序](overlap/read.py)只需 Python 标准库。每个命令都能直接使用随书记录。
+
+```bash
+python3 overlap/read.py 16 --case duo --detail
+python3 overlap/read.py 16
+python3 overlap/read.py 17 --case alternate --detail
+python3 overlap/read.py 17
+python3 overlap/read.py 18 --case pressure --detail
+python3 overlap/read.py 18
+python3 overlap/read.py 19
+```
+
+在汇总行里，`+2` 表示调度决定 2，`-1` 表示确认决定 1，`+6ø` 是没有输入行的第六份决定。`--detail` 展开同一轮的安排、执行后槽号、取回结果、实际发布与返回。`all` 一次检查四章。只读自己的数据时加 `--root runs/overlap`，缺文件会报错。只采集一组可以用 `--case` 单独检验。
+
+| 记录 | 可以改变或比较的条件 |
+|---|---|
+| [duo](results/overlap/duo.txt) | A、B 同批。`held` 取 Runner 临时前向状态中的请求名，`pages` 来自调度器的页引用 |
+| `serial`、`pair`、`deep`、`pace` | 一份提示，分别观察同步、异步深度 2、深度 3、深度 2 且间隔 3 的增量交付 |
+| `chunk`、`limit`、`early` | 55 行提示分块、只要一项、遇到 6602 停止 |
+| `grammar`、[alternate](results/overlap/alternate.txt) | 四位数字与指定字符串 9X8Y。后者还保留每步允许的词表编号 |
+| `pressure`、`enough`、`reset` | 17 页、18 页与首批提交后强制清空前缀缓存 |
+| `cancel`、[reuse](results/overlap/reuse.txt) | 三个时间点的同名撤销，再关闭前缀缓存，让两个长提示重用页 |
+| [failure 前端](results/overlap/failure/front.txt)、[核心](results/overlap/failure/core.txt)、[restart](results/overlap/restart/front.txt) | 前端等待超时、Worker 局部注入错误、两条请求退出与新进程恢复服务 |
+| [boundaries](results/overlap/boundaries.txt) | 调用发行版方法，替换块池、消息队列和时钟，验证末步判断、延迟还页与 RPC 时限 |
+
+[批次观察点](overlap/capture.py)把内部编号换成 `add` 中的短名。`i` 是本文件中的记录顺序，`seq` 为每次调度决定编号。`queue` 最早一批在左边。`schedule` 拍在本次进入执行器之前，`confirm` 拍在调度器更新后、前端接收前。`requests` 内的 `known/computed/flight/reserve/steps/stale` 分别指已知长度、已安排长度、在途输入、输出占位、贡献占位的步数与其中来自旧进度的输入行数。`device` 是在每批执行期间留存、最后才读取的快照。`writes` 是 KV 写入槽，`slots` 是请求状态槽，二者独立。`main_ready` 查询采集器在设备状态快照后添加的标记。取回事件 `read` 对应异步采样结果，直接前向返回和零行决定没有这个标记。
+
+故障记录的前端和核心分别计数。先按进程和内部请求号配对，再看通知、等待和退出。`failure` 模拟可控的 Worker 异常，`restart` 是另起一次进程，不自动重启。独立实践需要在自己的副本中写一处行为改动和回归测试，读回程序不替读者判定自己的补丁。
 
 ## 在本机重新采集（可选）
 
@@ -225,3 +256,34 @@ python runner/read.py all --root runs/runner
 [compare.py](runner/compare.py)会另算线性层和词表投影，并保存部分中间张量。与 [layer.py](runner/layer.py) 一样需要额外主机和设备内存。换 GPU、精度、工具链或后端，首个差异位置、具体数值与首选编号均可能变化。只在自己的合成输入上运行，记录会包含完整编号。
 
 单独采集实践用 `python runner/capture.py exercise "$MODEL"`。
+
+### 第 16–19 章的采集
+
+沿用上面的环境和本地 `MODEL`，保留 `entry`、`schedule` 目录。使用没有线上请求的独立环境，每次仅启动一个引擎。以下第一组只跑一条。
+
+```bash
+python overlap/capture.py duo "$MODEL"
+python overlap/read.py 16 --case duo --detail --root runs/overlap
+```
+
+按需采集其余各组，或只用包内记录。采集拒绝覆盖旧文件。若中断，改用新的 `--out` 目录，读回时用相同的 `--root`。边界程序直接调用 vLLM Python 实现，需同版依赖，无需启动推理。仅保留最后一行 JSON。
+
+```bash
+for tag in serial pair deep pace chunk limit early grammar alternate pressure enough reset cancel reuse
+do
+    python overlap/capture.py "$tag" "$MODEL" || break
+done
+python overlap/boundaries.py > runs/overlap/boundaries.log &&
+    tail -n 1 runs/overlap/boundaries.log > runs/overlap/boundaries.txt
+```
+
+[故障实验](overlap/failure.py)只在自己新建的核心子进程里临时替换 Worker 方法，预期看到带有 `intentional failure in local vLLM lab` 的异常栈。不要把脚本导入共享服务。父程序观察错误传播、尝试在失效实例再提交一次、等待子进程退出，最后关闭客户端。下一条命令单独启动干净的进程。两条命令都用本地固定模型。若没有上面其他组的记录，可分别读 `--case failure` 与 `--case restart`。
+
+```bash
+python overlap/failure.py "$MODEL"
+python overlap/failure.py "$MODEL" --restart
+python overlap/read.py 19 --root runs/overlap
+python overlap/read.py all --root runs/overlap
+```
+
+设备快照、事件查询与局部控制等待都改变时序，不能用这些记录计算吞吐和延迟。实验按本机单卡 v0.36.0 的配置核对。跨进程到达次序、语法准备轮数、事件查询结果和进程退出时刻都可能不同。读回断言依赖指定分支确实发生。例如 `early` 预期首项是 6602，`reuse` 预期原槽和逆序九页确实重用，`failure` 预期走终止帧分支。若没有观察到这些条件，先检查本地记录，不应把分支差异直接判作引擎缺陷。故障组会留存子进程号与合成请求编号，只使用自有的实验输入。

@@ -1,0 +1,17 @@
+{"i":0,"event":"start","pid":288699,"executor":"UniProcExecutor"}
+{"i":1,"event":"received","uid":"short-acdaccc1"}
+{"i":2,"event":"execute","batch":{"short-acdaccc1":16},"pending":[]}
+{"i":3,"event":"received","uid":"healthy-9d0709bb"}
+{"i":4,"event":"execute","batch":{"healthy-9d0709bb":16},"pending":[{"short-acdaccc1":16}]}
+{"i":5,"event":"execute","batch":{"healthy-9d0709bb":1},"pending":[{"healthy-9d0709bb":16}]}
+{"i":6,"event":"execute","batch":{},"pending":[{"healthy-9d0709bb":1}]}
+{"i":7,"event":"execute","batch":{},"pending":[{}]}
+{"i":8,"event":"received","uid":"faultA-ac3c1d06"}
+{"i":9,"event":"received","uid":"faultB-a5bd6310"}
+{"i":10,"event":"execute","batch":{"faultA-ac3c1d06":16,"faultB-a5bd6310":16},"pending":[{}]}
+{"i":11,"event":"execute","batch":{"faultA-ac3c1d06":1,"faultB-a5bd6310":1},"pending":[{"faultA-ac3c1d06":16,"faultB-a5bd6310":16}]}
+{"i":12,"event":"inject","gate":true,"worker":"Worker"}
+{"i":13,"event":"notify"}
+{"i":14,"event":"notified","sender_alive":false}
+{"i":15,"event":"shutdown"}
+{"i":16,"event":"closed"}

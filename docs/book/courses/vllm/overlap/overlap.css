@@ -1,0 +1,20 @@
+@import '../schedule/schedule.css';
+.ve .pathway {display:grid;gap:10px;margin:8px 0;}
+.ve .pathway .box {border-inline-start:3px solid var(--blue);}
+.ve .pathway .device {border-color:var(--teal);}
+.ve .pathway .waiting {border-color:var(--warm);}
+.ve .route {font-size:13px;color:var(--muted);padding:0 6px;}
+.ve .split {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:9px;}
+.ve .rack {display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-block:8px;}
+.ve .cell {padding:4px 9px;border-radius:5px;border:1px solid var(--edge);font-weight:550;}
+.ve .rack .active {color:var(--teal);border-color:currentColor;}
+.ve .rack .past {color:var(--warm);border-color:currentColor;}
+.ve .head {display:block;font-weight:600;line-height:1.6;margin-bottom:4px;}
+.ve .note {margin-top:10px;}
+.ve .stat {font-size:20px;font-weight:600;line-height:1.45;display:block;}
+.ve .amounts {display:grid;grid-template-columns:repeat(auto-fit,minmax(89px,1fr));gap:5px;margin-bottom:9px;}
+.ve .place {display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:6px 0 12px;}
+.ve .place span {display:grid;place-items:center;border-radius:5px;padding-block:5px;background:var(--panel);}
+.ve .place .chosen {background:var(--blue);color:var(--paper);}
+.ve .place .target {background:var(--teal);color:var(--paper);}
+.ve .hint {margin-top:8px;min-height:3.2em;}

@@ -279,6 +279,8 @@ outline: [2, 3]
 
 用 `python3 runner/read.py 10` 从[状态槽](../../docs/book/courses/vllm/runner/state.md)恢复每一行，`python3 runner/read.py 12` 核对[首层与词表](../../docs/book/courses/vllm/runner/head.md)，`python3 runner/read.py 13` 比较两套[注意力后端](../../docs/book/courses/vllm/runner/plan.md)。最后按[采样记录](../../docs/book/courses/vllm/runner/prob.md)回查分数，`python3 runner/read.py 15` 追到[首次差异](../../docs/book/courses/vllm/runner/isolate.md)。[独立实践三](../../docs/book/courses/vllm/runner/practice.md)另给未解读的混批。
 
+用 `python3 overlap/read.py 16 --case duo --detail` 复原[两条请求的状态](../../docs/book/courses/vllm/overlap/owners.md)。第 17–19 章分别运行 `python3 overlap/read.py 17`、`18`、`19`，核对[采样等待](../../docs/book/courses/vllm/overlap/grammar.md)、[抢占后的迟到结果](../../docs/book/courses/vllm/overlap/pressure.md)与[异常传播](../../docs/book/courses/vllm/overlap/failure.md)。[独立实践四](../../docs/book/courses/vllm/overlap/practice.md)需要在独立工作副本中修改一处行为并写回归测试。
+
 有单卡环境时，按包内说明安装 vLLM 0.36.0，用自己的合成提示采集。下载包包含程序和事件记录，不含模型权重。
 
 [下载vLLM 推理引擎与编译实现实验包](https://jnfkdsn.github.io/blog/examples/labs/vllm.zip)
