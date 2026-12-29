@@ -52,7 +52,7 @@ import DecodeCost from './DecodeCost.vue'
 
 ## 怎样复算这份测量
 
-下载[读者工程](../../../labs/index.md#inference)，运行 `python speculation/timing.py`。程序从[原始记录](../../../../../examples/inference-systems/results/speculation/pair.json)独立找每轮首个不匹配的位置，重建输出与有效长度，再核对每一条与逐词基线的首处分歧。三种输入组合中，四种策略的最终输出均与**各自组内**的逐词基线逐项相同。若把山谷提示从单请求移到四请求，连基线也从第五个词元开始改变。[下一节](./prefix.md)固定前缀，逐段检查这一处差异。
+下载[读者工程](../../../../../examples/labs/index.md#inference)，运行 `python speculation/timing.py`。程序从[原始记录](../../../../../examples/inference-systems/results/speculation/pair.json)独立找每轮首个不匹配的位置，重建输出与有效长度，再核对每一条与逐词基线的首处分歧。三种输入组合中，四种策略的最终输出均与**各自组内**的逐词基线逐项相同。若把山谷提示从单请求移到四请求，连基线也从第五个词元开始改变。[下一节](./prefix.md)固定前缀，逐段检查这一处差异。
 
 每个组合先预热一次，再轮换四种方法的测量顺序，保留五次结果。图中各段来自同一份居中样本，段间循环也计入总时间。[汇总](../../../../../examples/inference-systems/results/speculation/timing.txt)另列最短与最长时间、活跃张量峰值以及包含初始化缓存和预填充的中位数。重复列表的逐词与三项小模型路径计入准备后分别约为 844、879 毫秒。
 

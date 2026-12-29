@@ -6,6 +6,9 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "docs/public/examples"
 LABS = json.loads(Path(__file__).with_name("labs.json").read_text(encoding="utf-8"))
+PAGES = json.loads(Path(__file__).with_name("lab-pages.json").read_text(encoding="utf-8"))
+if not {p["pack"] for p in PAGES if "pack" in p} <= LABS.keys():
+    raise ValueError("Unknown handbook package")
 ENV = json.loads((ROOT / "examples/environments/releases.json").read_text(encoding="utf-8"))
 if set(ENV["labs"]) != set(LABS):
     raise ValueError("Every download must have a starting profile in examples/environments/releases.json")
@@ -41,6 +44,7 @@ def package(key, lab, destination):
     first = ENV["labs"][key][0]
     entries = lab_entries(lab)
     links = ["[课程实验](https://jnfkdsn.github.io/blog/book/labs/)"]
+    links.extend(f"[{p['title']}](examples/{p['source']})" for p in PAGES if p.get("pack") == key)
     steps = []
     for entry in entries:
         folder = "examples/" + entry["folder"]

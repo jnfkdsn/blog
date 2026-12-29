@@ -8,7 +8,7 @@ description: 从求值规则推导程序行为，比较小步与大步、代换�
 
 给一段程序规定求值次序，能推出它会做什么。给它一个类型，可以在运行前证明它不会犯某些错误。编译器把它改写成另一段程序时，还得说明使用者能否看出差异。这三种判断要用的证据各不相同。
 
-[导读](./evaluation.md)从可变变量和一次加法出发，适合单独阅读。系统学习可以直接从[第一棵求值推导树](./operational/judgments.md)开始。只需熟悉函数和条件式。配套的[语义实验](../../labs/index.md#semantics)和[运行手册](../../../../examples/programming-languages/semantics/README.md)使用 Python 标准库。
+[导读](./evaluation.md)从可变变量和一次加法出发，适合单独阅读。系统学习可以直接从[第一棵求值推导树](./operational/judgments.md)开始。只需熟悉函数和条件式。配套的[语义实验](../../../../examples/labs/index.md#semantics)和[运行手册](../../../../examples/programming-languages/semantics/README.md)使用 Python 标准库。
 
 **一段程序怎样执行。** 第 1–2 章先把推导树和一步步的执行对应起来，再比较代换与环境怎样解释函数。第 3–4 章给函数留下可以反复更新的状态。由此可以说明两个名字何时互为别名，异常会跳过哪些计算，哪些写入仍然生效。
 

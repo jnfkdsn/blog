@@ -79,7 +79,7 @@ $$
 python3 types_lab.py check
 ```
 
-[实验](../../../labs/index.md#semantics)中 `bare` 和 `ascribed` 使用同一个无标注函数。接下来的 `left`、`annotated function`、`annotated call` 依次对应刚才三种写法。只有给函数位置加上标注的调用能通过。再把 `ascribed` 的标注改成 `Bool → Int` 试试。现在检查器可以进入函数体，却会发现 x 的实际类型与期望的结果不同。
+[实验](../../../../../examples/labs/index.md#semantics)中 `bare` 和 `ascribed` 使用同一个无标注函数。接下来的 `left`、`annotated function`、`annotated call` 依次对应刚才三种写法。只有给函数位置加上标注的调用能通过。再把 `ascribed` 的标注改成 `Bool → Int` 试试。现在检查器可以进入函数体，却会发现 x 的实际类型与期望的结果不同。
 
 双向规则的具体选择会改变需要标注的位置。这里的条件式会综合两支并比较。若希望一个接收函数的调用也能接受 `if c then (λx. x) else (λx. x + 1)`，可以增加一条检查规则，把期望的 `Int → Int` 同时传给两条分支。原来的实现没有这条规则。[Dunfield 和 Krishnaswami 的综述](https://doi.org/10.1145/3450952)讨论了怎样为不同语言选择这些方向。
 

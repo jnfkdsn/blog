@@ -125,7 +125,7 @@ module {
 | `mlir-opt` | 上面的模块和指定的变换 | 把结构化选择展开为[显式跳转](../../../../../examples/mlir/ir-construction/results/choose-cf.mlir) |
 | 编译得到的用户函数 | 条件与整数，例如 `false, 10` | 实际走假侧，返回 10 |
 
-`mlir-opt` 是运行编译变换的工具。这里由我们在命令行选择一个叫 `convert-scf-to-cf` 的 Pass，即一次有明确任务的编译处理。用 LLVM 20.1.8，在[实验包](../../../labs/index.md#mlir)的 `examples/mlir/ir-construction` 目录运行下面的命令。单独下载了上表的模块，也可以把命令中的路径换成文件的保存位置。
+`mlir-opt` 是运行编译变换的工具。这里由我们在命令行选择一个叫 `convert-scf-to-cf` 的 Pass，即一次有明确任务的编译处理。用 LLVM 20.1.8，在[实验包](../../../../../examples/labs/index.md#mlir)的 `examples/mlir/ir-construction` 目录运行下面的命令。单独下载了上表的模块，也可以把命令中的路径换成文件的保存位置。
 
 ```sh
 mlir-opt results/choose.mlir --convert-scf-to-cf

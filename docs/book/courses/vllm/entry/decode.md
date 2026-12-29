@@ -17,7 +17,7 @@ import DecodeRows from './DecodeRows.vue'
 
 ## 用输入位置重建两次预测
 
-打开[同进程执行记录](../../../../../examples/vllm/results/entry/single/front.txt)，或者在[读者工程](../../../labs/index.md#vllm)的 `examples/vllm` 目录运行 `python3 read.py 1`。程序用标准库读取记录。本次把上一篇提示的 16 个编号直接交给 Renderer，使用较低一层的 `LLMEngine` 逐步取得结果。两次调用使用相同的提示编号、贪心选择与长度限制。下表只取逐步执行这一份记录。
+打开[同进程执行记录](../../../../../examples/vllm/results/entry/single/front.txt)，或者在[读者工程](../../../../../examples/labs/index.md#vllm)的 `examples/vllm` 目录运行 `python3 read.py 1`。程序用标准库读取记录。本次把上一篇提示的 16 个编号直接交给 Renderer，使用较低一层的 `LLMEngine` 逐步取得结果。两次调用使用相同的提示编号、贪心选择与长度限制。下表只取逐步执行这一份记录。
 
 | | 第一次前向 | 第二次前向 |
 |---|---|---|

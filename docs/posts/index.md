@@ -4,7 +4,7 @@ order: 0
 
 # 工程实践
 
-课程配套的源程序、运行环境和参考结果集中在[实验中心](../book/labs/index.md)。想独立构造一台编译器，可以从[项目路线](../book/labs/traditional.md)开始。
+课程配套的源程序、运行环境和参考结果集中在[实验中心](../../examples/labs/index.md)。想独立构造一台编译器，可以从[项目路线](../../examples/traditional/workshop/labs/01-project.md)开始。
 
 ## 从程序或源码开始
 

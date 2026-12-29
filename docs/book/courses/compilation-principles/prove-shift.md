@@ -142,6 +142,6 @@ $$
 
 证明用到的条件也得一直保持到[执行加法的位置](./facts.md)。每条能走到这里的路径都要满足形状和数值前提。如果中间一次写入可能和分数表[共用存储](./alias-llvm.md)，还得用[读写范围](./interference.md)排除干扰，或者在写入后重新证明这些性质。
 
-试着把归约放到转置以后。[转置之后还可以删掉偏置吗](../../labs/principles.md#transpose)这道题要求你把上面的推导改写成一段检查程序。
+试着把归约放到转置以后。[转置之后还可以删掉偏置吗](../../../../examples/compilation-principles/labs/practice.md#transpose)这道题要求你把上面的推导改写成一段检查程序。
 
 最后回到那两行相同的 `[-1, 0]`。若调用者可以单独修改第一行，能否让两行指向同一份存储？[实验](../../../../examples/compilation-principles/tensors/tensor_shift.py)把第一行的首项写成 9，第二行仍是 $-1$。下一章[实际改动计算图](./pattern.md)时，还要解释这种独立修改的能力由谁保留。

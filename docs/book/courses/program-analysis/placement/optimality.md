@@ -98,7 +98,7 @@ L   outside(h.2)             outside(h.2)
 
 沿左路到 J 时，两版都用 `h.2` 作为 φ 的输入。按[活跃性方程](../flow/liveness.md)往前推，`h.2` 在 LJ → J 上活跃，在 L 的调用处也活跃。最早放置时，继续往前走到 P 的调用还没碰到它的定义，所以必须让 `h.2` 跨过这次调用。最晚放置时，在 L 就碰到了定义。反向越过这条加法，要从集合里去掉 `h.2`，同时加入操作数 `v0`。
 
-解压[程序分析实验包](../../../labs/index.md#program-analysis)，在 `examples/program-analysis/placement` 运行 `python3 live.py`。[对照程序](../../../../../examples/program-analysis/placement/live.py)先分析活跃性，再分别执行三条路径。下表按路径列出求值次数，只数 `x+1`，输入固定为 `x=8`、`n=2`。最后一列来自重新构造的 SSA 上的静态分析，列出 P 中 `outside(-1)` 前后都活跃的值。
+解压[程序分析实验包](../../../../../examples/labs/index.md#program-analysis)，在 `examples/program-analysis/placement` 运行 `python3 live.py`。[对照程序](../../../../../examples/program-analysis/placement/live.py)先分析活跃性，再分别执行三条路径。下表按路径列出求值次数，只数 `x+1`，输入固定为 `x=8`、`n=2`。最后一列来自重新构造的 SSA 上的静态分析，列出 P 中 `outside(-1)` 前后都活跃的值。
 
 <div class="pa-results">
 

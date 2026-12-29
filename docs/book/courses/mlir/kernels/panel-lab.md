@@ -12,7 +12,7 @@ pageClass: compact-tables mlir-kernels
 
 ## 让四个函数回答同一个问题
 
-从 [MLIR 实验包](../../../labs/index.md#mlir) 解压出 `examples/mlir/kernels`。[手册](../../../../../examples/mlir/kernels/README.md)列出工具版本和命令。只复算时运行 `python3 check.py`。要生成和调用实际函数，运行 `python3 check.py --build`。
+从 [MLIR 实验包](../../../../../examples/labs/index.md#mlir) 解压出 `examples/mlir/kernels`。[手册](../../../../../examples/mlir/kernels/README.md)列出工具版本和命令。只复算时运行 `python3 check.py`。要生成和调用实际函数，运行 `python3 check.py --build`。
 
 [`examples`](../../../../../examples/mlir/kernels/reference.py)保存 $K=5$ 的全部数据。[`invoke`](../../../../../examples/mlir/kernels/execute.py)每次都新建三个互不重叠的缓冲区，按原始内容初始化 $C$，只在 `columns` 中按 $jK+k$ 重排 $B$。调用后检查两个输入的字节、输出边上的哨兵和全部八个结果。参照程序逐坐标算，不用向量。它在每次乘法和加法后都转回 `f32`，给这些测试提供逐步对照。
 

@@ -63,7 +63,7 @@ $$
 
 乘法的节省来自相邻输出共用横向结果。若在每个输出内部把这些和重新算一遍，纸上的分解仍然成立，执行时的节省却会消失。相反，若为了共享而保存完整的 $H$，实际运行还会产生额外读写。这个计数尚不能判断速度，也没有证明浮点次序改变后逐位相同。
 
-下载[配套实验](../../../labs/index.md#tensor-algebra)，在 `examples/tensor-algebra/reconstruction` 运行 `python3 filters.py`。程序先比对中心，再列出[整幅结果与实际计数](../../../../../examples/tensor-algebra/reconstruction/results/filters.txt)，还会把单个非零像素依次移到不同位置。这些测试能借助第 6 章的基展开检查给定尺寸下的整个线性映射。
+下载[配套实验](../../../../../examples/labs/index.md#tensor-algebra)，在 `examples/tensor-algebra/reconstruction` 运行 `python3 filters.py`。程序先比对中心，再列出[整幅结果与实际计数](../../../../../examples/tensor-algebra/reconstruction/results/filters.txt)，还会把单个非零像素依次移到不同位置。这些测试能借助第 6 章的基展开检查给定尺寸下的整个线性映射。
 
 ## 任意一张核都能拆成两次一维滤波吗
 

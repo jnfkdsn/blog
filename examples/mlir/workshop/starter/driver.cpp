@@ -18,6 +18,11 @@ struct CapPass : PassWrapper<CapPass, OperationPass<func::FuncOp>> {
     // TODO: define your rewrite and its preconditions.
   }
 };
+// Labs 3–5: register the dialect that reads your operations and the passes
+// that consume them. Keep ws-cap available for independent replay.
+void registerWorkshop(DialectRegistry &registry) {
+  // TODO: insert your dialect and register your passes.
+}
 } // namespace
 
 int main(int argc, char **argv) {
@@ -25,5 +30,6 @@ int main(int argc, char **argv) {
   registry.insert<arith::ArithDialect, cf::ControlFlowDialect,
                   func::FuncDialect, memref::MemRefDialect, scf::SCFDialect>();
   PassRegistration<CapPass>();
+  registerWorkshop(registry);
   return failed(MlirOptMain(argc, argv, "MLIR compiler workshop\n", registry));
 }

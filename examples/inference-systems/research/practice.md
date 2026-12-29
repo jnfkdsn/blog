@@ -3,26 +3,24 @@ description: 自选一个推理问题，设计可被推翻的对照，在新输�
 pageClass: compact-tables
 ---
 
-<script setup>
-import ReleaseOrder from './ReleaseOrder.vue'
-import LabEntry from '../../.vitepress/theme/LabEntry.vue'
-</script>
 
 # 大模型推理原理 · 独立研究实践
 
-在[这门课](../courses/inference-systems/index.md)里，许多实验都能回到某一行，找出哪个输入、哪张页、哪次选择改变了结果。现在由你决定**什么结果值得解释，什么证据会让你放弃原来的解释**。
+在[这门课](https://jnfkdsn.github.io/blog/book/courses/inference-systems/)里，许多实验都能回到某一行，找出哪个输入、哪张页、哪次选择改变了结果。现在由你决定**什么结果值得解释，什么证据会让你放弃原来的解释**。
 
 可以提交一个反例，一组在新负载上接受检验的预测，或者一次没有取得预期收益的实现改动。只要别人能复查它究竟说明了什么。这里提供一个已经做完的对照，帮助判断实验还缺什么。你也可以直接[选择自己的问题](#question)。
 
-## 同一批请求，按时答对率不变，等待却变短了 {#release}
+<a id="release"></a>
+
+## 同一批请求，按时答对率不变，等待却变短了
 
 只有两条请求，答案都应为数字 4。每轮耗时一个单位，可以同时处理两条请求，每条推进一个输入位置。一张 KV 页能放两个位置，开始执行就要取得一张页，不抢占。初始只有一张页。两条请求都要在时刻 2 或之前交付，迟到和空答都算失败。
 
 A 在时刻 0 到达。输入第一个位置后，有 60% 的机会直接生成结束符 EOS，给出空答。有 40% 的机会生成 4，下一轮读入 4 后一定生成 EOS。A 的接口等待结束符才交付。B 在时刻 1 到达，接口只要一个数字，只需一轮就能交付 4。
 
-这就把[停止条件](../courses/inference-systems/requests/progress.md)和[页的占用时间](../courses/inference-systems/pages/lifetime.md)连到了一起。A 先结束时，EOS 没有再作为输入，页里只写了一个位置。A 先生成 4 时，时刻 1 仍要保留那张页，下一轮再写第二个位置。B 最早只能在时刻 2 开始计算。
+这就把[停止条件](https://jnfkdsn.github.io/blog/book/courses/inference-systems/requests/progress.html)和[页的占用时间](https://jnfkdsn.github.io/blog/book/courses/inference-systems/pages/lifetime.html)连到了一起。A 先结束时，EOS 没有再作为输入，页里只写了一个位置。A 先生成 4 时，时刻 1 仍要保留那张页，下一轮再写第二个位置。B 最早只能在时刻 2 开始计算。
 
-<ReleaseOrder />
+<!-- figure: ReleaseOrder -->
 
 现在只对 A 使用 Top-p 0.55。EOS 一项就达到阈值，A 总是立即结束。B 的平均延迟从 $0.6\times1+0.4\times2=1.4$ 降到 1。两条请求等权的按时答对率呢？
 
@@ -37,24 +35,26 @@ A 在时刻 0 到达。输入第一个位置后，有 60% 的机会直接生成�
 
 做两次干预，保持到达时刻、分数和交付规则不动。
 
-- **让 A 早结束也要占页到时刻 2。** 用一个[未结束的读取](../courses/inference-systems/inflight/orders.md)保留这张页。即使 A 在时刻 1 已经交付，B 也只能等到时刻 2。两套采样规则下 B 都迟到。
+- **让 A 早结束也要占页到时刻 2。** 用一个[未结束的读取](https://jnfkdsn.github.io/blog/book/courses/inference-systems/inflight/orders.html)保留这张页。即使 A 在时刻 1 已经交付，B 也只能等到时刻 2。两套采样规则下 B 都迟到。
 - **增加第二张页。** 让两条请求能在同一轮执行。即使 A 要继续，B 也能在时刻 1 开始。两套规则下 B 都按时，此时截断反而让合并答对率从 70% 降到 50%。
 
 第一组阻断了提早释放，第二组消除了对同一张页的竞争。两组都保留了 A 自己的质量损失，B 的改善却都消失了。若把两条请求的长度预先固定，再重放不同的采样器，就会在第一步丢掉这条因果关系。
 
-[程序](../../../examples/inference-systems/research/release.py)使用课程的采样器和页池。按题设，随机数在 $[0,0.6)$ 或 $[0.6,1)$ 内时，每段里两套规则各自的决策都固定。程序取 0.30 和 0.80，避开浮点数舍入会影响比较的边界，再按 3/5 和 2/5 加权，得到[题设概率下的精确结果](../../../examples/inference-systems/results/research/release.txt)。这里给定了每轮时间和两项分数。真实服务的批次耗时、排队与输出质量需要另行测量。
+[程序](./release.py)使用课程的采样器和页池。按题设，随机数在 $[0,0.6)$ 或 $[0.6,1)$ 内时，每段里两套规则各自的决策都固定。程序取 0.30 和 0.80，避开浮点数舍入会影响比较的边界，再按 3/5 和 2/5 加权，得到[题设概率下的精确结果](../results/research/release.txt)。这里给定了每轮时间和两项分数。真实服务的批次耗时、排队与输出质量需要另行测量。
 
-## 哪个判断值得拿到新输入上检验 {#question}
+<a id="question"></a>
+
+## 哪个判断值得拿到新输入上检验
 
 下面是几处可以改动的地方。可以从中选一处，也可以离开这些程序，自选模型、负载和方法。
 
 | 方向 | 现成的起点 | 还缺哪一类证据 |
 |---|---|---|
-| 调度与投机解码 | [页与验证行的联合分配](../courses/inference-systems/speculation/joint.md) | 在新的请求流上，当前轮多交付是否会推迟下一条请求？ |
-| 量化与采样 | [单步和完整序列的 TV](../courses/inference-systems/quality/drift.md) | 换成真正的低精度历史，哪些前缀上的变化影响答对率？ |
-| 长上下文 | [按时间放置快照](../courses/inference-systems/recovery/time.md) | 在未用来定标的恢复点上，复制、等待与重算的代价怎样改变选择？ |
-| 推理时计算 | [候选停止与期限](../courses/inference-systems/quality/deadline.md) | 给定相同期限，增加候选的质量收益有多少能按时交付？ |
-| 性能模型 | [跨模型时间预测](../courses/inference-systems/transfer/case.md) | 请求数和总历史长度相同，换一组长度分布时，哪个解释能预测变化方向？ |
+| 调度与投机解码 | [页与验证行的联合分配](https://jnfkdsn.github.io/blog/book/courses/inference-systems/speculation/joint.html) | 在新的请求流上，当前轮多交付是否会推迟下一条请求？ |
+| 量化与采样 | [单步和完整序列的 TV](https://jnfkdsn.github.io/blog/book/courses/inference-systems/quality/drift.html) | 换成真正的低精度历史，哪些前缀上的变化影响答对率？ |
+| 长上下文 | [按时间放置快照](https://jnfkdsn.github.io/blog/book/courses/inference-systems/recovery/time.html) | 在未用来定标的恢复点上，复制、等待与重算的代价怎样改变选择？ |
+| 推理时计算 | [候选停止与期限](https://jnfkdsn.github.io/blog/book/courses/inference-systems/quality/deadline.html) | 给定相同期限，增加候选的质量收益有多少能按时交付？ |
+| 性能模型 | [跨模型时间预测](https://jnfkdsn.github.io/blog/book/courses/inference-systems/transfer/case.html) | 请求数和总历史长度相同，换一组长度分布时，哪个解释能预测变化方向？ |
 
 先写下你会怎么做决定。愿意为了减少等待牺牲多少正确率？如果不允许牺牲某类任务的质量，就单独写出这类任务必须满足的条件。也可以只研究一个数学命题，说明它声称对哪些输入成立，怎样的反例足以推翻它。
 
@@ -66,9 +66,11 @@ A 在时刻 0 到达。输入第一个位置后，有 60% 的机会直接生成�
 
 模型、公式和阈值可以在探索输入上反复修改。教材给出的题目、提示、设备记录和标为 `test` 的历史文件都已经公开分析过，适合校准程序。要检验迁移，另取未据此调参的新输入。来自同一段原文、同一题的改写、同一条流的重放，应先按来源分组再划分。可以由同伴保管测试输入，也可以先冻结生成范围与方案，之后才抽取新的种子。若看过结果又改方案，就把这批输入转作探索材料。
 
-## 哪些证据足够让别人复查 {#audit}
+<a id="audit"></a>
 
-[下载工程](./index.md#inference)后，从 `examples/inference-systems` 运行下列命令，只需 Python 3.10 或更新版本。
+## 哪些证据足够让别人复查
+
+[下载工程](https://jnfkdsn.github.io/blog/book/labs/#inference)后，从 `examples/inference-systems` 运行下列命令，只需 Python 3.10 或更新版本。
 
 ```sh
 cd research
@@ -79,14 +81,14 @@ python3 pairs.py plan.csv \
 
 第二条命令示范一种可选的交付方式。先列出计划覆盖的输入，再交出两种方案的逐项测量。把失败请求也列在里面。比如研究按时答对率，超时和空答都记 0，不能只对返回了文本的行算平均。
 
-[样例清单](../../../examples/inference-systems/research/plan.csv)和[样例观测](../../../examples/inference-systems/research/readings.csv)特意把两批测试的大小设成二和一。第一批两条请求一得一失，第二批唯一一条失败。等权平均两批的变化是 $-1/2$，把三条请求合并则是 $-1/3$。你要回答的是随机选一条到达流，还是随机选一个请求？在看到胜负前先确定分母。
+[样例清单](./plan.csv)和[样例观测](./readings.csv)特意把两批测试的大小设成二和一。第一批两条请求一得一失，第二批唯一一条失败。等权平均两批的变化是 $-1/2$，把三条请求合并则是 $-1/3$。你要回答的是随机选一条到达流，还是随机选一个请求？在看到胜负前先确定分母。
 
-[检查程序](../../../examples/inference-systems/research/pairs.py)按实验单位等权计算前者，检查两边是否覆盖了清单，也能发现同一来源标签同时进入探索和测试。它无法识别换了名字的重复输入，无法证明两个运行独立。样例里的两组差值只描述这两组。第 48 章的[重新分组实验](../courses/inference-systems/quality/holdout.md#换一批共同竞争预算的题-优先顺序还占优势吗)展示了为什么同一批输入换个分组便可能改变结论。长尾延迟、删失的等待时间或一次反例也不适合硬套这个均值。文件约定和其他实验入口见[工程手册](../../../examples/inference-systems/research/README.md)。
+[检查程序](./pairs.py)按实验单位等权计算前者，检查两边是否覆盖了清单，也能发现同一来源标签同时进入探索和测试。它无法识别换了名字的重复输入，无法证明两个运行独立。样例里的两组差值只描述这两组。第 48 章的[重新分组实验](https://jnfkdsn.github.io/blog/book/courses/inference-systems/quality/holdout.html#换一批共同竞争预算的题-优先顺序还占优势吗)展示了为什么同一批输入换个分组便可能改变结论。长尾延迟、删失的等待时间或一次反例也不适合硬套这个均值。文件约定和其他实验入口见[工程手册](./README.md)。
 
 最后交给复查者一份能从输入走到判断的材料。对实测，保留所用版本、命令、输入来源与划分、原始事件、失败记录和汇总方法。对预测，保留揭晓以前的预测值和据此作出的决定。对反例，保留能复现分歧的最小条件和双方各自的推演。
 
 让接手的人先试着挑出一条与你的结论最不相符的记录。能解释它为什么仍在结论范围内，或者据此缩小结论适用的条件，就已经比只交出一张平均值表多走了一步。
 
-<LabEntry name="inference" />
+[下载大模型推理原理实验包](https://jnfkdsn.github.io/blog/examples/labs/inference.zip)
 
-[返回课程目录](../courses/inference-systems/index.md) · [跨任务交付与在线转写](../courses/inference-systems/transfer/delivery.md)
+[返回课程目录](https://jnfkdsn.github.io/blog/book/courses/inference-systems/) · [跨任务交付与在线转写](https://jnfkdsn.github.io/blog/book/courses/inference-systems/transfer/delivery.html)

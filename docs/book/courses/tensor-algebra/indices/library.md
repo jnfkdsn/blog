@@ -40,4 +40,4 @@ $$
 
 最后还有一条发生在广播之前的约束。**同一份输入**内部的重复标签要求轴长相等。把上面 $(1,3)$ 的权重单独交给 `ii->i` 会报错。将它和另一份长 3 的向量相乘时允许广播，并不能赋予它一条长度为 3 的对角线。
 
-[实验包](../../../labs/index.md#tensor-algebra)中 `examples/tensor-algebra/contractions/library.py` 还将相同数值放在不连续的视图中，核对[实际结果](../../../../../examples/tensor-algebra/contractions/results/library.txt)。这里推导的是一次调用应交出的值。接口选择怎样的乘法次序、是否复制、分配哪些中间数组，都需要额外证据。
+[实验包](../../../../../examples/labs/index.md#tensor-algebra)中 `examples/tensor-algebra/contractions/library.py` 还将相同数值放在不连续的视图中，核对[实际结果](../../../../../examples/tensor-algebra/contractions/results/library.txt)。这里推导的是一次调用应交出的值。接口选择怎样的乘法次序、是否复制、分配哪些中间数组，都需要额外证据。

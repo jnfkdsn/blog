@@ -25,6 +25,7 @@ class Program:
     document: dict
     code: list
     constants: set
+    functions: dict
 
     def inputs(self):
         values = {MIN, MAX, -1, 0, 1, 7, 10, 31, 32}
@@ -33,10 +34,10 @@ class Program:
         return [(flag, x) for x in sorted(values) for flag in (0, 1)]
 
     def observe(self, flag, x):
-        return tree.run(self.code, bool(flag), x)
+        return tree.run(self.code, bool(flag), x, functions=self.functions)
 
 
-def bind(text, filename):
+def bind(text, filename, *, checked=False):
     src = Source(text)
     parser = Parser(text)
     module = parser.file()
@@ -49,16 +50,28 @@ def bind(text, filename):
             raise Invalid(str(error)) from error
         raise Invalid(src.diagnostic(Diagnostic(*error.span, error.message))) from error
 
-    if len(functions) != 1:
-        raise Unsupported("需要一个函数定义")
-    name, code = next(iter(functions.items()))
-    sig = src.signatures[name]
-    if sig != tree.Signature(("bool", "i32"), "i32"):
-        raise Unsupported("入口签名应为 (bool, i32) -> i32")
+    if len(functions) > (2 if checked else 1):
+        raise Unsupported("只允许一个入口和至多一个辅助函数" if checked else "需要一个函数定义")
+    entries = [n for n in functions if src.signatures[n] == tree.Signature(("bool", "i32"), "i32")]
+    if len(entries) != 1:
+        raise Unsupported("需要唯一的 (bool, i32) -> i32 入口")
+    entry = entries[0]
+    constants = set()
+    definitions = []
+    for name, code in functions.items():
+        sig = src.signatures[name]
+        if name != entry and sig != tree.Signature(("i32",), "i32"):
+            raise Unsupported("辅助函数签名应为 (i32) -> i32")
+        definitions.append(export_function(name, code, sig, constants, checked, entry))
+    document = {"version": 2 if checked else 1, "source": filename, "entry": entry,
+                "functions": definitions}
+    return Program(document, functions[entry], constants, functions)
+
+
+def export_function(name, code, sig, constants, checked, entry):
     if not code or code[-1].op != "return":
         raise Unsupported("需要在函数末尾返回一次")
     types = dict(enumerate(sig.params))
-    constants = set()
 
     def export(node):
         op, args = node.op, node.args
@@ -79,7 +92,11 @@ def bind(text, filename):
             out["condition"] = export(args[0])
             out["yes"] = [export(s) for s in args[1]]
             out["no"] = [export(s) for s in args[2]] if len(args) == 3 else []
-        elif op in ("<", ">", "outside", "discard", "return"):
+        elif checked and op == "invoke":
+            if name != entry or args[0] == entry:
+                raise Unsupported(f"第 {node.line} 行只允许从入口调用辅助函数")
+            out.update(callee=args[0], args=[export(v) for v in args[1:]])
+        elif op in ("<", ">", "outside", "discard", "return") or (checked and op == "+"):
             if op == "return" and node is not code[-1]:
                 raise Unsupported(f"第 {node.line} 行提前返回")
             out["args"] = [export(v) for v in args]
@@ -89,7 +106,5 @@ def bind(text, filename):
 
     body = [export(stmt) for stmt in code]
     decls = [{"id": i, "type": types[i]} for i in sorted(types)]
-    function = {"name": name, "params": decls[:len(sig.params)], "result": sig.result,
-                "declarations": decls, "body": body}
-    document = {"version": 1, "source": filename, "entry": name, "functions": [function]}
-    return Program(document, code, constants)
+    return {"name": name, "params": decls[:len(sig.params)], "result": sig.result,
+            "declarations": decls, "body": body}

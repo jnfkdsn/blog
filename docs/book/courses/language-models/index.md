@@ -12,7 +12,7 @@ import StudyMap from './StudyMap.vue'
 
 给定一句话的开头，模型怎样给下一项打分？从[八条天气短报](./text/probability.md)开始，我们会训练一套两层解码器，找出它答错新题的原因，再打开一份真实的 Qwen 检查点，把一次生成核对到每一层。
 
-**第 1–18 章是一门可以独立读完的基础课。** 懂条件概率、对数和矩阵乘法就能开始。想动手的读者可以从第一章起保留[自己的模型工程](./checkpoint/project.md)，也可以直接用[随书实验包](../../labs/index.md#language-models)。
+**第 1–18 章是一门可以独立读完的基础课。** 懂条件概率、对数和矩阵乘法就能开始。想动手的读者可以从第一章起保留[自己的模型工程](./checkpoint/project.md)，也可以直接用[随书实验包](../../../../examples/labs/index.md#language-models)。
 
 <span id="从语言建模到多模态交互"></span>
 

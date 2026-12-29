@@ -15,7 +15,7 @@ a = torch.tensor([[3., -2.]])
 b = a.repeat(2, 1)
 ```
 
-[实验的 `capture.py`](../../labs/index.md#principles) 在 PyTorch 2.7.1+cpu 上运行，保留了[实际输出](../../../../examples/compilation-principles/graphs/results/capture.txt)。我们关心四种捕获方式各自把 `if` 放到了哪里。这里的输入和结果都能用 32 位浮点数精确表示，不把上一节对任意整数的证明推广到浮点数。
+[实验的 `capture.py`](../../../../examples/labs/index.md#principles) 在 PyTorch 2.7.1+cpu 上运行，保留了[实际输出](../../../../examples/compilation-principles/graphs/results/capture.txt)。我们关心四种捕获方式各自把 `if` 放到了哪里。这里的输入和结果都能用 32 位浮点数精确表示，不把上一节对任意整数的证明推广到浮点数。
 
 ## FX 符号跟踪为何不能判定分支 {#当-python-要求一个真假值}
 

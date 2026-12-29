@@ -37,7 +37,7 @@ $$
 
 ## 从局部动作回到整个程序
 
-考虑[实验](../../../labs/index.md#semantics)的 `python3 types_lab.py beta`。`*` 在类型标注中表示积。为看清归约位置，把同一个函数记为 F。
+考虑[实验](../../../../../examples/labs/index.md#semantics)的 `python3 types_lab.py beta`。`*` 在类型标注中表示积。为看清归约位置，把同一个函数记为 F。
 
 ```text
 F = λp:Int * Bool. fst(p) + 1

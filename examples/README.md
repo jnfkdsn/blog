@@ -7,7 +7,7 @@
 完整项目可以从 [Toy Compiler 的源码路线](./traditional/README.md)和 [MLIR 的构造实验](./mlir/ir-construction/README.md)开始。准备自己写编译器，可选[传统编译独立工程](./traditional/workshop/README.md)或[基于 MLIR 的编译器构造与演进](./mlir/workshop/README.md)。按领域查阅时，可先看 [Triton](./triton/README.md)、[硬件](./hardware/README.md)、[Inductor](./pytorch-compiler/inductor/README.md)或 [TVM](./tvm/README.md) 的实验索引。跨课程使用的[模型](./shared/models/mini_decoder.py)随相应下载包提供。
 
 
-[按课下载实验包](https://jnfkdsn.github.io/blog/book/labs/) · [教学编译器项目](https://jnfkdsn.github.io/blog/book/labs/traditional.html) · [编译产物对读](../docs/book/labs/artifacts.md) · [返回教材](../README.md)
+[按课下载实验包](./labs/index.md) · [教学编译器项目](./traditional/workshop/labs/01-project.md) · [编译产物对读](./labs/artifacts.md) · [返回教材](../README.md)
 
 想做一项实验，先选下表中的问题。**进入第二列第一个链接指向的目录，再运行命令。** 第一项实验的依赖尽量少，其余步骤有各自的工具版本。网站提供按课解压的 ZIP，已经带上所需的同仓库文件。每次解压到新目录，保留 `examples/` 下的相对位置。
 
@@ -62,7 +62,7 @@
 | 解码与完整前缀重算 | [工作负载](./workloads/decoder/) · [逐步结果](./workloads/decoder/results/trace.json) | `python3 generate.py` |
 | 训练与生成 | [小模型生成](./language-models/generation/) · [Transformer](./language-models/transformer/) | `python3 copying.py` |
 | 分组查询注意力（GQA） | [模型核对](./language-models/checkpoint/) · [分组与梯度](./language-models/checkpoint/results/groups.txt) | `python3 groups.py` 无需下载模型权重 |
-| 从绑定树独立生成 MLIR，接入自己的 Pass | [基于 MLIR 的编译器构造与演进](./mlir/workshop/) | `python3 check.py --source` |
+| 自行构造 MLIR 编译器，从绑定树到跨函数交付与检查消除 | [基于 MLIR 的编译器构造与演进](./mlir/workshop/) | `python3 check.py --source` |
 | 两种控制流表示 | [MLIR 20.1.8](./mlir/ir-construction/) · [转换结果](./mlir/ir-construction/results/choose-cf.mlir) | `mlir-opt results/choose.mlir --convert-scf-to-cf` |
 | 加零改写与分析失效 | [MLIR 第 9–14 章](./mlir/scalar-compiler/) · [匹配记录](./mlir/scalar-compiler/results/pipeline.txt) | `mlir-opt inputs/twice.mlir --canonicalize` |
 | 方言与范围保证 | [MLIR 第 15–21 章](./mlir/scalar-compiler/dialect/) · [三种模型](./mlir/scalar-compiler/dialect/results/comparisons.txt) | `python3 check.py` |
@@ -93,7 +93,7 @@
 
 ## 从复现到自己的实验
 
-[教学编译器项目](../docs/book/labs/traditional.md)列出 11 个实现目标。独立包覆盖 11 项。可直接用[优化输入](./traditional/workshop/REWRITE.md)或[机器指令与宿主](./traditional/workshop/MACHINE.md)起步。保留前端四组输入，再[把自己导出的图交给分析和 SSA](./traditional/workshop/BRIDGE.md)，也可以只拿教学图做其中一项。另有三次阶段实践，分别[扩展前端](../docs/book/courses/traditional-compiler/project/first-compiler.md)、[写一项优化](../docs/book/courses/traditional-compiler/project/optimizer.md)和[交付目标文件](../docs/book/courses/traditional-compiler/project/delivery.md)。
+[教学编译器项目](./traditional/workshop/labs/01-project.md)列出 11 个实现目标。独立包覆盖 11 项。可直接用[优化输入](./traditional/workshop/REWRITE.md)或[机器指令与宿主](./traditional/workshop/MACHINE.md)起步。保留前端四组输入，再[把自己导出的图交给分析和 SSA](./traditional/workshop/BRIDGE.md)，也可以只拿教学图做其中一项。另有三次阶段实践，分别[扩展前端](../docs/book/courses/traditional-compiler/project/first-compiler.md)、[写一项优化](../docs/book/courses/traditional-compiler/project/optimizer.md)和[交付目标文件](../docs/book/courses/traditional-compiler/project/delivery.md)。
 
 做比较时，先固定输入和必须保留的行为。比如给两个数组参数传入同一块存储，先写出预期的调用次序、返回值和最终数组，再开关一次优化。用 `runs/` 保存新发现，`results/` 保留原始对照。若要讨论性能，再固定设备、形状与测量窗口，保留多次采样和可能改变结论的输入。
 

@@ -389,7 +389,7 @@ pageClass: compact-tables book-catalog
 
 | 想追踪的过程 | 可以接着读 |
 |---|---|
-| 如何从一层模型走到 GPU 内核 | [大模型推理算子与 GPU 优化](../courses/inference-kernels/index.md)从[真实解码](../courses/inference-kernels/gpu/decode.md)进入线程、访存、归约和性能测量。可以用[配套实验](../labs/index.md#inference-kernels)核对分工与预测 |
+| 如何从一层模型走到 GPU 内核 | [大模型推理算子与 GPU 优化](../courses/inference-kernels/index.md)从[真实解码](../courses/inference-kernels/gpu/decode.md)进入线程、访存、归约和性能测量。可以用[配套实验](../../../examples/labs/index.md#inference-kernels)核对分工与预测 |
 | 下一轮还能复用哪些程序 | [推理图编译与运行时执行](../courses/inference-optimization/index.md)从[两轮模型调用](../courses/inference-optimization/entry/rows.md)追到缓存更新与流间依赖，再考察图分段、特化、算子计划和重放 |
 | 一个副本如何用上多张卡 | **分布式推理系统**从权重切分和逐卡显存追到专家通信、长上下文和阶段交接 |
 | 一条请求如何从调度走到返回 | [vLLM 推理引擎与编译实现](../courses/vllm/index.md)沿[一次生成](../courses/vllm/entry/engine.md)追到核心与执行器，再比较[进程与分批](../courses/vllm/entry/advance.md)、[取消与重试](../courses/vllm/entry/abort.md)。随后研究[分块预填充](../courses/vllm/schedule/chunk.md)、[前缀复用](../courses/vllm/schedule/lookup.md)与[抢占恢复](../courses/vllm/schedule/resume.md)。沿 [Model Runner V2](../courses/vllm/runner/state.md) 追到 [Qwen3 前向](../courses/vllm/runner/head.md)、[采样](../courses/vllm/runner/valid.md)与[混批数值差异](../courses/vllm/runner/neighbors.md)。另有 [nano-vLLM 笔记](../../notes/inference/nanovllm.md)可供入门 |

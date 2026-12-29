@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import '../courses/inference-systems/recovery/trace.css'
+import '../../../book/courses/inference-systems/recovery/trace.css'
 const mode = ref(0)
 const short = ref(false)
 const cut = ref(false)

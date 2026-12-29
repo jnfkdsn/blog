@@ -35,7 +35,7 @@ fn decide(c: bool, x: i32) -> i32 {
 
 ## 先编译一次 decide.toy
 
-下载[整套 MLIR 实验](../../../labs/index.md#mlir)，解压后进入 `examples/mlir/scalar-compiler/conversion`。按[工程手册](../../../../../examples/mlir/scalar-compiler/conversion/README.md)设好 LLVM/MLIR 20.1.8 的构建目录。第一次运行需要构建工具，已经完成前几节转换实验的读者可直接执行最后一行。
+下载[整套 MLIR 实验](../../../../../examples/labs/index.md#mlir)，解压后进入 `examples/mlir/scalar-compiler/conversion`。按[工程手册](../../../../../examples/mlir/scalar-compiler/conversion/README.md)设好 LLVM/MLIR 20.1.8 的构建目录。第一次运行需要构建工具，已经完成前几节转换实验的读者可直接执行最后一行。
 
 ```sh
 export LLVM=/absolute/path/to/llvm-build

@@ -16,8 +16,17 @@ def rewrite(source, destination):
                     "--verify-each", "-o", destination], check=True)
 
 
+def checked(document, output_dir, stage, mode):
+    # For "dialect" return {"artifact": "program.mlir"}.
+    # For "scalar" keep an IR checkpoint and return both paths.
+    raise NotImplementedError(f"请实现 v2 {stage}{' ' + mode if mode else ''}，入口为 {document['entry']}")
+
+
 def main():
     request = json.load(sys.stdin)
+    if request["version"] == 2 and request["stage"] in ("dialect", "scalar"):
+        tree = json.loads(Path(request["input"]).read_text(encoding="utf-8"))
+        return checked(tree, Path(request["output_dir"]), request["stage"], request.get("mode"))
     if request["version"] != 1:
         raise ValueError("unknown protocol")
     src = Path(request["input"])

@@ -39,7 +39,7 @@ keywords: 结课实践、稳定筛选、输出生存期、容量不足、重试�
 
 ## 接入调用者并检查结果的有效期 {#接到可执行的调用者上}
 
-从[实验中心](../../labs/index.md#principles)下载工程，从解压后的 `principles` 目录进入 `examples/compilation-principles/selection`。在自己的副本里完成 [`submission.py`](../../../../examples/compilation-principles/selection/submission.py) 的 `Session`，接入[调用者](../../../../examples/compilation-principles/selection/caller.py)。只需 Python 标准库。
+从[实验中心](../../../../examples/labs/index.md#principles)下载工程，从解压后的 `principles` 目录进入 `examples/compilation-principles/selection`。在自己的副本里完成 [`submission.py`](../../../../examples/compilation-principles/selection/submission.py) 的 `Session`，接入[调用者](../../../../examples/compilation-principles/selection/caller.py)。只需 Python 标准库。
 
 ```sh
 python3 caller.py --preview
@@ -50,7 +50,7 @@ python3 caller.py
 
 `locate` 和查询空闲数的 `free` 都是只读操作。假如 `select` 已经报告成功，记录却要等第一次 `locate` 才写入，调用者读到的三元组可能完全正确，交付时刻却已经错了。验收程序会在更新结束后记下各槽指向的对象，在每次查询返回时立即比对。一次查询中改动后又恢复的内容，靠这两次观察就发现不了。
 
-[接口与测试边界](../../labs/principles.md#batches)还说明了容量的计算方法和怎样换一批请求检验设计。
+[接口与测试边界](../../../../examples/compilation-principles/labs/practice.md#batches)还说明了容量的计算方法和怎样换一批请求检验设计。
 
 ## 如何验证容量与生命周期约束 {#怎样判断已经完成}
 

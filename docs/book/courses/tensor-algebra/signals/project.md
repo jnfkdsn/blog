@@ -32,7 +32,7 @@ $$
 
 ## 交付三个可以调用的函数
 
-使用[实验包](../../../labs/index.md#tensor-algebra)中 `examples/tensor-algebra/algebras` 的[接口说明](../../../../../examples/tensor-algebra/algebras/README.md)。另建自己的 Python 文件，实现以下函数。每次只返回一份张量。
+使用[实验包](../../../../../examples/labs/index.md#tensor-algebra)中 `examples/tensor-algebra/algebras` 的[接口说明](../../../../../examples/tensor-algebra/algebras/README.md)。另建自己的 Python 文件，实现以下函数。每次只返回一份张量。
 
 ```python
 correlate(x, y, delays)

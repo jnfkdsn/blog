@@ -44,7 +44,7 @@ import '../analysis-tables.css'
 
 ## 编译阶段与执行阶段分开核对
 
-在[完整实验包](../../../labs/index.md#program-analysis)的 `examples/program-analysis/project` 下运行 `python3 replay.py`。[核对程序](../../../../../examples/program-analysis/project/replay.py)先在同一会话按顺序编译两个版本，再为当前源码创建一份全新的分析器。比较区间、提取出的现场、干扰判断、改写决定和生成代码。这里计算顺序固定，能直接比较数据结构。
+在[完整实验包](../../../../../examples/labs/index.md#program-analysis)的 `examples/program-analysis/project` 下运行 `python3 replay.py`。[核对程序](../../../../../examples/program-analysis/project/replay.py)先在同一会话按顺序编译两个版本，再为当前源码创建一份全新的分析器。比较区间、提取出的现场、干扰判断、改写决定和生成代码。这里计算顺序固定，能直接比较数据结构。
 
 这能发现缓存没有失效，却发现不了两条路线共同使用了一条错误规则。接着把同一输入交给四种执行。
 

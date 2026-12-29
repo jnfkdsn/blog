@@ -6,6 +6,8 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { createMarkdownRenderer } from 'vitepress'
 import { buildDirectory, readBook, writeAliases } from './book.mjs'
+import { labPages, labRoutes } from './lab-pages.mjs'
+import labPaths from '../docs/[lab].paths.mjs'
 import { directReadings, filterDirectory, directoryQuery, outlineScore } from '../docs/.vitepress/theme/directory.mjs'
 import { tokenize } from './search.mjs'
 import { buildReadingOrder } from './reading-order.mjs'
@@ -716,12 +718,17 @@ test('published aliases cannot overwrite an article or point outside the book', 
 test('lab downloads stay separate from the reading order and have one manifest', () => {
   const labs = JSON.parse(readFileSync(join(docs, '../scripts/labs.json'), 'utf8'))
   const { catalog, sidebar, pages } = readBook(docs)
-  const sources = sidebar['/book/labs/'][0].items.map(entry => {
-    const file = entry.link.replace(/^\//, '').replace(/\/$/, '/index.md').replace(/\.html$/, '.md')
-    assert(!pages.has(file))
-    return readFileSync(join(docs, file), 'utf8')
-  })
-  const names = sources.flatMap(source => [...source.matchAll(/<LabEntry name="([^"]+)"/g)].map(m => m[1]))
+  const sources = labPaths.paths()
+  assert.equal(labPages.length, labRoutes.size)
+  assert.equal(new Set(labRoutes.values()).size, labPages.length)
+  assert.deepEqual(sidebar['/book/labs/'][0].items.map(item => item.link),
+    sources.map(({ params }) => '/' + params.lab.replace(/\/index$/, '/') +
+      (params.lab.endsWith('/index') ? '' : '.html')))
+  for (const { params, content } of sources) {
+    assert(!pages.has(params.lab + '.md'))
+    assert.match(content, /^# .+/m)
+  }
+  const names = sources.flatMap(({ content }) => [...content.matchAll(/<LabEntry name="([^"]+)"/g)].map(m => m[1]))
   assert.deepEqual([...new Set(names)].sort(), Object.keys(labs).sort())
   for (const { slug } of catalog) {
     assert(sidebar['/book/courses/' + slug + '/'].some(

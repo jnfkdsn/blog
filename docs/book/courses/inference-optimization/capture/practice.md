@@ -44,4 +44,4 @@ pageClass: compact-tables
 - 停止掩码在图里算出来，主机决定下一轮名单时就不会等待 GPU。标出停止掩码的生产者和第一个需要知道其值的消费者。
 - 只要附加评分和停止决定都对，就可以跳过未参与投影的位置的缓存写入。给出具体的后继查询，说明它能区分哪些更新错误。再找一种这次查询检验不出的错误。
 
-若做实际捕获，保留交给后端的图、每次调用执行了哪张图和检查失败的证据。只做纸面分析时，可以从[实验包](../../../labs/index.md#inference-optimization)的 `examples/inference-optimization` 运行 `python3 capture/report.py 4 --fx` 和 `python3 capture/report.py 7 --fx` 查阅已有记录。区分借用记录说明的机制和自己为新接口作出的预测。
+若做实际捕获，保留交给后端的图、每次调用执行了哪张图和检查失败的证据。只做纸面分析时，可以从[实验包](../../../../../examples/labs/index.md#inference-optimization)的 `examples/inference-optimization` 运行 `python3 capture/report.py 4 --fx` 和 `python3 capture/report.py 7 --fx` 查阅已有记录。区分借用记录说明的机制和自己为新接口作出的预测。

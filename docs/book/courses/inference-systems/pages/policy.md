@@ -46,7 +46,7 @@ pageClass: compact-tables
 
 ## 改变访问顺序，旧的热门内容会留下多久
 
-在[读者工程](../../../labs/index.md#inference)里运行
+在[读者工程](../../../../../examples/labs/index.md#inference)里运行
 
 ```bash
 python3 pages.py \

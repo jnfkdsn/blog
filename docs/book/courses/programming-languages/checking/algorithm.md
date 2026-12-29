@@ -50,7 +50,7 @@ typeOf(Γ, if c then p else q):
 
 右侧函数的参数标注与要求相符。检查 `zero(n)` 却得到 `Bool`，因此右侧合成出的类型为 `Int → Bool`。失败的是**外层应用的第二个前提**。判零本身完全合法。把它误报为“这里不能判零”，会误导读者去修一个本来正确的局部表达式。
 
-在[语义实验](../../../labs/index.md#semantics)的工程目录运行这段代码。`synth` 对应上面的 `typeOf`，`arrow` 构造箭头类型。
+在[语义实验](../../../../../examples/labs/index.md#semantics)的工程目录运行这段代码。`synth` 对应上面的 `typeOf`，`arrow` 构造箭头类型。
 
 ```python
 from core.terms import app, var, zero

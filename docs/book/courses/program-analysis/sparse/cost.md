@@ -10,7 +10,7 @@ keywords: 稀疏求解、工作量、稠密扫描、常量传播、FIFO、LIFO�
 
 ## 先固定所有边，检查省掉的环境
 
-从[实验中心](../../../labs/index.md#program-analysis)取整包，进入 `examples/program-analysis/sparse`，运行 `python3 lab.py propagate`。第一项对照用的是 [`route`](../../../../../examples/traditional/programs/scalar.toy)。把它的循环和退出分支稍作展开，图上有这么一段。
+从[实验中心](../../../../../examples/labs/index.md#program-analysis)取整包，进入 `examples/program-analysis/sparse`，运行 `python3 lab.py propagate`。第一项对照用的是 [`route`](../../../../../examples/traditional/programs/scalar.toy)。把它的循环和退出分支稍作展开，图上有这么一段。
 
 ```text
 A:   k = 2 + 3

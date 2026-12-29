@@ -24,7 +24,7 @@ import EdgeCheck from './EdgeCheck.vue'
 
 ## 让检查与生成分开运行
 
-下载[实验包](../../../labs/index.md#program-analysis)，进入 `examples/program-analysis/abstract`。先看 [true.json](../../../../../examples/program-analysis/abstract/inputs/true.json)，再用单独的程序读取它。
+下载[实验包](../../../../../examples/labs/index.md#program-analysis)，进入 `examples/program-analysis/abstract`。先看 [true.json](../../../../../examples/program-analysis/abstract/inputs/true.json)，再用单独的程序读取它。
 
 ```sh
 python3 checker.py inputs/true.json

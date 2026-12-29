@@ -33,7 +33,7 @@ import Nsight from './Nsight.vue'
 
 <Survey />
 
-也可以在[读者工程](../../../labs/index.md#inference-kernels)里运行 `python3 survey.py`。加 `--longest` 按调用耗时排序，加 `--id 203` 查看一对记录，加 `--range outside` 只看没有落入主机标记的调用。表格和程序都保留了采集窗口内记录到的全部 CUDA API、内核、拷贝和两段 NVTX 标记，省去主机名、绝对时间和很长的模板参数。窗口在预热后才打开，看不到创建上下文和分配输入的成本。
+也可以在[读者工程](../../../../../examples/labs/index.md#inference-kernels)里运行 `python3 survey.py`。加 `--longest` 按调用耗时排序，加 `--id 203` 查看一对记录，加 `--range outside` 只看没有落入主机标记的调用。表格和程序都保留了采集窗口内记录到的全部 CUDA API、内核、拷贝和两段 NVTX 标记，省去主机名、绝对时间和很长的模板参数。窗口在预热后才打开，看不到创建上下文和分配输入的成本。
 
 ::: details 展开对照程序和记录，检查自己划出的范围
 

@@ -52,6 +52,6 @@ edge(u, v)   若该边首次出现，登记它
 
 ## 从程序到可复现的漏报
 
-下载[程序分析实验包](../../../labs/index.md#program-analysis)，在 `examples/program-analysis/memory` 下运行 `python3 lab.py pointers`。看输出里 `late` 后面的 `edge a -> x old=['b']`，下一行才是新事实 `fact x -> &b`。`no replay` 关闭旧集合补传，x 行消失。
+下载[程序分析实验包](../../../../../examples/labs/index.md#program-analysis)，在 `examples/program-analysis/memory` 下运行 `python3 lab.py pointers`。看输出里 `late` 后面的 `edge a -> x old=['b']`，下一行才是新事实 `fact x -> &b`。`no replay` 关闭旧集合补传，x 行消失。
 
 [实现](../../../../../examples/program-analysis/memory/inclusion.py)先登记所有间接操作，再给取址事实排队。若反过来，允许间接操作也在求解中途才登记，就还需在登记时检查指针**已有**的目标。这和刚才的错误遵循同一个推理。无论把哪类信息改为按需发现，都要把依赖它的推理重新检查一遍。

@@ -1,6 +1,7 @@
 // The blog builds from published Markdown alone, without the author's workspace.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, posix } from 'node:path'
+import { labPages } from './lab-pages.mjs'
 
 const item = (file, text) => ({ text, link: '/' + file.replace(/\/index\.md$/, '/').replace(/\.md$/, '.html') })
 const title = (file, source) => {
@@ -21,16 +22,9 @@ export function readBook(docs) {
   const shelf = { text: '教材', items: [
     item('book/courses/index.md', '课程目录'), item('book/index.md', '学习路线'),
   ] }
-  const labs = { text: '实验中心', items: [
-    item('book/labs/index.md', '按课程选实验'),
-    item('book/labs/traditional.md', '教学编译器项目'),
-    item('book/labs/graph.md', '从自己的控制流图到 SSA'),
-    item('book/labs/delivery.md', '从 SSA 到可以调用的目标文件'),
-    item('book/labs/mlir.md', 'MLIR 实验 1 · 从绑定树到原生调用'),
-    item('book/labs/mlir-pass.md', 'MLIR 实验 2 · 条件赋值的识别与改写'),
-    item('book/labs/artifacts.md', '编译产物对读'),
-  ] }
-  const hasLabs = existsSync(join(docs, 'book/labs/index.md'))
+  const labs = { text: '实验中心', items: labPages.map(
+    ({ slug, title }) => item('book/labs/' + slug + '.md', title)) }
+  const hasLabs = existsSync(join(docs, '../examples/labs/index.md'))
   if (hasLabs) shelf.items.push(item('book/labs/index.md', '实验中心'))
   const common = shelf.items.slice()
   for (const slug of dirs('book/courses')) {

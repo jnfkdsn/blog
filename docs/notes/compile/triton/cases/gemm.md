@@ -370,7 +370,7 @@ barrier 比例此时还下降了。这符合“更多活跃周期耗在另一种
 
 ## 7. 实验与局部修改
 
-从[实验中心](../../../../book/labs/index.md#gemm)下载实验包，进入 `examples/triton/gemm_pipeline`。先用 `python3 compare.py` 定位两份 TTGIR 中的异步搬运。重新编译、重放中间变换与运行设备各需要什么，见[实验手册](../../../../../examples/triton/gemm_pipeline/README.md)。若已有匹配的 GPU 环境，可以运行数值检查和计时。
+从[实验中心](../../../../../examples/labs/index.md#gemm)下载实验包，进入 `examples/triton/gemm_pipeline`。先用 `python3 compare.py` 定位两份 TTGIR 中的异步搬运。重新编译、重放中间变换与运行设备各需要什么，见[实验手册](../../../../../examples/triton/gemm_pipeline/README.md)。若已有匹配的 GPU 环境，可以运行数值检查和计时。
 
 ```bash
 python3 observe.py --check --bench --out ../runs/gemm-checked

@@ -58,7 +58,7 @@ $$
 (d\to d)\to(d\to d).
 $$
 
-d 仍可自由选择。若希望直接复核，在[实验目录](../../../labs/index.md#semantics)运行 `python3 types_lab.py twice`。日志里的 `bind` 只写新发现的绑定，图里显示的是每次复合后的**完整代换**。
+d 仍可自由选择。若希望直接复核，在[实验目录](../../../../../examples/labs/index.md#semantics)运行 `python3 types_lab.py twice`。日志里的 `bind` 只写新发现的绑定，图里显示的是每次复合后的**完整代换**。
 
 ## 有限类型树上的合一算法
 

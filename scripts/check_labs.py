@@ -1,6 +1,7 @@
 """Test the downloaded labs in isolation after node scripts/publish-examples.mjs."""
 import argparse
 import json
+import posixpath
 from pathlib import Path
 import re
 import shlex
@@ -9,7 +10,7 @@ import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
-from package_labs import ENV, LABS, PUBLIC, ROOT, lab_entries, published_files
+from package_labs import ENV, LABS, PAGES, PUBLIC, ROOT, lab_entries, published_files
 
 
 def require(value, message):
@@ -42,6 +43,15 @@ def verify_archive(key, lab, tmp):
         if key == "gemm":
             require(not any("/software_pipeline/" in path or "/register_pressure/" in path
                             for path in names), "GEMM imported a second experiment")
+        for page in PAGES:
+            if page.get("pack") == key:
+                path = "examples/" + page["source"]
+                require(key + "/" + path in names and path in archive.read(names[0]).decode(), path)
+                guide = archive.read(key + "/" + path).decode()
+                require("<!--@include:" not in guide and "<script setup>" not in guide, path)
+                for href in re.findall(r"\]\((\.\.?/[^)#?\n]+)", guide):
+                    dest = posixpath.normpath(posixpath.join(posixpath.dirname(path), href))
+                    require(key + "/" + dest in names, f"{path}: missing {dest}")
         archive.extractall(tmp)
         intro = (Path(tmp) / names[0]).read_text(encoding="utf-8")
         first = ENV["labs"][key][0]
@@ -144,6 +154,7 @@ def traditional(folder, native):
 def workshop(folder, output):
     starter = {"starter/main.py", "fixtures/cases.py", "fixtures/__init__.py", "check.py", "README.md",
                "BRIDGE.md", "bridge.py", "checker/__init__.py", "checker/graph.py", "checker/verify.py"}
+    starter.update({"labs/01-project.md", "labs/02-graph.md", "labs/03-delivery.md"})
     names = {"branch", "shadow", "count", "nested", "cascade", "self", "swap"}
     starter.update({"REWRITE.md", "MACHINE.md", "finish.py", "host/host.c", "host/caller.s"})
     starter.update(f"checker/{x}.py" for x in ("ir", "observe", "locations", "native"))
@@ -352,7 +363,7 @@ def main():
                         not (folder.parent / "ir-construction/src/from_tree.cpp").exists() and
                         not (examples / "traditional/toycc/ir").exists(),
                         "MLIR workshop needs the front end and runtime only")
-                run(folder, "python3", "-m", "unittest", "test_workshop")
+                run(folder, "python3", "-m", "unittest", "test_workshop", "test_checked")
             elif key == "workshop":
                 workshop(folder, output)
             elif key == "mlir":

@@ -9,7 +9,7 @@ pageClass: compact-tables
 
 两条请求共享一段很长的提示，随后使用不同的私有历史。有人提议将公共部分只读一次，另有人建议保留各自独立的窗口内核。请自己选一项能改变实际执行的设计，做出可运行的实现，说明它在哪些输入上适合使用。
 
-可以从普通 Python 的双精度计算起步。请为新方案保留独立入口，先不要改已有的参照。建议从[本课实验](../../../labs/index.md#inference-kernels)解压后的 `examples/inference-kernels/attention` 目录运行 `python read.py`，确认能看到已公布的分段和页表记录。对独立输入的答案，本节不作预设。
+可以从普通 Python 的双精度计算起步。请为新方案保留独立入口，先不要改已有的参照。建议从[本课实验](../../../../../examples/labs/index.md#inference-kernels)解压后的 `examples/inference-kernels/attention` 目录运行 `python read.py`，确认能看到已公布的分段和页表记录。对独立输入的答案，本节不作预设。
 
 ## 先构造一批能辨认错误的键值
 

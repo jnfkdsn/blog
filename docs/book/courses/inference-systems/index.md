@@ -49,16 +49,16 @@ import InferenceMap from './InferenceMap.vue'
 
 ## 边读边跑
 
-[下载参考工程](../../labs/index.md#inference)后，只用 Python 标准库就可以重放请求、分配页和重算概率树。用 CPU PyTorch 运行两层模型，可以核对每次提交的键和值。工程还提供真实模型的设备记录，重采数据时再准备权重和 GPU。
+[下载参考工程](../../../../examples/labs/index.md#inference)后，只用 Python 标准库就可以重放请求、分配页和重算概率树。用 CPU PyTorch 运行两层模型，可以核对每次提交的键和值。工程还提供真实模型的设备记录，重采数据时再准备权重和 GPU。
 
-[结课独立研究](../../labs/inference-research.md)从一次采样怎样改变另一条请求的等待开始。可以带着自己的问题进入，用新的输入检验结论。
+[结课独立研究](../../../../examples/inference-systems/research/practice.md)从一次采样怎样改变另一条请求的等待开始。可以带着自己的问题进入，用新的输入检验结论。
 
 <details>
 <summary>按章节查找实验、命令和设备要求</summary>
 
 读过[模型课第 18 章](../language-models/checkpoint/continuation.md)的读者会认出同一条 Qwen 请求。这里先问哪些工作由用户的输出要求决定，再看请求如何共用模型。第 3 章开头换用两层模型，方便画出每个位置。第 4 章用这套小模型解释执行顺序，最后回到真实的 vLLM 记录。
 
-[参考工程](../../labs/index.md#inference)随章推进。只用 Python 就能重放一条真实请求。在 CPU 上运行两层模型，能够从三行输入一直追到取消时最后一次读取历史。需要验证真实权重时，再下载固定版本的 Qwen。这里用短序列查计算和交付的正确性，图里的教学时钟不代表设备性能。
+[参考工程](../../../../examples/labs/index.md#inference)随章推进。只用 Python 就能重放一条真实请求。在 CPU 上运行两层模型，能够从三行输入一直追到取消时最后一次读取历史。需要验证真实权重时，再下载固定版本的 Qwen。这里用短序列查计算和交付的正确性，图里的教学时钟不代表设备性能。
 
 第 5 章从这份记录还原形状。第 6、7 章转到 Qwen3-1.7B，在单张显卡上测量完整前向。没有 GPU 也可以在同一个实验包中运行 `python3 costs.py` 和 `python3 timings.py`，分别复算矩阵工作量和采样结果。
 
@@ -70,7 +70,7 @@ import InferenceMap from './InferenceMap.vue'
 
 第 16 章有两条相连的阅读路线。前三篇从[内存压力下的抢占](./schedule/preempt.md)推到[请求完成的保证](./schedule/safety.md)。后四篇从[单机推理引擎的实现](./schedule/engine.md)走到[持续负载下的验证](./schedule/load.md)。熟悉 KV Cache 的读者也可以从代码进入，遇到页回收和输出序号的问题再回查推演。
 
-第 17–20 章的[实验](../../labs/index.md#inference)中，`python3 online_lab.py` 重放未知长度与租户回归，`python3 intervals.py` 对齐预测和实测中同一个输出的交付。另用 CPU PyTorch 运行 `python3 layered.py`，核对两层解码器和六层 MoE 的分组执行。
+第 17–20 章的[实验](../../../../examples/labs/index.md#inference)中，`python3 online_lab.py` 重放未知长度与租户回归，`python3 intervals.py` 对齐预测和实测中同一个输出的交付。另用 CPU PyTorch 运行 `python3 layered.py`，核对两层解码器和六层 MoE 的分组执行。
 
 第 21、22 章沿用 Qwen3 的前向，替换每层读取历史的方式。只用标准库就能运行 `python3 state/selection.py`，对比 48 个头的选页结果。`python3 state/competition.py` 重新调用调度器，检验压缩若能多腾出一页，[第 152 轮谁会得到它](./state/cost.md#第-152-轮量化省出一页-请求-11-就能追加吗)。
 
@@ -88,7 +88,7 @@ import InferenceMap from './InferenceMap.vue'
 
 第 50–51 章的[跨模型实验](../../../../examples/inference-systems/transfer/README.md)把配置、校准和实际记录分开提供。只用标准库就能检查时间预测，复算路由、向量检索与视觉状态，再改变去噪步长和交付期限。
 
-想自己接手其中一段，可以单独下载[混批取行练习](../../labs/index.md#inference-rows)。不到一页的输入约定就能把你的实现接回两种模型。
+想自己接手其中一段，可以单独下载[混批取行练习](../../../../examples/labs/index.md#inference-rows)。不到一页的输入约定就能把你的实现接回两种模型。
 
 [综合实验](../../../../examples/inference-systems/research/README.md)把不同专题里的程序接在一起。运行 `python3 research/joint.py` 比较验证预算和实际预留，`python3 research/drift.py` 穷举四位数的完整分布，`python3 research/release.py` 改变生成长度和页的释放时间。
 

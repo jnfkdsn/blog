@@ -54,4 +54,4 @@ $$
 
 注意 SSA 本身只保证一个名字有一个定义。指向可变存储的句柄也可以只定义一次，而同一地址两次读出的数完全不同。这里从 `%x` 仍然读到 12，依据是 [Tensor 方言的操作语义](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Dialect/Tensor/IR/TensorOps.td#L785-L827)。
 
-[实验包](../../../labs/index.md#mlir)里的[第一组执行记录](../../../../../examples/mlir/tensor-compiler/structured/results/elements.txt)首行是 `[12, 99, 2]`。下一节把一个坐标换成一组坐标。要得到同样精确的更新规则，先得说清切片里的第 $q$ 个元素在原表的什么位置。
+[实验包](../../../../../examples/labs/index.md#mlir)里的[第一组执行记录](../../../../../examples/mlir/tensor-compiler/structured/results/elements.txt)首行是 `[12, 99, 2]`。下一节把一个坐标换成一组坐标。要得到同样精确的更新规则，先得说清切片里的第 $q$ 个元素在原表的什么位置。

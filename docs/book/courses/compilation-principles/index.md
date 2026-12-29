@@ -10,7 +10,7 @@ description: 把模型变成可反复调用的程序，沿计算图、循环和�
 
 这门课研究编译器怎样从模型的含义推导出一份可调用的程序，以及怎样判断它在哪些条件下可以安全使用。学过函数、循环和二维数组就能开始。
 
-[从第一章读起](./layer.md) · [按能力选一项独立实践](#practice) · [下载配套实验](../../labs/index.md#principles)
+[从第一章读起](./layer.md) · [按能力选一项独立实践](#practice) · [下载配套实验](../../../../examples/labs/index.md#principles)
 
 **第 1–3 章**从一个全连接层开始，亲手生成它的计算程序。让调用者多取一份分数，沿[计算图的使用关系](./values.md)检查哪些值要保留、哪些操作不能调换次序。接着从 Python 程序捕获计算图，找出[复用这张图所需的条件](./guards.md)。
 
@@ -211,36 +211,36 @@ description: 把模型变成可反复调用的程序，沿计算图、循环和�
 
 读完实现之后，可以自己改动一套编译器，也可以从调用者的要求出发，设计一套新的实现。
 
-**扩展编译器。** 第 17 章的编译器能识别图中的每个计算节点，却不支持[同时交付差值和行最大值](../../labs/principles.md#peak)。让它能编译并执行这张图，给出生成的循环、选择它的理由和一次必须回退的调用记录。
+**扩展编译器。** 第 17 章的编译器能识别图中的每个计算节点，却不支持[同时交付差值和行最大值](../../../../examples/compilation-principles/labs/practice.md#peak)。让它能编译并执行这张图，给出生成的循环、选择它的理由和一次必须回退的调用记录。
 
 **设计一个可反复调用的程序。** 在第 19 章的[多批筛选](./delivery-project.md)中，调用者要在固定容量的输出区内同时保留两批结果。自己决定如何存放和释放记录，说明为什么一次请求失败后，之前的结果仍然有效。
 
 也可以在读完某一章后，只检验下面的一项能力。
 
-- [第 3 章 · 从一张图判断能否换批量](../../labs/principles.md#trace)
+- [第 3 章 · 从一张图判断能否换批量](../../../../examples/compilation-principles/labs/practice.md#trace)
 
   说清哪些结论来自图，哪些还需要源程序或调用条件作证。
 
-- [第 7 章 · 审查转置后的偏置消去](../../labs/principles.md#transpose)
+- [第 7 章 · 审查转置后的偏置消去](../../../../examples/compilation-principles/labs/practice.md#transpose)
 
   把下标推导和舍入条件写成能接受或拒绝改写的检查程序。
 
-- [第 9 章 · 给带旁路的图安排调用](../../labs/principles.md#branch)
+- [第 9 章 · 给带旁路的图安排调用](../../../../examples/compilation-principles/labs/practice.md#branch)
 
   判断一个分组能否执行，再比较保留定义与复制计算的两份程序。
 
-- [第 12 章 · 用分段取得的分数生成两种结果](../../labs/principles.md#segments)
+- [第 12 章 · 用分段取得的分数生成两种结果](../../../../examples/compilation-principles/labs/practice.md#segments)
 
   在同一份存储限制下，分别按调用次数和求值次数选择调度。
 
-- [第 15 章 · 为两个只读窗口安排等待](../../labs/principles.md#windows)
+- [第 15 章 · 为两个只读窗口安排等待](../../../../examples/compilation-principles/labs/practice.md#windows)
 
   由读取范围推出哪些写入可以先开始，找出过早覆盖的反例。
 
-- [第 17 章 · 让两个服务共用一份暂存区](../../labs/principles.md#scratch)
+- [第 17 章 · 让两个服务共用一份暂存区](../../../../examples/compilation-principles/labs/practice.md#scratch)
 
   预测哪种请求次序值得保留副本，再用留出的请求检验预测。
 
-[全部题面与实验条件](../../labs/principles.md) · [按概念检索课程](../../compiler/curriculum.md#course-compilation-principles)
+[全部题面与实验条件](../../../../examples/compilation-principles/labs/practice.md) · [按概念检索课程](../../compiler/curriculum.md#course-compilation-principles)
 
 如果想对照一套实际的编译系统，可以从 [TVM 中的一次执行](../../../notes/compile/tvm/01_execution.md)读起，或直接比较[两套系统怎样交回同一组结果](../../../notes/compile/compiler_comparison.md#三种返回方式对照)。

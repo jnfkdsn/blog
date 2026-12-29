@@ -12,7 +12,7 @@ pageClass: compact-tables mlir-kernels
 
 ## 先拿到一份可信的对照
 
-从 [MLIR 实验包](../../../labs/index.md#mlir) 进入 `examples/mlir/kernels`。照[手册](../../../../../examples/mlir/kernels/README.md)先看 `python3 check.py` 的记录复算，再用 `python3 check.py --build` 配合同版 LLVM/MLIR 重建。对比 [`full`、`table` 和 `stream`](../../../../../examples/mlir/kernels/attention.mlir) 时保留每个输入的可见集合。三份输出一致，仍然可能因为使用了同一个错误的掩码而一起错。[独立参照](../../../../../examples/mlir/kernels/reference.py)只枚举可见的键，可以把这层分开检查。
+从 [MLIR 实验包](../../../../../examples/labs/index.md#mlir) 进入 `examples/mlir/kernels`。照[手册](../../../../../examples/mlir/kernels/README.md)先看 `python3 check.py` 的记录复算，再用 `python3 check.py --build` 配合同版 LLVM/MLIR 重建。对比 [`full`、`table` 和 `stream`](../../../../../examples/mlir/kernels/attention.mlir) 时保留每个输入的可见集合。三份输出一致，仍然可能因为使用了同一个错误的掩码而一起错。[独立参照](../../../../../examples/mlir/kernels/reference.py)只枚举可见的键，可以把这层分开检查。
 
 [样例的第三行](../../../../../examples/mlir/kernels/results/calls.txt)里，区间 $[1,4)$ 含有三个键位置，只有键 1 有权重。对齐工具应收到 $1/4$，计入键 4 就错了。先用完整表给新接口做一个易检查的版本，保留它供后续差分。
 

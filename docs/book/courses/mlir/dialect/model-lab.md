@@ -18,7 +18,7 @@ import ProjectMap from './ProjectMap.vue'
 
 ## 先确定要改哪个文件
 
-从[实验中心](../../../labs/index.md#mlir)取一份完整工程，在副本的 `examples/mlir/scalar-compiler/dialect` 目录中工作。按照[手册](../../../../../examples/mlir/scalar-compiler/dialect/README.md)设置 `LLVM` 和 `PATH`，先让原工程在本机通过一次回归。
+从[实验中心](../../../../../examples/labs/index.md#mlir)取一份完整工程，在副本的 `examples/mlir/scalar-compiler/dialect` 目录中工作。按照[手册](../../../../../examples/mlir/scalar-compiler/dialect/README.md)设置 `LLVM` 和 `PATH`，先让原工程在本机通过一次回归。
 
 ```sh
 python3 check.py --build --compare

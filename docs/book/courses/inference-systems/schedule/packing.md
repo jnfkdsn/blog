@@ -61,6 +61,6 @@ $$
 
 还有一种更难发现的错法。只按新行数截掉越界的旧取分行，把剩下的第 2 行仍交给 C。所有数组下标都合法，C 却收到了以 A 的历史为条件生成的结果。
 
-[执行器](../../../../../examples/inference-systems/engine/iteration.py)每轮从本次选出的请求和段长重新构造输入、取分行和接收者。可以在[读者工程](../../../labs/index.md#inference)中运行 `python3 decisions.py rows`，对照上表。跨轮保留的是请求自己的历史和进度。**同一请求能否产生输出、在何处取回输出，要从本轮交给它的工作重新推出。**
+[执行器](../../../../../examples/inference-systems/engine/iteration.py)每轮从本次选出的请求和段长重新构造输入、取分行和接收者。可以在[读者工程](../../../../../examples/labs/index.md#inference)中运行 `python3 decisions.py rows`，对照上表。跨轮保留的是请求自己的历史和进度。**同一请求能否产生输出、在何处取回输出，要从本轮交给它的工作重新推出。**
 
 决定把 C 截在哪里，还要看[本轮剩余的计算和存储](./budgets.md)。

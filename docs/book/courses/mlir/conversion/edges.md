@@ -58,7 +58,7 @@ rw.replaceOpWithNewOp<cf::BranchOp>(op, op.getDest(), flat);
 
 ## 条件跳转的独立实现练习
 
-现在可以试着只扩展一种转换模式。下载[实验包](../../../labs/index.md#mlir)，按[手册](../../../../../examples/mlir/scalar-compiler/conversion/README.md)构建后，进入 `examples/mlir/scalar-compiler/conversion`。先确认[输入](../../../../../examples/mlir/scalar-compiler/conversion/inputs/branch-args.mlir)本身合法，再要求完整转换。
+现在可以试着只扩展一种转换模式。下载[实验包](../../../../../examples/labs/index.md#mlir)，按[手册](../../../../../examples/mlir/scalar-compiler/conversion/README.md)构建后，进入 `examples/mlir/scalar-compiler/conversion`。先确认[输入](../../../../../examples/mlir/scalar-compiler/conversion/inputs/branch-args.mlir)本身合法，再要求完整转换。
 
 ```sh
 opt=../runs/conversion/course-opt

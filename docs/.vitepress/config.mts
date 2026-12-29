@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 import { withSidebar } from 'vitepress-sidebar'
 import { readBook, buildDirectory, writeAliases } from '../../scripts/book.mjs'
+import { labRoutes } from '../../scripts/lab-pages.mjs'
 import { tokenize } from '../../scripts/search.mjs'
 import { outlineSearchHtml } from '../../scripts/outline-search.mjs'
 import aliases from '../../scripts/book-aliases.json'
@@ -135,6 +136,11 @@ const vitePressConfig = defineConfig({
           }
           const examplePath = relative(examplesDir, target)
           if (examplePath && !isAbsolute(examplePath) && examplePath !== '..' && !examplePath.startsWith(`..${sep}`)) {
+            const lab = labRoutes.get(examplePath.split(sep).join('/'))
+            if (lab) {
+              token.attrSet('href', lab + suffix)
+              return renderLink(tokens, idx, options, env, renderer)
+            }
             const downloadPath = examplePath.endsWith('.md') ? `${examplePath}.txt` : examplePath
             token.attrSet('href', `/examples/${downloadPath.split(sep).map(encodeURIComponent).join('/')}${suffix}`)
           }

@@ -6,7 +6,7 @@ keywords: LLVM、MemorySSA、别名分析、noalias、readonly、writeonly、GVN
 
 # LLVM 14 的 MemorySSA 打印结果与调用属性
 
-在[程序分析实验包](../../../labs/index.md#program-analysis)的 `examples/program-analysis/memory` 运行 `sh compare.sh llvm`。输入一份是[条件写入](../../../../../examples/traditional/comparisons/llvm/memory-join.ll)，另一份是[改用外部调用](../../../../../examples/program-analysis/memory/calls.ll)。可直接打开 [LLVM 14 输出](../../../../../examples/program-analysis/memory/results/llvm.txt) 对读。每份输入都单独打印分析，然后从**原输入**再运行一次 GVN。
+在[程序分析实验包](../../../../../examples/labs/index.md#program-analysis)的 `examples/program-analysis/memory` 运行 `sh compare.sh llvm`。输入一份是[条件写入](../../../../../examples/traditional/comparisons/llvm/memory-join.ll)，另一份是[改用外部调用](../../../../../examples/program-analysis/memory/calls.ll)。可直接打开 [LLVM 14 输出](../../../../../examples/program-analysis/memory/results/llvm.txt) 对读。每份输入都单独打印分析，然后从**原输入**再运行一次 GVN。
 
 ## 合流版本还在，读取已经越过合流
 

@@ -85,7 +85,7 @@ $$
 
 ## 真正写入 KV，再从提交点多算一步
 
-在[读者工程](../../../labs/index.md#inference)的 `examples/inference-systems` 目录运行
+在[读者工程](../../../../../examples/labs/index.md#inference)的 `examples/inference-systems` 目录运行
 
 ```sh
 python3 research/joint.py

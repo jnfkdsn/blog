@@ -1,0 +1,4 @@
+fn unused(c: bool, x: i32) -> i32 {
+    var t: i32 = x + 1
+    return outside(6)
+}

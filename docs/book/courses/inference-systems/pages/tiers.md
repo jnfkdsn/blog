@@ -47,7 +47,7 @@ $$
 
 回到前面的 A 和 B。假设 B 的一次缺失始终要等 3 毫秒，A 的取回正是表里的 8 毫秒。各自接下来都只访问一次，缺失仍有临时空间。若两者都无法提前取回，A 即使可以改走重算也要等 5 毫秒，应保留 A。若只有 A 能提前 6 毫秒取回，缺 A 只等 2 毫秒，改留 B 反而少等 1 毫秒。两次比较用的是相同的访问频数和传输量，改变排序的是**没有被其他工作掩盖的等待**。
 
-在[实验包](../../../labs/index.md#inference)里用 `python3 pages.py --lead 6` 改变提前量。`restore_ready` 仍为 8，`wait` 降到了 2。输出中的 `evict_and_refill` 列出另一种空间安排的代价。
+在[实验包](../../../../../examples/labs/index.md#inference)里用 `python3 pages.py --lead 6` 改变提前量。`restore_ready` 仍为 8，`wait` 降到了 2。输出中的 `evict_and_refill` 列出另一种空间安排的代价。
 
 <span id="目标页也要占空间"></span>
 

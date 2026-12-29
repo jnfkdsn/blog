@@ -51,7 +51,7 @@ pageClass: compact-tables
 
 ## 用事件记录验证交付与取消
 
-在[参考工程](../../../labs/index.md#inference)的 `examples/inference-systems` 下运行 `python3 run.py check`。只用标准库即可检查三份已保存的记录。若已安装 PyTorch，可以用两层模型重新生成各次执行。
+在[参考工程](../../../../../examples/labs/index.md#inference)的 `examples/inference-systems` 下运行 `python3 run.py check`。只用标准库即可检查三份已保存的记录。若已安装 PyTorch，可以用两层模型重新生成各次执行。
 
 ```sh
 python3 run.py stream

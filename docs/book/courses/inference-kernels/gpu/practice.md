@@ -17,7 +17,7 @@ $$
 
 ## 先给自己的实现选一种分工
 
-在[读者工程](../../../labs/index.md#inference-kernels)中运行 `python3 practice.py`，不需要 GPU。它只展示两组测试输入的长度、偏移、行距和整数参照。另取一行长度为 75 的输入，在纸上标出最后一个有效元素、最后一次加载中可能无效的地址，以及最终结果由谁写入。
+在[读者工程](../../../../../examples/labs/index.md#inference-kernels)中运行 `python3 practice.py`，不需要 GPU。它只展示两组测试输入的长度、偏移、行距和整数参照。另取一行长度为 75 的输入，在纸上标出最后一个有效元素、最后一次加载中可能无效的地址，以及最终结果由谁写入。
 
 从 CUDA 和 Triton 中选一种。在工程的 `examples/inference-kernels` 下新建 `mine.py`，提供接口
 

@@ -36,7 +36,7 @@ $$
 
 在这种正确性要求下，我们说**目标 T 精化源 S**。T 可以消除某些选择。反过来把共享的 x 展开为两次求值，就会引入 S 能返回而 T 不允许的 1。用差集记这次反向改写的问题，恰好是 $\mathcal B(S)\setminus\mathcal B(T)=\{1\}$。
 
-[共享选择的实验](../../../labs/index.md#semantics)可以用 `python3 relations.py choices` 重做。`twice -> once` 后面报告空集，表示目标没有新增行为。T 自己仍有两种行为。
+[共享选择的实验](../../../../../examples/labs/index.md#semantics)可以用 `python3 relations.py choices` 重做。`twice -> once` 后面报告空集，表示目标没有新增行为。T 自己仍有两种行为。
 
 ## 实现为什么可以更确定
 

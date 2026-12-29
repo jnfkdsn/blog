@@ -99,6 +99,6 @@ a = &b
 
 具体运行到第二行就停，流不敏感的包含解却纳入了最后一行，所以 $b\in P(a)$。上面的充分条件仍然成立。把最后一行改为 `x = &b`，恰好回到原来的反例，a 的来源得不到保证。反过来，条件不成立也未必会有次序差异。只有 `x = y` 和 `y = x` 时，两种次序都在等待，划分相同，却没有达到无条件闭包。
 
-解压[程序分析实验包](../../../labs/index.md#program-analysis)，在 `examples/program-analysis/memory` 运行 `python3 order_study.py`。[参照实现](../../../../../examples/program-analysis/memory/order_study.py)用反复扫描边对、改写整类标号的方法求闭包，没有调用条件合一，也没有复用它的并查集。对照时连不含任何具名位置的类都参与比较，单看展开表会漏掉这些类之间的合并。
+解压[程序分析实验包](../../../../../examples/labs/index.md#program-analysis)，在 `examples/program-analysis/memory` 运行 `python3 order_study.py`。[参照实现](../../../../../examples/program-analysis/memory/order_study.py)用反复扫描边对、改写整类标号的方法求闭包，没有调用条件合一，也没有复用它的并查集。对照时连不含任何具名位置的类都参与比较，单看展开表会漏掉这些类之间的合并。
 
 [记录](../../../../../examples/program-analysis/memory/results/order.txt)中，5,296 个正常完成的短程序各按四个语句位置的全部 24 种排列求解，共 127,104 次。提前停止的程序中还有 288 个满足表中条件，对它们也检查全部排列。另生成 500 个能执行完的十六条语句程序，每个试 12 种抽样次序。所有划分都等于参照闭包。这些有限试验检验实现与证明是否说的是同一件事。对任意长度成立的依据，是上面两个方向的包含证明。

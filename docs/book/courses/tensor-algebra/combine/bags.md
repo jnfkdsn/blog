@@ -27,7 +27,7 @@ keywords: 独立实践、分袋归约、分袋加权、重复索引、语义等�
 
 边界非降，从 0 开始，最后一项是记录总数。第 $i$ 个袋包含 $b_i\le r<b_{i+1}$ 的记录。每条记录从源表取一行，与自己的权重逐列相乘。属于一个袋的乘积逐列相加。调用者需要所有袋的结果。
 
-[下载实验包](../../../labs/index.md#tensor-algebra)后，在 `examples/tensor-algebra/coordinates` 中可找到[输入文件](../../../../../examples/tensor-algebra/coordinates/bags.json)。可以先在纸上完成，也可以自建程序。请保留自己的推导或实现。
+[下载实验包](../../../../../examples/labs/index.md#tensor-algebra)后，在 `examples/tensor-algebra/coordinates` 中可找到[输入文件](../../../../../examples/tensor-algebra/coordinates/bags.json)。可以先在纸上完成，也可以自建程序。请保留自己的推导或实现。
 
 ## 定义接口并检验改写的等价性 {#要交付的判断}
 

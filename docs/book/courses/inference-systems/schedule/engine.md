@@ -9,7 +9,7 @@ pageClass: compact-tables
 
 前四章从模型计算的角度看一次迭代。给定请求和输入段，能算出每一行的位置和用途。现在把这个过程放进一段持续运行的程序。程序接受新请求，执行一次前向，提交产生的结果，再根据**这次实际发生的变化**决定下一步做什么。只要还有请求未结束，批次就要一轮轮重新构造。
 
-[读者工程](../../../labs/index.md#inference)有两种执行入口。`run.py schedule` 运行刚才的三请求推演。`serve.py` 接收按时到达的文本，调用本地 Qwen3 权重。两者共用 [Engine.turn](../../../../../examples/inference-systems/engine/iteration.py)。把这段代码读懂，就可以在小模型上修改决策，再把相同决策交给真实模型。
+[读者工程](../../../../../examples/labs/index.md#inference)有两种执行入口。`run.py schedule` 运行刚才的三请求推演。`serve.py` 接收按时到达的文本，调用本地 Qwen3 权重。两者共用 [Engine.turn](../../../../../examples/inference-systems/engine/iteration.py)。把这段代码读懂，就可以在小模型上修改决策，再把相同决策交给真实模型。
 
 <span id="轮首快照里有哪些信息"></span>
 

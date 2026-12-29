@@ -40,7 +40,7 @@ fn update(c: bool, x: i32) -> i32 {
 
 ## 先让工具读进两份输入
 
-从[实验中心](../../../labs/index.md#mlir)取完整的 MLIR 包，进入 `examples/mlir/scalar-compiler`。按[手册](../../../../../examples/mlir/scalar-compiler/README.md)设置 `LLVM` 后执行下面的命令。复现版本为 LLVM/MLIR 20.1.8。只读时可直接对照[普通图输出](../../../../../examples/mlir/scalar-compiler/results/cf-0-direct.mlir)和[结构化输出](../../../../../examples/mlir/scalar-compiler/results/scf-0-direct.mlir)。
+从[实验中心](../../../../../examples/labs/index.md#mlir)取完整的 MLIR 包，进入 `examples/mlir/scalar-compiler`。按[手册](../../../../../examples/mlir/scalar-compiler/README.md)设置 `LLVM` 后执行下面的命令。复现版本为 LLVM/MLIR 20.1.8。只读时可直接对照[普通图输出](../../../../../examples/mlir/scalar-compiler/results/cf-0-direct.mlir)和[结构化输出](../../../../../examples/mlir/scalar-compiler/results/scf-0-direct.mlir)。
 
 ```sh
 python3 check.py

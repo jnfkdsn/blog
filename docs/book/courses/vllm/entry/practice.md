@@ -11,7 +11,7 @@ pageClass: compact-tables
 
 ## 选择能分辨原因的观察
 
-[本章的读者工程](../../../labs/index.md#vllm)为这次调查保留了另一组真实请求，正文没有分析过。先只看[客户和服务所在进程的记录](../../../../../examples/vllm/results/entry/practice/front.txt)中客户能看到的事件，写下两个都说得通、但对另一侧有不同预期的解释。再读同一个文件里的应用事件，打开[核心的记录](../../../../../examples/vllm/results/entry/practice/core.txt)，找出能支持或排除这些解释的地方。
+[本章的读者工程](../../../../../examples/labs/index.md#vllm)为这次调查保留了另一组真实请求，正文没有分析过。先只看[客户和服务所在进程的记录](../../../../../examples/vllm/results/entry/practice/front.txt)中客户能看到的事件，写下两个都说得通、但对另一侧有不同预期的解释。再读同一个文件里的应用事件，打开[核心的记录](../../../../../examples/vllm/results/entry/practice/core.txt)，找出能支持或排除这些解释的地方。
 
 可以只用 CPU 完成调查。[提交参数](../../../../../examples/vllm/entry/practice.json)保留了两次请求的原文和限制。有设备时也可以另选一段提示，先观察它的自然续写，再只改一个停止条件，保留同名重试。把输入和实际采用的参数一起保存，只使用合成输入。
 

@@ -61,4 +61,4 @@ right = attention(4, 8)
 
 轨迹给出了一个值得深究的解释。拆分历史之后，先合并哪些数、在哪一步让结果舍入，都可能变化。它还没有告诉我们哪一次加法改变了哪一位。后面会用[几次可以手算的加法](./shuffle.md)观察归约顺序，再回到实际内核。若要判断生成哪个词元，另需追踪[后续各层和最后的词表分数](../../inference-systems/transfer/split.md)。
 
-[读者工程](../../../labs/index.md#inference-kernels)里的 `python3 trace.py` 直接读取这份记录。条件为 RTX 4060 Laptop、PyTorch 2.9.0+cu126，指定 Flash Attention 后端。两段采集独立计时，包含剖析扰动，输出拼接在采集区间外。比较哪种实现更快，需要另做[不带剖析器的计时](./timing.md)。
+[读者工程](../../../../../examples/labs/index.md#inference-kernels)里的 `python3 trace.py` 直接读取这份记录。条件为 RTX 4060 Laptop、PyTorch 2.9.0+cu126，指定 Flash Attention 后端。两段采集独立计时，包含剖析扰动，输出拼接在采集区间外。比较哪种实现更快，需要另做[不带剖析器的计时](./timing.md)。

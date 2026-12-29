@@ -14,7 +14,7 @@ description: 从数组怎样取值出发，研究坐标映射、归约与等价�
 
 前五章从数组、函数和简单循环开始，下标从 0 编号。第 6–13 章会逐步用到线性代数和证明。第一次读到基、对偶、投影和张量积时，可以分别停在对应的小节，试着在两三个坐标上重做推导。所需的定义和关键步骤都会在课内给出。
 
-[从第一章读起](./axes/roles.md) · [分章阅读](#分章阅读) · [下载配套实验](../../labs/index.md#tensor-algebra) · [课程总结](./signals/synthesis.md)
+[从第一章读起](./axes/roles.md) · [分章阅读](#分章阅读) · [下载配套实验](../../../../examples/labs/index.md#tensor-algebra) · [课程总结](./signals/synthesis.md)
 
 ## 按学习目标选读
 

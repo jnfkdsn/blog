@@ -74,7 +74,7 @@ for (int j = t; j < n[r]; j += blockDim.x)
 
 ## 编译 CUDA 内核并核对八行结果
 
-把[工程](../../../labs/index.md#inference-kernels)解压，在 `examples/inference-kernels` 目录按[手册](../../../../../examples/inference-kernels/README.md)准备 GPU 环境。若目标为本例的 sm_89，在 Linux 中运行
+把[工程](../../../../../examples/labs/index.md#inference-kernels)解压，在 `examples/inference-kernels` 目录按[手册](../../../../../examples/inference-kernels/README.md)准备 GPU 环境。若目标为本例的 sm_89，在 Linux 中运行
 
 ```bash
 mkdir -p runs

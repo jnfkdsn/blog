@@ -27,7 +27,7 @@ import Nsight from './Nsight.vue'
 
 ## 先读实际运行的二进制
 
-第 3 章对照的是 Triton 生成的机器指令。这里要测的是 `rows.cu` 编出的共享库。从[实验目录](../../../labs/index.md#inference-kernels)运行
+第 3 章对照的是 Triton 生成的机器指令。这里要测的是 `rows.cu` 编出的共享库。从[实验目录](../../../../../examples/labs/index.md#inference-kernels)运行
 
 ```bash
 cuobjdump -res-usage runs/rows.so

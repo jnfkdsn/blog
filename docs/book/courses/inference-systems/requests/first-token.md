@@ -65,7 +65,7 @@ import Calls from './Calls.vue'
 
 ## 重放请求，比较生成上限和发送批量
 
-在[参考工程](../../../labs/index.md#inference)的 `examples/inference-systems` 目录运行以下命令。程序用 Python 标准库回读同一份模型计算记录，重新执行停止和分组返回规则。
+在[参考工程](../../../../../examples/labs/index.md#inference)的 `examples/inference-systems` 目录运行以下命令。程序用 Python 标准库回读同一份模型计算记录，重新执行停止和分组返回规则。
 
 ```sh
 python3 run.py request

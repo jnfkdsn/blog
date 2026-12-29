@@ -64,4 +64,4 @@ $$
 
 成功返回也转到一个终态，记下返回值。两类终态都没有下一步。一个只收集正常返回值的分析，可能把“总是失败”和“一直循环”都记作空集。若问题关心它们的区别，就要保留相应的执行信息。
 
-[实验入口](../../../labs/index.md#program-analysis)提供同名的块图。解压后进入 `examples/program-analysis/dataflow`，运行 `python3 lab.py trace 1`，能看到表中省略的入口跳转和返回。接下来把许多次调用放在一起看。
+[实验入口](../../../../../examples/labs/index.md#program-analysis)提供同名的块图。解压后进入 `examples/program-analysis/dataflow`，运行 `python3 lab.py trace 1`，能看到表中省略的入口跳转和返回。接下来把许多次调用放在一起看。

@@ -14,7 +14,7 @@ import ProjectMap from './ProjectMap.vue'
 
 **想动手写编译器，第 3 章就能[构造第一个函数](./representation/building-ir.md)，第 8 章可以[让语法树生成 IR](./representation/from-tree.md)。** 想先看一次完整运行，可以先打开[第 34 章的调用记录](./conversion/front.md#先编译一次-decide-toy)，再回来看每一步从哪里来。
 
-准备独立写一份编译器，可以另取[基于 MLIR 的编译器构造与演进](../../labs/mlir.md)的起步包。从绑定树生成第一个可调用的函数，或直接接手分支 IR，[实现自己的条件赋值改写](../../labs/mlir-pass.md)。
+准备独立写一份编译器，可以另取[基于 MLIR 的编译器构造与演进](../../../../examples/mlir/workshop/labs/01-generation.md)的起步包。从绑定树生成第一个可调用的函数，或直接接手分支 IR，[实现自己的条件赋值改写](../../../../examples/mlir/workshop/labs/02-rewriting.md)。接着给受检加法[定义方言](../../../../examples/mlir/workshop/labs/03-dialect.md)，沿真实调用[传播失败](../../../../examples/mlir/workshop/labs/04-calls.md)，最后由[范围分析](../../../../examples/mlir/workshop/labs/05-analysis.md)判断哪一处检查可以省去。
 
 ## 从哪里开始
 
@@ -24,7 +24,7 @@ import ProjectMap from './ProjectMap.vue'
 - **开发后端和工具**　有并行循环基础可读第 54–58 章的[设备启动](./device/groups.md)。会读 Pass 管线就可以按需查第 59–62 章的[调试与交付](./tools/failure.md)。
 - **研究编译器和算子**　第 63–65 章可从[领域方言](./domains/broadcast.md)进入，第 66–69 章可选[编译器架构](./research/architecture.md)或[优化实验](./research/ablation.md)。第 70–72 章的 [Softmax](./kernels/softmax.md)、[矩阵微内核](./kernels/panel.md)和 [Attention](./kernels/scores.md) 可任选一项。
 
-[实验包](../../labs/index.md#mlir)收录了输入、参考产物和共用前端。若想从模型一直编译到多种设备，先在下图切换工程，找出还缺哪些连接。
+[实验包](../../../../examples/labs/index.md#mlir)收录了输入、参考产物和共用前端。若想从模型一直编译到多种设备，先在下图切换工程，找出还缺哪些连接。
 
 <ProjectMap />
 

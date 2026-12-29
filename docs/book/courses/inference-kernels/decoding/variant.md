@@ -13,7 +13,7 @@ pageClass: compact-tables
 
 ## 在计划入口保留原版和实验版
 
-下载[读者工程](../../../labs/index.md#inference-kernels)后运行 `python attention/plan.py`。程序读取本机安装的 0.5.2 版本，在 `runs/local_plan.py` 生成[这一方法](https://github.com/flashinfer-ai/flashinfer/blob/v0.5.2/flashinfer/prefill.py#L1686-L1687)的副本，另存差异到 `runs/local_plan.diff`。实验类只替换 `plan`，仍调用原生 FA2 后端。安装目录和上游源码都保持原状。
+下载[读者工程](../../../../../examples/labs/index.md#inference-kernels)后运行 `python attention/plan.py`。程序读取本机安装的 0.5.2 版本，在 `runs/local_plan.py` 生成[这一方法](https://github.com/flashinfer-ai/flashinfer/blob/v0.5.2/flashinfer/prefill.py#L1686-L1687)的副本，另存差异到 `runs/local_plan.diff`。实验类只替换 `plan`，仍调用原生 FA2 后端。安装目录和上游源码都保持原状。
 
 实验版用的是一条刻意简单的规则。未指定切分、没有禁用切分，且是非图 FA2 路径时，如果输入的页号数组至少有 128 项，就设每段 16 页。本实验的数组紧凑存放，长度恰好等于有效表项数。若实际系统传入一块预留的大数组，需要改看有效边界，不能直接照搬 `numel()`。
 

@@ -1,0 +1,14 @@
+[
+  { "slug": "index", "title": "按课程选实验", "source": "labs/index.md" },
+  { "slug": "traditional", "title": "教学编译器项目", "source": "traditional/workshop/labs/01-project.md", "pack": "workshop" },
+  { "slug": "graph", "title": "从自己的控制流图到 SSA", "source": "traditional/workshop/labs/02-graph.md", "pack": "workshop" },
+  { "slug": "delivery", "title": "从 SSA 到可以调用的目标文件", "source": "traditional/workshop/labs/03-delivery.md", "pack": "workshop" },
+  { "slug": "mlir", "title": "MLIR 实验 1 · 从绑定树到原生调用", "source": "mlir/workshop/labs/01-generation.md", "pack": "mlir-workshop" },
+  { "slug": "mlir-pass", "title": "MLIR 实验 2 · 条件赋值的识别与改写", "source": "mlir/workshop/labs/02-rewriting.md", "pack": "mlir-workshop" },
+  { "slug": "mlir-dialect", "title": "MLIR 实验 3 · 用方言表达受检加法与失败", "source": "mlir/workshop/labs/03-dialect.md", "pack": "mlir-workshop" },
+  { "slug": "mlir-calls", "title": "MLIR 实验 4 · 跨函数传播失败与 CPU 交付", "source": "mlir/workshop/labs/04-calls.md", "pack": "mlir-workshop" },
+  { "slug": "mlir-analysis", "title": "MLIR 实验 5 · 范围分析与溢出检查消除", "source": "mlir/workshop/labs/05-analysis.md", "pack": "mlir-workshop" },
+  { "slug": "principles", "title": "AI 编译通用原理 · 独立实践", "source": "compilation-principles/labs/practice.md", "pack": "principles" },
+  { "slug": "inference-research", "title": "大模型推理原理 · 独立研究实践", "source": "inference-systems/research/practice.md", "pack": "inference" },
+  { "slug": "artifacts", "title": "编译产物对读", "source": "labs/artifacts.md" }
+]

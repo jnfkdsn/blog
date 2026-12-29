@@ -80,6 +80,6 @@ def backend(gm, examples):
 
 在 [PyTorch 2.9.0 的设备记录](../../../../../examples/inference-optimization/results/capture/qwen.json)里，前两次调用共向后端交付一张图，执行日志为 `[1,1]`。两次 `hidden` 存储地址不同，两个取行表的内容也不同。分别与原模型对照，两轮所有输出分量的数值都相同。这个后端直接运行 FX，尚未生成新的 GPU 内核。
 
-[下载实验包](../../../labs/index.md#inference-optimization)后进入 `examples/inference-optimization`，运行 `python3 capture/report.py 4 --fx` 能读到这份图和后续的四次变更。只需 Python 标准库。需要自己捕获时，见[复采办法](../../../../../examples/inference-optimization/README.md)。
+[下载实验包](../../../../../examples/labs/index.md#inference-optimization)后进入 `examples/inference-optimization`，运行 `python3 capture/report.py 4 --fx` 能读到这份图和后续的四次变更。只需 Python 标准库。需要自己捕获时，见[复采办法](../../../../../examples/inference-optimization/README.md)。
 
 [PyTorch 2 论文第 3 节](https://pytorch.org/assets/pytorch2-2.pdf)解释了为什么选择在帧上做这次改写。它允许程序继续使用原来的调用接口，也允许一个函数在不同条件下拥有多份代码。这给下一步留下了一个具体问题。`forward` 只有两个显式张量参数，为什么后端收到的函数却有四个？

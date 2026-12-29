@@ -27,7 +27,7 @@ pageClass: compact-tables
 
 ## 第 11–15 章　让自己训练的权重走完一次验证
 
-进入[读者包](../../../labs/index.md#language-models)或 blog 仓库的 `examples`，依次打开 `language-models` 和 `generation` 目录。以下命令用 Bash 执行。`copying.py` 会另外训练并保存一份两层网络。后面四个程序读取同一份文件。
+进入[读者包](../../../../../examples/labs/index.md#language-models)或 blog 仓库的 `examples`，依次打开 `language-models` 和 `generation` 目录。以下命令用 Bash 执行。`copying.py` 会另外训练并保存一份两层网络。后面四个程序读取同一份文件。
 
 ```bash
 w=runs/mine.json

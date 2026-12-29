@@ -67,7 +67,7 @@ for (size_t i = 0; i < q; ++i)
 
 至此，同一项拼接有了两种不同的复用。处理窗口的**代码**只依赖它写进程序的假设。存着 4096 个数的**副本**还依赖输入内容。[下一次模型调用换了权重](./weights.md)，能否继续用之前准备的东西，同样要逐项分清这两种依赖。
 
-[第六组实验](../../labs/index.md#principles)保留了计时样本和机器代码。[两个窗口服务共用一份暂存区](../../labs/principles.md#scratch)这道题改变了请求次序和数据的有效期，可以用它检验自己的复用策略。
+[第六组实验](../../../../examples/labs/index.md#principles)保留了计时样本和机器代码。[两个窗口服务共用一份暂存区](../../../../examples/compilation-principles/labs/practice.md#scratch)这道题改变了请求次序和数据的有效期，可以用它检验自己的复用策略。
 
 ## 独立实践　让编译器交付行最大值 {#compile-peak}
 
@@ -85,4 +85,4 @@ for (size_t i = 0; i < q; ++i)
 
 现在仍用列偏置，改为交付 $(y,m)$。只有一列时，$t$ 和 $m$ 形状相同，数值也完全相同。这样的测试即使通过，仍不知道编译器有没有读对第二条返回边。
 
-扩展[现有编译入口](../../../../examples/compilation-principles/versions/compile_fx.py)，让它接受这张新图，同时保留原来的三种返回方式。实际运行一次，证明调用者能区分这两种结果，再让旧图和新图轮流使用同一个缓存。[编译器扩展题](../../labs/principles.md#peak)给出改动前可以运行的代码、输入约定和验收要求。
+扩展[现有编译入口](../../../../examples/compilation-principles/versions/compile_fx.py)，让它接受这张新图，同时保留原来的三种返回方式。实际运行一次，证明调用者能区分这两种结果，再让旧图和新图轮流使用同一个缓存。[编译器扩展题](../../../../examples/compilation-principles/labs/practice.md#peak)给出改动前可以运行的代码、输入约定和验收要求。

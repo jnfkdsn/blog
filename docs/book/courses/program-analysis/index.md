@@ -14,7 +14,7 @@ description: 从具体执行推导数据流方程，研究静态分析能证明�
 
 熟悉变量、分支和循环就可以开始。第 1 章会介绍控制流图的读法，第 3–4 章从集合重新推导所需的数学。如果已经做过[传统编译原理](../traditional-compiler/index.md)里的数据流实验，可以带自己的块图来，重点看同一张图允许提出哪些不同的问题。
 
-[从程序点读起](./states/points.md) · [分章阅读](#分章阅读) · [实验与独立实践](../../labs/index.md#program-analysis) · [全课规划](../../compiler/curriculum.md#course-program-analysis)
+[从程序点读起](./states/points.md) · [分章阅读](#分章阅读) · [实验与独立实践](../../../../examples/labs/index.md#program-analysis) · [全课规划](../../compiler/curriculum.md#course-program-analysis)
 
 ## 按学习目标选读
 
@@ -72,7 +72,7 @@ description: 从具体执行推导数据流方程，研究静态分析能证明�
 
 同一条循环后的读取，先[只求这一处的可能写者](./demand/query.md)，看一次[过早缓存](./demand/cycles.md)如何让下一次查询漏解。再改一条进入循环的边。即使旧结果仍然[逐行满足新方程](./incremental/stale.md)，也可能包含已经无法到达的写者。沿[新图的强连通分量](./incremental/components.md)判断哪些结果值得复用。
 
-若从头计算也得不到需要的事实，问题可能出在一条指令的抽象规则上。回到[第 12 章的乘法](./machine/products.md)，为四位输入[生成和筛选规则](./synthesis/counterexamples.md)，从选中的公式证明[任意位宽的连续低位极限](./synthesis/suffix.md)，再看[实际合成器](./synthesis/research.md)怎样处理更大的搜索空间。[第七组实验](../../labs/index.md#program-analysis)包括图编辑、乘法合成和 LLVM 对照。
+若从头计算也得不到需要的事实，问题可能出在一条指令的抽象规则上。回到[第 12 章的乘法](./machine/products.md)，为四位输入[生成和筛选规则](./synthesis/counterexamples.md)，从选中的公式证明[任意位宽的连续低位极限](./synthesis/suffix.md)，再看[实际合成器](./synthesis/research.md)怎样处理更大的搜索空间。[第七组实验](../../../../examples/labs/index.md#program-analysis)包括图编辑、乘法合成和 LLVM 对照。
 
 ## 实现一项分析并研究它
 
@@ -86,7 +86,7 @@ import ResearchMap from './ResearchMap.vue'
 
 第 34 章研究[常量消失后仍然确定的低位](./join/paths.md)，把一项分析接到 [MLIR 的控制流和改写](./join/mlir.md)，再从 [Triton 里新出现的组首](./join/groups.md)推导整除条件。第 35 章让教学编译器[删掉重读和检查](./gather/lowering.md)。只改被调函数的一行，重新编译时就得[恢复其中一些指令](./gather/revision.md)。
 
-第 35 章末回到[宽读取需要的条件](./gather/width.md)。第 36 章先取出[第 33 章的乘法规则](./synthesis/products.md)，从[同一份分析换三种检查](./research/opportunities.md)看精度怎样影响收益。再读 [ABCD 的按需边界证明](./research/abcd.md)，辨认论文里的百分比究竟在数什么。[结课独立实践](./research/practice.md)请你选择一处优化，用另一类程序检验自己对它的解释。[第八组实验](../../labs/index.md#program-analysis)提供完整的共同实验和原始记录。
+第 35 章末回到[宽读取需要的条件](./gather/width.md)。第 36 章先取出[第 33 章的乘法规则](./synthesis/products.md)，从[同一份分析换三种检查](./research/opportunities.md)看精度怎样影响收益。再读 [ABCD 的按需边界证明](./research/abcd.md)，辨认论文里的百分比究竟在数什么。[结课独立实践](./research/practice.md)请你选择一处优化，用另一类程序检验自己对它的解释。[第八组实验](../../../../examples/labs/index.md#program-analysis)提供完整的共同实验和原始记录。
 
 ## 分章阅读
 

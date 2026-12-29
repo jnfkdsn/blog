@@ -32,7 +32,7 @@ def AddOp : Op<My_Dialect, "add", [Pure]> {
 
 ## 哪一段代码真的进入了二进制
 
-从[实验中心](../../../labs/index.md#mlir)取整包，进入 `examples/mlir/scalar-compiler/dialect`。按[手册](../../../../../examples/mlir/scalar-compiler/dialect/README.md)设置 LLVM 20.1.8。后面几章的命令都以这个目录为起点。
+从[实验中心](../../../../../examples/labs/index.md#mlir)取整包，进入 `examples/mlir/scalar-compiler/dialect`。按[手册](../../../../../examples/mlir/scalar-compiler/dialect/README.md)设置 LLVM 20.1.8。后面几章的命令都以这个目录为起点。
 
 ```sh
 python3 check.py --build

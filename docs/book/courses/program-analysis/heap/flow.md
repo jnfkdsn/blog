@@ -147,7 +147,7 @@ A → I ──→ Z
 
 这次 I 只收到来自 A 的 p，H 只收到来自 B 的 p。I 强更新 a，H 强更新 b。
 
-解压[程序分析实验包](../../../labs/index.md#program-analysis)，在 `examples/program-analysis/memory` 运行 `python3 flow.py` 比较三版。最后一列保留整份具体存储。再次带着完全相同的存储来到同一块，后续选择及其结果也完全相同，这个状态只需探索一次。槽和可取的地址都有限，因此可以枚举完所有可达状态，无需指定循环次数。
+解压[程序分析实验包](../../../../../examples/labs/index.md#program-analysis)，在 `examples/program-analysis/memory` 运行 `python3 flow.py` 比较三版。最后一列保留整份具体存储。再次带着完全相同的存储来到同一块，后续选择及其结果也完全相同，这个状态只需探索一次。槽和可取的地址都有限，因此可以枚举完所有可达状态，无需指定循环次数。
 
 <div class="pa-results">
 

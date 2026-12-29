@@ -19,7 +19,7 @@ $$
 
 因此两条路径都应该给出 46。这里相加是为了让只接收标量结果的运行入口能观察两份输出。把 18 和 28 对调仍会得到 46，所以还要保留上一节的直接调用。
 
-以下命令从[实验包](../../../labs/index.md#mlir)解压后的 `examples/mlir/tensor-compiler/buffers` 目录执行。`LLVM` 指向[手册](../../../../../examples/mlir/tensor-compiler/buffers/README.md)中的本机工具链。
+以下命令从[实验包](../../../../../examples/labs/index.md#mlir)解压后的 `examples/mlir/tensor-compiler/buffers` 目录执行。`LLVM` 指向[手册](../../../../../examples/mlir/tensor-compiler/buffers/README.md)中的本机工具链。
 
 ```sh
 "$LLVM/bin/mlir-runner" results/llvm.mlir -e probe -entry-point-result=i32 \

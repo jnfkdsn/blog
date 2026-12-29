@@ -22,7 +22,7 @@ pageClass: compact-tables mlir-structured
 
 ## 给独立实现留出一份原版
 
-下载[实验包](../../../labs/index.md#mlir)，保留一个能通过[原有核对](../../../../../examples/mlir/tensor-compiler/structured/README.md)的副本。另开一份工程，决定怎样表示扩展后的操作，怎样从类型里判断能提前排除的输入，以及动态尺寸直到调用时才出现时该由谁决定访问方式。
+下载[实验包](../../../../../examples/labs/index.md#mlir)，保留一个能通过[原有核对](../../../../../examples/mlir/tensor-compiler/structured/README.md)的副本。另开一份工程，决定怎样表示扩展后的操作，怎样从类型里判断能提前排除的输入，以及动态尺寸直到调用时才出现时该由谁决定访问方式。
 
 交付一份能读入新程序、构造结构化 IR 并实际运行的修改。不能要求调用者先把单元素向量复制成 N 项，也不能只改 Python 参照而保留原编译结果。记录为了支持这个新条件，你放弃或保留了哪些已有的表示。
 

@@ -7,7 +7,7 @@ pageClass: compact-tables
 
 # 用 Triton 实现因果分块前向，核对实际矩阵指令
 
-在[实验工程](../../../labs/index.md#inference-kernels)的 `examples/inference-kernels` 目录运行 `python3 attention/forward.py` 可执行本节的设备实验。只用普通电脑时，`python3 attention/read.py` 可以核对下文实测的工作量。
+在[实验工程](../../../../../examples/labs/index.md#inference-kernels)的 `examples/inference-kernels` 目录运行 `python3 attention/forward.py` 可执行本节的设备实验。只用普通电脑时，`python3 attention/read.py` 可以核对下文实测的工作量。
 
 [可运行的前向](../../../../../examples/inference-kernels/attention/kernels.py)接收连续的 Q、K、V。Q 的形状是 `[查询头, 行数, 宽度]`。K 和 V 的形状是 `[键值头, 长度, 宽度]`。除了输出和每行的 LSE，程序不在全局内存中另建分数矩阵。源码里的 `prefill`、`update` 和 `finish` 分别决定访问哪些块、怎样推进一行、最后写什么。
 

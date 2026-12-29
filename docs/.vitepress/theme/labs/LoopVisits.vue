@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import sample from '../../../examples/traditional/workshop/graphs/count.json'
+import sample from '../../../../examples/traditional/workshop/graphs/count.json'
 
 // In this specific program each successful test of x is followed immediately
 // by outside(x). The last, unsuccessful comparison reads the returned x.

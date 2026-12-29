@@ -8,9 +8,9 @@ next: false
 
 ## 教学编译器
 
-[Toy Compiler](../../examples/traditional/README.md)从源文件一路生成 x86-64 汇编。想看一次赋值怎样改变返回值，可以先运行[同名变量实验](../book/labs/traditional.md#reference)，沿绑定树、普通图和 SSA 查到最后的机器指令。[复现手册](../../examples/traditional/GUIDE.md)列出了对照程序与运行条件。
+[Toy Compiler](../../examples/traditional/README.md)从源文件一路生成 x86-64 汇编。想看一次赋值怎样改变返回值，可以先运行[同名变量实验](../../examples/traditional/workshop/labs/01-project.md#reference)，沿绑定树、普通图和 SSA 查到最后的机器指令。[复现手册](../../examples/traditional/GUIDE.md)列出了对照程序与运行条件。
 
-自己实现时，取[独立工程](../book/labs/traditional.md#workshop)，用自己的代码交出第一个程序。也能从[一张给定的图](../book/labs/graph.md)接手，专门实现数据流或 SSA。三次阶段实践见[传统编译原理](../book/courses/traditional-compiler/index.md)。
+自己实现时，取[独立工程](../../examples/traditional/workshop/labs/01-project.md#workshop)，用自己的代码交出第一个程序。也能从[一张给定的图](../../examples/traditional/workshop/labs/02-graph.md)接手，专门实现数据流或 SSA。三次阶段实践见[传统编译原理](../book/courses/traditional-compiler/index.md)。
 
 ## 还原一次真实编译
 

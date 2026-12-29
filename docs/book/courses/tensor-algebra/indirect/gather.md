@@ -63,7 +63,7 @@ Y = torch.gather(X, 0, I)
 
 `P[:, None]` 在末尾插入一条长度为 1 的轴。`expand` 保留第一轴，把第二轴扩成 2，此时 $I[e,0]=I[e,1]$。若先用 `I.clone()` 得到各列可以独立写入的副本，再将副本第一行改为 `[2, 3]`，结果第一行就会成为 `[30, 41]`。它甚至不再是原表中的任何一行。
 
-要复现这两次读取和一次空索引，请[下载完整实验包](../../../labs/index.md#tensor-algebra)。解压后，进入含有 `examples` 的目录，在装有 PyTorch 的环境中运行
+要复现这两次读取和一次空索引，请[下载完整实验包](../../../../../examples/labs/index.md#tensor-algebra)。解压后，进入含有 `examples` 的目录，在装有 PyTorch 的环境中运行
 
 ```sh
 cd examples/tensor-algebra/coordinates

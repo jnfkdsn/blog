@@ -36,7 +36,7 @@ description: 从一次文本生成读懂 vLLM 的请求、调度和执行状态�
 
 正文使用 [vLLM v0.36.0](https://github.com/vllm-project/vllm/releases/tag/v0.36.0) 的 V1 引擎和 Model Runner V2。先用单卡、普通生成和 eager 执行，便于看清每一次调用。可以直接从这里学起。若需要复习自回归计算、连续批处理或执行图，可以分别查阅[推理原理](../inference-systems/index.md)和[推理图编译与运行时执行](../inference-optimization/index.md)。
 
-[读者工程](../../labs/index.md#vllm)提供 Qwen3-1.7B 的运行记录。在 `examples/vllm` 里执行 `python3 read.py`，用 Python 标准库就能把一份输入与前后两次结果对上。有 NVIDIA GPU 时，可以另行安装实验环境，更换提示重新采集。第一专题可以独立[调查一次中断](./entry/practice.md)。第二专题用 `python3 schedule/read.py 5` 复查两种批次，最后[预测一条续写如何恢复](./schedule/practice.md)。第三专题用 `python3 runner/read.py 10` 追踪这份决定，用 `python3 runner/read.py 15` 检查分数差异，另有[混批回传调查](./runner/practice.md)。
+[读者工程](../../../../examples/labs/index.md#vllm)提供 Qwen3-1.7B 的运行记录。在 `examples/vllm` 里执行 `python3 read.py`，用 Python 标准库就能把一份输入与前后两次结果对上。有 NVIDIA GPU 时，可以另行安装实验环境，更换提示重新采集。第一专题可以独立[调查一次中断](./entry/practice.md)。第二专题用 `python3 schedule/read.py 5` 复查两种批次，最后[预测一条续写如何恢复](./schedule/practice.md)。第三专题用 `python3 runner/read.py 10` 追踪这份决定，用 `python3 runner/read.py 15` 检查分数差异，另有[混批回传调查](./runner/practice.md)。
 
 ## 按章阅读
 

@@ -73,7 +73,7 @@ description: 从一次前向的输入、状态更新和设备执行出发，研�
 
 ## 对照同一份实验
 
-[下载实验包](../../labs/index.md#inference-optimization)，解压后进入 `examples/inference-optimization`。运行 `python3 read.py` 核对输入和输出，`python3 read.py boundary` 检查采样分界，`python3 read.py reorder` 核对请求重排，`python3 read.py state` 比较历史，`python3 read.py trace` 回查设备记录。运行 `python3 capture/report.py 4 --fx` 查对实际图，把章号换成 5、6 或 7 查看对应证据。`python3 partition/report.py 9 --code` 显示生成程序，章号可选 8 至 12。`python3 graphs/report.py 13` 可以复算分页计划，换成 14 至 16 则查看重放、计时和内存池。`python3 inflight/report.py 17` 至 `20` 复算在途执行数据，`python3 inflight/ordering.py` 枚举等待与复用次序。`python3 deploy/report.py 21` 至 `24` 复查部署输入、分派与联合实验，`python3 deploy/report.py service` 由到达和返回时刻还原请求延迟。这些命令只用 Python 标准库。[实验说明](../../../../examples/inference-optimization/README.md)另列真实权重与 GPU 复采条件。
+[下载实验包](../../../../examples/labs/index.md#inference-optimization)，解压后进入 `examples/inference-optimization`。运行 `python3 read.py` 核对输入和输出，`python3 read.py boundary` 检查采样分界，`python3 read.py reorder` 核对请求重排，`python3 read.py state` 比较历史，`python3 read.py trace` 回查设备记录。运行 `python3 capture/report.py 4 --fx` 查对实际图，把章号换成 5、6 或 7 查看对应证据。`python3 partition/report.py 9 --code` 显示生成程序，章号可选 8 至 12。`python3 graphs/report.py 13` 可以复算分页计划，换成 14 至 16 则查看重放、计时和内存池。`python3 inflight/report.py 17` 至 `20` 复算在途执行数据，`python3 inflight/ordering.py` 枚举等待与复用次序。`python3 deploy/report.py 21` 至 `24` 复查部署输入、分派与联合实验，`python3 deploy/report.py service` 由到达和返回时刻还原请求延迟。这些命令只用 Python 标准库。[实验说明](../../../../examples/inference-optimization/README.md)另列真实权重与 GPU 复采条件。
 
 ## 按章阅读
 

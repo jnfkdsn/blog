@@ -24,7 +24,7 @@ import Dispatch from './Dispatch.vue'
 
 ## 在编译入口区分三种信息
 
-实验使用 Triton 3.8.0 的普通 Python 内核。要自己运行，请按[实验手册](../../../../../examples/mlir/research/README.md)解压 [MLIR 实验包](../../../labs/index.md#mlir)，在 `examples/mlir/research` 运行 `python3 alignment.py`。[分派源码](../../../../../examples/mlir/research/alignment.py)还要导入同目录的 `tiles.py`。
+实验使用 Triton 3.8.0 的普通 Python 内核。要自己运行，请按[实验手册](../../../../../examples/mlir/research/README.md)解压 [MLIR 实验包](../../../../../examples/labs/index.md#mlir)，在 `examples/mlir/research` 运行 `python3 alignment.py`。[分派源码](../../../../../examples/mlir/research/alignment.py)还要导入同目录的 `tiles.py`。
 
 为看清职责分界，我们直接构造 `ASTSource`，编译两个版本，再亲自写选择条件。这样可以精确知道给了编译器哪些承诺。这里只研究这一条入口，不从中推断默认 JIT 会为哪些实参建立缓存。
 

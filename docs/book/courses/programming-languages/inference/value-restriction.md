@@ -70,7 +70,7 @@ p 和 q 各自仍受值限制。给 p 写入加一函数会固定 p 的内容类
 
 ## 同一份程序上的静态与动态结果
 
-在[语义实验](../../../labs/index.md#semantics)运行 `python3 types_lab.py refs`。保留值限制时先看 `let p : Ref (a -> a)`，再找到 a 被固定的那一行。关闭限制的对照会出现 `forall a`，并推得 `result Bool`。最后，绕过检查，按第 4 章的两种求值方式执行这份有错误的程序，`evaluate` 和 `execute` 都报告 `stuck`。实验中推断器做的选择不会改变解释器的求值规则。
+在[语义实验](../../../../../examples/labs/index.md#semantics)运行 `python3 types_lab.py refs`。保留值限制时先看 `let p : Ref (a -> a)`，再找到 a 被固定的那一行。关闭限制的对照会出现 `forall a`，并推得 `result Bool`。最后，绕过检查，按第 4 章的两种求值方式执行这份有错误的程序，`evaluate` 和 `execute` 都报告 `stuck`。实验中推断器做的选择不会改变解释器的求值规则。
 
 运行 `python3 types_lab.py factory` 可以对照工厂的两个版本。两次创建时，控制栈解释器返回真，存储有两格。改成别名后，检查器拒绝程序，强行执行则会卡住，存储只有一格。
 

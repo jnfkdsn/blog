@@ -50,7 +50,7 @@ $$
 
 ## 终态匹配能排除哪些提前结束
 
-让 B 在只剩最后一条 `read` 时误以为已经完成。在[实验目录](../../../labs/index.md#semantics)执行
+让 B 在只剩最后一条 `read` 时误以为已经完成。在[实验目录](../../../../../examples/labs/index.md#semantics)执行
 
 ```sh
 python3 relations.py counter --fault early 3 read

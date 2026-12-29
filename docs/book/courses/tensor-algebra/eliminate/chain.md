@@ -86,7 +86,7 @@ $$
 
 从 $[1,4]$ 读出切口 2，转到 $[1,2]$ 和 $[3,4]$。左边的切口 1 给出 $A,B$，右边的切口 3 给出 $C,D$。遇到单张矩阵就停止，向上合成 $(AB)(CD)$。整棵树里确实没有 $BC$。左右两棵子树谁先执行，这份答案还没有规定。
 
-[实验包](../../../labs/index.md#tensor-algebra)中的 `contractions/chain.py` 用二元组存放分支，用矩阵编号表示叶子。填表的内层只需比较一组“代价、切口”对。Python 按对的第一项比较，平局时取较小切口。
+[实验包](../../../../../examples/labs/index.md#tensor-algebra)中的 `contractions/chain.py` 用二元组存放分支，用矩阵编号表示叶子。填表的内层只需比较一组“代价、切口”对。Python 按对的第一项比较，平局时取较小切口。
 
 ```python
 cost[l, r], split[l, r] = min(

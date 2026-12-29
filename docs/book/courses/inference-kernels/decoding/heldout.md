@@ -56,4 +56,4 @@ import PolicyTest from './PolicyTest.vue'
 
 这组证据更支持在已有准备阶段顺手选好段数，谨慎处理第一次遇到的形状。若工作负载以大批为主，保留单段可能更好。把“九条以上都不切”加进规则已经用到了本轮结果，下一次要换新输入检验。分页带来的长度分布和计划复用还会改变这个判断。
 
-[第一次样本](../../../../../examples/inference-kernels/attention/results/test.json) · [固定候选复测](../../../../../examples/inference-kernels/attention/results/repeat.json) · [普通调用](../../../../../examples/inference-kernels/attention/results/cost.json)。下载[本课实验](../../../labs/index.md#inference-kernels)后，运行 `python attention/read.py` 可重算相对变化和搜索选择。
+[第一次样本](../../../../../examples/inference-kernels/attention/results/test.json) · [固定候选复测](../../../../../examples/inference-kernels/attention/results/repeat.json) · [普通调用](../../../../../examples/inference-kernels/attention/results/cost.json)。下载[本课实验](../../../../../examples/labs/index.md#inference-kernels)后，运行 `python attention/read.py` 可重算相对变化和搜索选择。

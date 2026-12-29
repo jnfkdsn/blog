@@ -8,7 +8,7 @@ pageClass: compact-tables mlir-kernels
 
 # Softmax 的分配记录与变长行实践
 
-打开[算子实验手册](../../../../../examples/mlir/kernels/README.md)，从 [MLIR 实验包](../../../labs/index.md#mlir) 进入 `examples/mlir/kernels`。`python3 check.py` 用独立公式复核已记录的结果。工具链齐备时，`python3 check.py --build` 会从 MLIR 构建共享库并调用它。这里有两件可以单独检查的事。
+打开[算子实验手册](../../../../../examples/mlir/kernels/README.md)，从 [MLIR 实验包](../../../../../examples/labs/index.md#mlir) 进入 `examples/mlir/kernels`。`python3 check.py` 用独立公式复核已记录的结果。工具链齐备时，`python3 check.py --build` 会从 MLIR 构建共享库并调用它。这里有两件可以单独检查的事。
 
 ## 相同的概率，能否说明分配估计正确
 

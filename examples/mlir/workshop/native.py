@@ -36,7 +36,7 @@ def dump(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def artifact(stdout, folder):
+def artifact(stdout, folder, key="artifact", suffix=".mlir"):
     try:
         response = json.loads(stdout)
     except json.JSONDecodeError as e:
@@ -45,30 +45,34 @@ def artifact(stdout, folder):
         raise CheckError("需要 JSON 对象")
     if "error" in response:
         raise CheckError(f"编译器报告失败 | {response['error']}")
-    name = response.get("artifact")
-    if not isinstance(name, str) or not name.endswith(".mlir") or Path(name).is_absolute():
-        raise CheckError("artifact 需要指向输出目录内的相对路径 *.mlir")
+    name = response.get(key)
+    if not isinstance(name, str) or not name.endswith(suffix) or Path(name).is_absolute():
+        raise CheckError(f"{key} 需要指向输出目录内的相对路径 *{suffix}")
     path = (folder / name).resolve()
     if not path.is_relative_to(folder.resolve()) or not path.is_file() or not path.stat().st_size:
         raise CheckError("产物缺失、为空或位于本次输出目录之外")
     return path.read_bytes()
 
 
-def request(command, stage, entry, source, folder):
+def request(command, stage, entry, source, folder, *, version=1, mode=None):
     folder.mkdir()
     # Give the compiler a private copy. The checked input remains available for replay.
-    src = folder / ("input.json" if stage == "emit" else "input.mlir")
+    src = folder / ("input.mlir" if stage == "rewrite" else "input.json")
     src.write_bytes(source.read_bytes())
     dest = folder / "out"
     dest.mkdir()
-    message = {"version": 1, "stage": stage, "entry": entry,
+    message = {"version": version, "stage": stage, "entry": entry,
                "input": str(src.resolve()), "output_dir": str(dest.resolve())}
+    if mode is not None:
+        message["mode"] = mode
     payload = json.dumps(message, ensure_ascii=False) + "\n"
     (folder / "request.json").write_text(payload, encoding="utf-8")
     stderr = folder / "stderr.txt"
     stdout = run(command, payload, stderr)
     (folder / "response.json").write_text(stdout, encoding="utf-8")
     try:
+        if stage == "scalar":
+            return artifact(stdout, dest, suffix=".o"), artifact(stdout, dest, key="checkpoint")
         return artifact(stdout, dest)
     except CheckError as e:
         raise CheckError(f"{e}\n{stderr.read_text(encoding='utf-8').strip()}") from e

@@ -18,7 +18,7 @@ description: 从真实解码追到 GPU 指令。用 CUDA 与 Triton 实现同一
 
 会读矩阵形状、点积和简单的 Python 循环即可开始。第一次接触 GPU，可以从头顺读。写过 CUDA 的读者可以先试着从[一段加载指令](./gpu/layout.md)预测访问量。想练习性能诊断，可以从[一份没有按内核名筛选的报告](./gpu/report.md)选出值得优化的区间，再解释[占用率更高的版本为何更慢](./gpu/occupancy.md)。
 
-[下载配套工程](../../labs/index.md#inference-kernels)后，普通电脑就可以读时间线、枚举地址和复算性能预测。安装 CUDA 后可以再改内核。想先了解推理请求为什么要保存键和值，可读[大模型推理原理](../inference-systems/index.md)。
+[下载配套工程](../../../../examples/labs/index.md#inference-kernels)后，普通电脑就可以读时间线、枚举地址和复算性能预测。安装 CUDA 后可以再改内核。想先了解推理请求为什么要保存键和值，可读[大模型推理原理](../inference-systems/index.md)。
 
 ## 矩阵内核怎样接入真实模型
 
@@ -38,7 +38,7 @@ description: 从真实解码追到 GPU 指令。用 CUDA 与 Triton 实现同一
 
 [第 26 章](./history/selection.md)先用 DeepSeek-V3.2 的 DSA 解释如何选择位置，在[教学内核](./history/kernel.md)上固定列表，检查[选择和搬运](./history/locality.md)各花多少时间。随后换到 V4.1 版 FlashMLA，追踪[局部和全局两种记录](./history/packed.md)的地址。
 
-当历史开始滚动，内容还会随时间改变。[第 27 章](./history/ring.md)从一个被提前覆盖的槽位开始，沿着 DeepSeek-V4-Flash 的 CSA、HCA 压缩组，追到分支被拒绝后必须恢复的数据。下载[配套工程](../../labs/index.md#inference-kernels)，进入 `history` 目录可离线运行 `python3 read.py` 和 `python3 rolling.py`。最后试着[为两条分支设计自己的状态管理](./history/practice.md)。
+当历史开始滚动，内容还会随时间改变。[第 27 章](./history/ring.md)从一个被提前覆盖的槽位开始，沿着 DeepSeek-V4-Flash 的 CSA、HCA 压缩组，追到分支被拒绝后必须恢复的数据。下载[配套工程](../../../../examples/labs/index.md#inference-kernels)，进入 `history` 目录可离线运行 `python3 read.py` 和 `python3 rolling.py`。最后试着[为两条分支设计自己的状态管理](./history/practice.md)。
 
 ## 递推状态怎样在块间传递
 
@@ -50,13 +50,13 @@ description: 从真实解码追到 GPU 指令。用 CUDA 与 Triton 实现同一
 
 在混合专家层，一行可以选多份权重。[把 Top-k 结果排成矩阵](./moe/routes.md)以后，256 次分派能形成 128 或 192 个任务。可以先[独立设计一次调度器](./moe/workers.md)，再查看 [CUDA 任务时间线](./moe/trace.md)，再沿 [DeepGEMM 的分组布局](./moe/layouts.md)追踪每块要读的权重和尺度。
 
-回到 [Qwen3.6 的两行真实输入](./moe/qwen.md)，同一份表怎样在两次乘法里定位不同的激活？在[实验包](../../labs/index.md#inference-kernels)的 `moe` 目录中运行 `python3 read.py` 可离线复算。最后试着[为分批到达的专家输入安排有限的工作区](./moe/practice.md)。
+回到 [Qwen3.6 的两行真实输入](./moe/qwen.md)，同一份表怎样在两次乘法里定位不同的激活？在[实验包](../../../../examples/labs/index.md#inference-kernels)的 `moe` 目录中运行 `python3 read.py` 可离线复算。最后试着[为分批到达的专家输入安排有限的工作区](./moe/practice.md)。
 
 ## 低精度表示与真实执行代价
 
 一份权重用几个字节、内核用什么指令、模型会给出什么答案，可以分别验证。先[手算四位码与尺度](./precision/groups.md)，再追踪 [Marlin 的寄存器解包](./precision/marlin.md)。换成[逐行 INT8](./precision/int8.md)和[块缩放浮点](./precision/mma.md)，检查设备究竟做了哪种乘法。
 
-[两位历史的逐步更新](./precision/append.md)把这种选择带回连续解码。在[真实模型的逐层替换](./precision/layer.md)中，单层误差最大的地方未必最值得保留原值。可以用[实验包](../../labs/index.md#inference-kernels)中 `precision` 下的 `python3 read.py` 复核每批结果，再试着[按预算分配精度](./precision/practice.md)。
+[两位历史的逐步更新](./precision/append.md)把这种选择带回连续解码。在[真实模型的逐层替换](./precision/layer.md)中，单层误差最大的地方未必最值得保留原值。可以用[实验包](../../../../examples/labs/index.md#inference-kernels)中 `precision` 下的 `python3 read.py` 复核每批结果，再试着[按预算分配精度](./precision/practice.md)。
 
 <span id="在新负载和新设备上检验优化"></span>
 

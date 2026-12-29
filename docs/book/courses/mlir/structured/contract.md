@@ -48,7 +48,7 @@ return %c, %z : tensor<?x?xi32>, tensor<?x?xi32>
 
 ## 从哪里开始运行
 
-下载[实验包](../../../labs/index.md#mlir)，进入 `examples/mlir/tensor-compiler/structured`。只用 Python 标准库执行 `python3 check.py`，可以先对着已有记录算第 1 行第 0 列。[手册](../../../../../examples/mlir/tensor-compiler/structured/README.md)列出构建条件。设好 `LLVM` 后可执行
+下载[实验包](../../../../../examples/labs/index.md#mlir)，进入 `examples/mlir/tensor-compiler/structured`。只用 Python 标准库执行 `python3 check.py`，可以先对着已有记录算第 1 行第 0 列。[手册](../../../../../examples/mlir/tensor-compiler/structured/README.md)列出构建条件。设好 `LLVM` 后可执行
 
 ```sh
 python3 check.py --build --compare

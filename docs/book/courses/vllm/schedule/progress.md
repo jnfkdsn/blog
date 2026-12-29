@@ -31,7 +31,7 @@ $$
 
 ## 预填充和解码怎样使用同一个进度
 
-[这次运行](../../../../../examples/vllm/results/schedule/chunk.txt)同时加入 A 和 B。在[读者工程](../../../labs/index.md#vllm)的 `examples/vllm` 下运行 `python3 schedule/read.py 5`，先看第一组 `chunk`。A 的提示有 17 项，B 的提示有 55 项。第一批各分到 17 行和 15 行。模型处理完后，A 在最后一行选出编号 220，B 还没处理到提示末尾。
+[这次运行](../../../../../examples/vllm/results/schedule/chunk.txt)同时加入 A 和 B。在[读者工程](../../../../../examples/labs/index.md#vllm)的 `examples/vllm` 下运行 `python3 schedule/read.py 5`，先看第一组 `chunk`。A 的提示有 17 项，B 的提示有 55 项。第一批各分到 17 行和 15 行。模型处理完后，A 在最后一行选出编号 220，B 还没处理到提示末尾。
 
 <Progress />
 

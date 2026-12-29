@@ -85,4 +85,4 @@ $$
 
 漏读处也只能取零。至此 $Cy=By$ 对所有 $y$ 成立。
 
-在[实验包](../../../labs/index.md#tensor-algebra)的 `examples/tensor-algebra/reconstruction` 中运行 `python3 readings.py`，[逐项核对](../../../../../examples/tensor-algebra/reconstruction/results/readings.txt)系数、重建、投影与残差。下一章将一条信号展开成互相重叠的窗口，记录里还会多出一类位置。它们的读数是填充值，从来没有对应的输入。
+在[实验包](../../../../../examples/labs/index.md#tensor-algebra)的 `examples/tensor-algebra/reconstruction` 中运行 `python3 readings.py`，[逐项核对](../../../../../examples/tensor-algebra/reconstruction/results/readings.txt)系数、重建、投影与残差。下一章将一条信号展开成互相重叠的窗口，记录里还会多出一类位置。它们的读数是填充值，从来没有对应的输入。

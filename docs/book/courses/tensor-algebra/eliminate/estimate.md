@@ -57,7 +57,7 @@ $$
 
 如果第二份请求把 7 格估成 8 格，即使第一步的次数完全正确，预测也会从 36 变成 40，两种方案看上去打平了。
 
-在[实验包](../../../labs/index.md#tensor-algebra)的 `contractions` 目录下运行 `python3 estimate.py`。[程序](../../../../../examples/tensor-algebra/contractions/estimate.py)先按行组织右表，再逐项访问匹配的记录。它核对同一请求内两个完整输出的值，并分别报告[乘法次数和中间表大小](../../../../../examples/tensor-algebra/contractions/results/estimate.txt)。
+在[实验包](../../../../../examples/labs/index.md#tensor-algebra)的 `contractions` 目录下运行 `python3 estimate.py`。[程序](../../../../../examples/tensor-algebra/contractions/estimate.py)先按行组织右表，再逐项访问匹配的记录。它核对同一请求内两个完整输出的值，并分别报告[乘法次数和中间表大小](../../../../../examples/tensor-algebra/contractions/results/estimate.txt)。
 
 ## 从最大度得到上界，回读 Galley
 

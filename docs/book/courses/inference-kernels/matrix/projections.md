@@ -17,7 +17,7 @@ pageClass: compact-tables
 
 下面换用 [Qwen3-1.7B 的配置](https://huggingface.co/Qwen/Qwen3-1.7B/blob/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e/config.json)。隐藏宽度 2048，16 个查询头、8 个键值头，每头 128 维。一次预填充 19 个位置。若只想替换第一层的键投影，计时该从哪一项算到哪一项？
 
-可以先在[配套工程](../../../labs/index.md#inference-kernels)的 `projection` 目录运行 `python3 read.py`。[设备记录](../../../../../examples/inference-kernels/projection/results/layer.json)保留这次首层调用的全部 64 项设备活动。从 0 开始编号。先找矩阵乘法的输入，再看它前后的操作。
+可以先在[配套工程](../../../../../examples/labs/index.md#inference-kernels)的 `projection` 目录运行 `python3 read.py`。[设备记录](../../../../../examples/inference-kernels/projection/results/layer.json)保留这次首层调用的全部 64 项设备活动。从 0 开始编号。先找矩阵乘法的输入，再看它前后的操作。
 
 ```text
 编号    上层算子         左、右输入

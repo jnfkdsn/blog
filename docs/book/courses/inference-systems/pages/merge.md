@@ -83,7 +83,7 @@ $$
 
 [保留的查询](../../../../../examples/inference-systems/results/head.json)来自 Qwen3-1.7B 第一层第 0 个查询头。已经应用位置变换，页号为 `[2,0,3]`，有效项数为 16、16、1。每个键和值有 128 个分量。把一次查询固定下来，这一层后面的计算都可以暂时拿开。
 
-在[推理实验包](../../../labs/index.md#inference)运行 `python3 page_query.py`。程序按 $q^\top k/\sqrt{128}$ 求分数，用[三个局部量](../../../../../examples/inference-systems/engine/reduction.py)逐页合并，再把所有有效键值合成一段重算。两者最大分量差约为 $1.39\times10^{-17}$。与保留的 BF16 设备输出相比，最大分量差约为 0.000742。
+在[推理实验包](../../../../../examples/labs/index.md#inference)运行 `python3 page_query.py`。程序按 $q^\top k/\sqrt{128}$ 求分数，用[三个局部量](../../../../../examples/inference-systems/engine/reduction.py)逐页合并，再把所有有效键值合成一段重算。两者最大分量差约为 $1.39\times10^{-17}$。与保留的 BF16 设备输出相比，最大分量差约为 0.000742。
 
 ## 归约顺序可以改，页表顺序为什么不能随便改
 

@@ -11,7 +11,7 @@ pageClass: compact-tables
 
 ## 先用输入与配置作出预测
 
-[下载本课工程](../../../labs/index.md#vllm)，在 `examples/vllm` 中打开 [`schedule/exercise.json`](../../../../../examples/vllm/schedule/exercise.json)。`after` 为已完成的调度轮数。每条提示从 `first` 开始取连续的 `length` 个编号。普通贪心续写，忽略 EOS，生成 `outputs` 项。优先级数值越小越靠前。
+[下载本课工程](../../../../../examples/labs/index.md#vllm)，在 `examples/vllm` 中打开 [`schedule/exercise.json`](../../../../../examples/vllm/schedule/exercise.json)。`after` 为已完成的调度轮数。每条提示从 `first` 开始取连续的 `length` 个编号。普通贪心续写，忽略 EOS，生成 `outputs` 项。优先级数值越小越靠前。
 
 调用使用 32 MiB 的 KV 预算，每页 16 项，保留空块。最多四条请求同时运行，每轮至多 192 行。开启自动前缀缓存、分块预填充和完整输入检查。无水位、无外部传输，优先级调度，同进程同步执行。开始时页池中没有任何请求留下的缓存。
 

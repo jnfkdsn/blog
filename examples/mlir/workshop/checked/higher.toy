@@ -1,0 +1,10 @@
+fn lift(x: i32) -> i32 {
+    if x > 2147483647 { x = 2147483647 }
+    return x + 1
+}
+
+fn step(c: bool, x: i32) -> i32 {
+    outside(3)
+    if c { x = lift(x) } else { x = x + 1 }
+    return outside(x)
+}

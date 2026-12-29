@@ -71,4 +71,4 @@ $$
 
 $A\otimes B$ 的第一行是 $(1,0,2,-1,0,-2)$。乘按行展平的输入得到 $1+6-4-12=-9$。换成 $B\otimes A$，第一行变成 $(1,-1,0,0,2,-2)$。仍按行输入会得到 $1-2+10-12=-3$。两份大矩阵都是四行六列。只有把输入改成 $(1,4,2,5,3,6)$，后一行才重新算出 $-9$。
 
-在[实验包](../../../labs/index.md#tensor-algebra)的 `examples/tensor-algebra/products` 中运行 `python3 maps.py`。[三条计算路径](../../../../../examples/tensor-algebra/products/results/maps.txt)还逐个使用了六个单点输入。它们足以确定整张线性映射。和第 11 章一样，写出大矩阵是为了确认每一列的含义。实际执行时，保留两次小矩阵乘往往能避免存下所有成对系数。
+在[实验包](../../../../../examples/labs/index.md#tensor-algebra)的 `examples/tensor-algebra/products` 中运行 `python3 maps.py`。[三条计算路径](../../../../../examples/tensor-algebra/products/results/maps.txt)还逐个使用了六个单点输入。它们足以确定整张线性映射。和第 11 章一样，写出大矩阵是为了确认每一列的含义。实际执行时，保留两次小矩阵乘往往能避免存下所有成对系数。

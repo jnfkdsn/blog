@@ -94,4 +94,4 @@ $$
 
 回到读表。要从无穷大回到 13，可以[收窄](./narrowing.md)。要把 13 也排除，得让进入加法的数里没有 9。逐路径计算保留了每一轮各自的值。若仍希望循环头只留一份摘要，这四个值还有一个共同点可以写进去。它们全是 [4 的倍数](../strides/congruences.md)。
 
-在[实验包](../../../labs/index.md#program-analysis)的 `examples/program-analysis/abstract` 目录运行 `python3 compare.py`，第一张表会[逐行复算](../../../../../examples/program-analysis/abstract/results/compare.txt)本节的结果。
+在[实验包](../../../../../examples/labs/index.md#program-analysis)的 `examples/program-analysis/abstract` 目录运行 `python3 compare.py`，第一张表会[逐行复算](../../../../../examples/program-analysis/abstract/results/compare.txt)本节的结果。

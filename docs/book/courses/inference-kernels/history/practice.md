@@ -9,7 +9,7 @@ pageClass: compact-tables
 
 为一个会试探多行的解码器实现历史管理。它有很长的已完成压缩历史，却经常只接受很短的前缀。你可以选择复制部分状态、记录覆盖、重算，或设计其他表示。目标是让两条分支独立演进，额外的**可变状态**不随已有闭合组数线性增长。
 
-建议另建自己的程序。下载[算子工程](../../../labs/index.md#inference-kernels)后，在 `examples/inference-kernels/history` 中运行 `python3 rolling.py`，可以先看到逐位置对照和延迟暴露的错误。随书程序每次复制整份状态，保留它作为小规模参照。
+建议另建自己的程序。下载[算子工程](../../../../../examples/labs/index.md#inference-kernels)后，在 `examples/inference-kernels/history` 中运行 `python3 rolling.py`，可以先看到逐位置对照和延迟暴露的错误。随书程序每次复制整份状态，保留它作为小规模参照。
 
 ## 让两条分支跨过不同边界
 

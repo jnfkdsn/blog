@@ -1,0 +1,6 @@
+fn path(c: bool, x: i32) -> i32 {
+    if x > 31 {
+        if c { x = 31 }
+    }
+    return outside(x + 1)
+}

@@ -41,7 +41,7 @@ func.func @choose(%c: i1, %x: i32) -> i32 {
 
 ## 为什么一个结果会支配自己的生产者
 
-从[实验中心](../../../labs/index.md#mlir)下载整包。在 `examples/mlir/scalar-compiler/analysis` 按[手册](../../../../../examples/mlir/scalar-compiler/analysis/README.md)设置 LLVM/MLIR 20.1.8。本单元沿用 `course-opt`，另开构建目录。以下命令的最后一步还会改一次加法，先看标准错误的第一行。
+从[实验中心](../../../../../examples/labs/index.md#mlir)下载整包。在 `examples/mlir/scalar-compiler/analysis` 按[手册](../../../../../examples/mlir/scalar-compiler/analysis/README.md)设置 LLVM/MLIR 20.1.8。本单元沿用 `course-opt`，另开构建目录。以下命令的最后一步还会改一次加法，先看标准错误的第一行。
 
 ```sh
 python3 check.py --build --compare
