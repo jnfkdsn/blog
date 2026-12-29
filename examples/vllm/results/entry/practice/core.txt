@@ -1,0 +1,55 @@
+{"i": 0, "pid": 219794, "event": "ready", "executor": "UniProcExecutor", "scheduler": "AsyncScheduler", "step": "step_with_batch_queue", "max_batches": 2, "blocks": 54, "active": [], "free": 53, "slots": {}, "queued": 0}
+{"i": 1, "pid": 219794, "event": "accepted", "uid": "cmpl-example-0-b8eb857c"}
+{"i": 2, "pid": 219794, "event": "scheduled", "seq": 1, "counts": {"cmpl-example-0-b8eb857c": 21}, "pages": null, "retired": [], "active": ["cmpl-example-0-b8eb857c"], "free": 51, "slots": {}, "queued": 0}
+{"i": 3, "pid": 219794, "event": "submit", "seq": 1}
+{"i": 4, "pid": 219794, "event": "runner_return", "counts": {"cmpl-example-0-b8eb857c": 21}, "retired": [], "returned": "NoneType", "active": ["cmpl-example-0-b8eb857c"], "free": 51, "slots": {"cmpl-example-0-b8eb857c": 3}, "queued": 0}
+{"i": 5, "pid": 219794, "event": "scheduled", "seq": 2, "counts": {"cmpl-example-0-b8eb857c": 1}, "pages": null, "retired": [], "active": ["cmpl-example-0-b8eb857c"], "free": 51, "slots": {"cmpl-example-0-b8eb857c": 3}, "queued": 1}
+{"i": 6, "pid": 219794, "event": "submit", "seq": 2}
+{"i": 7, "pid": 219794, "event": "runner_return", "counts": {"cmpl-example-0-b8eb857c": 1}, "retired": [], "returned": "NoneType", "active": ["cmpl-example-0-b8eb857c"], "free": 51, "slots": {"cmpl-example-0-b8eb857c": 3}, "queued": 1}
+{"i": 8, "pid": 219794, "event": "confirmed", "seq": 1, "items": [["cmpl-example-0-b8eb857c", [4743], "None"]], "active": ["cmpl-example-0-b8eb857c"], "free": 51, "slots": {"cmpl-example-0-b8eb857c": 3}, "queued": 1}
+{"i": 9, "pid": 219794, "event": "scheduled", "seq": 3, "counts": {"cmpl-example-0-b8eb857c": 1}, "pages": null, "retired": [], "active": ["cmpl-example-0-b8eb857c"], "free": 51, "slots": {"cmpl-example-0-b8eb857c": 3}, "queued": 1}
+{"i": 10, "pid": 219794, "event": "submit", "seq": 3}
+{"i": 11, "pid": 219794, "event": "runner_return", "counts": {"cmpl-example-0-b8eb857c": 1}, "retired": [], "returned": "NoneType", "active": ["cmpl-example-0-b8eb857c"], "free": 51, "slots": {"cmpl-example-0-b8eb857c": 3}, "queued": 1}
+{"i": 12, "pid": 219794, "event": "confirmed", "seq": 2, "items": [["cmpl-example-0-b8eb857c", [11], "None"]], "active": ["cmpl-example-0-b8eb857c"], "free": 51, "slots": {"cmpl-example-0-b8eb857c": 3}, "queued": 1}
+{"i": 13, "pid": 219794, "event": "scheduled", "seq": 4, "counts": {"cmpl-example-0-b8eb857c": 1}, "pages": null, "retired": [], "active": ["cmpl-example-0-b8eb857c"], "free": 51, "slots": {"cmpl-example-0-b8eb857c": 3}, "queued": 1}
+{"i": 14, "pid": 219794, "event": "submit", "seq": 4}
+{"i": 15, "pid": 219794, "event": "runner_return", "counts": {"cmpl-example-0-b8eb857c": 1}, "retired": [], "returned": "NoneType", "active": ["cmpl-example-0-b8eb857c"], "free": 51, "slots": {"cmpl-example-0-b8eb857c": 3}, "queued": 1}
+{"i": 16, "pid": 219794, "event": "confirmed", "seq": 3, "items": [["cmpl-example-0-b8eb857c", [8094], "None"]], "active": ["cmpl-example-0-b8eb857c"], "free": 51, "slots": {"cmpl-example-0-b8eb857c": 3}, "queued": 1}
+{"i": 17, "pid": 219794, "event": "scheduled", "seq": 5, "counts": {"cmpl-example-0-b8eb857c": 1}, "pages": null, "retired": [], "active": ["cmpl-example-0-b8eb857c"], "free": 51, "slots": {"cmpl-example-0-b8eb857c": 3}, "queued": 1}
+{"i": 18, "pid": 219794, "event": "submit", "seq": 5}
+{"i": 19, "pid": 219794, "event": "runner_return", "counts": {"cmpl-example-0-b8eb857c": 1}, "retired": [], "returned": "NoneType", "active": ["cmpl-example-0-b8eb857c"], "free": 51, "slots": {"cmpl-example-0-b8eb857c": 3}, "queued": 1}
+{"i": 20, "pid": 219794, "event": "cancel", "uids": ["cmpl-example-0-b8eb857c"], "before": {"active": ["cmpl-example-0-b8eb857c"], "free": 51, "slots": {"cmpl-example-0-b8eb857c": 3}, "queued": 1}, "active": [], "free": 53, "slots": {"cmpl-example-0-b8eb857c": 3}, "queued": 1}
+{"i": 21, "pid": 219794, "event": "confirmed", "seq": 4, "items": [], "active": [], "free": 53, "slots": {"cmpl-example-0-b8eb857c": 3}, "queued": 1}
+{"i": 22, "pid": 219794, "event": "cancel", "uids": ["cmpl-example-0-b8eb857c"], "before": {"active": [], "free": 53, "slots": {"cmpl-example-0-b8eb857c": 3}, "queued": 1}, "active": [], "free": 53, "slots": {"cmpl-example-0-b8eb857c": 3}, "queued": 1}
+{"i": 23, "pid": 219794, "event": "accepted", "uid": "cmpl-example-0-b93d575b"}
+{"i": 24, "pid": 219794, "event": "scheduled", "seq": 6, "counts": {"cmpl-example-0-b93d575b": 16}, "pages": null, "retired": ["cmpl-example-0-b8eb857c"], "active": ["cmpl-example-0-b93d575b"], "free": 52, "slots": {"cmpl-example-0-b8eb857c": 3}, "queued": 1}
+{"i": 25, "pid": 219794, "event": "submit", "seq": 6}
+{"i": 26, "pid": 219794, "event": "runner_return", "counts": {"cmpl-example-0-b93d575b": 16}, "retired": ["cmpl-example-0-b8eb857c"], "returned": "NoneType", "active": ["cmpl-example-0-b93d575b"], "free": 52, "slots": {"cmpl-example-0-b93d575b": 3}, "queued": 1}
+{"i": 27, "pid": 219794, "event": "confirmed", "seq": 5, "items": [], "active": ["cmpl-example-0-b93d575b"], "free": 52, "slots": {"cmpl-example-0-b93d575b": 3}, "queued": 1}
+{"i": 28, "pid": 219794, "event": "scheduled", "seq": 7, "counts": {"cmpl-example-0-b93d575b": 1}, "pages": null, "retired": [], "active": ["cmpl-example-0-b93d575b"], "free": 51, "slots": {"cmpl-example-0-b93d575b": 3}, "queued": 1}
+{"i": 29, "pid": 219794, "event": "submit", "seq": 7}
+{"i": 30, "pid": 219794, "event": "runner_return", "counts": {"cmpl-example-0-b93d575b": 1}, "retired": [], "returned": "NoneType", "active": ["cmpl-example-0-b93d575b"], "free": 51, "slots": {"cmpl-example-0-b93d575b": 3}, "queued": 1}
+{"i": 31, "pid": 219794, "event": "confirmed", "seq": 6, "items": [["cmpl-example-0-b93d575b", [5534], "None"]], "active": ["cmpl-example-0-b93d575b"], "free": 51, "slots": {"cmpl-example-0-b93d575b": 3}, "queued": 1}
+{"i": 32, "pid": 219794, "event": "scheduled", "seq": 8, "counts": {"cmpl-example-0-b93d575b": 1}, "pages": null, "retired": [], "active": ["cmpl-example-0-b93d575b"], "free": 51, "slots": {"cmpl-example-0-b93d575b": 3}, "queued": 1}
+{"i": 33, "pid": 219794, "event": "submit", "seq": 8}
+{"i": 34, "pid": 219794, "event": "runner_return", "counts": {"cmpl-example-0-b93d575b": 1}, "retired": [], "returned": "NoneType", "active": ["cmpl-example-0-b93d575b"], "free": 51, "slots": {"cmpl-example-0-b93d575b": 3}, "queued": 1}
+{"i": 35, "pid": 219794, "event": "confirmed", "seq": 7, "items": [["cmpl-example-0-b93d575b", [11], "None"]], "active": ["cmpl-example-0-b93d575b"], "free": 51, "slots": {"cmpl-example-0-b93d575b": 3}, "queued": 1}
+{"i": 36, "pid": 219794, "event": "scheduled", "seq": 9, "counts": {"cmpl-example-0-b93d575b": 1}, "pages": null, "retired": [], "active": ["cmpl-example-0-b93d575b"], "free": 51, "slots": {"cmpl-example-0-b93d575b": 3}, "queued": 1}
+{"i": 37, "pid": 219794, "event": "submit", "seq": 9}
+{"i": 38, "pid": 219794, "event": "runner_return", "counts": {"cmpl-example-0-b93d575b": 1}, "retired": [], "returned": "NoneType", "active": ["cmpl-example-0-b93d575b"], "free": 51, "slots": {"cmpl-example-0-b93d575b": 3}, "queued": 1}
+{"i": 39, "pid": 219794, "event": "confirmed", "seq": 8, "items": [["cmpl-example-0-b93d575b", [5768], "None"]], "active": ["cmpl-example-0-b93d575b"], "free": 51, "slots": {"cmpl-example-0-b93d575b": 3}, "queued": 1}
+{"i": 40, "pid": 219794, "event": "scheduled", "seq": 10, "counts": {"cmpl-example-0-b93d575b": 1}, "pages": null, "retired": [], "active": ["cmpl-example-0-b93d575b"], "free": 51, "slots": {"cmpl-example-0-b93d575b": 3}, "queued": 1}
+{"i": 41, "pid": 219794, "event": "submit", "seq": 10}
+{"i": 42, "pid": 219794, "event": "runner_return", "counts": {"cmpl-example-0-b93d575b": 1}, "retired": [], "returned": "NoneType", "active": ["cmpl-example-0-b93d575b"], "free": 51, "slots": {"cmpl-example-0-b93d575b": 3}, "queued": 1}
+{"i": 43, "pid": 219794, "event": "confirmed", "seq": 9, "items": [["cmpl-example-0-b93d575b", [11], "None"]], "active": ["cmpl-example-0-b93d575b"], "free": 51, "slots": {"cmpl-example-0-b93d575b": 3}, "queued": 1}
+{"i": 44, "pid": 219794, "event": "scheduled", "seq": 11, "counts": {"cmpl-example-0-b93d575b": 1}, "pages": null, "retired": [], "active": ["cmpl-example-0-b93d575b"], "free": 51, "slots": {"cmpl-example-0-b93d575b": 3}, "queued": 1}
+{"i": 45, "pid": 219794, "event": "submit", "seq": 11}
+{"i": 46, "pid": 219794, "event": "runner_return", "counts": {"cmpl-example-0-b93d575b": 1}, "retired": [], "returned": "NoneType", "active": ["cmpl-example-0-b93d575b"], "free": 51, "slots": {"cmpl-example-0-b93d575b": 3}, "queued": 1}
+{"i": 47, "pid": 219794, "event": "cancel", "uids": ["cmpl-example-0-b93d575b"], "before": {"active": ["cmpl-example-0-b93d575b"], "free": 51, "slots": {"cmpl-example-0-b93d575b": 3}, "queued": 1}, "active": [], "free": 53, "slots": {"cmpl-example-0-b93d575b": 3}, "queued": 1}
+{"i": 48, "pid": 219794, "event": "confirmed", "seq": 10, "items": [], "active": [], "free": 53, "slots": {"cmpl-example-0-b93d575b": 3}, "queued": 1}
+{"i": 49, "pid": 219794, "event": "cancel", "uids": ["cmpl-example-0-b93d575b"], "before": {"active": [], "free": 53, "slots": {"cmpl-example-0-b93d575b": 3}, "queued": 1}, "active": [], "free": 53, "slots": {"cmpl-example-0-b93d575b": 3}, "queued": 1}
+{"i": 50, "pid": 219794, "event": "scheduled", "seq": 12, "counts": {}, "pages": null, "retired": ["cmpl-example-0-b93d575b"], "active": [], "free": 53, "slots": {"cmpl-example-0-b93d575b": 3}, "queued": 1}
+{"i": 51, "pid": 219794, "event": "submit", "seq": 12}
+{"i": 52, "pid": 219794, "event": "runner_return", "counts": {}, "retired": ["cmpl-example-0-b93d575b"], "returned": "ModelRunnerOutput", "active": [], "free": 53, "slots": {}, "queued": 1}
+{"i": 53, "pid": 219794, "event": "confirmed", "seq": 11, "items": [], "active": [], "free": 53, "slots": {}, "queued": 1}
+{"i": 54, "pid": 219794, "event": "confirmed", "seq": 12, "items": [], "active": [], "free": 53, "slots": {}, "queued": 0}

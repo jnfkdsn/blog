@@ -14,7 +14,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <span id="全书目录"></span>
 
-全书分 8 部，62 门课，共 1004 个规划章题。展开课程看专题，点章名查看知识点和阅读材料。想从已有文章开始，可以[按课程阅读](../courses/index.md)，也可以从[方向首页](./index.md)选路线。
+全书分 8 部，62 门课，共 1036 个规划章题。展开课程看专题，点章名查看知识点和阅读材料。想从已有文章开始，可以[按课程阅读](../courses/index.md)，也可以从[方向首页](./index.md)选路线。
 
 <CurriculumFinder />
 
@@ -8197,180 +8197,405 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 </details>
 
 <details id="course-vllm" class="outline-course" data-keys="推理引擎">
-<summary>vLLM 推理引擎与编译实现 <small>· 26 章</small></summary>
+<summary>vLLM 推理引擎与编译实现 <small>· 58 章</small></summary>
 
-请求与调度、KV 管理、模型执行、vLLM 后端与 Inductor、重放、多设备和推理策略、源码修改与服务回归
+从 V1 请求到编译与重放，异步执行、混合缓存、投机验证、专家并行和换权，源码修改与回归　[进入课程](../courses/vllm/index.md)
 
-<nav class="topic-jumps" aria-label="vLLM 推理引擎与编译实现的专题"><a href="#topic-vllm-1">vLLM V1 的进程与请求路径</a><a href="#topic-vllm-2">调度、页表与缓存池</a><a href="#topic-vllm-3">从 GPU Model Runner 到返回队列</a><a href="#topic-vllm-4">vLLM 与 PyTorch 编译器</a><a href="#topic-vllm-5">多进程、分布式推理与投机执行</a><a href="#topic-vllm-6">工作负载与后端扩展</a><a href="#topic-vllm-7">引擎修改与服务回归</a></nav>
+<nav class="topic-jumps" aria-label="vLLM 推理引擎与编译实现的专题"><a href="#topic-vllm-1">请求入口、进程通信与流式返回</a><a href="#topic-vllm-2">调度进度与 KV 页的生存期</a><a href="#topic-vllm-3">Model Runner V2 的批次构造、模型前向与采样</a><a href="#topic-vllm-4">异步调度、迟到结果与取消</a><a href="#topic-vllm-5">vLLM 编译后端、产物复用与 CUDA Graph 分派</a><a href="#topic-vllm-6">混合模型的缓存管理与状态恢复</a><a href="#topic-vllm-7">结构化生成与投机解码</a><a href="#topic-vllm-8">引擎修改、性能诊断与服务回归</a><a href="#topic-vllm-9">模型接入、池化、多模态与参数适配</a><a href="#topic-vllm-10">多进程执行器与分布式推理</a><a href="#topic-vllm-11">MoE 专家通信与负载均衡</a><a href="#topic-vllm-12">缓存卸载、预填充与解码分离、跨设备交接</a><a href="#topic-vllm-13">Rollout 采样、显存复用与权重更新</a><a href="#topic-vllm-14">后端扩展、异构平台与跨引擎评估</a></nav>
 
-<p id="topic-vllm-1" class="outline-topic"><span>vLLM V1 的进程与请求路径</span><a href="#course-vllm">回到课首 ↑</a></p>
+<p id="topic-vllm-1" class="outline-topic"><span>请求入口、进程通信与流式返回</span><a href="#course-vllm">回到课首 ↑</a></p>
 
-<details id="chapter-vllm-1" class="outline-chapter" data-keys="">
-<summary><span>1</span><strong>引擎启动与请求入口</strong><small>规划中</small></summary>
-<p class="chapter-points">在线服务和离线调用 · 引擎配置与后端选择 · 权重、缓存和工作进程的初始化 · 生成参数与请求标识</p>
+<details id="chapter-vllm-1" class="outline-chapter" data-keys="vllm">
+<summary><span>1</span><strong>一次生成请求从提交到结束</strong><small>正文</small></summary>
+<p class="chapter-points">离线生成与服务请求的共同路径 · 一次提交为何需要多次模型前向 · 第二次输入从哪里来 · 从引擎核心到请求级返回</p>
+
+- 正文　[一次生成请求经过哪些 vLLM 组件](../../book/courses/vllm/entry/engine.md)
+- 正文　[生成的词元怎样成为下一次前向的输入](../../book/courses/vllm/entry/decode.md)
+- 正文　[EngineCore.step 如何执行一批工作并返回结果](../../book/courses/vllm/entry/step.md)
 
 </details>
 
-<details id="chapter-vllm-2" class="outline-chapter" data-keys="vllm">
-<summary><span>2</span><strong>从输入到返回的 vLLM 完整调用</strong><small>规划中</small></summary>
-<p class="chapter-points">分词与入队 · 调度、模型前向与注意力 · 词表投影和采样 · 首个返回与下一次输入 · 退出和取消</p>
+<details id="chapter-vllm-2" class="outline-chapter" data-keys="">
+<summary><span>2</span><strong>引擎启动、模型装载与显存预算</strong><small>正文</small></summary>
+<p class="chapter-points">EngineArgs 与生效配置 · 平台选择与进程启动 · 模型注册、权重装载与预热 · 自动测算和显式指定 KV 容量</p>
+
+- 正文　[从 EngineArgs 到可接收请求的引擎](../../book/courses/vllm/entry/startup.md)
+- 正文　[模型注册与权重装载，三份投影怎样进入一个参数](../../book/courses/vllm/entry/weights.md)
+- 正文　[显式 KV 预算如何换算成可分配的缓存块](../../book/courses/vllm/entry/blocks.md)
+- 正文　[自动显存测算与预热后的 KV 容量](../../book/courses/vllm/entry/sizing.md)
 
 </details>
 
 <details id="chapter-vllm-3" class="outline-chapter" data-keys="enginecore">
-<summary><span>3</span><strong>EngineCore 与 Scheduler 的调度循环</strong><small>规划中</small></summary>
-<p class="chapter-points">请求接收和状态更新 · SchedulerOutput 的决策内容 · Executor、Worker 与 Model Runner 的边界 · 异步返回队列</p>
+<summary><span>3</span><strong>请求编号、跨进程通信与结果队列</strong><small>正文</small></summary>
+<p class="chapter-points">输入处理与父子请求 · 内外请求编号的转换 · 同进程调用与 SyncMPClient 的消息往返 · 谁决定何时推进下一批</p>
+
+- 正文　[文本续写和聊天消息怎样变成引擎输入](../../book/courses/vllm/entry/render.md)
+- 正文　[一次请求生成多份结果，父子编号怎样对应](../../book/courses/vllm/entry/identity.md)
+- 正文　[从同进程调用到跨进程消息，谁在驱动引擎](../../book/courses/vllm/entry/ipc.md)
+- 正文　[同一组请求为何会组成不同批次](../../book/courses/vllm/entry/advance.md)
 
 </details>
 
-<p id="topic-vllm-2" class="outline-topic"><span>调度、页表与缓存池</span><a href="#course-vllm">回到课首 ↑</a></p>
+<details id="chapter-vllm-4" class="outline-chapter" data-keys="">
+<summary><span>4</span><strong>异步生成、增量文本与客户端取消</strong><small>正文</small></summary>
+<p class="chapter-points">AsyncLLM 与每条请求的输出队列 · 累计返回、增量返回与停止串缓冲 · 生成器关闭、HTTP 断连与撤销传播 · 同名新请求的隔离</p>
 
-<details id="chapter-vllm-4" class="outline-chapter" data-keys="分块预填充">
-<summary><span>4</span><strong>连续批处理与分块预填充</strong><small>规划中</small></summary>
-<p class="chapter-points">已算、待算和已输出的位置 · 预算与请求上限 · 长短请求混批 · 插队和等待</p>
-
-</details>
-
-<details id="chapter-vllm-5" class="outline-chapter" data-keys="kv cache manager、pagedattention">
-<summary><span>5</span><strong>KV Cache Manager 的分页分配</strong><small>规划中</small></summary>
-<p class="chapter-points">块表和槽位计算 · 分配、引用和释放 · 尾页与块池水位 · PagedAttention 与实际后端</p>
+- 正文　[AsyncLLM 如何把一批输出交给各自的异步生成器](../../book/courses/vllm/entry/collector.md)
+- 正文　[停止字符串跨越词元时，哪些文字可以立即发送](../../book/courses/vllm/entry/stop.md)
+- 正文　[怎样从 HTTP 事件判断流式响应是否中断](../../book/courses/vllm/entry/http.md)
+- 正文　[取消在途请求后，迟到的结果怎样与重试隔离](../../book/courses/vllm/entry/abort.md)
+- 阶段实践一　[判断一条续写在哪一步停止交付](../../book/courses/vllm/entry/practice.md)
 
 </details>
 
-<details id="chapter-vllm-6" class="outline-chapter" data-keys="前缀缓存">
-<summary><span>6</span><strong>前缀缓存的命中与末位重算</strong><small>规划中</small></summary>
-<p class="chapter-points">块身份与查找上限 · 可复用的 KV 和缺失的 logits · 混合层缓存组 · 命中前后的实际输入行</p>
+<p id="topic-vllm-2" class="outline-topic"><span>调度进度与 KV 页的生存期</span><a href="#course-vllm">回到课首 ↑</a></p>
+
+<details id="chapter-vllm-5" class="outline-chapter" data-keys="分块预填充">
+<summary><span>5</span><strong>调度器如何分配每轮计算预算</strong><small>规划中</small></summary>
+<p class="chapter-points">Request 中的目标长度与计算进度 · 等待队列与运行队列 · 连续批处理与分块预填充 · SchedulerOutput 中的新请求和增量更新</p>
 
 </details>
 
-<details id="chapter-vllm-7" class="outline-chapter" data-keys="">
-<summary><span>7</span><strong>显存耗尽、抢占与请求恢复</strong><small>规划中</small></summary>
-<p class="chapter-points">不足一页时的选择 · 已排定工作与重算 · 共享引用和回收时机 · 中断与取消</p>
+<details id="chapter-vllm-6" class="outline-chapter" data-keys="kv cache manager、pagedattention">
+<summary><span>6</span><strong>逻辑块、物理页与空闲队列</strong><small>规划中</small></summary>
+<p class="chapter-points">从层规格推算一页的字节数 · KV Cache Manager 与各组的块表 · 追加、引用计数与空闲队列 · PagedAttention 的地址来源</p>
 
 </details>
 
-<p id="topic-vllm-3" class="outline-topic"><span>从 GPU Model Runner 到返回队列</span><a href="#course-vllm">回到课首 ↑</a></p>
+<details id="chapter-vllm-7" class="outline-chapter" data-keys="前缀缓存">
+<summary><span>7</span><strong>前缀缓存的身份、查找与驱逐</strong><small>规划中</small></summary>
+<p class="chapter-points">链式块哈希与语义身份 · 缓存隔离、附加键和整块对齐 · 释放后仍可命中的页 · 重新引用与覆盖驱逐</p>
 
-<details id="chapter-vllm-8" class="outline-chapter" data-keys="gpu model runner">
-<summary><span>8</span><strong>GPU Model Runner 的批次输入</strong><small>规划中</small></summary>
-<p class="chapter-points">批内重排与持久缓冲 · 有效行、填充和位置编号 · 页索引、末页长度与边界 · 输出行到请求的逆映射</p>
+</details>
+
+<details id="chapter-vllm-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>提示词分数怎样限制前缀复用</strong><small>规划中</small></summary>
+<p class="chapter-points">从目标 token 倒推所需行 · 提示计分区间与读取上限 · 排序探测和实际复用的差值 · 投影行与交付分数的核对</p>
 
 </details>
 
 <details id="chapter-vllm-9" class="outline-chapter" data-keys="">
-<summary><span>9</span><strong>解码器注册、权重加载与逐层执行</strong><small>规划中</small></summary>
-<p class="chapter-points">模型类和分片参数 · 模板、编号和目标行 · 归一化、投影与 RoPE · 残差、前馈与跨层调用</p>
+<summary><span>9</span><strong>显存压力下的抢占、重算与重新准入</strong><small>规划中</small></summary>
+<p class="chapter-points">并发预算足够时为何仍会缺页 · 抢占、释放与重新查找 · 余量与恢复代价 · 从调度决定追到块池和前端统计</p>
 
 </details>
 
-<details id="chapter-vllm-10" class="outline-chapter" data-keys="attention backend">
-<summary><span>10</span><strong>Attention 后端选择与 FlashInfer 调用</strong><small>规划中</small></summary>
-<p class="chapter-points"><b>Attention 后端的分派</b>　能力检查与回退 · KV 写入与历史读取 · 预填充和解码分支</p>
-<p class="chapter-points"><b>FlashInfer 从计划到执行</b>　页序列与末页长度 · 计划和工作区 · 实际内核的执行证据</p>
+<p id="topic-vllm-3" class="outline-topic"><span>Model Runner V2 的批次构造、模型前向与采样</span><a href="#course-vllm">回到课首 ↑</a></p>
+
+<details id="chapter-vllm-10" class="outline-chapter" data-keys="gpu model runner">
+<summary><span>10</span><strong>请求状态槽与 Model Runner V2 的批次重建</strong><small>规划中</small></summary>
+<p class="chapter-points">持久状态与当轮行号 · 增量消息怎样更新状态 · 结束请求、释放槽和重新分配 · 两代执行器如何处理同一批变动</p>
 
 </details>
 
 <details id="chapter-vllm-11" class="outline-chapter" data-keys="">
-<summary><span>11</span><strong>从 logits 处理到流式返回</strong><small>规划中</small></summary>
-<p class="chapter-points">隐藏状态的取行与词表投影 · 采样器和分数变换 · 停止条件与返回队列 · 新 token 的请求归属</p>
+<summary><span>11</span><strong>变长输入、解码排序与注意力元数据</strong><small>规划中</small></summary>
+<p class="chapter-points">批内偏移和逻辑位置 · 块表与 KV 写入地址 · 单行提示和命中后的尾段 · 验证行排序与 logits 索引</p>
 
 </details>
 
-<p id="topic-vllm-4" class="outline-topic"><span>vLLM 与 PyTorch 编译器</span><a href="#course-vllm">回到课首 ↑</a></p>
-
-<details id="chapter-vllm-12" class="outline-chapter" data-keys="vllm backend">
-<summary><span>12</span><strong>TorchDynamo 捕获与 vLLM Backend 分图</strong><small>规划中</small></summary>
-<p class="chapter-points">模型入口与捕获范围 · 断图和后端切分的区别 · 自定义操作的边界 · 修改切分条件的后果</p>
+<details id="chapter-vllm-12" class="outline-chapter" data-keys="">
+<summary><span>12</span><strong>Qwen3 的权重映射与一层真实前向</strong><small>规划中</small></summary>
+<p class="chapter-points">从配置到模型类 · 融合权重和分片加载 · 输入嵌入、注意力与前馈残差 · 中间张量与末行投影验证</p>
 
 </details>
 
-<details id="chapter-vllm-13" class="outline-chapter" data-keys="">
-<summary><span>13</span><strong>Inductor 生成代码与外部算子分派</strong><small>规划中</small></summary>
-<p class="chapter-points">子图和包装函数 · Triton、算子库与专用内核 · 跨层复用与调用次数 · 图外执行的证据</p>
+<details id="chapter-vllm-13" class="outline-chapter" data-keys="attention backend">
+<summary><span>13</span><strong>注意力后端的选择、元数据与设备调用</strong><small>规划中</small></summary>
+<p class="chapter-points">平台和模型对后端的限制 · FlashAttention 的 KV 写入与历史读取 · FlashInfer 的计划和工作区 · 不支持的配置与设备调用验证</p>
 
 </details>
 
 <details id="chapter-vllm-14" class="outline-chapter" data-keys="">
-<summary><span>14</span><strong>动态形状特化与编译缓存</strong><small>规划中</small></summary>
-<p class="chapter-points">符号形状与守卫 · 批量、历史和地址变化 · 编译键与缓存失效 · 冷启动和稳态</p>
+<summary><span>14</span><strong>从词表投影到采样结果的回传</strong><small>规划中</small></summary>
+<p class="chapter-points">分块预填充中哪些行需要预测 · logits 处理、随机数与停止判断 · 提示和生成分数的返回 · 从采样行找回请求</p>
 
 </details>
 
-<details id="chapter-vllm-15" class="outline-chapter" data-keys="cuda graph">
-<summary><span>15</span><strong>CUDA Graph 分段重放与运行时分派</strong><small>规划中</small></summary>
-<p class="chapter-points">批次描述和持久输入区 · 整段与分段模式 · FlashInfer 计划的更新 · 填充代价与普通执行</p>
+<details id="chapter-vllm-15" class="outline-chapter" data-keys="">
+<summary><span>15</span><strong>批次变化、浮点误差与生成可复现性</strong><small>规划中</small></summary>
+<p class="chapter-points">更换同行请求时应保持什么 · 位置与历史的逐项核对 · 近似并列的分数与舍入翻转 · 区分随机源、行错配和数值差异</p>
 
 </details>
 
-<p id="topic-vllm-5" class="outline-topic"><span>多进程、分布式推理与投机执行</span><a href="#course-vllm">回到课首 ↑</a></p>
+<p id="topic-vllm-4" class="outline-topic"><span>异步调度、迟到结果与取消</span><a href="#course-vllm">回到课首 ↑</a></p>
 
-<details id="chapter-vllm-16" class="outline-chapter" data-keys="">
-<summary><span>16</span><strong>张量并行的进程组与单卡容量</strong><small>规划中</small></summary>
-<p class="chapter-points">逐卡权重和 KV 头 · 块池与工作区 · 集合通信的命令顺序 · 最慢参与者与迭代时间</p>
+<details id="chapter-vllm-16" class="outline-chapter" data-keys="async scheduling">
+<summary><span>16</span><strong>异步调度与批次队列</strong><small>规划中</small></summary>
+<p class="chapter-points">step 与 step_with_batch_queue · 提交、排队与旧批确认 · 进程布局和调度方式的交叉对照 · 空返回与零行维护</p>
 
 </details>
 
 <details id="chapter-vllm-17" class="outline-chapter" data-keys="">
-<summary><span>17</span><strong>MoE 路由与专家通信</strong><small>规划中</small></summary>
-<p class="chapter-points">专家输入的重排 · 不等长分发与回送 · 空批和同步 · 负载偏斜与关键路径</p>
+<summary><span>17</span><strong>异步解码中的输出占位与进度校正</strong><small>规划中</small></summary>
+<p class="chapter-points">下一次解码需要的设备端输入 · 占位数量与在途步数 · 设备事件、主机确认和进度修正 · 最大生成长度与超发</p>
 
 </details>
 
 <details id="chapter-vllm-18" class="outline-chapter" data-keys="">
-<summary><span>18</span><strong>投机解码的验证与提交</strong><small>规划中</small></summary>
-<p class="chapter-points">草稿来源和验证算法 · 贪心与随机采样 · 拒绝、全接受和提前停止 · 回退与缓存归还</p>
+<summary><span>18</span><strong>取消、抢占与迟到结果的处理</strong><small>规划中</small></summary>
+<p class="chapter-points">何时仍须交付旧批输出 · 何时可以丢弃结果 · 请求结束、页释放与状态槽复用 · 传输尚未完成时的保护</p>
 
 </details>
 
-<details id="chapter-vllm-19" class="outline-chapter" data-keys="kv connector">
-<summary><span>19</span><strong>Prefill-Decode 分离与 KV Connector</strong><small>规划中</small></summary>
-<p class="chapter-points">注册与匹配 · 页传输和目标端可读 · 异步完成与引用释放 · 传输失败和重试</p>
+<details id="chapter-vllm-19" class="outline-chapter" data-keys="">
+<summary><span>19</span><strong>进程退出、超时与请求失败的传播</strong><small>规划中</small></summary>
+<p class="chapter-points">请求协程与核心进程的存活关系 · 从 Worker 异常到前端通知 · 在途任务清理与关闭 · 一条请求的跨进程因果顺序</p>
 
 </details>
 
-<p id="topic-vllm-6" class="outline-topic"><span>工作负载与后端扩展</span><a href="#course-vllm">回到课首 ↑</a></p>
+<p id="topic-vllm-5" class="outline-topic"><span>vLLM 编译后端、产物复用与 CUDA Graph 分派</span><a href="#course-vllm">回到课首 ↑</a></p>
 
 <details id="chapter-vllm-20" class="outline-chapter" data-keys="">
-<summary><span>20</span><strong>多 LoRA 混批与适配器切换</strong><small>规划中</small></summary>
-<p class="chapter-points">适配器装载和驻留上限 · 请求到适配器的映射 · 批内计算和缓存身份 · 冷热切换开销</p>
+<summary><span>20</span><strong>模型入口与 TorchDynamo 捕获范围</strong><small>规划中</small></summary>
+<p class="chapter-points">可编译模块的选择 · 动态形状、守卫与前向上下文 · 页表和自定义算子的可见性 · 捕获中断与主动切分</p>
 
 </details>
 
-<details id="chapter-vllm-21" class="outline-chapter" data-keys="">
-<summary><span>21</span><strong>多模态输入与编码器缓存</strong><small>规划中</small></summary>
-<p class="chapter-points">预处理与占位位置 · 编码器预算 · 跨请求缓存和输入身份 · 视觉表示进入解码器的路径</p>
+<details id="chapter-vllm-21" class="outline-chapter" data-keys="vllm backend">
+<summary><span>21</span><strong>VllmBackend 的分图与可重放区间</strong><small>规划中</small></summary>
+<p class="chapter-points">KV 写入与注意力读取的图依赖 · 两版 FX 图为何都有 57 段 · 分区规则和子模块包装 · 另一种切分配置的影响</p>
 
 </details>
 
-<details id="chapter-vllm-22" class="outline-chapter" data-keys="">
-<summary><span>22</span><strong>量化权重的装载与内核选择</strong><small>规划中</small></summary>
-<p class="chapter-points">检查点格式与量化配置 · 打包权重和尺度 · 设备约束和回退 · 分数偏差与执行证据</p>
+<details id="chapter-vllm-22" class="outline-chapter" data-keys="qknormropefusionpass">
+<summary><span>22</span><strong>图变换、Inductor 代码与外部算子</strong><small>规划中</small></summary>
+<p class="chapter-points">从 Qwen3 的归一化和旋转位置编码找融合机会 · QKNormRoPEFusionPass 的匹配与拒绝 · 原地更新、别名和副作用 · 从 Inductor 生成代码到 CUDA 实现 · 数值、后继状态与性能验证</p>
 
 </details>
 
 <details id="chapter-vllm-23" class="outline-chapter" data-keys="">
-<summary><span>23</span><strong>vLLM Ascend 与设备插件边界</strong><small>规划中</small></summary>
-<p class="chapter-points">平台注册和执行器选择 · 张量布局与通信 · 同一层的设备差异 · 独立环境的比较条件</p>
+<summary><span>23</span><strong>编译缓存的键、复用与失效</strong><small>规划中</small></summary>
+<p class="chapter-points">图、编译配置与缓存身份 · 29 个可编译区间的产物去重 · 重启装载与 AOT 缓存 · 改动模型或配置后哪些对象失效</p>
 
 </details>
 
-<details id="chapter-vllm-24" class="outline-chapter" data-keys="">
-<summary><span>24</span><strong>TensorRT-LLM 与 vLLM 的执行路径对读</strong><small>规划中</small></summary>
-<p class="chapter-points">模型表示和构建时机 · 运行时批次与注意力分派 · 编译和重放的边界 · 同一请求的可比证据</p>
+<details id="chapter-vllm-24" class="outline-chapter" data-keys="cuda graph">
+<summary><span>24</span><strong>CUDA Graph 的批次描述与运行时分派</strong><small>规划中</small></summary>
+<p class="chapter-points">批次描述与候选规格 · FULL、PIECEWISE 与 NONE · 单行输入的两种分派 · 后缀重放受哪些图模式限制 · 换档后的数值与填充代价</p>
 
 </details>
-
-<p id="topic-vllm-7" class="outline-topic"><span>引擎修改与服务回归</span><a href="#course-vllm">回到课首 ↑</a></p>
 
 <details id="chapter-vllm-25" class="outline-chapter" data-keys="">
-<summary><span>25</span><strong>调度策略与编译参数的受控修改</strong><small>规划中</small></summary>
-<p class="chapter-points">最小触发序列 · 未触发的对照 · 输出、进度与公平性 · 取消后的资源归还</p>
+<summary><span>25</span><strong>重放输入、工作区与失败后的执行路径</strong><small>规划中</small></summary>
+<p class="chapter-points">静态地址和动态页表的刷新 · 注意力计划与缓冲区寿命 · 重放、降级、重新捕获和直接报错 · 用后继请求检验缓存写入</p>
 
 </details>
 
+<p id="topic-vllm-6" class="outline-topic"><span>混合模型的缓存管理与状态恢复</span><a href="#course-vllm">回到课首 ↑</a></p>
+
 <details id="chapter-vllm-26" class="outline-chapter" data-keys="">
-<summary><span>26</span><strong>从单步加速到服务性能回归</strong><small>规划中</small></summary>
-<p class="chapter-points">固定到达序列和输出约束 · 冷启动与稳态 · 首词、逐词间隔和尾延迟 · 负载变化后的性能退化</p>
+<summary><span>26</span><strong>混合模型的缓存规格与统一分配</strong><small>规划中</small></summary>
+<p class="chapter-points">全注意力、滑窗与递推状态的更新粒度 · 分组、对齐与统一页池 · 空间浪费与可用容量 · 从混合模型配置核对实际分配</p>
+
+</details>
+
+<details id="chapter-vllm-27" class="outline-chapter" data-keys="">
+<summary><span>27</span><strong>混合模型的前缀查找与递推状态恢复</strong><small>规划中</small></summary>
+<p class="chapter-points">完整前缀与稀疏快照 · 各组可恢复位置的交集 · 协调器的反复查找与终止条件 · 分支点、缺失快照与有限空间检验</p>
+
+</details>
+
+<p id="topic-vllm-7" class="outline-topic"><span>结构化生成与投机解码</span><a href="#course-vllm">回到课首 ↑</a></p>
+
+<details id="chapter-vllm-28" class="outline-chapter" data-keys="">
+<summary><span>28</span><strong>语法约束、掩码生成与延迟采样</strong><small>规划中</small></summary>
+<p class="chapter-points">语法编译与请求就绪 · 语法状态何时推进 · 掩码的批内行序 · 前一项尚在途时哪些请求需要等待</p>
+
+</details>
+
+<details id="chapter-vllm-29" class="outline-chapter" data-keys="">
+<summary><span>29</span><strong>投机解码的候选构造与目标模型验证</strong><small>规划中</small></summary>
+<p class="chapter-points">查表、独立草稿模型、EAGLE 与 MTP · 验证行与草稿分数的对应 · 按置信度分配验证预算 · 贪心验证和随机拒绝采样 · 残差分布、额外输出与停止</p>
+
+</details>
+
+<details id="chapter-vllm-30" class="outline-chapter" data-keys="">
+<summary><span>30</span><strong>异步投机的进度回退与历史发布</strong><small>规划中</small></summary>
+<p class="chapter-points">预订长度与实际接受长度 · 拒绝后的状态校正 · 中途停止与跨页回收 · 后继输入及其他请求可见的历史</p>
+
+</details>
+
+<p id="topic-vllm-8" class="outline-topic"><span>引擎修改、性能诊断与服务回归</span><a href="#course-vllm">回到课首 ↑</a></p>
+
+<details id="chapter-vllm-31" class="outline-chapter" data-keys="">
+<summary><span>31</span><strong>调度或编译改动的最小回归用例</strong><small>规划中</small></summary>
+<p class="chapter-points">从上游改动提取机制假设 · 最小失败输入与应保持原行为的对照 · 自主提出策略并限定生效范围 · 追踪实际走到的新分支</p>
+
+</details>
+
+<details id="chapter-vllm-32" class="outline-chapter" data-keys="">
+<summary><span>32</span><strong>引擎性能诊断与流式服务回归测试</strong><small>规划中</small></summary>
+<p class="chapter-points">从请求时间线定位等待与显存瓶颈 · 固定 KV 容量与固定总显存的两种比较 · 流式输出、撤销和服务目标 · 陌生请求与独立修改的取舍</p>
+
+</details>
+
+<p id="topic-vllm-9" class="outline-topic"><span>模型接入、池化、多模态与参数适配</span><a href="#course-vllm">回到课首 ↑</a></p>
+
+<details id="chapter-vllm-33" class="outline-chapter" data-keys="">
+<summary><span>33</span><strong>接入新模型与验证权重装载</strong><small>规划中</small></summary>
+<p class="chapter-points">外部注册与模型接口 · 参数命名、融合与切片 · 大模型分片读取、冷启动时间与峰值内存 · 从首层到整模型的参照</p>
+
+</details>
+
+<details id="chapter-vllm-34" class="outline-chapter" data-keys="">
+<summary><span>34</span><strong>嵌入与打分请求怎样完成</strong><small>规划中</small></summary>
+<p class="chapter-points">任务路由与 Pooling 参数 · 需要保留的隐藏行 · 嵌入向量、打分与返回类型 · 哪些生成状态可以省去</p>
+
+</details>
+
+<details id="chapter-vllm-35" class="outline-chapter" data-keys="">
+<summary><span>35</span><strong>多模态占位、编码预算与特征缓存</strong><small>规划中</small></summary>
+<p class="chapter-points">图像或音频处理后的序列 · 预处理缓存和编码器调度 · 占位、特征拼接与位置 · 编码结果复用与前缀命中</p>
+
+</details>
+
+<details id="chapter-vllm-36" class="outline-chapter" data-keys="">
+<summary><span>36</span><strong>多 LoRA 混批与适配器切换</strong><small>规划中</small></summary>
+<p class="chapter-points">注册、装载和活动集合 · 批内槽表到层计算 · 适配器对图分派的影响 · 相同提示下的缓存隔离</p>
+
+</details>
+
+<details id="chapter-vllm-37" class="outline-chapter" data-keys="">
+<summary><span>37</span><strong>量化 checkpoint 与内核实现选择</strong><small>规划中</small></summary>
+<p class="chapter-points">权重格式与尺度 · 加载后的重排和额外空间 · 设备支持条件与内核调用 · 不兼容配置的处理</p>
+
+</details>
+
+<p id="topic-vllm-10" class="outline-topic"><span>多进程执行器与分布式推理</span><a href="#course-vllm">回到课首 ↑</a></p>
+
+<details id="chapter-vllm-38" class="outline-chapter" data-keys="multiprocexecutor">
+<summary><span>38</span><strong>MultiprocExecutor、进程组与张量并行</strong><small>规划中</small></summary>
+<p class="chapter-points">Worker 启动、就绪与失败监控 · SchedulerOutput 的广播和结果聚合 · 张量分片、集合通信与单卡容量 · 按批次分片的采样与草稿分数归属</p>
+
+</details>
+
+<details id="chapter-vllm-39" class="outline-chapter" data-keys="">
+<summary><span>39</span><strong>流水线分级与采样反馈</strong><small>规划中</small></summary>
+<p class="chapter-points">中间张量的跨级传递 · 末级计算、输出秩和反馈路径 · 流水级数与在途解码进度 · 迟到响应与空闲时段</p>
+
+</details>
+
+<details id="chapter-vllm-40" class="outline-chapter" data-keys="">
+<summary><span>40</span><strong>数据并行的请求分配与副本同步</strong><small>规划中</small></summary>
+<p class="chapter-points">请求路由与缓存归属 · 副本负载与全局执行条件 · 空批次参与的集合操作 · 慢副本、超时与进程退出</p>
+
+</details>
+
+<details id="chapter-vllm-41" class="outline-chapter" data-keys="dcp">
+<summary><span>41</span><strong>上下文并行与分布式注意力</strong><small>规划中</small></summary>
+<p class="chapter-points">DCP 如何改变 KV 复制 · 各秩的块映射和局部计算 · 注意力结果的合并 · 预填充切分与后端限制</p>
+
+</details>
+
+<p id="topic-vllm-11" class="outline-topic"><span>MoE 专家通信与负载均衡</span><a href="#course-vllm">回到课首 ↑</a></p>
+
+<details id="chapter-vllm-42" class="outline-chapter" data-keys="">
+<summary><span>42</span><strong>专家放置与路由矩阵</strong><small>规划中</small></summary>
+<p class="chapter-points">逻辑专家与物理副本 · 从 token 路由导出各秩收发量 · 专家分布和最慢参与者 · 引擎怎样选择通信后端</p>
+
+</details>
+
+<details id="chapter-vllm-43" class="outline-chapter" data-keys="">
+<summary><span>43</span><strong>DeepEP 分发、回送与缓冲所有权</strong><small>规划中</small></summary>
+<p class="chapter-points">通信库与宿主版本 · 分发打包与专家输入 · 回送与逆置换 · 通信缓冲区的最后一次使用</p>
+
+</details>
+
+<details id="chapter-vllm-44" class="outline-chapter" data-keys="eplb">
+<summary><span>44</span><strong>EPLB 负载统计和专家迁移</strong><small>规划中</small></summary>
+<p class="chapter-points">统计窗口与重排时机 · 冗余专家的放置 · 参数迁移、完成事件与新映射启用 · 重排前后的输出核对</p>
+
+</details>
+
+<details id="chapter-vllm-45" class="outline-chapter" data-keys="dbo">
+<summary><span>45</span><strong>MoE 双批次重叠（DBO）与通信调度</strong><small>规划中</small></summary>
+<p class="chapter-points">启用门槛与微批切分 · 计算和通信的事件依赖 · 工作区复用条件 · 实际重叠与填充开销</p>
+
+</details>
+
+<p id="topic-vllm-12" class="outline-topic"><span>缓存卸载、预填充与解码分离、跨设备交接</span><a href="#course-vllm">回到课首 ↑</a></p>
+
+<details id="chapter-vllm-46" class="outline-chapter" data-keys="">
+<summary><span>46</span><strong>KV Events 与外部缓存目录</strong><small>规划中</small></summary>
+<p class="chapter-points">页驻留与事件发布 · LMCache 的目录和路由反馈 · 过期命中的复查 · 目录可见性与实际容量</p>
+
+</details>
+
+<details id="chapter-vllm-47" class="outline-chapter" data-keys="">
+<summary><span>47</span><strong>CPU 卸载与异步预取</strong><small>规划中</small></summary>
+<p class="chapter-points">主机驻留与设备预留 · 调度端计划和工作端搬运 · 传输提前量与首次读取 · 未及时就绪的处理</p>
+
+</details>
+
+<details id="chapter-vllm-48" class="outline-chapter" data-keys="">
+<summary><span>48</span><strong>预填充与解码分离的匹配协议</strong><small>规划中</small></summary>
+<p class="chapter-points">KV Connector 的注册与双端配置 · 本地命中与外部匹配 · 目标页分配、等待和重新准入 · 发送方与接收方的缓存身份</p>
+
+</details>
+
+<details id="chapter-vllm-49" class="outline-chapter" data-keys="kv connector">
+<summary><span>49</span><strong>KV Connector 的逐层等待与交接确认</strong><small>规划中</small></summary>
+<p class="chapter-points">调度元数据怎样交到 Worker · 层级等待与保存 · 多秩完成通知和源页释放 · 接入并验证新的传输实现（选做）</p>
+
+</details>
+
+<details id="chapter-vllm-50" class="outline-chapter" data-keys="">
+<summary><span>50</span><strong>部分传输失败与迟到完成</strong><small>规划中</small></summary>
+<p class="chapter-points">损坏的共享块与影响范围 · 取消、超时和旧通知 · 从最早失效位置重算 · 无法恢复时的显式失败</p>
+
+</details>
+
+<details id="chapter-vllm-51" class="outline-chapter" data-keys="">
+<summary><span>51</span><strong>多模态编码分离与特征交接</strong><small>规划中</small></summary>
+<p class="chapter-points">同机和分离编码的输入对齐 · EC Connector 的特征键和占位 · 重复结果与缺失特征 · 编码特征和 KV 的释放条件</p>
+
+</details>
+
+<p id="topic-vllm-13" class="outline-topic"><span>Rollout 采样、显存复用与权重更新</span><a href="#course-vllm">回到课首 ↑</a></p>
+
+<details id="chapter-vllm-52" class="outline-chapter" data-keys="">
+<summary><span>52</span><strong>Rollout 的逐位置分数和策略身份</strong><small>规划中</small></summary>
+<p class="chapter-points">训练请求的模板与提示边界 · 原始和处理后的对数概率 · 输出位置与采样配置 · 结果属于哪一版策略</p>
+
+</details>
+
+<details id="chapter-vllm-53" class="outline-chapter" data-keys="">
+<summary><span>53</span><strong>暂停、睡眠与显存归还</strong><small>规划中</small></summary>
+<p class="chapter-points">停止准入和排空请求 · 释放缓存与卸载参数 · 恢复地址、内容与图对象 · 唤醒后第一次计算</p>
+
+</details>
+
+<details id="chapter-vllm-54" class="outline-chapter" data-keys="">
+<summary><span>54</span><strong>权重传输、版本切换与旧状态失效</strong><small>规划中</small></summary>
+<p class="chapter-points">权重传输与装载边界 · 在途请求跨越权重更新 · 同权重恢复与新权重替换 · 前缀、图与编译产物各自的有效期</p>
+
+</details>
+
+<p id="topic-vllm-14" class="outline-topic"><span>后端扩展、异构平台与跨引擎评估</span><a href="#course-vllm">回到课首 ↑</a></p>
+
+<details id="chapter-vllm-55" class="outline-chapter" data-keys="">
+<summary><span>55</span><strong>实现并注册一种 Attention 或量化后端</strong><small>规划中</small></summary>
+<p class="chapter-points">能力声明与平台注册 · 输入布局与元数据 · 编译路径、实际调用与降级 · 错误形状、后继查询与分布式边界</p>
+
+</details>
+
+<details id="chapter-vllm-56" class="outline-chapter" data-keys="">
+<summary><span>56</span><strong>vLLM Ascend 的平台插件与执行替换</strong><small>规划中</small></summary>
+<p class="chapter-points">宿主与插件兼容版本 · 设备探测、Worker 与模型执行器 · NPU 图执行和注意力实现 · 平台验证条件</p>
+
+</details>
+
+<details id="chapter-vllm-57" class="outline-chapter" data-keys="">
+<summary><span>57</span><strong>TensorRT-LLM 与 vLLM 的同任务对读</strong><small>规划中</small></summary>
+<p class="chapter-points">固定一种 TensorRT-LLM 执行路径 · 请求、批次与模型状态的对照 · 专用实现能利用哪些假设 · 相同服务目标下的测量</p>
+
+</details>
+
+<details id="chapter-vllm-58" class="outline-chapter" data-keys="">
+<summary><span>58</span><strong>跨进程改动的正确性、故障和性能回归</strong><small>规划中</small></summary>
+<p class="chapter-points">独立评估未读过的引擎改动 · 跨秩定位第一个变化 · 负载突变与故障注入 · 适用边界、回退条件与复查</p>
 
 </details>
 

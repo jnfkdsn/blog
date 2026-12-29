@@ -1,0 +1,18 @@
+{"i": 0, "pid": 222752, "event": "ready", "executor": "UniProcExecutor", "scheduler": "AsyncScheduler", "step": "step_with_batch_queue", "max_batches": 2, "blocks": 54, "active": [], "free": 53, "slots": {}, "queued": 0}
+{"i": 1, "pid": 222752, "event": "accepted", "uid": "chatcmpl-template-930666f5"}
+{"i": 2, "pid": 222752, "event": "scheduled", "seq": 1, "counts": {"chatcmpl-template-930666f5": 16}, "pages": null, "retired": [], "active": ["chatcmpl-template-930666f5"], "free": 52, "slots": {}, "queued": 0}
+{"i": 3, "pid": 222752, "event": "submit", "seq": 1}
+{"i": 4, "pid": 222752, "event": "runner_return", "counts": {"chatcmpl-template-930666f5": 16}, "retired": [], "returned": "NoneType", "active": ["chatcmpl-template-930666f5"], "free": 52, "slots": {"chatcmpl-template-930666f5": 3}, "queued": 0}
+{"i": 5, "pid": 222752, "event": "scheduled", "seq": 2, "counts": {"chatcmpl-template-930666f5": 1}, "pages": null, "retired": [], "active": ["chatcmpl-template-930666f5"], "free": 51, "slots": {"chatcmpl-template-930666f5": 3}, "queued": 1}
+{"i": 6, "pid": 222752, "event": "submit", "seq": 2}
+{"i": 7, "pid": 222752, "event": "runner_return", "counts": {"chatcmpl-template-930666f5": 1}, "retired": [], "returned": "NoneType", "active": ["chatcmpl-template-930666f5"], "free": 51, "slots": {"chatcmpl-template-930666f5": 3}, "queued": 1}
+{"i": 8, "pid": 222752, "event": "confirmed", "seq": 1, "items": [["chatcmpl-template-930666f5", [32], "None"]], "active": ["chatcmpl-template-930666f5"], "free": 51, "slots": {"chatcmpl-template-930666f5": 3}, "queued": 1}
+{"i": 9, "pid": 222752, "event": "scheduled", "seq": 3, "counts": {}, "pages": null, "retired": [], "active": ["chatcmpl-template-930666f5"], "free": 51, "slots": {"chatcmpl-template-930666f5": 3}, "queued": 1}
+{"i": 10, "pid": 222752, "event": "submit", "seq": 3}
+{"i": 11, "pid": 222752, "event": "runner_return", "counts": {}, "retired": [], "returned": "ModelRunnerOutput", "active": ["chatcmpl-template-930666f5"], "free": 51, "slots": {"chatcmpl-template-930666f5": 3}, "queued": 1}
+{"i": 12, "pid": 222752, "event": "confirmed", "seq": 2, "items": [["chatcmpl-template-930666f5", [1894], "length"]], "active": [], "free": 53, "slots": {"chatcmpl-template-930666f5": 3}, "queued": 1}
+{"i": 13, "pid": 222752, "event": "scheduled", "seq": 4, "counts": {}, "pages": null, "retired": ["chatcmpl-template-930666f5"], "active": [], "free": 53, "slots": {"chatcmpl-template-930666f5": 3}, "queued": 1}
+{"i": 14, "pid": 222752, "event": "submit", "seq": 4}
+{"i": 15, "pid": 222752, "event": "runner_return", "counts": {}, "retired": ["chatcmpl-template-930666f5"], "returned": "ModelRunnerOutput", "active": [], "free": 53, "slots": {}, "queued": 1}
+{"i": 16, "pid": 222752, "event": "confirmed", "seq": 3, "items": [], "active": [], "free": 53, "slots": {}, "queued": 1}
+{"i": 17, "pid": 222752, "event": "confirmed", "seq": 4, "items": [], "active": [], "free": 53, "slots": {}, "queued": 0}

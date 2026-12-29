@@ -1,0 +1,44 @@
+{"i": 0, "pid": 219739, "event": "options", "mode": "practice", "version": "0.36.0", "args": {"max_model_len": 192, "max_num_batched_tokens": 192, "max_num_seqs": 4, "block_size": 16, "seed": 17, "dtype": "bfloat16", "gpu_memory_utilization": 0.6, "enable_prefix_caching": true, "enable_chunked_prefill": true, "enforce_eager": true, "disable_log_stats": true, "kv_cache_memory_bytes": 100663296}}
+{"i": 1, "pid": 219739, "event": "client", "client": "AsyncMPClient", "effective_async": true}
+{"i": 2, "pid": 219739, "event": "begin", "case": "0"}
+{"i": 3, "pid": 219739, "event": "http_open", "case": "0", "path": "/v1/completions", "spec": "2.3"}
+{"i": 4, "pid": 219739, "event": "send", "key": "cmpl-example-0", "uid": "cmpl-example-0-b8eb857c", "ids": [7985, 700, 279, 5109, 504, 825, 311, 17073, 304, 4244, 13, 3776, 11, 1378, 11, 2326, 11, 3040, 11, 4236, 11], "seed": null, "n": 1, "kind": "DELTA", "limit": 96}
+{"i": 5, "pid": 219739, "event": "received", "items": [["cmpl-example-0-b8eb857c", [4743], "None"]]}
+{"i": 6, "pid": 219739, "event": "asgi_write", "case": "0", "size": 277, "more": true}
+{"i": 7, "pid": 219739, "event": "sse", "case": "0", "key": "cmpl-example", "text": " six", "reason": null}
+{"i": 8, "pid": 219739, "event": "received", "items": [["cmpl-example-0-b8eb857c", [11], "None"]]}
+{"i": 9, "pid": 219739, "event": "asgi_write", "case": "0", "size": 274, "more": true}
+{"i": 10, "pid": 219739, "event": "sse", "case": "0", "key": "cmpl-example", "text": ",", "reason": null}
+{"i": 11, "pid": 219739, "event": "received", "items": [["cmpl-example-0-b8eb857c", [8094], "None"]]}
+{"i": 12, "pid": 219739, "event": "asgi_write", "case": "0", "size": 279, "more": true}
+{"i": 13, "pid": 219739, "event": "sse", "case": "0", "key": "cmpl-example", "text": " seven", "reason": null}
+{"i": 14, "pid": 219739, "event": "break_stream", "case": "0"}
+{"i": 15, "pid": 219739, "event": "client_closed", "case": "0"}
+{"i": 16, "pid": 219739, "event": "http_disconnect", "case": "0"}
+{"i": 17, "pid": 219739, "event": "sending_abort", "uids": ["cmpl-example-0-b8eb857c"]}
+{"i": 18, "pid": 219739, "event": "abort_return", "uids": ["cmpl-example-0-b8eb857c"]}
+{"i": 19, "pid": 219739, "event": "begin", "case": "1"}
+{"i": 20, "pid": 219739, "event": "http_exit", "case": "0"}
+{"i": 21, "pid": 219739, "event": "http_open", "case": "1", "path": "/v1/completions", "spec": "2.3"}
+{"i": 22, "pid": 219739, "event": "send", "key": "cmpl-example-0", "uid": "cmpl-example-0-b93d575b", "ids": [785, 3951, 315, 279, 1042, 525, 6058, 11, 7400, 11, 5470, 11, 5813, 11, 3217, 11], "seed": null, "n": 1, "kind": "DELTA", "limit": 10}
+{"i": 23, "pid": 219739, "event": "received", "items": [["cmpl-example-0-b93d575b", [5534], "None"]]}
+{"i": 24, "pid": 219739, "event": "asgi_write", "case": "1", "size": 276, "more": true}
+{"i": 25, "pid": 219739, "event": "sse", "case": "1", "key": "cmpl-example", "text": " Ju", "reason": null}
+{"i": 26, "pid": 219739, "event": "received", "items": [["cmpl-example-0-b93d575b", [11], "None"]]}
+{"i": 27, "pid": 219739, "event": "asgi_write", "case": "1", "size": 274, "more": true}
+{"i": 28, "pid": 219739, "event": "sse", "case": "1", "key": "cmpl-example", "text": "n", "reason": null}
+{"i": 29, "pid": 219739, "event": "received", "items": [["cmpl-example-0-b93d575b", [5768], "None"]]}
+{"i": 30, "pid": 219739, "event": "asgi_write", "case": "1", "size": 278, "more": true}
+{"i": 31, "pid": 219739, "event": "sse", "case": "1", "key": "cmpl-example", "text": "e, Ju", "reason": null}
+{"i": 32, "pid": 219739, "event": "received", "items": [["cmpl-example-0-b93d575b", [11], "None"]]}
+{"i": 33, "pid": 219739, "event": "sending_abort", "uids": ["cmpl-example-0-b93d575b"]}
+{"i": 34, "pid": 219739, "event": "abort_return", "uids": ["cmpl-example-0-b93d575b"]}
+{"i": 35, "pid": 219739, "event": "asgi_write", "case": "1", "size": 320, "more": true}
+{"i": 36, "pid": 219739, "event": "asgi_write", "case": "1", "size": 14, "more": true}
+{"i": 37, "pid": 219739, "event": "asgi_write", "case": "1", "size": 0, "more": false}
+{"i": 38, "pid": 219739, "event": "http_disconnect", "case": "1"}
+{"i": 39, "pid": 219739, "event": "http_exit", "case": "1"}
+{"i": 40, "pid": 219739, "event": "sse", "case": "1", "key": "cmpl-example", "text": "", "reason": "stop"}
+{"i": 41, "pid": 219739, "event": "http_done", "case": "1"}
+{"i": 42, "pid": 219739, "event": "client_closed", "case": "1"}
+{"i": 43, "pid": 219739, "event": "done"}

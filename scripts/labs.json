@@ -332,6 +332,12 @@
     "command": "python3 trace.py",
     "expect": "从同一层注意力找出一次 40 块的启动，再看每四条请求怎样分成 40 块计算和 8 块合并。两种分组的输出有 686 个分量不同。"
   },
+  "vllm": {
+    "title": "vLLM 推理引擎与编译实现",
+    "include": ["vllm"],
+    "command": "python3 read.py",
+    "expect": "第一次输入 16 项，从第 15 行选出 6602。第二次只输入 6602，核心新增 11，前端累计交付两个词元。"
+  },
   "inference-optimization": {
     "title": "推理图编译与运行时执行",
     "include": ["inference-optimization"],

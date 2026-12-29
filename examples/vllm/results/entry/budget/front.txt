@@ -1,0 +1,13 @@
+{"i": 0, "pid": 213317, "event": "options", "mode": "budget", "version": "0.36.0", "args": {"max_model_len": 192, "max_num_batched_tokens": 192, "max_num_seqs": 4, "block_size": 16, "seed": 17, "dtype": "bfloat16", "gpu_memory_utilization": 0.6, "enable_prefix_caching": true, "enable_chunked_prefill": true, "enforce_eager": true, "disable_log_stats": true, "async_scheduling": false}}
+{"i": 1, "pid": 213317, "event": "init_device", "initial_free": 7375683584, "total": 8585216000, "requested": 5151129600, "runner": "GPUModelRunner"}
+{"i": 2, "pid": 213317, "event": "load_model", "weights": 3452232192, "model": "Qwen3ForCausalLM"}
+{"i": 3, "pid": 213317, "event": "profile_run"}
+{"i": 4, "pid": 213317, "event": "determine_available_memory", "kv": 1620278272, "consumed": 3521118208, "peak_extra": 9733120, "graph": 0}
+{"i": 5, "pid": 213317, "event": "fit", "budget": 2395367015, "capacity": 882, "granule": 2097152, "strides": [65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536], "count": 882, "physical": 1644167168}
+{"i": 6, "pid": 213317, "event": "initialize_from_config"}
+{"i": 7, "pid": 213317, "event": "measured", "requested_memory": 5151129600, "init_free_memory": 7375683584, "free_memory": 3795845120, "committed_bytes": 58720256, "transient_peak_bytes": 60752384, "torch_reserve_growth_bytes": 62914048, "allowed": 1567097344, "floor": 1073741824, "fraction": 0.75}
+{"i": 8, "pid": 213317, "event": "fit", "budget": 1567097344, "capacity": 882, "granule": 2097152, "strides": [65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536, 65536], "count": 832, "physical": 1526726656}
+{"i": 9, "pid": 213317, "event": "compile_or_warm_up_model"}
+{"i": 10, "pid": 213317, "event": "client", "client": "InprocClient", "effective_async": false, "model_type": "qwen3", "context": 192, "block": 16, "eager": true}
+{"i": 11, "pid": 213317, "event": "ready", "executor": "UniProcExecutor", "scheduler": "Scheduler", "step": "step", "max_batches": 1, "blocks": 832, "active": [], "free": 831, "slots": {}, "queued": 0}
+{"i": 12, "pid": 213317, "event": "done"}

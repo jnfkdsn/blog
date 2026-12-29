@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-29 vLLM 推理引擎与编译实现第 1–4 章
+
+`vllm/read.py` 使用标准库复查单卡实测记录。重新采集使用独立的 `vllm-engine` 环境，V1 引擎、Model Runner V2、Qwen3-1.7B、eager。HTTP 对照使用 Uvicorn 的 h11 实现。本课的 vLLM 0.36.0 与前课 0.11.2 的执行记录分别保留。
+
 ## 2026-12-28 推理图编译与运行时执行第 21–24 章
 
 `deploy/report.py` 复算导出边界、设备复制、vLLM 0.11.2 两轮追踪与前缀缓存联合实验。GPU 采集用 PyTorch 2.9.0+cu126 和 Qwen3-1.7B，独立 plan 对照另用 TensorRT 10.13.3.9。

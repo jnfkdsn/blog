@@ -1,0 +1,49 @@
+.vp-doc figure.ve {
+  --ink: var(--vp-c-text-1);
+  --muted: var(--vp-c-text-2);
+  --blue: #235ca0;
+  --teal: #087569;
+  --warm: #9c4d0e;
+  --edge: var(--vp-c-divider);
+  --panel: var(--vp-c-bg-alt);
+  --paper: var(--vp-c-bg);
+  margin: 1.6em 0;
+  padding: clamp(12px, 3vw, 20px);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.65;
+  border: 1px solid var(--edge);
+  border-radius: 15px;
+  color: var(--ink);
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+.dark .vp-doc figure.ve { --blue: #99c5ff; --teal: #67dfc4; --warm: #ffbd82; }
+.ve .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 14px; }
+.ve button {
+  line-height: 1.45;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 550;
+  padding: 7px 12px;
+}
+.ve button:hover, .ve button:focus-visible { border-color: var(--blue); color: var(--blue); }
+.ve button:focus-visible, .ve input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.ve button[aria-pressed=true] { color: var(--blue); background: color-mix(in srgb, var(--blue) 9%, var(--paper)); border-color: currentColor; }
+.ve .mono { font: 500 13px/1.6 var(--vp-font-family-mono); white-space: pre-wrap; }
+.ve .dim, .ve figcaption { color: var(--muted); font-size: 13px; }
+.ve .box { background: var(--panel); padding: 10px 12px; border-radius: 9px; min-width: 0; }
+.ve .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.ve .label { font-weight: 600; color: var(--teal); }
+.ve .focus, .ve .tint { color: var(--blue); }
+.ve .extra { color: var(--warm); }
+.ve .tint { background: color-mix(in srgb, var(--blue) 10%, transparent); }
+.ve figcaption { padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--edge); text-align: left; }
+.ve input[type=range] { width: 100%; accent-color: var(--blue); cursor: pointer; min-height: 24px; }
+@media(max-width: 460px) {
+  .ve button { padding: 7px 9px; font-size: 13px; }
+  .ve .box { padding: 8px; }
+}

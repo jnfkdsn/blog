@@ -1,0 +1,4 @@
+[
+  {"prompt": "Write out the numbers from one to twenty in words. One, two, three, four, five,", "max_tokens": 96, "close_after": 3},
+  {"prompt": "The months of the year are January, February, March, April, May,", "max_tokens": 10, "stop": ["ly,"]}
+]

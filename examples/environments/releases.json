@@ -1,5 +1,5 @@
 {
-  "edition": "2026-12-28",
+  "edition": "2026-12-29",
   "labs": {
     "traditional": ["py39", "native", "clang14", "mlir"],
     "workshop": ["py39", "native"],
@@ -12,6 +12,7 @@
     "language-models": ["py312", "torch-cpu", "hf-text", "hf-qwen", "lm-weights", "lm-qwen553", "lm-hf581", "lm-omni"],
     "inference": ["py310", "torch-cpu", "hf-qwen", "torch-gpu", "vllm-sync", "qwen3-gpu", "pages-gpu"],
     "inference-optimization": ["py310", "pages-gpu"],
+    "vllm": ["py310", "vllm-engine"],
     "inference-kernels": ["py310", "kernels-gpu", "cuda", "lm-hf581", "vllm-sync", "pages-gpu", "kernels-fla"],
     "inference-rows": ["py310"],
     "gemm": ["py39", "triton", "torch-gpu"],
@@ -114,6 +115,15 @@
       "packages": {"flashinfer-python": "0.5.2", "apache-tvm-ffi": "0.1.16", "ninja": "1.13.0", "safetensors": "0.7.0", "huggingface-hub": "0.36.2"},
       "model": "https://huggingface.co/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
       "recorded_device": "RTX 4060 Laptop GPU, sm_89, WSL2, driver 566.26, nvcc 12.4.131"
+    },
+    "vllm-engine": {
+      "label": "V1 与 Model Runner V2 · vLLM 0.36.0 · PyTorch 运行时 2.14.0+cu130",
+      "python": "3.12",
+      "platform": "Linux x86_64",
+      "packages": {"vllm": "0.36.0", "torch": "2.14.0", "triton": "3.8.0", "transformers": "5.27.1", "tokenizers": "0.23.3", "flashinfer-python": "0.7.6.post1", "nvidia-cuda-nvcc": "13.0.88", "uvicorn": "0.58.0", "fastapi": "0.136.3", "starlette": "1.11.2", "httpx": "0.29.0"},
+      "source": "https://github.com/vllm-project/vllm/tree/770a0d5eab903ce8c34f7fd24334cb190dabae94",
+      "model": "https://huggingface.co/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "recorded_device": "RTX 4060 Laptop GPU, sm_89, WSL2"
     },
     "vllm-sync": {
       "label": "同步 GPU 对照 · vLLM 0.11.2",

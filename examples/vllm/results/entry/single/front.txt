@@ -1,0 +1,51 @@
+{"i": 0, "pid": 213459, "event": "options", "mode": "single", "version": "0.36.0", "args": {"max_model_len": 192, "max_num_batched_tokens": 192, "max_num_seqs": 4, "block_size": 16, "seed": 17, "dtype": "bfloat16", "gpu_memory_utilization": 0.6, "enable_prefix_caching": true, "enable_chunked_prefill": true, "enforce_eager": true, "disable_log_stats": true, "kv_cache_memory_bytes": 100663296, "async_scheduling": false}}
+{"i": 1, "pid": 213459, "event": "init_device", "initial_free": 7375683584, "total": 8585216000, "requested": 5151129600, "runner": "GPUModelRunner"}
+{"i": 2, "pid": 213459, "event": "load_model", "weights": 3452232192, "model": "Qwen3ForCausalLM"}
+{"i": 3, "pid": 213459, "event": "profile_run"}
+{"i": 4, "pid": 213459, "event": "determine_available_memory", "kv": 100663296, "consumed": null, "peak_extra": null, "graph": null}
+{"i": 5, "pid": 213459, "event": "initialize_from_config"}
+{"i": 6, "pid": 213459, "event": "compile_or_warm_up_model"}
+{"i": 7, "pid": 213459, "event": "client", "client": "InprocClient", "effective_async": false, "model_type": "qwen3", "context": 192, "block": 16, "eager": true}
+{"i": 8, "pid": 213459, "event": "ready", "executor": "UniProcExecutor", "scheduler": "Scheduler", "step": "step", "max_batches": 1, "blocks": 54, "active": [], "free": 53, "slots": {}, "queued": 0}
+{"i": 9, "pid": 213459, "event": "weights", "shape": [4096, 2048], "dtype": "torch.bfloat16", "segments": [{"name": "q", "shape": [2048, 2048], "offset": 0, "equal": true}, {"name": "k", "shape": [1024, 2048], "offset": 2048, "equal": true}, {"name": "v", "shape": [1024, 2048], "offset": 3072, "equal": true}], "tie_storage": true, "embedding": [151936, 2048], "checkpoint_keys": ["model.embed_tokens.weight", "lm_head.weight"]}
+{"i": 10, "pid": 213459, "event": "send", "key": "A", "uid": "A-a838f8dd", "ids": [785, 1156, 2421, 2849, 315, 279, 2003, 525, 7014, 11, 7589, 11, 7920, 11, 7794, 11], "seed": null, "n": 1, "kind": "CUMULATIVE", "limit": 2}
+{"i": 11, "pid": 213459, "event": "accepted", "uid": "A-a838f8dd"}
+{"i": 12, "pid": 213459, "event": "handle", "key": "A", "internal": "A-a838f8dd"}
+{"i": 13, "pid": 213459, "event": "scheduled", "seq": 1, "counts": {"A-a838f8dd": 16}, "pages": {"A-a838f8dd": [[1]]}, "retired": [], "active": ["A-a838f8dd"], "free": 52, "slots": {}, "queued": 0}
+{"i": 14, "pid": 213459, "event": "submit", "seq": 1}
+{"i": 15, "pid": 213459, "event": "batch", "uids": ["A-a838f8dd"], "ids": [785, 1156, 2421, 2849, 315, 279, 2003, 525, 7014, 11, 7589, 11, 7920, 11, 7794, 11], "starts": [0, 16], "slots": [3], "pos": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], "take": [15], "lengths": [16]}
+{"i": 16, "pid": 213459, "event": "runner_return", "counts": {"A-a838f8dd": 16}, "retired": [], "returned": "NoneType", "active": ["A-a838f8dd"], "free": 52, "slots": {"A-a838f8dd": 3}, "queued": 0}
+{"i": 17, "pid": 213459, "event": "sample"}
+{"i": 18, "pid": 213459, "event": "confirmed", "seq": 1, "items": [["A-a838f8dd", [6602], "None"]], "active": ["A-a838f8dd"], "free": 52, "slots": {"A-a838f8dd": 3}, "queued": 0}
+{"i": 19, "pid": 213459, "event": "packet", "items": [["A-a838f8dd", [6602], "None"]]}
+{"i": 20, "pid": 213459, "event": "delivered", "outputs": [{"key": "A", "finished": false, "hit": 0, "choices": [{"index": 0, "ids": [6602], "text": " Friday", "reason": null, "stop": null}]}]}
+{"i": 21, "pid": 213459, "event": "scheduled", "seq": 2, "counts": {"A-a838f8dd": 1}, "pages": {"A-a838f8dd": [[1, 2]]}, "retired": [], "active": ["A-a838f8dd"], "free": 51, "slots": {"A-a838f8dd": 3}, "queued": 0}
+{"i": 22, "pid": 213459, "event": "submit", "seq": 2}
+{"i": 23, "pid": 213459, "event": "batch", "uids": ["A-a838f8dd"], "ids": [6602], "starts": [0, 1], "slots": [3], "pos": [16], "take": [0], "lengths": [17]}
+{"i": 24, "pid": 213459, "event": "runner_return", "counts": {"A-a838f8dd": 1}, "retired": [], "returned": "NoneType", "active": ["A-a838f8dd"], "free": 51, "slots": {"A-a838f8dd": 3}, "queued": 0}
+{"i": 25, "pid": 213459, "event": "sample"}
+{"i": 26, "pid": 213459, "event": "confirmed", "seq": 2, "items": [["A-a838f8dd", [11], "length"]], "active": [], "free": 53, "slots": {"A-a838f8dd": 3}, "queued": 0}
+{"i": 27, "pid": 213459, "event": "packet", "items": [["A-a838f8dd", [11], "length"]]}
+{"i": 28, "pid": 213459, "event": "delivered", "outputs": [{"key": "A", "finished": true, "hit": 0, "choices": [{"index": 0, "ids": [6602, 11], "text": " Friday,", "reason": "length", "stop": null}]}]}
+{"i": 29, "pid": 213459, "event": "send", "key": "pair", "uid": "0_pair-90a21bd3", "ids": [12522, 5193, 264], "seed": 17, "n": 1, "kind": "FINAL_ONLY", "limit": 2}
+{"i": 30, "pid": 213459, "event": "accepted", "uid": "0_pair-90a21bd3"}
+{"i": 31, "pid": 213459, "event": "send", "key": "pair", "uid": "1_pair-90a21bd3", "ids": [12522, 5193, 264], "seed": 18, "n": 1, "kind": "FINAL_ONLY", "limit": 2}
+{"i": 32, "pid": 213459, "event": "accepted", "uid": "1_pair-90a21bd3"}
+{"i": 33, "pid": 213459, "event": "handle", "key": "pair", "internal": "pair-90a21bd3"}
+{"i": 34, "pid": 213459, "event": "scheduled", "seq": 3, "counts": {"0_pair-90a21bd3": 3, "1_pair-90a21bd3": 3}, "pages": {"0_pair-90a21bd3": [[2]], "1_pair-90a21bd3": [[3]]}, "retired": ["A-a838f8dd"], "active": ["0_pair-90a21bd3", "1_pair-90a21bd3"], "free": 51, "slots": {"A-a838f8dd": 3}, "queued": 0}
+{"i": 35, "pid": 213459, "event": "submit", "seq": 3}
+{"i": 36, "pid": 213459, "event": "batch", "uids": ["0_pair-90a21bd3", "1_pair-90a21bd3"], "ids": [12522, 5193, 264, 12522, 5193, 264], "starts": [0, 3, 6], "slots": [3, 2], "pos": [0, 1, 2, 0, 1, 2], "take": [2, 5], "lengths": [3, 3]}
+{"i": 37, "pid": 213459, "event": "runner_return", "counts": {"0_pair-90a21bd3": 3, "1_pair-90a21bd3": 3}, "retired": ["A-a838f8dd"], "returned": "NoneType", "active": ["0_pair-90a21bd3", "1_pair-90a21bd3"], "free": 51, "slots": {"0_pair-90a21bd3": 3, "1_pair-90a21bd3": 2}, "queued": 0}
+{"i": 38, "pid": 213459, "event": "sample"}
+{"i": 39, "pid": 213459, "event": "confirmed", "seq": 3, "items": [["0_pair-90a21bd3", [882], "None"], ["1_pair-90a21bd3", [882], "None"]], "active": ["0_pair-90a21bd3", "1_pair-90a21bd3"], "free": 51, "slots": {"0_pair-90a21bd3": 3, "1_pair-90a21bd3": 2}, "queued": 0}
+{"i": 40, "pid": 213459, "event": "packet", "items": [["0_pair-90a21bd3", [882], "None"], ["1_pair-90a21bd3", [882], "None"]]}
+{"i": 41, "pid": 213459, "event": "delivered", "outputs": []}
+{"i": 42, "pid": 213459, "event": "scheduled", "seq": 4, "counts": {"0_pair-90a21bd3": 1, "1_pair-90a21bd3": 1}, "pages": {"0_pair-90a21bd3": [[2]], "1_pair-90a21bd3": [[3]]}, "retired": [], "active": ["0_pair-90a21bd3", "1_pair-90a21bd3"], "free": 51, "slots": {"0_pair-90a21bd3": 3, "1_pair-90a21bd3": 2}, "queued": 0}
+{"i": 43, "pid": 213459, "event": "submit", "seq": 4}
+{"i": 44, "pid": 213459, "event": "batch", "uids": ["0_pair-90a21bd3", "1_pair-90a21bd3"], "ids": [882, 882], "starts": [0, 1, 2], "slots": [3, 2], "pos": [3, 3], "take": [0, 1], "lengths": [4, 4]}
+{"i": 45, "pid": 213459, "event": "runner_return", "counts": {"0_pair-90a21bd3": 1, "1_pair-90a21bd3": 1}, "retired": [], "returned": "NoneType", "active": ["0_pair-90a21bd3", "1_pair-90a21bd3"], "free": 51, "slots": {"0_pair-90a21bd3": 3, "1_pair-90a21bd3": 2}, "queued": 0}
+{"i": 46, "pid": 213459, "event": "sample"}
+{"i": 47, "pid": 213459, "event": "confirmed", "seq": 4, "items": [["0_pair-90a21bd3", [11], "length"], ["1_pair-90a21bd3", [11], "length"]], "active": [], "free": 53, "slots": {"0_pair-90a21bd3": 3, "1_pair-90a21bd3": 2}, "queued": 0}
+{"i": 48, "pid": 213459, "event": "packet", "items": [["0_pair-90a21bd3", [11], "length"], ["1_pair-90a21bd3", [11], "length"]]}
+{"i": 49, "pid": 213459, "event": "delivered", "outputs": [{"key": "pair", "finished": true, "hit": 0, "choices": [{"index": 0, "ids": [882, 11], "text": " time,", "reason": "length", "stop": null}, {"index": 1, "ids": [882, 11], "text": " time,", "reason": "length", "stop": null}]}]}
+{"i": 50, "pid": 213459, "event": "done"}

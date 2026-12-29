@@ -1,0 +1,17 @@
+{"i": 0, "pid": 213566, "event": "options", "mode": "rows", "version": "0.36.0", "args": {"max_model_len": 192, "max_num_batched_tokens": 192, "max_num_seqs": 4, "block_size": 16, "seed": 17, "dtype": "bfloat16", "gpu_memory_utilization": 0.6, "enable_prefix_caching": true, "enable_chunked_prefill": true, "enforce_eager": true, "disable_log_stats": true, "kv_cache_memory_bytes": 100663296, "async_scheduling": false}}
+{"i": 1, "pid": 213566, "event": "client", "client": "InprocClient", "effective_async": false, "model_type": "qwen3", "context": 192, "block": 16, "eager": true}
+{"i": 2, "pid": 213566, "event": "send", "key": "A", "uid": "A-9a0990a1", "ids": [785, 1156, 2421, 2849, 315, 279, 2003, 525, 7014, 11, 7589, 11, 7920, 11, 7794, 11], "seed": null, "n": 1, "kind": "CUMULATIVE", "limit": 2}
+{"i": 3, "pid": 213566, "event": "handle", "key": "A", "internal": "A-9a0990a1"}
+{"i": 4, "pid": 213566, "event": "send", "key": "B", "uid": "B-b313b951", "ids": [5501, 4226, 304, 825, 3409, 1172, 13, 15920, 3283, 374, 279, 6722, 315, 9625, 30, 21806, 25], "seed": null, "n": 1, "kind": "CUMULATIVE", "limit": 1}
+{"i": 5, "pid": 213566, "event": "handle", "key": "B", "internal": "B-b313b951"}
+{"i": 6, "pid": 213566, "event": "packet", "items": [["A-9a0990a1", [6602], "None"], ["B-b313b951", [12095], "length"]]}
+{"i": 7, "pid": 213566, "event": "delivered", "outputs": [{"key": "A", "finished": false, "hit": 0, "choices": [{"index": 0, "ids": [6602], "text": " Friday", "reason": null, "stop": null}]}, {"key": "B", "finished": true, "hit": 0, "choices": [{"index": 0, "ids": [12095], "text": " Paris", "reason": "length", "stop": null}]}]}
+{"i": 8, "pid": 213566, "event": "send", "key": "C", "uid": "C-ae48d5b8", "ids": [12522, 5193, 264], "seed": null, "n": 1, "kind": "CUMULATIVE", "limit": 1}
+{"i": 9, "pid": 213566, "event": "handle", "key": "C", "internal": "C-ae48d5b8"}
+{"i": 10, "pid": 213566, "event": "packet", "items": [["A-9a0990a1", [11], "length"], ["C-ae48d5b8", [882], "length"]]}
+{"i": 11, "pid": 213566, "event": "delivered", "outputs": [{"key": "A", "finished": true, "hit": 0, "choices": [{"index": 0, "ids": [6602, 11], "text": " Friday,", "reason": "length", "stop": null}]}, {"key": "C", "finished": true, "hit": 0, "choices": [{"index": 0, "ids": [882], "text": " time", "reason": "length", "stop": null}]}]}
+{"i": 12, "pid": 213566, "event": "send", "key": "D", "uid": "D-9e50d696", "ids": [928], "seed": null, "n": 1, "kind": "CUMULATIVE", "limit": 1}
+{"i": 13, "pid": 213566, "event": "handle", "key": "D", "internal": "D-9e50d696"}
+{"i": 14, "pid": 213566, "event": "packet", "items": [["D-9e50d696", [25], "length"]]}
+{"i": 15, "pid": 213566, "event": "delivered", "outputs": [{"key": "D", "finished": true, "hit": 0, "choices": [{"index": 0, "ids": [25], "text": ":", "reason": "length", "stop": null}]}]}
+{"i": 16, "pid": 213566, "event": "done"}

@@ -1,0 +1,85 @@
+{"i": 0, "pid": 212858, "event": "options", "mode": "stream", "version": "0.36.0", "args": {"max_model_len": 192, "max_num_batched_tokens": 192, "max_num_seqs": 4, "block_size": 16, "seed": 17, "dtype": "bfloat16", "gpu_memory_utilization": 0.6, "enable_prefix_caching": true, "enable_chunked_prefill": true, "enforce_eager": true, "disable_log_stats": true, "kv_cache_memory_bytes": 100663296}}
+{"i": 1, "pid": 212858, "event": "client", "client": "AsyncMPClient", "effective_async": true}
+{"i": 2, "pid": 212858, "event": "begin", "case": "cancel", "stop": []}
+{"i": 3, "pid": 212858, "event": "send", "key": "same", "uid": "same-849d4c2a", "ids": [785, 1156, 2421, 2849, 315, 279, 2003, 525, 7014, 11, 7589, 11, 7920, 11, 7794, 11], "seed": null, "n": 1, "kind": "DELTA", "limit": 64}
+{"i": 4, "pid": 212858, "event": "received", "items": [["same-849d4c2a", [6602], "None"]]}
+{"i": 5, "pid": 212858, "event": "yield", "case": "cancel", "key": "same", "finished": false, "hit": 0, "choices": [{"index": 0, "ids": [6602], "text": " Friday", "reason": null, "stop": null}]}
+{"i": 6, "pid": 212858, "event": "sending_abort", "uids": ["same-849d4c2a"]}
+{"i": 7, "pid": 212858, "event": "abort_return", "uids": ["same-849d4c2a"]}
+{"i": 8, "pid": 212858, "event": "closed", "case": "cancel", "subscribed": 0}
+{"i": 9, "pid": 212858, "event": "begin", "case": "reopen", "stop": []}
+{"i": 10, "pid": 212858, "event": "send", "key": "same", "uid": "same-9d191b14", "ids": [12522, 5193, 264], "seed": null, "n": 1, "kind": "DELTA", "limit": 3}
+{"i": 11, "pid": 212858, "event": "received", "items": [["same-9d191b14", [882], "None"]]}
+{"i": 12, "pid": 212858, "event": "yield", "case": "reopen", "key": "same", "finished": false, "hit": 0, "choices": [{"index": 0, "ids": [882], "text": " time", "reason": null, "stop": null}]}
+{"i": 13, "pid": 212858, "event": "received", "items": [["same-9d191b14", [11], "None"]]}
+{"i": 14, "pid": 212858, "event": "yield", "case": "reopen", "key": "same", "finished": false, "hit": 0, "choices": [{"index": 0, "ids": [11], "text": ",", "reason": null, "stop": null}]}
+{"i": 15, "pid": 212858, "event": "received", "items": [["same-9d191b14", [304], "length"]]}
+{"i": 16, "pid": 212858, "event": "yield", "case": "reopen", "key": "same", "finished": true, "hit": 0, "choices": [{"index": 0, "ids": [304], "text": " in", "reason": "length", "stop": null}]}
+{"i": 17, "pid": 212858, "event": "closed", "case": "reopen", "subscribed": 0}
+{"i": 18, "pid": 212858, "event": "begin", "case": "prefix", "stop": []}
+{"i": 19, "pid": 212858, "event": "send", "key": "same", "uid": "same-9ddc517a", "ids": [12522, 5193, 264], "seed": null, "n": 1, "kind": "CUMULATIVE", "limit": 3}
+{"i": 20, "pid": 212858, "event": "received", "items": [["same-9ddc517a", [882], "None"]]}
+{"i": 21, "pid": 212858, "event": "yield", "case": "prefix", "key": "same", "finished": false, "hit": 0, "choices": [{"index": 0, "ids": [882], "text": " time", "reason": null, "stop": null}]}
+{"i": 22, "pid": 212858, "event": "received", "items": [["same-9ddc517a", [11], "None"]]}
+{"i": 23, "pid": 212858, "event": "yield", "case": "prefix", "key": "same", "finished": false, "hit": 0, "choices": [{"index": 0, "ids": [882, 11], "text": " time,", "reason": null, "stop": null}]}
+{"i": 24, "pid": 212858, "event": "received", "items": [["same-9ddc517a", [304], "length"]]}
+{"i": 25, "pid": 212858, "event": "yield", "case": "prefix", "key": "same", "finished": true, "hit": 0, "choices": [{"index": 0, "ids": [882, 11, 304], "text": " time, in", "reason": "length", "stop": null}]}
+{"i": 26, "pid": 212858, "event": "closed", "case": "prefix", "subscribed": 0}
+{"i": 27, "pid": 212858, "event": "begin", "case": "slow", "stop": []}
+{"i": 28, "pid": 212858, "event": "send", "key": "same", "uid": "same-8f62c4b2", "ids": [12522, 5193, 264], "seed": null, "n": 1, "kind": "DELTA", "limit": 4}
+{"i": 29, "pid": 212858, "event": "received", "items": [["same-8f62c4b2", [882], "None"]]}
+{"i": 30, "pid": 212858, "event": "yield", "case": "slow", "key": "same", "finished": false, "hit": 0, "choices": [{"index": 0, "ids": [882], "text": " time", "reason": null, "stop": null}]}
+{"i": 31, "pid": 212858, "event": "received", "items": [["same-8f62c4b2", [11], "None"]]}
+{"i": 32, "pid": 212858, "event": "received", "items": [["same-8f62c4b2", [304], "None"]]}
+{"i": 33, "pid": 212858, "event": "received", "items": [["same-8f62c4b2", [264], "length"]]}
+{"i": 34, "pid": 212858, "event": "yield", "case": "slow", "key": "same", "finished": true, "hit": 0, "choices": [{"index": 0, "ids": [11, 304, 264], "text": ", in a", "reason": "length", "stop": null}]}
+{"i": 35, "pid": 212858, "event": "closed", "case": "slow", "subscribed": 0}
+{"i": 36, "pid": 212858, "event": "begin", "case": "stop", "stop": ["day,"]}
+{"i": 37, "pid": 212858, "event": "send", "key": "same", "uid": "same-96d9395d", "ids": [785, 1156, 2421, 2849, 315, 279, 2003, 525, 7014, 11, 7589, 11, 7920, 11, 7794, 11], "seed": null, "n": 1, "kind": "DELTA", "limit": 16}
+{"i": 38, "pid": 212858, "event": "received", "items": [["same-96d9395d", [6602], "None"]]}
+{"i": 39, "pid": 212858, "event": "yield", "case": "stop", "key": "same", "finished": false, "hit": 0, "choices": [{"index": 0, "ids": [6602], "text": " Fri", "reason": null, "stop": null}]}
+{"i": 40, "pid": 212858, "event": "received", "items": [["same-96d9395d", [11], "None"]]}
+{"i": 41, "pid": 212858, "event": "sending_abort", "uids": ["same-96d9395d"]}
+{"i": 42, "pid": 212858, "event": "abort_return", "uids": ["same-96d9395d"]}
+{"i": 43, "pid": 212858, "event": "yield", "case": "stop", "key": "same", "finished": true, "hit": 0, "choices": [{"index": 0, "ids": [11], "text": "", "reason": "stop", "stop": "day,"}]}
+{"i": 44, "pid": 212858, "event": "closed", "case": "stop", "subscribed": 0}
+{"i": 45, "pid": 212858, "event": "begin", "case": "cut"}
+{"i": 46, "pid": 212858, "event": "http_open", "case": "cut", "path": "/v1/completions", "spec": "2.3"}
+{"i": 47, "pid": 212858, "event": "send", "key": "cmpl-example-0", "uid": "cmpl-example-0-ba0992ee", "ids": [785, 1156, 2421, 2849, 315, 279, 2003, 525, 7014, 11, 7589, 11, 7920, 11, 7794, 11], "seed": null, "n": 1, "kind": "DELTA", "limit": 128}
+{"i": 48, "pid": 212858, "event": "received", "items": [["cmpl-example-0-ba0992ee", [6602], "None"]]}
+{"i": 49, "pid": 212858, "event": "asgi_write", "case": "cut", "size": 280, "more": true}
+{"i": 50, "pid": 212858, "event": "sse", "case": "cut", "key": "cmpl-example", "text": " Friday", "reason": null}
+{"i": 51, "pid": 212858, "event": "break_stream", "case": "cut"}
+{"i": 52, "pid": 212858, "event": "client_closed", "case": "cut"}
+{"i": 53, "pid": 212858, "event": "http_disconnect", "case": "cut"}
+{"i": 54, "pid": 212858, "event": "sending_abort", "uids": ["cmpl-example-0-ba0992ee"]}
+{"i": 55, "pid": 212858, "event": "abort_return", "uids": ["cmpl-example-0-ba0992ee"]}
+{"i": 56, "pid": 212858, "event": "begin", "case": "retry"}
+{"i": 57, "pid": 212858, "event": "http_exit", "case": "cut"}
+{"i": 58, "pid": 212858, "event": "http_open", "case": "retry", "path": "/v1/completions", "spec": "2.3"}
+{"i": 59, "pid": 212858, "event": "send", "key": "cmpl-example-0", "uid": "cmpl-example-0-a919cbd6", "ids": [12522, 5193, 264], "seed": null, "n": 1, "kind": "DELTA", "limit": 3}
+{"i": 60, "pid": 212858, "event": "received", "items": [["cmpl-example-0-a919cbd6", [882], "None"]]}
+{"i": 61, "pid": 212858, "event": "asgi_write", "case": "retry", "size": 278, "more": true}
+{"i": 62, "pid": 212858, "event": "sse", "case": "retry", "key": "cmpl-example", "text": " time", "reason": null}
+{"i": 63, "pid": 212858, "event": "received", "items": [["cmpl-example-0-a919cbd6", [11], "None"]]}
+{"i": 64, "pid": 212858, "event": "asgi_write", "case": "retry", "size": 274, "more": true}
+{"i": 65, "pid": 212858, "event": "sse", "case": "retry", "key": "cmpl-example", "text": ",", "reason": null}
+{"i": 66, "pid": 212858, "event": "received", "items": [["cmpl-example-0-a919cbd6", [304], "length"]]}
+{"i": 67, "pid": 212858, "event": "asgi_write", "case": "retry", "size": 324, "more": true}
+{"i": 68, "pid": 212858, "event": "asgi_write", "case": "retry", "size": 14, "more": true}
+{"i": 69, "pid": 212858, "event": "asgi_write", "case": "retry", "size": 0, "more": false}
+{"i": 70, "pid": 212858, "event": "http_disconnect", "case": "retry"}
+{"i": 71, "pid": 212858, "event": "http_exit", "case": "retry"}
+{"i": 72, "pid": 212858, "event": "sse", "case": "retry", "key": "cmpl-example", "text": " in", "reason": "length"}
+{"i": 73, "pid": 212858, "event": "http_done", "case": "retry"}
+{"i": 74, "pid": 212858, "event": "client_closed", "case": "retry"}
+{"i": 75, "pid": 212858, "event": "begin", "case": "chat", "body": {"model": "local", "messages": [{"role": "user", "content": "Name a color."}], "chat_template_kwargs": {"enable_thinking": false}, "temperature": 0, "max_tokens": 3}}
+{"i": 76, "pid": 212858, "event": "http_open", "case": "chat", "path": "/v1/chat/completions", "spec": "2.3"}
+{"i": 77, "pid": 212858, "event": "send", "key": "chatcmpl-template", "uid": "chatcmpl-template-a780b74d", "ids": [151644, 872, 198, 675, 264, 1894, 13, 151645, 198, 151644, 77091, 198, 151667, 271, 151668, 271], "seed": null, "n": 1, "kind": "FINAL_ONLY", "limit": 3}
+{"i": 78, "pid": 212858, "event": "received", "items": [["chatcmpl-template-a780b74d", [32], "None"]]}
+{"i": 79, "pid": 212858, "event": "received", "items": [["chatcmpl-template-a780b74d", [1894], "None"]]}
+{"i": 80, "pid": 212858, "event": "received", "items": [["chatcmpl-template-a780b74d", [374], "length"]]}
+{"i": 81, "pid": 212858, "event": "asgi_write", "case": "chat", "size": 655, "more": false}
+{"i": 82, "pid": 212858, "event": "http_exit", "case": "chat"}
+{"i": 83, "pid": 212858, "event": "chat_reply", "key": "chatcmpl-template", "text": "A color is", "usage": 16}
+{"i": 84, "pid": 212858, "event": "done"}

@@ -1,0 +1,11 @@
+{"i": 0, "pid": 222723, "event": "options", "mode": "context", "version": "0.36.0", "args": {"max_model_len": 18, "max_num_batched_tokens": 192, "max_num_seqs": 4, "block_size": 16, "seed": 17, "dtype": "bfloat16", "gpu_memory_utilization": 0.6, "enable_prefix_caching": true, "enable_chunked_prefill": true, "enforce_eager": true, "disable_log_stats": true, "kv_cache_memory_bytes": 100663296}}
+{"i": 1, "pid": 222723, "event": "client", "client": "AsyncMPClient", "effective_async": true}
+{"i": 2, "pid": 222723, "event": "begin", "case": "chat", "body": {"model": "local", "messages": [{"role": "user", "content": "Name a color."}], "chat_template_kwargs": {"enable_thinking": false}, "temperature": 0, "max_tokens": 3}}
+{"i": 3, "pid": 222723, "event": "http_open", "case": "chat", "path": "/v1/chat/completions", "spec": "2.3"}
+{"i": 4, "pid": 222723, "event": "send", "key": "chatcmpl-template", "uid": "chatcmpl-template-930666f5", "ids": [151644, 872, 198, 675, 264, 1894, 13, 151645, 198, 151644, 77091, 198, 151667, 271, 151668, 271], "seed": null, "n": 1, "kind": "FINAL_ONLY", "limit": 2}
+{"i": 5, "pid": 222723, "event": "received", "items": [["chatcmpl-template-930666f5", [32], "None"]]}
+{"i": 6, "pid": 222723, "event": "received", "items": [["chatcmpl-template-930666f5", [1894], "length"]]}
+{"i": 7, "pid": 222723, "event": "asgi_write", "case": "chat", "size": 652, "more": false}
+{"i": 8, "pid": 222723, "event": "http_exit", "case": "chat"}
+{"i": 9, "pid": 222723, "event": "chat_reply", "key": "chatcmpl-template", "text": "A color", "usage": 16}
+{"i": 10, "pid": 222723, "event": "done"}

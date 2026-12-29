@@ -1,0 +1,33 @@
+{"i": 0, "pid": 211962, "event": "ready", "executor": "UniProcExecutor", "scheduler": "Scheduler", "step": "step", "max_batches": 1, "blocks": 54, "active": [], "free": 53, "slots": {}, "queued": 0}
+{"i": 1, "pid": 211962, "event": "accepted", "uid": "A-8c0c3d00"}
+{"i": 2, "pid": 211962, "event": "scheduled", "seq": 1, "counts": {"A-8c0c3d00": 16}, "retired": [], "active": ["A-8c0c3d00"], "free": 52, "slots": {}, "queued": 0}
+{"i": 3, "pid": 211962, "event": "submit", "seq": 1}
+{"i": 4, "pid": 211962, "event": "runner_return", "counts": {"A-8c0c3d00": 16}, "retired": [], "returned": "NoneType", "active": ["A-8c0c3d00"], "free": 52, "slots": {"A-8c0c3d00": 3}, "queued": 0}
+{"i": 5, "pid": 211962, "event": "confirmed", "seq": 1, "items": [["A-8c0c3d00", [6602], "None"]], "active": ["A-8c0c3d00"], "free": 52, "slots": {"A-8c0c3d00": 3}, "queued": 0}
+{"i": 6, "pid": 211962, "event": "accepted", "uid": "B-9d702748"}
+{"i": 7, "pid": 211962, "event": "scheduled", "seq": 2, "counts": {"A-8c0c3d00": 1, "B-9d702748": 17}, "retired": [], "active": ["A-8c0c3d00", "B-9d702748"], "free": 49, "slots": {"A-8c0c3d00": 3}, "queued": 0}
+{"i": 8, "pid": 211962, "event": "submit", "seq": 2}
+{"i": 9, "pid": 211962, "event": "runner_return", "counts": {"A-8c0c3d00": 1, "B-9d702748": 17}, "retired": [], "returned": "NoneType", "active": ["A-8c0c3d00", "B-9d702748"], "free": 49, "slots": {"A-8c0c3d00": 3, "B-9d702748": 2}, "queued": 0}
+{"i": 10, "pid": 211962, "event": "confirmed", "seq": 2, "items": [["A-8c0c3d00", [11], "length"], ["B-9d702748", [12095], "length"]], "active": [], "free": 53, "slots": {"A-8c0c3d00": 3, "B-9d702748": 2}, "queued": 0}
+{"i": 11, "pid": 211962, "event": "scheduled", "seq": 3, "counts": {}, "retired": ["A-8c0c3d00", "B-9d702748"], "active": [], "free": 53, "slots": {"A-8c0c3d00": 3, "B-9d702748": 2}, "queued": 0}
+{"i": 12, "pid": 211962, "event": "submit", "seq": 3}
+{"i": 13, "pid": 211962, "event": "runner_return", "counts": {}, "retired": ["A-8c0c3d00", "B-9d702748"], "returned": "ModelRunnerOutput", "active": [], "free": 53, "slots": {}, "queued": 0}
+{"i": 14, "pid": 211962, "event": "confirmed", "seq": 3, "items": [], "active": [], "free": 53, "slots": {}, "queued": 0}
+{"i": 15, "pid": 211962, "event": "accepted", "uid": "C-98f8858a"}
+{"i": 16, "pid": 211962, "event": "scheduled", "seq": 4, "counts": {"C-98f8858a": 3}, "retired": [], "active": ["C-98f8858a"], "free": 52, "slots": {}, "queued": 0}
+{"i": 17, "pid": 211962, "event": "submit", "seq": 4}
+{"i": 18, "pid": 211962, "event": "runner_return", "counts": {"C-98f8858a": 3}, "retired": [], "returned": "NoneType", "active": ["C-98f8858a"], "free": 52, "slots": {"C-98f8858a": 2}, "queued": 0}
+{"i": 19, "pid": 211962, "event": "confirmed", "seq": 4, "items": [["C-98f8858a", [882], "length"]], "active": [], "free": 53, "slots": {"C-98f8858a": 2}, "queued": 0}
+{"i": 20, "pid": 211962, "event": "scheduled", "seq": 5, "counts": {}, "retired": ["C-98f8858a"], "active": [], "free": 53, "slots": {"C-98f8858a": 2}, "queued": 0}
+{"i": 21, "pid": 211962, "event": "submit", "seq": 5}
+{"i": 22, "pid": 211962, "event": "runner_return", "counts": {}, "retired": ["C-98f8858a"], "returned": "ModelRunnerOutput", "active": [], "free": 53, "slots": {}, "queued": 0}
+{"i": 23, "pid": 211962, "event": "confirmed", "seq": 5, "items": [], "active": [], "free": 53, "slots": {}, "queued": 0}
+{"i": 24, "pid": 211962, "event": "accepted", "uid": "D-b9139bfe"}
+{"i": 25, "pid": 211962, "event": "scheduled", "seq": 6, "counts": {"D-b9139bfe": 1}, "retired": [], "active": ["D-b9139bfe"], "free": 52, "slots": {}, "queued": 0}
+{"i": 26, "pid": 211962, "event": "submit", "seq": 6}
+{"i": 27, "pid": 211962, "event": "runner_return", "counts": {"D-b9139bfe": 1}, "retired": [], "returned": "NoneType", "active": ["D-b9139bfe"], "free": 52, "slots": {"D-b9139bfe": 2}, "queued": 0}
+{"i": 28, "pid": 211962, "event": "confirmed", "seq": 6, "items": [["D-b9139bfe", [25], "length"]], "active": [], "free": 53, "slots": {"D-b9139bfe": 2}, "queued": 0}
+{"i": 29, "pid": 211962, "event": "scheduled", "seq": 7, "counts": {}, "retired": ["D-b9139bfe"], "active": [], "free": 53, "slots": {"D-b9139bfe": 2}, "queued": 0}
+{"i": 30, "pid": 211962, "event": "submit", "seq": 7}
+{"i": 31, "pid": 211962, "event": "runner_return", "counts": {}, "retired": ["D-b9139bfe"], "returned": "ModelRunnerOutput", "active": [], "free": 53, "slots": {}, "queued": 0}
+{"i": 32, "pid": 211962, "event": "confirmed", "seq": 7, "items": [], "active": [], "free": 53, "slots": {}, "queued": 0}
