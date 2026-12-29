@@ -520,7 +520,7 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'domains/grid', 'domains/channels', 'domains/casts', 'domains/rescale', 'domains/integer',
     'domains/levels', 'domains/matvec', 'domains/order', 'domains/merge',
     'domains/assembly', 'domains/absence', 'domains/practice',
-    'research/representation', 'research/contracts', 'research/partition', 'research/layouts', 'research/pipelines',
+    'research/representation', 'research/contracts', 'research/partition', 'research/layouts', 'research/pipelines', 'research/architecture',
     'research/questions', 'research/bounds', 'research/logic', 'research/refinement', 'research/models',
     'research/ablation', 'research/misses', 'research/dependence', 'research/cost', 'research/experiment',
     'research/windows',

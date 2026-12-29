@@ -2937,7 +2937,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-mlir-12" class="outline-topic"><span>领域方言与互操作</span><a href="#course-mlir">回到课首 ↑</a></p>
 
 <details id="chapter-mlir-63" class="outline-chapter" data-keys="">
-<summary><span>63</span><strong>从 TOSA 到 Linalg 的语义边界</strong><small>正文</small></summary>
+<summary><span>63</span><strong>广播语义、领域方言与跨工具转换</strong><small>正文</small></summary>
 <p class="chapter-points">追踪图操作的广播、形状和数值约束 · 对照实际 Linalg 的迭代域与标量区 · 用 StableHLO 的独立语义规范比较交换边界 · 区分解析、注册、合法化与导入链依赖</p>
 
 - 正文　[TOSA 逐元素加法的形状与广播规则](../../book/courses/mlir/domains/broadcast.md)
@@ -2984,13 +2984,14 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <details id="chapter-mlir-66" class="outline-chapter" data-keys="mlir 编译器走读、表示选择">
 <summary><span>66</span><strong>领域方言的设计与通用编译基础设施</strong><small>正文</small></summary>
-<p class="chapter-points">为带区域的同一计算比较专用循环树与可扩展操作 · 逐一接入控制、效果和分块接口 · 变更使用者时哪些证明或实现需要重写 · 沿真实 Triton 编译追踪通用与专用变换，再换一个系统检验解释</p>
+<p class="chapter-points">为带区域的同一计算比较专用循环树与可扩展操作 · 逐一接入控制、效果和分块接口 · 变更使用者时哪些证明或实现需要重写 · 沿真实 Triton 编译追踪通用与专用变换，再换一个系统检验解释 · 从一条对齐承诺追到运行时分派</p>
 
 - 正文　[专用循环树与可扩展 IR 如何表示同一段计算](../../book/courses/mlir/research/representation.md)
 - 正文　[区域的控制流与副作用如何分别约束优化](../../book/courses/mlir/research/contracts.md)
 - 正文　[分块接口怎样把一次迭代变成局部计算](../../book/courses/mlir/research/partition.md)
 - 正文　[Triton 的地址计算与线程布局](../../book/courses/mlir/research/layouts.md)
 - 正文　[通用 Pass 与目标后端如何共同组织编译](../../book/courses/mlir/research/pipelines.md)
+- 正文　[Triton 编译器架构与运行时分派](../../book/courses/mlir/research/architecture.md)
 
 参阅　[区域、循环与调用的接口协议](../../notes/compile/mlir/compiler/ir_definition/region_interfaces.md) · [通用语义：Trait 与 Interface](../../notes/compile/mlir/compiler/ir_definition/traits_interfaces.md)
 

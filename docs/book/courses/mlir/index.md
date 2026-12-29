@@ -4,11 +4,30 @@ order: 30
 description: 从语法树构造多层 IR，定义方言，证明并实施优化，在 CPU 上交付共享库，沿宿主调用追到 GPU 上的结果。
 ---
 
+<script setup>
+import ProjectMap from './ProjectMap.vue'
+</script>
+
 # MLIR 与多层中间表示
 
 读到 `%c = linalg.matmul …`，能认出这里在做矩阵乘法。若把它展开为循环，就能逐项追查谁读了哪个地址。想写一个只交换循环次序的变换，希望看见循环。想把小块矩阵乘法交给专用指令，又希望一眼认出那块计算。MLIR 允许我们把两者留在同一段程序里。
 
-[MLIR 实验包](../../labs/index.md#mlir)收录了第 1–72 章的输入、C++ 工具与共用的传统编译器前端。还没有安装工具链，也可以先对照变换前后的文本。
+**想动手写编译器，第 3 章就能[构造第一个函数](./representation/building-ir.md)，第 8 章可以[让语法树生成 IR](./representation/from-tree.md)。** 想先看一次完整运行，可以先打开[第 34 章的调用记录](./conversion/front.md#先编译一次-decide-toy)，再回来看每一步从哪里来。
+
+## 从哪里开始
+
+- **读写和修改 IR**　从[多层表示](./representation/representations.md)读到第 8 章，再用第 9–14 章给[已有程序写变换](./rewriting/first-pass.md)。
+- **构造标量编译器**　第 15–34 章从[定义方言](./dialect/clamp.md)出发，让[分析](./analysis/alias.md)决定一次改写，再[转换并执行](./conversion/front.md)。
+- **优化张量程序**　读过第 1、2、4–6 章就可以转到第 35–53 章。先看[张量值](./structured/versions.md)，再走[缓冲化](./buffers/address.md)、[调度](./scheduling/relations.md)和[向量化](./vectors/bias.md)。[第 50 章的实调](./scheduling/compare.md)可以核对下图中的分配次数。
+- **开发后端和工具**　有并行循环基础可读第 54–58 章的[设备启动](./device/groups.md)。会读 Pass 管线就可以按需查第 59–62 章的[调试与交付](./tools/failure.md)。
+- **研究编译器和算子**　第 63–65 章可从[领域方言](./domains/broadcast.md)进入，第 66–69 章可选[编译器架构](./research/architecture.md)或[优化实验](./research/ablation.md)。第 70–72 章的 [Softmax](./kernels/softmax.md)、[矩阵微内核](./kernels/panel.md)和 [Attention](./kernels/scores.md) 可任选一项。
+
+[实验包](../../labs/index.md#mlir)收录了输入、参考产物和共用前端。若想从模型一直编译到多种设备，先在下图切换工程，找出还缺哪些连接。
+
+<ProjectMap />
+
+<details>
+<summary>展开 14 个专题的导读、先修和独立实践</summary>
 
 第一组章节先从读懂这种表示走到自己构造它。前四章需要知道什么是函数、分支和循环。还不熟悉控制流图，可以先读[从表达式到控制流图](../traditional-compiler/control-flow/expressions.md)。第八章接着[传统课的语法树](../traditional-compiler/control-flow/from-tree.md)来写生成器。可以在[随文工程](../../../../examples/mlir/ir-construction/README.md)中把一处赋值改为局部声明，观察生成器把哪个值交给后面的调用，再对照[词法作用域和求值](../programming-languages/evaluation.md)区分名字绑定与路径选择。
 
@@ -34,13 +53,15 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 
 第 63–65 章有三个独立入口。从[一行偏置](./domains/broadcast.md)看图里的广播信息去了哪里，从[一个字节](./domains/grid.md)推导整数加法，再从[一张缺了整行的表](./domains/levels.md)读出稀疏循环。也可以用[两种采样协议](./domains/practice.md)检验自己的实现能否区分缺项和零。
 
-第 66–69 章回到一个设计决定。把[逐项限幅](./research/representation.md)展开成通用操作，原来的优化还能不能做？先[证明哪次比较可以去掉](./research/questions.md)，再看[真实编译器漏掉了哪几次](./research/ablation.md)。也可以从[同一个转置的两套布局](./research/layouts.md)进入，追到[设备测量](./research/experiment.md)。最后独立为[两种音频窗口请求](./research/windows.md)选择表示，交付可调用的程序。
+第 66–69 章回到一个设计决定。把[逐项限幅](./research/representation.md)展开成通用操作，原来的优化还能不能做？先[证明哪次比较可以去掉](./research/questions.md)，再看[真实编译器漏掉了哪几次](./research/ablation.md)。也可以从[同一个转置的两套布局](./research/layouts.md)进入，看[一次对齐分派](./research/architecture.md)，再追到[设备测量](./research/experiment.md)。最后独立为[两种音频窗口请求](./research/windows.md)选择表示，交付可调用的程序。
 
 第 70–72 章可以各自作为一次结课实践。想研究存储，从 [Softmax 的两个归约](./kernels/softmax.md)追到实际分配。想读机器代码，从[带初值的矩阵乘法](./kernels/panel.md)追到寄存器。想从论文实现算法，从[一行注意力权重](./kernels/scores.md)推导在线状态。三项都有可运行的对照，另留[变长行](./kernels/softmax-lab.md)、[列余块](./kernels/panel-lab.md)和[区间概率](./kernels/attention-lab.md)供独立设计。
 
+</details>
+
 <!-- chapters -->
 
-## 读懂并构造一段 IR
+### 读懂并构造一段 IR
 
 - [第 1 章　MLIR 如何在同一段程序里保留多层表示](./representation/representations.md)　同一个模块里可以既有循环又有矩阵乘法。再看一条选择如何改写成跳转，仍然交出原来的结果。
 - [第 2 章　MLIR 的对象模型与定义使用关系](./representation/ir-model.md)　从加法的两个输入位置找到定义，再把程序换种格式打印。
@@ -56,7 +77,7 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 - [第 8 章 · 2　在嵌套的 scf.if 中处理提前返回](./representation/structured.md)　将尚未生成的语句交给能到达它们的分支，沿着两层选择推演构造器的递归。
 - [第 8 章 · 3　从源文件到 CPU，怎样验证编译结果](./representation/source-to-cpu.md)　从两个同名的 x 追到 LLVM 的 φ，再用一次只改变调用记录的错误检验整条路径。
 
-## 修改 IR、组织规则与管线
+### 修改 IR、组织规则与管线
 
 
 <!-- chapter 9 修改 IR 与编写回归测试 -->
@@ -100,7 +121,7 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 - [第 14 章 · 4　操作接口怎样影响通用变换](./rewriting/contracts.md)　给同一操作补上结果范围，看懂为什么有了上界仍无法删除操作。
 - [第 14 章 · 5　独立实践　消除分支合流处的冗余结果](./rewriting/practice.md)　在新函数上自行选择匹配条件、实现一次改写，并用能排除错误实现的观察方式检查它。
 
-## 把一项新语义做成方言
+### 把一项新语义做成方言
 
 
 <!-- chapter 15 从语义到操作定义 -->
@@ -153,7 +174,7 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 - [第 21 章 · 4　三种改写的对照与匹配错误定位](./dialect/pattern-checks.md)　让一条语法正确的规则删错操作数，在实际返回值上找到反例。
 - [第 21 章 · 5　独立实践　定义并验证一条区间选择操作](./dialect/practice.md)　为一种带回退值的新操作设计方言定义，检验接口承诺及实际调用。
 
-## 让分析决定一次变换
+### 让分析决定一次变换
 
 
 <!-- chapter 22 支配、活跃性与别名查询 -->
@@ -196,7 +217,7 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 - [第 26 章 · 6　展开限幅前后，哪一层能消除比较](./analysis/lowering.md)　对照 my 方言的上界接口、最小值传递与 MLIR 整数范围优化，解释同一结论的不同来源。
 - [第 26 章 · 7　独立实践　证明一个下标检查可以删除](./analysis/practice.md)　为新的区间性质接入传播与消费规则，找出撤回控制流前提后第一个失效的证明。
 
-## 跨方言转换
+### 跨方言转换
 
 
 <!-- chapter 27 目标合法性与操作改写 -->
@@ -252,7 +273,7 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 - [第 34 章 · 5　用外部事件定位返回值相同的误编译](./conversion/events.md)　重放一处错误的恒真判断，对照语法树、两份本机代码和第一条分歧记录。
 - [第 34 章 · 6　独立实践　为同一函数交付两种调用接口](./conversion/practice.md)　让新调用者同时取得结果与审计值，安排跨分支传递和独立验收，保留旧入口。
 
-## 张量值与结构化算子
+### 张量值与结构化算子
 
 
 <!-- chapter 35 张量值与局部更新 -->
@@ -281,7 +302,7 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 - [第 37 章 · 5　从张量返回值到 CPU 逐项核对](./structured/execution.md)　沿同一份结构化输入核对两种调用、输入保护、错误形状和输出独立性，区分三个层次的证据。
 - [第 37 章 · 6　独立实践　为列偏置增加长度一的广播](./structured/practice.md)　修改自定义操作的形状契约、结构化分解和调用验证，保留严格入口作对照。
 
-## 张量、缓冲与一条可调用的基线
+### 张量、缓冲与一条可调用的基线
 
 
 <!-- chapter 38 MemRef 与视图 -->
@@ -338,7 +359,7 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 - [第 44 章 · 4　为后续调度保留一条可复核的执行基线](./buffers/checks.md)　从第 37 章的结构化程序重建双出口基线，说明每个中间产物能回答什么，哪些结论仍需另证。
 - [第 44 章 · 5　独立实践　把两个结果写进调用者的矩阵窗口](./buffers/practice.md)　为已有计算设计新的输出接口，在合法的非连续窗口中写回两份结果，并独立验证拒绝条件与释放责任。
 
-## 结构化调度与依赖
+### 结构化调度与依赖
 
 
 <!-- chapter 45 Affine 的映射、整数集与依赖 -->
@@ -388,7 +409,7 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 - [第 50 章 · 5　同一调用者下比较直接 Pass、调度脚本与融合](./scheduling/compare.md)　用同源程序和相同宿主分离控制方式、表示变化与计算位置，解释正确结果之外的资源差异。
 - [第 50 章 · 6　独立实践　为多出口程序设计一项有条件的调度](./scheduling/practice.md)　在不依赖函数名的前提下选择生产者，保留外部结果，给出拒绝依据并验证两条实际路径。
 
-## 向量语义与目标选择
+### 向量语义与目标选择
 
 
 <!-- chapter 51 多维向量的值与边界 -->
@@ -417,7 +438,7 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 - [第 53 章 · 5　同一计算的四组实测与性能归因](./vectors/measure.md)　用完整轮次比较小输入、整块、尾部和大工作集，判断实测能支持哪些原因。
 - [第 53 章 · 6　独立实践　为相邻元素计算选择向量化方案](./vectors/practice.md)　改变输出区间与输入需求，在固定目标上实现两种策略，解释一处边界和一条机器路径。
 
-## 设备程序与异构交付
+### 设备程序与异构交付
 
 
 <!-- chapter 54 从并行循环到 GPU 线程 -->
@@ -456,7 +477,7 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 - [第 58 章 · 4　从 HIVM 矩阵操作到库调用与目标约束](./device/contracts.md)　拆开一条矩阵调用的符号和实参，沿 V220 模板重算分段，判断验证器与库函数各自需要哪些信息。
 - [第 58 章 · 5　独立实践　改变帧边界后的设备程序交付](./device/practice.md)　为变长记录中的分组操作设计新的设备实现和调用约定，自行选择能区分错误路径的输入。
 
-## 开发调试与交付工具
+### 开发调试与交付工具
 
 
 <!-- chapter 59 从失败管线回到源码 -->
@@ -489,10 +510,10 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 - [第 62 章 · 4　同名操作为什么有不同的优化结果](./tools/consumers.md)　让静态方言、IRDL 定义和未知操作分别接受死代码清理、专用展开及旧版字节码。
 - [第 62 章 · 5　独立实践　接手一份丢失计量单位的编译制品](./tools/practice.md)　为另一种旧数据设计带版本的读取与转换，交付能在新进程中复现的回归报告。
 
-## 领域方言与互操作
+### 领域方言与互操作
 
 
-<!-- chapter 63 从 TOSA 到 Linalg 的语义边界 -->
+<!-- chapter 63 广播语义、领域方言与跨工具转换 -->
 
 - [第 63 章 · 1　TOSA 逐元素加法的形状与广播规则](./domains/broadcast.md)　从两张表相加推导哪些形状可以配对，以及每个结果元素应当读取哪里。
 - [第 63 章 · 2　从 TOSA 广播生成 Linalg 索引映射](./domains/maps.md)　逐项核对迭代范围、三张索引映射和标量区，再从输出块反推输入区域。
@@ -518,7 +539,7 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 - [第 65 章 · 6　跳过缺项的语义条件，浮点例外与量化零点](./domains/absence.md)　让稠密和压缩循环分别遇到无穷大，再推导非零缺省值怎样改变归约。
 - [第 65 章 · 7　独立实践　为按列校正的稀疏数据实现一个接收端](./domains/practice.md)　为带有列参数的记录设计输入约束与 MLIR 实现，检验换轴、缺项和输出观察方式。
 
-## 领域表示与研究方法
+### 领域表示与研究方法
 
 
 <!-- chapter 66 领域方言的设计与通用编译基础设施 -->
@@ -528,6 +549,7 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 - [第 66 章 · 3　分块接口怎样把一次迭代变成局部计算](./research/partition.md)　用覆盖性和逐点等式证明分块，区分迭代域分割、结果切片和多个使用者的需求。
 - [第 66 章 · 4　Triton 的地址计算与线程布局](./research/layouts.md)　从一项转置读推回 TTIR 下标，手算读写两套布局中同一元素的持有线程。
 - [第 66 章 · 5　通用 Pass 与目标后端如何共同组织编译](./research/pipelines.md)　从 Triton 和 AscendNPU IR 的管线入口追踪设备规格、布局决策和代码交付的职责。
+- [第 66 章 · 6　Triton 编译器架构与运行时分派](./research/architecture.md)　把转置输入向后移一个元素，追踪一条对齐承诺怎样影响 TTIR、线程布局、PTX 和实际启动。
 
 <!-- chapter 67 从操作语义到重写验证 -->
 
@@ -546,7 +568,7 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 - [第 68 章 · 5　固定转置语义，测量布局选择的代价](./research/experiment.md)　让同一份 TTIR 经过两条仅相差一次 Pass 登记的管线，在同一 GPU 上检查布局、访存、输出和配对时间。
 - [第 69 章　独立设计　让音频窗口支持两种调用者](./research/windows.md)　从外部约定独立构造可调用的 MLIR 编译路径，检验局部需求、访问安全和新使用者带来的改动。
 
-## 独立贯通的算子实践
+### 独立贯通的算子实践
 
 
 <!-- chapter 70 Softmax 的归约、重算与中间存储 -->

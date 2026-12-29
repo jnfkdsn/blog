@@ -64,9 +64,10 @@ def check_owners(ttgir):
 
 
 
-def compile_tile(name, transpose):
+def compile_tile(name, transpose, *, aligned_src=True):
     sig = {"src": "*fp32", "dst": "*fp32", "valid_cols": "i32", "TRANSPOSE": "constexpr"}
-    attrs = {(arg,): [["tt.divisibility", 16]] for arg in (0, 1)}
+    aligned = (0, 1) if aligned_src else (1,)
+    attrs = {(arg,): [["tt.divisibility", 16]] for arg in aligned}
     src = ASTSource(copy_tile, sig, constexprs={"TRANSPOSE": transpose}, attrs=attrs)
     kernel = triton.compile(src, target=GPUTarget("cuda", 89, 32),
                             options={"num_warps": 4, "num_stages": 1})

@@ -36,16 +36,19 @@ def four_bits():
     print("signed comparison: 256 pairs")
 
 
-def decisions():
-    lines = (REF / "decisions.txt").read_text().splitlines()
-    header = lines[0].split()[1:]
-    assert header == ["high-ignore", "high-facts", "early-ignore", "early-facts", "canon", "stock"]
+def decisions(table=REF / "decisions.txt"):
+    lines = table.read_text().splitlines()
+    header = ["high-ignore", "high-facts", "early-ignore", "early-facts", "canon", "stock"]
+    if not lines or lines[0].split() != ["case", *header]:
+        raise ValueError("unexpected decision columns")
     expected = {f"{p}_{u}_{t}" for p in ("direct", "before", "spare", "after")
                 for u in range(97, 102) for t in (99, 100, 101)}
     counts = [0] * len(header)
     opportunities = 0
     for line in lines[1:]:
         key, *bits = line.split()
+        if key not in expected:
+            raise ValueError(f"unknown or repeated site: {key}")
         expected.remove(key)
         path, u, t = key.split("_")
         # All possible values at the clamp can be produced by signed i8 inputs.
@@ -56,12 +59,23 @@ def decisions():
             possible.append(x if path == "after" else y)
         always = all(v < int(t) for v in possible)
         opportunities += always
-        assert len(bits) == len(header) and set(bits) <= {"0", "1"}
+        # Version-specific predictions, independent of the observed counts.
+        # StaticBounds or minsi can establish below(100). The consumer in
+        # Flow.cpp only uses that fact when comparing against exactly 100.
+        fires = path != "after" and int(u) < 100 and int(t) == 100
+        # On this grid alone the stock range pass sees the exact upper bound.
+        plan = (fires, fires, False, fires, False, path != "after" and int(u) < int(t))
+        if len(bits) != len(header) or not set(bits) <= {"0", "1"}:
+            raise ValueError(f"malformed decisions: {key}")
         for i, bit in enumerate(bits):
             if int(bit) and not always:
                 raise ValueError(f"unsound replacement: {key} {header[i]}")
+            if int(bit) != plan[i]:
+                raise ValueError(f"policy mismatch: {key} {header[i]} "
+                                 f"expected {int(plan[i])}, got {bit}")
             counts[i] += int(bit)
-    assert not expected
+    if expected:
+        raise ValueError(f"missing sites: {sorted(expected)}")
     print("60 sites, guaranteed:", opportunities, dict(zip(header, counts)))
     assert counts == [9, 9, 0, 9, 0, 27] and opportunities == 27
 
@@ -124,12 +138,13 @@ if __name__ == "__main__":
         sys.exit("Use python3 without -O")
     import argparse
     p = argparse.ArgumentParser()
+    p.add_argument("--decisions", type=Path, default=REF / "decisions.txt")
     p.add_argument("--cpu", type=Path, default=REF / "cpu.txt")
     p.add_argument("--gpu", type=Path, default=REF / "gpu.txt")
     p.add_argument("--profile", type=Path, default=REF / "timers.txt")
     args = p.parse_args()
     four_bits()
-    decisions()
+    decisions(args.decisions)
     cpu(args.cpu)
     profile(args.profile)
     gpu(args.gpu)

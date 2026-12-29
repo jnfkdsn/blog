@@ -1,0 +1,8 @@
+normal conversions 1 shared 4096 bytes ld.global 2 st.global 2
+fallback conversions 1 shared 4096 bytes ld.global 8 st.global 2
+normal read [4,1] 2 ld.global.v4.b32 store 2 st.global.v4.b32
+fallback read [1,1] 8 ld.global.b32 store 2 st.global.v4.b32
+2.14.1+cu126 12.6 NVIDIA GeForce RTX 4060 Laptop GPU
+src mod 16 0 auto normal checked 0..32, dst[34] at 2,3: 0.0 66.0
+src mod 16 0 forced fallback checked 0..32, dst[34] at 2,3: 0.0 66.0
+src mod 16 4 auto fallback checked 0..32, dst[34] at 2,3: 0.0 66.0

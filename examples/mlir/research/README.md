@@ -15,6 +15,7 @@ python3 check.py
 ```bash
 export LLVM=/path/to/llvm-20.1.8
 python3 paths.py --compare
+python3 check.py --decisions runs/paths/decisions.txt
 python3 impact.py
 ```
 
@@ -23,6 +24,8 @@ python3 impact.py
 - 比较 [region.mlir](./region.mlir) 和[分块结果](./results/tiled.mlir)，找出 `if`、外层循环和内层标量运算。`tag-false.mlir` 等输入在运行时生成。`effect.mlir` 另从原始函数改出，观察无人使用的结果和一次保留的存储。
 - 在 `source.mlir` 与 `early.mlir` 中找 `@spare_99_100` 和 `@after_99_100`。两处都有外部调用。沿 `return` 反查比较使用了哪个值，再对读 `high-ignore.mlir`、`early-ignore.mlir` 和 `early-facts.mlir`。上游的结果在 `stock.mlir`。表里的 1 要求被返回的 SSA 值定义为真。
 - 把 [clip.mlir](./clip.mlir) 交给 `--int-range-optimizations`，保存[实际输出](./results/pair.mlir)，再故意改错一个常量。两个目标都会经过 IR 检查。
+
+`--decisions` 也可以指向自行生成的表。复算器先按输入求值排除不安全的替换，再按路径、上限和阈值核对六种配置各自的决定。只交换 `high-ignore` 列中 `direct_97_100` 和 `direct_97_99` 的两项，机会数与各列总数不变，第二项检查仍会报出位置和列名。可用 `python3 -m unittest test_decisions` 重现。更换算法后若出现 `policy mismatch`，先查新版本怎样获得并使用事实，可能是一次有效改进。
 
 [编辑实验](./impact.py)每次从同一版 12 处比较出发，在三个互不调用的函数组中只改一组。它把被编辑组的决定写回旧表，对照全量重算，保存 `old.mlir`、三份 `*-new.mlir` 与 [impact.txt](./results/impact.txt)。最后一列表示若只更新被编辑函数的结论，还有哪些位置与新鲜求解不符。核对的对象是比较是否已换成真。
 
@@ -65,6 +68,18 @@ python3 check.py --gpu runs/tiles/times.txt
 ```
 
 [tiles.py](./tiles.py)应在独立进程运行。临时替换的只有第二次转置编译时登记 Coalesce 的入口，不修改安装文件。临时缓存隔离，输出在 `runs/tiles`。`row` 是不同下标的对照，只用来读 IR。`normal` 和 `plain` 是同一个转置，两份 TTIR 必须相同。标注中把源文件路径简写为 `tiles.py`。保存的 PTX 截到调试节之前，省去含编译目录的 DWARF 数据。汇编和设备执行用编译器产生的完整版本。
+
+### 一份转置怎样按输入地址选择版本
+
+```bash
+python3 alignment.py
+# 在 sm_89 设备上再做三组实际调用，无需计时
+python3 alignment.py --device
+```
+
+[对齐对照](./alignment.py)复用 `tiles.py` 的内核和编译入口。两版都保留 Coalesce 和输出对齐承诺，只有 `normal` 要求输入按 16 字节对齐。先比较 `runs/tiles/{normal,fallback}/kernel.ttir` 的形参属性，再对读 [normal](./results/normal.ttgir) 和 [fallback](./results/fallback.ttgir) 的读布局及[通用版 PTX](./results/fallback.ptx)。`fallback` 与第 68 章关闭 Coalesce 的 `plain` 是两项不同的对照。
+
+[实调记录](./results/alignment.txt)中，起点偏移一项时仍有 1024 个可读元素，真实地址对 16 取余为 4。对齐时额外强制执行一次通用版，三组各核对 33 个有效列数。这个分派由示范程序实现，未调用默认 JIT 的自动选版。请保留地址检查，避免用不满足输入前提的视图启动 `normal`。
 
 ### 可选的管线前缀重放
 

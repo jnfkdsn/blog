@@ -34,4 +34,4 @@ pageClass: compact-tables mlir-research
 
 同一个后端中，Gluon 入口已经走到 `gluon_to_ttgir`，不能照抄上面的普通入口。再看 [AscendNPU IR 的 PassPipeline.cpp](https://github.com/Ascend/AscendNPU-IR/blob/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/lib/Tools/bishengir-compile/PassPipeline.cpp)。`buildBiShengHIRPipeline` 会添加设备规格 Pass，传进目标和自定义核数等信息。随后按配置接入 HFusion、向 HIVM 的转换和 HIVM 优化。相邻的 `setupHIVMPipelineOptions` 还给出一条很具体的限制。在这个版本里，若目标不满足 `isAscend950`，会关闭这里的 `enableLayoutOptimization`。取到一个目标名和用它改变优化选项，分别有源码可查。反过来，满足这个条件也不能单凭这行代码断言某个算子已经改变布局。
 
-这段对照只读了 NPU 端的管线构造，实调记录来自 NVIDIA 路径。两者共用的是组织变换、遍历操作和传递分析信息的能力。对设备的哪些限制值得进入类型、哪些只作为管线选项、何时接受一次昂贵的转换，仍需由具体编译器回答。这里沿源码查到了选择发生的位置。要判断改写是否可靠，下一章回到一条足够小、能把所有输入都摆出来的规则。
+这段对照只读了 NPU 端的管线构造，实调记录来自 NVIDIA 路径。两者共用的是组织变换、遍历操作和传递分析信息的能力。对设备的哪些限制值得进入类型、哪些只作为管线选项、何时接受一次昂贵的转换，仍需由具体编译器回答。下一节再做一次转置。只把输入视图向后挪一个元素，沿编译器和运行时追踪一个更具体的约束。原来的一次四项加载，还能照用吗？
