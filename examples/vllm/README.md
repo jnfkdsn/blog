@@ -1,6 +1,6 @@
 # vLLM 推理引擎与编译实现
 
-第 1–4 章跟踪一次生成如何经过引擎，第 5–9 章追踪每批输入与 KV 页的分配、共享和回收，第 10–15 章进入 Model Runner V2，复查 Qwen3 的模型前向、采样和批次差异。第 16–19 章沿同批请求复原提前提交、撤销、迟到结果与引擎失败。第 20–25 章打开编译与 CUDA Graph，追踪程序复用、数值和执行期状态。以下命令在 `examples/vllm` 下运行。可以先读留存记录，再决定是否需要安装 vLLM。
+第 1–4 章跟踪一次生成如何经过引擎，第 5–9 章追踪每批输入与 KV 页的分配、共享和回收，第 10–15 章进入 Model Runner V2，复查 Qwen3 的模型前向、采样和批次差异。第 16–19 章沿同批请求复原提前提交、撤销、迟到结果与引擎失败。第 20–25 章打开编译与 CUDA Graph，追踪程序复用、数值和执行期状态。第 26–27 章换用 Qwen3.5-2B，研究混合模型的页池和前缀恢复。以下命令在 `examples/vllm` 下运行。可以先读留存记录，再决定是否需要安装 vLLM。
 
 ## 第 1–4 章，在 CPU 上检查请求与交付
 
@@ -163,9 +163,28 @@ python3 compile/read.py all
 
 `numerics.json` 中每行与 cold 对齐，`within` 比较同一运行的 pair1 与 next0，斜线分隔的条目另行比较两种前向的 next0。`B` 固定取 12095 和 26081 两列，`kv_changes` 为 A 逐层 K 和 V 的差异个数与最大绝对差，`page_hash` 为 A 首次写入与后继消费后所见的第一页。`layers.json` 在每个观察点保存全批改变项数、最大绝对差和 B 改变项数。首次差异不等于唯一差异来源。设备测量值和这些数值摘要来自原始运行，离线命令复核关联与算术，无法从摘要还原全部分数或重新计时。
 
+## 第 26–27 章，从混合页池追到下一步预测
+
+以下命令只用 Python 标准库。`read.py` 默认读取 `results/hybrid/` 的七份记录。只想看一个问题时可以分开运行。
+
+```bash
+python3 -B hybrid/read.py 26
+python3 -B hybrid/read.py 26 --mib 264
+python3 -B hybrid/grid.py
+python3 -B hybrid/read.py lookup
+python3 -B hybrid/read.py branch
+python3 -B hybrid/read.py scores
+python3 -B hybrid/read.py all
+```
+
+- `26` 从层配置、步长和偏移复算物理分配。改显存预算只重算块数与估计值，实测预算是 240 MiB。
+- `grid.py` 独立枚举四页时的可恢复集合。`lookup` 再与实际管理器的穷举记录对照，查看五页反例和三种复制条件，再比较先查整页后截短和从较低上限重新查找。
+- `branch` 比较开关前后每段计算的起止位置、复制方向与命中范围。`copy_views` 为各层槽的复制区间摘要，采集程序检查原始源和目标范围，`read.py` 分别累加长度和计算地址并集。`successor_input` 从解码批次的实际输入读回。`scores` 比较各层历史来自哪次前向，再核对两行分布。`27` 合并这三项。
+- 设备实验对固定的合成编号做前向，第二行总是接着编号 6602 计算。公开记录包含原始分数的摘要。完整词表文件由本机重新采集时写出。
+
 ## 在本机重新采集（可选）
 
-真实记录来自单张 RTX 4060 Laptop GPU，WSL2，Python 3.12，BF16，V1、Model Runner V2。前四个专题采用 eager，第五个专题改用 Inductor 与分段、整段设备图。上游使用 [vLLM 0.36.0](https://github.com/vllm-project/vllm/tree/770a0d5eab903ce8c34f7fd24334cb190dabae94)。模型是 [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e)。包内不带权重、CUDA 和第三方库。建议新建环境，避免改变其他课程的 PyTorch 版本。
+真实记录来自单张 RTX 4060 Laptop GPU，WSL2，Python 3.12，BF16，V1、Model Runner V2。前四个专题采用 eager，第五个专题改用 Inductor 与分段、整段设备图。上游使用 [vLLM 0.36.0](https://github.com/vllm-project/vllm/tree/770a0d5eab903ce8c34f7fd24334cb190dabae94)。前五个专题的模型是 [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e)。包内不带权重、CUDA 和第三方库。建议新建环境，避免改变其他课程的 PyTorch 版本。
 
 ```bash
 python3.12 -m venv .venv
@@ -191,7 +210,7 @@ export LD_LIBRARY_PATH="$VIRTUAL_ENV/cuda-link:$CUDA_HOME/lib:/usr/lib/wsl/lib:$
 nvcc --version
 ```
 
-已有同一版模型时，直接将 `MODEL` 指向本地目录。需要下载时运行以下命令。
+只采集第 26–27 章时，跳过下面的 Qwen3-1.7B 下载，按本文末尾准备 Qwen3.5-2B。已有同一版模型时，直接将 `MODEL` 指向本地目录。需要下载时运行以下命令。
 
 ```bash
 MODEL="$HOME/models/Qwen3-1.7B"
@@ -351,3 +370,30 @@ python compile/boundaries.py
 python -m pip install pytest
 python compile/upstream.py "$VLLM_SOURCE" "$MODEL" --root "$RUN/runs"
 ```
+
+### 第 26–27 章的混合缓存实验
+
+沿用上面的 vLLM 0.36.0 环境，准备一个新目录，保留脚本里的断言。前三个程序用真实的管理器、查找算法和规划器操作构造的元数据，无需模型权重和设备前向。它们仍需安装上面的依赖。
+
+```bash
+RUN35="$(mktemp -d)"
+export OMP_NUM_THREADS=1 VLLM_DO_NOT_TRACK=1 VLLM_NO_USAGE_STATS=1
+python -B hybrid/plans.py "$RUN35"
+python -B hybrid/lookup.py "$RUN35"
+python -B hybrid/partial.py "$RUN35"
+python -B hybrid/read.py lookup --root "$RUN35"
+```
+
+设备部分采用 [Qwen3.5-2B 的固定版本](https://huggingface.co/Qwen/Qwen3.5-2B/tree/15852e8c16360a2fea060d615a32b45270f8a8fc)。只运行语言模型，单进程、单卡、同步调度、eager、前缀匹配单位 64，使用 240 MiB 页池。页池只占用模型所需显存的一部分。模型权重、激活、设备工作区仍须单独留出空间。采集会临时拦截内部函数、移除缓存索引并改写实验请求的私有副本，每次在独立新进程中执行，限于离线实验。
+
+```bash
+MODEL35="$HOME/models/Qwen3.5-2B"
+HF_HUB_OFFLINE=0 hf download Qwen/Qwen3.5-2B --revision 15852e8c16360a2fea060d615a32b45270f8a8fc     --local-dir "$MODEL35" --include config.json 'model*.safetensors'     model.safetensors.index.json tokenizer.json tokenizer_config.json
+python -B hybrid/record.py "$MODEL35" on "$RUN35"
+python -B hybrid/record.py "$MODEL35" off "$RUN35"
+python -B hybrid/lineage.py "$MODEL35" "$RUN35"
+python -B hybrid/scores.py "$RUN35"
+python -B hybrid/read.py all --root "$RUN35"
+```
+
+已有权重时跳过下载。`on` 与 `off` 分别开启和关闭共享分支检查点，`lineage` 独立对照层状态。三个目录里的 `events.json` 记录事件，`.f32` 文件保留输出受限前的分数，`scores.py` 借助 NumPy 重算并列第一、差异项数与总变差距离。采集拒绝复用同名输出目录，以免混入旧数据。程序按本版的层序、页布局和调用路径设计。硬件或后端变化时，先检查实际分组、状态尺寸、分段和写入位置，再比较分数。插桩包含设备同步，不要用来估算延迟。

@@ -8487,14 +8487,28 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p id="topic-vllm-6" class="outline-topic"><span>混合模型的缓存管理与状态恢复</span><a href="#course-vllm">回到课首 ↑</a></p>
 
 <details id="chapter-vllm-26" class="outline-chapter" data-keys="">
-<summary><span>26</span><strong>混合模型的缓存规格与统一分配</strong><small>规划中</small></summary>
+<summary><span>26</span><strong>混合模型的缓存规格与统一分配</strong><small>正文</small></summary>
 <p class="chapter-points">全注意力、滑窗与递推状态的更新粒度 · 分组、对齐与统一页池 · 空间浪费与可用容量 · 从混合模型配置核对实际分配</p>
+
+- 正文　[Qwen3.5 的混合层各要保存什么历史](../../book/courses/vllm/hybrid/history.md)
+- 正文　[576 个位置的物理块怎样容纳一份快照](../../book/courses/vllm/hybrid/alignment.md)
+- 正文　[24 层为什么有四张块表，却只查两组前缀](../../book/courses/vllm/hybrid/groups.md)
+- 正文　[从 240 MiB 预算算到实际块数与并发估计](../../book/courses/vllm/hybrid/budget.md)
 
 </details>
 
 <details id="chapter-vllm-27" class="outline-chapter" data-keys="">
-<summary><span>27</span><strong>混合模型的前缀查找与递推状态恢复</strong><small>规划中</small></summary>
+<summary><span>27</span><strong>混合模型的前缀查找与递推状态恢复</strong><small>正文</small></summary>
 <p class="chapter-points">完整前缀与稀疏快照 · 各组可恢复位置的交集 · 协调器的反复查找与终止条件 · 分支点、缺失快照与有限空间检验</p>
+
+- 正文　[全注意力、滑窗与递推管理器怎样查找可恢复的前缀](../../book/courses/vllm/hybrid/policies.md)
+- 正文　[协调器怎样求最长共同恢复点，哪一轮可以省掉](../../book/courses/vllm/hybrid/search.md)
+- 正文　[一次 769 行的预填充怎样另存前 768 项的状态](../../book/courses/vllm/hybrid/checkpoint.md)
+- 正文　[缺失的递推快照怎样改变下一条请求的重算范围](../../book/courses/vllm/hybrid/junction.md)
+- 正文　[页内续写的两种写时复制，哪一页应该继续更新](../../book/courses/vllm/hybrid/copy.md)
+- 正文　[前缀已经命中，为什么这一轮还不能分配](../../book/courses/vllm/hybrid/readiness.md)
+- 正文　[同样命中 768 项，怎样追查后继分数的差异](../../book/courses/vllm/hybrid/compare.md)
+- 阶段实践六　[为不同分叉位置选择快照保留策略](../../book/courses/vllm/hybrid/practice.md)
 
 </details>
 

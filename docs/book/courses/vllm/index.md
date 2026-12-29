@@ -44,11 +44,26 @@ description: 从一次文本生成读懂 vLLM 的请求、调度和执行状态�
 
 重启时[只需装载三份子程序](./compile/sharing.md)，设备却要[重新捕获 264 次](./compile/reload.md)。换一组可重放的行数，[同一批输入的生成结果也会改变](./compile/padding.md)。最后用[错页对照](./compile/successor.md)检验只看生成文本会漏掉什么。
 
+## 当模型还要记住递推状态
+
+[Qwen3.5-2B](./hybrid/history.md) 每四层中有三层只保留短卷积窗口和一份递推矩阵。要让它从一段旧提示的中间继续，哪怕所有注意力层都有完整的键值，引擎也可能要从头再算。先看两种历史如何[共用一座页池](./hybrid/groups.md)，再从一次[多轮查找](./hybrid/search.md)判断可以从哪里恢复。
+
+三条请求在同一个位置分叉。第二条被迫重算时，引擎有机会[补存一份快照](./hybrid/junction.md)。等第三条命中，检查[它究竟用了谁的状态](./hybrid/compare.md)，以及这件事为什么会改变预测。
+
 ## 源码与实验怎样配合
 
 正文使用 [vLLM v0.36.0](https://github.com/vllm-project/vllm/releases/tag/v0.36.0) 的 V1 引擎和 Model Runner V2。先用单卡、普通生成和 eager 执行，便于看清每一次调用。可以直接从这里学起。若需要复习自回归计算、连续批处理或执行图，可以分别查阅[推理原理](../inference-systems/index.md)和[推理图编译与运行时执行](../inference-optimization/index.md)。
 
-[读者工程](../../../../examples/labs/index.md#vllm)提供 Qwen3-1.7B 的运行记录。在 `examples/vllm` 里执行 `python3 read.py`，用 Python 标准库就能把一份输入与前后两次结果对上。有 NVIDIA GPU 时，可以另行安装实验环境，更换提示重新采集。第一专题可以独立[调查一次中断](./entry/practice.md)。第二专题用 `python3 schedule/read.py 5` 复查两种批次，最后[预测一条续写如何恢复](./schedule/practice.md)。第三专题用 `python3 runner/read.py 10` 追踪这份决定，用 `python3 runner/read.py 15` 检查分数差异，另有[混批回传调查](./runner/practice.md)。第四专题从 `python3 overlap/read.py 16 --case duo --detail` 开始，读完可以尝试[首次源码修改与回归测试](./overlap/practice.md)。第五专题用 `python3 compile/read.py 20` 开始核对编译和重放，另有[编译与分派改动实践](./compile/practice.md)。
+[读者工程](../../../../examples/labs/index.md#vllm)提供 Qwen3-1.7B 和 Qwen3.5-2B 的运行记录。在 `examples/vllm` 下用 Python 标准库即可复查。有 NVIDIA GPU 时，可以另行安装实验环境，更换提示重新采集。
+
+| 专题 | 从这里开始 | 独立实践 |
+|---|---|---|
+| 请求入口 | `python3 read.py` | [调查一次中断](./entry/practice.md) |
+| 调度与页池 | `python3 schedule/read.py 5` | [预测一条续写如何恢复](./schedule/practice.md) |
+| 模型执行 | `python3 runner/read.py 10` | [混批回传调查](./runner/practice.md) |
+| 异步调度 | `python3 overlap/read.py 16 --case duo --detail` | [首次源码修改与回归测试](./overlap/practice.md) |
+| 编译与设备图 | `python3 compile/read.py 20` | [编译与分派改动](./compile/practice.md) |
+| 混合缓存 | `python3 hybrid/read.py 26` | [选择快照保留策略](./hybrid/practice.md) |
 
 ## 按章阅读
 
@@ -238,5 +253,26 @@ description: 从一次文本生成读懂 vLLM 的请求、调度和执行状态�
 - [第 25 章 · 3　没有可用的图时，何时直接执行、重新捕获或报错](./compile/failure.md)　将主动的 NONE 分派与编译、装载、捕获和执行期的故障区分开，定位真正失败的阶段。
 - [第 25 章 · 4　读错历史也能选中同一个词元，怎样检验重放结果](./compile/successor.md)　用本地受控的错页实验追踪前缀命中、逐层写入、后继词表和设备重放之间的联系。
 - [阶段实践五　为一项编译或分派改动建立可复查的证据](./compile/practice.md)　独立选择改动、工作负载和检验条件，区分编译时的变化与请求实际使用的实现。
+
+### 混合模型的缓存管理与状态恢复
+
+
+<!-- chapter 26 混合模型的缓存规格与统一分配 -->
+
+- [第 26 章 · 1　Qwen3.5 的混合层各要保存什么历史](./hybrid/history.md)　从下一行的输入推到全注意力 KV、卷积窗口和递推矩阵，计算 Qwen3.5-2B 每层实际占用。
+- [第 26 章 · 2　576 个位置的物理块怎样容纳一份快照](./hybrid/alignment.md)　由两种状态的字节数和内核对齐推导块长，区分物理分配、前缀匹配与快照写入。
+- [第 26 章 · 3　24 层为什么有四张块表，却只查两组前缀](./hybrid/groups.md)　沿层号、组号、页号找到具体字节，区分共享底层分配、共享块表与联合查找。
+- [第 26 章 · 4　从 240 MiB 预算算到实际块数与并发估计](./hybrid/budget.md)　复算 35 个物理块、34 个可用编号与 5,513 个位置的来源，比较不同层数比例的空间代价。
+
+<!-- chapter 27 混合模型的前缀查找与递推状态恢复 -->
+
+- [第 27 章 · 1　全注意力、滑窗与递推管理器怎样查找可恢复的前缀](./hybrid/policies.md)　对同一条请求运行三种页查找，解释扫描方向、连续页数和返回块表里的空位。
+- [第 27 章 · 2　协调器怎样求最长共同恢复点，哪一轮可以省掉](./hybrid/search.md)　沿七次实际查询证明反复收紧上限的正确性，检验一次取最小值和提前退出各需什么条件。
+- [第 27 章 · 3　一次 769 行的预填充怎样另存前 768 项的状态](./hybrid/checkpoint.md)　从调度器的边界选择追到 Gated DeltaNet 内核，验证十八层短卷积和递推矩阵写入了哪一页。
+- [第 27 章 · 4　缺失的递推快照怎样改变下一条请求的重算范围](./hybrid/junction.md)　移除一组递推状态的索引，观察共享分支开关如何改变预填充分段和后继请求的恢复位置。
+- [第 27 章 · 5　页内续写的两种写时复制，哪一页应该继续更新](./hybrid/copy.md)　跟踪新请求和运行中请求的真实复制对，检查块表、缓存索引和设备字节的归属。
+- [第 27 章 · 6　前缀已经命中，为什么这一轮还不能分配](./hybrid/readiness.md)　用三个相同长度的命中检验复制源何时可读，区分换用旧尾页、延后分配和延后回收。
+- [第 27 章 · 7　同样命中 768 项，怎样追查后继分数的差异](./hybrid/compare.md)　逐层辨认快照来源，只替换六层的状态，再用两次完整词表检验因果关系。
+- [阶段实践六　为不同分叉位置选择快照保留策略](./hybrid/practice.md)　给定有限页池，用一组新的请求检验一次快照决策，说明何时值得保存、何时应留给另一条分支。
 
 <!-- /chapters -->

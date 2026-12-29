@@ -1,0 +1,125 @@
+{
+  "trials": [
+    {
+      "older_tail": true,
+      "new_state": false,
+      "hit": 6,
+      "junction": 8,
+      "selected": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "ready": [
+        true,
+        true
+      ],
+      "now": true,
+      "copies": [
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          6
+        ]
+      ]
+    },
+    {
+      "older_tail": false,
+      "new_state": false,
+      "hit": 6,
+      "junction": 8,
+      "selected": [
+        [
+          3
+        ],
+        [
+          2
+        ]
+      ],
+      "ready": [
+        false,
+        true
+      ],
+      "now": false,
+      "copies": [
+        [
+          3,
+          4
+        ],
+        [
+          2,
+          6
+        ]
+      ]
+    },
+    {
+      "older_tail": true,
+      "new_state": true,
+      "hit": 6,
+      "junction": 8,
+      "selected": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "ready": [
+        true,
+        false
+      ],
+      "now": false,
+      "copies": [
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          6
+        ]
+      ]
+    }
+  ],
+  "bounds": [
+    {
+      "limit": 8,
+      "hit": 6,
+      "selected": [
+        [
+          3
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "limit": 6,
+      "hit": 0,
+      "selected": [
+        [],
+        []
+      ]
+    },
+    {
+      "limit": 6,
+      "hit": 6,
+      "selected": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ]
+    }
+  ]
+}

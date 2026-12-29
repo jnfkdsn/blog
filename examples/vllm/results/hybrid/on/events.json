@@ -1,0 +1,4121 @@
+{
+  "vllm": "0.36.0",
+  "torch": "2.14.0+cu130",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "layout": {
+    "groups": [
+      {
+        "layers": [
+          0,
+          4,
+          8,
+          12,
+          16,
+          20
+        ],
+        "kind": "MambaSpec",
+        "block": 576,
+        "page_bytes": 1179648,
+        "total_bytes": 247726080,
+        "layer_stride": 41287680,
+        "block_stride": 1179648,
+        "offset": 0,
+        "max_blocks": 3,
+        "views": [
+          {
+            "shape": [
+              35,
+              3,
+              6144
+            ],
+            "stride": [
+              589824,
+              6144,
+              1
+            ],
+            "dtype": "torch.bfloat16",
+            "offset": 0,
+            "size": 247726080
+          },
+          {
+            "shape": [
+              35,
+              16,
+              128,
+              128
+            ],
+            "stride": [
+              294912,
+              16384,
+              128,
+              1
+            ],
+            "dtype": "torch.float32",
+            "offset": 36864,
+            "size": 247726080
+          }
+        ]
+      },
+      {
+        "layers": [
+          1,
+          5,
+          9,
+          13,
+          17,
+          21
+        ],
+        "kind": "MambaSpec",
+        "block": 576,
+        "page_bytes": 1179648,
+        "total_bytes": 247726080,
+        "layer_stride": 41287680,
+        "block_stride": 1179648,
+        "offset": 0,
+        "max_blocks": 3,
+        "views": [
+          {
+            "shape": [
+              35,
+              3,
+              6144
+            ],
+            "stride": [
+              589824,
+              6144,
+              1
+            ],
+            "dtype": "torch.bfloat16",
+            "offset": 0,
+            "size": 247726080
+          },
+          {
+            "shape": [
+              35,
+              16,
+              128,
+              128
+            ],
+            "stride": [
+              294912,
+              16384,
+              128,
+              1
+            ],
+            "dtype": "torch.float32",
+            "offset": 36864,
+            "size": 247726080
+          }
+        ]
+      },
+      {
+        "layers": [
+          2,
+          6,
+          10,
+          14,
+          18,
+          22
+        ],
+        "kind": "MambaSpec",
+        "block": 576,
+        "page_bytes": 1179648,
+        "total_bytes": 247726080,
+        "layer_stride": 41287680,
+        "block_stride": 1179648,
+        "offset": 0,
+        "max_blocks": 3,
+        "views": [
+          {
+            "shape": [
+              35,
+              3,
+              6144
+            ],
+            "stride": [
+              589824,
+              6144,
+              1
+            ],
+            "dtype": "torch.bfloat16",
+            "offset": 0,
+            "size": 247726080
+          },
+          {
+            "shape": [
+              35,
+              16,
+              128,
+              128
+            ],
+            "stride": [
+              294912,
+              16384,
+              128,
+              1
+            ],
+            "dtype": "torch.float32",
+            "offset": 36864,
+            "size": 247726080
+          }
+        ]
+      },
+      {
+        "layers": [
+          3,
+          7,
+          11,
+          15,
+          19,
+          23
+        ],
+        "kind": "AttentionSpec",
+        "block": 576,
+        "page_bytes": 1179648,
+        "total_bytes": 247726080,
+        "layer_stride": 41287680,
+        "block_stride": 1179648,
+        "offset": 0,
+        "max_blocks": 4,
+        "views": [
+          {
+            "shape": [
+              35,
+              2,
+              576,
+              512
+            ],
+            "stride": [
+              589824,
+              512,
+              1024,
+              1
+            ],
+            "dtype": "torch.bfloat16",
+            "offset": 0,
+            "size": 247726080
+          }
+        ]
+      }
+    ],
+    "lookup": [
+      [
+        3
+      ],
+      [
+        0,
+        1,
+        2
+      ]
+    ],
+    "num_blocks": 35,
+    "free": 34,
+    "layout": "LBNHC",
+    "runner": "vllm.v1.worker.gpu.model_runner",
+    "lookahead": 0,
+    "armed": true,
+    "backend": [
+      "QwenGatedDeltaNetAttention",
+      "FlashAttentionImpl"
+    ],
+    "hash_block_size": 64,
+    "cache_hit_alignment_tokens": 64,
+    "mamba_block_size": 576,
+    "prefix_cache_retention_interval": 0,
+    "kv_cache_size_tokens": 5513,
+    "kv_cache_max_concurrency": 2.6923076923076925,
+    "enable_mamba_shared_prefix_checkpoint": true,
+    "kv_cache_memory_bytes": 251658240,
+    "use_replayssm": false
+  },
+  "requests": {
+    "A": {
+      "length": 769,
+      "steps": [
+        {
+          "span": [
+            0,
+            769
+          ],
+          "copies": [],
+          "export": {
+            "0": [
+              768,
+              6
+            ],
+            "1": [
+              768,
+              7
+            ],
+            "2": [
+              768,
+              8
+            ]
+          },
+          "free": 29,
+          "tables": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "raw": "A-0",
+          "top": 8,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              0,
+              [
+                6602
+              ]
+            ]
+          ]
+        },
+        {
+          "successor_input": [
+            6602
+          ],
+          "span": [
+            769,
+            770
+          ],
+          "copies": [],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "raw": "A-1",
+          "top": 8,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              0,
+              [
+                6602,
+                6602
+              ]
+            ]
+          ]
+        }
+      ],
+      "lookup": {
+        "upper": 768,
+        "keys": {},
+        "hit": 0,
+        "junction": 0,
+        "blocks": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "index": [
+        [
+          3,
+          576,
+          4,
+          0
+        ],
+        [
+          3,
+          768,
+          5,
+          0
+        ],
+        [
+          0,
+          768,
+          6,
+          0
+        ],
+        [
+          1,
+          768,
+          7,
+          0
+        ],
+        [
+          2,
+          768,
+          8,
+          0
+        ]
+      ],
+      "free_after": 34
+    },
+    "hit": {
+      "length": 771,
+      "steps": [
+        {
+          "copy_ids": [
+            [
+              6,
+              3
+            ],
+            [
+              7,
+              2
+            ],
+            [
+              8,
+              1
+            ],
+            [
+              5,
+              9
+            ]
+          ],
+          "copy_views": [
+            {
+              "slot": 0,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 1,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 2,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 3,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 4,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 5,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 0,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 1,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 2,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 3,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 4,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 5,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            }
+          ],
+          "span": [
+            768,
+            771
+          ],
+          "copies": [
+            [
+              6,
+              3
+            ],
+            [
+              7,
+              2
+            ],
+            [
+              8,
+              1
+            ],
+            [
+              5,
+              9
+            ]
+          ],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              4,
+              9
+            ]
+          ],
+          "equal_before_forward": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "different_from_hit": {},
+          "intervention": null,
+          "raw": "hit-0",
+          "top": 220,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              768,
+              [
+                6602
+              ]
+            ]
+          ],
+          "unchanged": [
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "successor_input": [
+            6602
+          ],
+          "span": [
+            771,
+            772
+          ],
+          "copies": [],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              4,
+              9
+            ]
+          ],
+          "raw": "hit-1",
+          "top": 317,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              768,
+              [
+                6602,
+                6602
+              ]
+            ]
+          ],
+          "unchanged": [
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ]
+          ]
+        }
+      ],
+      "lookup": {
+        "upper": 770,
+        "keys": {
+          "576": [
+            null,
+            null,
+            null,
+            4
+          ],
+          "768": [
+            6,
+            7,
+            8,
+            5
+          ]
+        },
+        "hit": 768,
+        "junction": 0,
+        "blocks": [
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            4,
+            5
+          ]
+        ]
+      },
+      "index": [
+        [
+          3,
+          576,
+          4,
+          0
+        ],
+        [
+          3,
+          768,
+          5,
+          0
+        ],
+        [
+          0,
+          768,
+          6,
+          0
+        ],
+        [
+          1,
+          768,
+          7,
+          0
+        ],
+        [
+          2,
+          768,
+          8,
+          0
+        ],
+        [
+          3,
+          768,
+          9,
+          0
+        ]
+      ],
+      "free_after": 34
+    },
+    "seed": {
+      "length": 769,
+      "steps": [
+        {
+          "span": [
+            0,
+            769
+          ],
+          "copies": [],
+          "export": {
+            "0": [
+              768,
+              12
+            ],
+            "1": [
+              768,
+              13
+            ],
+            "2": [
+              768,
+              14
+            ]
+          },
+          "free": 29,
+          "tables": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              10,
+              11
+            ]
+          ],
+          "raw": "seed-0",
+          "top": 8,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              0,
+              [
+                6602
+              ]
+            ]
+          ]
+        },
+        {
+          "successor_input": [
+            6602
+          ],
+          "span": [
+            769,
+            770
+          ],
+          "copies": [],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              10,
+              11
+            ]
+          ],
+          "raw": "seed-1",
+          "top": 8,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              0,
+              [
+                6602,
+                6602
+              ]
+            ]
+          ]
+        }
+      ],
+      "lookup": {
+        "upper": 768,
+        "keys": {},
+        "hit": 0,
+        "junction": 0,
+        "blocks": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "index": [
+        [
+          3,
+          576,
+          10,
+          0
+        ],
+        [
+          3,
+          768,
+          11,
+          0
+        ],
+        [
+          0,
+          768,
+          12,
+          0
+        ],
+        [
+          1,
+          768,
+          13,
+          0
+        ],
+        [
+          2,
+          768,
+          14,
+          0
+        ]
+      ],
+      "free_after": 34,
+      "evicted": 13
+    },
+    "B": {
+      "length": 927,
+      "steps": [
+        {
+          "span": [
+            0,
+            768
+          ],
+          "copies": [],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              15,
+              16
+            ]
+          ],
+          "raw": "B-0",
+          "top": 317,
+          "dtype": "torch.bfloat16",
+          "answers": []
+        },
+        {
+          "copy_ids": [
+            [
+              3,
+              17
+            ],
+            [
+              2,
+              18
+            ],
+            [
+              1,
+              19
+            ]
+          ],
+          "copy_views": [
+            {
+              "slot": 0,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 1,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 2,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 3,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 4,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 5,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 0,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 1,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 2,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 3,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 4,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 5,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            }
+          ],
+          "span": [
+            768,
+            927
+          ],
+          "copies": [
+            [
+              3,
+              17
+            ],
+            [
+              2,
+              18
+            ],
+            [
+              1,
+              19
+            ]
+          ],
+          "export": {
+            "0": [
+              128,
+              20
+            ],
+            "1": [
+              128,
+              21
+            ],
+            "2": [
+              128,
+              22
+            ]
+          },
+          "free": 29,
+          "tables": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              15,
+              16
+            ]
+          ],
+          "equal_before_forward": [
+            true,
+            true,
+            true
+          ],
+          "raw": "B-1",
+          "top": 220,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              0,
+              [
+                6602
+              ]
+            ]
+          ],
+          "unchanged": [
+            [
+              false,
+              true
+            ],
+            [
+              false,
+              true
+            ],
+            [
+              false,
+              true
+            ]
+          ]
+        },
+        {
+          "successor_input": [
+            6602
+          ],
+          "span": [
+            927,
+            928
+          ],
+          "copies": [],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              15,
+              16
+            ]
+          ],
+          "raw": "B-2",
+          "top": 220,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              0,
+              [
+                6602,
+                6602
+              ]
+            ]
+          ],
+          "unchanged": [
+            [
+              false,
+              true
+            ],
+            [
+              false,
+              true
+            ],
+            [
+              false,
+              true
+            ]
+          ]
+        }
+      ],
+      "lookup": {
+        "upper": 926,
+        "keys": {
+          "576": [
+            null,
+            null,
+            null,
+            10
+          ],
+          "768": [
+            12,
+            null,
+            14,
+            11
+          ]
+        },
+        "hit": 0,
+        "junction": 768,
+        "blocks": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "index": [
+        [
+          3,
+          576,
+          10,
+          0
+        ],
+        [
+          3,
+          768,
+          11,
+          0
+        ],
+        [
+          0,
+          768,
+          12,
+          0
+        ],
+        [
+          2,
+          768,
+          14,
+          0
+        ],
+        [
+          3,
+          576,
+          15,
+          0
+        ],
+        [
+          3,
+          896,
+          16,
+          0
+        ],
+        [
+          0,
+          768,
+          17,
+          0
+        ],
+        [
+          1,
+          768,
+          18,
+          0
+        ],
+        [
+          2,
+          768,
+          19,
+          0
+        ],
+        [
+          0,
+          896,
+          20,
+          0
+        ],
+        [
+          1,
+          896,
+          21,
+          0
+        ],
+        [
+          2,
+          896,
+          22,
+          0
+        ]
+      ],
+      "free_after": 34
+    },
+    "C": {
+      "length": 771,
+      "steps": [
+        {
+          "copy_ids": [
+            [
+              12,
+              1
+            ],
+            [
+              18,
+              2
+            ],
+            [
+              14,
+              3
+            ],
+            [
+              11,
+              23
+            ]
+          ],
+          "copy_views": [
+            {
+              "slot": 0,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 1,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 2,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 3,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 4,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 5,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 0,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 1,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 2,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 3,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 4,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 5,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            }
+          ],
+          "span": [
+            768,
+            771
+          ],
+          "copies": [
+            [
+              12,
+              1
+            ],
+            [
+              18,
+              2
+            ],
+            [
+              14,
+              3
+            ],
+            [
+              11,
+              23
+            ]
+          ],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              10,
+              23
+            ]
+          ],
+          "equal_before_forward": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "different_from_hit": {
+            "1": [
+              12257,
+              262130
+            ],
+            "5": [
+              14673,
+              262143
+            ],
+            "9": [
+              16157,
+              262144
+            ],
+            "13": [
+              16104,
+              262144
+            ],
+            "17": [
+              13936,
+              262142
+            ],
+            "21": [
+              13777,
+              262143
+            ]
+          },
+          "intervention": null,
+          "raw": "C-0",
+          "top": 220,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              768,
+              [
+                6602
+              ]
+            ]
+          ],
+          "unchanged": [
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "successor_input": [
+            6602
+          ],
+          "span": [
+            771,
+            772
+          ],
+          "copies": [],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              10,
+              23
+            ]
+          ],
+          "raw": "C-1",
+          "top": 13,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              768,
+              [
+                6602,
+                6602
+              ]
+            ]
+          ],
+          "unchanged": [
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ]
+          ]
+        }
+      ],
+      "lookup": {
+        "upper": 770,
+        "keys": {
+          "576": [
+            null,
+            null,
+            null,
+            10
+          ],
+          "768": [
+            12,
+            18,
+            14,
+            11
+          ]
+        },
+        "hit": 768,
+        "junction": 0,
+        "blocks": [
+          [
+            0,
+            12
+          ],
+          [
+            0,
+            18
+          ],
+          [
+            0,
+            14
+          ],
+          [
+            10,
+            11
+          ]
+        ]
+      },
+      "index": [
+        [
+          3,
+          576,
+          10,
+          0
+        ],
+        [
+          3,
+          768,
+          11,
+          0
+        ],
+        [
+          0,
+          768,
+          12,
+          0
+        ],
+        [
+          2,
+          768,
+          14,
+          0
+        ],
+        [
+          3,
+          576,
+          15,
+          0
+        ],
+        [
+          3,
+          896,
+          16,
+          0
+        ],
+        [
+          0,
+          768,
+          17,
+          0
+        ],
+        [
+          1,
+          768,
+          18,
+          0
+        ],
+        [
+          2,
+          768,
+          19,
+          0
+        ],
+        [
+          0,
+          896,
+          20,
+          0
+        ],
+        [
+          1,
+          896,
+          21,
+          0
+        ],
+        [
+          2,
+          896,
+          22,
+          0
+        ],
+        [
+          3,
+          768,
+          23,
+          0
+        ]
+      ],
+      "free_after": 34
+    },
+    "long": {
+      "length": 927,
+      "steps": [
+        {
+          "span": [
+            0,
+            927
+          ],
+          "copies": [],
+          "export": {
+            "0": [
+              896,
+              26
+            ],
+            "1": [
+              896,
+              27
+            ],
+            "2": [
+              896,
+              28
+            ]
+          },
+          "free": 29,
+          "tables": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              24,
+              25
+            ]
+          ],
+          "raw": "long-0",
+          "top": 13,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              0,
+              [
+                6602
+              ]
+            ]
+          ]
+        },
+        {
+          "successor_input": [
+            6602
+          ],
+          "span": [
+            927,
+            928
+          ],
+          "copies": [],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              24,
+              25
+            ]
+          ],
+          "raw": "long-1",
+          "top": 13,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              0,
+              [
+                6602,
+                6602
+              ]
+            ]
+          ]
+        }
+      ],
+      "lookup": {
+        "upper": 926,
+        "keys": {},
+        "hit": 0,
+        "junction": 0,
+        "blocks": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "index": [
+        [
+          3,
+          576,
+          24,
+          0
+        ],
+        [
+          3,
+          896,
+          25,
+          0
+        ],
+        [
+          0,
+          896,
+          26,
+          0
+        ],
+        [
+          1,
+          896,
+          27,
+          0
+        ],
+        [
+          2,
+          896,
+          28,
+          0
+        ]
+      ],
+      "free_after": 34
+    },
+    "branch": {
+      "length": 927,
+      "steps": [
+        {
+          "span": [
+            0,
+            576
+          ],
+          "copies": [],
+          "export": {},
+          "free": 30,
+          "tables": [
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ],
+            [
+              29
+            ]
+          ],
+          "raw": "branch-0",
+          "top": 82,
+          "dtype": "torch.bfloat16",
+          "answers": []
+        },
+        {
+          "span": [
+            576,
+            927
+          ],
+          "copies": [],
+          "export": {
+            "0": [
+              320,
+              34
+            ],
+            "1": [
+              320,
+              6
+            ],
+            "2": [
+              320,
+              7
+            ]
+          },
+          "free": 26,
+          "tables": [
+            [
+              1,
+              30
+            ],
+            [
+              2,
+              31
+            ],
+            [
+              3,
+              32
+            ],
+            [
+              29,
+              33
+            ]
+          ],
+          "raw": "branch-1",
+          "top": 220,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              0,
+              [
+                6602
+              ]
+            ]
+          ]
+        },
+        {
+          "successor_input": [
+            6602
+          ],
+          "span": [
+            927,
+            928
+          ],
+          "copies": [],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              30
+            ],
+            [
+              0,
+              31
+            ],
+            [
+              0,
+              32
+            ],
+            [
+              29,
+              33
+            ]
+          ],
+          "raw": "branch-2",
+          "top": 220,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              0,
+              [
+                6602,
+                6602
+              ]
+            ]
+          ]
+        }
+      ],
+      "lookup": {
+        "upper": 926,
+        "keys": {
+          "576": [
+            null,
+            null,
+            null,
+            24
+          ]
+        },
+        "hit": 0,
+        "junction": 576,
+        "blocks": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "index": [
+        [
+          0,
+          576,
+          1,
+          0
+        ],
+        [
+          1,
+          576,
+          2,
+          0
+        ],
+        [
+          2,
+          576,
+          3,
+          0
+        ],
+        [
+          1,
+          896,
+          6,
+          0
+        ],
+        [
+          2,
+          896,
+          7,
+          0
+        ],
+        [
+          3,
+          576,
+          24,
+          0
+        ],
+        [
+          3,
+          896,
+          25,
+          0
+        ],
+        [
+          0,
+          896,
+          26,
+          0
+        ],
+        [
+          1,
+          896,
+          27,
+          0
+        ],
+        [
+          2,
+          896,
+          28,
+          0
+        ],
+        [
+          3,
+          576,
+          29,
+          0
+        ],
+        [
+          3,
+          896,
+          33,
+          0
+        ],
+        [
+          0,
+          896,
+          34,
+          0
+        ]
+      ],
+      "free_after": 34
+    },
+    "repeat": {
+      "length": 771,
+      "steps": [
+        {
+          "span": [
+            576,
+            771
+          ],
+          "copies": [],
+          "export": {
+            "0": [
+              192,
+              5
+            ],
+            "1": [
+              192,
+              9
+            ],
+            "2": [
+              192,
+              4
+            ]
+          },
+          "free": 26,
+          "tables": [
+            [
+              1,
+              32
+            ],
+            [
+              2,
+              31
+            ],
+            [
+              3,
+              30
+            ],
+            [
+              24,
+              8
+            ]
+          ],
+          "raw": "repeat-0",
+          "top": 220,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              576,
+              [
+                6602
+              ]
+            ]
+          ]
+        },
+        {
+          "successor_input": [
+            6602
+          ],
+          "span": [
+            771,
+            772
+          ],
+          "copies": [],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              32
+            ],
+            [
+              0,
+              31
+            ],
+            [
+              0,
+              30
+            ],
+            [
+              24,
+              8
+            ]
+          ],
+          "raw": "repeat-1",
+          "top": 13,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              576,
+              [
+                6602,
+                6602
+              ]
+            ]
+          ]
+        }
+      ],
+      "lookup": {
+        "upper": 770,
+        "keys": {
+          "576": [
+            1,
+            2,
+            3,
+            24
+          ]
+        },
+        "hit": 576,
+        "junction": 0,
+        "blocks": [
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            3
+          ],
+          [
+            24
+          ]
+        ]
+      },
+      "index": [
+        [
+          0,
+          576,
+          1,
+          0
+        ],
+        [
+          1,
+          576,
+          2,
+          0
+        ],
+        [
+          2,
+          576,
+          3,
+          0
+        ],
+        [
+          2,
+          768,
+          4,
+          0
+        ],
+        [
+          0,
+          768,
+          5,
+          0
+        ],
+        [
+          1,
+          896,
+          6,
+          0
+        ],
+        [
+          2,
+          896,
+          7,
+          0
+        ],
+        [
+          3,
+          768,
+          8,
+          0
+        ],
+        [
+          1,
+          768,
+          9,
+          0
+        ],
+        [
+          3,
+          576,
+          24,
+          0
+        ],
+        [
+          3,
+          896,
+          25,
+          0
+        ],
+        [
+          0,
+          896,
+          26,
+          0
+        ],
+        [
+          1,
+          896,
+          27,
+          0
+        ],
+        [
+          2,
+          896,
+          28,
+          0
+        ],
+        [
+          3,
+          576,
+          29,
+          0
+        ],
+        [
+          3,
+          896,
+          33,
+          0
+        ],
+        [
+          0,
+          896,
+          34,
+          0
+        ]
+      ],
+      "free_after": 34
+    },
+    "cold": {
+      "length": 771,
+      "steps": [
+        {
+          "span": [
+            0,
+            771
+          ],
+          "copies": [],
+          "export": {
+            "0": [
+              768,
+              19
+            ],
+            "1": [
+              768,
+              20
+            ],
+            "2": [
+              768,
+              21
+            ]
+          },
+          "free": 29,
+          "tables": [
+            [
+              0,
+              30
+            ],
+            [
+              0,
+              31
+            ],
+            [
+              0,
+              32
+            ],
+            [
+              13,
+              17
+            ]
+          ],
+          "raw": "cold-0",
+          "top": 220,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              0,
+              [
+                6602
+              ]
+            ]
+          ]
+        },
+        {
+          "successor_input": [
+            6602
+          ],
+          "span": [
+            771,
+            772
+          ],
+          "copies": [],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              30
+            ],
+            [
+              0,
+              31
+            ],
+            [
+              0,
+              32
+            ],
+            [
+              13,
+              17
+            ]
+          ],
+          "raw": "cold-1",
+          "top": 13,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              0,
+              [
+                6602,
+                6602
+              ]
+            ]
+          ]
+        }
+      ],
+      "lookup": {
+        "upper": 770,
+        "keys": {},
+        "hit": 0,
+        "junction": 0,
+        "blocks": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "index": [
+        [
+          3,
+          576,
+          13,
+          0
+        ],
+        [
+          3,
+          768,
+          17,
+          0
+        ],
+        [
+          0,
+          768,
+          19,
+          0
+        ],
+        [
+          1,
+          768,
+          20,
+          0
+        ],
+        [
+          2,
+          768,
+          21,
+          0
+        ]
+      ],
+      "free_after": 34
+    },
+    "seed_fix": {
+      "length": 769,
+      "steps": [
+        {
+          "span": [
+            0,
+            769
+          ],
+          "copies": [],
+          "export": {
+            "0": [
+              768,
+              15
+            ],
+            "1": [
+              768,
+              12
+            ],
+            "2": [
+              768,
+              18
+            ]
+          },
+          "free": 29,
+          "tables": [
+            [
+              0,
+              32
+            ],
+            [
+              0,
+              31
+            ],
+            [
+              0,
+              30
+            ],
+            [
+              22,
+              16
+            ]
+          ],
+          "raw": "seed_fix-0",
+          "top": 8,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              0,
+              [
+                6602
+              ]
+            ]
+          ]
+        },
+        {
+          "successor_input": [
+            6602
+          ],
+          "span": [
+            769,
+            770
+          ],
+          "copies": [],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              32
+            ],
+            [
+              0,
+              31
+            ],
+            [
+              0,
+              30
+            ],
+            [
+              22,
+              16
+            ]
+          ],
+          "raw": "seed_fix-1",
+          "top": 8,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              0,
+              [
+                6602,
+                6602
+              ]
+            ]
+          ]
+        }
+      ],
+      "lookup": {
+        "upper": 768,
+        "keys": {},
+        "hit": 0,
+        "junction": 0,
+        "blocks": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "index": [
+        [
+          1,
+          768,
+          12,
+          0
+        ],
+        [
+          0,
+          768,
+          15,
+          0
+        ],
+        [
+          3,
+          768,
+          16,
+          0
+        ],
+        [
+          2,
+          768,
+          18,
+          0
+        ],
+        [
+          3,
+          576,
+          22,
+          0
+        ]
+      ],
+      "free_after": 34,
+      "evicted": 12
+    },
+    "B_fix": {
+      "length": 927,
+      "steps": [
+        {
+          "span": [
+            0,
+            768
+          ],
+          "copies": [],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              30
+            ],
+            [
+              0,
+              31
+            ],
+            [
+              0,
+              32
+            ],
+            [
+              14,
+              11
+            ]
+          ],
+          "raw": "B_fix-0",
+          "top": 317,
+          "dtype": "torch.bfloat16",
+          "answers": []
+        },
+        {
+          "copy_ids": [
+            [
+              30,
+              23
+            ],
+            [
+              31,
+              10
+            ],
+            [
+              32,
+              26
+            ]
+          ],
+          "copy_views": [
+            {
+              "slot": 0,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 1,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 2,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 3,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 4,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 5,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 0,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 1,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 2,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 3,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 4,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 5,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            }
+          ],
+          "span": [
+            768,
+            927
+          ],
+          "copies": [
+            [
+              30,
+              23
+            ],
+            [
+              31,
+              10
+            ],
+            [
+              32,
+              26
+            ]
+          ],
+          "export": {
+            "0": [
+              128,
+              27
+            ],
+            "1": [
+              128,
+              28
+            ],
+            "2": [
+              128,
+              25
+            ]
+          },
+          "free": 29,
+          "tables": [
+            [
+              0,
+              30
+            ],
+            [
+              0,
+              31
+            ],
+            [
+              0,
+              32
+            ],
+            [
+              14,
+              11
+            ]
+          ],
+          "equal_before_forward": [
+            true,
+            true,
+            true
+          ],
+          "raw": "B_fix-1",
+          "top": 220,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              0,
+              [
+                6602
+              ]
+            ]
+          ],
+          "unchanged": [
+            [
+              false,
+              true
+            ],
+            [
+              false,
+              true
+            ],
+            [
+              false,
+              true
+            ]
+          ]
+        },
+        {
+          "successor_input": [
+            6602
+          ],
+          "span": [
+            927,
+            928
+          ],
+          "copies": [],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              30
+            ],
+            [
+              0,
+              31
+            ],
+            [
+              0,
+              32
+            ],
+            [
+              14,
+              11
+            ]
+          ],
+          "raw": "B_fix-2",
+          "top": 220,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              0,
+              [
+                6602,
+                6602
+              ]
+            ]
+          ],
+          "unchanged": [
+            [
+              false,
+              true
+            ],
+            [
+              false,
+              true
+            ],
+            [
+              false,
+              true
+            ]
+          ]
+        }
+      ],
+      "lookup": {
+        "upper": 926,
+        "keys": {
+          "576": [
+            null,
+            null,
+            null,
+            22
+          ],
+          "768": [
+            15,
+            null,
+            18,
+            16
+          ]
+        },
+        "hit": 0,
+        "junction": 768,
+        "blocks": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "index": [
+        [
+          1,
+          768,
+          10,
+          0
+        ],
+        [
+          3,
+          896,
+          11,
+          0
+        ],
+        [
+          3,
+          576,
+          14,
+          0
+        ],
+        [
+          0,
+          768,
+          15,
+          0
+        ],
+        [
+          3,
+          768,
+          16,
+          0
+        ],
+        [
+          2,
+          768,
+          18,
+          0
+        ],
+        [
+          3,
+          576,
+          22,
+          0
+        ],
+        [
+          0,
+          768,
+          23,
+          0
+        ],
+        [
+          2,
+          896,
+          25,
+          0
+        ],
+        [
+          2,
+          768,
+          26,
+          0
+        ],
+        [
+          0,
+          896,
+          27,
+          0
+        ],
+        [
+          1,
+          896,
+          28,
+          0
+        ]
+      ],
+      "free_after": 34
+    },
+    "restored": {
+      "length": 771,
+      "steps": [
+        {
+          "copy_ids": [
+            [
+              15,
+              32
+            ],
+            [
+              10,
+              31
+            ],
+            [
+              18,
+              30
+            ],
+            [
+              16,
+              34
+            ]
+          ],
+          "copy_views": [
+            {
+              "slot": 0,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 1,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 2,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 3,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 4,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 5,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 0,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 1,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 2,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 3,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 4,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 5,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            }
+          ],
+          "span": [
+            768,
+            771
+          ],
+          "copies": [
+            [
+              15,
+              32
+            ],
+            [
+              10,
+              31
+            ],
+            [
+              18,
+              30
+            ],
+            [
+              16,
+              34
+            ]
+          ],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              32
+            ],
+            [
+              0,
+              31
+            ],
+            [
+              0,
+              30
+            ],
+            [
+              22,
+              34
+            ]
+          ],
+          "equal_before_forward": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "different_from_hit": {
+            "1": [
+              12257,
+              262130
+            ],
+            "5": [
+              14673,
+              262143
+            ],
+            "9": [
+              16157,
+              262144
+            ],
+            "13": [
+              16104,
+              262144
+            ],
+            "17": [
+              13936,
+              262142
+            ],
+            "21": [
+              13777,
+              262143
+            ]
+          },
+          "intervention": "restore",
+          "raw": "restored-0",
+          "top": 220,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              768,
+              [
+                6602
+              ]
+            ]
+          ],
+          "unchanged": [
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "successor_input": [
+            6602
+          ],
+          "span": [
+            771,
+            772
+          ],
+          "copies": [],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              32
+            ],
+            [
+              0,
+              31
+            ],
+            [
+              0,
+              30
+            ],
+            [
+              22,
+              34
+            ]
+          ],
+          "raw": "restored-1",
+          "top": 317,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              768,
+              [
+                6602,
+                6602
+              ]
+            ]
+          ],
+          "unchanged": [
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ]
+          ]
+        }
+      ],
+      "lookup": {
+        "upper": 770,
+        "keys": {
+          "576": [
+            null,
+            null,
+            null,
+            22
+          ],
+          "768": [
+            15,
+            10,
+            18,
+            16
+          ]
+        },
+        "hit": 768,
+        "junction": 0,
+        "blocks": [
+          [
+            0,
+            15
+          ],
+          [
+            0,
+            10
+          ],
+          [
+            0,
+            18
+          ],
+          [
+            22,
+            16
+          ]
+        ]
+      },
+      "index": [
+        [
+          1,
+          768,
+          10,
+          0
+        ],
+        [
+          3,
+          896,
+          11,
+          0
+        ],
+        [
+          3,
+          576,
+          14,
+          0
+        ],
+        [
+          0,
+          768,
+          15,
+          0
+        ],
+        [
+          3,
+          768,
+          16,
+          0
+        ],
+        [
+          2,
+          768,
+          18,
+          0
+        ],
+        [
+          3,
+          576,
+          22,
+          0
+        ],
+        [
+          0,
+          768,
+          23,
+          0
+        ],
+        [
+          2,
+          896,
+          25,
+          0
+        ],
+        [
+          2,
+          768,
+          26,
+          0
+        ],
+        [
+          0,
+          896,
+          27,
+          0
+        ],
+        [
+          1,
+          896,
+          28,
+          0
+        ],
+        [
+          3,
+          768,
+          34,
+          0
+        ]
+      ],
+      "free_after": 34
+    },
+    "seed_conv": {
+      "length": 769,
+      "steps": [
+        {
+          "span": [
+            0,
+            769
+          ],
+          "copies": [],
+          "export": {
+            "0": [
+              768,
+              33
+            ],
+            "1": [
+              768,
+              29
+            ],
+            "2": [
+              768,
+              5
+            ]
+          },
+          "free": 29,
+          "tables": [
+            [
+              0,
+              30
+            ],
+            [
+              0,
+              31
+            ],
+            [
+              0,
+              32
+            ],
+            [
+              6,
+              7
+            ]
+          ],
+          "raw": "seed_conv-0",
+          "top": 8,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              0,
+              [
+                6602
+              ]
+            ]
+          ]
+        },
+        {
+          "successor_input": [
+            6602
+          ],
+          "span": [
+            769,
+            770
+          ],
+          "copies": [],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              30
+            ],
+            [
+              0,
+              31
+            ],
+            [
+              0,
+              32
+            ],
+            [
+              6,
+              7
+            ]
+          ],
+          "raw": "seed_conv-1",
+          "top": 8,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              0,
+              [
+                6602,
+                6602
+              ]
+            ]
+          ]
+        }
+      ],
+      "lookup": {
+        "upper": 768,
+        "keys": {},
+        "hit": 0,
+        "junction": 0,
+        "blocks": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "index": [
+        [
+          2,
+          768,
+          5,
+          0
+        ],
+        [
+          3,
+          576,
+          6,
+          0
+        ],
+        [
+          3,
+          768,
+          7,
+          0
+        ],
+        [
+          1,
+          768,
+          29,
+          0
+        ],
+        [
+          0,
+          768,
+          33,
+          0
+        ]
+      ],
+      "free_after": 34
+    },
+    "conv": {
+      "length": 771,
+      "steps": [
+        {
+          "copy_ids": [
+            [
+              33,
+              32
+            ],
+            [
+              29,
+              31
+            ],
+            [
+              5,
+              30
+            ],
+            [
+              7,
+              9
+            ]
+          ],
+          "copy_views": [
+            {
+              "slot": 0,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 1,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 2,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 3,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 4,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 5,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 0,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 1,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 2,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 3,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 4,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 5,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            }
+          ],
+          "span": [
+            768,
+            771
+          ],
+          "copies": [
+            [
+              33,
+              32
+            ],
+            [
+              29,
+              31
+            ],
+            [
+              5,
+              30
+            ],
+            [
+              7,
+              9
+            ]
+          ],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              32
+            ],
+            [
+              0,
+              31
+            ],
+            [
+              0,
+              30
+            ],
+            [
+              6,
+              9
+            ]
+          ],
+          "equal_before_forward": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "different_from_hit": {},
+          "intervention": "conv",
+          "raw": "conv-0",
+          "top": 806,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              768,
+              [
+                6602
+              ]
+            ]
+          ],
+          "unchanged": [
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "successor_input": [
+            6602
+          ],
+          "span": [
+            771,
+            772
+          ],
+          "copies": [],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              32
+            ],
+            [
+              0,
+              31
+            ],
+            [
+              0,
+              30
+            ],
+            [
+              6,
+              9
+            ]
+          ],
+          "raw": "conv-1",
+          "top": 13,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              768,
+              [
+                6602,
+                6602
+              ]
+            ]
+          ],
+          "unchanged": [
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ]
+          ]
+        }
+      ],
+      "lookup": {
+        "upper": 770,
+        "keys": {
+          "576": [
+            null,
+            null,
+            null,
+            6
+          ],
+          "768": [
+            33,
+            29,
+            5,
+            7
+          ]
+        },
+        "hit": 768,
+        "junction": 0,
+        "blocks": [
+          [
+            0,
+            33
+          ],
+          [
+            0,
+            29
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            6,
+            7
+          ]
+        ]
+      },
+      "index": [
+        [
+          2,
+          768,
+          5,
+          0
+        ],
+        [
+          3,
+          576,
+          6,
+          0
+        ],
+        [
+          3,
+          768,
+          7,
+          0
+        ],
+        [
+          3,
+          768,
+          9,
+          0
+        ],
+        [
+          1,
+          768,
+          29,
+          0
+        ],
+        [
+          0,
+          768,
+          33,
+          0
+        ]
+      ],
+      "free_after": 34
+    },
+    "seed_state": {
+      "length": 769,
+      "steps": [
+        {
+          "span": [
+            0,
+            769
+          ],
+          "copies": [],
+          "export": {
+            "0": [
+              768,
+              2
+            ],
+            "1": [
+              768,
+              3
+            ],
+            "2": [
+              768,
+              8
+            ]
+          },
+          "free": 29,
+          "tables": [
+            [
+              0,
+              30
+            ],
+            [
+              0,
+              31
+            ],
+            [
+              0,
+              32
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          "raw": "seed_state-0",
+          "top": 8,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              0,
+              [
+                6602
+              ]
+            ]
+          ]
+        },
+        {
+          "successor_input": [
+            6602
+          ],
+          "span": [
+            769,
+            770
+          ],
+          "copies": [],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              30
+            ],
+            [
+              0,
+              31
+            ],
+            [
+              0,
+              32
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          "raw": "seed_state-1",
+          "top": 8,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              0,
+              [
+                6602,
+                6602
+              ]
+            ]
+          ]
+        }
+      ],
+      "lookup": {
+        "upper": 768,
+        "keys": {},
+        "hit": 0,
+        "junction": 0,
+        "blocks": [
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "index": [
+        [
+          3,
+          768,
+          1,
+          0
+        ],
+        [
+          0,
+          768,
+          2,
+          0
+        ],
+        [
+          1,
+          768,
+          3,
+          0
+        ],
+        [
+          3,
+          576,
+          4,
+          0
+        ],
+        [
+          2,
+          768,
+          8,
+          0
+        ]
+      ],
+      "free_after": 34
+    },
+    "state": {
+      "length": 771,
+      "steps": [
+        {
+          "copy_ids": [
+            [
+              2,
+              32
+            ],
+            [
+              3,
+              31
+            ],
+            [
+              8,
+              30
+            ],
+            [
+              1,
+              24
+            ]
+          ],
+          "copy_views": [
+            {
+              "slot": 0,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 1,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 2,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 3,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 4,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 5,
+              "start": 0,
+              "bytes_per_run": 1085440,
+              "runs_per_pair": 1
+            },
+            {
+              "slot": 0,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 1,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 2,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 3,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 4,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            },
+            {
+              "slot": 5,
+              "start": 0,
+              "bytes_per_run": 1024,
+              "runs_per_pair": 1152
+            }
+          ],
+          "span": [
+            768,
+            771
+          ],
+          "copies": [
+            [
+              2,
+              32
+            ],
+            [
+              3,
+              31
+            ],
+            [
+              8,
+              30
+            ],
+            [
+              1,
+              24
+            ]
+          ],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              32
+            ],
+            [
+              0,
+              31
+            ],
+            [
+              0,
+              30
+            ],
+            [
+              4,
+              24
+            ]
+          ],
+          "equal_before_forward": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "different_from_hit": {},
+          "intervention": "state",
+          "raw": "state-0",
+          "top": 220,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              768,
+              [
+                6602
+              ]
+            ]
+          ],
+          "unchanged": [
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ]
+          ]
+        },
+        {
+          "successor_input": [
+            6602
+          ],
+          "span": [
+            771,
+            772
+          ],
+          "copies": [],
+          "export": {},
+          "free": 29,
+          "tables": [
+            [
+              0,
+              32
+            ],
+            [
+              0,
+              31
+            ],
+            [
+              0,
+              30
+            ],
+            [
+              4,
+              24
+            ]
+          ],
+          "raw": "state-1",
+          "top": 383,
+          "dtype": "torch.bfloat16",
+          "answers": [
+            [
+              768,
+              [
+                6602,
+                6602
+              ]
+            ]
+          ],
+          "unchanged": [
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ],
+            [
+              true,
+              false
+            ]
+          ]
+        }
+      ],
+      "lookup": {
+        "upper": 770,
+        "keys": {
+          "576": [
+            null,
+            null,
+            null,
+            4
+          ],
+          "768": [
+            2,
+            3,
+            8,
+            1
+          ]
+        },
+        "hit": 768,
+        "junction": 0,
+        "blocks": [
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            4,
+            1
+          ]
+        ]
+      },
+      "index": [
+        [
+          3,
+          768,
+          1,
+          0
+        ],
+        [
+          0,
+          768,
+          2,
+          0
+        ],
+        [
+          1,
+          768,
+          3,
+          0
+        ],
+        [
+          3,
+          576,
+          4,
+          0
+        ],
+        [
+          2,
+          768,
+          8,
+          0
+        ],
+        [
+          3,
+          768,
+          24,
+          0
+        ]
+      ],
+      "free_after": 34
+    }
+  }
+}
