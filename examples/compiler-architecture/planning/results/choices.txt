@@ -1,0 +1,9 @@
+fixed M T or Y-only
+return Y search (['M B A', 'M T', 'M D + A'], (5, 'Y-only'))
+  layouts {'rr': 8, 'pr': 7, 'pp': 6, 'Y-only': 5} best ['Y-only']
+return C,Y search (['M B A', 'M T', 'M D + A'], (8, 'M T'))
+  layouts {'rr': 8, 'pr': 7, 'pp': 8} best ['pr']
+chain, Y without fusion {'r': (6, ('p', 'p'))}
+shared False {'rrr': 10, 'prr': 11, 'prp': 11, 'ppr': 12, 'ppp': 12} best ['rrr']
+shared True {'rrr': 10, 'prr': 9, 'prp': 11, 'ppr': 12, 'ppp': 12} best ['prr']
+P requires r {'rrr': 10, 'prr': 9, 'prp': 11}

@@ -15,3 +15,20 @@ def MatmulOp : TensorExpr<"matmul", (ins RankedTensorOf<[F32]>:$lhs,
 def BiasAddOp : TensorExpr<"bias_add", (ins RankedTensorOf<[F32]>:$input,
                                            RankedTensorOf<[F32]>:$bias)>;
 def ReluOp : TensorExpr<"relu", (ins RankedTensorOf<[F32]>:$input)>;
+
+class Pointwise<string name> : TensorExpr<name, (ins RankedTensorOf<[F32]>:$lhs,
+                                                    RankedTensorOf<[F32]>:$rhs)>;
+def AddOp : Pointwise<"add">;
+def SubOp : Pointwise<"sub">;
+def MulOp : Pointwise<"mul">;
+def DivOp : Pointwise<"div">;
+def ConstantOp : TensorExpr<"constant", (ins ElementsAttr:$value)>;
+// Destination extents are part of the result type. Only the axis map is extra.
+def BroadcastOp : TensorExpr<"broadcast_in_dim", (ins RankedTensorOf<[F32]>:$input,
+                                                     DenseI64ArrayAttr:$dims)>;
+class Reduction<string name> : TensorExpr<name, (ins RankedTensorOf<[F32]>:$input,
+                                                    I64Attr:$axis, BoolAttr:$keepdims)>;
+def SumOp : Reduction<"reduce_sum">;
+def MaxOp : Reduction<"reduce_max">;
+def TransposeOp : TensorExpr<"transpose", (ins RankedTensorOf<[F32]>:$input)>;
+def ReshapeOp : TensorExpr<"reshape", (ins RankedTensorOf<[F32]>:$input)>;

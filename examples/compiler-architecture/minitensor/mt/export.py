@@ -24,6 +24,7 @@ def static(t, where):
             where, "expected CPU strided f32 data without lazy view bits")
     dims = tuple(t.shape)
     require(all(type(d) is int for d in dims), where, "symbolic dimension")
+    require(len(dims) in (1, 2), where, "this adapter accepts only vectors and matrices")
     try:
         return TensorSpec(dims).shape
     except ValueError as exc:
@@ -174,7 +175,7 @@ def import_graph(ep, numerics):
             alpha = n.kwargs.get("alpha", 1)
             require(set(n.kwargs) <= {"alpha"} and type(alpha) in (int, float) and alpha == 1,
                     where, "expected alpha=1")
-            name, arity = "mt.bias_add", 2
+            name, arity = "add", 2
         elif op is aten.relu.default:
             name, arity = "mt.relu", 1
         elif op is aten.linear.default:
@@ -185,6 +186,8 @@ def import_graph(ep, numerics):
         require(len(n.args) == arity and all(isinstance(a, torch.fx.Node) and a in env for a in n.args),
                 where, "expected positional tensor operands")
         args = [env[a] for a in n.args]
+        if name == "add":
+            name = "mt.add" if args[0].shape == args[1].shape else "mt.bias_add"
         if name == "linear":
             x, w, b = args
             require(w.index < len(pairs) and pairs[w.index][1].transform == "transpose",

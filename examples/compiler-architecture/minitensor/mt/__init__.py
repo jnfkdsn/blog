@@ -7,7 +7,9 @@ from tempfile import TemporaryDirectory
 from mtc import ROOT, compile_file
 from reference.scalar import interpret
 from runtime.host import Model
-from .ir import Builder, Input, Result, TensorSpec, Value, bias_add, matmul, relu
+from .ir import (Builder, Input, Result, TensorSpec, Value, active, bias_add,
+                 broadcast_in_dim, constant, matmul, reduce_max, reduce_sum, relu,
+                 reshape, transpose)
 
 
 @dataclass(frozen=True)
@@ -41,7 +43,7 @@ def trace(fn, inputs):
     if not isinstance(fn, Function):
         raise TypeError("use @mt.function")
     params = list(inspect.signature(fn.body).parameters.values())
-    if not isinstance(inputs, (tuple, list)) or len(inputs) != len(params) or not params:
+    if not isinstance(inputs, (tuple, list)) or len(inputs) != len(params):
         raise ValueError("supply a spec for each positional argument")
     for arg, spec in zip(params, inputs):
         if (arg.kind not in (arg.POSITIONAL_ONLY, arg.POSITIONAL_OR_KEYWORD)
@@ -49,6 +51,7 @@ def trace(fn, inputs):
             raise TypeError("expected positional tensor arguments and TensorSpec")
     builder = Builder([Input(p.name, "user", i, spec.shape)
                        for i, (p, spec) in enumerate(zip(params, inputs))])
+    token = active.set(builder)
     try:
         y = fn.body(*builder.values)
         if isinstance(y, Value):
@@ -61,6 +64,7 @@ def trace(fn, inputs):
             raise TypeError("expected a tensor, a flat tuple or a string-keyed dict")
         return Source(builder.finish(values, result))
     finally:
+        active.reset(token)
         builder.closed = True
 
 

@@ -95,6 +95,13 @@ cd examples/compiler-architecture/representations
 python3 axes.py
 ```
 
+[分析、优化与实现选择](../compiler-architecture/planning/README.md)从一次图搜索开始。还可以修改一次返回边，检查 MLIR 分析何时失效，再从 CPU 调用中找出两块矩阵就够用的原因。
+
+```sh
+cd examples/compiler-architecture/planning
+python3 choices.py
+```
+
 [下载架构课实验包](https://jnfkdsn.github.io/blog/examples/labs/architecture.zip)
 
 <a id="minitensor"></a>
@@ -109,6 +116,8 @@ python3 check.py
 ```
 
 [第二阶段的多前端接入](../compiler-architecture/minitensor/FRONTENDS.md)从符号构图走到导出模型与一份共享库。可以接着[独立扩展一种新来源](../compiler-architecture/minitensor/practice/FRONTEND.md)。
+
+[第三阶段的张量语言](../compiler-architecture/minitensor/TENSORS.md)用 `python3 tensors.py` 运行三份构图与解释对照。跟踪一次实际降低后，试着[为新计算扩展语言](../compiler-architecture/minitensor/practice/TENSORS.md)。
 
 [下载 MiniTensor 综合工程](https://jnfkdsn.github.io/blog/examples/labs/minitensor.zip)
 

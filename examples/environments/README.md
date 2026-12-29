@@ -20,7 +20,7 @@ python3 examples/environments/check.py --profile triton
 
 | 实验包 | 第一步 | 何时需要增加环境 |
 |---|---|---|
-| `architecture` 编译器架构 | `py310` · 系统边界或表示对照 | 分别选 `torch-cpu`、`tvm`、`jax-cpu`。跟踪广播到汇编需要 `mlir`、`native` |
+| `architecture` 编译器架构 | `py310` · 系统边界、表示对照或图与布局 | 分别选 `torch-cpu`、`tvm`、`jax-cpu`。广播到汇编使用 `mlir`、`native`，分析缓存用 `mlir-build`，列向量实验用 x86-64 GCC 11.4.0 |
 | `minitensor` 综合工程 | `py310` · 文件解释和符号构图 | `mlir-build` 与 `native` 生成 CPU 库。导入框架模型另需 `torch-cpu` |
 | `traditional` 传统编译原理 | `py39` · Python 3.9+ | 打印汇编仍用标准库。链接与执行用 `native`，比较加载和向量化用 `clang14`，块参数对照用 LLVM 20 的三个工具和 Clang |
 | `workshop` 独立工程 | `py39` · Python 3.9+ | 图、优化、分配检查用标准库。第 11 项执行生成代码，另查 `native` |

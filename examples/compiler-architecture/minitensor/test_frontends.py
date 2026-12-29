@@ -197,6 +197,24 @@ class Imports(unittest.TestCase):
                                   self.x, torch.ones(3, 2), torch.ones(2)))
         self.assertEqual(s.program.graph, mt.trace(last, SPECS).program.graph)
 
+    def test_residual(self):
+        from tensors import cases
+        def block(x, w0, b0, w1, b1):
+            h = torch.relu(x @ w0 + b0)
+            p, q = h @ w1, torch.relu(h + b1)
+            return p, q, p + q
+        args = [torch.tensor(x, dtype=torch.float32) for x in cases["branches"][2]]
+        ep = self.export(block, *args)
+        src = self.take(ep)
+        self.assertEqual(src.program.graph["steps"][-1]["op"], "mt.add")
+        with TemporaryDirectory() as tmp:
+            native = mt.compile(src, tool=opts.tool, output=Path(tmp)/"residual") if opts.tool else None
+            for x in (args[0], 2 * args[0]):
+                batch = [x, *args[1:]]
+                want = block(*batch)
+                for fn in [ep.module(), src.reference] + ([native] if native else []):
+                    torch.testing.assert_close(fn(*batch), want, rtol=0, atol=0)
+
     def test_prepare(self):
         for k, n in [(3, 2), (3, 1), (1, 3), (1, 1), (3, 3)]:
             x = torch.ones(2, k)

@@ -1,0 +1,33 @@
+11.4.0 -std=c11 -O2 -fPIC -fno-tree-vectorize -ffp-contract=off -fno-fast-math -march=x86-64
+reject 3 kernels.c:7:1: error: number of components of the vector not a power of two
+selected 4
+N 2
+  w1 P(0->1) Q(0->0) R(1,0->1) matrix_bytes 32 packs 0 single outputs 4
+  w1 Q(0->2) P(0->1) R(1,2->1) matrix_bytes 48 packs 0 single outputs 4
+  w4 P(0->1) Q(0->0) R(1,0->1) matrix_bytes 32 packs 0 single outputs 4
+  w4 Q(0->2) P(0->1) R(1,2->1) matrix_bytes 48 packs 0 single outputs 4
+  w1 Q(0->1) PR(0,1->1) matrix_bytes 32
+  R [13.0, 5.0, 39.0, 24.0]
+N 4
+  w1 P(0->1) Q(0->0) R(1,0->1) matrix_bytes 64 packs 0 single outputs 8
+  w1 Q(0->2) P(0->1) R(1,2->1) matrix_bytes 96 packs 0 single outputs 8
+  w4 P(0->1) Q(0->0) R(1,0->1) matrix_bytes 64 packs 2 single outputs 0
+  w4 Q(0->2) P(0->1) R(1,2->1) matrix_bytes 96 packs 2 single outputs 0
+  w1 Q(0->1) PR(0,1->1) matrix_bytes 64
+  R [0.0, 11.0, -10.0, -10.0, 50331648.0, -1.0, -11.0, -7.0]
+N 5
+  w1 P(0->1) Q(0->0) R(1,0->1) matrix_bytes 80 packs 0 single outputs 10
+  w1 Q(0->2) P(0->1) R(1,2->1) matrix_bytes 120 packs 0 single outputs 10
+  w4 P(0->1) Q(0->0) R(1,0->1) matrix_bytes 80 packs 2 single outputs 2
+  w4 Q(0->2) P(0->1) R(1,2->1) matrix_bytes 120 packs 2 single outputs 2
+  w1 Q(0->1) PR(0,1->1) matrix_bytes 80
+  R [0.0, -17.0, -12.0, 0.0, 6.0, -33554430.0, -12.0, -11.0, 4.0, -1.0]
+N 7
+  w1 P(0->1) Q(0->0) R(1,0->1) matrix_bytes 112 packs 0 single outputs 14
+  w1 Q(0->2) P(0->1) R(1,2->1) matrix_bytes 168 packs 0 single outputs 14
+  w4 P(0->1) Q(0->0) R(1,0->1) matrix_bytes 112 packs 2 single outputs 6
+  w4 Q(0->2) P(0->1) R(1,2->1) matrix_bytes 168 packs 2 single outputs 6
+  w1 Q(0->1) PR(0,1->1) matrix_bytes 112
+  R [0.0, -30.0, -15.0, 0.0, 16.0, 30.0, 45.0, -33554428.0, -44.0, -21.0, 0.0, 22.0, 44.0, 66.0]
+QP limit 2: insufficient matrix slots before execution
+20 calls match the ordered result; retained outputs intact

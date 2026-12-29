@@ -44,7 +44,7 @@ def forward(x, w, b):
     return c, mt.relu(mt.bias_add(c, b))
 ```
 
-`SPECS` 给三个形参依次指定 `mt.TensorSpec((2,3))`、`mt.TensorSpec((3,2))` 和 `mt.TensorSpec((2,))`。默认类型为 `f32`。`@mt.function` 包装函数，`trace` 才执行函数体。执行期间 `x` 持有当前图的身份、输入编号和形状。运算符 `@` 记录矩阵乘。`+` 目前仅接受与 `bias_add` 相同的“矩阵加等宽向量”形式。静态循环和辅助函数由 Python 展开。
+`SPECS` 给三个形参依次指定 `mt.TensorSpec((2,3))`、`mt.TensorSpec((3,2))` 和 `mt.TensorSpec((2,))`。默认类型为 `f32`。`@mt.function` 包装函数，`trace` 才执行函数体。执行期间 `x` 持有当前图的身份、输入编号和形状。运算符 `@` 记录矩阵乘。矩阵加等宽向量的 `+` 记录 `bias_add`。第三阶段还支持[一般二元运算和广播](./TENSORS.md)。静态循环和辅助函数由 Python 展开。
 
 翻到 [mt/ir.py](./mt/ir.py) 的 `Builder.emit`。它检查操作数来自同一次构图，推导结果形状，把记录放进列表，返回新的符号值。`Value` 会拒绝转布尔、取元素、`item()` 和就地加法。Python 的打印、全局修改和外部函数调用仍能在构图时发生。只使用可信的构图函数，不要依靠这些动作处理请求。构图器也没有把闭包里的任意宿主数组转换成模型参数的约定。
 
@@ -111,7 +111,7 @@ print(fn(x)["post"])
 读 [mt/export.py](./mt/export.py) 可从三个方向检查它的边界。
 
 - `imported_inputs` 对照图占位符与 `graph_signature`，检查 `call_spec.in_spec`。先安排用户实参，再按相对次序安排提升的状态。每一个槽都保留原来源，不能依赖名字前缀猜测。
-- `import_graph` 接受两个矩阵的 `mm.default`、`matmul.default`，矩阵与等宽向量的 `add.Tensor` 且 `alpha=1`，矩阵 `relu.default`，以及下节所述的直接 `linear.default`。当前要求位置张量操作数，除已解释的 `alpha` 外不接受其他关键字。翻译后检查源结果的类型和尺寸。未知重载、其他广播、视图、`clone`、原地操作和带更新种类的输出都拒绝。
+- `import_graph` 接受两个矩阵的 `mm.default`、`matmul.default`，`alpha=1` 的 `add.Tensor`（矩阵加等宽向量，或第三阶段起支持的等形相加），向量或矩阵的 `relu.default`，以及下节所述的直接 `linear.default`。当前要求位置张量操作数，除已解释的 `alpha` 外不接受其他关键字。翻译后检查源结果的类型和尺寸。未知重载、其他广播、视图、`clone`、原地操作和带更新种类的输出都拒绝。
 - `container` 恢复单张量、非空扁平元组或固定字符串键的扁平字典。当前操作都产生新结果。导出程序若直接返回输入或重复返回同一节点，需要保留的共享关系超出本入口的能力。原生 DSL 自己规定每个返回位置可独立修改，所以允许 `return y, y`。不能把它的约定强加给另一门语言。
 
 `numerics="ordered_f32"` 表示调用者接受[按 MiniTensor 规则重新求值](./README.md)。测试先在小整数上比较框架、图解释和原生结果，再构造可能因乘加收缩而有分歧的输入。当前 CPU 样本中 `mm` 的一格为 `1.4901161193847656e-08`，另两条路径同为正零。换机器，第一项可能变化。测试要求后两者遵守图语义，不把前者固定成普遍真值。不支持的源图和不接受的数值要求由入口报告，是否回到原框架由宿主决定。

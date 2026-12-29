@@ -1,0 +1,244 @@
+	.file	"kernels.c"
+	.text
+	.p2align 4
+	.globl	project
+	.type	project, @function
+project:
+.LFB7:
+	.cfi_startproc
+	endbr64
+	pushq	%r15
+	.cfi_def_cfa_offset 16
+	.cfi_offset 15, -16
+	pushq	%r14
+	.cfi_def_cfa_offset 24
+	.cfi_offset 14, -24
+	pushq	%r13
+	.cfi_def_cfa_offset 32
+	.cfi_offset 13, -32
+	pushq	%r12
+	.cfi_def_cfa_offset 40
+	.cfi_offset 12, -40
+	pushq	%rbp
+	.cfi_def_cfa_offset 48
+	.cfi_offset 6, -48
+	pushq	%rbx
+	.cfi_def_cfa_offset 56
+	.cfi_offset 3, -56
+	movl	%edi, -20(%rsp)
+	movq	%rcx, -40(%rsp)
+	testl	%edi, %edi
+	jle	.L11
+	leal	-4(%rsi), %eax
+	movq	%r8, %rbp
+	movslq	%esi, %rcx
+	movl	%esi, %r9d
+	shrl	$2, %eax
+	movq	%rdx, %rbx
+	salq	$2, %rcx
+	xorl	%r10d, %r10d
+	leal	1(%rax), %r8d
+	leal	-1(%rsi), %r12d
+	pxor	%xmm2, %xmm2
+	xorl	%r11d, %r11d
+	movq	%r8, %rax
+	movl	$0, -24(%rsp)
+	sall	$2, %eax
+	movl	%r8d, -12(%rsp)
+	salq	$2, %r8
+	movl	%eax, -16(%rsp)
+	leaq	4(%rdx), %rax
+	movq	%rax, -32(%rsp)
+	.p2align 4,,10
+	.p2align 3
+.L3:
+	xorl	%edi, %edi
+	cmpl	$3, %r9d
+	jle	.L10
+	movq	-32(%rsp), %rdi
+	movslq	%r10d, %rax
+	movq	-40(%rsp), %r13
+	leaq	0(,%rax,4), %r14
+	addq	%r12, %rax
+	leaq	(%rbx,%r14), %r15
+	leaq	(%rdi,%rax,4), %rsi
+	addq	%rbp, %r14
+	xorl	%edi, %edi
+	.p2align 4,,10
+	.p2align 3
+.L5:
+	movq	%r15, %rax
+	movq	%r13, %rdx
+	pxor	%xmm1, %xmm1
+	.p2align 4,,10
+	.p2align 3
+.L4:
+	movss	(%rax), %xmm0
+	movups	(%rdx), %xmm3
+	addq	$4, %rax
+	addq	%rcx, %rdx
+	shufps	$0, %xmm0, %xmm0
+	mulps	%xmm3, %xmm0
+	addps	%xmm0, %xmm1
+	cmpq	%rax, %rsi
+	jne	.L4
+	movups	%xmm1, (%r14,%rdi,4)
+	addq	$4, %rdi
+	addq	$16, %r13
+	cmpq	%r8, %rdi
+	jne	.L5
+	movl	-12(%rsp), %edi
+	addl	%edi, -24(%rsp)
+	movslq	-16(%rsp), %rdi
+.L10:
+	cmpl	%edi, %r9d
+	jle	.L6
+	movq	-40(%rsp), %rax
+	movq	-32(%rsp), %rsi
+	leaq	(%rax,%rdi,4), %r13
+	movslq	%r10d, %rax
+	leaq	0(,%rax,4), %r14
+	addq	%r12, %rax
+	leaq	(%rbx,%r14), %r15
+	leaq	(%rsi,%rax,4), %rsi
+	addq	%rbp, %r14
+	.p2align 4,,10
+	.p2align 3
+.L7:
+	movq	%r13, %rdx
+	movq	%r15, %rax
+	movaps	%xmm2, %xmm1
+	.p2align 4,,10
+	.p2align 3
+.L8:
+	movss	(%rax), %xmm0
+	mulss	(%rdx), %xmm0
+	addq	$4, %rax
+	addq	%rcx, %rdx
+	addss	%xmm0, %xmm1
+	cmpq	%rsi, %rax
+	jne	.L8
+	movss	%xmm1, (%r14,%rdi,4)
+	addq	$1, %rdi
+	addq	$4, %r13
+	cmpl	%edi, %r9d
+	jg	.L7
+.L6:
+	addl	$1, %r11d
+	addl	%r9d, %r10d
+	cmpl	%r11d, -20(%rsp)
+	jne	.L3
+	movl	-24(%rsp), %eax
+	popq	%rbx
+	.cfi_remember_state
+	.cfi_def_cfa_offset 48
+	popq	%rbp
+	.cfi_def_cfa_offset 40
+	popq	%r12
+	.cfi_def_cfa_offset 32
+	popq	%r13
+	.cfi_def_cfa_offset 24
+	popq	%r14
+	.cfi_def_cfa_offset 16
+	popq	%r15
+	.cfi_def_cfa_offset 8
+	ret
+.L11:
+	.cfi_restore_state
+	movl	$0, -24(%rsp)
+	movl	-24(%rsp), %eax
+	popq	%rbx
+	.cfi_def_cfa_offset 48
+	popq	%rbp
+	.cfi_def_cfa_offset 40
+	popq	%r12
+	.cfi_def_cfa_offset 32
+	popq	%r13
+	.cfi_def_cfa_offset 24
+	popq	%r14
+	.cfi_def_cfa_offset 16
+	popq	%r15
+	.cfi_def_cfa_offset 8
+	ret
+	.cfi_endproc
+.LFE7:
+	.size	project, .-project
+	.p2align 4
+	.globl	post
+	.type	post, @function
+post:
+.LFB8:
+	.cfi_startproc
+	endbr64
+	imull	%esi, %edi
+	movq	%rdx, %r9
+	movq	%rcx, %r10
+	testl	%edi, %edi
+	jle	.L18
+	movslq	%edi, %rdi
+	xorl	%ecx, %ecx
+	pxor	%xmm1, %xmm1
+	.p2align 4,,10
+	.p2align 3
+.L21:
+	movl	%ecx, %eax
+	movaps	%xmm1, %xmm2
+	cltd
+	idivl	%esi
+	movslq	%edx, %rdx
+	movss	(%r10,%rdx,4), %xmm0
+	addss	(%r9,%rcx,4), %xmm0
+	maxss	%xmm0, %xmm2
+	movss	%xmm2, (%r8,%rcx,4)
+	addq	$1, %rcx
+	cmpq	%rcx, %rdi
+	jne	.L21
+.L18:
+	ret
+	.cfi_endproc
+.LFE8:
+	.size	post, .-post
+	.p2align 4
+	.globl	join
+	.type	join, @function
+join:
+.LFB9:
+	.cfi_startproc
+	endbr64
+	imull	%esi, %edi
+	testl	%edi, %edi
+	jle	.L24
+	movslq	%edi, %rdi
+	xorl	%eax, %eax
+	.p2align 4,,10
+	.p2align 3
+.L26:
+	movss	(%rdx,%rax,4), %xmm0
+	addss	(%rcx,%rax,4), %xmm0
+	movss	%xmm0, (%r8,%rax,4)
+	addq	$1, %rax
+	cmpq	%rax, %rdi
+	jne	.L26
+.L24:
+	ret
+	.cfi_endproc
+.LFE9:
+	.size	join, .-join
+	.ident	"GCC: (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0"
+	.section	.note.GNU-stack,"",@progbits
+	.section	.note.gnu.property,"a"
+	.align 8
+	.long	1f - 0f
+	.long	4f - 1f
+	.long	5
+0:
+	.string	"GNU"
+1:
+	.align 8
+	.long	0xc0000002
+	.long	3f - 2f
+2:
+	.long	0x3
+3:
+	.align 8
+4:

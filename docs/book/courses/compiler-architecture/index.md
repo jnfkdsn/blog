@@ -22,11 +22,19 @@ description: 从部署条件推导系统分工，在 PyTorch、TVM、JAX 和 MLI
 
 [表示对照实验](../../../../examples/compiler-architecture/representations/README.md)有三条可分别重现的路径。只用 Python 标准库也能检验为什么有些错误的广播会一直通过测试。
 
+## 一份可行的计算怎样成为选中的实现
+
+第 10 章先看[一个可用的库为何没进入比较](./planning/pipeline.md)。随后沿着[两条分支共享的矩阵](./planning/demand.md)，从使用关系推到[区域边界](./planning/interface.md)、[转换能否共享](./planning/shared.md)和[峰值空间](./planning/peak.md)。第 15 章回到真实的 [CPU 入口](./planning/execute.md)，改变一次调用的输出约定，重新检查先前的空间下界。
+
+[选择与执行实验](../../../../examples/compiler-architecture/planning/README.md)可分别重算图与布局、修改 MLIR 分析的保留声明、编译和调用 CPU 内核。最后试着[为新增输出和受限库重做决定](./planning/practice.md)。
+
 ## 动手构造一套编译器
 
 [MiniTensor 综合工程](../../../../examples/compiler-architecture/minitensor/README.md)有自己的语言、解释器和交付接口。第一阶段从一份 MLIR 张量图生成可独立装载的 CPU 共享库。可以先用 Python 跑标量解释，再[从 SSA 追到原生入口](../../../../examples/compiler-architecture/minitensor/LOWERING.md)，最后尝试[排查一份有缺陷的降低实现](../../../../examples/compiler-architecture/minitensor/practice/README.md)。
 
 [第二阶段](../../../../examples/compiler-architecture/minitensor/FRONTENDS.md)让 Python 内嵌语言和 PyTorch 导出模型共用上一个阶段的编译器，另有一项[独立前端实践](../../../../examples/compiler-architecture/minitensor/practice/FRONTEND.md)。工程用到 [MLIR 的方言定义](../mlir/dialect/clamp.md)和[缓冲区与调用](../mlir/buffers/host.md)。正课和工程可以分开学习。
+
+[第三阶段](../../../../examples/compiler-architecture/minitensor/TENSORS.md)加入等形四则、常量、显式广播、单轴归约、重塑与转置。先从一个输出位置追到轴映射与归约循环，再[为自己选择的新计算扩展编译器](../../../../examples/compiler-architecture/minitensor/practice/TENSORS.md)。
 
 ## 阅读目录
 
@@ -99,5 +107,51 @@ description: 从部署条件推导系统分工，在 PyTorch、TVM、JAX 和 MLI
 - [第 9 章 · 2　行均值的广播轴与能区分错误的输入](./language/centering.md)　从两个都能通过检查的方阵程序，推导它们在哪些输入上会偶然相等，怎样构造更有效的检验。
 - [第 9 章 · 3　沿计算图证明前端翻译的正确性](./language/correspondence.md)　把一次源调用拆成参数绑定、图求值和结果恢复，用拓扑归纳定位一项翻译缺少的前提。
 - [第 9 章 · 4　多前端共用代码的条件与独立验证](./language/reuse.md)　三类入口能否共用一份数值库？沿一次真实调用检查导出、导入和原生执行，再看分解顺序如何影响选择。
+
+### 分析、优化与实现选择
+
+
+<!-- chapter 10 优化管线的三种组织方式 -->
+
+- [第 10 章 · 1　优化管线怎样决定一个实现能否被选中](./planning/pipeline.md)　从同一个线性层出发，区分表达一种计算、找到实现、证明适用与最终选中。
+- [第 10 章 · 2　局部改写的冲突、终止与固定点](./planning/rewrite.md)　两条正确规则可以停在不同程序上。给出终止度量，再看一条逆规则怎样破坏它。
+- [第 10 章 · 3　候选搜索为何要保留暂时更贵的程序](./planning/search.md)　手算一次按代价排序的搜索，区分搜索预算、剪枝阈值和可用的回退实现。
+- [第 10 章 · 4　完整程序与等价类怎样保存优化机会](./planning/alternatives.md)　比较候选队列与等价饱和，推导为什么最便宜的子表达式放到共享图里可能更贵。
+
+<!-- chapter 11 图分析的共享与失效 -->
+
+- [第 11 章 · 1　从返回位置推导图上的有效使用](./planning/demand.md)　区分一个值有几位使用者、几个输入位置和几条通往返回值的路径，建立能重算的全图需求。
+- [第 11 章 · 2　原位写入需要哪些全图事实](./planning/last-read.md)　在同一组具体矩阵上比较先读后写和提前覆盖，把算子性质、返回值需求、执行顺序和存储权限分开。
+- [第 11 章 · 3　只改返回边时，需求怎样增量更新](./planning/update.md)　从一个操作开始或停止执行推导需求变化，用完整重算检查增量结果。
+- [第 11 章 · 4　分析缓存的有效期由什么决定](./planning/invalidation.md)　用真实 MLIR Pass 修改一次返回操作数，观察结果保留、缓存失效与查询时重建。
+
+<!-- chapter 12 区域选择与多输出融合 -->
+
+- [第 12 章 · 1　融合区域要向外提供哪些值](./planning/interface.md)　从区域内外的使用关系推导输入输出，解释保留共享结果、复制生产者和放弃融合的不同责任。
+- [第 12 章 · 2　收缩子图后的依赖环](./planning/cycles.md)　证明单个融合区域的路径条件，再用两个都能单独收缩的区域说明为何还须检查完整分区。
+- [第 12 章 · 3　逐点融合与归约后处理的计算位置](./planning/epilogue.md)　从访问坐标推导逐点、归约和共享生产者的计算次数，给出提前激活会改变结果的输入。
+- [第 12 章 · 4　从区域候选到可执行的全图分区](./planning/cover.md)　推导覆盖约束和无环约束，说明只给区域打分遗漏了哪些外部依赖。
+
+<!-- chapter 13 布局、库调用与候选的联合选择 -->
+
+- [第 13 章 · 1　张量布局怎样改变库调用的成本](./planning/formats.md)　从分块存储的地址公式出发，比较传递布局、显式转换和使用整层库的完整交付成本。
+- [第 13 章 · 2　线性链布局选择的动态规划](./planning/chain.md)　证明同一边界布局下可替换前缀的条件，手算状态、还原内核并分析什么会破坏这个证明。
+- [第 13 章 · 3　共享转换为何会颠倒全图的选择](./planning/shared.md)　对同一份打包张量逐边计价和按副本计价，枚举分支布局并检查共享成立的条件。
+- [第 13 章 · 4　全图选择需要记住多大的边界](./planning/frontier.md)　把线性链推广到有多个活跃值的计算图，区分精确合并、限制搜索和把代价留待后面核实。
+
+<!-- chapter 14 缓冲区规划与所有权 -->
+
+- [第 14 章 · 1　从逻辑张量的最后使用到存储的释放](./planning/lifetime.md)　用同一张量的两次读取区分活跃值、保留的数组、分配峰值和访存量，建立可核算的内存模型。
+- [第 14 章 · 2　分支次序怎样把三块矩阵降到两块](./planning/peak.md)　按完整矩阵调用给出两种执行顺序的空间下界和达到下界的存储安排，对读实际指针记录。
+- [第 14 章 · 3　视图、重叠与写入权限](./planning/overlap.md)　用一次转置和两组切片逐项求地址，说明视图如何改变最后使用、覆盖和结果独立性。
+- [第 14 章 · 4　连续空间分配与跨调用的结果寿命](./planning/arena.md)　从活动数据的下界构造两种地址安排，说明碎片、工作区复用和未归还的输出会怎样改变容量要求。
+
+<!-- chapter 15 调度、代码生成与优化反馈 -->
+
+- [第 15 章 · 1　向量化输出列与重排归约的语义差别](./planning/columns.md)　推导向量每一列的部分和不变式，用一次消去相同大数的点积辨别两类并行化。
+- [第 15 章 · 2　从输出列分组到机器循环与尾部](./planning/assembly.md)　对照 C、x86 汇编和调用计数，解释宽度、对齐、寄存器使用和尾部条件分别限制了什么。
+- [第 15 章 · 3　代码生成失败后，哪些决定需要撤销](./planning/feedback.md)　追踪 GCC 实际拒绝一种向量类型的记录，比较局部重试、区域重选与必须报告的失败。
+- [第 15 章 · 4　改变内核接口后重新证明空间上限](./planning/execute.md)　用一个实际的乘法尾处理把三次调用变成两次，沿结果、存储、汇编和运行记录逐项验证。
+- [第 15 章 · 5　独立实践　为新增输出和受限库重新选择方案](./planning/practice.md)　分别改变一条返回边和一个库入口，用可以复算的计划说明哪些决定仍然有效。
 
 <!-- /chapters -->

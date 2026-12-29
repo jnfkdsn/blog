@@ -1,0 +1,281 @@
+	.file	"kernels.c"
+	.text
+	.p2align 4
+	.globl	project
+	.type	project, @function
+project:
+.LFB7:
+	.cfi_startproc
+	endbr64
+	pushq	%r15
+	.cfi_def_cfa_offset 16
+	.cfi_offset 15, -16
+	pushq	%r14
+	.cfi_def_cfa_offset 24
+	.cfi_offset 14, -24
+	pushq	%r13
+	.cfi_def_cfa_offset 32
+	.cfi_offset 13, -32
+	pushq	%r12
+	.cfi_def_cfa_offset 40
+	.cfi_offset 12, -40
+	pushq	%rbp
+	.cfi_def_cfa_offset 48
+	.cfi_offset 6, -48
+	pushq	%rbx
+	.cfi_def_cfa_offset 56
+	.cfi_offset 3, -56
+	movl	%edi, -12(%rsp)
+	movq	%rcx, -8(%rsp)
+	testl	%edi, %edi
+	jle	.L2
+	movl	%esi, %r12d
+	movslq	%esi, %rsi
+	movq	%rdx, %r13
+	movq	%r8, %r14
+	salq	$2, %rsi
+	xorl	%ebp, %ebp
+	leal	-1(%r12), %r10d
+	xorl	%ebx, %ebx
+	leaq	4(%rdx), %r15
+	pxor	%xmm2, %xmm2
+	.p2align 4,,10
+	.p2align 3
+.L3:
+	testl	%r12d, %r12d
+	jle	.L5
+	movslq	%ebp, %rax
+	movq	-8(%rsp), %r8
+	xorl	%edi, %edi
+	leaq	0(,%rax,4), %r9
+	addq	%r10, %rax
+	leaq	0(%r13,%r9), %r11
+	leaq	(%r15,%rax,4), %rcx
+	addq	%r14, %r9
+	.p2align 4,,10
+	.p2align 3
+.L6:
+	movq	%r8, %rdx
+	movq	%r11, %rax
+	movaps	%xmm2, %xmm1
+	.p2align 4,,10
+	.p2align 3
+.L4:
+	movss	(%rax), %xmm0
+	mulss	(%rdx), %xmm0
+	addq	$4, %rax
+	addq	%rsi, %rdx
+	addss	%xmm0, %xmm1
+	cmpq	%rax, %rcx
+	jne	.L4
+	movss	%xmm1, (%r9,%rdi,4)
+	leaq	1(%rdi), %rax
+	addq	$4, %r8
+	cmpq	%r10, %rdi
+	je	.L5
+	movq	%rax, %rdi
+	jmp	.L6
+	.p2align 4,,10
+	.p2align 3
+.L5:
+	addl	$1, %ebx
+	addl	%r12d, %ebp
+	cmpl	%ebx, -12(%rsp)
+	jne	.L3
+.L2:
+	popq	%rbx
+	.cfi_def_cfa_offset 48
+	xorl	%eax, %eax
+	popq	%rbp
+	.cfi_def_cfa_offset 40
+	popq	%r12
+	.cfi_def_cfa_offset 32
+	popq	%r13
+	.cfi_def_cfa_offset 24
+	popq	%r14
+	.cfi_def_cfa_offset 16
+	popq	%r15
+	.cfi_def_cfa_offset 8
+	ret
+	.cfi_endproc
+.LFE7:
+	.size	project, .-project
+	.p2align 4
+	.globl	post
+	.type	post, @function
+post:
+.LFB8:
+	.cfi_startproc
+	endbr64
+	imull	%esi, %edi
+	movq	%rdx, %r9
+	movq	%rcx, %r10
+	testl	%edi, %edi
+	jle	.L11
+	movslq	%edi, %rdi
+	xorl	%ecx, %ecx
+	pxor	%xmm1, %xmm1
+	.p2align 4,,10
+	.p2align 3
+.L14:
+	movl	%ecx, %eax
+	movaps	%xmm1, %xmm2
+	cltd
+	idivl	%esi
+	movslq	%edx, %rdx
+	movss	(%r10,%rdx,4), %xmm0
+	addss	(%r9,%rcx,4), %xmm0
+	maxss	%xmm0, %xmm2
+	movss	%xmm2, (%r8,%rcx,4)
+	addq	$1, %rcx
+	cmpq	%rcx, %rdi
+	jne	.L14
+.L11:
+	ret
+	.cfi_endproc
+.LFE8:
+	.size	post, .-post
+	.p2align 4
+	.globl	join
+	.type	join, @function
+join:
+.LFB9:
+	.cfi_startproc
+	endbr64
+	imull	%esi, %edi
+	testl	%edi, %edi
+	jle	.L17
+	movslq	%edi, %rdi
+	xorl	%eax, %eax
+	.p2align 4,,10
+	.p2align 3
+.L19:
+	movss	(%rdx,%rax,4), %xmm0
+	addss	(%rcx,%rax,4), %xmm0
+	movss	%xmm0, (%r8,%rax,4)
+	addq	$1, %rax
+	cmpq	%rax, %rdi
+	jne	.L19
+.L17:
+	ret
+	.cfi_endproc
+.LFE9:
+	.size	join, .-join
+	.p2align 4
+	.globl	project_join
+	.type	project_join, @function
+project_join:
+.LFB10:
+	.cfi_startproc
+	endbr64
+	pushq	%r15
+	.cfi_def_cfa_offset 16
+	.cfi_offset 15, -16
+	pushq	%r14
+	.cfi_def_cfa_offset 24
+	.cfi_offset 14, -24
+	pushq	%r13
+	.cfi_def_cfa_offset 32
+	.cfi_offset 13, -32
+	pushq	%r12
+	.cfi_def_cfa_offset 40
+	.cfi_offset 12, -40
+	pushq	%rbp
+	.cfi_def_cfa_offset 48
+	.cfi_offset 6, -48
+	pushq	%rbx
+	.cfi_def_cfa_offset 56
+	.cfi_offset 3, -56
+	movl	%edi, -12(%rsp)
+	movq	%rcx, -8(%rsp)
+	testl	%edi, %edi
+	jle	.L21
+	movl	%esi, %r12d
+	movslq	%esi, %rsi
+	movq	%rdx, %r13
+	movq	%r8, %r14
+	salq	$2, %rsi
+	xorl	%ebp, %ebp
+	leal	-1(%r12), %r10d
+	xorl	%ebx, %ebx
+	leaq	4(%rdx), %r15
+	pxor	%xmm2, %xmm2
+	.p2align 4,,10
+	.p2align 3
+.L23:
+	testl	%r12d, %r12d
+	jle	.L25
+	movslq	%ebp, %rax
+	movq	-8(%rsp), %r8
+	xorl	%edi, %edi
+	leaq	0(,%rax,4), %r9
+	addq	%r10, %rax
+	leaq	0(%r13,%r9), %r11
+	leaq	(%r15,%rax,4), %rcx
+	addq	%r14, %r9
+	.p2align 4,,10
+	.p2align 3
+.L26:
+	movq	%r8, %rdx
+	movq	%r11, %rax
+	movaps	%xmm2, %xmm1
+	.p2align 4,,10
+	.p2align 3
+.L24:
+	movss	(%rax), %xmm0
+	mulss	(%rdx), %xmm0
+	addq	$4, %rax
+	addq	%rsi, %rdx
+	addss	%xmm0, %xmm1
+	cmpq	%rax, %rcx
+	jne	.L24
+	addss	(%r9,%rdi,4), %xmm1
+	leaq	1(%rdi), %rax
+	addq	$4, %r8
+	movss	%xmm1, (%r9,%rdi,4)
+	cmpq	%rdi, %r10
+	je	.L25
+	movq	%rax, %rdi
+	jmp	.L26
+	.p2align 4,,10
+	.p2align 3
+.L25:
+	addl	$1, %ebx
+	addl	%r12d, %ebp
+	cmpl	%ebx, -12(%rsp)
+	jne	.L23
+.L21:
+	popq	%rbx
+	.cfi_def_cfa_offset 48
+	popq	%rbp
+	.cfi_def_cfa_offset 40
+	popq	%r12
+	.cfi_def_cfa_offset 32
+	popq	%r13
+	.cfi_def_cfa_offset 24
+	popq	%r14
+	.cfi_def_cfa_offset 16
+	popq	%r15
+	.cfi_def_cfa_offset 8
+	ret
+	.cfi_endproc
+.LFE10:
+	.size	project_join, .-project_join
+	.ident	"GCC: (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0"
+	.section	.note.GNU-stack,"",@progbits
+	.section	.note.gnu.property,"a"
+	.align 8
+	.long	1f - 0f
+	.long	4f - 1f
+	.long	5
+0:
+	.string	"GNU"
+1:
+	.align 8
+	.long	0xc0000002
+	.long	3f - 2f
+2:
+	.long	0x3
+3:
+	.align 8
+4:

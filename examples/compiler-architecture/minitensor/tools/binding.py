@@ -9,12 +9,12 @@ def generate(graph):
     text = json.dumps(graph, separators=(",", ":"), sort_keys=True)
     declarations, args, params, specs = [], [], [], []
     for i, shape in enumerate(slots):
-        rows, cols = shape if len(shape) == 2 else (shape[0], 1)
+        rows, cols = (shape + [1, 1])[:2]  # scalar capacity is one float
         specs.append(f"  {{{len(shape)}, {{{rows}, {cols}}}}}")
-        typ = "Mat" if len(shape) == 2 else "Vec"
-        extents = f"{{{rows}, {cols}}}, {{{cols}, 1}}" if typ == "Mat" else f"{{{rows}}}, {{1}}"
+        typ = ("Scalar", "Vec", "Mat")[len(shape)]
+        extents = ("", f", {{{rows}}}, {{1}}", f", {{{rows}, {cols}}}, {{{cols}, 1}}")[len(shape)]
         params.append(typ + " *")
-        declarations.append(f"  {typ} x{i} = {{p[{i}], p[{i}], 0, {extents}}};")
+        declarations.append(f"  {typ} x{i} = {{p[{i}], p[{i}], 0{extents}}};")
         args.append(f"&x{i}")
     return "\n".join([
         'const char *mt_graph_v1(void) { return ' + json.dumps(text) + '; }',

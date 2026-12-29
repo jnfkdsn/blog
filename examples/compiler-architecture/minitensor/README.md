@@ -1,6 +1,6 @@
 ---
 title: MiniTensor · 从张量程序交付 CPU 共享库
-description: 构建一个有三个操作的 MLIR 方言，把不同的计算图编译成能由 Python 或 C 独立调用的程序。
+description: 从最初的三种操作开始，构建 MLIR 张量编译器，把不同计算图编译成可由 Python 或 C 独立调用的程序。
 outline: [2, 3]
 ---
 
@@ -13,6 +13,8 @@ outline: [2, 3]
 [下载 MiniTensor](https://jnfkdsn.github.io/blog/examples/labs/minitensor.zip) · [编译器内部](./LOWERING.md) · [独立实践](./practice/README.md) · [架构课](https://jnfkdsn.github.io/blog/book/courses/compiler-architecture/)
 
 已经能从图文件生成程序，可以直接进入[第二阶段的多前端接入](./FRONTENDS.md)。它接收 Python 构图函数和受限的 PyTorch 导出模型，仍然可以把输出的图文件拿回来单独编译。
+
+[第三阶段的张量语言](./TENSORS.md)把核心扩展到十三种操作，包括标量、显式广播、归约和形状变换。本页用最初三种操作的子集讲清调用约定，当前工具仍可直接执行这些程序。
 
 ## 不装编译器，先当一次调用者
 
@@ -88,7 +90,7 @@ python3 run.py runs/pair/model.so inputs/pair.json --check runs/pair/graph.json 
 
 [驱动](./mtc.py)把源文件复制一份，再从同一份快照生成各阶段产物。请使用新的输出目录。若 `runs/pair` 已存在，换成 `runs/pair-2` 并相应更换后面的读取路径。工具不会把一次失败的构建和先前能执行的库混在一起。
 
-用 `runs/build/mt-opt verify inputs/bad-bias.mlir` 看一次预期失败。输入有三列，偏置只有一个数。错误应该指到源文件的 `mt.bias_add`。本语言要求每列一个偏置，不能自动把这个数复制三次。
+用 `runs/build/mt-opt verify inputs/bad-bias.mlir` 看一次预期失败。输入有三列，偏置只有一个数。错误应该指到源文件的 `mt.bias_add`。`mt.bias_add` 要求每列一个偏置，不能自动把这个数复制三次。
 
 ## 把库单独带走
 

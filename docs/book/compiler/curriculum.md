@@ -2070,38 +2070,69 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-compiler-architecture-3" class="outline-topic"><span>分析、优化与实现选择</span><a href="#course-compiler-architecture">回到课首 ↑</a></p>
 
 <details id="chapter-compiler-architecture-10" class="outline-chapter" data-keys="pass 管线">
-<summary><span>10</span><strong>优化管线的三种组织方式</strong><small>规划中</small></summary>
+<summary><span>10</span><strong>优化管线的三种组织方式</strong><small>正文</small></summary>
 <p class="chapter-points">固定 Pass 序列、规则驱动的改写和候选搜索 · 优化次序怎样改变可见机会 · 迭代终止、预算和回退位置</p>
+
+- 正文　[优化管线怎样决定一个实现能否被选中](../../book/courses/compiler-architecture/planning/pipeline.md)
+- 正文　[局部改写的冲突、终止与固定点](../../book/courses/compiler-architecture/planning/rewrite.md)
+- 正文　[候选搜索为何要保留暂时更贵的程序](../../book/courses/compiler-architecture/planning/search.md)
+- 正文　[完整程序与等价类怎样保存优化机会](../../book/courses/compiler-architecture/planning/alternatives.md)
 
 </details>
 
 <details id="chapter-compiler-architecture-11" class="outline-chapter" data-keys="分析失效">
-<summary><span>11</span><strong>图分析的共享与失效</strong><small>规划中</small></summary>
+<summary><span>11</span><strong>图分析的共享与失效</strong><small>正文</small></summary>
 <p class="chapter-points">从返回边和内部消费者推导需求 · 操作提供的性质与全图事实 · 改一条使用边后的失效范围 · 用重算结果检查增量维护</p>
+
+- 正文　[从返回位置推导图上的有效使用](../../book/courses/compiler-architecture/planning/demand.md)
+- 正文　[原位写入需要哪些全图事实](../../book/courses/compiler-architecture/planning/last-read.md)
+- 正文　[只改返回边时，需求怎样增量更新](../../book/courses/compiler-architecture/planning/update.md)
+- 正文　[分析缓存的有效期由什么决定](../../book/courses/compiler-architecture/planning/invalidation.md)
 
 </details>
 
 <details id="chapter-compiler-architecture-12" class="outline-chapter" data-keys="算子融合">
-<summary><span>12</span><strong>区域选择与多输出融合</strong><small>规划中</small></summary>
+<summary><span>12</span><strong>区域选择与多输出融合</strong><small>正文</small></summary>
 <p class="chapter-points">从匹配到合法的子图接口 · 逐点链、归约后处理和分支汇合 · 保留共享值、复制计算与放弃融合 · 检查覆盖与成环风险</p>
+
+- 正文　[融合区域要向外提供哪些值](../../book/courses/compiler-architecture/planning/interface.md)
+- 正文　[收缩子图后的依赖环](../../book/courses/compiler-architecture/planning/cycles.md)
+- 正文　[逐点融合与归约后处理的计算位置](../../book/courses/compiler-architecture/planning/epilogue.md)
+- 正文　[从区域候选到可执行的全图分区](../../book/courses/compiler-architecture/planning/cover.md)
 
 </details>
 
 <details id="chapter-compiler-architecture-13" class="outline-chapter" data-keys="布局选择">
-<summary><span>13</span><strong>布局、库调用与候选的联合选择</strong><small>规划中</small></summary>
+<summary><span>13</span><strong>布局、库调用与候选的联合选择</strong><small>正文</small></summary>
 <p class="chapter-points">局部最快的乘法怎样引入全图重排 · 线性链动态规划及其证明 · 共享转换为何打破逐边计价 · 在小图上核对不同选择次序</p>
+
+- 正文　[张量布局怎样改变库调用的成本](../../book/courses/compiler-architecture/planning/formats.md)
+- 正文　[线性链布局选择的动态规划](../../book/courses/compiler-architecture/planning/chain.md)
+- 正文　[共享转换为何会颠倒全图的选择](../../book/courses/compiler-architecture/planning/shared.md)
+- 正文　[全图选择需要记住多大的边界](../../book/courses/compiler-architecture/planning/frontier.md)
 
 </details>
 
 <details id="chapter-compiler-architecture-14" class="outline-chapter" data-keys="内存规划">
-<summary><span>14</span><strong>缓冲区规划与所有权</strong><small>规划中</small></summary>
+<summary><span>14</span><strong>缓冲区规划与所有权</strong><small>正文</small></summary>
 <p class="chapter-points">逻辑张量、视图和实际存储 · 分支执行次序怎样改变最后使用 · 工作区上限和跨调用存活的结果 · 从执行记录辨认复制</p>
+
+- 正文　[从逻辑张量的最后使用到存储的释放](../../book/courses/compiler-architecture/planning/lifetime.md)
+- 正文　[分支次序怎样把三块矩阵降到两块](../../book/courses/compiler-architecture/planning/peak.md)
+- 正文　[视图、重叠与写入权限](../../book/courses/compiler-architecture/planning/overlap.md)
+- 正文　[连续空间分配与跨调用的结果寿命](../../book/courses/compiler-architecture/planning/arena.md)
 
 </details>
 
 <details id="chapter-compiler-architecture-15" class="outline-chapter" data-keys="">
-<summary><span>15</span><strong>调度、代码生成与优化反馈</strong><small>规划中</small></summary>
+<summary><span>15</span><strong>调度、代码生成与优化反馈</strong><small>正文</small></summary>
 <p class="chapter-points">独立列向量化与归约重排 · 资源、尾部和库内核限制 · 代码生成失败后怎样撤销局部选择 · 核对实际执行的循环和入口</p>
+
+- 正文　[向量化输出列与重排归约的语义差别](../../book/courses/compiler-architecture/planning/columns.md)
+- 正文　[从输出列分组到机器循环与尾部](../../book/courses/compiler-architecture/planning/assembly.md)
+- 正文　[代码生成失败后，哪些决定需要撤销](../../book/courses/compiler-architecture/planning/feedback.md)
+- 正文　[改变内核接口后重新证明空间上限](../../book/courses/compiler-architecture/planning/execute.md)
+- 正文　[独立实践　为新增输出和受限库重新选择方案](../../book/courses/compiler-architecture/planning/practice.md)
 
 </details>
 

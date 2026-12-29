@@ -40,6 +40,69 @@ static Value dot(OpBuilder &b, Location loc, Value a, Value w, ValueRange ij,
   return loop.getResult(0);
 }
 
+// Walk a single fiber of the source. At rank zero visit() still calls its
+// callback once, and this loop still reads the complete input vector.
+static Value reduce(OpBuilder &b, Operation &op, Value src, ValueRange dst) {
+  Location loc = op.getLoc();
+  int64_t axis = op.getAttrOfType<IntegerAttr>("axis").getInt();
+  bool keep = op.getAttrOfType<BoolAttr>("keepdims").getValue();
+  bool sum = isa<mt::SumOp>(op);
+  Value init = b.create<arith::ConstantFloatOp>(
+      loc, sum ? APFloat(0.f) : APFloat::getInf(APFloat::IEEEsingle(), true), b.getF32Type());
+  Value lo = b.create<arith::ConstantIndexOp>(loc, 0);
+  Value hi = b.create<arith::ConstantIndexOp>(
+      loc, cast<MemRefType>(src.getType()).getDimSize(axis));
+  Value step = b.create<arith::ConstantIndexOp>(loc, 1);
+  auto loop = b.create<scf::ForOp>(loc, lo, hi, step, ValueRange{init},
+      [&](OpBuilder &inner, Location at, Value t, ValueRange acc) {
+        SmallVector<Value> ix(dst);
+        if (keep)
+          ix[axis] = t;
+        else
+          ix.insert(ix.begin() + axis, t);
+        Value x = inner.create<memref::LoadOp>(at, src, ix);
+        Value next;
+        if (sum)
+          next = inner.create<arith::AddFOp>(at, acc[0], x);
+        else
+          next = inner.create<arith::MaximumFOp>(at, acc[0], x);
+        inner.create<scf::YieldOp>(at, next);
+      });
+  return loop.getResult(0);
+}
+
+// The input to a reshape has already been materialized in logical row order.
+static SmallVector<Value> sourceIndex(OpBuilder &b, Operation &op,
+                                      Value src, ValueRange dst) {
+  auto type = cast<MemRefType>(src.getType());
+  auto at = op.getLoc();
+  auto index = [&](int64_t n) -> Value { return b.create<arith::ConstantIndexOp>(at, n); };
+  if (auto bc = dyn_cast<mt::BroadcastOp>(op)) {
+    SmallVector<Value> ix;
+    for (auto [i, axis] : llvm::enumerate(bc.getDims()))
+      ix.push_back(type.getDimSize(i) == 1 ? index(0) : dst[axis]);
+    return ix;
+  }
+  if (isa<mt::TransposeOp>(op))
+    return {dst[1], dst[0]};
+  if (!isa<mt::ReshapeOp>(op))
+    return SmallVector<Value>(dst);
+  if (type.getRank() == 0)
+    return {};
+  Value offset = dst.empty() ? index(0) : dst[0];
+  if (dst.size() == 2) {
+    int64_t n = cast<RankedTensorType>(op.getResult(0).getType()).getDimSize(1);
+    Value row = b.create<arith::MulIOp>(at, dst[0], index(n));
+    offset = b.create<arith::AddIOp>(at, row, dst[1]);
+  }
+  if (type.getRank() == 1)
+    return {offset};
+  Value n = index(type.getDimSize(1));
+  Value i = b.create<arith::DivUIOp>(at, offset, n);
+  Value j = b.create<arith::RemUIOp>(at, offset, n);
+  return {i, j};
+}
+
 OwningOpRef<ModuleOp> mt::lower(func::FuncOp input) {
   auto *ctx = input.getContext();
   ctx->loadDialect<arith::ArithDialect, memref::MemRefDialect, scf::SCFDialect>();
@@ -76,22 +139,47 @@ OwningOpRef<ModuleOp> mt::lower(func::FuncOp input) {
   for (auto &op : input.front().without_terminator()) {
     auto at = op.getLoc();
     Value dst = storage.values[next++];
-    Value src = buffer.lookup(op.getOperand(0));
+    Value src;
+    if (isa<ConstantOp>(op)) {
+      auto type = cast<MemRefType>(dst.getType());
+      std::string name = "literal_" + std::to_string(next);
+      {
+        OpBuilder::InsertionGuard guard(b);
+        b.setInsertionPoint(kernel);
+        b.create<memref::GlobalOp>(at, name, b.getStringAttr("private"), type,
+                                   op.getAttr("value"), true, IntegerAttr{});
+      }
+      src = b.create<memref::GetGlobalOp>(at, type, name);
+    } else {
+      src = buffer.lookup(op.getOperand(0));
+    }
     Value zero = b.create<arith::ConstantFloatOp>(at, APFloat(0.f), b.getF32Type());
     visit(b, at, cast<MemRefType>(dst.getType()).getShape(), [&](ValueRange ij) {
       Value out;
       if (isa<MatmulOp>(op)) {
         out = dot(b, at, src, buffer.lookup(op.getOperand(1)), ij, zero);
+      } else if (isa<SumOp, MaxOp>(op)) {
+        out = reduce(b, op, src, ij);
       } else {
-        Value x = b.create<memref::LoadOp>(at, src, ij);
-        if (isa<BiasAddOp>(op)) {
-          Value bias = b.create<memref::LoadOp>(at, buffer.lookup(op.getOperand(1)),
-                                                ValueRange{ij[1]});
-          out = b.create<arith::AddFOp>(at, x, bias);
-        } else {
-          assert(isa<ReluOp>(op));
+        auto ix = sourceIndex(b, op, src, ij);
+        Value x = b.create<memref::LoadOp>(at, src, ix);
+        if (isa<ReluOp>(op)) {
           Value neg = b.create<arith::CmpFOp>(at, arith::CmpFPredicate::OLT, x, zero);
           out = b.create<arith::SelectOp>(at, neg, zero, x);
+        } else if (op.getNumOperands() == 2) {
+          Value rhs = buffer.lookup(op.getOperand(1));
+          Value y = b.create<memref::LoadOp>(at, rhs, isa<BiasAddOp>(op) ? ij.drop_front() : ij);
+          if (isa<BiasAddOp, AddOp>(op))
+            out = b.create<arith::AddFOp>(at, x, y);
+          else if (isa<SubOp>(op))
+            out = b.create<arith::SubFOp>(at, x, y);
+          else if (isa<MulOp>(op))
+            out = b.create<arith::MulFOp>(at, x, y);
+          else
+            out = b.create<arith::DivFOp>(at, x, y);
+        } else {
+          assert((isa<BroadcastOp, ConstantOp, ReshapeOp, TransposeOp>(op)));
+          out = x;
         }
       }
       b.create<memref::StoreOp>(at, out, dst, ij);

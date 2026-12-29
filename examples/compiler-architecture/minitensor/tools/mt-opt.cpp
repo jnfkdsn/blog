@@ -23,11 +23,14 @@ static LogicalResult checkModule(ModuleOp module) {
   }
   for (Type t : f.getArgumentTypes())
     if (!mt::supported(t))
-      return f.emitError("expected positive static f32 vector/matrix arguments of representable size");
+      return f.emitError("expected positive static f32 arguments of rank 0 to 2 and representable size");
   for (auto &op : f.front()) {
-    if (!isa<mt::MatmulOp, mt::BiasAddOp, mt::ReluOp, func::ReturnOp>(op))
+    if (!isa<mt::MatmulOp, mt::BiasAddOp, mt::ReluOp, mt::AddOp, mt::SubOp,
+             mt::MulOp, mt::DivOp, mt::ConstantOp, mt::BroadcastOp, mt::MaxOp,
+             mt::SumOp, mt::TransposeOp, mt::ReshapeOp, func::ReturnOp>(op))
       return op.emitOpError("not in the MiniTensor v1 operation set");
-    if (!op.getAttrs().empty())
+    // Required inherent attributes are checked by ODS and the op verifier.
+    if (!op.getDiscardableAttrDictionary().empty())
       return op.emitOpError("attributes are outside the v1 language");
   }
   if (!isa<func::ReturnOp>(f.front().back()))
@@ -59,9 +62,28 @@ static void describe(func::FuncOp f) {
       args.push_back(ids.find(v)->second);
     auto out = op.getResult(0);
     ids.try_emplace(out, ids.size());
-    steps.push_back(llvm::json::Object{
+    llvm::json::Object step{
         {"op", op.getName().getStringRef()}, {"args", std::move(args)},
-        {"shape", shape(out)}});
+        {"shape", shape(out)}};
+    if (auto bc = dyn_cast<mt::BroadcastOp>(op)) {
+      llvm::json::Array axes;
+      for (auto axis : bc.getDims())
+        axes.push_back(axis);
+      step["dims"] = std::move(axes);
+    } else if (isa<mt::SumOp, mt::MaxOp>(op)) {
+      step["axis"] = op.getAttrOfType<IntegerAttr>("axis").getInt();
+      step["keepdims"] = op.getAttrOfType<BoolAttr>("keepdims").getValue();
+    } else if (isa<mt::ConstantOp>(op)) {
+      auto data = op.getAttrOfType<DenseFPElementsAttr>("value");
+      llvm::json::Array bits;
+      for (auto x : data.getValues<APFloat>()) {
+        bits.push_back(int64_t(x.bitcastToAPInt().getZExtValue()));
+        if (data.isSplat())
+          break;
+      }
+      step["bits"] = std::move(bits);
+    }
+    steps.push_back(std::move(step));
   }
   for (auto v : f.front().back().getOperands())
     returns.push_back(ids.find(v)->second);

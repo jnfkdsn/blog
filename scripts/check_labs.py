@@ -283,8 +283,11 @@ def main():
             if key == "architecture":
                 require("same result 44 of 256" in run(folder.parent / "representations", "python3", "axes.py"),
                         "broadcast axis counterexample")
+                run(folder.parent / "planning", "python3", "choices.py")
+                run(folder.parent / "planning", "python3", "graph.py")
             elif key == "minitensor":
                 run(folder, "python3", "test_frontends.py")
+                run(folder, "python3", "test_tensors.py")
             elif key == "traditional":
                 traditional(folder, args.native)
                 require(not (folder / "workshop").exists() and not (folder.parent / "mlir").exists(),

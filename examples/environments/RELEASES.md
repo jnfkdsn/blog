@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-30 图优化实验与 MiniTensor 张量语言
+
+图需求与布局选择使用 Python 3.10+ 标准库，分析缓存对照复用 LLVM/MLIR 20.1.8 开发构建。列向量与诊断记录来自 Linux x86-64 GCC 11.4.0。MiniTensor 保留 `mt_run_v1`，旧工具未定义新增操作，需从同版源码重建 `mt-opt`。第三阶段无需安装 PyTorch，复验导出模型时沿用原环境。
+
 ## 2026-12-29 编译器架构与 MiniTensor
 
 分阶段求值用独立的 JAX 0.7.2 CPU 环境。模型导入沿用 PyTorch 2.7.1+cpu。广播轴对照与 MiniTensor 均使用 LLVM/MLIR 20.1.8，后者需开发库和构建工具。两个实验包都可以先用标准库运行。

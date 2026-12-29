@@ -1,0 +1,18 @@
+('R',) [('H', 2), ('P', 1), ('Q', 1), ('R', 1)]
+('R', 'H') [('H', 2, 3)] H uses 3
+('R', 'T') [('T', 0, 1), ('H', 3, 2), ('H', 2, 3), ('H', 3, 4)] H uses 4
+('P',) [('P', 1, 2), ('R', 1, 0), ('T', 1, 0), ('P', 2, 1), ('Q', 1, 0), ('H', 4, 3), ('H', 3, 2), ('H', 2, 1)] H uses 1
+('P', 'P') [('P', 1, 2)] H uses 1
+return changes 24336 agree with recomputation
+HP in  out HP acyclic
+HQ in  out HQ acyclic
+HR in PQ out HR cycle
+PQ in H out PQ acyclic
+PR in HQ out R acyclic
+QR in HP out R acyclic
+HPQ in  out PQ acyclic
+HPR in Q out HR cycle
+HQR in P out HR cycle
+PQR in H out R acyclic
+HPQR in  out R acyclic
+two individually safe contractions form a cycle

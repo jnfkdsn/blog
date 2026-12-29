@@ -1,0 +1,6 @@
+invalidate
+  cached=0 actual=0 constructions=1
+  cached=1 actual=1 constructions=2
+incorrect preservation
+  cached=0 actual=0 constructions=1
+  cached=0 actual=1 constructions=1

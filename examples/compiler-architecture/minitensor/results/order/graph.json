@@ -1,0 +1,45 @@
+{
+  "abi": 1,
+  "mode": "ordered_f32",
+  "inputs": [
+    [
+      2,
+      3
+    ]
+  ],
+  "steps": [
+    {
+      "op": "mt.transpose",
+      "args": [
+        0
+      ],
+      "shape": [
+        3,
+        2
+      ]
+    },
+    {
+      "op": "mt.reshape",
+      "args": [
+        1
+      ],
+      "shape": [
+        6
+      ]
+    },
+    {
+      "op": "mt.reshape",
+      "args": [
+        0
+      ],
+      "shape": [
+        6
+      ]
+    }
+  ],
+  "returns": [
+    1,
+    2,
+    3
+  ]
+}

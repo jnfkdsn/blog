@@ -1,0 +1,119 @@
+{
+  "abi": 1,
+  "mode": "ordered_f32",
+  "inputs": [
+    [
+      2,
+      2
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      2
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      2
+    ]
+  ],
+  "steps": [
+    {
+      "op": "mt.matmul",
+      "args": [
+        0,
+        1
+      ],
+      "shape": [
+        2,
+        2
+      ]
+    },
+    {
+      "op": "mt.bias_add",
+      "args": [
+        5,
+        2
+      ],
+      "shape": [
+        2,
+        2
+      ]
+    },
+    {
+      "op": "mt.relu",
+      "args": [
+        6
+      ],
+      "shape": [
+        2,
+        2
+      ]
+    },
+    {
+      "op": "mt.matmul",
+      "args": [
+        7,
+        3
+      ],
+      "shape": [
+        2,
+        2
+      ]
+    },
+    {
+      "op": "mt.broadcast_in_dim",
+      "args": [
+        4
+      ],
+      "shape": [
+        2,
+        2
+      ],
+      "dims": [
+        1
+      ]
+    },
+    {
+      "op": "mt.add",
+      "args": [
+        7,
+        9
+      ],
+      "shape": [
+        2,
+        2
+      ]
+    },
+    {
+      "op": "mt.relu",
+      "args": [
+        10
+      ],
+      "shape": [
+        2,
+        2
+      ]
+    },
+    {
+      "op": "mt.add",
+      "args": [
+        8,
+        11
+      ],
+      "shape": [
+        2,
+        2
+      ]
+    }
+  ],
+  "returns": [
+    8,
+    11,
+    12
+  ]
+}

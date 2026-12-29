@@ -17,6 +17,10 @@ class Buffer:
         self.data = (C.c_float * prod(shape))()
         if value is None:
             C.memset(self.data, 0xff, C.sizeof(self.data))
+        elif not shape:
+            if type(value) not in (int, float):
+                raise ValueError("expected a scalar")
+            self.data[0] = value
         elif len(shape) == 1:
             self.data[:] = self.vector(value, shape[0])
         else:
@@ -34,11 +38,13 @@ class Buffer:
         return row
 
     def descriptor(self):
-        stride = (1,) if len(self.shape) == 1 else (self.shape[1], 1)
+        stride = (self.shape[1], 1) if len(self.shape) == 2 else (1,) * len(self.shape)
         return Tensor(C.addressof(self.data), C.sizeof(self.data), 1, 1, len(self.shape),
                       tuple(self.shape), stride)
 
     def read(self):
+        if not self.shape:
+            return self.data[0]
         if len(self.shape) == 1:
             return self.data[:]
         m, n = self.shape

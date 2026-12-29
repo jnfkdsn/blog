@@ -7,6 +7,10 @@ typedef struct { int64_t rank, size[2]; } Spec;
 typedef struct { uintptr_t begin, end; } Span;
 typedef struct {
   float *base, *aligned;
+  int64_t offset;
+} Scalar;
+typedef struct {
+  float *base, *aligned;
   int64_t offset, size[1], stride[1];
 } Vec;
 typedef struct {
@@ -44,7 +48,7 @@ static int check(const MtTensor *x, Spec s, Span *span) {
 #include "binding.inc"
 
 int mt_run_v1(const MtTensor *in, size_t nin, const MtTensor *out, size_t nout) {
-  if (nin != INPUTS || nout != OUTPUTS || !in || !out)
+  if (nin != INPUTS || nout != OUTPUTS || (nin && !in) || !out)
     return MT_COUNT;
   // MXCSR bits: round to nearest, no DAZ or FTZ, all six exceptions masked.
   if (fegetround() != FE_TONEAREST || (_mm_getcsr() & 0xffc0u) != 0x1f80u)

@@ -18,7 +18,8 @@
 | 作用域里的同名变量 | [传统编译器](./traditional/) | `python3 -m toycc programs/shadow.toy --run true 10` |
 | 从数值、日志和调用记录还原系统边界 | [架构实验](./compiler-architecture/boundaries/) · [VM 实调](./compiler-architecture/boundaries/results/tvm-deploy.txt) | `python3 observe.py` |
 | 查明参数、状态和广播轴留在哪份表示里 | [表示对照](./compiler-architecture/representations/) · [导出记录](./compiler-architecture/representations/results/exports.txt) | `python3 axes.py` |
-| 自己的张量语言如何生成 CPU 程序 | [MiniTensor](./compiler-architecture/minitensor/) · [多前端](./compiler-architecture/minitensor/FRONTENDS.md) · [独立实践](./compiler-architecture/minitensor/practice/README.md) | `python3 check.py` |
+| 为什么没有选到预期的实现 | [图分析与布局](./compiler-architecture/planning/) · [CPU 调用记录](./compiler-architecture/planning/results/native.txt) | `python3 choices.py` |
+| 自己的张量语言如何生成 CPU 程序 | [MiniTensor](./compiler-architecture/minitensor/) · [多前端](./compiler-architecture/minitensor/FRONTENDS.md) · [张量语言](./compiler-architecture/minitensor/TENSORS.md) · [独立实践](./compiler-architecture/minitensor/practice/README.md) | `python3 check.py` |
 | 自己的前端要接收哪些输入 | [独立工程](./traditional/workshop/) | `python3 check.py --list` |
 | 每次进入循环头从哪里读值 | [独立工程](./traditional/workshop/) · [第 4–6 项手册](./traditional/workshop/BRIDGE.md) | `python3 bridge.py --case count --trace` |
 | 走回边时哪一个值会被覆盖 | [独立工程](./traditional/workshop/) · [后端手册](./traditional/workshop/MACHINE.md) | `python3 finish.py --case critical --trace` |
