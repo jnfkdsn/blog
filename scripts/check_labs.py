@@ -363,7 +363,7 @@ def main():
                         not (folder.parent / "ir-construction/src/from_tree.cpp").exists() and
                         not (examples / "traditional/toycc/ir").exists(),
                         "MLIR workshop needs the front end and runtime only")
-                run(folder, "python3", "-m", "unittest", "test_workshop", "test_checked")
+                run(folder, "python3", "-m", "unittest", "test_workshop", "test_checked", "test_views")
             elif key == "workshop":
                 workshop(folder, output)
             elif key == "mlir":

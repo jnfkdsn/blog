@@ -8,6 +8,9 @@
   { "slug": "mlir-dialect", "title": "MLIR 实验 3 · 用方言表达受检加法与失败", "source": "mlir/workshop/labs/03-dialect.md", "pack": "mlir-workshop" },
   { "slug": "mlir-calls", "title": "MLIR 实验 4 · 跨函数传播失败与 CPU 交付", "source": "mlir/workshop/labs/04-calls.md", "pack": "mlir-workshop" },
   { "slug": "mlir-analysis", "title": "MLIR 实验 5 · 范围分析与溢出检查消除", "source": "mlir/workshop/labs/05-analysis.md", "pack": "mlir-workshop" },
+  { "slug": "mlir-views", "title": "MLIR 实验 6 · 顺序循环、共享视图与首次失败", "source": "mlir/workshop/labs/06-views.md", "pack": "mlir-workshop" },
+  { "slug": "mlir-recognition", "title": "MLIR 实验 7 · 从顺序循环识别张量计算", "source": "mlir/workshop/labs/07-recognition.md", "pack": "mlir-workshop" },
+  { "slug": "mlir-dispatch", "title": "MLIR 实验 8 · 缓冲化与运行时路径选择", "source": "mlir/workshop/labs/08-dispatch.md", "pack": "mlir-workshop" },
   { "slug": "principles", "title": "AI 编译通用原理 · 独立实践", "source": "compilation-principles/labs/practice.md", "pack": "principles" },
   { "slug": "inference-research", "title": "大模型推理原理 · 独立研究实践", "source": "inference-systems/research/practice.md", "pack": "inference" },
   { "slug": "artifacts", "title": "编译产物对读", "source": "labs/artifacts.md" }

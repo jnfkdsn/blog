@@ -22,8 +22,17 @@ def checked(document, output_dir, stage, mode):
     raise NotImplementedError(f"请实现 v2 {stage}{' ' + mode if mode else ''}，入口为 {document['entry']}")
 
 
+def loops(document, output_dir, stage, mode):
+    # Reuse your scalar pipeline. "recognize" only needs the IR and a decision.
+    # "arrays" uses the same object + checkpoint response as "scalar".
+    raise NotImplementedError(f"请实现 v3 {stage}，入口为 {document['entry']}")
+
+
 def main():
     request = json.load(sys.stdin)
+    if request["version"] == 3 and request["stage"] in ("scalar", "recognize", "arrays"):
+        tree = json.loads(Path(request["input"]).read_text(encoding="utf-8"))
+        return loops(tree, Path(request["output_dir"]), request["stage"], request.get("mode"))
     if request["version"] == 2 and request["stage"] in ("dialect", "scalar"):
         tree = json.loads(Path(request["input"]).read_text(encoding="utf-8"))
         return checked(tree, Path(request["output_dir"]), request["stage"], request.get("mode"))

@@ -27,7 +27,7 @@
     "expect": "在 shadow 里，词法作用域下的结果是 3。换成动态作用域后结果变为 11。第 3–4 章用 python3 effects.py --trace rescue 观察异常怎样退出等待中的计算。"
   },
   "mlir-workshop": {
-    "title": "基于 MLIR 的编译器构造与演进 · 实验 1–5",
+    "title": "基于 MLIR 的编译器构造与演进 · 实验 1–8",
     "include": [
       "mlir/workshop",
       "mlir/ir-construction/src/runtime.c",

@@ -1,0 +1,10 @@
+fn count(c: bool, x: i32) -> i32 {
+    var end: i32 = 0
+    if c { end = 3 }
+    var i: i32 = 0
+    while outside(i) < end {
+        x = x + 1
+        i = i + 1
+    }
+    return x
+}

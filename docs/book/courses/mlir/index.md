@@ -14,7 +14,9 @@ import ProjectMap from './ProjectMap.vue'
 
 **想动手写编译器，第 3 章就能[构造第一个函数](./representation/building-ir.md)，第 8 章可以[让语法树生成 IR](./representation/from-tree.md)。** 想先看一次完整运行，可以先打开[第 34 章的调用记录](./conversion/front.md#先编译一次-decide-toy)，再回来看每一步从哪里来。
 
-准备独立写一份编译器，可以另取[基于 MLIR 的编译器构造与演进](../../../../examples/mlir/workshop/labs/01-generation.md)的起步包。从绑定树生成第一个可调用的函数，或直接接手分支 IR，[实现自己的条件赋值改写](../../../../examples/mlir/workshop/labs/02-rewriting.md)。接着给受检加法[定义方言](../../../../examples/mlir/workshop/labs/03-dialect.md)，沿真实调用[传播失败](../../../../examples/mlir/workshop/labs/04-calls.md)，最后由[范围分析](../../../../examples/mlir/workshop/labs/05-analysis.md)判断哪一处检查可以省去。
+准备独立写一份编译器，可以另取[基于 MLIR 的编译器构造与演进](../../../../examples/mlir/workshop/labs/01-generation.md)的起步包。从绑定树生成第一个可调用的函数，或直接接手分支 IR，[实现自己的条件赋值改写](../../../../examples/mlir/workshop/labs/02-rewriting.md)。接着给受检加法[定义方言](../../../../examples/mlir/workshop/labs/03-dialect.md)，沿真实调用[传播失败](../../../../examples/mlir/workshop/labs/04-calls.md)，由[范围分析](../../../../examples/mlir/workshop/labs/05-analysis.md)判断哪一处检查可以省去。
+
+下一步，给这份编译器加入[循环和共享视图](../../../../examples/mlir/workshop/labs/06-views.md)。输入与输出只错开一个元素，顺序执行与整体读取就可能给出不同结果。在[实验 7](../../../../examples/mlir/workshop/labs/07-recognition.md)自动识别适合张量化的计算，再在[实验 8](../../../../examples/mlir/workshop/labs/08-dispatch.md)完成缓冲化，检查同一份目标文件对每次调用选择了哪种实现。
 
 ## 从哪里开始
 

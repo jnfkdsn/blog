@@ -1,0 +1,263 @@
+[
+  {
+    "name": "forward",
+    "initial": [
+      2,
+      9,
+      7,
+      0
+    ],
+    "a": 0,
+    "b": 1,
+    "sequential": [
+      {
+        "read": 0,
+        "value": 2,
+        "write": 1,
+        "result": 3,
+        "cells": [
+          2,
+          3,
+          7,
+          0
+        ]
+      },
+      {
+        "read": 1,
+        "value": 3,
+        "write": 2,
+        "result": 4,
+        "cells": [
+          2,
+          3,
+          4,
+          0
+        ]
+      },
+      {
+        "read": 2,
+        "value": 4,
+        "write": 3,
+        "result": 5,
+        "cells": [
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "snapshot": [
+      {
+        "read": 0,
+        "value": 2,
+        "write": 1,
+        "result": 3,
+        "cells": [
+          2,
+          3,
+          7,
+          0
+        ]
+      },
+      {
+        "read": 1,
+        "value": 9,
+        "write": 2,
+        "result": 10,
+        "cells": [
+          2,
+          3,
+          10,
+          0
+        ]
+      },
+      {
+        "read": 2,
+        "value": 7,
+        "write": 3,
+        "result": 8,
+        "cells": [
+          2,
+          3,
+          10,
+          8
+        ]
+      }
+    ]
+  },
+  {
+    "name": "same",
+    "initial": [
+      2,
+      9,
+      7,
+      0
+    ],
+    "a": 0,
+    "b": 0,
+    "sequential": [
+      {
+        "read": 0,
+        "value": 2,
+        "write": 0,
+        "result": 3,
+        "cells": [
+          3,
+          9,
+          7,
+          0
+        ]
+      },
+      {
+        "read": 1,
+        "value": 9,
+        "write": 1,
+        "result": 10,
+        "cells": [
+          3,
+          10,
+          7,
+          0
+        ]
+      },
+      {
+        "read": 2,
+        "value": 7,
+        "write": 2,
+        "result": 8,
+        "cells": [
+          3,
+          10,
+          8,
+          0
+        ]
+      }
+    ],
+    "snapshot": [
+      {
+        "read": 0,
+        "value": 2,
+        "write": 0,
+        "result": 3,
+        "cells": [
+          3,
+          9,
+          7,
+          0
+        ]
+      },
+      {
+        "read": 1,
+        "value": 9,
+        "write": 1,
+        "result": 10,
+        "cells": [
+          3,
+          10,
+          7,
+          0
+        ]
+      },
+      {
+        "read": 2,
+        "value": 7,
+        "write": 2,
+        "result": 8,
+        "cells": [
+          3,
+          10,
+          8,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "name": "reverse",
+    "initial": [
+      2,
+      9,
+      7,
+      0
+    ],
+    "a": 1,
+    "b": 0,
+    "sequential": [
+      {
+        "read": 1,
+        "value": 9,
+        "write": 0,
+        "result": 10,
+        "cells": [
+          10,
+          9,
+          7,
+          0
+        ]
+      },
+      {
+        "read": 2,
+        "value": 7,
+        "write": 1,
+        "result": 8,
+        "cells": [
+          10,
+          8,
+          7,
+          0
+        ]
+      },
+      {
+        "read": 3,
+        "value": 0,
+        "write": 2,
+        "result": 1,
+        "cells": [
+          10,
+          8,
+          1,
+          0
+        ]
+      }
+    ],
+    "snapshot": [
+      {
+        "read": 1,
+        "value": 9,
+        "write": 0,
+        "result": 10,
+        "cells": [
+          10,
+          9,
+          7,
+          0
+        ]
+      },
+      {
+        "read": 2,
+        "value": 7,
+        "write": 1,
+        "result": 8,
+        "cells": [
+          10,
+          8,
+          7,
+          0
+        ]
+      },
+      {
+        "read": 3,
+        "value": 0,
+        "write": 2,
+        "result": 1,
+        "cells": [
+          10,
+          8,
+          1,
+          0
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,13 @@
+fn collect(src: [i32], dst: [i32], size: i32) -> i32 {
+    var pos: i32 = 0
+    while pos < size {
+        dst[pos] = adjust(src[pos])
+        pos = pos + 1
+    }
+    return pos
+}
+
+fn adjust(v: i32) -> i32 {
+    if v > 17 { v = 17 }
+    return v + 2
+}

@@ -1,0 +1,8 @@
+fn sweep(a: [i32], b: [i32], n: i32) -> i32 {
+    var i: i32 = 0
+    while i < n {
+        b[i] = outside(a[i]) + 1
+        i = i + 1
+    }
+    return i
+}

@@ -40,6 +40,8 @@
 
 ## 2026-12-29 基于 MLIR 的编译器构造与演进
 
+[实验 6–8](../mlir/workshop/ARRAYS.md)沿用 LLVM/MLIR 20.1.8、Linux x86-64 和相同的 C 工具链。v3 接口增加循环与共享视图。已有个人工程可按手册合入张量、Linalg 与缓冲化支持，重建 `ws-opt`。`python3 peak.py` 可独立对照两份缓冲化结果与 CPU 调用。
+
 [实验 3–5](../mlir/workshop/SCALAR.md)沿用相同环境，在 v2 入口接收自定义方言和可重定位目标文件。独立链接使用 `cc` 和 GNU `nm`。实验手册随工程分发，解压后可从包内 README 进入各项任务。
 
 [实验 1–2](../mlir/workshop/README.md)单独提供 v1 绑定树和编译请求，起步使用 Python 3.10+。原生实调用 LLVM/MLIR 20.1.8、Linux x86-64 和 C 调用者，构建空 Pass 另需 MLIR 开发库。保留原 MLIR 随书包。

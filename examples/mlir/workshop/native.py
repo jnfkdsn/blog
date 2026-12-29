@@ -71,11 +71,34 @@ def request(command, stage, entry, source, folder, *, version=1, mode=None):
     stdout = run(command, payload, stderr)
     (folder / "response.json").write_text(stdout, encoding="utf-8")
     try:
-        if stage == "scalar":
+        if stage == "recognize":
+            ir = artifact(stdout, dest)
+            response = json.loads(stdout)
+            if response.get("decision") not in ("candidate", "ordered"):
+                raise CheckError("decision 应为 candidate 或 ordered")
+            reason = response.get("reason")
+            if not isinstance(reason, str) or not reason.strip():
+                raise CheckError("需要在 reason 中说明构造候选或保留顺序实现的依据")
+            return ir, response["decision"], reason
+        if stage in ("scalar", "arrays"):
             return artifact(stdout, dest, suffix=".o"), artifact(stdout, dest, key="checkpoint")
         return artifact(stdout, dest)
     except CheckError as e:
         raise CheckError(f"{e}\n{stderr.read_text(encoding='utf-8').strip()}") from e
+
+
+def link_object(obj, folder, symbol, caller):
+    # Linux x86-64, little-endian ELF64 ET_REL. Symbols do not prove the C signature.
+    if obj[:6] != b"\x7fELF\x02\x01" or obj[16:20] != b"\x01\x00\x3e\x00":
+        raise CheckError("需要 Linux x86-64 可重定位目标文件")
+    path = folder / "program.o"
+    path.write_bytes(obj)
+    symbols = run(["nm", "-g", "--defined-only", "-P", path])
+    (folder / "symbols.txt").write_text(symbols, encoding="utf-8")
+    if not any(line.startswith((symbol + " T ", symbol + " W ")) for line in symbols.splitlines()):
+        raise CheckError(f"目标没有导出 {symbol} 函数")
+    runtime = HERE.parent / "ir-construction/src/runtime.c"
+    run(["cc", "-std=c11", "-no-pie", HERE / "host" / caller, runtime, path, "-o", folder / "call"])
 
 
 def check_signature(llvm):

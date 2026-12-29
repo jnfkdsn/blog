@@ -7,7 +7,7 @@ import tempfile
 
 from check import SOURCES, NEGATIVE
 from frontend import HERE, MAX, MIN, Invalid, Unsupported, bind
-from native import CheckError, describe, dump, request, run
+from native import CheckError, describe, dump, link_object, request, run
 
 CHECKED = {p.stem: p for p in sorted((HERE / "checked").glob("*.toy"))}
 PROGRAMS = {**CHECKED, **SOURCES, "later": NEGATIVE["later"]}
@@ -28,12 +28,17 @@ def roundtrip(opt, ir, folder):
     return current.read_bytes()
 
 
+def observe_one(program, flag, x):
+    value, events = program.observe(flag, x)
+    if len(events) > 64:
+        raise CheckError("源程序超过每次调用 64 条事件的观测上限")
+    return value, events
+
+
 def observations(program, pairs):
     rows = []
     for flag, x in pairs:
-        value, events = program.observe(flag, x)
-        if len(events) > 64:
-            raise CheckError("源程序超过每次调用 64 条事件的观测上限")
+        value, events = observe_one(program, flag, x)
         failed = value == "overflow"
         # Two distinct initial contents also expose an omitted write on success.
         for seed in (-177, 503):
@@ -51,17 +56,7 @@ def verify_rows(rows, stdout):
 
 
 def link_and_call(obj, folder, rows):
-    # Linux x86-64, little-endian ELF64 ET_REL. Symbols do not prove the C signature.
-    if obj[:6] != b"\x7fELF\x02\x01" or obj[16:20] != b"\x01\x00\x3e\x00":
-        raise CheckError("需要 Linux x86-64 可重定位目标文件")
-    path = folder / "program.o"
-    path.write_bytes(obj)
-    symbols = run(["nm", "-g", "--defined-only", "-P", path])
-    (folder / "symbols.txt").write_text(symbols, encoding="utf-8")
-    if not any(line.startswith(("ws_scalar T ", "ws_scalar W ")) for line in symbols.splitlines()):
-        raise CheckError("目标没有导出 ws_scalar 函数")
-    runtime = HERE.parent / "ir-construction/src/runtime.c"
-    run(["cc", "-std=c11", "-no-pie", HERE / "host/checked.c", runtime, path, "-o", folder / "call"])
+    link_object(obj, folder, "ws_scalar", "checked.c")
     inputs = "".join(f"{flag} {x} {seed}\n" for (flag, x, seed), _ in rows)
     (folder / "inputs.txt").write_text(inputs, encoding="utf-8")
     dump(folder / "expected.json", rows)
@@ -70,7 +65,7 @@ def link_and_call(obj, folder, rows):
     verify_rows(rows, stdout)
 
 
-def deliver(args, folder, program, pairs):
+def deliver(args, folder, program, pairs, *, rows=None):
     entry = program.document["entry"]
     tree = folder / "tree.json"
     dump(tree, program.document)
@@ -79,7 +74,8 @@ def deliver(args, folder, program, pairs):
         roundtrip(args.opt, ir, folder / "dialect")
         print(f"{folder.name}: IR 已验证并重读。请另查操作注册、诊断和语义。")
         return
-    rows = observations(program, pairs)
+    if rows is None:
+        rows = observations(program, pairs)
     if args.object:
         link_and_call(args.object.read_bytes(), folder, rows)
         print(f"{folder.name}: object={len(rows)}")
@@ -89,7 +85,8 @@ def deliver(args, folder, program, pairs):
     for mode in modes:
         target = folder / mode
         try:
-            obj, ir = request(args.command, "scalar", entry, tree, target, version=2, mode=mode)
+            obj, ir = request(args.command, "scalar", entry, tree, target,
+                              version=program.document["version"], mode=mode)
             checkpoints.append(roundtrip(args.opt, ir, target))
             link_and_call(obj, target, rows)
         except (CheckError, OSError, UnicodeError) as error:
