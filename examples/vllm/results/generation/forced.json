@@ -1,0 +1,861 @@
+{
+  "info": {
+    "version": "0.36.0",
+    "torch": "2.14.0+cu130",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "runner": "vllm.v1.worker.gpu.model_runner",
+    "scheduler": "AsyncScheduler",
+    "proposer": "NoneType",
+    "pool": 36
+  },
+  "inputs": {
+    "Paris": {
+      "ids": [
+        94409,
+        374,
+        279,
+        6722,
+        315,
+        9856,
+        13,
+        12095,
+        374,
+        279
+      ],
+      "regex": " capital of Germany\\.",
+      "limit": 4,
+      "stop": [],
+      "text": "Berlin is the capital of Germany. Paris is the",
+      "pieces": {
+        "13": ".",
+        "38": "G",
+        "220": " ",
+        "272": " c",
+        "279": " the",
+        "297": " o",
+        "315": " of",
+        "374": " is",
+        "479": " G",
+        "2062": " cap",
+        "2162": " ca",
+        "4229": " Ge",
+        "5938": " German",
+        "6722": " capital",
+        "9499": "Ge",
+        "9856": " Germany",
+        "12095": " Paris",
+        "19929": " Ger",
+        "32079": "German",
+        "36735": " Germ",
+        "50170": "Germany",
+        "52055": " capita",
+        "60410": " capit",
+        "65397": "Ger",
+        "94409": "Berlin"
+      }
+    }
+  },
+  "events": [
+    [
+      "lookup",
+      "Paris",
+      0,
+      []
+    ],
+    [
+      "plan",
+      1
+    ],
+    [
+      "forward",
+      1
+    ],
+    [
+      "mask",
+      1
+    ],
+    [
+      "sample",
+      1
+    ],
+    [
+      "plan",
+      2
+    ],
+    [
+      "forward",
+      2
+    ],
+    [
+      "confirm",
+      1
+    ],
+    [
+      "mask",
+      2
+    ],
+    [
+      "sample",
+      2
+    ],
+    [
+      "return",
+      "Paris",
+      [
+        6722
+      ],
+      false,
+      0
+    ],
+    [
+      "plan",
+      3
+    ],
+    [
+      "forward",
+      3
+    ],
+    [
+      "confirm",
+      2
+    ],
+    [
+      "mask",
+      3
+    ],
+    [
+      "sample",
+      3
+    ],
+    [
+      "return",
+      "Paris",
+      [
+        315
+      ],
+      false,
+      0
+    ],
+    [
+      "plan",
+      4
+    ],
+    [
+      "forward",
+      4
+    ],
+    [
+      "confirm",
+      3
+    ],
+    [
+      "mask",
+      4
+    ],
+    [
+      "sample",
+      4
+    ],
+    [
+      "return",
+      "Paris",
+      [
+        220
+      ],
+      false,
+      0
+    ],
+    [
+      "plan",
+      5
+    ],
+    [
+      "free",
+      "Paris",
+      [
+        1
+      ],
+      35
+    ],
+    [
+      "confirm",
+      4
+    ],
+    [
+      "return",
+      "Paris",
+      [
+        50170
+      ],
+      true,
+      0
+    ],
+    [
+      "plan",
+      6
+    ],
+    [
+      "confirm",
+      5
+    ],
+    [
+      "confirm",
+      6
+    ]
+  ],
+  "steps": [
+    {
+      "counts": {
+        "Paris": 10
+      },
+      "scheduled": {},
+      "wait": false,
+      "plan": {
+        "Paris": {
+          "known": 10,
+          "computed": 10,
+          "pending": 1,
+          "flight": 10,
+          "steps": 1
+        }
+      },
+      "retired": [],
+      "device": {
+        "names": [
+          "Paris"
+        ],
+        "starts": [
+          0,
+          10
+        ],
+        "slots": [
+          3
+        ],
+        "ids": [
+          94409,
+          374,
+          279,
+          6722,
+          315,
+          9856,
+          13,
+          12095,
+          374,
+          279
+        ],
+        "positions": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "writes": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "cu": [
+          0,
+          1
+        ],
+        "take": [
+          9
+        ],
+        "tables": [
+          [
+            1
+          ]
+        ],
+        "unmasked": [
+          6722
+        ],
+        "period_prob": [
+          3.284560989413876e-06
+        ],
+        "kept": [
+          7
+        ],
+        "masked": [
+          6722
+        ],
+        "sampled": [
+          [
+            6722
+          ]
+        ],
+        "valid": [
+          1
+        ],
+        "rejected": [
+          0
+        ],
+        "after": [
+          10
+        ],
+        "last": [
+          6722
+        ]
+      },
+      "mask": {
+        "names": [
+          "Paris"
+        ],
+        "history": {
+          "Paris": []
+        },
+        "drafts": {},
+        "allowed": [
+          [
+            220,
+            272,
+            2062,
+            2162,
+            6722,
+            52055,
+            60410
+          ]
+        ]
+      },
+      "raw": {
+        "Paris": [
+          6722
+        ]
+      },
+      "before": {
+        "Paris": {
+          "known": 10,
+          "computed": 11,
+          "pending": 2,
+          "flight": 11,
+          "steps": 2
+        }
+      },
+      "publish": {
+        "Paris": {
+          "limit": 10,
+          "state": {
+            "known": 11,
+            "computed": 11,
+            "pending": 1,
+            "flight": 1,
+            "steps": 1
+          },
+          "blocks": [
+            1
+          ]
+        }
+      },
+      "sent": {
+        "Paris": [
+          [
+            6722
+          ],
+          "None"
+        ]
+      },
+      "confirmed": {
+        "Paris": {
+          "known": 11,
+          "computed": 11,
+          "pending": 1,
+          "flight": 1,
+          "steps": 1
+        }
+      }
+    },
+    {
+      "counts": {
+        "Paris": 1
+      },
+      "scheduled": {},
+      "wait": true,
+      "plan": {
+        "Paris": {
+          "known": 10,
+          "computed": 11,
+          "pending": 2,
+          "flight": 11,
+          "steps": 2
+        }
+      },
+      "retired": [],
+      "device": {
+        "names": [
+          "Paris"
+        ],
+        "starts": [
+          0,
+          1
+        ],
+        "slots": [
+          3
+        ],
+        "ids": [
+          6722
+        ],
+        "positions": [
+          10
+        ],
+        "writes": [
+          26
+        ],
+        "cu": [
+          0,
+          1
+        ],
+        "take": [
+          0
+        ],
+        "tables": [
+          [
+            1
+          ]
+        ],
+        "unmasked": [
+          315
+        ],
+        "period_prob": [
+          1.994124431803357e-06
+        ],
+        "kept": [
+          3
+        ],
+        "masked": [
+          315
+        ],
+        "sampled": [
+          [
+            315
+          ]
+        ],
+        "valid": [
+          1
+        ],
+        "rejected": [
+          0
+        ],
+        "after": [
+          11
+        ],
+        "last": [
+          315
+        ]
+      },
+      "mask": {
+        "names": [
+          "Paris"
+        ],
+        "history": {
+          "Paris": [
+            6722
+          ]
+        },
+        "drafts": {},
+        "allowed": [
+          [
+            220,
+            297,
+            315
+          ]
+        ]
+      },
+      "raw": {
+        "Paris": [
+          315
+        ]
+      },
+      "before": {
+        "Paris": {
+          "known": 11,
+          "computed": 12,
+          "pending": 2,
+          "flight": 2,
+          "steps": 2
+        }
+      },
+      "publish": {
+        "Paris": {
+          "limit": 11,
+          "state": {
+            "known": 12,
+            "computed": 12,
+            "pending": 1,
+            "flight": 1,
+            "steps": 1
+          },
+          "blocks": [
+            1
+          ]
+        }
+      },
+      "sent": {
+        "Paris": [
+          [
+            315
+          ],
+          "None"
+        ]
+      },
+      "confirmed": {
+        "Paris": {
+          "known": 12,
+          "computed": 12,
+          "pending": 1,
+          "flight": 1,
+          "steps": 1
+        }
+      }
+    },
+    {
+      "counts": {
+        "Paris": 1
+      },
+      "scheduled": {},
+      "wait": true,
+      "plan": {
+        "Paris": {
+          "known": 11,
+          "computed": 12,
+          "pending": 2,
+          "flight": 2,
+          "steps": 2
+        }
+      },
+      "retired": [],
+      "device": {
+        "names": [
+          "Paris"
+        ],
+        "starts": [
+          0,
+          1
+        ],
+        "slots": [
+          3
+        ],
+        "ids": [
+          315
+        ],
+        "positions": [
+          11
+        ],
+        "writes": [
+          27
+        ],
+        "cu": [
+          0,
+          1
+        ],
+        "take": [
+          0
+        ],
+        "tables": [
+          [
+            1
+          ]
+        ],
+        "unmasked": [
+          9625
+        ],
+        "period_prob": [
+          4.203466232866049e-06
+        ],
+        "kept": [
+          7
+        ],
+        "masked": [
+          220
+        ],
+        "sampled": [
+          [
+            220
+          ]
+        ],
+        "valid": [
+          1
+        ],
+        "rejected": [
+          0
+        ],
+        "after": [
+          12
+        ],
+        "last": [
+          220
+        ]
+      },
+      "mask": {
+        "names": [
+          "Paris"
+        ],
+        "history": {
+          "Paris": [
+            6722,
+            315
+          ]
+        },
+        "drafts": {},
+        "allowed": [
+          [
+            220,
+            479,
+            4229,
+            5938,
+            9856,
+            19929,
+            36735
+          ]
+        ]
+      },
+      "raw": {
+        "Paris": [
+          220
+        ]
+      },
+      "before": {
+        "Paris": {
+          "known": 12,
+          "computed": 13,
+          "pending": 2,
+          "flight": 2,
+          "steps": 2
+        }
+      },
+      "publish": {
+        "Paris": {
+          "limit": 12,
+          "state": {
+            "known": 13,
+            "computed": 13,
+            "pending": 1,
+            "flight": 1,
+            "steps": 1
+          },
+          "blocks": [
+            1
+          ]
+        }
+      },
+      "sent": {
+        "Paris": [
+          [
+            220
+          ],
+          "None"
+        ]
+      },
+      "confirmed": {
+        "Paris": {
+          "known": 13,
+          "computed": 13,
+          "pending": 1,
+          "flight": 1,
+          "steps": 1
+        }
+      }
+    },
+    {
+      "counts": {
+        "Paris": 1
+      },
+      "scheduled": {},
+      "wait": true,
+      "plan": {
+        "Paris": {
+          "known": 12,
+          "computed": 13,
+          "pending": 2,
+          "flight": 2,
+          "steps": 2
+        }
+      },
+      "retired": [],
+      "device": {
+        "names": [
+          "Paris"
+        ],
+        "starts": [
+          0,
+          1
+        ],
+        "slots": [
+          3
+        ],
+        "ids": [
+          220
+        ],
+        "positions": [
+          12
+        ],
+        "writes": [
+          28
+        ],
+        "cu": [
+          0,
+          1
+        ],
+        "take": [
+          0
+        ],
+        "tables": [
+          [
+            1
+          ]
+        ],
+        "unmasked": [
+          9625
+        ],
+        "period_prob": [
+          5.2024159202801457e-08
+        ],
+        "kept": [
+          5
+        ],
+        "masked": [
+          50170
+        ],
+        "sampled": [
+          [
+            50170
+          ]
+        ],
+        "valid": [
+          1
+        ],
+        "rejected": [
+          0
+        ],
+        "after": [
+          13
+        ],
+        "last": [
+          50170
+        ]
+      },
+      "mask": {
+        "names": [
+          "Paris"
+        ],
+        "history": {
+          "Paris": [
+            6722,
+            315,
+            220
+          ]
+        },
+        "drafts": {},
+        "allowed": [
+          [
+            38,
+            9499,
+            32079,
+            50170,
+            65397
+          ]
+        ]
+      },
+      "raw": {
+        "Paris": [
+          50170
+        ]
+      },
+      "before": {
+        "Paris": {
+          "known": 13,
+          "computed": 13,
+          "pending": 1,
+          "flight": 1,
+          "steps": 1
+        }
+      },
+      "publish": {
+        "Paris": {
+          "limit": 13,
+          "state": {
+            "known": 14,
+            "computed": 13,
+            "pending": 0,
+            "flight": 0,
+            "steps": 0
+          },
+          "blocks": [
+            1
+          ]
+        }
+      },
+      "sent": {
+        "Paris": [
+          [
+            50170
+          ],
+          "length"
+        ]
+      },
+      "confirmed": {}
+    },
+    {
+      "counts": {},
+      "scheduled": {},
+      "wait": false,
+      "plan": {
+        "Paris": {
+          "known": 13,
+          "computed": 13,
+          "pending": 1,
+          "flight": 1,
+          "steps": 1
+        }
+      },
+      "retired": [],
+      "raw": {},
+      "before": {},
+      "sent": {},
+      "confirmed": {}
+    },
+    {
+      "counts": {},
+      "scheduled": {},
+      "wait": false,
+      "plan": {},
+      "retired": [
+        "Paris"
+      ],
+      "raw": {},
+      "before": {},
+      "sent": {},
+      "confirmed": {}
+    }
+  ],
+  "free": 35,
+  "options": {
+    "max_model_len": 192,
+    "max_num_batched_tokens": 192,
+    "max_num_seqs": 4,
+    "block_size": 16,
+    "kv_cache_memory_bytes": 67108864,
+    "dtype": "bfloat16",
+    "seed": 17,
+    "gpu_memory_utilization": 0.55,
+    "enable_prefix_caching": true,
+    "disable_log_stats": true,
+    "enforce_eager": true,
+    "enable_chunked_prefill": true,
+    "async_scheduling": true,
+    "structured_outputs_config": {
+      "backend": "xgrammar"
+    }
+  }
+}

@@ -8703,20 +8703,39 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p id="topic-vllm-7" class="outline-topic"><span>结构化生成与投机解码</span><a href="#course-vllm">回到课首 ↑</a></p>
 
 <details id="chapter-vllm-28" class="outline-chapter" data-keys="">
-<summary><span>28</span><strong>语法约束、掩码生成与延迟采样</strong><small>规划中</small></summary>
+<summary><span>28</span><strong>语法约束、掩码生成与延迟采样</strong><small>正文</small></summary>
 <p class="chapter-points">语法编译与请求就绪 · 语法状态何时推进 · 掩码的批内行序 · 前一项尚在途时哪些请求需要等待</p>
+
+- 正文　[XGrammar 如何把输出格式编译成逐步变化的词表约束](../../book/courses/vllm/generation/matcher.md)
+- 正文　[混批时，语法掩码怎样找到对应的 logits 行](../../book/courses/vllm/generation/rows.md)
+- 正文　[并行验证多项草稿时，匹配器怎样试读和回退](../../book/courses/vllm/generation/trial.md)
+- 正文　[停止词元与语法约束冲突时，为什么没有合法输出](../../book/courses/vllm/generation/termination.md)
 
 </details>
 
 <details id="chapter-vllm-29" class="outline-chapter" data-keys="">
-<summary><span>29</span><strong>投机解码的候选构造与目标模型验证</strong><small>规划中</small></summary>
+<summary><span>29</span><strong>投机解码的候选构造与目标模型验证</strong><small>正文</small></summary>
 <p class="chapter-points">查表、独立草稿模型、EAGLE 与 MTP · 验证行与草稿分数的对应 · 按置信度分配验证预算 · 贪心验证和随机拒绝采样 · 残差分布、额外输出与停止</p>
+
+- 正文　[ngram_gpu 怎样从已生成的历史提议下一段词元](../../book/courses/vllm/generation/lookup.md)
+- 正文　[目标模型如何验证草稿，为什么首次分歧后的预测要重算](../../book/courses/vllm/generation/verify.md)
+- 正文　[独立草稿模型、EAGLE 与 MTP 如何接续被修正的前缀](../../book/courses/vllm/generation/drafters.md)
+- 正文　[随机验证如何用草稿概率和残差恢复目标分布](../../book/courses/vllm/generation/residual.md)
+- 正文　[vLLM 如何估计草稿的接受率，哪些位置能用于校准](../../book/courses/vllm/generation/confidence.md)
+- 正文　[自适应验证怎样决定草稿总量和每条请求的行数](../../book/courses/vllm/generation/budget.md)
+- 正文　[分块验证怎样限制词表临时空间并保持请求边界](../../book/courses/vllm/generation/chunks.md)
 
 </details>
 
 <details id="chapter-vllm-30" class="outline-chapter" data-keys="">
-<summary><span>30</span><strong>异步投机的进度回退与历史发布</strong><small>规划中</small></summary>
+<summary><span>30</span><strong>异步投机的进度回退与历史发布</strong><small>正文</small></summary>
 <p class="chapter-points">预订长度与实际接受长度 · 拒绝后的状态校正 · 中途停止与跨页回收 · 后继输入及其他请求可见的历史</p>
+
+- 正文　[异步投机解码如何校正设备进度和调度器的预订长度](../../book/courses/vllm/generation/advance.md)
+- 正文　[一轮验证中途停止，剩下的输出和在途批次怎样处理](../../book/courses/vllm/generation/stop.md)
+- 正文　[投机写满一页以后，下一条请求能复用多少历史](../../book/courses/vllm/generation/publish.md)
+- 正文　[投机解码少了几次前向，又多算了多少行](../../book/courses/vllm/generation/work.md)
+- 阶段实践七　[独立核查一次结构化生成中的提前验证](../../book/courses/vllm/generation/practice.md)
 
 </details>
 

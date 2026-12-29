@@ -324,6 +324,8 @@ python3 check.py
 
 第 26–27 章用 `python3 hybrid/read.py 26` 核对 Qwen3.5-2B 的[混合页池](../../docs/book/courses/vllm/hybrid/groups.md)。用 `python3 hybrid/read.py 27` 复查[最长共同前缀](../../docs/book/courses/vllm/hybrid/search.md)、[缺失快照](../../docs/book/courses/vllm/hybrid/junction.md)与[恢复后的分数](../../docs/book/courses/vllm/hybrid/compare.md)。[独立实践六](../../docs/book/courses/vllm/hybrid/practice.md)自行选择快照保留策略。
 
+第 28–30 章的 `python3 generation/read.py 28` 复查[语法掩码](../../docs/book/courses/vllm/generation/rows.md)。用 `python3 generation/read.py 29` 核对[草稿验证](../../docs/book/courses/vllm/generation/verify.md)、[随机拒绝采样](../../docs/book/courses/vllm/generation/residual.md)与[验证预算](../../docs/book/courses/vllm/generation/budget.md)。用 `python3 generation/read.py 30 --detail` 追踪[中途停止](../../docs/book/courses/vllm/generation/stop.md)和[后继命中](../../docs/book/courses/vllm/generation/publish.md)。[独立实践七](../../docs/book/courses/vllm/generation/practice.md)自行选择一组约束检验提前验证的影响。
+
 有单卡环境时，按包内说明安装 vLLM 0.36.0，用自己的合成提示采集。下载包包含程序和事件记录，不含模型权重。
 
 [下载vLLM 推理引擎与编译实现实验包](https://jnfkdsn.github.io/blog/examples/labs/vllm.zip)

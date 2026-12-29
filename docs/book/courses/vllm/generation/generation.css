@@ -1,0 +1,22 @@
+@import '../compile/compile.css';
+.ve.gen .trace {display:flex; align-items:center; gap:4px 9px; flex-wrap:wrap; margin:8px 0; }
+.ve.gen .trace b {min-width:4.4em;}
+.ve.gen .trace .slot {flex:1 1 4em;background:var(--panel);text-align:center;padding:6px;border-radius:5px;border-bottom:3px solid var(--edge);}
+.ve.gen .trace .slot.sel {border-color:var(--blue);color:var(--blue);font-weight:600;}
+.ve.gen .trace .slot.ok {border-color:var(--teal);color:var(--teal);}
+.ve.gen .trace .slot.cut {border-color:var(--warm);color:var(--warm);}
+.ve.gen .pass {color:var(--teal);font-weight:600;}
+.ve.gen .stop {color:var(--warm);font-weight:600;}
+.ve.gen .lanes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-block:10px;}
+.ve.gen .lanes > * {min-width:0;text-align:center;border-radius:6px;background:var(--panel);padding:7px 2px;}
+.ve.gen .lanes .active {outline:1.5px solid var(--blue);color:var(--blue);}
+.ve.gen .bar {height:9px;border-radius:5px;display:block;background:var(--blue);margin:6px auto 6px 0;}
+.ve.gen .bar.good {background:var(--teal);}
+.ve.gen .bar.bad {background:var(--warm);}
+.ve.gen figcaption {margin-top:12px;line-height:1.6;}
+.ve.gen .flow b {font-weight:600;}
+.ve.gen .digits {display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:8px 0;}
+.ve.gen .digits span {border-radius:5px;text-align:center;padding:5px 0;background:var(--panel);color:var(--muted);}
+.ve.gen .digits .prefix {background:var(--teal);color:var(--paper);}
+.ve.gen .digits .draft {background:var(--blue);color:var(--paper);}
+.ve.gen .digits .invalid {outline:1px dashed var(--warm);color:var(--warm);}

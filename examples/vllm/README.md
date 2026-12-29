@@ -1,6 +1,6 @@
 # vLLM 推理引擎与编译实现
 
-第 1–4 章跟踪一次生成如何经过引擎，第 5–9 章追踪每批输入与 KV 页的分配、共享和回收，第 10–15 章进入 Model Runner V2，复查 Qwen3 的模型前向、采样和批次差异。第 16–19 章沿同批请求复原提前提交、撤销、迟到结果与引擎失败。第 20–25 章打开编译与 CUDA Graph，追踪程序复用、数值和执行期状态。第 26–27 章换用 Qwen3.5-2B，研究混合模型的页池和前缀恢复。以下命令在 `examples/vllm` 下运行。可以先读留存记录，再决定是否需要安装 vLLM。
+第 1–4 章跟踪一次生成如何经过引擎，第 5–9 章追踪每批输入与 KV 页的分配、共享和回收，第 10–15 章进入 Model Runner V2，复查 Qwen3 的模型前向、采样和批次差异。第 16–19 章沿同批请求复原提前提交、撤销、迟到结果与引擎失败。第 20–25 章打开编译与 CUDA Graph，追踪程序复用、数值和执行期状态。第 26–27 章换用 Qwen3.5-2B，研究混合模型的页池和前缀恢复。第 28–30 章回到 Qwen3-1.7B，验证语法掩码、投机解码与停止后的历史。以下命令在 `examples/vllm` 下运行。可以先读留存记录，再决定是否需要安装 vLLM。
 
 ## 第 1–4 章，在 CPU 上检查请求与交付
 
@@ -195,9 +195,34 @@ python3 -B hybrid/read.py all
 - `branch` 比较开关前后每段计算的起止位置、复制方向与命中范围。`copy_views` 为各层槽的复制区间摘要，采集程序检查原始源和目标范围，`read.py` 分别累加长度和计算地址并集。`successor_input` 从解码批次的实际输入读回。`27` 合并查找、分支与分数三项。
 - 设备实验对固定的合成编号做前向，第二行总是接着编号 6602 计算。公开记录包含原始分数的摘要。完整词表文件由本机重新采集时写出。
 
+## 第 28–30 章，从语法状态到后继请求
+
+[阅读程序](generation/read.py)只用 Python 3.10 以上标准库。`--detail` 展开每轮各请求的半开区间、候选、目标最大值和交付结果。`--root` 指定另一份同结构记录，默认使用 [results/generation](results/generation)。请保留断言。
+
+```bash
+python3 generation/read.py 28
+python3 generation/read.py 29
+python3 generation/read.py 30 --detail
+python3 generation/read.py all
+```
+
+| 记录（文件名去掉 .json） | 可以改变的条件与读法 |
+|---|---|
+| `lexicon`、`mixed` | 同一正则的不同切分。先看后端允许哪些编号，再找混批中这些掩码实际修改的行。单独调用匹配器时只指定一个 EOS，整机还会使用模型配置中的其他停止编号。 |
+| `plain`、`sync`、`async` | 三条请求的正则和提示相同。先关闭投机，再对照同步裁剪和异步占位。输出数字 0–9 对应编号 15–24。 |
+| `branch`、`open` | 放宽第二位或整个后缀。查看 C 的第二轮与整组的最后一次执行。 |
+| `cities`、`direct`、`forced`、`histories` | 同一段英文的两项草稿与逐词对照。只限定文本可能改变切分，另把仅末尾编号不同的两段完整提示放进同一批。原始概率和总变差在语法掩码前计算。 |
+| `confidence` | 将 `async` 的接受长度与给定的分数配对。检查各位置参与校准的样本数、残差和与预测。 |
+| `shift`、`kernels` | 两种草稿输入构造与验证预算、拒绝采样内核。受控调用，不需要草稿模型权重。 |
+| `limit`、`repeat`、`stop`、`conflict` | 对照 `async` 与 `limit`、`repeat` 与 `stop`。`conflict` 有意构造空掩码，A 以 error 结束是预期现象。 |
+
+`steps` 按调度先后编号，其中的 `plan`、`before` 和 `publish.state` 分别在安排之后、确认之前、调用页管理器时取得。`events` 按主机调用的实际先后排列，第一批编号为 1，对应 `steps[0]`。`forward` 在准备注意力输入时记录，`sample` 在采样后的设备状态更新入口记录。`confirm` 是确认函数返回点。它们没有对 GPU 完成时间打点。
+
+`mask.allowed` 展开打包的位集合。`*` 代表所有位都为 1，空列表代表没有合法编号。只处理当前设备 `cu` 边界内的行，未使用的槽可能保留旧值。`device.names` 是执行顺序，`slots` 是请求状态槽。`raw` 先于停止截断，`sent` 是核心交付，`return` 是离线调用的 DELTA 输出。`probe` 的命中另由 `lookup` 记录。页表只留到最后一个实际输入所在页。
+
 ## 在本机重新采集（可选）
 
-真实记录来自单张 RTX 4060 Laptop GPU，WSL2，Python 3.12，BF16，V1、Model Runner V2。前四个专题采用 eager，第五个专题改用 Inductor 与分段、整段设备图。上游使用 [vLLM 0.36.0](https://github.com/vllm-project/vllm/tree/770a0d5eab903ce8c34f7fd24334cb190dabae94)。前五个专题的模型是 [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e)。包内不带权重、CUDA 和第三方库。建议新建环境，避免改变其他课程的 PyTorch 版本。
+真实记录来自单张 RTX 4060 Laptop GPU，WSL2，Python 3.12，BF16，V1、Model Runner V2。前四个专题采用 eager，第五个专题改用 Inductor 与分段、整段设备图。上游使用 [vLLM 0.36.0](https://github.com/vllm-project/vllm/tree/770a0d5eab903ce8c34f7fd24334cb190dabae94)。前五个专题和第七个专题的模型是 [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e)。包内不带权重、CUDA 和第三方库。建议新建环境，避免改变其他课程的 PyTorch 版本。
 
 ```bash
 python3.12 -m venv .venv
@@ -223,7 +248,7 @@ export LD_LIBRARY_PATH="$VIRTUAL_ENV/cuda-link:$CUDA_HOME/lib:/usr/lib/wsl/lib:$
 nvcc --version
 ```
 
-只采集第 26–27 章时，跳过下面的 Qwen3-1.7B 下载，按本文末尾准备 Qwen3.5-2B。已有同一版模型时，直接将 `MODEL` 指向本地目录。需要下载时运行以下命令。
+只采集第 26–27 章时，跳过下面的 Qwen3-1.7B 下载，按第 26–27 章采集说明准备 Qwen3.5-2B。已有同一版模型时，直接将 `MODEL` 指向本地目录。需要下载时运行以下命令。
 
 ```bash
 MODEL="$HOME/models/Qwen3-1.7B"
@@ -431,3 +456,28 @@ python -B hybrid/read.py all --root "$RUN35"
 ```
 
 已有权重时跳过下载。`on` 与 `off` 分别开启和关闭共享分支检查点，`lineage` 独立对照层状态。三个目录里的 `events.json` 记录事件，`.f32` 文件保留输出受限前的分数，`scores.py` 借助 NumPy 重算并列第一、差异项数与总变差距离。采集拒绝复用同名输出目录，以免混入旧数据。程序按本版的层序、页布局和调用路径设计。硬件或后端变化时，先检查实际分组、状态尺寸、分段和写入位置，再比较分数。插桩包含设备同步，不要用来估算延迟。
+
+### 第 28–30 章的语法和投机验证
+
+使用前述 Qwen3-1.7B 的固定快照，重新确认 `MODEL` 指向它。采集环境中 XGrammar 为 0.2.9。每种引擎条件各启一个新进程，使用同一进程内的 V1 引擎和单卡 Model Runner V2。设置可写的全新目录，不覆盖既有记录。
+
+```bash
+out=runs/generation
+python3 generation/lexicon.py "$MODEL" --out "$out"
+for trial in mixed plain sync async branch open cities direct forced histories limit repeat stop conflict
+do
+    python3 generation/capture.py "$trial" "$MODEL" --out "$out" || break
+done
+python3 generation/shift.py --root "$out" --out "$out"
+python3 generation/confidence.py --root "$out" --out "$out"
+python3 generation/verify_gpu.py --out "$out"
+python3 generation/read.py all --root "$out"
+```
+
+[词表实验](generation/lexicon.py)复用 vLLM 的正则后端和本地分词器，单独构造必要的配置字段。[引擎采集](generation/capture.py)只在当前进程装观测函数。等首组语法编译结束后一起驱动引擎，避免线程完成顺序改变同批成员。开启投机的组采用 `ngram_gpu`，匹配长度 2–3，最多提议两项。各组均为 BF16、温度 0、eager、启用前缀缓存，每页 16 项。观测改变开销，不能用这份记录测延迟。
+
+[输入构造](generation/shift.py)复用 `async` 和 `cities` 第二批，单独调用两个输入内核，−7 是实验设置的缓冲区初值。[在线估计器](generation/confidence.py)复用 `async` 的接受和作废数，将构造的两列分数与它们配对。固定输入调用 100 次以触发一次拟合。两者都没有运行训练过的草稿模型。
+
+[预算与采样](generation/verify_gpu.py)直接调用 vLLM 的选量方法与 GPU 内核，代价曲线、置信度和采样分布由实验给定。TP 广播由单进程恒等函数代替。统计实验固定提议比例，按各单元格理论概率核查不可能事件和频数偏差。它没有验证真实草稿网络的概率校准。
+
+检查器面向随附的短请求、单卡、自回归贪心和有限的内核实验。更换词表、输入或验证规则后需相应调整检查假设。不同设备上分数、切分路径或实际分批可能有差别。先查首次分歧，不要用手改记录的办法消掉差异。
