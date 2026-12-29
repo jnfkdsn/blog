@@ -143,6 +143,8 @@ python3 overlap/read.py 19
 
 故障记录的前端和核心分别计数。先按进程和内部请求号配对，再看通知、等待和退出。`failure` 模拟可控的 Worker 异常，`restart` 是另起一次进程，不自动重启。独立实践需要在自己的副本中写一处行为改动和回归测试，读回程序不替读者判定自己的补丁。
 
+`duo` 的两批计算分别保存了 `execute.pages`。按 `seq` 对到 `device` 后，逐行查请求、逻辑页和页内偏移，复算物理写槽。若把第二批 A 的写槽 64 改成 48，页内偏移仍为零，但那时页 3 还属于 B。其他没有保存当批页表的记录只能核对槽号范围、偏移和批内唯一性。
+
 ## 第 20–25 章，用编译产物和批次记录定位变化
 
 以下命令只读 [results/compile](results/compile)，Python 3.10 及以上标准库即可，不加载权重或编译缓存。每一章都可以单独复查。
@@ -157,11 +159,21 @@ python3 compile/read.py 25   # 页表、重放输出、失败与后继
 python3 compile/read.py all
 ```
 
+也可按问题单独核对。运行 `python3 compile/read.py --case fusion`，或把 `fusion` 换成表中任一项。默认读取随书摘要，另存了一套相同结构的完整记录时，可用 `python3 compile/read.py 25 --root /path/to/results/compile` 逐章读回。
+
+| `--case` | 单独汇总需要的原始组 | 可核对的现象 |
+|---|---|---|
+| `reuse` | `cold warm` | 编译次数、子产物与 AOT 装载、设备捕获和两行分数 |
+| `fusion` | `on heads` | 显式头数干预前后的匹配与后继分数 |
+| `padding` | `cold wide` | 固定首批 33 行，去掉 64 行规格后分数和选择如何变化 |
+| `history` | `copy foreign` | 固定续写输入，对照页内容、返回编号、最高分集合和完整分布 |
+| `cross` | `on heads cross-on cross-heads` | 分别固定当前计算、前缀来源，比较四组后继 |
+
 先看 `cold.json`。`pair0` 将 A、B 同批输入，`pair1` 继续 A，`one0/one1` 处理单项提示 D 和后继，`next0` 让新请求复用 A，追加固定的 6602。`desc` 依次为模式、准备行数、请求容量、统一查询长度、有效 LoRA 数和微批数。`answers` 记录命中数、累计生成编号与完成标记。`buffers` 对本进程看到的张量首地址编号。`parts` 每项为子图号、是否单独处理、所选算子。`counters` 拍于启动后，`final` 拍于五步之后。
 
 `backbone.txt` 和 `versions.txt` 是原图与两代引擎的首层切片。`before/edit/after.txt` 分别为同一首段在形状干预前、干预后和 Pass 后的 FX。`matcher.txt` 来自另一次单独的 PIECEWISE 诊断。`generated.txt` 是两份生成包装器的关键行。`reuse.json` 来自另一次显式头数的冷构建，记录各普通段编译序号、是否提前返回、返回对象编号。`index.json` 给出各段的键、源码与配置摘要、程序字节数。`trace-on.txt` 与 `trace-heads.txt` 是首批设备活动，列为相对开始时间、时长（均为微秒）、资源号与活动名。`timeline.json` 另存不带跟踪的整步耗时，单位为纳秒，分位值以毫秒表示。
 
-`numerics.json` 中每行与 cold 对齐，`within` 比较同一运行的 pair1 与 next0，斜线分隔的条目另行比较两种前向的 next0。`B` 固定取 12095 和 26081 两列，`kv_changes` 为 A 逐层 K 和 V 的差异个数与最大绝对差，`page_hash` 为 A 首次写入与后继消费后所见的第一页。`layers.json` 在每个观察点保存全批改变项数、最大绝对差和 B 改变项数。首次差异不等于唯一差异来源。设备测量值和这些数值摘要来自原始运行，离线命令复核关联与算术，无法从摘要还原全部分数或重新计时。
+`numerics.json` 中每行与 cold 对齐，`within` 比较同一运行的 pair1 与 next0，斜线分隔的条目另行比较两种前向的 next0。`B` 固定取 12095 和 26081 两列，`kv_changes` 为 A 逐层 K 和 V 的差异个数与最大绝对差，`page_hash` 为 A 首次写入与后继消费后所见的第一页。`top` 是两行分数各自的离线 `argmax`，`joint_max` 保留两行各自的全部并列编号。`next_scores` 摘录 11、220、323 三列，`next_top2` 记录全词表最高的两项（并列按编号升序）。实际返回值另读 `next0.answers.append`。`layers.json` 在每个观察点保存全批改变项数、最大绝对差和 B 改变项数。首次差异不等于唯一差异来源。设备测量值和这些数值摘要来自原始运行，离线命令复核关联与算术，无法从摘要还原全部分数或重新计时。
 
 ## 第 26–27 章，从混合页池追到下一步预测
 
@@ -179,7 +191,8 @@ python3 -B hybrid/read.py all
 
 - `26` 从层配置、步长和偏移复算物理分配。改显存预算只重算块数与估计值，实测预算是 240 MiB。
 - `grid.py` 独立枚举四页时的可恢复集合。`lookup` 再与实际管理器的穷举记录对照，查看五页反例和三种复制条件，再比较先查整页后截短和从较低上限重新查找。
-- `branch` 比较开关前后每段计算的起止位置、复制方向与命中范围。`copy_views` 为各层槽的复制区间摘要，采集程序检查原始源和目标范围，`read.py` 分别累加长度和计算地址并集。`successor_input` 从解码批次的实际输入读回。`scores` 比较各层历史来自哪次前向，再核对两行分布。`27` 合并这三项。
+- `scores` 会检查 `restore_audit` 中的私有页号、六对张量和其余复制页，核对两步的管理器块表和恢复请求的 GPU 块表 `device_tables`，并交叉检查相对 `hit` 和 `cold` 的各项距离。随书数据还要求差异落在指定六层，恢复后两次预测都逐项相等。用 `--root` 指向自己的采集时只核对实验条件和摘要自洽，报告实测差异。要对拷走的记录同样检验随书结论，可加 `--check-reference`。仅凭摘要无法重算完整分布，保留了原始 `.f32` 文件时可重跑 `scores.py`。
+- `branch` 比较开关前后每段计算的起止位置、复制方向与命中范围。`copy_views` 为各层槽的复制区间摘要，采集程序检查原始源和目标范围，`read.py` 分别累加长度和计算地址并集。`successor_input` 从解码批次的实际输入读回。`27` 合并查找、分支与分数三项。
 - 设备实验对固定的合成编号做前向，第二行总是接着编号 6602 计算。公开记录包含原始分数的摘要。完整词表文件由本机重新采集时写出。
 
 ## 在本机重新采集（可选）
@@ -329,7 +342,28 @@ python overlap/read.py all --root runs/overlap
 
 ### 第 20–25 章的单卡编译对照
 
-沿用上面的 vLLM 0.36.0、CUDA、模型和 Python 环境。每条命令启动独立进程。仅使用自己的本地权重和自己生成的可信缓存，结果保存在新的目录，重复实验另取目录。建议准备几 GB 工作空间。不要并行启动这些引擎。首次可能需编译设备代码。单进程、关闭异步调度，目的是隔离主干变化。先跑 cold 和 warm 即可复查最基本的构建与复用。
+沿用上面的 vLLM 0.36.0、CUDA、模型和 Python 环境。每条命令启动独立进程。仅使用自己的本地权重和自己生成的可信缓存，结果保存在新的目录，重复实验另取目录。建议准备几 GB 工作空间。不要并行启动这些引擎。首次可能需编译设备代码。单进程、关闭异步调度，目的是隔离主干变化。单项复现可以按前表选组，也可以另开目录执行后面的完整采集。
+
+#### 只复现一个问题
+
+例如只研究 `reshape` 中的 `-1`。下面两个进程各用独立缓存，汇总需要 NumPy，读回只用标准库。
+
+```bash
+RUN=$(mktemp -d)
+for mode in on heads; do
+  python compile/run.py "$mode" "$MODEL" --root "$RUN/runs" || break
+done
+python compile/report.py --root "$RUN/runs" --case fusion
+python3 compile/read.py --root "$RUN/runs" --case fusion
+```
+
+切换问题时，按前表同时改采集顺序和两处 `--case`。`history` 需先在同一根目录跑一次 `cold` 来创建编译缓存，再跑 `copy foreign`。汇总只读取后两组。`cross` 需要前两组各自产生的历史，已有 `fusion` 记录时只需再跑 `cross-on cross-heads`。`warm` 复用 `cold` 的缓存。每个模式只采一次，重复实验用新目录。
+
+`report.py --case` 只读指定组的 `run.json` 和 BF16 文件，输出 `$RUN/runs/summary/问题名.json`。其中 `baseline` 为所选组的第一项，`within` 仍是组内对照。它不需要编译缓存、跟踪文件或其他组。`read.py --case` 带 `--root` 时只读该目录中的单项汇总，缺失会报错。要数实际融合内核的启动次数，另采 `trace-on` 和 `trace-heads` 的设备记录。仅凭 Pass 匹配次数无法推断。
+
+#### 采集完整的分章对照
+
+另用一个新目录，从 `cold` 和 `warm` 开始。
 
 ```bash
 RUN=$(mktemp -d)
@@ -361,7 +395,7 @@ done
 python compile/report.py --root "$RUN/runs"
 ```
 
-四组 trace 使用 torch.profiler，需要 CUDA 活动跟踪可用。先预热、计时，再另行采集。`report.py` 需要上面所有 run 组，读取本版特定的序列化字段和 BF16 原始文件，写入 `$RUN/runs/summary`。不必把本机结果拷回随书目录。BF16 单个元素两字节，小端。分数每行 151936 项，前缀页为 28 × 8 × 16 × 256。页布局、分段、匹配机会及选中编号均可能随环境改变。脚本对本例的固定条件有断言，若失败先保存日志、比对版本、模型和后端。
+四组 trace 使用 torch.profiler，需要 CUDA 活动跟踪可用。先预热、计时，再另行采集。不带 `--case` 的 `report.py` 需要上面所有正常完成的 run 组和四份 trace，读取本版特定的序列化字段和 BF16 原始文件，写入 `$RUN/runs/summary`。不必把本机结果拷回随书目录。BF16 单个元素两字节，小端。分数每行 151936 项，前缀页为 28 × 8 × 16 × 256。页布局、分段、匹配机会及选中编号均可能随环境改变。脚本对本例的固定条件有断言，若失败先保存日志、比对版本、模型和后端。
 
 另外两组实验独立运行。`boundaries.py` 调用 PyTorch 与本版本分派和校验函数。`upstream.py` 需要可信的[同版源码与测试](https://github.com/vllm-project/vllm/tree/770a0d5eab903ce8c34f7fd24334cb190dabae94/tests)和 pytest，先设置 `VLLM_SOURCE` 为源码根目录。不要在该目录内运行，以免遮住已安装的包。DeepSeek-V4.1 使用上游模型状态测试中的替身，不需要其权重。
 

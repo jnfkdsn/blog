@@ -9,7 +9,7 @@ pageClass: compact-tables
 import Alignment from './Alignment.vue'
 </script>
 
-# 576 个位置的物理块怎样容纳一份快照
+# Qwen3.5-2B 的混合缓存为什么把块长对齐到 576
 
 如果全注意力仍按 16 个位置一页分配，一层的一页只占 32 KiB。同一个页号若要改给递推层存快照，连三行卷积历史都塞不下。
 

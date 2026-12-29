@@ -8606,9 +8606,9 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p class="chapter-points">从 Qwen3 的归一化和旋转位置编码找融合机会 · QKNormRoPEFusionPass 的匹配与拒绝 · 原地更新、别名和副作用 · 从 Inductor 生成代码到 CUDA 实现 · 数值、后继状态与性能验证</p>
 
 - 正文　[QK 归一化和旋转位置编码可以怎样融合](../../book/courses/vllm/compile/pattern.md)
-- 正文　[完整 Qwen3 中的融合为何停在一个 −1 上](../../book/courses/vllm/compile/heads.md)
+- 正文　[Qwen3 的 reshape 参数 −1 为什么会阻止 QK Norm 与 RoPE 融合](../../book/courses/vllm/compile/heads.md)
 - 正文　[融合算子原地写回 QKV 时，哪些值还能读](../../book/courses/vllm/compile/alias.md)
-- 正文　[沿 Inductor 的外部调用读到 CUDA 线程束](../../book/courses/vllm/compile/kernel.md)
+- 正文　[QK Norm 与 RoPE 融合内核如何分配 CUDA 线程](../../book/courses/vllm/compile/kernel.md)
 - 正文　[把融合前后的 KV 交换使用，如何判断改写的影响](../../book/courses/vllm/compile/cross.md)
 
 </details>
@@ -8630,7 +8630,7 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 - 正文　[一行提示、一行解码和一行前缀扩展怎样选图](../../book/courses/vllm/compile/desc.md)
 - 正文　[FULL、PIECEWISE 与 NONE 的候选查找和兼容条件](../../book/courses/vllm/compile/choice.md)
 - 正文　[固定 33 行输入，重放 64 行和 128 行为何会选出不同词元](../../book/courses/vllm/compile/padding.md)
-- 正文　[从词表分歧追到第一层矩阵乘法的归约精度](../../book/courses/vllm/compile/precision.md)
+- 正文　[图规格改变后，怎样从词表分歧查到首层矩阵乘法](../../book/courses/vllm/compile/precision.md)
 - 正文　[DeepSeek-V4.1 怎样为后段解码层保留必要的提示行](../../book/courses/vllm/compile/suffix.md)
 
 </details>
@@ -8654,7 +8654,7 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p class="chapter-points">全注意力、滑窗与递推状态的更新粒度 · 分组、对齐与统一页池 · 空间浪费与可用容量 · 从混合模型配置核对实际分配</p>
 
 - 正文　[Qwen3.5 的混合层各要保存什么历史](../../book/courses/vllm/hybrid/history.md)
-- 正文　[576 个位置的物理块怎样容纳一份快照](../../book/courses/vllm/hybrid/alignment.md)
+- 正文　[Qwen3.5-2B 的混合缓存为什么把块长对齐到 576](../../book/courses/vllm/hybrid/alignment.md)
 - 正文　[24 层为什么有四张块表，却只查两组前缀](../../book/courses/vllm/hybrid/groups.md)
 - 正文　[从 240 MiB 预算算到实际块数与并发估计](../../book/courses/vllm/hybrid/budget.md)
 

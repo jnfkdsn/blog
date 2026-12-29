@@ -9,7 +9,7 @@ pageClass: compact-tables
 import WarpPair from './WarpPair.vue'
 </script>
 
-# 沿 Inductor 的外部调用读到 CUDA 线程束
+# QK Norm 与 RoPE 融合内核如何分配 CUDA 线程
 
 打开[首段生成代码](../../../../../examples/vllm/results/compile/generated.txt)。词嵌入与第一层输入归一化交给一个 Triton 内核，联合投影调用 `extern_kernels.mm`，接着出现
 

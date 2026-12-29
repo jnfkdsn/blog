@@ -29,7 +29,7 @@ def one(rows, event):
     return item
 
 
-def verify_device(plan, d, execute, actual, history):
+def verify_device(plan, d, execute, actual, history, init):
     # Walk the rows in GPU order. Model outputs are keyed by request, not by
     # position in the scheduler's dictionary. Here there are no drafts.
     offsets = d["offsets"]
@@ -38,6 +38,14 @@ def verify_device(plan, d, execute, actual, history):
     assert len(offsets) == len(d["names"]) + 1 and offsets[0] == 0
     assert offsets[-1] == len(d["ids"]) == len(d["positions"]) == len(d["writes"])
     assert len(set(d["writes"])) == offsets[-1]
+    size = init["options"]["block_size"]
+    pages = execute.get("pages")
+    if init["case"] == "duo":
+        # The requests have disjoint prefixes. B still owns both pages when
+        # the next A is scheduled. A later CPU read can see a newer table.
+        assert pages is not None and set(pages) == {"A", "B"}
+        ids = pages["A"] + pages["B"]
+        assert len(ids) == len(set(ids))
     for j, name in enumerate(d["names"]):
         a, b = offsets[j : j + 2]
         assert b - a == plan["counts"][name]
@@ -49,7 +57,13 @@ def verify_device(plan, d, execute, actual, history):
         for position, address in zip(
             d["positions"][a:b], d["writes"][a:b], strict=True
         ):
-            assert position % 16 == address % 16 and address >= 16
+            block, offset = divmod(position, size)
+            assert size <= address < init["pool"] * size and offset == address % size
+            if pages is not None:
+                assert name in pages and 0 <= block < len(pages[name])
+                page = pages[name][block]
+                expected = page * size + offset
+                assert address == expected, (plan["seq"], name, position, expected, address)
         assert d["position_after"][j] == end
         assert d["ids"][a:b] == history[name][start:end], (name, start, end)
         assert d["valid"][j] == int(not request["chunk"])
@@ -146,7 +160,7 @@ def engine(rows, case, detail):
                         for j in prior
                     )
                 verify_device(
-                    e, tables["device"][n], exec_event, confirm["sampled"], inputs
+                    e, tables["device"][n], exec_event, confirm["sampled"], inputs, init
                 )
             if detail:
                 print(
@@ -241,6 +255,9 @@ def engine(rows, case, detail):
         for j in (1, 2):
             assert tables["execute"][j]["held"] == tables["device"][j]["names"]
             assert not tables["sample"][j]["held"]
+            assert tables["execute"][j]["pages"] == tables["sample"][j]["pages"]
+        p, q = (tables["execute"][j]["pages"] for j in (1, 2))
+        assert q["B"] == p["B"] and q["A"][:-1] == p["A"]
         first = tables["confirm"][1]
         assert set(first["requests"]) == {"A"} and set(first["subscriptions"]) == {
             "A",

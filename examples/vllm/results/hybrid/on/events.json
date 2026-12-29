@@ -2960,12 +2960,85 @@
               34
             ]
           ],
+          "device_tables": [
+            [
+              0,
+              32
+            ],
+            [
+              0,
+              31
+            ],
+            [
+              0,
+              30
+            ],
+            [
+              22,
+              34
+            ]
+          ],
           "equal_before_forward": [
             true,
             true,
             true,
             true
           ],
+          "restore_audit": {
+            "layers": {
+              "1": {
+                "dst": 31,
+                "equals_hit": [
+                  true,
+                  true
+                ]
+              },
+              "5": {
+                "dst": 31,
+                "equals_hit": [
+                  true,
+                  true
+                ]
+              },
+              "9": {
+                "dst": 31,
+                "equals_hit": [
+                  true,
+                  true
+                ]
+              },
+              "13": {
+                "dst": 31,
+                "equals_hit": [
+                  true,
+                  true
+                ]
+              },
+              "17": {
+                "dst": 31,
+                "equals_hit": [
+                  true,
+                  true
+                ]
+              },
+              "21": {
+                "dst": 31,
+                "equals_hit": [
+                  true,
+                  true
+                ]
+              }
+            },
+            "unchanged": {
+              "15": true,
+              "32": true,
+              "10": true,
+              "18": true,
+              "30": true,
+              "16": true,
+              "34": true
+            }
+          },
           "different_from_hit": {
             "1": [
               12257,
@@ -3035,6 +3108,24 @@
           "export": {},
           "free": 29,
           "tables": [
+            [
+              0,
+              32
+            ],
+            [
+              0,
+              31
+            ],
+            [
+              0,
+              30
+            ],
+            [
+              22,
+              34
+            ]
+          ],
+          "device_tables": [
             [
               0,
               32

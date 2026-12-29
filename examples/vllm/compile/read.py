@@ -5,7 +5,10 @@ import json
 from pathlib import Path
 from statistics import median
 
-ROOT = Path(__file__).resolve().parents[1] / "results/compile"
+from studies import CASES, check_history, compare, successor
+
+DEFAULT = Path(__file__).resolve().parents[1] / "results/compile"
+ROOT = DEFAULT
 
 
 def get(name):
@@ -147,17 +150,46 @@ def lifetime():
     print("启动错误", text("failure").strip())
     assert "compile_all_ranges" in get("bad")["errors"][1]
     for case in ("cold", "copy", "foreign"):
+        check_history(case, steps(case))
         s = steps(case)["next0"]
         assert s["pages"] == [[1, 3]] and s["answers"]["append"][0] == 16
-        print(case, "后继相对原解码", get("numerics")[case]["within"])
+        num = get("numerics")[case]
+        winners, values = successor(case, s, num)
+        if ROOT.resolve() == DEFAULT.resolve():
+            wrong = case == "foreign"
+            assert s["answers"]["append"][1] == [11]
+            assert winners == ([11, 220] if wrong else [11])
+            assert [values[k] for k in ("11", "220")] == (
+                [24.125, 24.125] if wrong else [29.75, 18.5])
+            assert num["next_top2"][1] == ([220, 24.125] if wrong else [323, 26.375])
+            assert num["within"]["changed"] == (151427 if wrong else 0)
 
 
 if __name__ == "__main__":
     sections = dict(zip(map(str, range(20, 26)),
                         (capture, split, fusion, reuse, dispatch, lifetime)))
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("chapter", choices=[*sections, "all"])
+    if not __debug__:
+        raise SystemExit("Run without -O to enable checks.")
+    p.add_argument("chapter", nargs="?", choices=[*sections, "all"])
+    p.add_argument("--case", choices=CASES)
+    p.add_argument("--root", type=Path, help="run directory for --case or packaged results for chapters")
     args = p.parse_args()
+    if bool(args.chapter) == bool(args.case):
+        p.error("choose one chapter, all, or --case NAME")
+    if args.case:
+        tags = CASES[args.case]
+        if args.root is None:
+            compare(args.case, {t: get(t) for t in tags}, get("numerics"))
+        else:
+            path = args.root / "summary" / (args.case + ".json")
+            if not path.is_file():
+                p.error(f"run compile/report.py --case {args.case} --root {args.root} first")
+            data = json.loads(path.read_text())
+            assert data["case"] == args.case and data["baseline"] == tags[0]
+            compare(args.case, data["runs"], data["numerics"])
+        raise SystemExit
+    ROOT = args.root or DEFAULT
     for number, run in sections.items():
         if args.chapter in (number, "all"):
             print("\n第", number, "章")

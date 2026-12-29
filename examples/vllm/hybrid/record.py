@@ -76,7 +76,9 @@ def describe(core, runner, mgr):
     for g, view in zip(cfg.kv_cache_groups, cfg.kv_cache_tensors, strict=True):
         spec = next(iter(g.kv_cache_specs.values()))
         indices = [int(n.split(".layers.")[1].split(".")[0]) for n in view.layers]
-        assert all(x.untyped_storage().data_ptr() == first for i in indices for x in caches[i])
+        assert all(
+            x.untyped_storage().data_ptr() == first for i in indices for x in caches[i]
+        )
         groups.append(
             dict(
                 layers=indices,
@@ -135,7 +137,9 @@ class Observation:
         self.pool = self.mgr.block_pool
         self.caches, layout = describe(core, runner, self.mgr)
         assert layout["layout"] == "LBNHC" and layout["num_blocks"] == 35
-        assert layout["lookup"] == [[3], [0, 1, 2]] and layout["mamba_block_size"] == 576
+        assert (
+            layout["lookup"] == [[3], [0, 1, 2]] and layout["mamba_block_size"] == 576
+        )
         assert all(
             g["layers"] == list(range(i, 24, 4)) and g["page_bytes"] == 1179648
             for i, g in enumerate(layout["groups"])
@@ -179,7 +183,12 @@ class Observation:
             actual = np.sort(addresses - origins[:, None], axis=1)
             assert np.all(actual == start + np.arange(0, width, size))
         self.step.setdefault("copy_views", []).append(
-            dict(slot=slot, start=start, bytes_per_run=size, runs_per_pair=lengths.shape[1])
+            dict(
+                slot=slot,
+                start=start,
+                bytes_per_run=size,
+                runs_per_pair=lengths.shape[1],
+            )
         )
         return runs
 
@@ -217,7 +226,9 @@ class Observation:
             self.step["successor_input"] = batch.input_ids[: batch.num_tokens].tolist()
             assert self.step["successor_input"] == [6602]
         if decision.kv_cache_block_copies:
-            assert self.step["copy_ids"] == [list(t) for t in decision.kv_cache_block_copies]
+            assert self.step["copy_ids"] == [
+                list(t) for t in decision.kv_cache_block_copies
+            ]
         self.step.update(
             span=[pos[0], pos[-1] + 1],
             copies=list(decision.kv_cache_block_copies or []),
@@ -239,11 +250,18 @@ class Observation:
     def raw(self, block):
         # LBNHC, six layer slots. The byte view covers padding too.
         buf = self.caches[0][0]
-        raw = torch.empty(0, dtype=torch.uint8, device=buf.device).set_(buf.untyped_storage())
+        raw = torch.empty(0, dtype=torch.uint8, device=buf.device).set_(
+            buf.untyped_storage()
+        )
         return raw.view(6, 35, 1179648)[:, block]
 
-    def prepare(self, func, input_batch, *a, **kw):
-        out = func(input_batch, *a, **kw)
+    def prepare(self, func, input_batch, block_tables, *a, **kw):
+        out = func(input_batch, block_tables, *a, **kw)
+        # The manager's table and the gathered GPU row have different owners.
+        # Only the two already allocated columns belong to this short continuation.
+        if self.damage == "restore":
+            assert input_batch.num_reqs == 1
+            self.step["device_tables"] = [v[0, :2].tolist() for v in block_tables]
         # The worker has applied any CoW. Model layers have yet to run.
         if self.step["copies"]:
             checks = []
@@ -263,6 +281,7 @@ class Observation:
         if self.uid == "hit":
             self.anchor = {}
         changes = {}
+        targets = {}
         with torch.no_grad():
             for i, views in self.caches.items():
                 group = i % 4
@@ -275,7 +294,10 @@ class Observation:
                 if self.uid == "hit":
                     self.anchor[i] = [x.clone() for x in current]
                 before = self.anchor[i]
-                diff = [int((x != ref).sum()) for x, ref in zip(current, before, strict=True)]
+                diff = [
+                    int((x != ref).sum())
+                    for x, ref in zip(current, before, strict=True)
+                ]
                 if any(diff):
                     changes[i] = diff
                 if group == 3:
@@ -285,6 +307,29 @@ class Observation:
                 elif self.damage == "restore" and group == 1:
                     for x, ref in zip(current, before, strict=True):
                         x.copy_(ref)
+                    targets[i] = table[group][1]
+            if self.damage == "restore":
+                # Re-read after *all* writes, before the first layer runs.
+                self.step["restore_audit"] = dict(
+                    layers={
+                        i: dict(
+                            dst=dst,
+                            equals_hit=[
+                                torch.equal(view[dst], ref)
+                                for view, ref in zip(
+                                    self.caches[i], self.anchor[i], strict=True
+                                )
+                            ],
+                        )
+                        for i, dst in targets.items()
+                    },
+                    unchanged={
+                        k: torch.equal(self.raw(k), saved)
+                        for pair, saved in self.saved.items()
+                        for k in pair
+                        if k not in targets.values()
+                    },
+                )
         self.step.update(different_from_hit=changes, intervention=self.damage)
 
     def logits(self, func, *a, **kw):
@@ -357,7 +402,9 @@ def main():
     path = args.root / args.mode
     path.mkdir(exist_ok=False, parents=True)
     assert vllm.__version__ == "0.36.0" and torch.cuda.is_available()
-    engine = LLMEngine.from_engine_args(EngineArgs(**config(args.model, args.mode == "on")))
+    engine = LLMEngine.from_engine_args(
+        EngineArgs(**config(args.model, args.mode == "on"))
+    )
     try:
         r = Observation(engine, path)
         a, b, c, d = [segment(768, j) for j in range(4)]

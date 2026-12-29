@@ -50,7 +50,7 @@ import SameStep from './SameStep.vue'
 
 运行 `python3 schedule/read.py 6 --case together`，可以核对 Y 的写入槽为 64–66，X 为 16–48。两种提交方式下，Y 的首个输出都是 82。设备回读给出了输入与寻址，图中的层内先后根据源码推演。相同的一个输出编号不能证明所有分数相等。
 
-[组管理器](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/core/single_type_kv_cache_manager.py#L283-L296)还说明了一个限制。若只命中半页，需要在前向之前把页内的有效部分复制到私有页，复制时就必须能读到源数据。等到本层注意力之前才写入，对这种写时复制已经太晚。
+[组管理器](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/core/single_type_kv_cache_manager.py#L283-L296)还说明了一个限制。若只命中半页，需要在前向之前把页内的有效部分复制到私有页，复制时就必须能读到源数据。等到本层注意力之前才写入，对这种写时复制已经太晚。[第 27 章](../hybrid/readiness.md)会用两张同样覆盖所需位置的页，检验执行端此刻能读哪一张。
 
 ## 哪些因素改变全局驱逐顺序
 

@@ -1,6 +1,6 @@
 ---
 description: 对照模式匹配器的输入和诊断，用局部形状改写验证归一化与旋转的融合机会。
-keywords: vLLM、QKNormRoPEFusionPass、reshape、TorchInductor
+keywords: vLLM、QKNormRoPEFusionPass、reshape、reshape(-1)、TorchInductor、完整 Qwen3
 updated: 2026-12-29
 pageClass: compact-tables
 ---
@@ -9,7 +9,7 @@ pageClass: compact-tables
 import HeadMatch from './HeadMatch.vue'
 </script>
 
-# 完整 Qwen3 中的融合为何停在一个 −1 上
+# Qwen3 的 reshape 参数 −1 为什么会阻止 QK Norm 与 RoPE 融合
 
 把[上节](./pattern.md)的控制组移到真实 Qwen3-1.7B，头数、宽度、$\epsilon$ 和旋转排列都对上了。启用 `enable_qk_norm_rope_fusion`，加载权重，完成一次冷编译。检查生成程序，归一化和旋转依旧分开。[三次 Pass 调用的匹配数](../../../../../examples/vllm/results/compile/on.json)都是 0。
 
@@ -43,5 +43,7 @@ $$
 [改写组](../../../../../examples/vllm/results/compile/heads.json)的三个记录变成了 1、1、0。第一段从词嵌入开始，包含一次投影和旋转。中间段从上一层注意力输出开始，也包含一次。最后一段停在主干末尾，没有下一层的 QKV。重复的中间段在这次构建里复用了编译结果。第 23 章会用[另一次冷启动的逐次记录](./sharing.md)检查编译器在哪里提前返回，以及每一段最终指向哪份产物。
 
 第一次部署时真正关心的是每批跑了什么。加载改写后的程序，再用 A 和 B 跟踪一次，[时间线](../../../../../examples/vllm/results/compile/trace-heads.txt)中出现 28 次 `fusedQKNormRopeKernel`。[只开选项的同一批次](../../../../../examples/vllm/results/compile/trace-on.txt)没有一次。这样才能把模板在两个不同子图上生效，与模型在 28 层消费变换结果联系起来。
+
+只想复查匹配变化时，可在[读者工程](../../../../../examples/labs/index.md#vllm)运行 `python3 compile/read.py --case fusion`。自行采集也只需 `on` 和 `heads` 两组。它们能检验 Pass 和后继分数，若要数设备调用，仍需上面的两条时间线。
 
 这次改写是为了定位阻碍匹配的条件。若要把它变成通用规则，还要识别本地头数、验证变形合法性，并检查[原地覆盖是否会破坏其他使用者](./alias.md)。
