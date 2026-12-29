@@ -231,6 +231,8 @@ def main():
         full = ROOT / "examples" / "language-models/generation"
         require("step 20 NLL" in run(full, "python3", "copying.py"), "training in full tree")
     expected = {
+        "architecture": ["rounded product 00000000 single rounding 32800000", "independent 5.0 shared -91.0"],
+        "minitensor": ["pair returns [3, 5]", "fork returns [8, 10]"],
         "traditional": ["result=10  calls=[7]"],
         "workshop": [f'"stage": "{name}"' for name in ("scan", "parse", "bind", "run")],
         "mlir-workshop": ["shadow(true, 10) -> 10  calls=[7]", "update(true, 10) -> 7  calls=[7]"],

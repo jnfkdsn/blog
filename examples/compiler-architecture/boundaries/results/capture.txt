@@ -1,0 +1,46 @@
+2.7.1+cpu
+observe False fullgraph False fault False
+request [('compile', 1), ('enter', 1), ('leave', 1)] visible []
+request [('enter', 1), ('leave', 1)] visible []
+region 1
+def forward(self, L_x_ : torch.Tensor, L_w_ : torch.Tensor, L_b_ : torch.Tensor):
+    l_x_ = L_x_
+    l_w_ = L_w_
+    l_b_ = L_b_
+    c = l_x_ @ l_w_;  l_x_ = l_w_ = None
+    add = c + l_b_;  c = l_b_ = None
+    relu = add.relu();  add = None
+    return (relu,)
+observe False fullgraph True fault False
+request [('compile', 1), ('enter', 1), ('leave', 1)] visible []
+request [('enter', 1), ('leave', 1)] visible []
+region 1
+def forward(self, L_x_ : torch.Tensor, L_w_ : torch.Tensor, L_b_ : torch.Tensor):
+    l_x_ = L_x_
+    l_w_ = L_w_
+    l_b_ = L_b_
+    c = l_x_ @ l_w_;  l_x_ = l_w_ = None
+    add = c + l_b_;  c = l_b_ = None
+    relu = add.relu();  add = None
+    return (relu,)
+observe True fullgraph False fault False
+request [('compile', 1), ('enter', 1), ('leave', 1), ('observe', 3.0), ('compile', 2), ('enter', 2), ('leave', 2)] visible [3.0]
+request [('enter', 1), ('leave', 1), ('observe', 7.0), ('enter', 2), ('leave', 2)] visible [3.0, 7.0]
+region 1
+def forward(self, L_x_ : torch.Tensor, L_w_ : torch.Tensor):
+    l_x_ = L_x_
+    l_w_ = L_w_
+    c = l_x_ @ l_w_;  l_x_ = l_w_ = None
+    return (c,)
+region 2
+def forward(self, L_c_ : torch.Tensor, L_b_ : torch.Tensor):
+    l_c_ = L_c_
+    l_b_ = L_b_
+    add = l_c_ + l_b_;  l_c_ = l_b_ = None
+    relu = add.relu();  add = None
+    return (relu,)
+observe True fullgraph True fault False
+Unsupported before backend or observation
+observe True fullgraph False fault True
+failed in region 2 [('compile', 1), ('enter', 1), ('leave', 1), ('observe', 3.0), ('compile', 2), ('enter', 2)] visible [3.0]
+restart from entry [3.0, 3.0]

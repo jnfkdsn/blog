@@ -77,6 +77,32 @@ outline: [2, 3]
 
 [下载程序分析与优化实验包](https://jnfkdsn.github.io/blog/examples/labs/program-analysis.zip)
 
+<a id="architecture"></a>
+
+### AI 编译器架构与系统设计
+
+[一次请求的系统边界](../compiler-architecture/boundaries/README.md)从两次看起来相同的计算入手，比较舍入和输出共享。用 Python 3.10+ 跑第一步，再对读 PyTorch 捕获的两张图与 TVM 的构建和装载记录。
+
+```sh
+cd examples/compiler-architecture/boundaries
+python3 observe.py
+```
+
+[下载架构课实验包](https://jnfkdsn.github.io/blog/examples/labs/architecture.zip)
+
+<a id="minitensor"></a>
+
+### MiniTensor 综合工程
+
+从[手写张量图](../compiler-architecture/minitensor/README.md)出发。用 Python 3.10+ 核对两张图，再用 MLIR 20.1.8 [跟踪一个值如何交给 C 程序](../compiler-architecture/minitensor/LOWERING.md)。准备接手工程时，从[定位一次错误编译](../compiler-architecture/minitensor/practice/README.md)开始。
+
+```sh
+cd examples/compiler-architecture/minitensor
+python3 check.py
+```
+
+[下载 MiniTensor 综合工程](https://jnfkdsn.github.io/blog/examples/labs/minitensor.zip)
+
 <a id="mlir"></a>
 
 ### MLIR 与多层中间表示

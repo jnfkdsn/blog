@@ -1,0 +1,25 @@
+0.20.0 libtvm_runtime.so
+one-bytecode
+bad bias rejected, observed calls: vm.builtin.check_tensor_info vm.builtin.check_tensor_info vm.builtin.check_tensor_info vm.builtin.match_shape vm.builtin.match_shape vm.builtin.match_shape
+VM before-call events: vm.builtin.check_tensor_info vm.builtin.check_tensor_info vm.builtin.check_tensor_info vm.builtin.match_shape vm.builtin.match_shape vm.builtin.match_shape vm.builtin.alloc_storage vm.builtin.alloc_tensor vm.builtin.null_value matmul vm.builtin.alloc_storage vm.builtin.alloc_tensor vm.builtin.null_value add vm.builtin.null_value vm.builtin.alloc_storage vm.builtin.alloc_tensor vm.builtin.null_value relu vm.builtin.null_value
+direct and VM OK, b [1, 2] Y [[4.0, 0.0], [8.0, 4.0]]
+VM before-call events: vm.builtin.check_tensor_info vm.builtin.check_tensor_info vm.builtin.check_tensor_info vm.builtin.match_shape vm.builtin.match_shape vm.builtin.match_shape vm.builtin.alloc_storage vm.builtin.alloc_tensor vm.builtin.null_value matmul vm.builtin.alloc_storage vm.builtin.alloc_tensor vm.builtin.null_value add vm.builtin.null_value vm.builtin.alloc_storage vm.builtin.alloc_tensor vm.builtin.null_value relu vm.builtin.null_value
+direct and VM OK, b [-9, 19] Y [[0.0, 3.0], [0.0, 21.0]]
+one-compiled
+bad bias rejected, observed calls:
+VM before-call events:
+direct and VM OK, b [1, 2] Y [[4.0, 0.0], [8.0, 4.0]]
+VM before-call events:
+direct and VM OK, b [-9, 19] Y [[0.0, 3.0], [0.0, 21.0]]
+pair-bytecode
+bad bias rejected, observed calls: vm.builtin.check_tensor_info vm.builtin.check_tensor_info vm.builtin.check_tensor_info vm.builtin.match_shape vm.builtin.match_shape vm.builtin.match_shape
+VM before-call events: vm.builtin.check_tensor_info vm.builtin.check_tensor_info vm.builtin.check_tensor_info vm.builtin.match_shape vm.builtin.match_shape vm.builtin.match_shape vm.builtin.alloc_storage vm.builtin.alloc_tensor vm.builtin.null_value matmul vm.builtin.alloc_storage vm.builtin.alloc_tensor vm.builtin.null_value add vm.builtin.alloc_storage vm.builtin.alloc_tensor vm.builtin.null_value relu vm.builtin.null_value vm.builtin.make_tuple
+direct and VM OK, b [1, 2] Y [[4.0, 0.0], [8.0, 4.0]]
+VM before-call events: vm.builtin.check_tensor_info vm.builtin.check_tensor_info vm.builtin.check_tensor_info vm.builtin.match_shape vm.builtin.match_shape vm.builtin.match_shape vm.builtin.alloc_storage vm.builtin.alloc_tensor vm.builtin.null_value matmul vm.builtin.alloc_storage vm.builtin.alloc_tensor vm.builtin.null_value add vm.builtin.alloc_storage vm.builtin.alloc_tensor vm.builtin.null_value relu vm.builtin.null_value vm.builtin.make_tuple
+direct and VM OK, b [-9, 19] Y [[0.0, 3.0], [0.0, 21.0]]
+pair-compiled
+bad bias rejected, observed calls:
+VM before-call events:
+direct and VM OK, b [1, 2] Y [[4.0, 0.0], [8.0, 4.0]]
+VM before-call events:
+direct and VM OK, b [-9, 19] Y [[0.0, 3.0], [0.0, 21.0]]

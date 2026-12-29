@@ -16,6 +16,8 @@
 | 先观察什么 | 工作目录和手册 | 第一次运行 |
 |---|---|---|
 | 作用域里的同名变量 | [传统编译器](./traditional/) | `python3 -m toycc programs/shadow.toy --run true 10` |
+| 从数值、日志和调用记录还原系统边界 | [架构实验](./compiler-architecture/boundaries/) · [VM 实调](./compiler-architecture/boundaries/results/tvm-deploy.txt) | `python3 observe.py` |
+| 自己的张量语言如何生成 CPU 程序 | [MiniTensor](./compiler-architecture/minitensor/) · [独立实践](./compiler-architecture/minitensor/practice/README.md) | `python3 check.py` |
 | 自己的前端要接收哪些输入 | [独立工程](./traditional/workshop/) | `python3 check.py --list` |
 | 每次进入循环头从哪里读值 | [独立工程](./traditional/workshop/) · [第 4–6 项手册](./traditional/workshop/BRIDGE.md) | `python3 bridge.py --case count --trace` |
 | 走回边时哪一个值会被覆盖 | [独立工程](./traditional/workshop/) · [后端手册](./traditional/workshop/MACHINE.md) | `python3 finish.py --case critical --trace` |

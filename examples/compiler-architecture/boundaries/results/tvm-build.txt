@@ -1,0 +1,5 @@
+0.20.0 1c60502cfba5ca4ed948e07bf6c064426418187d LLVM 14.0.0
+one-bytecode LLVM exports add matmul relu
+one-compiled LLVM exports __vmtir__main add matmul relu
+pair-bytecode LLVM exports add matmul relu
+pair-compiled LLVM exports __vmtir__main add matmul relu

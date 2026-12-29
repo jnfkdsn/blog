@@ -1,4 +1,16 @@
 {
+  "architecture": {
+    "title": "AI 编译器架构与系统设计",
+    "include": ["compiler-architecture/boundaries"],
+    "command": "python3 observe.py",
+    "expect": "对照两次舍入和一次舍入、写入前后两份结果的关系。另可分别用 PyTorch 和 TVM 重建一次请求。"
+  },
+  "minitensor": {
+    "title": "MiniTensor 综合工程",
+    "include": ["compiler-architecture/minitensor"],
+    "command": "python3 check.py",
+    "expect": "解释 pair 与 fork，核对两张图的返回顺序和手算结果。生成原生库还需 MLIR 20.1.8 开发环境。"
+  },
   "traditional": {
     "title": "传统编译原理",
     "include": [

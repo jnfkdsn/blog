@@ -1,0 +1,1 @@
+@main num_inputs=3 vm_tir_func;

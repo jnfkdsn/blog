@@ -20,6 +20,8 @@ function copySelected(from, to) {
     const dst = join(to, entry.name.endsWith('.md') ? `${entry.name}.txt` : entry.name)
     if (entry.isDirectory()) copySelected(src, dst)
     else if (entry.isFile() && (extensions.has(extname(entry.name)) ||
+      (from === join(root, 'examples/compiler-architecture/minitensor/include/mt') && ['.h', '.td'].includes(extname(entry.name))) ||
+      (src === join(root, 'examples/compiler-architecture/minitensor/runtime/mt.h')) ||
       (from === join(root, 'examples/mlir/scalar-compiler/dialect') && ['.h', '.td', '.pdll'].includes(extname(entry.name))) ||
       (src === join(root, 'examples/mlir/tensor-compiler/structured/Lesson.td')) ||
       (src === join(root, 'examples/mlir/tensor-compiler/scheduling/Schedule.td')) ||
@@ -49,6 +51,7 @@ function copySelected(from, to) {
 const output = join(root, 'docs/public/examples')
 rmSync(output, { recursive: true, force: true })
 for (const course of [
+  'compiler-architecture',
   'workloads/decoder', 'language-models/text', 'language-models/transformer',
   'language-models/generation', 'language-models/checkpoint', 'language-models/history', 'language-models/recurrence', 'language-models/experts',
   'language-models/depth', 'language-models/prediction', 'language-models/multimodal', 'language-models/deepseek',

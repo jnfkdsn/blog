@@ -1,0 +1,356 @@
+	.file	"LLVMDialectModule"
+	.text
+	.globl	mt_compute                      # -- Begin function mt_compute
+	.p2align	4
+	.type	mt_compute,@function
+mt_compute:                             # @mt_compute
+	.cfi_startproc
+# %bb.0:
+	pushq	%rbp
+	.cfi_def_cfa_offset 16
+	pushq	%r15
+	.cfi_def_cfa_offset 24
+	pushq	%r14
+	.cfi_def_cfa_offset 32
+	pushq	%r13
+	.cfi_def_cfa_offset 40
+	pushq	%r12
+	.cfi_def_cfa_offset 48
+	pushq	%rbx
+	.cfi_def_cfa_offset 56
+	.cfi_offset %rbx, -56
+	.cfi_offset %r12, -48
+	.cfi_offset %r13, -40
+	.cfi_offset %r14, -32
+	.cfi_offset %r15, -24
+	.cfi_offset %rbp, -16
+	movq	392(%rsp), %rax
+	movq	336(%rsp), %rdx
+	movq	280(%rsp), %rcx
+	movq	224(%rsp), %r8
+	movq	168(%rsp), %rdi
+	movq	128(%rsp), %r9
+	movq	72(%rsp), %r10
+	xorl	%r11d, %r11d
+	xorl	%ebx, %ebx
+	jmp	.LBB0_1
+	.p2align	4
+.LBB0_8:                                #   in Loop: Header=BB0_1 Depth=1
+	incq	%rbx
+	addq	$12, %r11
+.LBB0_1:                                # =>This Loop Header: Depth=1
+                                        #     Child Loop BB0_3 Depth 2
+                                        #       Child Loop BB0_6 Depth 3
+	cmpq	$1, %rbx
+	jg	.LBB0_9
+# %bb.2:                                #   in Loop: Header=BB0_1 Depth=1
+	leaq	(%rsi,%r11), %r14
+	xorl	%r15d, %r15d
+	xorl	%r12d, %r12d
+	jmp	.LBB0_3
+	.p2align	4
+.LBB0_7:                                #   in Loop: Header=BB0_3 Depth=2
+	leaq	(%r12,%rbx,2), %r13
+	movss	%xmm0, (%rdi,%r13,4)
+	incq	%r12
+	addq	$4, %r15
+.LBB0_3:                                #   Parent Loop BB0_1 Depth=1
+                                        # =>  This Loop Header: Depth=2
+                                        #       Child Loop BB0_6 Depth 3
+	cmpq	$1, %r12
+	jg	.LBB0_8
+# %bb.4:                                #   in Loop: Header=BB0_3 Depth=2
+	xorps	%xmm0, %xmm0
+	leaq	(%r10,%r15), %r13
+	xorl	%ebp, %ebp
+	cmpq	$2, %rbp
+	jg	.LBB0_7
+	.p2align	4
+.LBB0_6:                                #   Parent Loop BB0_1 Depth=1
+                                        #     Parent Loop BB0_3 Depth=2
+                                        # =>    This Inner Loop Header: Depth=3
+	movss	(%r14,%rbp,4), %xmm1            # xmm1 = mem[0],zero,zero,zero
+	mulss	(%r13,%rbp,8), %xmm1
+	addss	%xmm1, %xmm0
+	incq	%rbp
+	cmpq	$2, %rbp
+	jle	.LBB0_6
+	jmp	.LBB0_7
+.LBB0_9:
+	xorl	%esi, %esi
+	xorl	%r10d, %r10d
+	jmp	.LBB0_10
+	.p2align	4
+.LBB0_14:                               #   in Loop: Header=BB0_10 Depth=1
+	incq	%r10
+	addq	$8, %rsi
+.LBB0_10:                               # =>This Loop Header: Depth=1
+                                        #     Child Loop BB0_13 Depth 2
+	cmpq	$1, %r10
+	jg	.LBB0_15
+# %bb.11:                               #   in Loop: Header=BB0_10 Depth=1
+	leaq	(%rdi,%rsi), %r11
+	leaq	(%r8,%rsi), %rbx
+	xorl	%r14d, %r14d
+	cmpq	$1, %r14
+	jg	.LBB0_14
+	.p2align	4
+.LBB0_13:                               #   Parent Loop BB0_10 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	movss	(%r11,%r14,4), %xmm0            # xmm0 = mem[0],zero,zero,zero
+	addss	(%r9,%r14,4), %xmm0
+	movss	%xmm0, (%rbx,%r14,4)
+	incq	%r14
+	cmpq	$1, %r14
+	jle	.LBB0_13
+	jmp	.LBB0_14
+.LBB0_15:
+	xorl	%esi, %esi
+	xorl	%r9d, %r9d
+	jmp	.LBB0_16
+	.p2align	4
+.LBB0_20:                               #   in Loop: Header=BB0_16 Depth=1
+	incq	%r9
+	addq	$8, %rsi
+.LBB0_16:                               # =>This Loop Header: Depth=1
+                                        #     Child Loop BB0_19 Depth 2
+	cmpq	$1, %r9
+	jg	.LBB0_21
+# %bb.17:                               #   in Loop: Header=BB0_16 Depth=1
+	movq	%rsi, %r10
+	xorl	%r11d, %r11d
+	cmpq	$1, %r11
+	jg	.LBB0_20
+	.p2align	4
+.LBB0_19:                               #   Parent Loop BB0_16 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	xorps	%xmm0, %xmm0
+	maxss	(%r8,%r10), %xmm0
+	movss	%xmm0, (%rcx,%r10)
+	incq	%r11
+	addq	$4, %r10
+	cmpq	$1, %r11
+	jle	.LBB0_19
+	jmp	.LBB0_20
+.LBB0_21:
+	xorl	%esi, %esi
+	xorl	%r8d, %r8d
+	jmp	.LBB0_22
+	.p2align	4
+.LBB0_26:                               #   in Loop: Header=BB0_22 Depth=1
+	incq	%r8
+	addq	$8, %rsi
+.LBB0_22:                               # =>This Loop Header: Depth=1
+                                        #     Child Loop BB0_25 Depth 2
+	cmpq	$1, %r8
+	jg	.LBB0_27
+# %bb.23:                               #   in Loop: Header=BB0_22 Depth=1
+	movq	%rsi, %r9
+	xorl	%r10d, %r10d
+	cmpq	$1, %r10
+	jg	.LBB0_26
+	.p2align	4
+.LBB0_25:                               #   Parent Loop BB0_22 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	movss	(%rdi,%r9), %xmm0               # xmm0 = mem[0],zero,zero,zero
+	movss	%xmm0, (%rdx,%r9)
+	incq	%r10
+	addq	$4, %r9
+	cmpq	$1, %r10
+	jle	.LBB0_25
+	jmp	.LBB0_26
+.LBB0_27:
+	xorl	%edx, %edx
+	xorl	%esi, %esi
+	jmp	.LBB0_28
+	.p2align	4
+.LBB0_32:                               #   in Loop: Header=BB0_28 Depth=1
+	incq	%rsi
+	addq	$8, %rdx
+.LBB0_28:                               # =>This Loop Header: Depth=1
+                                        #     Child Loop BB0_31 Depth 2
+	cmpq	$1, %rsi
+	jg	.LBB0_33
+# %bb.29:                               #   in Loop: Header=BB0_28 Depth=1
+	movq	%rdx, %rdi
+	xorl	%r8d, %r8d
+	cmpq	$1, %r8
+	jg	.LBB0_32
+	.p2align	4
+.LBB0_31:                               #   Parent Loop BB0_28 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	movss	(%rcx,%rdi), %xmm0              # xmm0 = mem[0],zero,zero,zero
+	movss	%xmm0, (%rax,%rdi)
+	incq	%r8
+	addq	$4, %rdi
+	cmpq	$1, %r8
+	jle	.LBB0_31
+	jmp	.LBB0_32
+.LBB0_33:
+	popq	%rbx
+	.cfi_def_cfa_offset 48
+	popq	%r12
+	.cfi_def_cfa_offset 40
+	popq	%r13
+	.cfi_def_cfa_offset 32
+	popq	%r14
+	.cfi_def_cfa_offset 24
+	popq	%r15
+	.cfi_def_cfa_offset 16
+	popq	%rbp
+	.cfi_def_cfa_offset 8
+	retq
+.Lfunc_end0:
+	.size	mt_compute, .Lfunc_end0-mt_compute
+	.cfi_endproc
+                                        # -- End function
+	.globl	_mlir_ciface_mt_compute         # -- Begin function _mlir_ciface_mt_compute
+	.p2align	4
+	.type	_mlir_ciface_mt_compute,@function
+_mlir_ciface_mt_compute:                # @_mlir_ciface_mt_compute
+	.cfi_startproc
+# %bb.0:
+	pushq	%r15
+	.cfi_def_cfa_offset 16
+	pushq	%r14
+	.cfi_def_cfa_offset 24
+	pushq	%r13
+	.cfi_def_cfa_offset 32
+	pushq	%r12
+	.cfi_def_cfa_offset 40
+	pushq	%rbx
+	.cfi_def_cfa_offset 48
+	.cfi_offset %rbx, -48
+	.cfi_offset %r12, -40
+	.cfi_offset %r13, -32
+	.cfi_offset %r14, -24
+	.cfi_offset %r15, -16
+	movq	%r9, %r15
+	movq	%r8, %r14
+	movq	%rcx, %rbx
+	movq	%rdx, %r11
+	movq	%rsi, %r10
+	movq	%rdi, %rax
+	movq	56(%rsp), %r13
+	movq	48(%rsp), %r12
+	movq	40(%rdi), %r9
+	movq	32(%rdi), %r8
+	movq	24(%rdi), %rcx
+	movq	16(%rdi), %rdx
+	movq	(%rdi), %rdi
+	movq	8(%rax), %rsi
+	pushq	48(%r13)
+	.cfi_adjust_cfa_offset 8
+	pushq	40(%r13)
+	.cfi_adjust_cfa_offset 8
+	pushq	32(%r13)
+	.cfi_adjust_cfa_offset 8
+	pushq	24(%r13)
+	.cfi_adjust_cfa_offset 8
+	pushq	16(%r13)
+	.cfi_adjust_cfa_offset 8
+	pushq	8(%r13)
+	.cfi_adjust_cfa_offset 8
+	pushq	(%r13)
+	.cfi_adjust_cfa_offset 8
+	pushq	48(%r12)
+	.cfi_adjust_cfa_offset 8
+	pushq	40(%r12)
+	.cfi_adjust_cfa_offset 8
+	pushq	32(%r12)
+	.cfi_adjust_cfa_offset 8
+	pushq	24(%r12)
+	.cfi_adjust_cfa_offset 8
+	pushq	16(%r12)
+	.cfi_adjust_cfa_offset 8
+	pushq	8(%r12)
+	.cfi_adjust_cfa_offset 8
+	pushq	(%r12)
+	.cfi_adjust_cfa_offset 8
+	pushq	48(%r15)
+	.cfi_adjust_cfa_offset 8
+	pushq	40(%r15)
+	.cfi_adjust_cfa_offset 8
+	pushq	32(%r15)
+	.cfi_adjust_cfa_offset 8
+	pushq	24(%r15)
+	.cfi_adjust_cfa_offset 8
+	pushq	16(%r15)
+	.cfi_adjust_cfa_offset 8
+	pushq	8(%r15)
+	.cfi_adjust_cfa_offset 8
+	pushq	(%r15)
+	.cfi_adjust_cfa_offset 8
+	pushq	48(%r14)
+	.cfi_adjust_cfa_offset 8
+	pushq	40(%r14)
+	.cfi_adjust_cfa_offset 8
+	pushq	32(%r14)
+	.cfi_adjust_cfa_offset 8
+	pushq	24(%r14)
+	.cfi_adjust_cfa_offset 8
+	pushq	16(%r14)
+	.cfi_adjust_cfa_offset 8
+	pushq	8(%r14)
+	.cfi_adjust_cfa_offset 8
+	pushq	(%r14)
+	.cfi_adjust_cfa_offset 8
+	pushq	48(%rbx)
+	.cfi_adjust_cfa_offset 8
+	pushq	40(%rbx)
+	.cfi_adjust_cfa_offset 8
+	pushq	32(%rbx)
+	.cfi_adjust_cfa_offset 8
+	pushq	24(%rbx)
+	.cfi_adjust_cfa_offset 8
+	pushq	16(%rbx)
+	.cfi_adjust_cfa_offset 8
+	pushq	8(%rbx)
+	.cfi_adjust_cfa_offset 8
+	pushq	(%rbx)
+	.cfi_adjust_cfa_offset 8
+	pushq	32(%r11)
+	.cfi_adjust_cfa_offset 8
+	pushq	24(%r11)
+	.cfi_adjust_cfa_offset 8
+	pushq	16(%r11)
+	.cfi_adjust_cfa_offset 8
+	pushq	8(%r11)
+	.cfi_adjust_cfa_offset 8
+	pushq	(%r11)
+	.cfi_adjust_cfa_offset 8
+	pushq	48(%r10)
+	.cfi_adjust_cfa_offset 8
+	pushq	40(%r10)
+	.cfi_adjust_cfa_offset 8
+	pushq	32(%r10)
+	.cfi_adjust_cfa_offset 8
+	pushq	24(%r10)
+	.cfi_adjust_cfa_offset 8
+	pushq	16(%r10)
+	.cfi_adjust_cfa_offset 8
+	pushq	8(%r10)
+	.cfi_adjust_cfa_offset 8
+	pushq	(%r10)
+	.cfi_adjust_cfa_offset 8
+	pushq	48(%rax)
+	.cfi_adjust_cfa_offset 8
+	callq	mt_compute@PLT
+	addq	$384, %rsp                      # imm = 0x180
+	.cfi_adjust_cfa_offset -384
+	popq	%rbx
+	.cfi_def_cfa_offset 40
+	popq	%r12
+	.cfi_def_cfa_offset 32
+	popq	%r13
+	.cfi_def_cfa_offset 24
+	popq	%r14
+	.cfi_def_cfa_offset 16
+	popq	%r15
+	.cfi_def_cfa_offset 8
+	retq
+.Lfunc_end1:
+	.size	_mlir_ciface_mt_compute, .Lfunc_end1-_mlir_ciface_mt_compute
+	.cfi_endproc
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits

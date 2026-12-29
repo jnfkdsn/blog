@@ -14,7 +14,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <span id="全书目录"></span>
 
-全书分 8 部，62 门课，共 1036 个规划章题。展开课程看专题，点章名查看知识点和阅读材料。想从已有文章开始，可以[按课程阅读](../courses/index.md)，也可以从[方向首页](./index.md)选路线。
+全书分 8 部，62 门课，共 1058 个规划章题。展开课程看专题，点章名查看知识点和阅读材料。想从已有文章开始，可以[按课程阅读](../courses/index.md)，也可以从[方向首页](./index.md)选路线。
 
 <CurriculumFinder />
 
@@ -1958,80 +1958,243 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 ## 3　编译器构造与目标后端
 
-<details id="course-compiler-architecture" class="outline-course" data-keys="编译器架构、系统设计、IR 分层、端到端、后端扩展、动态编译、投机优化、分层编译、反优化、PGO、反馈驱动优化、代码布局、部分求值">
-<summary>AI 编译器架构与系统设计 <small>· 11 章</small></summary>
+<details id="course-compiler-architecture" class="outline-course" data-keys="编译器架构、系统设计、端到端、MiniTensor">
+<summary>AI 编译器架构与系统设计 <small>· 33 章</small></summary>
 
-从参考解释器、张量 IR 和分析驱动的优化到首个 CPU 目标，再研究版本、回退和多目标扩展。进阶研究 OSR、去优化与 PGO
+从部署条件比较整图和分段编译、算子分解、优化次序、生成宿主代码和解释执行，研究版本、异构目标与去优化。另设 MiniTensor 综合工程　[进入课程](../courses/compiler-architecture/index.md)
 
-<p id="topic-compiler-architecture-1" class="outline-topic"><span>组织编译系统</span></p>
+<nav class="topic-jumps" aria-label="AI 编译器架构与系统设计的专题"><a href="#topic-compiler-architecture-1">组织编译系统</a><a href="#topic-compiler-architecture-2">语言、表示与算子体系</a><a href="#topic-compiler-architecture-3">分析、优化与实现选择</a><a href="#topic-compiler-architecture-4">执行模型与运行时接口</a><a href="#topic-compiler-architecture-5">动态形状与版本管理</a><a href="#topic-compiler-architecture-6">多目标后端与异构执行</a><a href="#topic-compiler-architecture-7">动态编译、投机与反馈</a><a href="#topic-compiler-architecture-8">系统演进与研究</a></nav>
+
+<p id="topic-compiler-architecture-1" class="outline-topic"><span>组织编译系统</span><a href="#course-compiler-architecture">回到课首 ↑</a></p>
 
 <details id="chapter-compiler-architecture-1" class="outline-chapter" data-keys="">
-<summary><span>1</span><strong>用户程序和系统边界</strong><small>规划中</small></summary>
-<p class="chapter-points">规定数组、参数、收缩和逐点运算的含义 · 写参考解释器 · 接受合法输入并诊断维度不匹配 · 对照交互训练、离线部署和算子库对输入与失败的不同要求</p>
+<summary><span>1</span><strong>从部署需求划定编译系统的边界</strong><small>正文</small></summary>
+<p class="chapter-points">一次模型调用涉及的程序与进程 · 训练更新、离线部署与设备委托 · 由调用者可见的结果、状态和失败方式确定系统责任</p>
+
+- 正文　[编译器、宿主与运行时各自负责什么](../../book/courses/compiler-architecture/boundaries/responsibility.md)
+- 正文　[训练回调、离线部署与设备委托](../../book/courses/compiler-architecture/boundaries/deployment.md)
+- 正文　[参数绑定、版本与一次请求的边界](../../book/courses/compiler-architecture/boundaries/binding.md)
 
 </details>
 
-<details id="chapter-compiler-architecture-2" class="outline-chapter" data-keys="">
-<summary><span>2</span><strong>设计中间表示的层次</strong><small>规划中</small></summary>
-<p class="chapter-points">把程序译为有类型的张量 IR · 在图里标出共享、使用者与全部返回值 · 降到循环后再找出相同信息 · 用解释结果检查翻译</p>
+<details id="chapter-compiler-architecture-2" class="outline-chapter" data-keys="整图编译、断图">
+<summary><span>2</span><strong>逐算子执行、图分段与整图编译</strong><small>正文</small></summary>
+<p class="chapter-points">计算区域由谁确定 · 在同一段 PyTorch 程序中加入宿主观察 · 分段处要交还哪些值和控制权 · 回退与已发生的效果</p>
+
+- 正文　[逐算子执行、图捕获与编译区域](../../book/courses/compiler-architecture/boundaries/regions.md)
+- 正文　[从 torch.compile 的后端入口观察断图](../../book/courses/compiler-architecture/boundaries/capture.md)
+- 正文　[编译区域的输入、输出与跨界存活值](../../book/courses/compiler-architecture/boundaries/cut.md)
+- 正文　[图中断、运行失败与安全回退](../../book/courses/compiler-architecture/boundaries/effects.md)
 
 </details>
 
 <details id="chapter-compiler-architecture-3" class="outline-chapter" data-keys="">
-<summary><span>3</span><strong>组织优化管线</strong><small>规划中</small></summary>
-<p class="chapter-points">分析乘积的全部用途 · 把偏置加法放到归约完成后 · 检查第二个返回值能否保留 · 比较先融合与先选库对布局和后续选择的影响</p>
+<summary><span>3</span><strong>程序语义与编译正确性的分层</strong><small>正文</small></summary>
+<p class="chapter-points">抽象值、参数身份和外部结果 · 归约次序与数值模式 · 从源程序到图再到机器实现的两次判断 · 用不同观察者定位偏差</p>
+
+- 正文　[从源程序到机器实现的两层正确性](../../book/courses/compiler-architecture/boundaries/contract.md)
+- 正文　[多返回值的别名、所有权与跨调用寿命](../../book/courses/compiler-architecture/boundaries/ownership.md)
+- 正文　[浮点归约次序与乘加收缩](../../book/courses/compiler-architecture/boundaries/rounding.md)
+- 正文　[从批量变化定位数值差异](../../book/courses/compiler-architecture/boundaries/diagnosis.md)
 
 </details>
 
 <details id="chapter-compiler-architecture-4" class="outline-chapter" data-keys="">
-<summary><span>4</span><strong>编译与运行的分工</strong><small>规划中</small></summary>
-<p class="chapter-points">生成朴素 CPU 循环或调用已有实现 · 确定参数、分配、写入和返回约定 · 编译并调用单输出与双输出程序 · 对照解释器和关闭优化的结果 · 区分装载失败与运行失败</p>
+<summary><span>4</span><strong>从模型到一次可追踪的 CPU 调用</strong><small>正文</small></summary>
+<p class="chapter-points">沿一份 Relax 程序找到图、内核、分配和调用 · 对照宿主直接调用与虚拟机执行 · 多返回一个值改变了哪份产物 · 重建完整的系统边界图</p>
+
+- 正文　[从 Relax 函数到可装载的 CPU 制品](../../book/courses/compiler-architecture/boundaries/relax.md)
+- 正文　[沿 VM 寄存器追踪分配、写入与最后使用](../../book/courses/compiler-architecture/boundaries/slots.md)
+- 正文　[宿主直接调用与整图入口的责任分配](../../book/courses/compiler-architecture/boundaries/host.md)
+- 正文　[控制程序的编译与运行时观测边界](../../book/courses/compiler-architecture/boundaries/control.md)
 
 </details>
 
-<p id="topic-compiler-architecture-2" class="outline-topic"><span>动态编译、投机与反馈</span></p>
+<p id="topic-compiler-architecture-2" class="outline-topic"><span>语言、表示与算子体系</span><a href="#course-compiler-architecture">回到课首 ↑</a></p>
 
-<details id="chapter-compiler-architecture-5" class="outline-chapter" data-keys="">
-<summary><span>5</span><strong>从解释器到多个代码版本</strong><small>规划中</small></summary>
-<p class="chapter-points">给同一程序加入可变批量 · 由已知参数做部分求值 · 设计缓存键与可复用的编译产物 · 解释器的执行位置、跟踪编译与方法编译 · 热点阈值和分层编译</p>
-
-</details>
-
-<details id="chapter-compiler-architecture-6" class="outline-chapter" data-keys="">
-<summary><span>6</span><strong>投机优化与版本失效</strong><small>规划中</small></summary>
-<p class="chapter-points">入口检查与依赖失效 · 形状、类型和对象身份假设 · 对交叠和未覆盖的输入决定复用、重编或转入通用 CPU 程序 · 重试前的写入与编译预算</p>
+<details id="chapter-compiler-architecture-5" class="outline-chapter" data-keys="嵌入式 dsl、python dsl">
+<summary><span>5</span><strong>内嵌语言与分阶段求值</strong><small>规划中</small></summary>
+<p class="chapter-points">静态参数、符号张量和运行时数据 · Python 构图与程序捕获 · JAX 的跟踪、降低和编译边界 · 依赖数据的控制流与宿主副作用</p>
 
 </details>
 
-<details id="chapter-compiler-architecture-7" class="outline-chapter" data-keys="osr、去优化">
-<summary><span>7</span><strong>栈上替换与去优化时的状态重建</strong><small>规划中</small></summary>
-<p class="chapter-points">循环回边上的栈上替换 OSR · 解释器槽到机器值的映射 · 优化后的变量与内联帧 · 安全点、去优化和重建 · 保证已经写入的结果不重复发生</p>
+<details id="chapter-compiler-architecture-6" class="outline-chapter" data-keys="torch.export">
+<summary><span>6</span><strong>模型导入与源接口还原</strong><small>规划中</small></summary>
+<p class="chapter-points">torch.export 的参数、缓冲区和用户实参 · 按重载和类型翻译 · 同一扁平图的元组与字典结果 · 重复引用、视图和状态更新的处理</p>
 
 </details>
 
-<details id="chapter-compiler-architecture-8" class="outline-chapter" data-keys="">
-<summary><span>8</span><strong>反馈驱动优化 PGO</strong><small>规划中</small></summary>
-<p class="chapter-points">插桩与采样 · 分支频率、调用目标分布和剖面映射 · 间接调用提升与内联 · 热冷分离、代码布局和输入分布漂移</p>
+<details id="chapter-compiler-architecture-7" class="outline-chapter" data-keys="ir 分层">
+<summary><span>7</span><strong>表示分层与信息保留</strong><small>规划中</small></summary>
+<p class="chapter-points">单一表示持续改写、多层降低和保留高层程序 · 图、迭代域、存储、指令各能回答什么 · 操作接口、来源对应与不可逆的信息丢失</p>
 
 </details>
 
-<details id="chapter-compiler-architecture-9" class="outline-chapter" data-keys="">
-<summary><span>9</span><strong>入口守卫失败与执行中途的恢复</strong><small>规划中</small></summary>
-<p class="chapter-points">构造一段带可见更新的循环，在不同位置让假设失效 · 对照一次张量程序的入口守卫失败 · 用相同请求序列比较首调用和累计成本</p>
+<details id="chapter-compiler-architecture-8" class="outline-chapter" data-keys="算子分解">
+<summary><span>8</span><strong>基础算子、领域操作与分解时机</strong><small>规划中</small></summary>
+<p class="chapter-points">逐元素、广播、归约和收缩的语义 · 从线性层到矩阵乘与偏置 · 提前展开、延迟展开和整项委托 · 保留融合机会的条件</p>
 
 </details>
 
-<p id="topic-compiler-architecture-3" class="outline-topic"><span>多目标与系统原型</span></p>
-
-<details id="chapter-compiler-architecture-10" class="outline-chapter" data-keys="">
-<summary><span>10</span><strong>为系统增加第二个目标</strong><small>规划中</small></summary>
-<p class="chapter-points">给新目标规定类型、布局和片上容量限制 · 只接走它能处理的子图 · 交接数据并计算搬运与同步成本 · 不支持的输入仍由原 CPU 路径处理</p>
+<details id="chapter-compiler-architecture-9" class="outline-chapter" data-keys="多前端">
+<summary><span>9</span><strong>多前端之间的语义对应</strong><small>规划中</small></summary>
+<p class="chapter-points">对齐 nn.Linear 和显式矩阵乘的权重方向 · 从行均值的广播轴检查形状以外的语义 · 按拓扑序论证组合翻译 · 跨来源复用代码的条件</p>
 
 </details>
 
-<details id="chapter-compiler-architecture-11" class="outline-chapter" data-keys="">
-<summary><span>11</span><strong>需求变化后重新检验系统</strong><small>规划中</small></summary>
-<p class="chapter-points">换成带窗口的程序或收紧编译预算 · 检查哪些假设被打破，哪些组件可复用 · 比较一项跨层优化前后的编译和执行成本 · 给出能推翻设计判断的负载 · 把由宿主即时提交改为生成异步计划，检查哪些接口需要加入完成条件</p>
+<p id="topic-compiler-architecture-3" class="outline-topic"><span>分析、优化与实现选择</span><a href="#course-compiler-architecture">回到课首 ↑</a></p>
+
+<details id="chapter-compiler-architecture-10" class="outline-chapter" data-keys="pass 管线">
+<summary><span>10</span><strong>优化管线的三种组织方式</strong><small>规划中</small></summary>
+<p class="chapter-points">固定 Pass 序列、规则驱动的改写和候选搜索 · 优化次序怎样改变可见机会 · 迭代终止、预算和回退位置</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-11" class="outline-chapter" data-keys="分析失效">
+<summary><span>11</span><strong>图分析的共享与失效</strong><small>规划中</small></summary>
+<p class="chapter-points">从返回边和内部消费者推导需求 · 操作提供的性质与全图事实 · 改一条使用边后的失效范围 · 用重算结果检查增量维护</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-12" class="outline-chapter" data-keys="算子融合">
+<summary><span>12</span><strong>区域选择与多输出融合</strong><small>规划中</small></summary>
+<p class="chapter-points">从匹配到合法的子图接口 · 逐点链、归约后处理和分支汇合 · 保留共享值、复制计算与放弃融合 · 检查覆盖与成环风险</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-13" class="outline-chapter" data-keys="布局选择">
+<summary><span>13</span><strong>布局、库调用与候选的联合选择</strong><small>规划中</small></summary>
+<p class="chapter-points">局部最快的乘法怎样引入全图重排 · 线性链动态规划及其证明 · 共享转换为何打破逐边计价 · 在小图上核对不同选择次序</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-14" class="outline-chapter" data-keys="内存规划">
+<summary><span>14</span><strong>缓冲区规划与所有权</strong><small>规划中</small></summary>
+<p class="chapter-points">逻辑张量、视图和实际存储 · 分支执行次序怎样改变最后使用 · 工作区上限和跨调用存活的结果 · 从执行记录辨认复制</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-15" class="outline-chapter" data-keys="">
+<summary><span>15</span><strong>调度、代码生成与优化反馈</strong><small>规划中</small></summary>
+<p class="chapter-points">独立列向量化与归约重排 · 资源、尾部和库内核限制 · 代码生成失败后怎样撤销局部选择 · 核对实际执行的循环和入口</p>
+
+</details>
+
+<p id="topic-compiler-architecture-4" class="outline-topic"><span>执行模型与运行时接口</span><a href="#course-compiler-architecture">回到课首 ↑</a></p>
+
+<details id="chapter-compiler-architecture-16" class="outline-chapter" data-keys="虚拟机、字节码">
+<summary><span>16</span><strong>生成宿主代码、解释执行计划与混合执行</strong><small>规划中</small></summary>
+<p class="chapter-points">相同内核的三种调用组织 · 对读 TVM 的字节码与编译型 VM 入口 · 生成控制逻辑后仍由运行时提供的服务 · 改变需求时谁需要重建</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-17" class="outline-chapter" data-keys="运行时">
+<summary><span>17</span><strong>执行计划的语义与验证</strong><small>规划中</small></summary>
+<p class="chapter-points">从值依赖到分配、调用、释放和返回 · 用槽位状态解释一条指令 · 初始化、别名、覆盖和释放条件 · 证明一段计划与直接调用对应</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-18" class="outline-chapter" data-keys="abi">
+<summary><span>18</span><strong>制品、装载与调用约定</strong><small>规划中</small></summary>
+<p class="chapter-points">编译进程与部署进程之间传递什么 · 符号、参数、常量和目标依赖 · 调用者与被调方分配结果的取舍 · 拿掉 Python 或编译器后的交付检查</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-19" class="outline-chapter" data-keys="">
+<summary><span>19</span><strong>失败边界、回退与结果交付</strong><small>规划中</small></summary>
+<p class="chapter-points">区分源错误、候选拒绝、装载失败与执行失败 · 部分写入和可见提交点 · 何时允许更换实现 · 从错误记录追到原程序</p>
+
+</details>
+
+<p id="topic-compiler-architecture-5" class="outline-topic"><span>动态形状与版本管理</span><a href="#course-compiler-architecture">回到课首 ↑</a></p>
+
+<details id="chapter-compiler-architecture-20" class="outline-chapter" data-keys="动态形状">
+<summary><span>20</span><strong>符号形状、入口约束与形状程序</strong><small>规划中</small></summary>
+<p class="chapter-points">绑定符号和计算输出大小 · 数据相关尺寸为何需要另一种分配接口 · 导出约束、服务范围与候选守卫 · 重叠、空隙和装载后的实际覆盖</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-21" class="outline-chapter" data-keys="aot、jit">
+<summary><span>21</span><strong>部分求值、提前编译与按需特化</strong><small>规划中</small></summary>
+<p class="chapter-points">AOT、JIT 和混合策略的已知信息 · 区间特化与精确尺寸版本 · 在同一批请求上核算编译预算和等待 · 检查换版本时的数值行为</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-22" class="outline-chapter" data-keys="编译缓存">
+<summary><span>22</span><strong>编译缓存、参数快照与并发</strong><small>规划中</small></summary>
+<p class="chapter-points">区分代码、包装、打包数据和请求状态 · 连续布局何时仍共享存储 · 并发缺失、参数更新与代际切换 · 旧版本的最后一次使用和回收</p>
+
+</details>
+
+<p id="topic-compiler-architecture-6" class="outline-topic"><span>多目标后端与异构执行</span><a href="#course-compiler-architecture">回到课首 ↑</a></p>
+
+<details id="chapter-compiler-architecture-23" class="outline-chapter" data-keys="多后端、后端扩展">
+<summary><span>23</span><strong>直接降低、外部库与子图委托</strong><small>规划中</small></summary>
+<p class="chapter-points">三种接入点的责任范围 · 后端能力与可接受的语义 · 目标接管后谁掌握调度和工作区 · 能力查询、发射及不支持时的诊断</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-24" class="outline-chapter" data-keys="异构分区">
+<summary><span>24</span><strong>异构分区与数据移动</strong><small>规划中</small></summary>
+<p class="chapter-points">在共享值的每条边上标出位置与格式 · 计算跨设备复制和回传次数 · 一个局部加速却使整图变慢的分区 · 把边界代价带回实现选择</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-25" class="outline-chapter" data-keys="">
+<summary><span>25</span><strong>设备代码与宿主程序的分工</strong><small>规划中</small></summary>
+<p class="chapter-points">从相同计算分出 CPU 和 GPU 路径 · 线程映射、尾部保护与内核抽取 · 模块、启动参数和目标特性 · 由实际调用核对设备执行</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-26" class="outline-chapter" data-keys="">
+<summary><span>26</span><strong>异步执行与资源回收</strong><small>规划中</small></summary>
+<p class="chapter-points">从同步程序恢复真实依赖 · 就绪、读完、释放与结果可见 · 由关键路径下界到可行调度 · 多请求与设备错误时的资源寿命</p>
+
+</details>
+
+<p id="topic-compiler-architecture-7" class="outline-topic"><span>动态编译、投机与反馈</span><a href="#course-compiler-architecture">回到课首 ↑</a></p>
+
+<details id="chapter-compiler-architecture-27" class="outline-chapter" data-keys="动态编译、投机优化、分层编译">
+<summary><span>27</span><strong>解释器、跟踪编译与分层执行</strong><small>规划中</small></summary>
+<p class="chapter-points">程序位置和解释器帧 · 方法入口编译与热路径跟踪 · 热点阈值、层级提升和投机依赖 · 编译预算耗尽后的执行</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-28" class="outline-chapter" data-keys="osr、去优化、反优化">
+<summary><span>28</span><strong>栈上替换与去优化时的状态重建</strong><small>规划中</small></summary>
+<p class="chapter-points">循环回边上的 OSR · 从机器值恢复局部变量和内联帧 · 写入前后的安全点 · 入口重选和中途恢复的正确性</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-29" class="outline-chapter" data-keys="pgo、反馈驱动优化">
+<summary><span>29</span><strong>剖面反馈与代码布局</strong><small>规划中</small></summary>
+<p class="chapter-points">插桩、采样及源位置对应 · 调用目标提升、内联和热冷分离 · 旧剖面遇到分布漂移 · 分解同一批请求的编译和执行成本</p>
+
+</details>
+
+<p id="topic-compiler-architecture-8" class="outline-topic"><span>系统演进与研究</span><a href="#course-compiler-architecture">回到课首 ↑</a></p>
+
+<details id="chapter-compiler-architecture-30" class="outline-chapter" data-keys="">
+<summary><span>30</span><strong>新计算语义怎样改变旧架构</strong><small>规划中</small></summary>
+<p class="chapter-points">从逐点消费者转到跨列归一化 · 领域操作、分解与库实现的竞争 · 在旧目标上保留通用路径 · 检验已有优化的隐含假设</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-31" class="outline-chapter" data-keys="">
+<summary><span>31</span><strong>接口演进与版本兼容</strong><small>规划中</small></summary>
+<p class="chapter-points">源级兼容、可重编和二进制兼容 · 旧模型遇到新运行时或新设备 · 数据、代码和计划的迁移 · 缩减跨版本故障</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-32" class="outline-chapter" data-keys="">
+<summary><span>32</span><strong>从部署约束独立设计编译系统</strong><small>规划中</small></summary>
+<p class="chapter-points">从调用者和机器条件提出两个可行方案 · 选择组件、表示和决策时机 · 用一个最小实现检验最危险的假设 · 更换部署条件后修订设计</p>
+
+</details>
+
+<details id="chapter-compiler-architecture-33" class="outline-chapter" data-keys="">
+<summary><span>33</span><strong>架构选择的实验研究</strong><small>规划中</small></summary>
+<p class="chapter-points">用小图穷举区分表示、搜索和估价损失 · 固定编译预算比较两种策略 · 在留出的程序和请求分布上复测 · 给出能推翻原判断的结果</p>
 
 </details>
 

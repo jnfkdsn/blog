@@ -1,0 +1,8 @@
+2.7.1+cpu threads 1 highest
+M 1 separate [0.0] mm [0.0]
+M 2 separate [0.0] mm [0.0]
+M 3 separate [0.0] mm [0.0]
+M 4 separate [0.0] mm [1.4901161193847656e-08]
+M 5 separate [0.0] mm [1.4901161193847656e-08]
+M 8 separate [0.0] mm [1.4901161193847656e-08]
+M 16 separate [0.0] mm [1.4901161193847656e-08]

@@ -1,0 +1,40 @@
+@main:
+  call  vm.builtin.check_tensor_info in: %0, i2, c[0], c[1] dst: %void
+  call  vm.builtin.check_tensor_info in: %1, i2, c[2], c[3] dst: %void
+  call  vm.builtin.check_tensor_info in: %2, i1, c[4], c[5] dst: %void
+  call  vm.builtin.match_shape in: %0, %void, i2, i0, i2, i0, i3, c[1] dst: %void
+  call  vm.builtin.match_shape in: %1, %void, i2, i0, i3, i0, i2, c[3] dst: %void
+  call  vm.builtin.match_shape in: %2, %void, i1, i0, i2, c[5] dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[7], c[8] dst: %3
+  call  vm.builtin.alloc_tensor in: %3, i0, c[9], c[10] dst: %4
+  call  vm.builtin.null_value in:              dst: %3
+  call  matmul           in: %0, %1, %4   dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[11], c[8] dst: %5
+  call  vm.builtin.alloc_tensor in: %5, i0, c[9], c[12] dst: %6
+  call  vm.builtin.null_value in:              dst: %5
+  call  add              in: %4, %2, %6   dst: %void
+  call  vm.builtin.alloc_storage in: %vm, c[6], i0, c[13], c[8] dst: %7
+  call  vm.builtin.alloc_tensor in: %7, i0, c[9], c[14] dst: %8
+  call  vm.builtin.null_value in:              dst: %7
+  call  relu             in: %6, %8       dst: %void
+  call  vm.builtin.null_value in:              dst: %6
+  call  vm.builtin.make_tuple in: %4, %8       dst: %9
+  ret   %9
+
+@vm.builtin.check_tensor_info packed_func;
+
+@vm.builtin.match_shape packed_func;
+
+@vm.builtin.alloc_storage packed_func;
+
+@vm.builtin.alloc_tensor packed_func;
+
+@vm.builtin.null_value packed_func;
+
+@matmul packed_func;
+
+@add packed_func;
+
+@relu packed_func;
+
+@vm.builtin.make_tuple packed_func;
