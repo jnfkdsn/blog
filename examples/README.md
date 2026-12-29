@@ -4,7 +4,7 @@
 
 只想先试一项，可以从仓库根或解压目录运行 `python3 examples/environments/check.py --list`。例如 `--lab gemm` 只检查对读流水产物需要的 Python。换成 `--profile triton`，才检查重新编译用的 Triton。每个 ZIP 都附带同一版说明和检查程序。
 
-完整项目可以从 [Toy Compiler 的源码路线](./traditional/README.md)和 [MLIR 的构造实验](./mlir/ir-construction/README.md)开始。准备自己写编译器，另取[空白工程与验收工具](./traditional/workshop/README.md)。按领域查阅时，可先看 [Triton](./triton/README.md)、[硬件](./hardware/README.md)、[Inductor](./pytorch-compiler/inductor/README.md)或 [TVM](./tvm/README.md) 的实验索引。跨课程使用的[模型](./shared/models/mini_decoder.py)随相应下载包提供。
+完整项目可以从 [Toy Compiler 的源码路线](./traditional/README.md)和 [MLIR 的构造实验](./mlir/ir-construction/README.md)开始。准备自己写编译器，可选[传统编译独立工程](./traditional/workshop/README.md)或[基于 MLIR 的编译器构造与演进](./mlir/workshop/README.md)。按领域查阅时，可先看 [Triton](./triton/README.md)、[硬件](./hardware/README.md)、[Inductor](./pytorch-compiler/inductor/README.md)或 [TVM](./tvm/README.md) 的实验索引。跨课程使用的[模型](./shared/models/mini_decoder.py)随相应下载包提供。
 
 
 [按课下载实验包](https://jnfkdsn.github.io/blog/book/labs/) · [教学编译器项目](https://jnfkdsn.github.io/blog/book/labs/traditional.html) · [编译产物对读](../docs/book/labs/artifacts.md) · [返回教材](../README.md)
@@ -62,6 +62,7 @@
 | 解码与完整前缀重算 | [工作负载](./workloads/decoder/) · [逐步结果](./workloads/decoder/results/trace.json) | `python3 generate.py` |
 | 训练与生成 | [小模型生成](./language-models/generation/) · [Transformer](./language-models/transformer/) | `python3 copying.py` |
 | 分组查询注意力（GQA） | [模型核对](./language-models/checkpoint/) · [分组与梯度](./language-models/checkpoint/results/groups.txt) | `python3 groups.py` 无需下载模型权重 |
+| 从绑定树独立生成 MLIR，接入自己的 Pass | [基于 MLIR 的编译器构造与演进](./mlir/workshop/) | `python3 check.py --source` |
 | 两种控制流表示 | [MLIR 20.1.8](./mlir/ir-construction/) · [转换结果](./mlir/ir-construction/results/choose-cf.mlir) | `mlir-opt results/choose.mlir --convert-scf-to-cf` |
 | 加零改写与分析失效 | [MLIR 第 9–14 章](./mlir/scalar-compiler/) · [匹配记录](./mlir/scalar-compiler/results/pipeline.txt) | `mlir-opt inputs/twice.mlir --canonicalize` |
 | 方言与范围保证 | [MLIR 第 15–21 章](./mlir/scalar-compiler/dialect/) · [三种模型](./mlir/scalar-compiler/dialect/results/comparisons.txt) | `python3 check.py` |

@@ -1,0 +1,38 @@
+"""Copy this directory. Keep stdout for the response, stderr for diagnostics."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+
+def emit(document, destination):
+    # TODO: build one MLIR module from the binding tree.
+    raise NotImplementedError("emit 尚未实现。请从自己的工程读取绑定树并生成模块。")
+
+
+def rewrite(source, destination):
+    tool = Path(__file__).resolve().parent / "runs" / "build" / "ws-opt"
+    subprocess.run([tool, source, "--pass-pipeline=builtin.module(func.func(ws-cap))",
+                    "--verify-each", "-o", destination], check=True)
+
+
+def main():
+    request = json.load(sys.stdin)
+    if request["version"] != 1:
+        raise ValueError("unknown protocol")
+    src = Path(request["input"])
+    dest = Path(request["output_dir"]) / "program.mlir"
+    if request["stage"] == "emit":
+        emit(json.loads(src.read_text(encoding="utf-8")), dest)
+    elif request["stage"] == "rewrite":
+        rewrite(src, dest)
+    else:
+        raise ValueError("unknown stage")
+    return {"artifact": dest.name}
+
+
+if __name__ == "__main__":
+    try:
+        print(json.dumps(main()))
+    except (OSError, NotImplementedError, ValueError, subprocess.CalledProcessError) as error:
+        print(json.dumps({"error": str(error)}, ensure_ascii=False))

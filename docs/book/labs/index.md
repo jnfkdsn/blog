@@ -8,7 +8,7 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 # 实验中心
 
-从下面选一门课复现实验。想自己写编译器，可以单独下载[独立工程](./traditional.md#workshop)。手边没有工具链，也能[对读编译产物](./artifacts.md)，找到优化发生的位置。
+从下面选一门课复现实验。想自己写编译器，可以从[传统编译的前端](./traditional.md#workshop)或[MLIR 的绑定树](./mlir.md)开始。手边没有工具链，也能[对读编译产物](./artifacts.md)，找到优化发生的位置。
 
 **每组命令都从含 `examples` 的目录运行。** 可以解压实验包，也可以克隆[完整仓库](https://github.com/jnfkdsn/blog)。每组标明了起步所需的环境。程序和参考记录随包提供，工具链与外部模型需另行准备。
 
@@ -75,6 +75,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 <LabEntry name="program-analysis" />
 
 ### MLIR 与多层中间表示 {#mlir}
+
+**独立构造编译器**　[实验 1](./mlir.md)将有类型的绑定树交给自己的生成器。[实验 2](./mlir-pass.md)给条件赋值写一项 Pass，可以直接从六份分支 IR 开始。两项共用[独立下载包](./mlir.md)。下方是带完整实现的随书工程。
 
 回到[选择分支](../courses/mlir/representation/region-results.md)。先看[结构化的选择](../../../examples/mlir/ir-construction/results/choose.mlir)，再看[展开后的控制流](../../../examples/mlir/ir-construction/results/choose-cf.mlir)。两条路径都能把结果交到出口，交接的位置有何变化？
 

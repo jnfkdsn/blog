@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "source": "update.toy",
+  "entry": "update",
+  "functions": [
+    {
+      "name": "update",
+      "params": [
+        {
+          "id": 0,
+          "type": "bool"
+        },
+        {
+          "id": 1,
+          "type": "i32"
+        }
+      ],
+      "result": "i32",
+      "declarations": [
+        {
+          "id": 0,
+          "type": "bool"
+        },
+        {
+          "id": 1,
+          "type": "i32"
+        }
+      ],
+      "body": [
+        {
+          "op": "if",
+          "span": [
+            40,
+            85
+          ],
+          "condition": {
+            "op": "read",
+            "span": [
+              43,
+              44
+            ],
+            "type": "bool",
+            "id": 0
+          },
+          "yes": [
+            {
+              "op": "write",
+              "span": [
+                55,
+                60
+              ],
+              "id": 1,
+              "rhs": {
+                "op": "const",
+                "span": [
+                  59,
+                  60
+                ],
+                "type": "i32",
+                "value": 7
+              }
+            },
+            {
+              "op": "discard",
+              "span": [
+                69,
+                79
+              ],
+              "args": [
+                {
+                  "op": "outside",
+                  "span": [
+                    69,
+                    79
+                  ],
+                  "type": "i32",
+                  "args": [
+                    {
+                      "op": "read",
+                      "span": [
+                        77,
+                        78
+                      ],
+                      "type": "i32",
+                      "id": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "no": []
+        },
+        {
+          "op": "return",
+          "span": [
+            90,
+            98
+          ],
+          "args": [
+            {
+              "op": "read",
+              "span": [
+                97,
+                98
+              ],
+              "type": "i32",
+              "id": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

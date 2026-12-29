@@ -1,0 +1,8 @@
+fn order(c: bool, x: i32) -> i32 {
+    var active: bool = c
+    if outside(x) < outside(0) {
+        active = true
+    }
+    if active { x = outside(1) }
+    return outside(x)
+}

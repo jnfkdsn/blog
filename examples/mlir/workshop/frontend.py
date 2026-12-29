@@ -1,0 +1,95 @@
+"""Export the original toycc binding result. No code generation happens here."""
+from dataclasses import dataclass
+from pathlib import Path
+import sys
+
+HERE = Path(__file__).resolve().parent
+TRADITIONAL = HERE.parents[1] / "traditional"
+sys.path.insert(0, str(TRADITIONAL))
+from toycc.frontend import tree  # noqa: E402
+from toycc.frontend.source import Diagnostic, Parser, Source  # noqa: E402
+
+MIN, MAX = -(2**31), 2**31 - 1
+
+
+class Invalid(ValueError):
+    """A source diagnostic, even when the erroneous arm is never taken."""
+
+
+class Unsupported(ValueError):
+    """A well-formed input outside the current language subset."""
+
+
+@dataclass
+class Program:
+    document: dict
+    code: list
+    constants: set
+
+    def inputs(self):
+        values = {MIN, MAX, -1, 0, 1, 7, 10, 31, 32}
+        for k in self.constants:
+            values.update(v for v in (k - 1, k, k + 1) if MIN <= v <= MAX)
+        return [(flag, x) for x in sorted(values) for flag in (0, 1)]
+
+    def observe(self, flag, x):
+        return tree.run(self.code, bool(flag), x)
+
+
+def bind(text, filename):
+    src = Source(text)
+    parser = Parser(text)
+    module = parser.file()
+    if parser.errors:
+        raise Invalid("\n".join(src.diagnostic(d) for d in parser.errors))
+    try:
+        functions = src.bind(module)
+    except tree.BindingError as error:
+        if error.span is None:
+            raise Invalid(str(error)) from error
+        raise Invalid(src.diagnostic(Diagnostic(*error.span, error.message))) from error
+
+    if len(functions) != 1:
+        raise Unsupported("需要一个函数定义")
+    name, code = next(iter(functions.items()))
+    sig = src.signatures[name]
+    if sig != tree.Signature(("bool", "i32"), "i32"):
+        raise Unsupported("入口签名应为 (bool, i32) -> i32")
+    if not code or code[-1].op != "return":
+        raise Unsupported("需要在函数末尾返回一次")
+    types = dict(enumerate(sig.params))
+    constants = set()
+
+    def export(node):
+        op, args = node.op, node.args
+        out = {"op": op, "span": list(node.span)}
+        if node.ty:
+            out["type"] = node.ty
+        if op == "const":
+            out["value"] = args[0]
+            if node.ty == "i32":
+                constants.add(args[0])
+        elif op == "read":
+            out["id"] = args[0]
+        elif op == "write":
+            ident, rhs = args
+            types[ident] = rhs.ty
+            out.update(id=ident, rhs=export(rhs))
+        elif op == "if":
+            out["condition"] = export(args[0])
+            out["yes"] = [export(s) for s in args[1]]
+            out["no"] = [export(s) for s in args[2]] if len(args) == 3 else []
+        elif op in ("<", ">", "outside", "discard", "return"):
+            if op == "return" and node is not code[-1]:
+                raise Unsupported(f"第 {node.line} 行提前返回")
+            out["args"] = [export(v) for v in args]
+        else:
+            raise Unsupported(f"第 {node.line} 行的 {op} 尚未开放")
+        return out
+
+    body = [export(stmt) for stmt in code]
+    decls = [{"id": i, "type": types[i]} for i in sorted(types)]
+    function = {"name": name, "params": decls[:len(sig.params)], "result": sig.result,
+                "declarations": decls, "body": body}
+    document = {"version": 1, "source": filename, "entry": name, "functions": [function]}
+    return Program(document, code, constants)

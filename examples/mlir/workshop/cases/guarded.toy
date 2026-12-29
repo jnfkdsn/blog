@@ -1,0 +1,8 @@
+fn guarded(c: bool, x: i32) -> i32 {
+    if c {
+        if x > 31 { x = 31 }
+    } else {
+        outside(x)
+    }
+    return x
+}

@@ -222,6 +222,7 @@ def main():
     expected = {
         "traditional": ["result=10  calls=[7]"],
         "workshop": [f'"stage": "{name}"' for name in ("scan", "parse", "bind", "run")],
+        "mlir-workshop": ["shadow(true, 10) -> 10  calls=[7]", "update(true, 10) -> 7  calls=[7]"],
         "semantics": ["dynamic shadow: 11", "big: value 3"],
         "program-analysis": ["H.0 n, writes: {0, 1, 2}", "audit: H", "MOP 3 MFP ?", "MOP ? MFP ?"],
         "tensor-algebra": ["Z[2,1] <- Y[2,3] <- X[3,2]", "wrong slice matches source False"],
@@ -343,6 +344,15 @@ def main():
                     run(tensors, "python3", "export_shapes.py")
                     run(tensors, "python3", "tensor_shift.py")
                     run(transform, "python3", "check_fx.py")
+            elif key == "mlir-workshop":
+                examples = root / "examples"
+                require((folder.parent / "ir-construction/src/runtime.c").is_file() and
+                        not (folder.parent / "scalar-compiler").exists() and
+                        not (folder.parent / "tensor-compiler").exists() and
+                        not (folder.parent / "ir-construction/src/from_tree.cpp").exists() and
+                        not (examples / "traditional/toycc/ir").exists(),
+                        "MLIR workshop needs the front end and runtime only")
+                run(folder, "python3", "-m", "unittest", "test_workshop")
             elif key == "workshop":
                 workshop(folder, output)
             elif key == "mlir":

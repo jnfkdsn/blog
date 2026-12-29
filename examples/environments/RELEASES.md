@@ -38,6 +38,10 @@
 
 [结构化算子](../mlir/tensor-compiler/structured/README.md)沿用 LLVM/MLIR 20.1.8，增加零宽重塑、迭代器声明、跨步卷积和返回缓冲的对照。记录了本版两条形状处理路径产生的差异。并行声明错误的反例只生成 IR。[标量转换](../mlir/scalar-compiler/conversion/README.md)与张量工程都要求 Python 启用断言。
 
+## 2026-12-29 基于 MLIR 的编译器构造与演进
+
+[实验 1–2](../mlir/workshop/README.md)单独提供 v1 绑定树和编译请求，起步使用 Python 3.10+。原生实调用 LLVM/MLIR 20.1.8、Linux x86-64 和 C 调用者，构建空 Pass 另需 MLIR 开发库。保留原 MLIR 随书包。
+
 ## 2026-12-29 MLIR 第 70–72 章
 
 [独立贯通的算子实践](../mlir/kernels/README.md)使用 Python 3.10+ 标准库复算。重建记录使用 CPython 3.12.4、LLVM/MLIR 20.1.8 Release（X86）、GCC 11.4 与 GNU 链接器。Linux x86-64 实调基础目标，另离线生成加 AVX 与 FMA 的汇编。

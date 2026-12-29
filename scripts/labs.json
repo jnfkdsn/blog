@@ -26,6 +26,19 @@
     "command": "python3 examples.py --check",
     "expect": "在 shadow 里，词法作用域下的结果是 3。换成动态作用域后结果变为 11。第 3–4 章用 python3 effects.py --trace rescue 观察异常怎样退出等待中的计算。"
   },
+  "mlir-workshop": {
+    "title": "基于 MLIR 的编译器构造与演进 · 实验 1–2",
+    "include": [
+      "mlir/workshop",
+      "mlir/ir-construction/src/runtime.c",
+      "traditional/toycc/__init__.py",
+      "traditional/toycc/frontend",
+      "traditional/programs/shadow.toy",
+      "traditional/programs/update.toy"
+    ],
+    "command": "python3 check.py --source",
+    "expect": "传入 true 和 10，两次都记录 7。shadow 返回 10，update 返回 7。读树只需 Python。编译与调用另用 LLVM/MLIR 20.1.8 和 Linux x86-64。"
+  },
   "mlir": {
     "title": "MLIR 与多层中间表示",
     "include": [

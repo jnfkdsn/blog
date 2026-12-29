@@ -1,0 +1,6 @@
+fn other(c: bool, x: i32) -> i32 {
+    var before: i32 = x
+    if x > 31 { x = 31 }
+    outside(before)
+    return x
+}

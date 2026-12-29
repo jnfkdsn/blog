@@ -26,6 +26,8 @@ export function readBook(docs) {
     item('book/labs/traditional.md', '教学编译器项目'),
     item('book/labs/graph.md', '从自己的控制流图到 SSA'),
     item('book/labs/delivery.md', '从 SSA 到可以调用的目标文件'),
+    item('book/labs/mlir.md', 'MLIR 实验 1 · 从绑定树到原生调用'),
+    item('book/labs/mlir-pass.md', 'MLIR 实验 2 · 条件赋值的识别与改写'),
     item('book/labs/artifacts.md', '编译产物对读'),
   ] }
   const hasLabs = existsSync(join(docs, 'book/labs/index.md'))

@@ -1,0 +1,11 @@
+fn names(c: bool, x: i32) -> i32 {
+    var y: i32 = x
+    if c {
+        var x: i32 = x
+        if x < 0 { y = 4 } else { x = 8 }
+        outside(x)
+    } else {
+        y = 6
+    }
+    return y
+}

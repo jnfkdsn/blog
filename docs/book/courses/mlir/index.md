@@ -14,6 +14,8 @@ import ProjectMap from './ProjectMap.vue'
 
 **想动手写编译器，第 3 章就能[构造第一个函数](./representation/building-ir.md)，第 8 章可以[让语法树生成 IR](./representation/from-tree.md)。** 想先看一次完整运行，可以先打开[第 34 章的调用记录](./conversion/front.md#先编译一次-decide-toy)，再回来看每一步从哪里来。
 
+准备独立写一份编译器，可以另取[基于 MLIR 的编译器构造与演进](../../labs/mlir.md)的起步包。从绑定树生成第一个可调用的函数，或直接接手分支 IR，[实现自己的条件赋值改写](../../labs/mlir-pass.md)。
+
 ## 从哪里开始
 
 - **读写和修改 IR**　从[多层表示](./representation/representations.md)读到第 8 章，再用第 9–14 章给[已有程序写变换](./rewriting/first-pass.md)。
