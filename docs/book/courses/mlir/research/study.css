@@ -1,0 +1,16 @@
+@import '../domains/domains.css';
+.study {
+  --rule: var(--vp-c-divider);
+  font-variant-numeric: tabular-nums;
+}
+.study .cells small {margin-top:.15rem}
+.study .line label {justify-content:space-between}
+.study .line input {min-width:4rem}
+.study .stack .band {align-items:baseline}
+.study .track span {display:block;height:100%;background:var(--vp-c-text-3)}
+.study .choice {padding:.6rem;background:var(--vp-c-bg);border-radius:8px}
+.study .cells .edge small {color:inherit}
+.study .cells button {line-height:1.4}
+.study .duo {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.study .result {font-size:.92rem}
+@media(max-width:450px){.study .cells>* {font-size:.82rem}}

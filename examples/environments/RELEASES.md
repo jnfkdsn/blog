@@ -34,6 +34,10 @@
 
 [结构化算子](../mlir/tensor-compiler/structured/README.md)沿用 LLVM/MLIR 20.1.8，增加零宽重塑、迭代器声明、跨步卷积和返回缓冲的对照。记录了本版两条形状处理路径产生的差异。并行声明错误的反例只生成 IR。[标量转换](../mlir/scalar-compiler/conversion/README.md)与张量工程都要求 Python 启用断言。
 
+## 2026-12-29 MLIR 第 66–69 章
+
+[领域表示与研究方法](../mlir/research/README.md)用 Python 3.10+ 复算记录。重建用 LLVM/MLIR 20.1.8 Release 与第 26 章课程分析器。Linux 进程计时另用 GNU time。语义验证在 CPython 3.12.4 下使用 [xDSL 0.81.0 与 Z3 5.5.0.0](../mlir/research/requirements.txt)。布局对照为 Triton 3.8.0、PyTorch 2.14.1+cu126、RTX 4060 Laptop GPU（sm_89）。
+
 ## 2026-12-29 MLIR 第 63–65 章
 
 [领域方言与互操作](../mlir/domains/README.md)的记录检查只需 Python 3.10+。实调使用 Linux x86-64、LLVM/MLIR 20.1.8、X86、mlir-runner 和带稀疏支持的 libmlir_c_runner_utils.so。独立的 StableHLO 实验用 CPython 3.12.4、[JAX 与 jaxlib 0.7.2](../mlir/domains/requirements.txt) CPU，在同一份 1.13.0 库中写出目标为 1.10.0 的制品，再读回求值。

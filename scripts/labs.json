@@ -38,6 +38,7 @@
       "mlir/tensor-compiler/device",
       "mlir/tools",
       "mlir/domains",
+      "mlir/research",
       "mlir/bufferization",
       "traditional/toycc/__init__.py",
       "traditional/toycc/frontend",
@@ -118,6 +119,12 @@
         "folder": "mlir/domains",
         "command": "python3 check.py",
         "expect": "检查广播、量化与稀疏记录。按手册实调动态加法与整数重标度，执行稀疏循环，独立读回 StableHLO 制品。"
+      },
+      {
+        "title": "第 66–69 章 · 领域表示与研究方法",
+        "folder": "mlir/research",
+        "command": "python3 check.py",
+        "expect": "复算端点反例、六十个比较位置和配对测量。可另用 MLIR、xDSL 与 Triton 检验控制流、改写和布局选择。"
       }
     ],
     "command": "mlir-opt results/choose.mlir --convert-scf-to-cf",

@@ -1,0 +1,5 @@
+ignore
+right right99
+either right99 left99 before_join
+facts right99 left99 through_join before_join
+stock right99 left99 through_join before_join

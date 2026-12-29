@@ -1,0 +1,45 @@
+builtin.module {
+  %0 = smt.declare_fun "x" : !smt.bv<4>
+  %1 = smt.bv.constant #smt.bv<14> : !smt.bv<4>
+  %2 = smt.bv.constant #smt.bv<3> : !smt.bv<4>
+  %3 = smt.bv.constant #smt.bv<4> : !smt.bv<4>
+  %4 = smt.bv.constant #smt.bv<8> : !smt.bv<4>
+  %5 = smt.bv.and %0, %4 : !smt.bv<4>
+  %6 = smt.eq %5, %4 : !smt.bv<4>
+  %7 = smt.bv.and %1, %4 : !smt.bv<4>
+  %8 = smt.eq %7, %4 : !smt.bv<4>
+  %9 = smt.eq %6, %8 : !smt.bool
+  %10 = smt.bv.neg %1 : !smt.bv<4>
+  %11 = smt.bv.add %0, %10 : !smt.bv<4>
+  %12 = smt.bv.and %11, %4 : !smt.bv<4>
+  %13 = smt.eq %12, %4 : !smt.bv<4>
+  %14 = smt.ite %9, %13, %6 : !smt.bool
+  %15 = smt.ite %14, %1, %0 : !smt.bv<4>
+  %16 = smt.bv.constant #smt.bv<8> : !smt.bv<4>
+  %17 = smt.bv.and %15, %16 : !smt.bv<4>
+  %18 = smt.eq %17, %16 : !smt.bv<4>
+  %19 = smt.bv.and %2, %16 : !smt.bv<4>
+  %20 = smt.eq %19, %16 : !smt.bv<4>
+  %21 = smt.eq %18, %20 : !smt.bool
+  %22 = smt.bv.neg %2 : !smt.bv<4>
+  %23 = smt.bv.add %15, %22 : !smt.bv<4>
+  %24 = smt.bv.and %23, %16 : !smt.bv<4>
+  %25 = smt.eq %24, %16 : !smt.bv<4>
+  %26 = smt.ite %21, %25, %18 : !smt.bool
+  %27 = smt.ite %26, %15, %2 : !smt.bv<4>
+  %28 = smt.bv.constant #smt.bv<8> : !smt.bv<4>
+  %29 = smt.bv.and %27, %28 : !smt.bv<4>
+  %30 = smt.eq %29, %28 : !smt.bv<4>
+  %31 = smt.bv.and %3, %28 : !smt.bv<4>
+  %32 = smt.eq %31, %28 : !smt.bv<4>
+  %33 = smt.eq %30, %32 : !smt.bool
+  %34 = smt.bv.neg %3 : !smt.bv<4>
+  %35 = smt.bv.add %27, %34 : !smt.bv<4>
+  %36 = smt.bv.and %35, %28 : !smt.bv<4>
+  %37 = smt.eq %36, %28 : !smt.bv<4>
+  %38 = smt.ite %33, %37, %30 : !smt.bool
+  %39 = smt.constant true
+  %40 = smt.eq %38, %39 : !smt.bool
+  %41 = smt.not %40
+  smt.assert %41
+}

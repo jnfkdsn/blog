@@ -1,0 +1,15 @@
+unsigned: rejected
+4 strict unsat
+4 relaxed sat  {'x': 0, 'l': -8, 'u': -8, 't': -8}
+4 bound unsat
+4 too-tight sat  {'x': 0, 'l': -8, 'u': 0}
+8 strict unsat
+8 relaxed sat  {'x': 16, 'l': -128, 'u': -128, 't': -128}
+8 bound unsat
+8 too-tight sat  {'x': 53, 'l': -128, 'u': 32}
+32 strict unsat
+32 relaxed sat  {'x': 0, 'l': -2147483648, 'u': -2147483648, 't': -2147483648}
+32 bound unsat
+32 too-tight sat  {'x': 0, 'l': -2147483648, 'u': 0}
+4 pair unsat
+4 pair-mutant sat  {'x': 3}

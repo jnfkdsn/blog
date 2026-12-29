@@ -104,6 +104,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 第 63–65 章的[领域实验](../../../examples/mlir/domains/README.md)里可以单独核对[广播轴的交换](../courses/mlir/domains/exchange.md)、[量化加法的舍入](../courses/mlir/domains/integer.md)和[稀疏结果的装配](../courses/mlir/domains/assembly.md)。最后为[两种采样协议](../courses/mlir/domains/practice.md)独立实现接收端。
 
+第 66–69 章的[研究实验](../../../examples/mlir/research/README.md)可以先在本机[复算反例](../courses/mlir/research/bounds.md)和[布局选择的计时](../courses/mlir/research/experiment.md)，再分别重建 MLIR 程序、验证条件和设备代码。独立项目从[音频窗口的两种调用者](../courses/mlir/research/windows.md)出发。
+
 ## 模型与执行
 
 ### AI 编译通用原理 {#principles}

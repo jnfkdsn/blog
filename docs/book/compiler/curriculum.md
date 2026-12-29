@@ -2983,30 +2983,50 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-mlir-13" class="outline-topic"><span>领域表示与研究方法</span><a href="#course-mlir">回到课首 ↑</a></p>
 
 <details id="chapter-mlir-66" class="outline-chapter" data-keys="mlir 编译器走读、表示选择">
-<summary><span>66</span><strong>领域方言的设计与通用编译基础设施</strong><small>可参阅</small></summary>
+<summary><span>66</span><strong>领域方言的设计与通用编译基础设施</strong><small>正文</small></summary>
 <p class="chapter-points">为带区域的同一计算比较专用循环树与可扩展操作 · 逐一接入控制、效果和分块接口 · 变更使用者时哪些证明或实现需要重写 · 沿真实 Triton 编译追踪通用与专用变换，再换一个系统检验解释</p>
+
+- 正文　[专用循环树与可扩展 IR 如何表示同一段计算](../../book/courses/mlir/research/representation.md)
+- 正文　[区域的控制流与副作用如何分别约束优化](../../book/courses/mlir/research/contracts.md)
+- 正文　[分块接口怎样把一次迭代变成局部计算](../../book/courses/mlir/research/partition.md)
+- 正文　[Triton 的地址计算与线程布局](../../book/courses/mlir/research/layouts.md)
+- 正文　[通用 Pass 与目标后端如何共同组织编译](../../book/courses/mlir/research/pipelines.md)
 
 参阅　[区域、循环与调用的接口协议](../../notes/compile/mlir/compiler/ir_definition/region_interfaces.md) · [通用语义：Trait 与 Interface](../../notes/compile/mlir/compiler/ir_definition/traits_interfaces.md)
 
 </details>
 
 <details id="chapter-mlir-67" class="outline-chapter" data-keys="重写验证">
-<summary><span>67</span><strong>从操作语义到重写验证</strong><small>规划中</small></summary>
+<summary><span>67</span><strong>从操作语义到重写验证</strong><small>正文</small></summary>
 <p class="chapter-points">区分结构验证、规则验证和翻译验证 · 为小整数片段写出输入域与可见行为 · 用独立枚举寻找反例，沿验证方言把语义变成下一种 IR · 对照 poison、未定义行为、精化方向和建模遗漏 · 说明通过验证还依赖哪些假设</p>
+
+- 正文　[结构验证、规则证明与翻译验证](../../book/courses/mlir/research/questions.md)
+- 正文　[上界的可靠性与比较消除的充分条件](../../book/courses/mlir/research/bounds.md)
+- 正文　[把 Arith 运算降到 SMT 方言](../../book/courses/mlir/research/logic.md)
+- 正文　[poison、未定义行为与精化方向](../../book/courses/mlir/research/refinement.md)
+- 正文　[验证方言的可信范围与独立参照](../../book/courses/mlir/research/models.md)
 
 </details>
 
 <details id="chapter-mlir-68" class="outline-chapter" data-keys="">
-<summary><span>68</span><strong>在何处失去了一次优化机会</strong><small>可参阅</small></summary>
+<summary><span>68</span><strong>在何处失去了一次优化机会</strong><small>正文</small></summary>
 <p class="chapter-points">复现一个早降与保留结构的差异 · 用独立使用者、未知操作和反向依赖拆出拒绝原因 · 联合消融规则与表示 · 固定相同的转置语义和目标，改变布局策略 · 改变 IR 规模和编辑范围，测量编译时间、峰值内存与重算量 · 分开报告可证范围、编译代价与实际交付</p>
+
+- 正文　[用联合消融定位一次比较消除](../../book/courses/mlir/research/ablation.md)
+- 正文　[从传播事实区分分析缺口与改写缺口](../../book/courses/mlir/research/misses.md)
+- 正文　[调用、控制流与优化的反向依赖](../../book/courses/mlir/research/dependence.md)
+- 正文　[编译成本、峰值内存与重算范围](../../book/courses/mlir/research/cost.md)
+- 正文　[固定转置语义，测量布局选择的代价](../../book/courses/mlir/research/experiment.md)
 
 参阅　[Fusion 与计算重排](../../notes/compile/mlir/compiler/optimization/fusion.md) · [调度选择与性能解释](../../notes/compile/mlir/compiler/optimization/performance.md)
 
 </details>
 
 <details id="chapter-mlir-69" class="outline-chapter" data-keys="动态窗口">
-<summary><span>69</span><strong>独立设计一种可扩展的编译路径</strong><small>规划中</small></summary>
+<summary><span>69</span><strong>独立设计一种可扩展的编译路径</strong><small>正文</small></summary>
 <p class="chapter-points">从两类窗口调用者定义接口 · 选择现有操作或新语义，保留能观察错误的参照 · 给出一个此前没见过的使用者，报告扩展涉及哪些组件 · 向外部调用者交付可运行结果与拒绝条件 · 开放设计题</p>
+
+- 正文　[独立设计　让音频窗口支持两种调用者](../../book/courses/mlir/research/windows.md)
 
 </details>
 

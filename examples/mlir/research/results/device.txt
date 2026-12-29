@@ -1,0 +1,8 @@
+row conversions 0 shared 0 bytes ld.global 8 st.global 2
+normal conversions 1 shared 4096 bytes ld.global 2 st.global 2
+tt.load 1024 unique coordinates, (warp,lane) at (1,2) and (0,4) [(0, 16), (1, 0)]
+tt.store 1024 unique coordinates, (warp,lane) at (1,2) and (0,4) [(0, 8), (0, 1)]
+plain conversions 0 shared 0 bytes ld.global 8 st.global 8
+2.14.1+cu126 12.6 NVIDIA GeForce RTX 4060 Laptop GPU
+checked 0..32 columns, both kernels, 1024 elements each
+40 pairs of graph replays, 128 launches per graph, valid_cols=31

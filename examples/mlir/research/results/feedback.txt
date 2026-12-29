@@ -1,0 +1,8 @@
+first
+split final lhs=below rhs=any proved
+split final lhs=any rhs=any keep
+parallel final lhs=below rhs=any proved
+parallel final lhs=any rhs=any keep
+second
+split final lhs=below rhs=any proved
+parallel final lhs=any rhs=any keep
