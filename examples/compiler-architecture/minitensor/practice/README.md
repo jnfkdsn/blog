@@ -12,6 +12,8 @@ outline: [2, 3]
 
 [下载完整工程](https://jnfkdsn.github.io/blog/examples/labs/minitensor.zip) · [语言和环境](../README.md) · [基线的降低过程](../LOWERING.md)
 
+保留自己的工程版本。后续可在此基础上做[第二项实践，接入一种新来源](./FRONTEND.md)。
+
 ## 建立两份可以对照的工具
 
 先按工程入口构建 `runs/build/mt-opt`。保持 `LLVM` 和 `PATH` 的设置，从 `examples/compiler-architecture/minitensor` 运行。用单独目录构建待修版。

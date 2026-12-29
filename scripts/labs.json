@@ -1,7 +1,16 @@
 {
   "architecture": {
     "title": "AI 编译器架构与系统设计",
-    "include": ["compiler-architecture/boundaries"],
+    "include": ["compiler-architecture/boundaries", "compiler-architecture/representations"],
+    "entryTitle": "一次请求的系统边界",
+    "additionalEntries": [
+      {
+        "title": "分阶段求值、模型导入与表示对照",
+        "folder": "compiler-architecture/representations",
+        "command": "python3 axes.py",
+        "expect": "验证两种广播在 256 个方阵中的 44 个上恰好一致。另可分别运行 JAX、PyTorch 和 MLIR 对照。"
+      }
+    ],
     "command": "python3 observe.py",
     "expect": "对照两次舍入和一次舍入、写入前后两份结果的关系。另可分别用 PyTorch 和 TVM 重建一次请求。"
   },
@@ -9,7 +18,7 @@
     "title": "MiniTensor 综合工程",
     "include": ["compiler-architecture/minitensor"],
     "command": "python3 check.py",
-    "expect": "解释 pair 与 fork，核对两张图的返回顺序和手算结果。生成原生库还需 MLIR 20.1.8 开发环境。"
+    "expect": "解释 pair 与 fork，核对返回顺序和手算结果。接着用 python3 test_frontends.py 检查 Python 构图。生成原生库还需 MLIR 20.1.8 开发环境，导入框架模型选用 PyTorch 2.7.1 CPU。"
   },
   "traditional": {
     "title": "传统编译原理",

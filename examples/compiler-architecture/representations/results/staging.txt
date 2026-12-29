@@ -1,0 +1,31 @@
+0.7.2 cpu
+fixed trace ['static k']
+{ lambda ; a:i32[2]. let
+    b:i32[2] = mul a 3:i32[]
+    c:i32[2] = add b 1:i32[]
+  in (c,) }
+after lower+compile []
+two calls [[7, 10], [-5, -8]] events []
+dynamic trace ['traced k']
+{ lambda ; a:i32[2] b:i32[]. let
+    c:i32[2] = mul a b
+    d:i32[2] = add c 1:i32[]
+  in (d,) }
+after lower+compile []
+two calls [[7, 10], [9, 13]] events []
+Python if TracerBoolConversionError
+cond trace ['positive', 'otherwise']
+{ lambda ; a:i32[2]. let
+    b:i32[1] = slice[limit_indices=(1,) start_indices=(0,) strides=None] a
+    c:i32[] = squeeze[dimensions=(0,)] b
+    d:bool[] = gt c 0:i32[]
+    e:i32[] = convert_element_type[new_dtype=int32 weak_type=False] d
+    f:i32[2] = cond[
+      branches=(
+        { lambda ; g:i32[2]. let h:i32[2] = neg g in (h,) }
+        { lambda ; i:i32[2]. let j:i32[2] = add i 1:i32[] in (j,) }
+      )
+    ] e a
+  in (f,) }
+after lower+compile []
+two calls [[3, 4], [2, 3]] events []

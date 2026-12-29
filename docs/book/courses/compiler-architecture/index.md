@@ -1,7 +1,7 @@
 ---
 area: 语言与编译
 order: 32
-description: 从部署条件推导编译和运行时分工，在 PyTorch 和 TVM 中追踪一次调用。另可用 MiniTensor 从零构造张量编译器。
+description: 从部署条件推导系统分工，在 PyTorch、TVM、JAX 和 MLIR 中研究一次调用如何成为可复用的程序。另可用 MiniTensor 构造张量编译器。
 ---
 
 # AI 编译器架构与系统设计
@@ -16,11 +16,17 @@ description: 从部署条件推导编译和运行时分工，在 PyTorch 和 TVM
 
 只读正文可以完成全部推理。想亲手重现，打开[架构实验手册](../../../../examples/compiler-architecture/boundaries/README.md)，先看已经保存的图和执行记录，再任选一个系统运行。不需要 GPU。
 
+## 从源语言走到一份可复用的程序
+
+如果关心一次 Python 调用究竟生成了什么，从第 5 章的[分阶段求值](./language/stages.md)进入。沿[模型的图签名](./language/signature.md)找回参数与返回方式，再追一条[广播轴怎样进入机器指令](./language/levels.md)。第 8 章研究[算子分解的时机](./language/timing.md)，第 9 章把不同入口放在一起，论证[每个源值怎样在图中得到保留](./language/correspondence.md)。
+
+[表示对照实验](../../../../examples/compiler-architecture/representations/README.md)有三条可分别重现的路径。只用 Python 标准库也能检验为什么有些错误的广播会一直通过测试。
+
 ## 动手构造一套编译器
 
 [MiniTensor 综合工程](../../../../examples/compiler-architecture/minitensor/README.md)有自己的语言、解释器和交付接口。第一阶段从一份 MLIR 张量图生成可独立装载的 CPU 共享库。可以先用 Python 跑标量解释，再[从 SSA 追到原生入口](../../../../examples/compiler-architecture/minitensor/LOWERING.md)，最后尝试[排查一份有缺陷的降低实现](../../../../examples/compiler-architecture/minitensor/practice/README.md)。
 
-工程用到 [MLIR 的方言定义](../mlir/dialect/clamp.md)和[缓冲区与调用](../mlir/buffers/host.md)。可以从这里独立开始。正课里也会看到其他系统怎样解决相同的问题。
+[第二阶段](../../../../examples/compiler-architecture/minitensor/FRONTENDS.md)让 Python 内嵌语言和 PyTorch 导出模型共用上一个阶段的编译器，另有一项[独立前端实践](../../../../examples/compiler-architecture/minitensor/practice/FRONTEND.md)。工程用到 [MLIR 的方言定义](../mlir/dialect/clamp.md)和[缓冲区与调用](../mlir/buffers/host.md)。正课和工程可以分开学习。
 
 ## 阅读目录
 
@@ -55,5 +61,43 @@ description: 从部署条件推导编译和运行时分工，在 PyTorch 和 TVM
 - [第 4 章 · 2　沿 VM 寄存器追踪分配、写入与最后使用](./boundaries/slots.md)　从一次返回值的变化，找出乘积在哪里产生、谁还持有它，以及什么时候能清空引用。
 - [第 4 章 · 3　宿主直接调用与整图入口的责任分配](./boundaries/host.md)　在同一个 TVM 模块里绕过 main，手工分配三份数组，比较两个入口各自接受哪些请求。
 - [第 4 章 · 4　控制程序的编译与运行时观测边界](./boundaries/control.md)　沿 __vmtir__main 定位一次没有留下 VM 调用事件的矩阵乘，重建编译、加载、执行三者的关系。
+
+### 语言、表示与算子体系
+
+
+<!-- chapter 5 内嵌语言与分阶段求值 -->
+
+- [第 5 章 · 1　内嵌语言中的静态值、符号张量与运行时数据](./language/stages.md)　一段 Python 函数可以生成另一段程序。沿着两次展开的循环，分辨谁在做加法、谁在记录加法。
+- [第 5 章 · 2　显式构图、运算符重载与程序捕获](./language/capture.md)　比较一次符号加法与一次由编译器观察的宿主调用，确定构图接口对普通 Python 行为承担什么责任。
+- [第 5 章 · 3　从 JAX 的跟踪、降低与编译读出调用签名](./language/jax.md)　把同一个乘数分别作为静态整数和动态标量，逐层核对 jaxpr、StableHLO 和可执行对象留下的实参。
+- [第 5 章 · 4　数据依赖的分支与宿主副作用](./language/control.md)　沿一条布尔条件追到 stablehlo.case，分清跟踪两个分支、选择一个结果和保留一次外部观察。
+
+<!-- chapter 6 模型导入与源接口还原 -->
+
+- [第 6 章 · 1　torch.export 的图签名与参数绑定](./language/signature.md)　从只接收 x 的模块，恢复一份需要权重、偏置和输入的扁平图。
+- [第 6 章 · 2　从 ATen 重载到目标操作的适用条件](./language/overload.md)　两个节点都叫 aten.add.Tensor，只有一个符合按列加一次偏置的目标操作。
+- [第 6 章 · 3　扁平图的返回顺序与源语言的结果结构](./language/results.md)　比较四份导出程序，判断从哪份记录才能恢复一个张量、单元素元组、双元组和字典。
+- [第 6 章 · 4　重复引用、张量视图与状态写回](./language/state.md)　用一次写入区分三种相同读数，再看原地更新怎样从操作列表移到图签名。
+
+<!-- chapter 7 表示分层与信息保留 -->
+
+- [第 7 章 · 1　中间表示丢失了哪些信息](./language/erasure.md)　用两份变成同一记录的程序，判断哪些问题以后仍有可能准确回答。
+- [第 7 章 · 2　从索引映射到机器指令的广播轴](./language/levels.md)　沿同一处读取走过 Linalg、循环、地址和汇编，辨认每一层引入的决定。
+- [第 7 章 · 3　单一表示、分层降低与保留高层程序](./language/organization.md)　一个晚到的设备选择怎样影响表示的组织，三种架构分别要维护哪些关系。
+- [第 7 章 · 4　操作接口、来源追踪与验证的分工](./language/interfaces.md)　当一个源节点变成多个操作，怎样让通用算法查询语义，让诊断还能回到源程序。
+
+<!-- chapter 8 基础算子、领域操作与分解时机 -->
+
+- [第 8 章 · 1　基础算子的坐标语义与计算结构](./language/operators.md)　逐元素、广播、归约和收缩各自提供哪类推理能力，为什么一个 add 名称无法统领它们。
+- [第 8 章 · 2　线性层的领域语义与算子分解](./language/linear.md)　沿真实导出图把 linear 分解成转置、addmm 与偏置，区分分解带来的新表示和计算实际执行的方式。
+- [第 8 章 · 3　提前分解、延迟分解与整项委托](./language/timing.md)　同一个线性层交给不同后端时，哪些决定能提前做，哪些选择可能因此消失。
+- [第 8 章 · 4　融合区域的外部使用与多结果交付](./language/fusion.md)　从穿出区域的值推导库接口必须交付的结果，再计算三种实现实际增加了哪些读写。
+
+<!-- chapter 9 多前端之间的语义对应 -->
+
+- [第 9 章 · 1　线性层与显式矩阵乘的权重方向](./language/weights.md)　相同的系数怎样在两种入口间重新编号，谁来支付转置与权重准备的代价。
+- [第 9 章 · 2　行均值的广播轴与能区分错误的输入](./language/centering.md)　从两个都能通过检查的方阵程序，推导它们在哪些输入上会偶然相等，怎样构造更有效的检验。
+- [第 9 章 · 3　沿计算图证明前端翻译的正确性](./language/correspondence.md)　把一次源调用拆成参数绑定、图求值和结果恢复，用拓扑归纳定位一项翻译缺少的前提。
+- [第 9 章 · 4　多前端共用代码的条件与独立验证](./language/reuse.md)　让三类入口交给一份计算实现，区分图、调用包装、参数快照和数值保证各能复用到哪里。
 
 <!-- /chapters -->

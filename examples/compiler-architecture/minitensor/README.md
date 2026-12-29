@@ -12,6 +12,8 @@ outline: [2, 3]
 
 [下载 MiniTensor](https://jnfkdsn.github.io/blog/examples/labs/minitensor.zip) · [编译器内部](./LOWERING.md) · [独立实践](./practice/README.md) · [架构课](https://jnfkdsn.github.io/blog/book/courses/compiler-architecture/)
 
+已经能从图文件生成程序，可以直接进入[第二阶段的多前端接入](./FRONTENDS.md)。它接收 Python 构图函数和受限的 PyTorch 导出模型，仍然可以把输出的图文件拿回来单独编译。
+
 ## 不装编译器，先当一次调用者
 
 完整解压。在含 `examples` 的目录运行以下命令。用 Python 3.10 或更高版本的标准库即可。

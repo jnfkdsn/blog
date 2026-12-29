@@ -88,6 +88,13 @@ cd examples/compiler-architecture/boundaries
 python3 observe.py
 ```
 
+[表示对照](../compiler-architecture/representations/README.md)可以从标准库枚举开始，另有 JAX 的跟踪、PyTorch 的导出与 MLIR 的广播轴实验。
+
+```sh
+cd examples/compiler-architecture/representations
+python3 axes.py
+```
+
 [下载架构课实验包](https://jnfkdsn.github.io/blog/examples/labs/architecture.zip)
 
 <a id="minitensor"></a>
@@ -100,6 +107,8 @@ python3 observe.py
 cd examples/compiler-architecture/minitensor
 python3 check.py
 ```
+
+[第二阶段的多前端接入](../compiler-architecture/minitensor/FRONTENDS.md)从符号构图走到导出模型与一份共享库。可以接着[独立扩展一种新来源](../compiler-architecture/minitensor/practice/FRONTEND.md)。
 
 [下载 MiniTensor 综合工程](https://jnfkdsn.github.io/blog/examples/labs/minitensor.zip)
 

@@ -13,7 +13,7 @@ PASSES = ("--convert-scf-to-cf", "--convert-cf-to-llvm", "--convert-arith-to-llv
           "--finalize-memref-to-llvm", "--convert-func-to-llvm", "--reconcile-unrealized-casts")
 
 
-def compile_file(source, output, tool):
+def compile_file(source, output, tool, *, program=None):
     dest = Path(output).resolve()
     tool = Path(tool).resolve()
     if dest.exists():
@@ -36,6 +36,10 @@ def compile_file(source, output, tool):
                              ("lower", "loops.mlir")):
             invoke(tool, action, "source.mlir", save=name)
         graph = json.loads((path / "graph.json").read_text())
+        if program is not None:
+            if graph != program.graph:
+                raise ValueError("serialized MLIR and front-end graph differ")
+            (path / "call.json").write_text(json.dumps(program.schema, indent=2) + "\n")
         (path / "binding.inc").write_text(generate(graph))
         invoke("mlir-opt", "loops.mlir", *PASSES, "-o", "llvm.mlir")
         invoke("mlir-translate", "--mlir-to-llvmir", "llvm.mlir", "-o", "kernel.ll")

@@ -1,0 +1,49 @@
+{
+  "inputs": [
+    {
+      "slot": 0,
+      "name": "x",
+      "kind": "user",
+      "source": 0,
+      "shape": [
+        2,
+        3
+      ],
+      "transform": "identity"
+    },
+    {
+      "slot": 1,
+      "name": "p_weight",
+      "kind": "parameter",
+      "source": "weight",
+      "shape": [
+        3,
+        2
+      ],
+      "transform": "identity"
+    },
+    {
+      "slot": 2,
+      "name": "b_bias",
+      "kind": "buffer",
+      "source": "bias",
+      "shape": [
+        2
+      ],
+      "transform": "identity"
+    }
+  ],
+  "result": {
+    "kind": "tuple",
+    "keys": []
+  },
+  "returns": [
+    3,
+    5
+  ],
+  "origins": {
+    "v3": "mm / aten.mm.default",
+    "v4": "add / aten.add.Tensor",
+    "v5": "relu / aten.relu.default"
+  }
+}

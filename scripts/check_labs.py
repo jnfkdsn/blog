@@ -280,7 +280,12 @@ def main():
                 continue
             output = run(folder, *shlex.split(lab["command"]))
             require(all(s in output for s in expected[key]), key + ": " + output[:300])
-            if key == "traditional":
+            if key == "architecture":
+                require("same result 44 of 256" in run(folder.parent / "representations", "python3", "axes.py"),
+                        "broadcast axis counterexample")
+            elif key == "minitensor":
+                run(folder, "python3", "test_frontends.py")
+            elif key == "traditional":
                 traditional(folder, args.native)
                 require(not (folder / "workshop").exists() and not (folder.parent / "mlir").exists(),
                         "reference package includes unrelated projects")

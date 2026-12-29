@@ -2013,32 +2013,57 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-compiler-architecture-2" class="outline-topic"><span>语言、表示与算子体系</span><a href="#course-compiler-architecture">回到课首 ↑</a></p>
 
 <details id="chapter-compiler-architecture-5" class="outline-chapter" data-keys="嵌入式 dsl、python dsl">
-<summary><span>5</span><strong>内嵌语言与分阶段求值</strong><small>规划中</small></summary>
+<summary><span>5</span><strong>内嵌语言与分阶段求值</strong><small>正文</small></summary>
 <p class="chapter-points">静态参数、符号张量和运行时数据 · Python 构图与程序捕获 · JAX 的跟踪、降低和编译边界 · 依赖数据的控制流与宿主副作用</p>
+
+- 正文　[内嵌语言中的静态值、符号张量与运行时数据](../../book/courses/compiler-architecture/language/stages.md)
+- 正文　[显式构图、运算符重载与程序捕获](../../book/courses/compiler-architecture/language/capture.md)
+- 正文　[从 JAX 的跟踪、降低与编译读出调用签名](../../book/courses/compiler-architecture/language/jax.md)
+- 正文　[数据依赖的分支与宿主副作用](../../book/courses/compiler-architecture/language/control.md)
 
 </details>
 
 <details id="chapter-compiler-architecture-6" class="outline-chapter" data-keys="torch.export">
-<summary><span>6</span><strong>模型导入与源接口还原</strong><small>规划中</small></summary>
+<summary><span>6</span><strong>模型导入与源接口还原</strong><small>正文</small></summary>
 <p class="chapter-points">torch.export 的参数、缓冲区和用户实参 · 按重载和类型翻译 · 同一扁平图的元组与字典结果 · 重复引用、视图和状态更新的处理</p>
+
+- 正文　[torch.export 的图签名与参数绑定](../../book/courses/compiler-architecture/language/signature.md)
+- 正文　[从 ATen 重载到目标操作的适用条件](../../book/courses/compiler-architecture/language/overload.md)
+- 正文　[扁平图的返回顺序与源语言的结果结构](../../book/courses/compiler-architecture/language/results.md)
+- 正文　[重复引用、张量视图与状态写回](../../book/courses/compiler-architecture/language/state.md)
 
 </details>
 
 <details id="chapter-compiler-architecture-7" class="outline-chapter" data-keys="ir 分层">
-<summary><span>7</span><strong>表示分层与信息保留</strong><small>规划中</small></summary>
+<summary><span>7</span><strong>表示分层与信息保留</strong><small>正文</small></summary>
 <p class="chapter-points">单一表示持续改写、多层降低和保留高层程序 · 图、迭代域、存储、指令各能回答什么 · 操作接口、来源对应与不可逆的信息丢失</p>
+
+- 正文　[中间表示丢失了哪些信息](../../book/courses/compiler-architecture/language/erasure.md)
+- 正文　[从索引映射到机器指令的广播轴](../../book/courses/compiler-architecture/language/levels.md)
+- 正文　[单一表示、分层降低与保留高层程序](../../book/courses/compiler-architecture/language/organization.md)
+- 正文　[操作接口、来源追踪与验证的分工](../../book/courses/compiler-architecture/language/interfaces.md)
 
 </details>
 
 <details id="chapter-compiler-architecture-8" class="outline-chapter" data-keys="算子分解">
-<summary><span>8</span><strong>基础算子、领域操作与分解时机</strong><small>规划中</small></summary>
+<summary><span>8</span><strong>基础算子、领域操作与分解时机</strong><small>正文</small></summary>
 <p class="chapter-points">逐元素、广播、归约和收缩的语义 · 从线性层到矩阵乘与偏置 · 提前展开、延迟展开和整项委托 · 保留融合机会的条件</p>
+
+- 正文　[基础算子的坐标语义与计算结构](../../book/courses/compiler-architecture/language/operators.md)
+- 正文　[线性层的领域语义与算子分解](../../book/courses/compiler-architecture/language/linear.md)
+- 正文　[提前分解、延迟分解与整项委托](../../book/courses/compiler-architecture/language/timing.md)
+- 正文　[融合区域的外部使用与多结果交付](../../book/courses/compiler-architecture/language/fusion.md)
 
 </details>
 
 <details id="chapter-compiler-architecture-9" class="outline-chapter" data-keys="多前端">
-<summary><span>9</span><strong>多前端之间的语义对应</strong><small>规划中</small></summary>
+<summary><span>9</span><strong>多前端之间的语义对应</strong><small>正文</small></summary>
 <p class="chapter-points">对齐 nn.Linear 和显式矩阵乘的权重方向 · 从行均值的广播轴检查形状以外的语义 · 按拓扑序论证组合翻译 · 跨来源复用代码的条件</p>
+
+- 正文　[线性层与显式矩阵乘的权重方向](../../book/courses/compiler-architecture/language/weights.md)
+- 正文　[行均值的广播轴与能区分错误的输入](../../book/courses/compiler-architecture/language/centering.md)
+- 正文　[沿计算图证明前端翻译的正确性](../../book/courses/compiler-architecture/language/correspondence.md)
+- 正文　[多前端共用代码的条件与独立验证](../../book/courses/compiler-architecture/language/reuse.md)
 
 </details>
 

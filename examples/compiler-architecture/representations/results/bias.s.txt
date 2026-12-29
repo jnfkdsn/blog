@@ -1,0 +1,195 @@
+	.file	"LLVMDialectModule"
+	.text
+	.globl	row                             # -- Begin function row
+	.p2align	4
+	.type	row,@function
+row:                                    # @row
+	.cfi_startproc
+# %bb.0:
+	movq	64(%rsp), %rax
+	movq	24(%rsp), %rcx
+	xorl	%edx, %edx
+	xorl	%edi, %edi
+	jmp	.LBB0_1
+	.p2align	4
+.LBB0_5:                                #   in Loop: Header=BB0_1 Depth=1
+	incq	%rdi
+	addq	$8, %rdx
+.LBB0_1:                                # =>This Loop Header: Depth=1
+                                        #     Child Loop BB0_4 Depth 2
+	cmpq	$1, %rdi
+	jg	.LBB0_6
+# %bb.2:                                #   in Loop: Header=BB0_1 Depth=1
+	movq	%rdx, %r8
+	xorl	%r9d, %r9d
+	cmpq	$1, %r9
+	jg	.LBB0_5
+	.p2align	4
+.LBB0_4:                                #   Parent Loop BB0_1 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	movss	(%rsi,%r8), %xmm0               # xmm0 = mem[0],zero,zero,zero
+	addss	(%rcx,%rdi,4), %xmm0
+	movss	%xmm0, (%rax,%r8)
+	incq	%r9
+	addq	$4, %r8
+	cmpq	$1, %r9
+	jle	.LBB0_4
+	jmp	.LBB0_5
+.LBB0_6:
+	retq
+.Lfunc_end0:
+	.size	row, .Lfunc_end0-row
+	.cfi_endproc
+                                        # -- End function
+	.globl	_mlir_ciface_row                # -- Begin function _mlir_ciface_row
+	.p2align	4
+	.type	_mlir_ciface_row,@function
+_mlir_ciface_row:                       # @_mlir_ciface_row
+	.cfi_startproc
+# %bb.0:
+	pushq	%rax
+	.cfi_def_cfa_offset 16
+	movq	%rdx, %r11
+	movq	%rsi, %r10
+	movq	%rdi, %rax
+	movq	40(%rdi), %r9
+	movq	32(%rdi), %r8
+	movq	24(%rdi), %rcx
+	movq	16(%rdi), %rdx
+	movq	(%rdi), %rdi
+	movq	8(%rax), %rsi
+	subq	$8, %rsp
+	.cfi_adjust_cfa_offset 8
+	pushq	48(%r11)
+	.cfi_adjust_cfa_offset 8
+	pushq	40(%r11)
+	.cfi_adjust_cfa_offset 8
+	pushq	32(%r11)
+	.cfi_adjust_cfa_offset 8
+	pushq	24(%r11)
+	.cfi_adjust_cfa_offset 8
+	pushq	16(%r11)
+	.cfi_adjust_cfa_offset 8
+	pushq	8(%r11)
+	.cfi_adjust_cfa_offset 8
+	pushq	(%r11)
+	.cfi_adjust_cfa_offset 8
+	pushq	32(%r10)
+	.cfi_adjust_cfa_offset 8
+	pushq	24(%r10)
+	.cfi_adjust_cfa_offset 8
+	pushq	16(%r10)
+	.cfi_adjust_cfa_offset 8
+	pushq	8(%r10)
+	.cfi_adjust_cfa_offset 8
+	pushq	(%r10)
+	.cfi_adjust_cfa_offset 8
+	pushq	48(%rax)
+	.cfi_adjust_cfa_offset 8
+	callq	row@PLT
+	addq	$112, %rsp
+	.cfi_adjust_cfa_offset -112
+	popq	%rax
+	.cfi_def_cfa_offset 8
+	retq
+.Lfunc_end1:
+	.size	_mlir_ciface_row, .Lfunc_end1-_mlir_ciface_row
+	.cfi_endproc
+                                        # -- End function
+	.globl	column                          # -- Begin function column
+	.p2align	4
+	.type	column,@function
+column:                                 # @column
+	.cfi_startproc
+# %bb.0:
+	movq	64(%rsp), %rax
+	movq	24(%rsp), %rcx
+	xorl	%edx, %edx
+	xorl	%edi, %edi
+	jmp	.LBB2_1
+	.p2align	4
+.LBB2_5:                                #   in Loop: Header=BB2_1 Depth=1
+	incq	%rdi
+	addq	$8, %rdx
+.LBB2_1:                                # =>This Loop Header: Depth=1
+                                        #     Child Loop BB2_4 Depth 2
+	cmpq	$1, %rdi
+	jg	.LBB2_6
+# %bb.2:                                #   in Loop: Header=BB2_1 Depth=1
+	leaq	(%rsi,%rdx), %r8
+	leaq	(%rax,%rdx), %r9
+	xorl	%r10d, %r10d
+	cmpq	$1, %r10
+	jg	.LBB2_5
+	.p2align	4
+.LBB2_4:                                #   Parent Loop BB2_1 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	movss	(%r8,%r10,4), %xmm0             # xmm0 = mem[0],zero,zero,zero
+	addss	(%rcx,%r10,4), %xmm0
+	movss	%xmm0, (%r9,%r10,4)
+	incq	%r10
+	cmpq	$1, %r10
+	jle	.LBB2_4
+	jmp	.LBB2_5
+.LBB2_6:
+	retq
+.Lfunc_end2:
+	.size	column, .Lfunc_end2-column
+	.cfi_endproc
+                                        # -- End function
+	.globl	_mlir_ciface_column             # -- Begin function _mlir_ciface_column
+	.p2align	4
+	.type	_mlir_ciface_column,@function
+_mlir_ciface_column:                    # @_mlir_ciface_column
+	.cfi_startproc
+# %bb.0:
+	pushq	%rax
+	.cfi_def_cfa_offset 16
+	movq	%rdx, %r11
+	movq	%rsi, %r10
+	movq	%rdi, %rax
+	movq	40(%rdi), %r9
+	movq	32(%rdi), %r8
+	movq	24(%rdi), %rcx
+	movq	16(%rdi), %rdx
+	movq	(%rdi), %rdi
+	movq	8(%rax), %rsi
+	subq	$8, %rsp
+	.cfi_adjust_cfa_offset 8
+	pushq	48(%r11)
+	.cfi_adjust_cfa_offset 8
+	pushq	40(%r11)
+	.cfi_adjust_cfa_offset 8
+	pushq	32(%r11)
+	.cfi_adjust_cfa_offset 8
+	pushq	24(%r11)
+	.cfi_adjust_cfa_offset 8
+	pushq	16(%r11)
+	.cfi_adjust_cfa_offset 8
+	pushq	8(%r11)
+	.cfi_adjust_cfa_offset 8
+	pushq	(%r11)
+	.cfi_adjust_cfa_offset 8
+	pushq	32(%r10)
+	.cfi_adjust_cfa_offset 8
+	pushq	24(%r10)
+	.cfi_adjust_cfa_offset 8
+	pushq	16(%r10)
+	.cfi_adjust_cfa_offset 8
+	pushq	8(%r10)
+	.cfi_adjust_cfa_offset 8
+	pushq	(%r10)
+	.cfi_adjust_cfa_offset 8
+	pushq	48(%rax)
+	.cfi_adjust_cfa_offset 8
+	callq	column@PLT
+	addq	$112, %rsp
+	.cfi_adjust_cfa_offset -112
+	popq	%rax
+	.cfi_def_cfa_offset 8
+	retq
+.Lfunc_end3:
+	.size	_mlir_ciface_column, .Lfunc_end3-_mlir_ciface_column
+	.cfi_endproc
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits

@@ -1,0 +1,78 @@
+2.7.1+cpu
+pair TreeSpec(tuple, None, [*,
+  *])
+['aten.mm.default', 'aten.add.Tensor', 'aten.relu.default']
+[('USER_OUTPUT', 'mm', None), ('USER_OUTPUT', 'relu', None)]
+public input TreeSpec(tuple, None, [TreeSpec(tuple, None, [*]),
+  TreeSpec(dict, [], [])])
+[('PARAMETER', 'p_weight', 'weight'), ('BUFFER', 'b_bias', 'bias'), ('USER_INPUT', 'x', None)]
+def forward(self, p_weight, b_bias, x):
+    mm = torch.ops.aten.mm.default(x, p_weight);  x = p_weight = None
+    add = torch.ops.aten.add.Tensor(mm, b_bias);  b_bias = None
+    relu = torch.ops.aten.relu.default(add);  add = None
+    return (mm, relu)
+p_weight (3, 2) torch.float32 {}
+b_bias (2,) torch.float32 {}
+x (2, 3) torch.float32 {}
+mm (2, 2) torch.float32 {}
+add (2, 2) torch.float32 {}
+relu (2, 2) torch.float32 {}
+[[3.0, -16.0], [7.0, 2.0]] [[4.0, 0.0], [8.0, 4.0]]
+dict TreeSpec(dict, ['pre', 'post'], [*,
+  *])
+['aten.mm.default', 'aten.add.Tensor', 'aten.relu.default']
+[('USER_OUTPUT', 'mm', None), ('USER_OUTPUT', 'relu', None)]
+reverse TreeSpec(tuple, None, [*,
+  *])
+['aten.mm.default', 'aten.add.Tensor', 'aten.relu.default']
+[('USER_OUTPUT', 'relu', None), ('USER_OUTPUT', 'mm', None)]
+single *
+['aten.mm.default', 'aten.add.Tensor', 'aten.relu.default']
+[('USER_OUTPUT', 'relu', None)]
+one TreeSpec(tuple, None, [*])
+['aten.mm.default', 'aten.add.Tensor', 'aten.relu.default']
+[('USER_OUTPUT', 'relu', None)]
+twice TreeSpec(tuple, None, [*,
+  *])
+['aten.mm.default', 'aten.add.Tensor', 'aten.relu.default']
+[('USER_OUTPUT', 'mm', None), ('USER_OUTPUT', 'relu', None)]
+kwargs {'alpha': 2}
+[[5.0, 0.0], [9.0, 6.0]]
+repeat TreeSpec(tuple, None, [*,
+  *])
+['aten.mm.default', 'aten.add.Tensor', 'aten.relu.default']
+[('USER_OUTPUT', 'relu', None), ('USER_OUTPUT', 'relu', None)]
+same object True second[0,0] -91.0
+view TreeSpec(tuple, None, [*,
+  *])
+['aten.mm.default', 'aten.add.Tensor', 'aten.relu.default', 'aten.slice.Tensor', 'aten.slice.Tensor']
+[('USER_OUTPUT', 'relu', None), ('USER_OUTPUT', 'slice_2', None)]
+same object False second[0,0] -91.0
+clone TreeSpec(tuple, None, [*,
+  *])
+['aten.mm.default', 'aten.add.Tensor', 'aten.relu.default', 'aten.clone.default']
+[('USER_OUTPUT', 'relu', None), ('USER_OUTPUT', 'clone', None)]
+same object False second[0,0] 4.0
+write TreeSpec(tuple, None, [*,
+  *])
+['aten.mm.default', 'aten.add.Tensor', 'aten.relu.default', 'aten.add_.Tensor']
+[('USER_OUTPUT', 'mm', None), ('USER_OUTPUT', 'relu', None)]
+functionalized
+['aten.mm.default', 'aten.add.Tensor', 'aten.relu.default', 'aten.add.Tensor']
+[('BUFFER_MUTATION', 'add_1', 'bias'), ('USER_OUTPUT', 'mm', None), ('USER_OUTPUT', 'relu', None)]
+two calls Y [[4.0, 0.0], [8.0, 4.0]] [[5.0, 0.0], [9.0, 5.0]]
+pair dict same FX, different tree
+single one same FX, different tree
+def forward(self, p_fn_0_weight, p_fn_0_bias, input):
+    input_1 = input
+    linear = torch.ops.aten.linear.default(input_1, p_fn_0_weight, p_fn_0_bias);  input_1 = p_fn_0_weight = p_fn_0_bias = None
+    relu = torch.ops.aten.relu.default(linear);  linear = None
+    return (relu,)
+[[4.0, 0.0], [8.0, 4.0]]
+def forward(self, p_0_weight, p_0_bias, input):
+    input_1 = input
+    permute = torch.ops.aten.permute.default(p_0_weight, [1, 0]);  p_0_weight = None
+    addmm = torch.ops.aten.addmm.default(p_0_bias, input_1, permute);  p_0_bias = input_1 = permute = None
+    relu = torch.ops.aten.relu.default(addmm);  addmm = None
+    return (relu,)
+[[4.0, 0.0], [8.0, 4.0]]

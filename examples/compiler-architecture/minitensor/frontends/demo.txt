@@ -1,0 +1,9 @@
+DSL returns [3, 5] ([[3.0, -16.0], [7.0, 2.0]], [[4.0, 0.0], [8.0, 4.0]])
+torch 2.7.1+cpu CPU
+pair/model.so wrapper tuple slots ['x', 'p_weight', 'b_bias'] C [[3.0, -16.0], [7.0, 2.0]] Y [[4.0, 0.0], [8.0, 4.0]]
+bias[1] += 20, new Y [[4.0, 6.0], [8.0, 24.0]]
+pair/model.so wrapper dict slots ['x', 'p_weight', 'b_bias'] C [[3.0, -16.0], [7.0, 2.0]] Y [[4.0, 0.0], [8.0, 4.0]]
+bias[1] += 20, new Y [[4.0, 6.0], [8.0, 24.0]]
+linear prepared [{'name': '0.weight', 'shared': False, 'ns': 22455, 'copied_bytes': 24}] Y [[4.0, 0.0], [8.0, 4.0]]
+updated prepared [{'name': '0.weight', 'shared': False, 'ns': 7977, 'copied_bytes': 24}] Y [[5.0, 0.0], [12.0, 4.0]]
+earlier Y after overwrite [[4.0, 0.0], [8.0, 4.0]]

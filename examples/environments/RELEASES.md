@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-29 编译器架构与 MiniTensor
+
+分阶段求值用独立的 JAX 0.7.2 CPU 环境。模型导入沿用 PyTorch 2.7.1+cpu。广播轴对照与 MiniTensor 均使用 LLVM/MLIR 20.1.8，后者需开发库和构建工具。两个实验包都可以先用标准库运行。
+
 ## 2026-12-29 vLLM 推理引擎与编译实现第 1–4 章
 
 `vllm/read.py` 使用标准库复查单卡实测记录。重新采集使用独立的 `vllm-engine` 环境，V1 引擎、Model Runner V2、Qwen3-1.7B、eager。HTTP 对照使用 Uvicorn 的 h11 实现。本课的 vLLM 0.36.0 与前课 0.11.2 的执行记录分别保留。

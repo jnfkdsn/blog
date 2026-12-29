@@ -1,9 +1,12 @@
 [
   { "slug": "index", "title": "按课程选实验", "source": "labs/index.md" },
   { "slug": "architecture", "title": "一次请求的系统边界", "source": "compiler-architecture/boundaries/README.md", "pack": "architecture" },
+  { "slug": "architecture-ir", "title": "分阶段求值、模型导入与表示对照", "source": "compiler-architecture/representations/README.md", "pack": "architecture" },
   { "slug": "minitensor", "title": "MiniTensor · 从张量程序交付 CPU 共享库", "source": "compiler-architecture/minitensor/README.md", "pack": "minitensor" },
   { "slug": "mt-lowering", "title": "MiniTensor · 从一个 SSA 值到原生调用", "source": "compiler-architecture/minitensor/LOWERING.md", "pack": "minitensor" },
   { "slug": "mt-practice", "title": "MiniTensor 独立实践 · 定位一次错误编译", "source": "compiler-architecture/minitensor/practice/README.md", "pack": "minitensor" },
+  { "slug": "mt-frontends", "title": "MiniTensor · 把两种前端接到同一份原生库", "source": "compiler-architecture/minitensor/FRONTENDS.md", "pack": "minitensor" },
+  { "slug": "mt-import", "title": "MiniTensor 独立实践 · 为已有编译器接入一种新来源", "source": "compiler-architecture/minitensor/practice/FRONTEND.md", "pack": "minitensor" },
   { "slug": "traditional", "title": "教学编译器项目", "source": "traditional/workshop/labs/01-project.md", "pack": "workshop" },
   { "slug": "graph", "title": "从自己的控制流图到 SSA", "source": "traditional/workshop/labs/02-graph.md", "pack": "workshop" },
   { "slug": "delivery", "title": "从 SSA 到可以调用的目标文件", "source": "traditional/workshop/labs/03-delivery.md", "pack": "workshop" },

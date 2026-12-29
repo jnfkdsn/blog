@@ -1,8 +1,8 @@
 {
   "edition": "2026-12-29",
   "labs": {
-    "architecture": ["py310", "torch-cpu", "tvm"],
-    "minitensor": ["py310", "mlir-build", "native"],
+    "architecture": ["py310", "torch-cpu", "tvm", "jax-cpu", "mlir", "native"],
+    "minitensor": ["py310", "mlir-build", "native", "torch-cpu"],
     "traditional": ["py39", "native", "clang14", "mlir"],
     "workshop": ["py39", "native"],
     "semantics": ["py310"],
@@ -49,6 +49,11 @@
       "platform": "Linux x86_64",
       "tools": {"mlir-translate": "20.1.8", "llc": "20.1.8", "cmake": "3.22.1", "ninja": "1.10.1", "cc": "11.4.0", "c++": "11.4.0"},
       "llvm_files": ["lib/cmake/mlir/MLIRConfig.cmake", "lib/libmlir_c_runner_utils.so"]
+    },
+    "jax-cpu": {
+      "label": "Python 3.12 · JAX 0.7.2 CPU",
+      "python": "3.12",
+      "packages": {"jax": "0.7.2", "jaxlib": "0.7.2", "numpy": "2.2.6"}
     },
     "torch-cpu": {
       "label": "Python 3.12 · PyTorch 2.7.1 CPU",

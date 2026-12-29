@@ -1,0 +1,49 @@
+{
+  "inputs": [
+    {
+      "slot": 0,
+      "name": "x",
+      "kind": "user",
+      "source": 0,
+      "shape": [
+        2,
+        3
+      ],
+      "transform": "identity"
+    },
+    {
+      "slot": 1,
+      "name": "w",
+      "kind": "user",
+      "source": 1,
+      "shape": [
+        3,
+        2
+      ],
+      "transform": "identity"
+    },
+    {
+      "slot": 2,
+      "name": "b",
+      "kind": "user",
+      "source": 2,
+      "shape": [
+        2
+      ],
+      "transform": "identity"
+    }
+  ],
+  "result": {
+    "kind": "tuple",
+    "keys": []
+  },
+  "returns": [
+    3,
+    5
+  ],
+  "origins": {
+    "v3": "demo_frontends.py:15",
+    "v4": "demo_frontends.py:16",
+    "v5": "demo_frontends.py:16"
+  }
+}

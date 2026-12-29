@@ -1,0 +1,48 @@
+{
+  "inputs": [
+    {
+      "slot": 0,
+      "name": "input",
+      "kind": "user",
+      "source": 0,
+      "shape": [
+        2,
+        3
+      ],
+      "transform": "identity"
+    },
+    {
+      "slot": 1,
+      "name": "p_fn_0_weight",
+      "kind": "parameter",
+      "source": "0.weight",
+      "shape": [
+        2,
+        3
+      ],
+      "transform": "transpose"
+    },
+    {
+      "slot": 2,
+      "name": "p_fn_0_bias",
+      "kind": "parameter",
+      "source": "0.bias",
+      "shape": [
+        2
+      ],
+      "transform": "identity"
+    }
+  ],
+  "result": {
+    "kind": "tensor",
+    "keys": []
+  },
+  "returns": [
+    5
+  ],
+  "origins": {
+    "v3": "linear / aten.linear.default",
+    "v4": "linear / aten.linear.default",
+    "v5": "relu / aten.relu.default"
+  }
+}
