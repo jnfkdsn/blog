@@ -123,9 +123,12 @@ def memory(root, delta):
             "剩余",
             allowed,
         )
-        for mb in ([0, delta] if delta else [0]):
+
+        def price(n):
+            return physical(n, rec["strides"], rec["granule"])
+
+        for mb in [0, delta] if delta else [0]:
             budget = max(0, allowed + mb * (1 << 20))
-            price = lambda n: physical(n, rec["strides"], rec["granule"])
             n = min(budget // BLOCK, rec["capacity"])
             while n and price(n) > budget:
                 n -= 1
@@ -249,6 +252,186 @@ def packed(root):
                 )
 
 
+def require(ok, why):
+    if not ok:
+        raise ValueError(f"断连与重试复查失败，{why}")
+
+
+def cancellation(front, core, cut, retry):
+    """Cross the process boundary by internal ID, never by log index or slot."""
+    old, new = cut["uid"], retry["uid"]
+    require(old != new and cut["key"] == retry["key"], "应当是同一外部名下的两次提交")
+    sent = [e["i"] for e in select(front, "sending_abort") if old in e["uids"]]
+    returned = [e["i"] for e in select(front, "abort_return") if old in e["uids"]]
+    require(
+        sent and returned and cut["i"] < sent[0] < returned[0] < retry["i"],
+        "未见首次提交、发送撤销、发送返回、重试的完整顺序",
+    )
+    lines = [e["i"] for e in select(front, "sse") if e["case"] == "cut"]
+    disconnected = [
+        e["i"] for e in select(front, "http_disconnect") if e["case"] == "cut"
+    ]
+    require(
+        lines
+        and disconnected
+        and cut["i"] < lines[0] <= lines[-1] < disconnected[0] < sent[0],
+        "需要看到首次交付、断连和撤销，旧流断开后不得继续交付",
+    )
+
+    # A processed message can be a duplicate. Find the actual removal.
+    cancels = [e for e in select(core, "cancel") if old in e["uids"]]
+    removed = [
+        e for e in cancels if old in e["before"]["active"] and old not in e["active"]
+    ]
+    require(len(removed) == 1, "需要观察到一次旧请求从核心活动集合移除")
+    cancel = removed[0]
+    for e in cancels:
+        print(
+            e["i"], "撤销旧请求", e["before"]["free"], "→", e["free"], "槽", e["slots"]
+        )
+        if e["i"] > cancel["i"]:
+            require(
+                old not in e["active"] and e["free"] == e["before"]["free"],
+                "重复撤销改变了空闲块数或恢复了旧请求",
+            )
+    print("撤销时空闲块增量", cancel["free"] - cancel["before"]["free"])
+
+    return cancel
+
+
+def confirmations(core, old, new, cancel):
+    """A result may be empty. It must still close the original decision."""
+    ids = {old, new}
+    # Only the scheduled event records which requests belong to a decision.
+    scheduled = [e["seq"] for e in select(core, "scheduled")]
+    require(scheduled == list(range(1, len(scheduled) + 1)), "调度决定号缺失或重复")
+    tracked = {
+        e["seq"] for e in select(core, "scheduled") if ids.intersection(e["counts"])
+    }
+    pending, submitted, finished = {}, set(), set()
+    late = []
+    for e in core:
+        kind, seq = e["event"], e.get("seq")
+        if kind == "scheduled" and seq in tracked:
+            require(seq not in pending and seq not in finished, f"决定 {seq} 重复安排")
+            require(
+                old not in e["counts"] or e["i"] < cancel["i"], "移除后仍安排旧请求"
+            )
+            pending[seq] = set(e["counts"])
+        elif kind == "submit" and seq in tracked:
+            require(seq in pending, f"决定 {seq} 没有等待提交的安排")
+            require(seq not in submitted, f"决定 {seq} 重复提交")
+            submitted.add(seq)
+        elif kind == "confirmed":
+            owners = {item[0] for item in e["items"]}
+            require(seq not in finished, f"决定 {seq} 重复确认")
+            if seq not in pending:
+                require(not owners.intersection(ids), f"决定 {seq} 含无来源的输出")
+                continue
+            require(seq in submitted, f"决定 {seq} 未提交就确认")
+            batch = pending.pop(seq)
+            require(owners <= batch, f"决定 {seq} 把输出交给批外请求")
+            if old in batch and e["i"] > cancel["i"]:
+                require(old not in owners, f"决定 {seq} 在撤销后仍为旧请求确认输出")
+                late.append(e)
+            finished.add(seq)
+            print(e["i"], "确认", seq, e["items"], "槽", e["slots"])
+    require(not pending, f"缺少决定 {sorted(pending)} 的确认，空结果也应记录")
+
+    return late
+
+
+def delivery(front, core, old, retry, reopen):
+    new = retry["uid"]
+
+    def items(rows, event, uid):
+        return [x for r in select(rows, event) for x in r["items"] if x[0] == uid]
+
+    # A packet sent before removal may still arrive after the front end closed.
+    seen = items(front, "received", old)
+    require(
+        seen and seen == items(core, "confirmed", old)[: len(seen)],
+        "旧流收到的词元与撤销前的确认不符",
+    )
+    reply = items(core, "confirmed", new)
+    require(
+        reply and reply == items(front, "received", new),
+        "未见重试输出，或确认与前端收到的编号、词元和结束原因不一致",
+    )
+    tokens = [token for _, part, _ in reply for token in part]
+    require(tokens and reply[-1][2] in ("length", "stop"), "重试缺少词元或终止原因")
+    if reply[-1][2] == "length":
+        require(len(tokens) == retry["limit"], "重试长度与生成上限不符")
+    lines = [e for e in select(front, "sse") if e["case"] == "retry"]
+    done = [e for e in select(front, "http_done") if e["case"] == "retry"]
+    require(
+        lines
+        and len(done) == 1
+        and retry["i"] < lines[0]["i"] <= lines[-1]["i"] < done[0]["i"]
+        and all(line["key"] + "-0" == retry["key"] for line in lines)
+        and all(line["reason"] is None for line in lines[:-1])
+        and lines[-1]["reason"] == reply[-1][2],
+        "重试流未完整交付",
+    )
+    print("重试", new, tokens, reply[-1][2])
+
+    # The companion DELTA run uses the same prompt. Compare the decoded
+    # string only when the model actually selected the same sequence.
+    require(
+        reopen["ids"] == retry["ids"] and reopen["kind"] == "DELTA",
+        "重试文本参照的输入或返回方式错误",
+    )
+    reference = [e for e in select(front, "yield") if e["case"] == "reopen"]
+    require(reference and reference[-1]["finished"], "缺少完整的重开输出参照")
+    parts = [e["choices"][0] for e in reference]
+    generated = [token for part in parts for token in part["ids"]]
+    require(
+        generated
+        == [
+            token
+            for _, ids, _ in items(front, "received", reopen["uid"])
+            for token in ids
+        ],
+        "重开参照的输出编号不完整",
+    )
+    if generated != tokens:
+        print("重试与重开参照的生成编号不同，未用该参照验证 HTTP 文本。")
+        return
+    text = "".join(line["text"] for line in lines)
+    require(
+        text == "".join(part["text"] for part in parts),
+        "重试的 HTTP 文本与相同编号的重开输出不符",
+    )
+    print("重试文本与重开输出相同", repr(text))
+
+
+def check_retry(front, core, cut, retry, reopen):
+    old, new = cut["uid"], retry["uid"]
+    cancel = cancellation(front, core, cut, retry)
+    late = confirmations(core, old, new, cancel)
+    delivery(front, core, old, retry, reopen)
+
+    # A different valid interleaving may never expose early reuse.
+    slot = cancel["before"]["slots"].get(old)
+    reuse = next(
+        (
+            e
+            for e in select(core, "runner_return")
+            if e["i"] > cancel["i"]
+            and new in e["counts"]
+            and slot is not None
+            and e["slots"].get(new) == slot
+        ),
+        None,
+    )
+    overlap = [e["seq"] for e in late if reuse and reuse["i"] < e["i"]]
+    print("撤销后确认的旧决定", [e["seq"] for e in late])
+    if overlap:
+        print("观察到槽位提前复用", slot, "事件", reuse["i"], "早于旧决定确认", overlap)
+    else:
+        print("本次未观察到槽位提前复用，不能用它证明重试先于旧决定确认。")
+
+
 def streams(root):
     front = events(root, "stream")
     core = events(root, "stream", "core")
@@ -257,7 +440,7 @@ def streams(root):
         if r["event"] == "begin":
             case = r["case"]
         elif r["event"] == "send":
-            labels[case] = r["uid"]
+            labels[case] = r
             print(case, r["uid"], r["kind"])
         elif r["event"] == "yield":
             y = r["choices"][0]
@@ -276,43 +459,7 @@ def streams(root):
                 r.get("case", ""),
                 repr(r.get("text", r.get("uids"))),
             )
-    old, new = labels["cut"], labels["retry"]
-    assert old != new and old in {
-        u for r in select(front, "sending_abort") for u in r["uids"]
-    }
-    assert any(r["event"] == "http_done" and r["case"] == "retry" for r in front)
-    # Follow the original internal ID, including confirmations of earlier work.
-    confirmed = [item for r in select(core, "confirmed") for item in r["items"]]
-    received = [item for r in select(front, "received") for item in r["items"]]
-    assert [x for x in confirmed if x[0] == new] == [x for x in received if x[0] == new]
-    decisions = set()
-    cancelled = False
-    for r in core:
-        kind = r["event"]
-        if kind == "scheduled" and {old, new}.intersection(r["counts"]):
-            decisions.add(r["seq"])
-        if kind == "confirmed" and cancelled:
-            assert all(uid != old for uid, _, _ in r["items"])
-        if kind == "cancel" and old in r["uids"]:
-            cancelled = True
-            print(
-                r["i"],
-                "撤销旧请求",
-                r["before"]["free"],
-                "→",
-                r["free"],
-                "槽",
-                r["slots"],
-            )
-        if kind in ("confirmed", "scheduled") and r["seq"] in decisions:
-            print(
-                r["i"],
-                kind,
-                r["seq"],
-                r.get("items", r.get("counts")),
-                "槽",
-                r["slots"],
-            )
+    check_retry(front, core, labels["cut"], labels["retry"], labels["reopen"])
 
 
 if __name__ == "__main__":

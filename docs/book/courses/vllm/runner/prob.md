@@ -34,10 +34,10 @@ import Distribution from './Distribution.vue'
 
 第二次生成时，B 选中 1637，处理后支持集只剩它自己。于是处理后对数概率为 0，原始值约为 $-0.000302$。在评估模型给一段文字的似然时，若把这种 0 解释成“模型本来就确信概率为一”，会把采样约束混入模型评价。
 
-完整链路里还可能有其他约束。[处理器顺序](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/sample/sampler.py#L66-L82)先放入偏置、惩罚、禁词等，随后还有强制约束、温度、最小概率以及 [Top-k、Top-p 过滤](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/sample/sampler.py#L298-L364)。例如分数为 4，先加 2 再对正分数除以重复惩罚 2，结果是 3。交换顺序就得到 4。若在进入采样器前执行器已经[应用语法掩码](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/model_runner.py#L1821-L1840)，采样器眼中的原始输入也已经受限。本次没有这种掩码。
+完整链路里还可能有其他约束。[处理器顺序](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/sample/sampler.py#L66-L82)先放入偏置、惩罚、禁词等，随后还有强制约束、温度、最小概率以及 [Top-k、Top-p 过滤](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/sample/sampler.py#L298-L364)。例如分数为 4，先加 2 再对正分数除以重复惩罚 2，结果是 3。交换顺序就得到 4。若模型运行器在进入采样器前已经[应用语法掩码](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/model_runner.py#L1821-L1840)，采样器眼中的原始输入也已经受限。本次没有这种掩码。
 
 ## 提示词分数为什么要另找一批行
 
-要给 B 的最后一个提示词元计分，用的是它**前一行**的分布。要为 B 生成第一个新词元，用的是提示的最后一行。执行器在 [sample_tokens](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/model_runner.py#L2394-L2444) 中分别调用采样和提示评分，后者拿的是主干隐藏状态和词表投影函数，可以访问选行之前的输入位置。
+要给 B 的最后一个提示词元计分，用的是它**前一行**的分布。要为 B 生成第一个新词元，用的是提示的最后一行。模型运行器在 [sample_tokens](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/model_runner.py#L2394-L2444) 中分别调用采样和提示评分，后者拿的是主干隐藏状态和词表投影函数，可以访问选行之前的输入位置。
 
 [第 8 章](../schedule/projection.md)的提示评分要跨分块收集，目标编号在输入中已经确定。本章生成评分先决定目标编号，再返回相应分数。两者都能得到对数概率，检查时必须同时写清位置、目标编号和所用分布。

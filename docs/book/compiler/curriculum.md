@@ -8234,7 +8234,7 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 - 正文　[文本续写和聊天消息怎样变成引擎输入](../../book/courses/vllm/entry/render.md)
 - 正文　[一次请求生成多份结果，父子编号怎样对应](../../book/courses/vllm/entry/identity.md)
 - 正文　[从同进程调用到跨进程消息，谁在驱动引擎](../../book/courses/vllm/entry/ipc.md)
-- 正文　[同一组请求为何会组成不同批次](../../book/courses/vllm/entry/advance.md)
+- 正文　[进程边界与异步调度怎样改变请求分批](../../book/courses/vllm/entry/advance.md)
 
 </details>
 
@@ -8308,11 +8308,11 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 <details id="chapter-vllm-10" class="outline-chapter" data-keys="gpu model runner">
 <summary><span>10</span><strong>请求状态槽与 Model Runner V2 的批次重建</strong><small>正文</small></summary>
-<p class="chapter-points">持久状态与当轮行号 · 增量消息怎样更新状态 · 结束请求、释放槽和重新分配 · 两代执行器如何处理同一批变动</p>
+<p class="chapter-points">持久状态与当轮行号 · 增量消息怎样更新状态 · 结束请求、释放槽和重新分配 · 两代模型运行器如何处理同一批变动</p>
 
 - 正文　[请求恢复时，Model Runner V2 要重建哪些状态](../../book/courses/vllm/runner/state.md)
 - 正文　[新请求、增量与抢占怎样更新设备状态](../../book/courses/vllm/runner/update.md)
-- 正文　[两代 GPU 执行器的批次更新与空位复用](../../book/courses/vllm/runner/versions.md)
+- 正文　[两代 GPU Model Runner 怎样更新批次与复用空位](../../book/courses/vllm/runner/versions.md)
 
 </details>
 
@@ -8329,9 +8329,9 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 <details id="chapter-vllm-12" class="outline-chapter" data-keys="">
 <summary><span>12</span><strong>Qwen3 的权重映射与一层真实前向</strong><small>正文</small></summary>
-<p class="chapter-points">从配置到模型类 · 融合权重和分片加载 · 输入嵌入、注意力与前馈残差 · 中间张量与末行投影验证</p>
+<p class="chapter-points">从注意力头反查融合权重和并行分片 · 输入嵌入、注意力与前馈残差 · 中间张量与末行投影验证</p>
 
-- 正文　[从 Qwen3 的配置与权重文件到融合投影](../../book/courses/vllm/runner/weights.md)
+- 正文　[Qwen3 的权重怎样映射到融合投影与并行分片](../../book/courses/vllm/runner/weights.md)
 - 正文　[首层注意力怎样生成、写入和再次读取 Qwen3 的键值](../../book/courses/vllm/runner/head.md)
 - 正文　[Qwen3 的残差为何在下一次归一化时才相加](../../book/courses/vllm/runner/residual.md)
 - 正文　[末层隐藏状态如何变成 151936 个词表分数](../../book/courses/vllm/runner/vocab.md)
@@ -8361,10 +8361,10 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 <details id="chapter-vllm-15" class="outline-chapter" data-keys="">
 <summary><span>15</span><strong>批次变化、浮点误差与生成可复现性</strong><small>正文</small></summary>
-<p class="chapter-points">更换同行请求时应保持什么 · 位置与历史的逐项核对 · 近似并列的分数与舍入翻转 · 区分随机源、行错配和数值差异</p>
+<p class="chapter-points">更换同行请求时应保持什么 · 位置与历史的逐项核对 · 全词表对照与总变差的精度 · 近似并列的分数与舍入翻转 · 区分随机源、行错配和数值差异</p>
 
 - 正文　[同一条请求换一批邻居，哪些结果应当保持不变](../../book/courses/vllm/runner/neighbors.md)
-- 正文　[把混批和提示计分的首处差异定位到降维投影](../../book/courses/vllm/runner/isolate.md)
+- 正文　[从批次形状追踪 Qwen3 首层降维投影的数值差异](../../book/courses/vllm/runner/isolate.md)
 - 正文　[分数只差一点，贪心生成为何会走向不同的续写](../../book/courses/vllm/runner/flip.md)
 - 阶段实践三　[核对一次槽位复用后的混批预测与回传](../../book/courses/vllm/runner/practice.md)
 
@@ -8374,7 +8374,7 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 <details id="chapter-vllm-16" class="outline-chapter" data-keys="async scheduling">
 <summary><span>16</span><strong>异步调度与批次队列</strong><small>规划中</small></summary>
-<p class="chapter-points">step 与 step_with_batch_queue · 提交、排队与旧批确认 · 进程布局和调度方式的交叉对照 · 空返回与零行维护</p>
+<p class="chapter-points">完整引擎中的状态归属图 · step 与 step_with_batch_queue · 提交、排队与旧批确认 · 进程布局和调度方式的交叉对照 · 空返回与零行维护</p>
 
 </details>
 
@@ -8392,7 +8392,7 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 <details id="chapter-vllm-19" class="outline-chapter" data-keys="">
 <summary><span>19</span><strong>进程退出、超时与请求失败的传播</strong><small>规划中</small></summary>
-<p class="chapter-points">请求协程与核心进程的存活关系 · 从 Worker 异常到前端通知 · 在途任务清理与关闭 · 一条请求的跨进程因果顺序</p>
+<p class="chapter-points">请求协程与核心进程的存活关系 · 从 Worker 异常到前端通知 · 在途任务清理与关闭 · 一条请求的跨进程因果顺序 · 独立实践，局部源码修改与回归测试</p>
 
 </details>
 
@@ -8634,7 +8634,7 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 <details id="chapter-vllm-56" class="outline-chapter" data-keys="">
 <summary><span>56</span><strong>vLLM Ascend 的平台插件与执行替换</strong><small>规划中</small></summary>
-<p class="chapter-points">宿主与插件兼容版本 · 设备探测、Worker 与模型执行器 · NPU 图执行和注意力实现 · 平台验证条件</p>
+<p class="chapter-points">宿主与插件兼容版本 · 设备探测、Worker 与模型运行器 · NPU 图执行和注意力实现 · 平台验证条件</p>
 
 </details>
 

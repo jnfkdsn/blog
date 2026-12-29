@@ -9,11 +9,11 @@ pageClass: compact-tables
 import Holes from './Holes.vue'
 </script>
 
-# 两代 GPU 执行器的批次更新与空位复用
+# 两代 GPU Model Runner 怎样更新批次与复用空位
 
 设 A、B、C 同时在执行。下一轮 A 结束，只剩 B 和 C。设备计算只需要紧凑的两段输入，但 A 留下的空位该怎么处理？
 
-vLLM 前后两代 GPU 执行器对“哪张表应当紧凑”作了不同选择。这也解释了为什么沿着前课的 `input_batch.req_id_to_index` 寻找当前请求状态，会在新版源码中找错位置。两次讨论的引擎都叫 V1。这里比较的是引擎内部执行模型的两代实现。
+vLLM 的两代 GPU Model Runner 对“哪张表应当紧凑”作了不同选择。这也解释了为什么沿着前课的 `input_batch.req_id_to_index` 寻找当前请求状态，会在新版源码中找错位置。两次讨论的引擎都叫 V1。这里比较的是引擎内部执行模型的两代实现。
 
 ## 持久批次怎样从尾部补空位
 

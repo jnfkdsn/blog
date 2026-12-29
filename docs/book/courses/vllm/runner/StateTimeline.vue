@@ -17,7 +17,7 @@ const q=computed(()=>data[i.value])
 <div class="track"><span class="label">可用历史 {{q[1]}} 项</span><span class="focus">本轮 {{q[4]}} 行</span>尚余 {{q[3]-q[1]-q[4]}} 行</div>
 <div class="box space">位置 {{q[1]}} · {{i<2?'读提示中的编号 '+(500+q[1]):i===4?'重新登记的第 129 项，编号 198':'读上轮采样的编号 '+(i===5?220:16)}}</div>
 </template>
-<div v-else class="box space">Q 仍有 129 项已知编号。{{i===2?'抢占后它已经没有执行器状态槽。':'本轮尚无足够的页恢复计算。'}}</div>
+<div v-else class="box space">Q 仍有 129 项已知编号。{{i===2?'抢占后它已经没有常驻状态槽。':'本轮尚无足够的页恢复计算。'}}</div>
 </div>
 <figcaption>第 9 章的 P、Q，按本轮消息处理后的状态显示。条带只画 Q，单行适当放宽。被抢占期间已知编号仍由核心保留。</figcaption>
 </figure>

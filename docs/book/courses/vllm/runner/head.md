@@ -15,7 +15,7 @@ import Head from './Head.vue'
 
 ## 模型只收到词元和位置，注意力到哪里找块表
 
-在这条纯文本单卡路径，执行器把[模型输入](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/model_runner.py#L2201-L2210)和注意力需要的上下文分开传递。词元编号和位置作为参数给模型。块表、有效长度等交给[元数据构造路径](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/model_runner.py#L2140-L2166)，执行器在[调用模型的作用域内](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/model_runner.py#L2257-L2289)设置前向上下文，其中还有按层名组织的写槽。
+在这条纯文本单卡路径，模型运行器把[模型输入](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/model_runner.py#L2201-L2210)和注意力需要的上下文分开传递。词元编号和位置作为参数给模型。块表、有效长度等交给[元数据构造路径](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/model_runner.py#L2140-L2166)，模型运行器在[调用模型的作用域内](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/model_runner.py#L2257-L2289)设置前向上下文，其中还有按层名组织的写槽。
 
 因此阅读模型代码时，可以沿两条线追踪同一行。嵌入、归一化和线性层只操作当前行的向量。到了注意力，通用层借助层名取回这一批的元数据和本层缓存，分段边界才真正参与跨位置计算。下一层仍然使用这份批次边界，键值换成下一层自己的内容。
 

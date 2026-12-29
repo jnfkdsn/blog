@@ -51,11 +51,11 @@ print(list(answer.token_ids), repr(answer.text), answer.finish_reason)
 
 | 接下来要做的事 | 需要哪些信息 | 在这条路径上到哪里找 |
 |---|---|---|
-| 拼出可返回的文字 | 输出过的词元、反分词进度、返回方式 | 前端的 `RequestState` |
+| 拼出可返回的文字 | 输出过的词元、反分词进度、返回方式 | 前端的 [`RequestState`](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/engine/output_processor.py#L185-L241) |
 | 判断还应不应该继续 | 请求长度、已接受的输出、剩余限制 | 核心的 `Request` 和调度器 |
-| 执行下一次模型调用 | 新输入编号、所在位置、旧的键和值 | Runner 的请求状态和设备上的 KV Cache |
+| 执行下一次模型调用 | 新输入编号、所在位置、旧的键和值 | Runner 的 [`RequestState`](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/states.py#L9-L79) 和设备上的 KV Cache |
 
-三份状态允许各自按照下一项工作选择表示方式。例如设备可以直接保留刚选出的整数，前端则需要保留字符串中还不适合发送的部分。它们之间靠请求编号和位置建立对应。后面会看到，连“这条请求已经结束”也得说明是在哪一处观察的。
+表中两个 `RequestState` 恰好同名。前端为每条请求单独登记一份，模型运行器用一张表管理多条请求。三处各自按照下一项工作选择表示方式。例如设备可以直接保留刚选出的整数，前端则需要保留字符串中还不适合发送的部分。它们之间靠请求编号和位置建立对应。后面会看到，连“这条请求已经结束”也得说明是在哪一处观察的。
 
 ## 同一套核心怎样支持在线服务
 

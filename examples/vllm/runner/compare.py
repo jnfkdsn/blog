@@ -3,6 +3,19 @@
 import torch
 from schedule.observe import wrap
 
+# Compare each condition directly to the specified earlier run, before sampling.
+PAIRS = {
+    "n15": "solo",
+    "n16": "n15",
+    "changed": "n16",
+    "split": "n16",
+    "first": "equal",
+    "again": "n15",
+    "common16": "common15",
+    "common63": "common15",
+    "long63": "n15",
+}
+
 
 def distribution(x, y):
     a, b = x.float(), y.float()
@@ -134,6 +147,7 @@ class Compare:
                 maxima=delta.amax(1).tolist(),
                 changed=delta.ne(0).sum(1).tolist(),
             )
+            self.compare_pair(key, z, history)
         self.t.emit(
             "comparison",
             name=self.tag,
@@ -160,26 +174,84 @@ class Compare:
                 values[f"{n}@{start}"] = distance(y, result)[:2]
         self.t.emit("isolated", name=self.tag, source_rows=len(x), errors=values)
 
+    def compare_pair(self, phase, z, history):
+        if self.tag in PAIRS.values():
+            # The hooks and gather already made copies. Keep both phases separate.
+            self.saves[self.tag, phase] = self.keep, z, history
+        left = PAIRS.get(self.tag)
+        if left is None:
+            return
+        ref, v, kv = self.saves[left, phase]
+        assert ref.keys() == self.keep.keys() and kv.shape == history.shape
+        self.t.emit(
+            "pair",
+            names=[left, self.tag],
+            phase=phase,
+            stages={k: distance(ref[k], self.keep[k])[0] for k in ref},
+            kv=(kv.float() - history.float()).abs().flatten(1).amax(1).tolist(),
+            columns=int(v.ne(z).sum()),
+            **distribution(v, z),
+        )
+
+    def projection(self, hidden, z):
+        # Project the very same final hidden row, first alone, then with a
+        # zero row on either side. Bypass the observer for production calls.
+        single = self.base["first"][1]
+        col = int((single.float() - z.float()).abs().argmax())
+
+        # FP32 can lose the change of the softmax denominator. Measure both
+        # signs separately, and let the reader recompute in the logit domain.
+        def mass(dtype):
+            a, b = (v.to(dtype).softmax(-1) for v in (single, z))
+            delta = a.double() - b.double()
+            return dict(
+                positive=float(delta.clamp_min(0).sum()),
+                negative=float((-delta).clamp_min(0).sum()),
+                tv=float(delta.abs().sum() / 2),
+                at_column=[float(a[col]), float(b[col])],
+            )
+
+        different = single.ne(z)
+        anchor = float(torch.maximum(single.max(), z.max()))
+        columns = different.nonzero().flatten()
+        # All unchanged columns can be grouped into one bin, as their
+        # probabilities change by the same factor after renormalization.
+        changed = list(
+            zip(columns.tolist(), single[columns].tolist(), z[columns].tolist())
+        )
+        trials = []
+        for count, index in [(1, 0), (2, 0), (2, 1)]:
+            x = hidden.new_zeros(count, hidden.shape[1])
+            x[index] = hidden[self.index]
+            y = self.t.model.compute_logits(x)[index]
+            trials.append(
+                dict(
+                    rows=count,
+                    row=index,
+                    vs_solo=float((y.float() - single.float()).abs().max()),
+                    vs_n15=float((y.float() - z.float()).abs().max()),
+                )
+            )
+        self.t.emit(
+            "vocabulary",
+            column=col,
+            logits=[float(v[col]) for v in (single, z)],
+            fp32=mass(torch.float32),
+            fp64=mass(torch.float64),
+            anchor=anchor,
+            unchanged_mass=float((single[~different].double() - anchor).exp().sum()),
+            changed=changed,
+            trials=trials,
+        )
+
     def logits(self, call, hidden):
         logits = call(hidden)
         if self.mode == "neighbors":
             stage = "first" if len(self.keep["embed"]) == 17 else "next"
+            assert torch.equal(hidden[self.index], self.keep["final"][-1])
             z = self.report(logits, stage, "solo")
-            if self.tag in ("n15", "common15", "equal"):
-                self.saves[self.tag, stage] = z
-            elif self.tag in ("n16", "common16", "first", "common63"):
-                left = {
-                    "n16": "n15",
-                    "common16": "common15",
-                    "first": "equal",
-                    "common63": "common15",
-                }[self.tag]
-                self.t.emit(
-                    "pair",
-                    names=[left, self.tag],
-                    phase=stage,
-                    **distribution(self.saves[left, stage], z),
-                )
+            if self.tag == "n15" and stage == "first":
+                self.projection(hidden, z)
         return logits
 
     def score(self, call, logits_fn, hidden, *args, **kw):

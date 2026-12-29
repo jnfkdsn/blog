@@ -15,13 +15,13 @@ import ReturnRows from './ReturnRows.vue'
 
 ## 从模型前向到采样，隐藏状态与哪份批次表配对
 
-模型计算和抽取词元分属两次调用。执行器在 [execute_model 末尾](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/model_runner.py#L2318-L2330)把隐藏状态与本次 `input_batch` 一同保存在 `ExecuteModelState` 中。[sample_tokens](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/model_runner.py#L2350-L2368)取出它们，再清掉执行器上的这份临时引用。这与第 10 章的持久请求槽分工不同。即使能从槽中查到 B、C、Long 还在运行，也不能据此还原哪一个曾占用本次隐藏状态的第 0 行。
+模型计算和抽取词元分属两次调用。模型运行器在 [execute_model 末尾](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/model_runner.py#L2318-L2330)把隐藏状态与本次 `input_batch` 一同保存在 `ExecuteModelState` 中。[sample_tokens](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/model_runner.py#L2350-L2368)取出它们，再清掉 `GPUModelRunner` 上的这份临时引用。这与第 10 章的持久请求槽分工不同。即使能从槽中查到 B、C、Long 还在运行，也不能据此还原哪一个曾占用本次隐藏状态的第 0 行。
 
 ## 按执行次序裁剪候选，再按请求号回查
 
 [ModelRunnerOutput](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/model_runner.py#L2433-L2457)在准备输出拷贝时就带上本次 `input_batch.req_ids`。它指明结果各行的内部请求号。`sampled_token_ids` 此时还可以为空，稍后由 [AsyncOutput.get_output](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/async_utils.py#L201-L225)等到拷贝结果可以读，按每条请求的有效项数截断列表。第一轮 Long 的候选 198 因而留下空列表，B 的 26081 得到保留。
 
-名字里的 Async 表示输出可以延后取得。这里即使关闭异步调度，模型执行器内部仍然可以使用异步拷贝。看到这个对象，不能据此断言调度器已经提交下一批。
+名字里的 Async 表示输出可以延后取得。这里即使关闭异步调度，模型运行器内部仍然可以使用异步拷贝。看到这个对象，不能据此断言调度器已经提交下一批。
 
 <ReturnRows />
 
@@ -39,6 +39,6 @@ import ReturnRows from './ReturnRows.vue'
 
 ## 生成已结束时，末项还会不会进入 KV
 
-有效生成会改变已知序列，最终停止则决定还需不需要为它计算下一行。B 在第三轮收到的末项 198 没有作为第四轮输入。Long 的 198 却要在第四轮写入自己的 KV 页。两者对调用者都是已交付的词元，对执行器却有不同的后续工作。
+有效生成会改变已知序列，最终停止则决定还需不需要为它计算下一行。B 在第三轮收到的末项 198 没有作为第四轮输入。Long 的 198 却要在第四轮写入自己的 KV 页。两者对调用者都是已交付的词元，对模型运行器却有不同的后续工作。
 
 只要每次都等上一批确认后再安排，按这一批的请求表回查就容易理解。要是用户已经取消、原槽已经另有用途，迟到结果里仍可能带着一个曾经有效的内部号。下一专题会继续检查何时还能接受这种结果。

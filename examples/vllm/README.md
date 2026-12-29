@@ -18,7 +18,7 @@ python3 read.py rows
 - 第一条默认读第 1 章。对照 [高层输出](results/entry/first.txt)，逐次检查模型输入是否真能从已知编号取出，核对核心新增与前端累计。
 - 第 2 章读取首层权重比较结果、页池和映射记录，重算容量。`--delta-mib` 只调整预热后的预算，固定物理粒度与保留上限。比较 `17` 和 `18`。
 - 第 3 章先沿 `pair` 的两个子请求恢复两份续写，然后在四次独立运行中核对前端与核心的请求归属。`rows` 单独显示同进程混批时的位置、槽、页和取行。`context` 比较两次聊天请求的完整输入与真正提交的生成上限。
-- 第 4 章查看异步输出、跨词元停止、HTTP 断连和重试。进程内事件按各自记录的顺序排列。对照 `stream/front.txt` 与 `stream/core.txt` 时先找 `uid`。
+- 第 4 章查看异步输出、跨词元停止、HTTP 断连和重试。进程内事件按各自记录的顺序排列。对照 `stream/front.txt` 与 `stream/core.txt` 时先找 `uid`。`python3 read.py 4 --root runs` 只需 `runs/stream` 下的一对文件。程序要求看到旧请求离开核心活动集合、相关决定完成确认（包括空结果）、重试的确认与前端接收一致，以及新流的响应编号与结束标志。`reopen` 和重试具有相同输入。生成编号相同时，程序还会比较拼接后的增量文字和 HTTP 客户收到的文本。另报空闲块增量和槽位复用时机。若显示“未观察到槽位提前复用”，这次采集没有覆盖该种交错。
 
 `python3 read.py all` 依次执行这些分析。程序不会启动模型或发出网络请求。可以复制 [results/entry](results/entry) 改动副本，使用 `--root 副本路径` 读取。根目录下应直接是 `single` 等运行目录。
 
@@ -95,9 +95,20 @@ python3 runner/read.py 15
 - 12　[layer](results/runner/layer.txt) 保留首层参数分段、两次前向的局部对照、首层头 0 的注意力权重和最终词表得分。`checkpoint_files` 是完整模型的文件总数，`reference_files` 是首层独立复算打开的文件。每个节点的 `pair` 是实际值和参照值各自末行的前三个分量。`relative` 用全部所比较的行。`reread` 从实际 KV 重算末行，`vocab` 用模型末尾真实隐藏行做独立投影。其余首层参照从磁盘张量对完整序列重算。标准库命令只能复核记录，重新计算完整张量需运行 [layer.py](runner/layer.py) 所在的采集流程。
 - 13　[together](results/runner/together.txt) 与 [flashinfer](results/runner/flashinfer.txt) 先查预热后的空闲槽，再看同一批共享页如何被首层使用。`write` 为首层 K、V 写入后的逐项检查。`forward` 是首层实际元数据，FlashInfer 的 `view` 按工作区是否共用同一存储和布局编号，限本进程内比较。`devices` 为单步设备活动计数，`kernels` 只留名字匹配的部分。程序由长度、块表推导页索引偏移和末页长度。
 - 14　对照 [raw](results/runner/raw.txt) 与 [processed](results/runner/processed.txt)。`choice` 保留八个高分项和必要时额外的被选项，列出过滤前后分数。被排除的分数记为 `null`。`logp` 是对两份完整张量各自独立计算的被选项对数概率。`reply.targets` 直接取前端返回的累计编号和相应对数概率。命令验证有效行与实际分数，支持集足够小时另从留存列重新归一化。
-- 15　[neighbors](results/runner/neighbors.txt) 以单独 B 为参照，`comparison.stages` 中四项为最大绝对差、末行最大绝对差、有差异的行数、首个不同的局部行号（相同时为空）。`history` 沿各自块表读回 28 层缓存，按层给出最大差和不同的位置数。`pair` 另给两组直接比较。`common` 两步都限制只能发 12095，应查看限制之前的分数。[scores](results/runner/scores.txt) 单独重做第 8 章。两组均有 `isolated`，例如 `33@16` 为总行数 33、真实输入从第 16 行开始，值是全部真实行和末行的最大绝对差。`swap` 只在副本中替换末层的预测行。
+- 15　[neighbors](results/runner/neighbors.txt) 以单独 B 为参照，`comparison.stages` 中四项为最大绝对差、末行最大绝对差、有差异的行数、首个不同的局部行号（相同时为空）。`history` 沿各自块表读回 28 层缓存，按层给出最大差和不同的位置数。先从本次行表找出 B 的预测行，再从块表计算它在每一层需要取回的历史位置。`pair` 按两组名字和步次直接比较，共九对，每对两步。`stages` 在这里仅给每处最大绝对差，`kv` 逐层保存最大差，`columns` 统计不同的词表列，`tv` 是用 FP32 softmax 估算的总变差。`vocabulary` 另存 `solo` 和 `n15` 首步的不同列、其余列的指数和、两种精度下的概率变化与独立投影结果。标准库按共同分母合并相同分数的列，复算这对极小的距离。`common` 两步都限制只能发 12095，应查看限制之前的分数。[scores](results/runner/scores.txt) 单独重做第 8 章。两组均有 `isolated`，例如 `33@16` 为总行数 33、真实输入从第 16 行开始，值是全部真实行和末行的最大绝对差。`swap` 只在副本中替换末层的预测行。
 
-`python3 runner/read.py all` 顺次复查，`--root 路径` 可指向另一个包含这些文件的目录。[核对程序](runner/read.py)按同步无草稿路径重建有效输入与累计输出。每组会先读预热后的空闲槽数组 `available.free`，再按实际登记和删除顺序重建槽号。除上述特殊事件外，[观察器](runner/tracing.py)沿用第 5–9 章的事件含义，`release` 记录处理删除前后两个映射，`gather.idx` 按批内顺序给出持久槽。文件中的内部请求号只在本次运行中使用。设备读取用于核对数据，记录不含性能结论。
+默认读随书记录，程序会打印实际路径。加 `--case` 只需要一份同名的 `.txt` 记录，`--root` 指向保存记录的目录，文件不足时会提示缺失，不从随书目录补齐。例如只有 `together.txt` 时用 `python3 runner/read.py 13 --case together --root runs/runner`。这能复查一个后端，比较两个后端仍需两份结果。
+
+| 章 | `--case` 可选组名 |
+|---|---|
+| 10 | `pressure`、`chunk` |
+| 11 | `classify`、`chunk` |
+| 12 | `layer` |
+| 13 | `together`、`flashinfer` |
+| 14 | `raw`、`processed` |
+| 15 | `neighbors`、`scores` |
+
+不加 `--case` 会复查该章所有组，`python3 runner/read.py all` 顺次复查六章。[核对程序](runner/read.py)按同步无草稿路径重建有效输入与累计输出。每组会先读预热后的空闲槽数组 `available.free`，再按实际登记和删除顺序重建槽号。除上述特殊事件外，[观察器](runner/tracing.py)沿用第 5–9 章的事件含义，`release` 记录处理删除前后两个映射，`gather.idx` 按批内顺序给出持久槽。文件中的内部请求号只在本次运行中使用。设备读取用于核对数据，记录不含性能结论。
 
 [独立实践三](runner/exercise.json)与[未解读记录](results/runner/exercise.txt)单列。可以按 `t` 和 `event` 分段查看，分析程序不处理这份实践。
 
@@ -194,7 +205,12 @@ python schedule/read.py all --root runs/schedule
 
 ```bash
 python runner/capture.py pressure "$MODEL"
-python runner/read.py 10                       # 默认读随书完整记录
+python runner/read.py 10 --case pressure --root runs/runner
+```
+
+上面两条命令就可以核对自己刚采集的 Q。对照随书实验时用 `python runner/read.py 10 --case pressure`。如果要复查本专题全部实验，继续采集其余记录。
+
+```bash
 for tag in chunk layer together flashinfer raw processed neighbors scores
 do
     python runner/capture.py "$tag" "$MODEL" || break

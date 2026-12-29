@@ -9,7 +9,7 @@ pageClass: compact-tables
 import BatchOrder from './BatchOrder.vue'
 </script>
 
-# 同一组请求为何会组成不同批次
+# 进程边界与异步调度怎样改变请求分批
 
 在一个同步程序里，先添加 A、B。等 B 最后一项返回，再提交 C。这个调用顺序能不能保证 C 和 A 的第二次前向在同一批？
 
