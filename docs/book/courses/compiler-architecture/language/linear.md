@@ -1,6 +1,6 @@
 ---
 title: 线性层的领域语义与算子分解
-description: 沿真实导出图把 linear 分解成转置、addmm 与偏置，区分分解带来的新表示和计算实际执行的方式。
+description: 把 linear 分解成转置和带偏置的 addmm，再辨认从图上还看不出的执行细节。
 keywords: 领域算子、Linear、算子分解、addmm、浮点归约、偏置
 updated: 2026-12-29
 pageClass: compact-tables
@@ -23,7 +23,7 @@ addmm(bias, input, permute)
 relu(addmm)
 ```
 
-[两次执行](../../../../../examples/compiler-architecture/representations/results/exports.txt)都得到 $[[4,0],[8,4]]$。一个操作变成了两个。中间既没有单独叫 `matmul` 的节点，也没有单独叫 `add` 的节点。理解这次分解，先要看它到底把哪些约定显式化了。
+[两次执行](../../../../../examples/compiler-architecture/representations/results/exports.txt)都得到 $[[4,0],[8,4]]$。一个操作变成了两个。中间既没有单独叫 `matmul` 的节点，也没有单独叫 `add` 的节点。先看这次分解把哪些约定写进了图。到[第 9 章末](./reuse.md#线性层的分解时机与导入条件)，我们会把两个版本交给同一个导入器，看看两条路径能走到哪里。
 
 ## 领域操作把几项决定放在了一起
 

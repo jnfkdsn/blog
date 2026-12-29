@@ -27,10 +27,10 @@ def examples():
         compare(graph, actual, want)
 
 
-def check_result(model, graph, values):
+def check_result(model, graph, values, prefill):
     bound = model.bind(values)
     saved = [bytes(b.data) for b in bound]
-    outputs = model.invoke(bound)
+    outputs = model.invoke(bound, prefill=prefill)
     compare(graph, [b.read() for b in outputs], interpret(graph, values))
     for b in outputs:
         old = [bytes(other.data) for other in outputs if other is not b]
@@ -40,7 +40,7 @@ def check_result(model, graph, values):
     return outputs
 
 
-def native(root, tool, name, source, cases):
+def native(root, tool, name, source, cases, *, prefills=(None,)):
     dest = root / name
     graph = compile_file(source, dest, tool)
     model = Model(dest / "model.so")
@@ -49,11 +49,12 @@ def native(root, tool, name, source, cases):
         assert graph == read(f"results/{name}/graph.json")
     prior = []
     for values in cases:
-        current = check_result(model, graph, values)
-        for buf, saved in prior:
-            assert bytes(buf.data) == saved
-        prior.extend((buf, bytes(buf.data)) for buf in current)
-    print(name, len(cases), "calls, returned buffers survive subsequent calls")
+        for prefill in prefills:
+            current = check_result(model, graph, values, prefill)
+            for buf, saved in prior:
+                assert bytes(buf.data) == saved
+            prior.extend((buf, bytes(buf.data)) for buf in current)
+    print(name, len(cases) * len(prefills), "calls, returned buffers survive subsequent calls")
     return model
 
 
@@ -149,9 +150,10 @@ def integrated(root, tool):
     assert reversed_model.graph["returns"] == [5, 3]
     fork = read("inputs/fork.json")
     native(root, tool, "fork", ROOT / "inputs/fork.mlir", [fork, [*fork[:-1], [-4, 21]]])
+    # An unwritten 0xffffffff would pass the NaN comparison. Vary the initial contents.
     native(root, tool, "repeat", ROOT / "inputs/repeat.mlir",
            [[[[-0., float("nan"), -1., float("inf")]], [1, 2, 3, 4]],
-            [[[1., 2., -2., -3.]], [5, 6, 7, 8]]])
+            [[[1., 2., -2., -3.]], [5, 6, 7, 8]]], prefills=(-12., 19.))
     identity = root / "identity.mlir"
     identity.write_text("func.func @entry(%x: tensor<1xf32>) -> tensor<1xf32> "
                         "{ return %x : tensor<1xf32> }")

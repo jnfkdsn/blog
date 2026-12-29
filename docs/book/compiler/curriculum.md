@@ -2039,7 +2039,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p class="chapter-points">单一表示持续改写、多层降低和保留高层程序 · 图、迭代域、存储、指令各能回答什么 · 操作接口、来源对应与不可逆的信息丢失</p>
 
 - 正文　[中间表示丢失了哪些信息](../../book/courses/compiler-architecture/language/erasure.md)
-- 正文　[从索引映射到机器指令的广播轴](../../book/courses/compiler-architecture/language/levels.md)
+- 正文　[广播轴如何改变内存寻址](../../book/courses/compiler-architecture/language/levels.md)
 - 正文　[单一表示、分层降低与保留高层程序](../../book/courses/compiler-architecture/language/organization.md)
 - 正文　[操作接口、来源追踪与验证的分工](../../book/courses/compiler-architecture/language/interfaces.md)
 

@@ -1,0 +1,16 @@
+torch 2.7.1+cpu CPU, strict=True
+sample and probe report element [1,0]
+same inputs ['x', 'y']
+  mm operands ['y', 'y']
+  sample {'Python': 0.0, 'export': 0.0, 'MT': 0.0, 'CPU': 0.0}
+  probe {'Python': 1.0, 'export': 2.0, 'MT': 2.0, 'CPU': 2.0}
+clone inputs ['x', 'y']
+  mm operands ['x', 'y']
+  sample {'Python': 0.0, 'export': 0.0, 'MT': 0.0, 'CPU': 0.0}
+  probe {'Python': 1.0, 'export': 1.0, 'MT': 1.0, 'CPU': 1.0}
+direct ['aten.linear.default', 'aten.relu.default'] Y [[4.0, 0.0], [8.0, 4.0]]
+  MT ['mt.matmul', 'mt.bias_add', 'mt.relu']
+  prepared bytes 24
+  CPU [[4.0, 0.0], [8.0, 4.0]]
+decomposed ['aten.permute.default', 'aten.addmm.default', 'aten.relu.default'] Y [[4.0, 0.0], [8.0, 4.0]]
+  import rejected: permute / aten.permute.default: unsupported overload or effect

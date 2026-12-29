@@ -43,15 +43,19 @@ def published_files(lab):
 def package(key, lab, destination):
     first = ENV["labs"][key][0]
     entries = lab_entries(lab)
-    links = ["[课程实验](https://jnfkdsn.github.io/blog/book/labs/)"]
-    links.extend(f"[{p['title']}](examples/{p['source']})" for p in PAGES if p.get("pack") == key)
+    # Prefer the handbook title when a quick-start step points to the same file.
+    titles = {"https://jnfkdsn.github.io/blog/book/labs/": "课程实验"}
+    for page in PAGES:
+        if page.get("pack") == key:
+            titles.setdefault("examples/" + page["source"], page["title"])
     steps = []
     for entry in entries:
         folder = "examples/" + entry["folder"]
-        links.append(f"[{entry['title']}]({folder}/README.md)")
+        titles.setdefault(folder + "/README.md", entry["title"])
         heading = f"## {entry['title']}\n\n" if len(entries) > 1 else ""
         steps.append(f"{heading}```sh\ncd {folder}\n{entry['command']}\n```\n\n{entry['expect']}")
 
+    links = [f"[{title}]({url})" for url, title in titles.items()]
     intro = f"""# {lab['title']}
 
 {' · '.join(links)}

@@ -77,7 +77,7 @@ $$
 export LLVM=/path/to/llvm-build
 export PATH="$LLVM/bin:$PATH"
 cmake -S . -B runs/build -G Ninja \
-  -DMLIR_DIR="$LLVM/lib/cmake/mlir" -DCMAKE_BUILD_TYPE=Release
+  -DMLIR_DIR="$LLVM/lib/cmake/mlir" -DCMAKE_BUILD_TYPE=Release -DMT_PRACTICE=OFF
 cmake --build runs/build -j2
 runs/build/mt-opt verify inputs/pair.mlir
 python3 mtc.py inputs/pair.mlir -o runs/pair
@@ -120,5 +120,7 @@ python3 check.py --tool runs/build/mt-opt
 在 [fork.mlir](./inputs/fork.mlir) 中，`%h` 既参与另一次矩阵乘，又进入一条偏置与激活分支。沿[图记录](./results/fork/graph.json)找到两处对它的读取，检查第一个分支交付的值有没有被第二个分支取代。工具没有识别这一整张图的专用分支。它逐项翻译操作，最后按 `return` 收集结果。
 
 [完整检查](./check.py)重新编译单输出、双输出、内维为 1 且返回次序颠倒的双输出、分支、重复返回和直接返回参数六种程序，改变输入和浮点边界，修改每项结果并保留它到后续调用。另有非法程序诊断与外部描述符拒绝。不要用 `python3 -O` 运行检查。检查不能代替对任意图的论证，尤其是解释器与原生路径都经过同一个源文件解析器。
+
+为什么 `repeat` 要换两种输出初值？给激活输入 `[-0, NaN, -1, +∞]` 时，第二格应当得到 NaN。[宿主](./runtime/host.py)通常把未写的输出字节填成 `0xff`，按 `f32` 解释恰好也是 NaN。即使第二格漏写，[按类别比较](./reference/scalar.py)仍会通过。检查程序给同一份输入先后准备填满 −12 和 19 的输出。原生程序必须把这一格都改成 NaN。同样的比较规则，现在能识别这一处漏写。它仍不能说明程序具体写了几次。
 
 可以进一步[从方言跟到一条机器指令](./LOWERING.md)，也可以开始[独立修复一个会算错的编译器](./practice/README.md)。后一个任务需要保留自己版本的源代码、反例与编译记录。

@@ -69,8 +69,11 @@ class Model:
             raise ValueError("missing or unexpected input")
         return [Buffer(s, x) for s, x in zip(self.inputs, values)]
 
-    def invoke(self, inputs):
+    def invoke(self, inputs, *, prefill=None):
         outputs = [Buffer(s) for s in self.outputs]
+        if prefill is not None:
+            for out in outputs:
+                out.data[:] = [prefill] * len(out.data)
         status = self.run(descriptors(inputs), len(inputs), descriptors(outputs), len(outputs))
         if status:
             raise RuntimeError(f"mt_run_v1 failed with status {status} (see runtime/mt.h)")

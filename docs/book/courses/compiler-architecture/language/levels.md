@@ -1,7 +1,7 @@
 ---
-title: 从索引映射到机器指令的广播轴
+title: 广播轴如何改变内存寻址
 description: 沿同一处读取走过 Linalg、循环、地址和汇编，辨认每一层引入的决定。
-keywords: Linalg、索引映射、迭代域、MemRef、LLVM、寻址
+keywords: 广播轴、Linalg、索引映射、迭代域、MemRef、LLVM、寻址
 updated: 2026-12-29
 pageClass: compact-tables
 ---
@@ -10,7 +10,7 @@ pageClass: compact-tables
 import AxisAddress from './AxisAddress.vue'
 </script>
 
-# 从索引映射到机器指令的广播轴
+# 广播轴如何改变内存寻址
 
 让一个向量给方阵的每一行加一个数。只把“行”改成“列”，函数的三个参数和最后那条浮点加法都可以保持原样。真正改变的只有向量元素的来源。这个差异小得足以一直追踪到一条机器指令。
 

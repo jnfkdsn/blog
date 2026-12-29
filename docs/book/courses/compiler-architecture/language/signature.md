@@ -1,7 +1,7 @@
 ---
 title: torch.export 的图签名与参数绑定
-description: 从只接收 x 的模块，恢复一份需要权重、偏置和输入的扁平图。
-keywords: torch.export、ExportedProgram、graph_signature、参数提升、缓冲区、call_spec
+description: 沿签名找出权重、偏置和输入，再看两个形参为何可能只用到一个。
+keywords: torch.export、ExportedProgram、graph_signature、参数提升、缓冲区、call_spec、实参关系、导出假设
 updated: 2026-12-29
 pageClass: compact-tables
 ---
@@ -65,6 +65,44 @@ return (mm, relu)
 <Bind />
 
 手算 $C_{0,1}$ 得 $1\times0+(-2)\times5+3\times(-2)=-16$。第二列偏置是 2，加完仍为负，因此 `relu` 在这个位置交付 0。两个结果都是 $2\times2$。从原始形参到返回位置的每一步，都可以在[导出记录](../../../../../examples/compiler-architecture/representations/results/exports.txt)中核对。
+
+## 两个形参就能独立取值吗
+
+刚才沿着签名找到了乘法的两个操作数。现在让两个矩阵都由用户提供，模块只计算 `torch.mm(x, y)`。导出两次，唯一的变化是第二个样本张量怎样取得。
+
+```python
+import torch
+
+class Product(torch.nn.Module):
+    def forward(self, x, y):
+        return torch.mm(x, y)
+
+model = Product().eval()
+a = torch.tensor([[2., 0.], [0., 1.]])
+b = torch.tensor([[2., 0.], [1., 0.]])
+same = torch.export.export(model, (a, a), strict=True)
+clone = torch.export.export(model, (a, a.clone()), strict=True)
+```
+
+两次样本的数值相同。第二次用 `clone()` 另建了一个张量。查看本次 PyTorch 2.7.1 CPU 的[实际记录](../../../../../examples/compiler-architecture/minitensor/frontends/export.txt)，两份签名都列出 `x` 和 `y`，但在第一张图里，`x` 没有使用者。
+
+| 导出样本 | 图中的乘法 | 以后传入 $(A,B)$ 时算什么 |
+|---|---|---|
+| 同一个对象 `(a, a)` | `mm(y, y)` | $BB$ |
+| 两个对象 `(a, a.clone())` | `mm(x, y)` | $AB$ |
+
+把样本送回去，两张图都算 $A^2$。现在分别调用 `model(a, b)`、`same.module()(a, b)` 和 `clone.module()(a, b)`。代码里的 `a` 和 `b` 分别是
+
+$$
+A=\begin{bmatrix}2&0\\0&1\end{bmatrix},\qquad
+B=\begin{bmatrix}2&0\\1&0\end{bmatrix}.
+$$
+
+只看左下角。原程序取 $A$ 的第二行 $(0,1)$ 点乘 $B$ 的第一列 $(2,1)$，得到 1。第一张图取的却是 $B$ 的第二行 $(1,0)$，得到 2。本次两份导出程序都接受了这两个不同的矩阵，这一格分别读到 2 和 1。
+
+若接口只承诺两处总是传同一个对象，换成 $(A,B)$ 就改变了前提。若接口允许独立传参，第一张图显然覆盖不了这个要求。一个可行的选择是用独立样本重新导出，沿图核对操作数，再用能区分两条路径的输入验证。若要继续使用只适合相同对象的版本，入口就得检查这个条件，其他请求另选实现。
+
+**签名说明怎样提供实参，图里的使用关系才说明计算读了谁。** 这次观察针对上述模型和导出方式。不能据此断言每个未使用的形参都意味着导出有误。原程序本身也可能忽略某个实参。
 
 ## 绑定决定代码的使用寿命
 

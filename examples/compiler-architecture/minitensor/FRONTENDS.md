@@ -52,21 +52,23 @@ def forward(x, w, b):
 
 ## 编译一次，分开接入三个调用者
 
-按[第一阶段手册](./README.md#构建编译器并生成第一份制品)准备 Linux x86-64 的 LLVM/MLIR 20.1.8 工具和 `runs/build/mt-opt`。标准库版和框架版可任选一条，也可用下列不同目录分别运行。每次示范都要求新的输出目录。
+按[第一阶段手册](./README.md#构建编译器并生成第一份制品)准备 Linux x86-64 的 LLVM/MLIR 20.1.8 工具。第一次使用参考版，在当前目录执行 `export MT_OPT="$PWD/runs/build/mt-opt"`。若已在[第二项实践](./practice/FRONTEND.md#先取得能够重复的起点)中选定自己的编译器，直接沿用那里的 `MT_OPT`。
+
+下面的命令显式传入所选工具。标准库版和框架版可任选一条，也可用不同目录分别运行。每次示范都要求新的输出目录。
 
 ```sh
-python3 demo_frontends.py --output runs/dsl
-python3 test_frontends.py --tool runs/build/mt-opt
+python3 demo_frontends.py --tool "$MT_OPT" --output runs/dsl
+python3 test_frontends.py --tool "$MT_OPT"
 ```
 
 若有 Python 3.12、PyTorch 2.7.1+cpu 的 [torch-cpu 环境](../../environments/README.md)，再做框架部分。可在独立虚拟环境用 `python3 -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu` 安装 CPU 版，并安装 `numpy==1.26.4`。
 
 ```sh
-python3 demo_frontends.py --torch --output runs/frontends
-python3 test_frontends.py --torch --tool runs/build/mt-opt
+python3 demo_frontends.py --torch --tool "$MT_OPT" --output runs/frontends
+python3 test_frontends.py --torch --tool "$MT_OPT"
 ```
 
-框架示范先调用 `mt.compile(forward, inputs=SPECS, output=...)`。在[驱动](./mtc.py)中，方言文件仍然交给第一阶段的 `mt-opt` 解析、验证、导出图并降低。编译前端还把工具读回的图与刚构造的计算逐项比较。打开 `runs/frontends/pair`，能看到 `source.mlir`、`graph.json`、`call.json`、各层 IR 和 `model.so`。第一阶段手写文件入口也能单独编译这份 `source.mlir`。
+框架示范先调用 `mt.compile(forward, inputs=SPECS, output=..., tool=args.tool)`。在[驱动](./mtc.py)中，方言文件仍然交给第一阶段的 `mt-opt` 解析、验证、导出图并降低。编译前端还把工具读回的图与刚构造的计算逐项比较。打开 `runs/frontends/pair`，能看到 `source.mlir`、`graph.json`、`call.json`、各层 IR 和 `model.so`。第一阶段手写文件入口也能单独编译这份 `source.mlir`。
 
 接下来的两个导出模型都接到刚才的库。可以在同一目录开一个新 Python 进程，执行下面一段。
 
@@ -114,11 +116,24 @@ print(fn(x)["post"])
 
 `numerics="ordered_f32"` 表示调用者接受[按 MiniTensor 规则重新求值](./README.md)。测试先在小整数上比较框架、图解释和原生结果，再构造可能因乘加收缩而有分歧的输入。当前 CPU 样本中 `mm` 的一格为 `1.4901161193847656e-08`，另两条路径同为正零。换机器，第一项可能变化。测试要求后两者遵守图语义，不把前者固定成普遍真值。不支持的源图和不接受的数值要求由入口报告，是否回到原框架由宿主决定。
 
+## 分开检查导出与导入
+
+假设原程序要计算 `torch.mm(x, y)`。两次导出的样本内容一样，一次把同一个张量传两次，另一次把第二项换成副本。运行[边界实验](./audit_export.py)。第一条只需上述 PyTorch 环境，第二条再用所选编译器检查原生库，产物放在临时目录中。
+
+```sh
+python3 audit_export.py
+python3 audit_export.py --tool "$MT_OPT"
+```
+
+看[本机记录](./frontends/export.txt)的 `same` 与 `clone`。先看 `mm operands`，再读 `probe` 这一行。两张图都有两个输入，第一张的乘法却两次读取 `y`。改用不同矩阵后，左下角从原模型的 1 变为 2。图解释和原生程序都忠实算出了这张图的 2。若需求允许两个形参独立变化，仅核对最后两项就会遗漏第一次分歧。使用第二张图时，四处都给出 1。
+
+`mt.from_export` 从收到的图开始工作。它不知道模型作者希望支持哪些实参关系，也不能从一个未使用的形参断定导出有误。请在保存图时一并保存导出样本的构造方法，再从**预期支持的调用范围**里另选输入核对原模型。这个例子只改变了导出时是否共用同一对象，不能据此推断任意视图共享存储时图会怎样变化。
+
 ## 线性层的准备成本落在哪里
 
 `demo_frontends.py` 最后单独编译 `nn.Sequential(nn.Linear(3,2), nn.ReLU())`。它只交付一个张量。查看[绑定记录](./frontends/linear.json)的槽 1。状态键为 `0.weight`，原尺寸 `[2,3]`，`transform` 要求转置。[图文件](./frontends/linear.mlir)中右矩阵的类型已经变成 `tensor<3x2xf32>`。矩阵乘和偏置加法都能追到同一个 `linear` 源节点。
 
-只有在权重是专门供这种操作使用的具名矩阵参数、有一维偏置、输入为矩阵时才走这一条路径。若同一参数又被当作普通矩阵使用，它在两处需要的方向可能不同。这个版本不为同一来源增加第二个槽。`run_decompositions()` 后的 `permute` 和 `addmm` 也没有接入。
+只有在权重是专门供这种操作使用的具名矩阵参数、有一维偏置、输入为矩阵时才走这一条路径。若同一参数又被当作普通矩阵使用，它在两处需要的方向可能不同。这个版本不为同一来源增加第二个槽。再看边界实验末尾的 `direct` 和 `decomposed`。PyTorch 在本次输入上都给出 `[[4,0],[8,4]]`。第二条路径先执行 `run_decompositions()`，导入器在 `permute` 就停下了。后面的 `addmm` 也没有接入。
 
 每次调用，`TorchAdapter.bind` 重新取出当前参数，执行 `t().contiguous()`。若两维都大于 1，本例要复制 6 个数，得到 24 字节的连续数据。若有一维为 1，转置视图可能已经连续。测试覆盖了两种情况。对这种长度为一的轴，合法坐标只能是 0，因此在组装 C 描述符时可以填写第一阶段要求的标准步长，不会改变任何有效地址。
 
@@ -131,7 +146,7 @@ print(fn(x)["post"])
 每次绑定时，`src.flatten(x)` 可以把当前原生入口需要的张量按槽序复制为 Python 数据。示范把本次有限值样本保存成 JSON。下面从已发布文件重建一个新库，或在已运行完整示范后直接使用 `runs/frontends/linear/model.so`。
 
 ```sh
-python3 mtc.py frontends/linear.mlir -o runs/replay
+python3 mtc.py frontends/linear.mlir --tool "$MT_OPT" -o runs/replay
 python3 run.py runs/replay/model.so frontends/bound.json --check frontends/graph.json --trace
 python3 run.py runs/replay/model.so frontends/updated.json --check frontends/graph.json --trace
 ```

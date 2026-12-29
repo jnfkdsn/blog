@@ -12,14 +12,48 @@ outline: [2, 3]
 
 ## 先取得能够重复的起点
 
-完整解压。在 `examples/compiler-architecture/minitensor` 下工作。可接着使用自己的第一版，也可使用包里的参考 CPU 编译器。先按[手册](../FRONTENDS.md)跑过你要复用的路径，保存一份已知结果。若继续使用自己的存储方案，保留它，另行记录这次前端改动。
+在 `examples/compiler-architecture/minitensor` 下工作。先保留一份还没有改前端的工程，按[构建说明](../README.md#构建编译器并生成第一份制品)设置 `LLVM` 和 `PATH`。下面两条路径只选一条。两个工具都叫 `mt-opt`，[构建时选入的放置实现](../CMakeLists.txt)却不同。
+
+**接续第一项实践。** 在已有修改的工程里补齐第二阶段文件，保留自己的源码和反例。沿用第一项实践开启了 `MT_PRACTICE` 的构建目录。若换过工作目录，先按[第一项的配置命令](./README.md#建立两份可以对照的工具)重新配置。
 
 ```sh
-python3 test_frontends.py
-python3 check.py --tool runs/build/mt-opt
+cmake --build runs/student -j2
+export MT_OPT="$PWD/runs/student/mt-opt"
+python3 check.py --tool "$MT_OPT" --practice
 ```
 
-后一个命令需要[构建工具](../README.md#构建编译器并生成第一份制品)。接入 PyTorch 时再用 `python3 test_frontends.py --torch --tool runs/build/mt-opt` 验证原有行为。
+这一步要能通过你修复后的回归。下载包里的实践起步版仍有已知错误。若尚未修复，可以先走下一条路径，单独研究前端。
+
+**从参考版开始。** 在完整解压的工程里，按第一阶段手册配置 `runs/build`，保持 `MT_PRACTICE=OFF`。
+
+```sh
+cmake --build runs/build -j2
+export MT_OPT="$PWD/runs/build/mt-opt"
+python3 check.py --tool "$MT_OPT"
+```
+
+**两条路径从这里汇合。** 在同一个终端核对工具，再用它生成一份新库。给每次构建单独的产物目录。
+
+```sh
+echo "$MT_OPT"
+grep '^MT_PRACTICE:BOOL=' "$(dirname "$MT_OPT")/CMakeCache.txt"
+python3 test_frontends.py --tool "$MT_OPT"
+python3 demo_frontends.py --tool "$MT_OPT" --output runs/start
+```
+
+使用 PyTorch 时继续按[前端手册](../FRONTENDS.md#编译一次-分开接入三个调用者)运行带 `--torch` 的两条命令，保留已选的 `MT_OPT`。自己写驱动时也要把路径传进去。下面可在当前目录单独核对一次。
+
+```python
+import os
+import mt
+from demo_frontends import DATA, SPECS, forward
+
+fn = mt.compile(forward, inputs=SPECS, output="runs/direct",
+                tool=os.environ["MT_OPT"])
+assert fn(*DATA) == fn.source.reference(*DATA)
+```
+
+`MT_OPT` 在这里只是用来传递路径的变量。省略 `tool=` 或示范里的 `--tool` 会默认查找 `runs/build/mt-opt`，两个检查脚本省略 `--tool` 则跳过原生编译。`mt.attach` 只打开已有的库。换过工具后，重新生成并加载新目录里的 `model.so`。交接时把工具路径、构建选项、源码版本和这份库的路径一起交给同伴。
 
 ## 选择一项当前还会被拒绝的需要
 
