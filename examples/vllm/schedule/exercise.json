@@ -1,0 +1,5 @@
+[
+  {"after":0, "name":"Lake", "first":2600, "length":128, "outputs":5, "priority":0},
+  {"after":0, "name":"Peak", "first":3100, "length":128, "outputs":3, "priority":0},
+  {"after":3, "name":"Grove","first":3900, "length":47, "outputs":1, "priority":-2}
+]

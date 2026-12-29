@@ -248,6 +248,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 从[一次生成的两次前向](../courses/vllm/entry/decode.md)开始。`python3 read.py` 用 Python 标准库核对输入、选词和前端返回。`python3 read.py 2 --delta-mib 18` 复算[预热后的物理映射](../courses/vllm/entry/sizing.md)，`python3 read.py 3` 比较[四次分批](../courses/vllm/entry/advance.md)，`python3 read.py 4` 追踪[撤销与重试](../courses/vllm/entry/abort.md)。[独立实践一](../courses/vllm/entry/practice.md)使用另两次请求。
 
+`python3 schedule/read.py 5` 比较[两种行数预算](../courses/vllm/schedule/chunk.md)，第 6、7 章跟踪[页引用与前缀](../courses/vllm/schedule/pool.md)。`python3 schedule/read.py 8` 复算[提示计分](../courses/vllm/schedule/projection.md)，`python3 schedule/read.py 9 --case pressure --detail` 检查一次[抢占后的申请](../courses/vllm/schedule/resume.md)。[独立实践二](../courses/vllm/schedule/practice.md)另给一组请求，可以只读记录。
+
 有单卡环境时，按包内说明安装 vLLM 0.36.0，用自己的合成提示采集。下载包包含程序和事件记录，不含模型权重。
 
 <LabEntry name="vllm" />

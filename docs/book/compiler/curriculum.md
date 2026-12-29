@@ -8253,32 +8253,54 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p id="topic-vllm-2" class="outline-topic"><span>调度进度与 KV 页的生存期</span><a href="#course-vllm">回到课首 ↑</a></p>
 
 <details id="chapter-vllm-5" class="outline-chapter" data-keys="分块预填充">
-<summary><span>5</span><strong>调度器如何分配每轮计算预算</strong><small>规划中</small></summary>
+<summary><span>5</span><strong>调度器如何分配每轮计算预算</strong><small>正文</small></summary>
 <p class="chapter-points">Request 中的目标长度与计算进度 · 等待队列与运行队列 · 连续批处理与分块预填充 · SchedulerOutput 中的新请求和增量更新</p>
+
+- 正文　[Request 的长度与计算进度怎样决定下一次输入](../../book/courses/vllm/schedule/progress.md)
+- 正文　[连续批处理怎样分配解码行与分块预填充](../../book/courses/vllm/schedule/chunk.md)
+- 正文　[SchedulerOutput 怎样描述新请求、增量和结束](../../book/courses/vllm/schedule/decision.md)
 
 </details>
 
 <details id="chapter-vllm-6" class="outline-chapter" data-keys="kv cache manager、pagedattention">
-<summary><span>6</span><strong>逻辑块、物理页与空闲队列</strong><small>规划中</small></summary>
+<summary><span>6</span><strong>逻辑块、物理页与空闲队列</strong><small>正文</small></summary>
 <p class="chapter-points">从层规格推算一页的字节数 · KV Cache Manager 与各组的块表 · 追加、引用计数与空闲队列 · PagedAttention 的地址来源</p>
+
+- 正文　[从逻辑位置到 KV 写入槽，块表怎样参与寻址](../../book/courses/vllm/schedule/address.md)
+- 正文　[引用计数、空闲队列与 KV 页的释放](../../book/courses/vllm/schedule/pool.md)
+- 正文　[命中页也占容量，KVCacheManager 怎样判断能否入批](../../book/courses/vllm/schedule/admission.md)
 
 </details>
 
 <details id="chapter-vllm-7" class="outline-chapter" data-keys="前缀缓存">
-<summary><span>7</span><strong>前缀缓存的身份、查找与驱逐</strong><small>规划中</small></summary>
+<summary><span>7</span><strong>前缀缓存的身份、查找与驱逐</strong><small>正文</small></summary>
 <p class="chapter-points">链式块哈希与语义身份 · 缓存隔离、附加键和整块对齐 · 释放后仍可命中的页 · 重新引用与覆盖驱逐</p>
+
+- 正文　[前缀缓存的键为何要包含前一块的身份](../../book/courses/vllm/schedule/identity.md)
+- 正文　[整页命中为何仍要重算最后一块](../../book/courses/vllm/schedule/lookup.md)
+- 正文　[释放、驱逐与覆盖如何改变可复用的前缀](../../book/courses/vllm/schedule/eviction.md)
 
 </details>
 
 <details id="chapter-vllm-8" class="outline-chapter" data-keys="">
-<summary><span>8</span><strong>提示词分数怎样限制前缀复用</strong><small>规划中</small></summary>
+<summary><span>8</span><strong>提示词分数怎样限制前缀复用</strong><small>正文</small></summary>
 <p class="chapter-points">从目标 token 倒推所需行 · 提示计分区间与读取上限 · 排序探测和实际复用的差值 · 投影行与交付分数的核对</p>
+
+- 正文　[提示词对数概率需要哪一行隐藏状态](../../book/courses/vllm/schedule/scoring.md)
+- 正文　[分块计分时，投影的行数与返回的分数为何不同](../../book/courses/vllm/schedule/projection.md)
+- 正文　[等待队列按缓存排序，为什么会先选工作量更大的请求](../../book/courses/vllm/schedule/window.md)
 
 </details>
 
 <details id="chapter-vllm-9" class="outline-chapter" data-keys="">
-<summary><span>9</span><strong>显存压力下的抢占、重算与重新准入</strong><small>规划中</small></summary>
+<summary><span>9</span><strong>显存压力下的抢占、重算与重新准入</strong><small>正文</small></summary>
 <p class="chapter-points">并发预算足够时为何仍会缺页 · 抢占、释放与重新查找 · 余量与恢复代价 · 从调度决定追到块池和前端统计</p>
+
+- 正文　[运行中的请求为什么会被抢占](../../book/courses/vllm/schedule/preempt.md)
+- 正文　[抢占后重新准入，进度为零为何只需执行一行](../../book/courses/vllm/schedule/resume.md)
+- 正文　[优先级改变驱逐顺序，怎样预测抢占后的重算量](../../book/courses/vllm/schedule/priority.md)
+- 正文　[多一页、留出余量和检查完整提示，分别能避免哪种抢占](../../book/courses/vllm/schedule/reserve.md)
+- 阶段实践二　[预测一条被中断的续写怎样恢复](../../book/courses/vllm/schedule/practice.md)
 
 </details>
 

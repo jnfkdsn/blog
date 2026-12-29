@@ -31,7 +31,7 @@
 | 一句话的前缀概率和结束概率 | [文本建模](./language-models/text/) | `python3 reports.py` |
 | 第四次选择后有多少格历史 | [大模型推理原理](./inference-systems/) | `python3 run.py request` |
 | 怎样从推理图追到生成程序、缓存更新和设备分派 | [推理图编译与运行时执行](./inference-optimization/) | `python3 read.py` · `python3 capture/report.py 7 --fx` · `python3 partition/report.py 12` · `python3 graphs/report.py 15` · `python3 inflight/report.py 19` · `python3 deploy/report.py 23` |
-| 一次生成怎样从提交走到返回，断连后怎样处理在途结果 | [vLLM 推理引擎与编译实现](./vllm/) | `python3 read.py` · `python3 read.py 2` · `python3 read.py 3` · `python3 read.py 4` |
+| 从单次生成到多请求调度，核对分块、页复用、提示计分与抢占恢复 | [vLLM 推理引擎与编译实现](./vllm/) | `python3 read.py`（第 1–4 章） · `python3 schedule/read.py 5`（第 5–9 章） |
 | 合批与拆组各启动了哪些内核 | [大模型推理算子与 GPU 优化](./inference-kernels/) | `python3 trace.py` |
 | 两个请求分别从哪一行取分 | [独立取行练习](./inference-systems/workshop/) | `python3 check.py --list` |
 | 在哪一层引入了异步搬运 | [Triton GEMM](./triton/gemm_pipeline/) | `python3 compare.py` |

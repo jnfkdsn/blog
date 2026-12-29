@@ -1,8 +1,8 @@
 # vLLM 推理引擎与编译实现
 
-第 1–4 章共用一套程序。以下命令在 `examples/vllm` 下运行。可以先读留存记录，再决定是否需要安装 vLLM。
+第 1–4 章跟踪一次生成如何经过引擎，第 5–9 章追踪每批输入与 KV 页的分配、共享和回收。以下命令在 `examples/vllm` 下运行。可以先读留存记录，再决定是否需要安装 vLLM。
 
-## 在 CPU 上检查推理记录
+## 第 1–4 章，在 CPU 上检查请求与交付
 
 Python 3.10 或更高，仅需标准库。保留解释器的断言检查。
 
@@ -37,6 +37,45 @@ python3 read.py rows
 | `practice` | 独立实践的一组新请求。自行阅读 [前端](results/entry/practice/front.txt)、[核心](results/entry/practice/core.txt)和[配置](entry/practice.json)。分析程序不处理这一组 |
 
 `send` 是进入提交调用，`accepted` 表示已在核心登记。`scheduled`、`submit`、`runner_return`、`confirmed` 分别标记作出调度决定、调用执行、运行器返回和调度器处理输出。`slots` 表示主机当前记录的请求槽，`free` 为空闲块数。不要用包装函数返回代替 GPU 完成。`received` 在前端输出处理前，`yield` 在消费者读到一份结果后。`asgi_write` 记录应用发送调用返回，`sse` 在客户端解析事件后。没有设备时间线。
+
+## 第 5–9 章，在 CPU 上重建每轮调度
+
+[第二组记录](results/schedule)也只需 Python 3.10 及以上的标准库，不要用 `-O` 跳过断言。第一次可以只跟一条请求。运行第一行，找到 B 的三段提示。再运行第二行，检查位置 46 处于哪一页、送入了哪个槽。
+
+```bash
+python3 schedule/read.py 5
+python3 schedule/read.py 6 --case chunk
+python3 schedule/read.py 6 --case share
+python3 schedule/read.py 7
+python3 schedule/read.py 6 --case together
+python3 schedule/read.py 8
+python3 schedule/read.py 9 --case pressure --detail
+python3 schedule/read.py 9
+```
+
+[阅读程序](schedule/read.py)接受 `--case 文件名去掉后缀` 和 `--root 记录目录`。第 9 章可加 `--detail` 展开每次失败的容量检查、驱逐、决定后的队列、Q 的设备输入区间和交付内容。`python3 schedule/read.py all` 读取这一专题的全部正文样本。阶段实践单独提供[输入](schedule/exercise.json)和[留存记录](results/schedule/investigate.txt)，阅读程序不分析实践题。
+
+| 文件名 | 保持或改变的条件 |
+|---|---|
+| `chunk`、`wide` | 同三条请求，行数预算 32 或 64。B 分段计算，C 在第一轮后才提交 |
+| `share` | 共享时原页仍在用、已经释放、提示恰好填满页、改首项或隔离标记 |
+| `together` | 让 `share` 的 X 和 Y 同一轮进入，检查 Y 在前的张量布局和 X 写入的共享页 |
+| `scores` | 先预热，再对比从头计分、默认读取策略和显式启用前缀读取的两个相邻起点 |
+| `fifo`、`window` | 同一组计分请求能否被排序探测选中。准入窗口分别为 0 和 2 |
+| `arrival`、`protect` | 旧前缀可能被新请求覆盖，改变接纳顺序，比较两条请求合计工作量 |
+| `pressure`、`cold`、`extra`、`margin` | 两条长请求同时增长。基准、关闭前缀缓存、增加页数、留出水位 |
+| `late`、`equal`、`sweep1`、`sweep4`、`sweep7` | 第三轮后加入 R，先区分队列规则与优先级，再改变 R 的长度 |
+| `strict`、`loose` | 加长 Q，关闭前缀缓存。比较检查完整输入与只检查当前块 |
+
+### 怎样从文件复原执行过程
+
+每行一条 JSON，`t` 从第 1 轮调度开始计数。`add` 写在两次调度之间，`t` 表示已完成的轮数，开头为 0。一次运行内用 `add` 的 `uid` 和 `name` 对齐内部请求与前端输出。位置、设备行号和槽号都从 0 开始。
+
+- 从 `before` 看进度与队列。`probe` 是排序估计，`lookup` 才是准备接纳时的查找。`allocate` 同时保存分配前后的页池，`given` 为 `null` 表示失败，`[]` 表示成功但无须新增页。`evict` 发生在分配内部，比这次分配的返回记录更早。
+- `decision` 同时保留消息和发出后的请求状态。将 `new` 的整表与以后各轮 `delta` 的新增页拼起来，按 `inputs.uids` 与 `offsets` 找回设备上的位置、输入编号、块表、写入槽与取行索引。
+- `sample_logits` 记录采样路径的词表投影，`prompt_logits` 记录提示计分路径的投影，并另算目标词的对数概率。`settled` 在调度器处理模型返回之后，`deliver` 在前端输出处理之后。`end` 是请求全部结束时的池状态。
+
+[核对程序](schedule/check.py)从消息和已知编号重建每轮输入，用完整的词元前缀和隔离标记检查每个命中页的身份，按引用恢复空闲页集合，重算排序探测、准入条件、分配前后引用与写入槽，比较对外命中统计与首次成功准入，把采集时独立计算的分数与前端逐项对照。假如一次检查失败，先保留原记录，找到最早的分歧。这些判断只适用于本组的同步、单缓存组、普通文本生成和单请求提示计分。检查不要求不同批形的结果逐位相等。
 
 ## 在本机重新采集（可选）
 
@@ -75,6 +114,8 @@ hf download Qwen/Qwen3-1.7B --revision 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e 
     model.safetensors.index.json tokenizer.json tokenizer_config.json
 ```
 
+### 第 1–4 章的采集
+
 先运行 [普通离线调用](entry/first.py)。再选需要的模式，逐个启动独立进程。每次运行新建 `runs/模式名`，已有目录会保留并报错。另选 `--out runs2` 即可重做。
 
 ```bash
@@ -94,3 +135,31 @@ python read.py all --root runs
 [异步实验](entry/streaming.py)还会在 `127.0.0.1` 的临时端口启动一次本机 HTTP 服务，完成后关闭。使用 vLLM 自带的应用和路由，由脚本控制客户读到首项后退出。若客户关闭之前服务已算完，或发送与监听走了另一条分支，就可能看不到预期的撤销。先查 `stream/front.txt`，不应人为补事件。需要复查网络中断时可以在脚本中调整第一次请求的生成长度，注意提示加输出不能超过 192。
 
 离线采集支持 `--prompts 新文件.json`，格式见 [prompts.json](entry/prompts.json)。独立实践用 `python entry/capture.py practice "$MODEL"` 单独采集，可修改 `entry/practice.json` 的提示和停止条件。`close_after` 计数客户端读到的非空文本片段。只用合成输入，记录里会保存完整词元和输出文字。换输入后，首先检查这份记录本身能否解释输入、输出与状态变化。不要要求随机后缀、响应分片、设备容量或批次次序与留存记录相同。
+
+### 第 5–9 章的采集
+
+沿用上面的环境和本地模型。每个样本各自启动引擎。可以先采一份 `pressure`，不必重跑前一专题。默认在 `runs/schedule` 写入同名文件，拒绝覆盖。要换目录，采集时用 `--out`，读回时用 `--root`。
+
+```bash
+export TOKENIZERS_PARALLELISM=false OMP_NUM_THREADS=1
+python schedule/capture.py pressure "$MODEL"
+python schedule/read.py 9 --case pressure --detail --root runs/schedule
+```
+
+其余正文样本可分别选取。每项都要重新装载权重。下列两组跑完后，连同已有的 `pressure` 就可整组读回。
+
+```bash
+for tag in chunk wide share together scores fifo window arrival protect cold extra margin late equal strict loose
+do
+    python schedule/capture.py "$tag" "$MODEL" || break
+done
+for n in 1 4 7
+do
+    python schedule/capture.py sweep "$MODEL" --pages "$n" || break
+done
+python schedule/read.py all --root runs/schedule
+```
+
+[采集入口](schedule/capture.py)生成指定词元，直接使用本地同步引擎，固定贪心、忽略 EOS。实际池大小见 `init`。若改变预算，要保证单条请求的最大上下文能装入池内。[观察代码](schedule/observe.py)只在这个进程里插入观察点，会拷回设备数据并做额外的词表运算，不能用日志间隔比较性能。记录包含完整输入与输出，只用合成数据。
+
+实践另运行 `python schedule/capture.py investigate "$MODEL"`。改变条件时先复制 [exercise.json](schedule/exercise.json)，例如用 `--exercise my.json --out runs/variant` 采集第二份。按到达次序排列，名字唯一，输入和输出总长不超过 192，最后一条到达前保持引擎还有工作。若某一轮不再推进，程序至多运行 64 轮后会报错，保留未完成的记录供定位。

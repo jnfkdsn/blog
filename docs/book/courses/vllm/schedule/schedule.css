@@ -1,0 +1,23 @@
+@import '../entry/entry.css';
+.ve .strip {display:flex; overflow:hidden; min-height:19px; margin:6px 0; gap:2px; border-radius:5px; background:var(--panel);}
+.ve .strip > span {transition:flex-grow .16s; min-width:0;}
+.ve .solid {background:var(--blue);}
+.ve .history {background:var(--teal);}
+.ve .accent {background:var(--warm);}
+.ve .dash {background:repeating-linear-gradient(135deg,transparent,transparent 4px,var(--warm) 4px,var(--warm) 6px);}
+.ve .subtitle {display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:8px 0 5px;}
+.ve .tiles {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:6px 0 12px;}
+.ve .tiles > span {display:grid;place-items:center;min-width:0;padding:5px 1px;border:1px solid var(--edge);border-radius:7px;}
+.ve .tiles .used {background:color-mix(in srgb,var(--teal) 10%,transparent);color:var(--teal);}
+.ve .tiles .evicted {background:color-mix(in srgb,var(--warm) 11%,transparent);color:var(--warm);}
+.ve .tiles .chosen {border:1px solid currentColor;box-shadow:0 0 0 1px currentColor inset;}
+.ve .space {margin-top:10px;}
+.ve .track {display:flex;align-items:baseline;gap:5px 15px;flex-wrap:wrap;}
+.ve .track :first-child {font-weight:600;}
+.ve .line {padding:7px 0;border-bottom:1px solid var(--edge);}
+.ve .line:last-child {border:0;}
+@media (max-width:430px){
+  .ve .tiles {grid-template-columns:repeat(4,minmax(0,1fr));}
+  .ve .wide-box {grid-template-columns:minmax(0,1fr);}
+}
+@media (prefers-reduced-motion:reduce){.ve .strip > span {transition:none;}}
