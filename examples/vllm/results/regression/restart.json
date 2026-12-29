@@ -1,0 +1,42 @@
+{
+  "cold": {
+    "mode": "ag",
+    "reserve": true,
+    "budget": "fixed",
+    "torch": "2.14.0+cu130",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "startup_s": 65.43066364398692,
+    "worker": "Worker",
+    "runner": "vllm.v1.worker.gpu.model_runner",
+    "scheduler": "AsyncScheduler",
+    "depth": 2,
+    "graph": "FULL_AND_PIECEWISE",
+    "compile": "VLLM_COMPILE",
+    "aot_loaded": 0,
+    "aot_compiled": 1,
+    "blocks": 292,
+    "util": 0.47,
+    "fixed_bytes": 536870912,
+    "guard": false
+  },
+  "warm": {
+    "mode": "ag",
+    "reserve": true,
+    "budget": "fixed",
+    "torch": "2.14.0+cu130",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "startup_s": 10.478055037994636,
+    "worker": "Worker",
+    "runner": "vllm.v1.worker.gpu.model_runner",
+    "scheduler": "AsyncScheduler",
+    "depth": 2,
+    "graph": "FULL_AND_PIECEWISE",
+    "compile": "VLLM_COMPILE",
+    "aot_loaded": 1,
+    "aot_compiled": 0,
+    "blocks": 292,
+    "util": 0.47,
+    "fixed_bytes": 536870912,
+    "guard": false
+  }
+}

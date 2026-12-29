@@ -56,6 +56,12 @@ description: 从一次文本生成读懂 vLLM 的请求、调度和执行状态�
 
 一条请求提前结束，后来者是否能读到那张写满的页？用[17 项探测请求](./generation/publish.md)验证实际可用的历史，再比较[整批的工作量](./generation/work.md)。
 
+## 引擎改得更快了吗
+
+四条等长请求能用整图，旧版却只找到分段图。先[复现这次上游回归](./regression/history.md)，再在自己的 Worker 里尝试[减少填充](./regression/policy.md)。把异步调度与编译拆开，核对另一条请求已经结束时[下一次写入该去哪里](./regression/matrix.md)。
+
+少算了 31 行，独立进程里测到的加速却经不起[配对复测](./regression/timing.md)。沿[设备时间线](./regression/timeline.md)解释首项为什么变晚。再让四条长请求争用页池，对照[等候准入与抢占](./regression/pressure.md)、[同名重试](./regression/stream.md)和[客户端的服务目标](./regression/service.md)，决定是否采用改动。
+
 ## 源码与实验怎样配合
 
 正文使用 [vLLM v0.36.0](https://github.com/vllm-project/vllm/releases/tag/v0.36.0) 的 V1 引擎和 Model Runner V2。先用单卡、普通生成和 eager 执行，便于看清每一次调用。可以直接从这里学起。若需要复习自回归计算、连续批处理或执行图，可以分别查阅[推理原理](../inference-systems/index.md)和[推理图编译与运行时执行](../inference-optimization/index.md)。
@@ -71,6 +77,7 @@ description: 从一次文本生成读懂 vLLM 的请求、调度和执行状态�
 | 编译与设备图 | `python3 compile/read.py 20` | [编译与分派改动](./compile/practice.md) |
 | 混合缓存 | `python3 hybrid/read.py 26` | [选择快照保留策略](./hybrid/practice.md) |
 | 结构化生成与投机解码 | `python3 generation/read.py 28` | [独立核查提前验证](./generation/practice.md) |
+| 引擎修改与回归 | `python3 regression/read.py all` | [决定保留还是撤回](./regression/practice.md) |
 
 ## 按章阅读
 
@@ -309,5 +316,27 @@ description: 从一次文本生成读懂 vLLM 的请求、调度和执行状态�
 - [第 30 章 · 3　投机写满一页以后，下一条请求能复用多少历史](./generation/publish.md)　用相同的 17 项探测请求测量整页命中，追踪提示尾行、填充草稿和真实写槽的区别。
 - [第 30 章 · 4　投机解码少了几次前向，又多算了多少行](./generation/work.md)　把同一批的前向轮次、有效输出、额外预测与无效工作分开，判断现有记录可以支持哪些性能结论。
 - [阶段实践七　独立核查一次结构化生成中的提前验证](./generation/practice.md)　选择一组新的语法、候选与停止条件，给出能识别错误历史的观测，再检验一次提前验证是否值得保留。
+
+### 引擎修改、性能诊断与服务回归
+
+
+<!-- chapter 31 调度或编译改动的最小回归用例 -->
+
+- [第 31 章 · 1　CUDA Graph 分派时，两套捕获规格为何要分开查找](./regression/history.md)　从一项上游修复还原整图与分段图的候选查找。用四条等长请求重现漏选，再用混合批次检查修复的适用范围。
+- [第 31 章 · 2　在 vLLM Worker 中修改分段图的重放条件](./regression/policy.md)　实现一个可撤回的图分派策略，用相邻行数和受保护的分支限定行为，区分单批不用图与关闭编译。
+- [第 31 章 · 3　把异步调度与图重放拆成四组对照](./regression/matrix.md)　用两个批次对照同步、异步、即时执行、编译与局部修改，沿实际在途队列和重放调用证明改到了目标分支。
+- [第 31 章 · 4　跨执行路径的正确性比较，从逻辑位置到整行 logits](./regression/oracle.md)　按请求和逻辑位置还原实际输入、页表、填充写槽与取分行。用原分差和逐元素误差解释贪心输出能说明多少。
+- [第 31 章 · 5　取消后的同名重试与 KV 页复用测试](./regression/reuse.md)　验证迟到的旧结果、已缓存的整页与优先复用的尾页，区分请求身份检查、数据覆盖和设备访问次序。
+
+<!-- chapter 32 引擎性能诊断与流式服务回归测试 -->
+
+- [第 32 章 · 1　首项延迟的配对实验，怎样排除两次启动的差异](./regression/timing.md)　为引擎首项、请求完成、排空和服务首个可见片段划分计时边界。用不改变路径的对照和同一进程的配对复测检查加速结论。
+- [第 32 章 · 2　从 GPU 工作追到主机确认，定位首项为什么返回得晚](./regression/timeline.md)　借助 PyTorch Profiler 的关联编号重建提交、采样、拷贝和确认。分辨显式等待、延后取结果和批内共享工作。
+- [第 32 章 · 3　CUDA Graph 占用的显存如何改变 KV 页数](./regression/capacity.md)　从固定 KV 容量切换到固定总预算，按 vLLM 的预热后显存测量与分层映射粒度推算 224 页和 160 页的来源。
+- [第 32 章 · 4　KV 容量不足时，等待准入和运行中抢占怎样区分](./regression/pressure.md)　用四条长提示追踪 41 次页申请失败，改变整段准入条件，复算唯一一次抢占后的缓存命中与额外工作。
+- [第 32 章 · 5　贪心输出发生分歧，怎样复算第一个不同的 token](./regression/divergence.md)　从四条长请求中定位首次分歧。将相同的已生成前缀作为新提示，检查两组近似并列分数在重新分批后是否仍然分叉。
+- [第 32 章 · 6　流式响应中断后，怎样确认重试没有收到旧结果](./regression/stream.md)　把 OpenAI 兼容接口的 SSE 帧与独立 EngineCore 进程的撤销和确认对齐，验证订阅、迟到结果、重试与资源归还。
+- [第 32 章 · 7　流式服务的回归判定，从预定到达到最后一帧](./regression/service.md)　用固定到达的短长提示和共享前缀检查实际合批，逐请求联合判定首段与完成时限，在两轮服务实验后决定是否保留策略。
+- [阶段实践八　独立评估一项 vLLM 修改，决定保留还是撤回](./regression/practice.md)　为自己提出的引擎修改设计独立的失败输入和未见负载，检查正确性、服务行为和采用条件。
 
 <!-- /chapters -->

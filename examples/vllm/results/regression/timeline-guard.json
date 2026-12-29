@@ -1,0 +1,287 @@
+{
+  "mode": "guard",
+  "budget": "fixed",
+  "torch": "2.14.0+cu130",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "startup_s": 10.76087498301058,
+  "worker": "GuardedWorker",
+  "runner": "vllm.v1.worker.gpu.model_runner",
+  "scheduler": "AsyncScheduler",
+  "depth": 2,
+  "graph": "FULL_AND_PIECEWISE",
+  "compile": "VLLM_COMPILE",
+  "aot_loaded": 1,
+  "aot_compiled": 0,
+  "blocks": 292,
+  "util": 0.47,
+  "fixed_bytes": 536870912,
+  "guard": true,
+  "answers": {
+    "A": [
+      6602,
+      11
+    ],
+    "B": [
+      12095
+    ]
+  },
+  "host_us": [
+    [
+      "step1",
+      0.0,
+      23128.22
+    ],
+    [
+      "schedule1",
+      42.26,
+      260.31
+    ],
+    [
+      "execute_model1",
+      279.0,
+      22079.58
+    ],
+    [
+      "sample_tokens1",
+      22110.26,
+      23093.32
+    ],
+    [
+      "step2",
+      23145.15,
+      25474.8
+    ],
+    [
+      "schedule2",
+      23170.07,
+      23267.28
+    ],
+    [
+      "execute_model2",
+      23277.56,
+      24538.12
+    ],
+    [
+      "sample_tokens2",
+      24556.04,
+      25236.16
+    ],
+    [
+      "_wait_for_output1",
+      25252.14,
+      25278.38
+    ],
+    [
+      "update_from_output1",
+      25293.54,
+      25389.54
+    ],
+    [
+      "step3",
+      25485.35,
+      39628.78
+    ],
+    [
+      "schedule3",
+      25500.12,
+      25536.12
+    ],
+    [
+      "execute_model3",
+      25542.4,
+      25652.31
+    ],
+    [
+      "_wait_for_output2",
+      25664.26,
+      39462.84
+    ],
+    [
+      "update_from_output2",
+      39482.7,
+      39556.38
+    ],
+    [
+      "step4",
+      39659.43,
+      39880.54
+    ],
+    [
+      "schedule4",
+      39669.99,
+      39709.96
+    ],
+    [
+      "execute_model4",
+      39716.28,
+      39831.24
+    ],
+    [
+      "_wait_for_output3",
+      39842.92,
+      39851.09
+    ],
+    [
+      "update_from_output3",
+      39857.44,
+      39867.74
+    ],
+    [
+      "step5",
+      39888.76,
+      39918.71
+    ],
+    [
+      "_wait_for_output4",
+      39895.82,
+      39900.96
+    ],
+    [
+      "update_from_output4",
+      39905.01,
+      39911.31
+    ]
+  ],
+  "api": {
+    "cudaLaunchKernel": 209,
+    "cudaGraphLaunch": 1,
+    "cudaEventSynchronize": 2
+  },
+  "device": {
+    "events": 760,
+    "begin": 1954.19,
+    "end": 39832.15,
+    "active": 30444.85,
+    "longest_us": 2474.2,
+    "longest": "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_a",
+    "streams": [
+      13,
+      17
+    ],
+    "kinds": {
+      "gpu_memcpy": 49,
+      "kernel": 711
+    }
+  },
+  "by_submission": {
+    "execute_model1": {
+      "events": 357,
+      "begin": 1954.19,
+      "end": 22190.02,
+      "active": 13573.15,
+      "longest_us": 354.56,
+      "longest": "ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn",
+      "streams": [
+        13
+      ],
+      "kinds": {
+        "gpu_memcpy": 36,
+        "kernel": 321
+      },
+      "source": {
+        "cudaMemcpyAsync": 36,
+        "cuLaunchKernelEx": 9,
+        "cudaLaunchKernel": 199,
+        "cuLaunchKernel": 113
+      }
+    },
+    "sample_tokens1": {
+      "events": 10,
+      "begin": 22262.89,
+      "end": 24994.76,
+      "active": 2493.44,
+      "longest_us": 2474.2,
+      "longest": "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_a",
+      "streams": [
+        13,
+        17
+      ],
+      "kinds": {
+        "kernel": 8,
+        "gpu_memcpy": 2
+      },
+      "source": {
+        "cudaLaunchKernel": 3,
+        "cuLaunchKernel": 1,
+        "cuLaunchKernelEx": 4,
+        "cudaMemcpyAsync": 2
+      }
+    },
+    "execute_model2": {
+      "events": 381,
+      "begin": 24886.1,
+      "end": 36934.93,
+      "active": 11951.18,
+      "longest_us": 219.15,
+      "longest": "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 6, fal",
+      "streams": [
+        13
+      ],
+      "kinds": {
+        "gpu_memcpy": 7,
+        "kernel": 374
+      },
+      "source": {
+        "cudaMemcpyAsync": 7,
+        "cuLaunchKernelEx": 5,
+        "cudaLaunchKernel": 3,
+        "cudaGraphLaunch": 366
+      }
+    },
+    "sample_tokens2": {
+      "events": 10,
+      "begin": 36936.67,
+      "end": 39438.45,
+      "active": 2431.1,
+      "longest_us": 2416.33,
+      "longest": "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true, false, 6, fal",
+      "streams": [
+        13,
+        17
+      ],
+      "kinds": {
+        "kernel": 8,
+        "gpu_memcpy": 2
+      },
+      "source": {
+        "cudaLaunchKernel": 4,
+        "cuLaunchKernelEx": 4,
+        "cudaMemcpyAsync": 2
+      }
+    },
+    "execute_model3": {
+      "events": 1,
+      "begin": 39376.17,
+      "end": 39376.49,
+      "active": 0.32,
+      "longest_us": 0.32,
+      "longest": "Memcpy HtoD (Pageable -> Device)",
+      "streams": [
+        13
+      ],
+      "kinds": {
+        "gpu_memcpy": 1
+      },
+      "source": {
+        "cudaMemcpyAsync": 1
+      }
+    },
+    "execute_model4": {
+      "events": 1,
+      "begin": 39831.83,
+      "end": 39832.15,
+      "active": 0.32,
+      "longest_us": 0.32,
+      "longest": "Memcpy HtoD (Pageable -> Device)",
+      "streams": [
+        13
+      ],
+      "kinds": {
+        "gpu_memcpy": 1
+      },
+      "source": {
+        "cudaMemcpyAsync": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "ae": {
+    "free": 7375683584,
+    "requested": 5322833920,
+    "weights": 3452232192,
+    "extensible": true,
+    "consumed": 6769774592,
+    "peak": 9733120,
+    "estimate": 0,
+    "available": -1456673792
+  },
+  "ag": {
+    "free": 7375683584,
+    "requested": 5322833920,
+    "weights": 3452232192,
+    "extensible": true,
+    "consumed": 6776459264,
+    "peak": 9733120,
+    "estimate": 0,
+    "available": -1463358464
+  }
+}

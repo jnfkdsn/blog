@@ -335,6 +335,8 @@ python3 check.py
 
 第 28–30 章的 `python3 generation/read.py 28` 复查[语法掩码](../../docs/book/courses/vllm/generation/rows.md)。用 `python3 generation/read.py 29` 核对[草稿验证](../../docs/book/courses/vllm/generation/verify.md)、[随机拒绝采样](../../docs/book/courses/vllm/generation/residual.md)与[验证预算](../../docs/book/courses/vllm/generation/budget.md)。用 `python3 generation/read.py 30 --detail` 追踪[中途停止](../../docs/book/courses/vllm/generation/stop.md)和[后继命中](../../docs/book/courses/vllm/generation/publish.md)。[独立实践七](../../docs/book/courses/vllm/generation/practice.md)自行选择一组约束检验提前验证的影响。
 
+第 31–32 章用 `python3 regression/read.py 31` 从[分派修复](../../docs/book/courses/vllm/regression/history.md)追到[同名重试](../../docs/book/courses/vllm/regression/reuse.md)。`python3 regression/read.py 32` 对照[计时与设备提交](../../docs/book/courses/vllm/regression/timeline.md)、[显存与准入](../../docs/book/courses/vllm/regression/pressure.md)和[流式交付](../../docs/book/courses/vllm/regression/service.md)。[独立实践八](../../docs/book/courses/vllm/regression/practice.md)自行选择一项引擎改动和未见负载。
+
 有单卡环境时，按包内说明安装 vLLM 0.36.0，用自己的合成提示采集。下载包包含程序和事件记录，不含模型权重。
 
 [下载vLLM 推理引擎与编译实现实验包](https://jnfkdsn.github.io/blog/examples/labs/vllm.zip)

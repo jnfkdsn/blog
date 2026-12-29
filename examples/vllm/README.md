@@ -1,6 +1,6 @@
 # vLLM 推理引擎与编译实现
 
-第 1–4 章跟踪一次生成如何经过引擎，第 5–9 章追踪每批输入与 KV 页的分配、共享和回收，第 10–15 章进入 Model Runner V2，复查 Qwen3 的模型前向、采样和批次差异。第 16–19 章沿同批请求复原提前提交、撤销、迟到结果与引擎失败。第 20–25 章打开编译与 CUDA Graph，追踪程序复用、数值和执行期状态。第 26–27 章换用 Qwen3.5-2B，研究混合模型的页池和前缀恢复。第 28–30 章回到 Qwen3-1.7B，验证语法掩码、投机解码与停止后的历史。以下命令在 `examples/vllm` 下运行。可以先读留存记录，再决定是否需要安装 vLLM。
+第 1–4 章跟踪一次生成如何经过引擎，第 5–9 章追踪每批输入与 KV 页的分配、共享和回收，第 10–15 章进入 Model Runner V2，复查 Qwen3 的模型前向、采样和批次差异。第 16–19 章沿同批请求复原提前提交、撤销、迟到结果与引擎失败。第 20–25 章打开编译与 CUDA Graph，追踪程序复用、数值和执行期状态。第 26–27 章换用 Qwen3.5-2B，研究混合模型的页池和前缀恢复。第 28–30 章回到 Qwen3-1.7B，验证语法掩码、投机解码与停止后的历史。第 31–32 章检验一项图分派修改，复查性能和服务回归。以下命令在 `examples/vllm` 下运行。可以先读留存记录，再决定是否需要安装 vLLM。
 
 ## 第 1–4 章，在 CPU 上检查请求与交付
 
@@ -220,9 +220,23 @@ python3 generation/read.py all
 
 `mask.allowed` 展开打包的位集合。`*` 代表所有位都为 1，空列表代表没有合法编号。只处理当前设备 `cu` 边界内的行，未使用的槽可能保留旧值。`device.names` 是执行顺序，`slots` 是请求状态槽。`raw` 先于停止截断，`sent` 是核心交付，`return` 是离线调用的 DELTA 输出。`probe` 的命中另由 `lookup` 记录。页表只留到最后一个实际输入所在页。
 
+## 第 31–32 章，复查引擎修改与服务回归
+
+```bash
+python3 regression/read.py 31
+python3 regression/read.py 32
+```
+
+[核对程序](./regression/read.py)只需要 Python 3.10+ 标准库。进入 [results/regression](./results/regression/) 阅读记录。SE、AE、SG、AG 分别对应同步即时、异步即时、同步编译、异步编译。Guard 从 AG 仅改分派。数值、编号、页号和实际批序是这次回归的预期。另一个模型或环境生成的新记录应单独分析，避免覆盖留存基线。
+
+- `dispatch.json` 为两次历史提交与固定版的分派比较。每行依次为请求数、总行数、等长条件、模式、规格行数、规格请求数。前两份用当时的候选构造和选择函数，固定配置，只跑 Python 逻辑。读者程序另用容量列推导本例预期。
+- `se.json` 等五份按 `number` 对齐计划、分派、设备输入和确认。`step.out` 列为外部名、增量编号、结束标记和命中数。`device.slots` 是请求槽，`writes` 是 KV 槽。`compare.json` 中 `A@16` 指位置 16 的输入所产生的下一项分数。只公开对全词表和整页归约后的统计，重新计算这些统计需要本地采集。
+- `time`、`paired` 和 `load` 使用无跟踪条件。`timeline` 另取带 Profiler 的一次跟踪，单位微秒。`pressure` 为分配与调度事件，`snapshot` 为分配器快照统计，`resumed` 单独记录抢占后的命中。`probe-ag` 与 `pressure-guard-total-partial` 是另外两次分派跟踪，`probe-scores` 为第 54 批的整行分数比较。`diverge` 在相同前缀重放时保留最大的五个原始分数。
+- `stream`、`repeat` 是两轮实际计时。`frames` 包含相对发起时刻的纳秒数、编号列表、文本和结束原因。`delay_ns` 为相对预定到达的偏移。`audit` 与 `routes` 是开启核心记录的独立运行，避免用它们测服务时延。
+
 ## 在本机重新采集（可选）
 
-真实记录来自单张 RTX 4060 Laptop GPU，WSL2，Python 3.12，BF16，V1、Model Runner V2。前四个专题采用 eager，第五个专题改用 Inductor 与分段、整段设备图。上游使用 [vLLM 0.36.0](https://github.com/vllm-project/vllm/tree/770a0d5eab903ce8c34f7fd24334cb190dabae94)。前五个专题和第七个专题的模型是 [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e)。包内不带权重、CUDA 和第三方库。建议新建环境，避免改变其他课程的 PyTorch 版本。
+真实记录来自单张 RTX 4060 Laptop GPU，WSL2，Python 3.12，BF16，V1、Model Runner V2。前四个专题采用 eager，第五个专题改用 Inductor 与分段、整段设备图。上游使用 [vLLM 0.36.0](https://github.com/vllm-project/vllm/tree/770a0d5eab903ce8c34f7fd24334cb190dabae94)。前五个专题、第七与第八个专题的模型是 [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e)。包内不带权重、CUDA 和第三方库。建议新建环境，避免改变其他课程的 PyTorch 版本。
 
 ```bash
 python3.12 -m venv .venv
@@ -481,3 +495,76 @@ python3 generation/read.py all --root "$out"
 [预算与采样](generation/verify_gpu.py)直接调用 vLLM 的选量方法与 GPU 内核，代价曲线、置信度和采样分布由实验给定。TP 广播由单进程恒等函数代替。统计实验固定提议比例，按各单元格理论概率核查不可能事件和频数偏差。它没有验证真实草稿网络的概率校准。
 
 检查器面向随附的短请求、单卡、自回归贪心和有限的内核实验。更换词表、输入或验证规则后需相应调整检查假设。不同设备上分数、切分路径或实际分批可能有差别。先查首次分歧，不要用手改记录的办法消掉差异。
+
+### 第 31–32 章的单卡引擎改动与本地服务
+
+沿用上方 Qwen3-1.7B 的 `MODEL` 和 vLLM 0.36.0 环境。在 `examples/vllm` 执行。不要从源码树内导入未构建的 vLLM。各进程顺序运行。默认写到 `runs/regression`，结果目录存在会拒绝覆盖。也可以在每条采集命令末尾加 `--root` 指到同一新目录，共用编译缓存。保留空目录给第一次启动。关闭环境中强制指定老 Runner、注意力后端或覆盖显存分配方式的实验设置。设备空闲、构建、驱动和平台会影响结果。本机为单张 8 GiB 显卡、FLASH_ATTN 后端。
+
+```bash
+export PYTHONPATH="$PWD/regression${PYTHONPATH:+:$PYTHONPATH}"
+python regression/boundaries.py
+for m in se ae sg ag guard; do
+  python regression/run.py observe "$m" fixed "$MODEL"
+done
+python regression/compare.py > runs/regression/compare.json
+```
+
+`boundaries.py` 调用真实描述符和本章的纯选择函数。观测生成本地 BF16 文件，`compare.py` 需要 NumPy。可另取同版本上游源码，设置 `VLLM_SOURCE` 指向包含 `tests` 的源码根目录，从已装 wheel 的环境运行选择测试。测试文件依赖 pytest。
+
+```bash
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest --noconftest -p no:cacheprovider --import-mode=importlib -q \
+  "$VLLM_SOURCE/tests/v1/cudagraph/test_cudagraph_manager.py" \
+  -k "test_decode_graph_must_hold_every_request or test_mixed_batch_never_selects_a_uniform_decode_graph or test_varlen_decode_graph_takes_bounded_decode_batches_only or test_uniform_decode_pads_up_to_full_graph or test_uniform_decode_beyond_capture_ladder_falls_back"
+```
+
+按问题选做下列对照。`paired` 在同一管理器上切换原分派和新分派。`timeline` 需要设备跟踪可用，原始 `pair.json` 留在本机。`python regression/timeline.py 跟踪文件` 可重新生成时间区间。测空缓存启动时，另取新 `--root` 及新的 `TRITON_CACHE_DIR`、`CUDA_CACHE_PATH`，再用相同缓存路径、不同的输出目录名重启一次。可以只把两次根目录下的 `cache` 指向同一个专用目录。
+
+```bash
+for m in se ae sg ag guard; do
+  python regression/run.py time "$m" fixed "$MODEL"
+done
+python regression/run.py paired guard fixed "$MODEL"
+for m in se ae ag guard; do
+  python regression/run.py timeline "$m" fixed "$MODEL"
+done
+for m in ae ag guard; do
+  for b in fixed total; do
+    python regression/run.py pressure "$m" "$b" "$MODEL"
+    python regression/run.py load "$m" "$b" "$MODEL"
+  done
+  python regression/diverge.py "$m" "$MODEL"
+done
+for task in pressure load; do
+  python regression/run.py "$task" ag total "$MODEL" --partial
+done
+for m in ae ag; do python regression/snapshot.py "$m" "$MODEL"; done
+```
+
+为确认长请求中真的触发了修改，保持分块准入设置，补跑 Guard。两组 `pressure` 会在策略可能生效的批次保存分数。只有相同逻辑输入和调度历史才适合逐项比较。复核命中和运行条件后，再把两个本地结果目录交给 `compare.py`。
+
+```bash
+for task in pressure load; do
+  python regression/run.py "$task" guard total "$MODEL" --partial
+done
+python regression/compare.py --burst runs/regression/pressure-ag-total-partial runs/regression/pressure-guard-total-partial
+```
+
+`fixed` 给 KV 512 MiB，`total` 不设 KV 字节数，按总显存的 0.47 规划。观察实际页数。若更换设备，需要重新选总预算或请求规模才能接近准入边界。若不能启动，保留失败记录，先核对初始化时的空闲与预热后实测，再另立条件。`--partial` 关闭整段准入检查。复查命中时可从新的根目录另跑这一项 `pressure`，读 `resumed_lookup`。
+
+服务只在本机 `127.0.0.1` 随机端口运行。`audit` 收到第一段后主动断开，并发起同名重试。`routes` 跟踪正常到达时的合批。`stream` 不安装这些记录。反转顺序再测一轮时选另一输出目录。各轮都是新的进程。
+
+```bash
+for m in ag guard; do
+  python regression/service.py audit "$m" "$MODEL"
+  python regression/service.py routes "$m" "$MODEL"
+done
+for m in guard ag; do python regression/service.py stream "$m" "$MODEL"; done
+for m in ag guard; do
+  python regression/service.py stream "$m" "$MODEL" --root runs/repeat
+  python regression/read.py 32 --stream "runs/repeat/stream-$m/run.json"
+done
+```
+
+可以用 `python3 regression/arrivals.py --seed "$SEED" > my-plan.json` 在策略定型后生成一份新的合成负载。`SEED` 自选一个没有使用过的整数，保留实际生成的文件供各条件共用。生成器默认八组，每组包括同源的两条提示、一条独立短提示和一条跨预填充分块的长提示。是否出现命中、具体怎样合批还要看执行记录。
+
+`stream` 或 `routes` 可加 `--plan my-plan.json`。采用留存记录中 `plan` 的数组结构，`case` 取不重复的简短 ASCII 名称，`kind` 为分组，`at` 为相对预定到达毫秒，`ids` 为有效的合成提示编号，`n` 为生成上限。总长不超过 1024。不要在记录中保存个人数据。`--stream` 仅按本文的示例目标计数，新问题请自行选择准则。

@@ -1,0 +1,776 @@
+{
+  "requests": [
+    {
+      "case": "cut",
+      "kind": "cut",
+      "intent_ms": 0,
+      "delay_ns": 7214,
+      "n": 128,
+      "frames": [
+        [
+          24858707,
+          [
+            12095
+          ],
+          " Paris",
+          null
+        ]
+      ],
+      "status": "closed",
+      "http": 200,
+      "external": "cmpl-repeat",
+      "closed_ns": 24858707
+    },
+    {
+      "case": "retry",
+      "kind": "retry",
+      "intent_ms": 0,
+      "delay_ns": 25559021,
+      "n": 4,
+      "frames": [
+        [
+          52764452,
+          [
+            198
+          ],
+          "\n",
+          null
+        ],
+        [
+          70578393,
+          [
+            220
+          ],
+          " ",
+          null
+        ],
+        [
+          87158219,
+          [
+            16
+          ],
+          "1",
+          null
+        ],
+        [
+          103835785,
+          [
+            13
+          ],
+          ".",
+          "length"
+        ]
+      ],
+      "status": "done",
+      "http": 200,
+      "external": "cmpl-repeat",
+      "usage": [
+        33,
+        4,
+        0
+      ],
+      "done_ns": 104076660
+    },
+    {
+      "case": "reference",
+      "kind": "reference",
+      "intent_ms": 0,
+      "delay_ns": 130542175,
+      "n": 4,
+      "frames": [
+        [
+          25939329,
+          [
+            198
+          ],
+          "\n",
+          null
+        ],
+        [
+          42302926,
+          [
+            220
+          ],
+          " ",
+          null
+        ],
+        [
+          59453606,
+          [
+            16
+          ],
+          "1",
+          null
+        ],
+        [
+          75794553,
+          [
+            13
+          ],
+          ".",
+          "length"
+        ]
+      ],
+      "status": "done",
+      "http": 200,
+      "external": "cmpl-reference",
+      "usage": [
+        33,
+        4,
+        0
+      ],
+      "done_ns": 76144845
+    }
+  ],
+  "aborts": [
+    [
+      "cmpl-repeat-0-ba9004ac"
+    ]
+  ],
+  "mode": "ag",
+  "task": "audit",
+  "async_scheduling": true,
+  "core": [
+    {
+      "event": "init",
+      "scheduler": "AsyncScheduler",
+      "capacity": 292,
+      "guard": false
+    },
+    {
+      "event": "execute",
+      "counts": {
+        "cmpl-warm0-0-9bb1bdda": 33
+      },
+      "path": [
+        "PIECEWISE",
+        64
+      ],
+      "replays": 29,
+      "retired": []
+    },
+    {
+      "event": "execute",
+      "counts": {
+        "cmpl-warm0-0-9bb1bdda": 1
+      },
+      "path": [
+        "FULL",
+        1
+      ],
+      "replays": 1,
+      "retired": []
+    },
+    {
+      "event": "confirm",
+      "ids": [
+        "cmpl-warm0-0-9bb1bdda"
+      ],
+      "sent": {
+        "cmpl-warm0-0-9bb1bdda": [
+          12095
+        ]
+      },
+      "free": 288,
+      "active": [
+        "cmpl-warm0-0-9bb1bdda"
+      ]
+    },
+    {
+      "event": "execute",
+      "counts": {
+        "cmpl-warm0-0-9bb1bdda": 1
+      },
+      "path": [
+        "FULL",
+        1
+      ],
+      "replays": 1,
+      "retired": []
+    },
+    {
+      "event": "confirm",
+      "ids": [
+        "cmpl-warm0-0-9bb1bdda"
+      ],
+      "sent": {
+        "cmpl-warm0-0-9bb1bdda": [
+          198
+        ]
+      },
+      "free": 288,
+      "active": [
+        "cmpl-warm0-0-9bb1bdda"
+      ]
+    },
+    {
+      "event": "execute",
+      "counts": {
+        "cmpl-warm0-0-9bb1bdda": 1
+      },
+      "path": [
+        "FULL",
+        1
+      ],
+      "replays": 1,
+      "retired": []
+    },
+    {
+      "event": "confirm",
+      "ids": [
+        "cmpl-warm0-0-9bb1bdda"
+      ],
+      "sent": {
+        "cmpl-warm0-0-9bb1bdda": [
+          785
+        ]
+      },
+      "free": 288,
+      "active": [
+        "cmpl-warm0-0-9bb1bdda"
+      ]
+    },
+    {
+      "event": "execute",
+      "counts": {},
+      "path": [],
+      "replays": 0,
+      "retired": []
+    },
+    {
+      "event": "confirm",
+      "ids": [
+        "cmpl-warm0-0-9bb1bdda"
+      ],
+      "sent": {
+        "cmpl-warm0-0-9bb1bdda": [
+          1156
+        ]
+      },
+      "free": 291,
+      "active": []
+    },
+    {
+      "event": "execute",
+      "counts": {},
+      "path": [],
+      "replays": 0,
+      "retired": [
+        "cmpl-warm0-0-9bb1bdda"
+      ]
+    },
+    {
+      "event": "confirm",
+      "ids": [],
+      "sent": {},
+      "free": 291,
+      "active": []
+    },
+    {
+      "event": "confirm",
+      "ids": [],
+      "sent": {},
+      "free": 291,
+      "active": []
+    },
+    {
+      "event": "execute",
+      "counts": {
+        "cmpl-warm1-0-b12b44e1": 1
+      },
+      "path": [
+        "FULL",
+        1
+      ],
+      "replays": 1,
+      "retired": []
+    },
+    {
+      "event": "execute",
+      "counts": {
+        "cmpl-warm1-0-b12b44e1": 1
+      },
+      "path": [
+        "FULL",
+        1
+      ],
+      "replays": 1,
+      "retired": []
+    },
+    {
+      "event": "confirm",
+      "ids": [
+        "cmpl-warm1-0-b12b44e1"
+      ],
+      "sent": {
+        "cmpl-warm1-0-b12b44e1": [
+          12095
+        ]
+      },
+      "free": 288,
+      "active": [
+        "cmpl-warm1-0-b12b44e1"
+      ]
+    },
+    {
+      "event": "execute",
+      "counts": {
+        "cmpl-warm1-0-b12b44e1": 1
+      },
+      "path": [
+        "FULL",
+        1
+      ],
+      "replays": 1,
+      "retired": []
+    },
+    {
+      "event": "confirm",
+      "ids": [
+        "cmpl-warm1-0-b12b44e1"
+      ],
+      "sent": {
+        "cmpl-warm1-0-b12b44e1": [
+          198
+        ]
+      },
+      "free": 288,
+      "active": [
+        "cmpl-warm1-0-b12b44e1"
+      ]
+    },
+    {
+      "event": "execute",
+      "counts": {
+        "cmpl-warm1-0-b12b44e1": 1
+      },
+      "path": [
+        "FULL",
+        1
+      ],
+      "replays": 1,
+      "retired": []
+    },
+    {
+      "event": "confirm",
+      "ids": [
+        "cmpl-warm1-0-b12b44e1"
+      ],
+      "sent": {
+        "cmpl-warm1-0-b12b44e1": [
+          785
+        ]
+      },
+      "free": 288,
+      "active": [
+        "cmpl-warm1-0-b12b44e1"
+      ]
+    },
+    {
+      "event": "execute",
+      "counts": {},
+      "path": [],
+      "replays": 0,
+      "retired": []
+    },
+    {
+      "event": "confirm",
+      "ids": [
+        "cmpl-warm1-0-b12b44e1"
+      ],
+      "sent": {
+        "cmpl-warm1-0-b12b44e1": [
+          1156
+        ]
+      },
+      "free": 291,
+      "active": []
+    },
+    {
+      "event": "execute",
+      "counts": {},
+      "path": [],
+      "replays": 0,
+      "retired": [
+        "cmpl-warm1-0-b12b44e1"
+      ]
+    },
+    {
+      "event": "confirm",
+      "ids": [],
+      "sent": {},
+      "free": 291,
+      "active": []
+    },
+    {
+      "event": "confirm",
+      "ids": [],
+      "sent": {},
+      "free": 291,
+      "active": []
+    },
+    {
+      "event": "execute",
+      "counts": {
+        "cmpl-repeat-0-ba9004ac": 33
+      },
+      "path": [
+        "PIECEWISE",
+        64
+      ],
+      "replays": 29,
+      "retired": []
+    },
+    {
+      "event": "execute",
+      "counts": {
+        "cmpl-repeat-0-ba9004ac": 1
+      },
+      "path": [
+        "FULL",
+        1
+      ],
+      "replays": 1,
+      "retired": []
+    },
+    {
+      "event": "confirm",
+      "ids": [
+        "cmpl-repeat-0-ba9004ac"
+      ],
+      "sent": {
+        "cmpl-repeat-0-ba9004ac": [
+          12095
+        ]
+      },
+      "free": 288,
+      "active": [
+        "cmpl-repeat-0-ba9004ac"
+      ]
+    },
+    {
+      "event": "execute",
+      "counts": {
+        "cmpl-repeat-0-ba9004ac": 1
+      },
+      "path": [
+        "FULL",
+        1
+      ],
+      "replays": 1,
+      "retired": []
+    },
+    {
+      "event": "abort",
+      "ids": [
+        "cmpl-repeat-0-ba9004ac"
+      ],
+      "before": [
+        "cmpl-repeat-0-ba9004ac"
+      ],
+      "after": []
+    },
+    {
+      "event": "confirm",
+      "ids": [
+        "cmpl-repeat-0-ba9004ac"
+      ],
+      "sent": {},
+      "free": 291,
+      "active": []
+    },
+    {
+      "event": "abort",
+      "ids": [
+        "cmpl-repeat-0-ba9004ac"
+      ],
+      "before": [],
+      "after": []
+    },
+    {
+      "event": "execute",
+      "counts": {
+        "cmpl-repeat-0-99a6e518": 33
+      },
+      "path": [
+        "PIECEWISE",
+        64
+      ],
+      "replays": 29,
+      "retired": [
+        "cmpl-repeat-0-ba9004ac"
+      ]
+    },
+    {
+      "event": "confirm",
+      "ids": [
+        "cmpl-repeat-0-ba9004ac"
+      ],
+      "sent": {},
+      "free": 288,
+      "active": [
+        "cmpl-repeat-0-99a6e518"
+      ]
+    },
+    {
+      "event": "execute",
+      "counts": {
+        "cmpl-repeat-0-99a6e518": 1
+      },
+      "path": [
+        "FULL",
+        1
+      ],
+      "replays": 1,
+      "retired": []
+    },
+    {
+      "event": "confirm",
+      "ids": [
+        "cmpl-repeat-0-99a6e518"
+      ],
+      "sent": {
+        "cmpl-repeat-0-99a6e518": [
+          198
+        ]
+      },
+      "free": 288,
+      "active": [
+        "cmpl-repeat-0-99a6e518"
+      ]
+    },
+    {
+      "event": "execute",
+      "counts": {
+        "cmpl-repeat-0-99a6e518": 1
+      },
+      "path": [
+        "FULL",
+        1
+      ],
+      "replays": 1,
+      "retired": []
+    },
+    {
+      "event": "confirm",
+      "ids": [
+        "cmpl-repeat-0-99a6e518"
+      ],
+      "sent": {
+        "cmpl-repeat-0-99a6e518": [
+          220
+        ]
+      },
+      "free": 288,
+      "active": [
+        "cmpl-repeat-0-99a6e518"
+      ]
+    },
+    {
+      "event": "execute",
+      "counts": {
+        "cmpl-repeat-0-99a6e518": 1
+      },
+      "path": [
+        "FULL",
+        1
+      ],
+      "replays": 1,
+      "retired": []
+    },
+    {
+      "event": "confirm",
+      "ids": [
+        "cmpl-repeat-0-99a6e518"
+      ],
+      "sent": {
+        "cmpl-repeat-0-99a6e518": [
+          16
+        ]
+      },
+      "free": 288,
+      "active": [
+        "cmpl-repeat-0-99a6e518"
+      ]
+    },
+    {
+      "event": "execute",
+      "counts": {},
+      "path": [],
+      "replays": 0,
+      "retired": []
+    },
+    {
+      "event": "confirm",
+      "ids": [
+        "cmpl-repeat-0-99a6e518"
+      ],
+      "sent": {
+        "cmpl-repeat-0-99a6e518": [
+          13
+        ]
+      },
+      "free": 291,
+      "active": []
+    },
+    {
+      "event": "execute",
+      "counts": {},
+      "path": [],
+      "replays": 0,
+      "retired": [
+        "cmpl-repeat-0-99a6e518"
+      ]
+    },
+    {
+      "event": "confirm",
+      "ids": [],
+      "sent": {},
+      "free": 291,
+      "active": []
+    },
+    {
+      "event": "confirm",
+      "ids": [],
+      "sent": {},
+      "free": 291,
+      "active": []
+    },
+    {
+      "event": "execute",
+      "counts": {
+        "cmpl-reference-0-a55a6abb": 33
+      },
+      "path": [
+        "PIECEWISE",
+        64
+      ],
+      "replays": 29,
+      "retired": []
+    },
+    {
+      "event": "execute",
+      "counts": {
+        "cmpl-reference-0-a55a6abb": 1
+      },
+      "path": [
+        "FULL",
+        1
+      ],
+      "replays": 1,
+      "retired": []
+    },
+    {
+      "event": "confirm",
+      "ids": [
+        "cmpl-reference-0-a55a6abb"
+      ],
+      "sent": {
+        "cmpl-reference-0-a55a6abb": [
+          198
+        ]
+      },
+      "free": 288,
+      "active": [
+        "cmpl-reference-0-a55a6abb"
+      ]
+    },
+    {
+      "event": "execute",
+      "counts": {
+        "cmpl-reference-0-a55a6abb": 1
+      },
+      "path": [
+        "FULL",
+        1
+      ],
+      "replays": 1,
+      "retired": []
+    },
+    {
+      "event": "confirm",
+      "ids": [
+        "cmpl-reference-0-a55a6abb"
+      ],
+      "sent": {
+        "cmpl-reference-0-a55a6abb": [
+          220
+        ]
+      },
+      "free": 288,
+      "active": [
+        "cmpl-reference-0-a55a6abb"
+      ]
+    },
+    {
+      "event": "execute",
+      "counts": {
+        "cmpl-reference-0-a55a6abb": 1
+      },
+      "path": [
+        "FULL",
+        1
+      ],
+      "replays": 1,
+      "retired": []
+    },
+    {
+      "event": "confirm",
+      "ids": [
+        "cmpl-reference-0-a55a6abb"
+      ],
+      "sent": {
+        "cmpl-reference-0-a55a6abb": [
+          16
+        ]
+      },
+      "free": 288,
+      "active": [
+        "cmpl-reference-0-a55a6abb"
+      ]
+    },
+    {
+      "event": "execute",
+      "counts": {},
+      "path": [],
+      "replays": 0,
+      "retired": []
+    },
+    {
+      "event": "confirm",
+      "ids": [
+        "cmpl-reference-0-a55a6abb"
+      ],
+      "sent": {
+        "cmpl-reference-0-a55a6abb": [
+          13
+        ]
+      },
+      "free": 291,
+      "active": []
+    },
+    {
+      "event": "execute",
+      "counts": {},
+      "path": [],
+      "replays": 0,
+      "retired": [
+        "cmpl-reference-0-a55a6abb"
+      ]
+    },
+    {
+      "event": "confirm",
+      "ids": [],
+      "sent": {},
+      "free": 291,
+      "active": []
+    },
+    {
+      "event": "confirm",
+      "ids": [],
+      "sent": {},
+      "free": 291,
+      "active": []
+    }
+  ]
+}

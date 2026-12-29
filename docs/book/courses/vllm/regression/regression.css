@@ -1,0 +1,15 @@
+@import '../generation/generation.css';
+.ve.rgx .tape {display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:10px 0;}
+.ve.rgx .tape strong {min-width:3.6em;}
+.ve.rgx .tape span {padding:2px 7px;border-radius:5px;background:var(--panel);font-variant-numeric:tabular-nums;}
+.ve.rgx .tape .sel {color:var(--blue);outline:1px solid currentColor}
+.ve.rgx .run {display:flex;align-items:center;gap:9px;margin:6px 0;}
+.ve.rgx .run span {width:5em;font-size:0.91em;}
+.ve.rgx .run div {flex:1;background:var(--panel);border-radius:3px;}
+.ve.rgx .run i {display:block;border-radius:3px;height:12px;background:var(--blue);}
+.ve.rgx .run i.hot {background:var(--warm);}
+.ve.rgx .run i.cool {background:var(--teal);}
+.ve.rgx .run b {font-variant-numeric:tabular-nums;font-size:0.91em;min-width:3.4em;text-align:right}
+.ve.rgx .readout {border-left:3px solid var(--teal);padding:5px 10px;margin:10px 0 0;background:var(--panel);line-height:1.75;}
+.ve.rgx .controls button {white-space:normal;}
+.ve.rgx .dim {opacity:.75;}
