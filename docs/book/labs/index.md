@@ -106,6 +106,8 @@ import LabEntry from '../../.vitepress/theme/LabEntry.vue'
 
 第 66–69 章的[研究实验](../../../examples/mlir/research/README.md)可以先在本机[复算反例](../courses/mlir/research/bounds.md)和[布局选择的计时](../courses/mlir/research/experiment.md)，再分别重建 MLIR 程序、验证条件和设备代码。独立项目从[音频窗口的两种调用者](../courses/mlir/research/windows.md)出发。
 
+第 70–72 章的[算子实验](../../../examples/mlir/kernels/README.md)提供三组可以分别运行的对照。独立实践任选[变长行 Softmax](../courses/mlir/kernels/softmax-lab.md)、[矩阵乘法的列尾](../courses/mlir/kernels/panel-lab.md)或[Attention 的区间概率](../courses/mlir/kernels/attention-lab.md)。可以先复算记录，再构建 CPU 共享库。
+
 ## 模型与执行
 
 ### AI 编译通用原理 {#principles}

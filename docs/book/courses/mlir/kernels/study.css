@@ -1,0 +1,23 @@
+@import '../research/study.css';
+
+.study .plot {margin-top:.7rem}
+.study .plot small {display:block;font-size:.8rem}
+.study .rule {border-top:1px solid var(--rule);margin-top:.72rem;padding-top:.6rem}
+.study .bar button {line-height:1.5}
+.study .bar {gap:.4rem}
+.study .cells .fill {background:var(--vp-c-brand-soft);border-color:var(--tone)}
+.study .caps {text-align:center; font-size:.83rem}
+.study .track .col {background:var(--vp-c-warning-1)}
+.study .track .weight {background:var(--tone)}
+.study .track {overflow:hidden}
+.study .track>div {max-width:100%}
+.study .state {padding:.54rem .68rem;background:var(--vp-c-bg);border-radius:7px}
+.study .state small {display:block}
+.study .dim {color:var(--vp-c-text-2)}
+.study .line input {accent-color:var(--tone)}
+.study .cells {margin-bottom:.4rem}
+@media(max-width:420px) {
+  .study .bar button {font-size:.82rem}
+  .study .bar {gap:.32rem}
+  .study .stack .band {gap:.18rem}
+}

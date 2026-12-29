@@ -39,6 +39,7 @@
       "mlir/tools",
       "mlir/domains",
       "mlir/research",
+      "mlir/kernels",
       "mlir/bufferization",
       "traditional/toycc/__init__.py",
       "traditional/toycc/frontend",
@@ -125,6 +126,12 @@
         "folder": "mlir/research",
         "command": "python3 check.py",
         "expect": "复算端点反例、六十个比较位置和配对测量。可另用 MLIR、xDSL 与 Triton 检验控制流、改写和布局选择。"
+      },
+      {
+        "title": "第 70–72 章 · 独立贯通的算子实践",
+        "folder": "mlir/kernels",
+        "command": "python3 check.py",
+        "expect": "复算 Softmax、矩阵乘法和 Attention 的调用与分配记录。可另用 LLVM/MLIR 重建 CPU 程序并运行故障对照。"
       }
     ],
     "command": "mlir-opt results/choose.mlir --convert-scf-to-cf",

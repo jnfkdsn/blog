@@ -1,0 +1,9 @@
+base destination: P00=0.6364086270332336, requests=[124, 76]
+late destination: P00=0.6364086270332336, requests=[124, 76]
+early destination: P00=0.6364086270332336, requests=[76]
+maximumf instead of maxnumf: 15 NaNs
+seed restart K=2, C00 good/bad: [6.0, 6.0]
+seed restart K=5, C00 good/bad: [31.0, 27.0]
+skip scaling U, last row good/bad: [[2.5, 0.5], [3.0, 1.5]]
+uniform N=1000, full/stream: [[15.99985122680664, 0.999990701675415], [16.0, 1.0]]
+cancelled dot, full/table/stream: [0.0, 0.0, 0.0], reference=0.0004882812499626965

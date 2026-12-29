@@ -3033,24 +3033,44 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-mlir-14" class="outline-topic"><span>独立贯通的算子实践</span><a href="#course-mlir">回到课首 ↑</a></p>
 
 <details id="chapter-mlir-70" class="outline-chapter" data-keys="">
-<summary><span>70</span><strong>Softmax 的归约、重算与中间存储</strong><small>可参阅</small></summary>
+<summary><span>70</span><strong>Softmax 的归约、重算与中间存储</strong><small>正文</small></summary>
 <p class="chapter-points">从最大值、指数和归约初值恢复数值约定 · 对照全张量、行内暂存与重算 · 调用者再索取中间结果时比较用途、分配和失效条件 · 在特殊输入与行长变化下核对结果和存储</p>
+
+- 正文　[按行 Softmax 的数值约定与两次归约](../../book/courses/mlir/kernels/softmax.md)
+- 正文　[从 linalg.softmax 分解出四段结构化计算](../../book/courses/mlir/kernels/decompose.md)
+- 正文　[指数表的生存期与行内重算](../../book/courses/mlir/kernels/lifetime.md)
+- 正文　[借用输出缓冲区与返回第二个结果](../../book/courses/mlir/kernels/outputs.md)
+- 正文　[Softmax 的分配记录与变长行实践](../../book/courses/mlir/kernels/softmax-lab.md)
 
 参阅　[归约与 Softmax 的结构化表示](../../notes/compile/mlir/tutorials/kernels/reduction_softmax.md) · [Softmax 的存储与融合](../../notes/compile/mlir/tutorials/kernels/softmax_storage.md)
 
 </details>
 
 <details id="chapter-mlir-71" class="outline-chapter" data-keys="">
-<summary><span>71</span><strong>矩阵乘法从计算块到机器</strong><small>可参阅</small></summary>
+<summary><span>71</span><strong>矩阵乘法从计算块到机器</strong><small>正文</small></summary>
 <p class="chapter-points">从非零初值和 K 余块检查归约 · 比较两份分块或展开调度 · 跟踪累加器和操作数到目标代码 · 分离非整除尺寸、输入布局与指令选择对结果和成本的影响</p>
+
+- 正文　[矩阵乘加的非零初值与 K 余块](../../book/courses/mlir/kernels/panel.md)
+- 正文　[单行与双行微内核如何共享 B 的向量](../../book/courses/mlir/kernels/microkernel.md)
+- 正文　[从循环携带值追到 x86 累加寄存器](../../book/courses/mlir/kernels/registers.md)
+- 正文　[输入布局与目标特性怎样改变指令选择](../../book/courses/mlir/kernels/layout.md)
+- 正文　[矩阵乘内核的差分试验与列尾实践](../../book/courses/mlir/kernels/panel-lab.md)
 
 参阅　[Matmul 的分块、累加与复用](../../notes/compile/mlir/tutorials/kernels/matmul.md)
 
 </details>
 
 <details id="chapter-mlir-72" class="outline-chapter" data-keys="">
-<summary><span>72</span><strong>Attention 的分数矩阵与在线归一化</strong><small>可参阅</small></summary>
+<summary><span>72</span><strong>Attention 的分数矩阵与在线归一化</strong><small>正文</small></summary>
 <p class="chapter-points">从完整分数矩阵和掩码重建一次归一化 · 推导最大值变化时旧分母和向量累加器的重标度 · 将状态落实到循环和存储 · 空块与全遮蔽行的约定 · 给调用者增加一项可见结果，再核对数值、空间与实现选择</p>
+
+- 正文　[Attention 的分数、掩码与完整概率表](../../book/courses/mlir/kernels/scores.md)
+- 正文　[在线归一化的合并律与向量重标度](../../book/courses/mlir/kernels/online.md)
+- 正文　[在 SCF 循环里维护在线 Attention 状态](../../book/courses/mlir/kernels/stream.md)
+- 正文　[完整概率表与在线算法的浮点差异](../../book/courses/mlir/kernels/precision.md)
+- 正文　[返回注意力权重以后还能省掉哪些存储](../../book/courses/mlir/kernels/observable.md)
+- 正文　[从在线 Softmax 读到两代 FlashAttention](../../book/courses/mlir/kernels/papers.md)
+- 正文　[独立实践　为 Attention 增加区间概率查询](../../book/courses/mlir/kernels/attention-lab.md)
 
 参阅　[Attention 的计算与中间存储](../../notes/compile/mlir/tutorials/kernels/attention.md) · [在线 Softmax 与分块 Attention](../../notes/compile/mlir/tutorials/kernels/online_attention.md)
 

@@ -17,3 +17,5 @@
 [领域方言与互操作](./domains/README.md)从 TOSA 和 StableHLO 追踪广播轴，用定点整数实现量化加法，切换压缩方向和运行库核对稀疏循环。三个案例可以分开读。
 
 [领域表示与研究方法](./research/README.md)把同一条比较分别交给验证器和优化器，再对照两种转置布局。复算记录只需 Python，原生工具、验证方言和 GPU 测量可分开运行。
+
+[独立贯通的算子实践](./kernels/README.md)可从 Softmax 的权重去向、矩阵乘的两行累加器或 Attention 的在线状态独立进入。先用 Python 复算记录，再用 LLVM/MLIR 20.1.8 构建并调用 CPU 版本。

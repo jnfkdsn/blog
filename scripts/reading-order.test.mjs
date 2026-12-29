@@ -524,6 +524,9 @@ test('chapter numbers stay distinct from article order and supplementary materia
     'research/questions', 'research/bounds', 'research/logic', 'research/refinement', 'research/models',
     'research/ablation', 'research/misses', 'research/dependence', 'research/cost', 'research/experiment',
     'research/windows',
+    'kernels/softmax', 'kernels/decompose', 'kernels/lifetime', 'kernels/outputs', 'kernels/softmax-lab',
+    'kernels/panel', 'kernels/microkernel', 'kernels/registers', 'kernels/layout', 'kernels/panel-lab',
+    'kernels/scores', 'kernels/online', 'kernels/stream', 'kernels/precision', 'kernels/observable', 'kernels/papers', 'kernels/attention-lab',
   ])
   assert(!pages.has('notes/compile/mlir/core/effects.md'))
   order('program-analysis', [

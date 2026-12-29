@@ -8,7 +8,7 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 
 读到 `%c = linalg.matmul …`，能认出这里在做矩阵乘法。若把它展开为循环，就能逐项追查谁读了哪个地址。想写一个只交换循环次序的变换，希望看见循环。想把小块矩阵乘法交给专用指令，又希望一眼认出那块计算。MLIR 允许我们把两者留在同一段程序里。
 
-[MLIR 实验包](../../labs/index.md#mlir)收录了第 1–69 章的输入、C++ 工具与共用的传统编译器前端。还没有安装工具链，也可以先对照变换前后的文本。
+[MLIR 实验包](../../labs/index.md#mlir)收录了第 1–72 章的输入、C++ 工具与共用的传统编译器前端。还没有安装工具链，也可以先对照变换前后的文本。
 
 第一组章节先从读懂这种表示走到自己构造它。前四章需要知道什么是函数、分支和循环。还不熟悉控制流图，可以先读[从表达式到控制流图](../traditional-compiler/control-flow/expressions.md)。第八章接着[传统课的语法树](../traditional-compiler/control-flow/from-tree.md)来写生成器。可以在[随文工程](../../../../examples/mlir/ir-construction/README.md)中把一处赋值改为局部声明，观察生成器把哪个值交给后面的调用，再对照[词法作用域和求值](../programming-languages/evaluation.md)区分名字绑定与路径选择。
 
@@ -35,6 +35,8 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 第 63–65 章有三个独立入口。从[一行偏置](./domains/broadcast.md)看图里的广播信息去了哪里，从[一个字节](./domains/grid.md)推导整数加法，再从[一张缺了整行的表](./domains/levels.md)读出稀疏循环。也可以用[两种采样协议](./domains/practice.md)检验自己的实现能否区分缺项和零。
 
 第 66–69 章回到一个设计决定。把[逐项限幅](./research/representation.md)展开成通用操作，原来的优化还能不能做？先[证明哪次比较可以去掉](./research/questions.md)，再看[真实编译器漏掉了哪几次](./research/ablation.md)。也可以从[同一个转置的两套布局](./research/layouts.md)进入，追到[设备测量](./research/experiment.md)。最后独立为[两种音频窗口请求](./research/windows.md)选择表示，交付可调用的程序。
+
+第 70–72 章可以各自作为一次结课实践。想研究存储，从 [Softmax 的两个归约](./kernels/softmax.md)追到实际分配。想读机器代码，从[带初值的矩阵乘法](./kernels/panel.md)追到寄存器。想从论文实现算法，从[一行注意力权重](./kernels/scores.md)推导在线状态。三项都有可运行的对照，另留[变长行](./kernels/softmax-lab.md)、[列余块](./kernels/panel-lab.md)和[区间概率](./kernels/attention-lab.md)供独立设计。
 
 <!-- chapters -->
 
@@ -543,6 +545,35 @@ description: 从语法树构造多层 IR，定义方言，证明并实施优化�
 - [第 68 章 · 4　编译成本、峰值内存与重算范围](./research/cost.md)　固定比较结果，分别改变模块规模、表示和编辑范围，解释进程计时与 Pass 计时为何不同。
 - [第 68 章 · 5　固定转置语义，测量布局选择的代价](./research/experiment.md)　让同一份 TTIR 经过两条仅相差一次 Pass 登记的管线，在同一 GPU 上检查布局、访存、输出和配对时间。
 - [第 69 章　独立设计　让音频窗口支持两种调用者](./research/windows.md)　从外部约定独立构造可调用的 MLIR 编译路径，检验局部需求、访问安全和新使用者带来的改动。
+
+## 独立贯通的算子实践
+
+
+<!-- chapter 70 Softmax 的归约、重算与中间存储 -->
+
+- [第 70 章 · 1　按行 Softmax 的数值约定与两次归约](./kernels/softmax.md)　从一个概率依赖整行输入，推导减最大值、两次归约和两次广播各自的作用。
+- [第 70 章 · 2　从 linalg.softmax 分解出四段结构化计算](./kernels/decompose.md)　用 Transform 的分解接口读取索引映射，解释为什么 NaN 初值要和 maxnumf 一起理解。
+- [第 70 章 · 3　指数表的生存期与行内重算](./kernels/lifetime.md)　沿两个使用点缩短权重的生存期，推导整张表、一行暂存和再次求指数需要的空间与工作量。
+- [第 70 章 · 4　借用输出缓冲区与返回第二个结果](./kernels/outputs.md)　比较写入目的地、临时借用和外部可见的权重，区分消除复制、消除分配与转移空间责任。
+- [第 70 章 · 5　Softmax 的分配记录与变长行实践](./kernels/softmax-lab.md)　实调五个入口，核对分配请求与有效载荷，再为长度各异的行独立设计输出。
+
+<!-- chapter 71 矩阵乘法从计算块到机器 -->
+
+- [第 71 章 · 1　矩阵乘加的非零初值与 K 余块](./kernels/panel.md)　从一次可调用的 linalg.matmul 恢复每个输出的初值、贡献次序与最后一块的界限。
+- [第 71 章 · 2　单行与双行微内核如何共享 B 的向量](./kernels/microkernel.md)　沿输出列做向量化，在两个循环层次传递部分和，算出并排更新两行能省下的读取。
+- [第 71 章 · 3　从循环携带值追到 x86 累加寄存器](./kernels/registers.md)　从 C 描述符进入实际调用的包装函数，对齐 SCF、LLVM phi 和最后一项乘加。
+- [第 71 章 · 4　输入布局与目标特性怎样改变指令选择](./kernels/layout.md)　把同一行 B 放到四个不相邻的位置，再固定 LLVM IR，单独开启 AVX 和 FMA。
+- [第 71 章 · 5　矩阵乘内核的差分试验与列尾实践](./kernels/panel-lab.md)　用一个只有跨块调用才会失败的实现检验测试，再让内核处理列数不足四的输出。
+
+<!-- chapter 72 Attention 的分数矩阵与在线归一化 -->
+
+- [第 72 章 · 1　Attention 的分数、掩码与完整概率表](./kernels/scores.md)　从一次带因果边界和缺位的查询算出整行概率与输出，明确空行的返回约定。
+- [第 72 章 · 2　在线归一化的合并律与向量重标度](./kernels/online.md)　从两个不相交键集合的和推导合并公式，解释最大值改变时为什么要同时更新分母与向量分子。
+- [第 72 章 · 3　在 SCF 循环里维护在线 Attention 状态](./kernels/stream.md)　将空状态、块边界和两层归约落实到 scf.for 与 scf.if，检查何时能够覆盖上一块的分数。
+- [第 72 章 · 4　完整概率表与在线算法的浮点差异](./kernels/precision.md)　用一千个相等的分数隔离归一化次序的影响，找出经过舍入的第一个不同量。
+- [第 72 章 · 5　返回注意力权重以后还能省掉哪些存储](./kernels/observable.md)　用相同在线状态对应两种概率表的反例，分清可恢复的信息、额外计算和调用者持有的空间。
+- [第 72 章 · 6　从在线 Softmax 读到两代 FlashAttention](./kernels/papers.md)　用相同的前缀不变量对读论文，辨认循环次序、归一化时刻和不同版本的缩放因子。
+- [第 72 章 · 7　独立实践　为 Attention 增加区间概率查询](./kernels/attention-lab.md)　在不返回整张概率表的条件下，独立设计一项可观察结果，验证跨块查询、空行与返回后的使用。
 
 <!-- /chapters -->
 

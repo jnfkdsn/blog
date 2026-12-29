@@ -62,7 +62,7 @@ for (const course of [
   'compilation-principles/storage', 'compilation-principles/versions',
   'compilation-principles/state', 'compilation-principles/selection',
   'traditional', 'programming-languages/semantics', 'program-analysis/dataflow', 'program-analysis/abstract', 'program-analysis/sparse', 'program-analysis/placement', 'program-analysis/memory', 'program-analysis/calls', 'program-analysis/precision', 'program-analysis/project',
-  'mlir/ir-construction', 'mlir/scalar-compiler', 'mlir/tensor-compiler/structured', 'mlir/tensor-compiler/buffers', 'mlir/tensor-compiler/scheduling', 'mlir/tensor-compiler/vectors', 'mlir/tensor-compiler/device', 'mlir/tools', 'mlir/domains', 'mlir/research', 'mlir/bufferization', 'tvm', 'pytorch-compiler/inductor',
+  'mlir/ir-construction', 'mlir/scalar-compiler', 'mlir/tensor-compiler/structured', 'mlir/tensor-compiler/buffers', 'mlir/tensor-compiler/scheduling', 'mlir/tensor-compiler/vectors', 'mlir/tensor-compiler/device', 'mlir/tools', 'mlir/domains', 'mlir/research', 'mlir/kernels', 'mlir/bufferization', 'tvm', 'pytorch-compiler/inductor',
   'triton', 'hardware', 'environments',
 ]) {
   copySelected(join(root, 'examples', course), join(output, course))

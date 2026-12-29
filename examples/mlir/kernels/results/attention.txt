@@ -1,0 +1,1374 @@
+	.file	"LLVMDialectModule"
+	.section	.rodata.cst4,"aM",@progbits,4
+	.p2align	2, 0x0                          # -- Begin function table
+.LCPI0_0:
+	.long	0xff800000                      # float -Inf
+.LCPI0_1:
+	.long	0x3f000000                      # float 0.5
+	.text
+	.globl	table
+	.p2align	4
+	.type	table,@function
+table:                                  # @table
+# %bb.0:
+	testq	%rcx, %rcx
+	jle	.LBB0_22
+# %bb.1:                                # %.lr.ph23
+	pushq	%rbp
+	pushq	%r15
+	pushq	%r14
+	pushq	%r13
+	pushq	%r12
+	pushq	%rbx
+	subq	$40, %rsp
+	movq	%rcx, %rbp
+	movq	%rsi, %r14
+	movq	392(%rsp), %rax
+	movq	360(%rsp), %rbx
+	movq	224(%rsp), %r9
+	movq	128(%rsp), %r15
+	leaq	(,%rax,4), %rdi
+	leaq	(,%r15,4), %rax
+	movq	%rax, 24(%rsp)                  # 8-byte Spill
+	xorl	%r13d, %r13d
+	movss	.LCPI0_0(%rip), %xmm3           # xmm3 = [-Inf,0.0E+0,0.0E+0,0.0E+0]
+	movss	.LCPI0_1(%rip), %xmm4           # xmm4 = [5.0E-1,0.0E+0,0.0E+0,0.0E+0]
+	movq	%rbx, %r12
+	movq	%rcx, 32(%rsp)                  # 8-byte Spill
+	movq	%rdi, 16(%rsp)                  # 8-byte Spill
+	jmp	.LBB0_2
+	.p2align	4
+.LBB0_23:                               # %.lr.ph21
+                                        #   in Loop: Header=BB0_2 Depth=1
+	xorl	%esi, %esi
+	movq	24(%rsp), %rdx                  # 8-byte Reload
+	callq	memset@PLT
+	movq	16(%rsp), %rdi                  # 8-byte Reload
+	movq	224(%rsp), %r9
+	movss	.LCPI0_0(%rip), %xmm3           # xmm3 = [-Inf,0.0E+0,0.0E+0,0.0E+0]
+	movss	.LCPI0_1(%rip), %xmm4           # xmm4 = [5.0E-1,0.0E+0,0.0E+0,0.0E+0]
+.LBB0_15:                               # %.loopexit
+                                        #   in Loop: Header=BB0_2 Depth=1
+	incq	%r13
+	addq	$16, %r14
+	addq	%rdi, %r12
+	cmpq	%rbp, %r13
+	je	.LBB0_16
+.LBB0_2:                                # =>This Loop Header: Depth=1
+                                        #     Child Loop BB0_4 Depth 2
+                                        #       Child Loop BB0_7 Depth 3
+                                        #     Child Loop BB0_12 Depth 2
+                                        #     Child Loop BB0_14 Depth 2
+	testq	%r15, %r15
+	jle	.LBB0_15
+# %bb.3:                                # %.lr.ph
+                                        #   in Loop: Header=BB0_2 Depth=1
+	imulq	%r13, %rdi
+	addq	%rbx, %rdi
+	movq	264(%rsp), %rax
+	movslq	(%rax,%r13,4), %rax
+	movq	%r13, %rcx
+	imulq	392(%rsp), %rcx
+	leaq	(%rbx,%rcx,4), %rcx
+	movq	112(%rsp), %rdx
+	movaps	%xmm3, %xmm5
+	xorl	%esi, %esi
+	jmp	.LBB0_4
+	.p2align	4
+.LBB0_9:                                #   in Loop: Header=BB0_4 Depth=2
+	movss	%xmm0, (%rcx,%rsi,4)
+	movaps	%xmm5, %xmm1
+	cmpunordss	%xmm5, %xmm1
+	movaps	%xmm1, %xmm2
+	andps	%xmm0, %xmm2
+	maxss	%xmm5, %xmm0
+	andnps	%xmm0, %xmm1
+	orps	%xmm2, %xmm1
+	movaps	%xmm1, %xmm5
+	incq	%rsi
+	addq	$16, %rdx
+	cmpq	%r15, %rsi
+	je	.LBB0_10
+.LBB0_4:                                #   Parent Loop BB0_2 Depth=1
+                                        # =>  This Loop Header: Depth=2
+                                        #       Child Loop BB0_7 Depth 3
+	movaps	%xmm3, %xmm0
+	cmpq	%rax, %rsi
+	jae	.LBB0_9
+# %bb.5:                                #   in Loop: Header=BB0_4 Depth=2
+	cmpb	$0, (%r9,%rsi)
+	movaps	%xmm3, %xmm0
+	je	.LBB0_9
+# %bb.6:                                # %.preheader10
+                                        #   in Loop: Header=BB0_4 Depth=2
+	xorps	%xmm0, %xmm0
+	xorl	%r8d, %r8d
+	.p2align	4
+.LBB0_7:                                #   Parent Loop BB0_2 Depth=1
+                                        #     Parent Loop BB0_4 Depth=2
+                                        # =>    This Inner Loop Header: Depth=3
+	movss	(%r14,%r8,4), %xmm1             # xmm1 = mem[0],zero,zero,zero
+	mulss	(%rdx,%r8,4), %xmm1
+	addss	%xmm1, %xmm0
+	incq	%r8
+	cmpq	$4, %r8
+	jne	.LBB0_7
+# %bb.8:                                #   in Loop: Header=BB0_4 Depth=2
+	mulss	%xmm4, %xmm0
+	jmp	.LBB0_9
+	.p2align	4
+.LBB0_10:                               # %._crit_edge
+                                        #   in Loop: Header=BB0_2 Depth=1
+	ucomiss	%xmm3, %xmm5
+	je	.LBB0_23
+# %bb.11:                               # %.lr.ph18
+                                        #   in Loop: Header=BB0_2 Depth=1
+	xorps	%xmm1, %xmm1
+	xorl	%ebp, %ebp
+	movss	%xmm5, 8(%rsp)                  # 4-byte Spill
+	.p2align	4
+.LBB0_12:                               #   Parent Loop BB0_2 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	movss	%xmm1, 12(%rsp)                 # 4-byte Spill
+	movss	(%r12,%rbp,4), %xmm0            # xmm0 = mem[0],zero,zero,zero
+	subss	%xmm5, %xmm0
+	callq	expf@PLT
+	movss	12(%rsp), %xmm1                 # 4-byte Reload
+                                        # xmm1 = mem[0],zero,zero,zero
+	movss	8(%rsp), %xmm5                  # 4-byte Reload
+                                        # xmm5 = mem[0],zero,zero,zero
+	movss	%xmm0, (%r12,%rbp,4)
+	addss	%xmm0, %xmm1
+	incq	%rbp
+	cmpq	%rbp, %r15
+	jne	.LBB0_12
+# %bb.13:                               # %.lr.ph20
+                                        #   in Loop: Header=BB0_2 Depth=1
+	xorl	%eax, %eax
+	movq	32(%rsp), %rbp                  # 8-byte Reload
+	movq	16(%rsp), %rdi                  # 8-byte Reload
+	movq	224(%rsp), %r9
+	movss	.LCPI0_0(%rip), %xmm3           # xmm3 = [-Inf,0.0E+0,0.0E+0,0.0E+0]
+	movss	.LCPI0_1(%rip), %xmm4           # xmm4 = [5.0E-1,0.0E+0,0.0E+0,0.0E+0]
+	.p2align	4
+.LBB0_14:                               #   Parent Loop BB0_2 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	movss	(%r12,%rax,4), %xmm0            # xmm0 = mem[0],zero,zero,zero
+	divss	%xmm1, %xmm0
+	movss	%xmm0, (%r12,%rax,4)
+	incq	%rax
+	cmpq	%rax, %r15
+	jne	.LBB0_14
+	jmp	.LBB0_15
+.LBB0_16:                               # %.preheader.lr.ph
+	xorl	%eax, %eax
+	movq	304(%rsp), %rdx
+	movq	168(%rsp), %rsi
+	jmp	.LBB0_17
+	.p2align	4
+.LBB0_20:                               # %._crit_edge25
+                                        #   in Loop: Header=BB0_17 Depth=1
+	movlps	%xmm0, (%rdx,%rax,8)
+	incq	%rax
+	addq	%rdi, %rbx
+	cmpq	%rbp, %rax
+	je	.LBB0_21
+.LBB0_17:                               # %.preheader
+                                        # =>This Loop Header: Depth=1
+                                        #     Child Loop BB0_19 Depth 2
+	xorps	%xmm0, %xmm0
+	testq	%r15, %r15
+	jle	.LBB0_20
+# %bb.18:                               # %.lr.ph24
+                                        #   in Loop: Header=BB0_17 Depth=1
+	xorl	%ecx, %ecx
+	.p2align	4
+.LBB0_19:                               #   Parent Loop BB0_17 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	movss	(%rbx,%rcx,4), %xmm1            # xmm1 = mem[0],zero,zero,zero
+	shufps	$0, %xmm1, %xmm1                # xmm1 = xmm1[0,0,0,0]
+	movsd	(%rsi,%rcx,8), %xmm2            # xmm2 = mem[0],zero
+	mulps	%xmm1, %xmm2
+	addps	%xmm2, %xmm0
+	incq	%rcx
+	cmpq	%rcx, %r15
+	jne	.LBB0_19
+	jmp	.LBB0_20
+.LBB0_21:
+	addq	$40, %rsp
+	popq	%rbx
+	popq	%r12
+	popq	%r13
+	popq	%r14
+	popq	%r15
+	popq	%rbp
+.LBB0_22:                               # %._crit_edge27
+	retq
+.Lfunc_end0:
+	.size	table, .Lfunc_end0-table
+                                        # -- End function
+	.section	.rodata.cst4,"aM",@progbits,4
+	.p2align	2, 0x0                          # -- Begin function _mlir_ciface_table
+.LCPI1_0:
+	.long	0xff800000                      # float -Inf
+.LCPI1_1:
+	.long	0x3f000000                      # float 0.5
+	.text
+	.globl	_mlir_ciface_table
+	.p2align	4
+	.type	_mlir_ciface_table,@function
+_mlir_ciface_table:                     # @_mlir_ciface_table
+# %bb.0:
+	pushq	%rbp
+	pushq	%r15
+	pushq	%r14
+	pushq	%r13
+	pushq	%r12
+	pushq	%rbx
+	subq	$88, %rsp
+	movq	24(%rdi), %r14
+	testq	%r14, %r14
+	jle	.LBB1_21
+# %bb.1:                                # %.lr.ph23.i
+	movq	144(%rsp), %rax
+	movq	8(%rdi), %r13
+	movq	8(%rsi), %rdi
+	movq	%rdi, 80(%rsp)                  # 8-byte Spill
+	movq	24(%rsi), %r15
+	movq	8(%rdx), %r12
+	movq	8(%rcx), %r10
+	movq	8(%r8), %rcx
+	movq	%rcx, 72(%rsp)                  # 8-byte Spill
+	movq	8(%r9), %rcx
+	movq	%rcx, 40(%rsp)                  # 8-byte Spill
+	movq	8(%rax), %rbx
+	movq	40(%rax), %rax
+	movq	%rax, 64(%rsp)                  # 8-byte Spill
+	leaq	(,%rax,4), %rdi
+	leaq	(,%r15,4), %rax
+	movq	%rax, 48(%rsp)                  # 8-byte Spill
+	xorl	%ecx, %ecx
+	movss	.LCPI1_0(%rip), %xmm3           # xmm3 = [-Inf,0.0E+0,0.0E+0,0.0E+0]
+	movss	.LCPI1_1(%rip), %xmm4           # xmm4 = [5.0E-1,0.0E+0,0.0E+0,0.0E+0]
+	movq	%rbx, %rbp
+	movq	%r14, 56(%rsp)                  # 8-byte Spill
+	movq	%rdi, 24(%rsp)                  # 8-byte Spill
+	movq	%r10, 16(%rsp)                  # 8-byte Spill
+	jmp	.LBB1_2
+	.p2align	4
+.LBB1_22:                               # %.preheader11.i
+                                        #   in Loop: Header=BB1_2 Depth=1
+	xorl	%esi, %esi
+	movq	48(%rsp), %rdx                  # 8-byte Reload
+	callq	memset@PLT
+	movq	24(%rsp), %rdi                  # 8-byte Reload
+	movq	16(%rsp), %r10                  # 8-byte Reload
+	movq	32(%rsp), %rcx                  # 8-byte Reload
+	movss	.LCPI1_0(%rip), %xmm3           # xmm3 = [-Inf,0.0E+0,0.0E+0,0.0E+0]
+	movss	.LCPI1_1(%rip), %xmm4           # xmm4 = [5.0E-1,0.0E+0,0.0E+0,0.0E+0]
+.LBB1_15:                               # %.loopexit.i
+                                        #   in Loop: Header=BB1_2 Depth=1
+	incq	%rcx
+	addq	$16, %r13
+	addq	%rdi, %rbp
+	cmpq	%r14, %rcx
+	je	.LBB1_16
+.LBB1_2:                                # =>This Loop Header: Depth=1
+                                        #     Child Loop BB1_4 Depth 2
+                                        #       Child Loop BB1_7 Depth 3
+                                        #     Child Loop BB1_12 Depth 2
+                                        #     Child Loop BB1_14 Depth 2
+	testq	%r15, %r15
+	jle	.LBB1_15
+# %bb.3:                                # %.lr.ph.i
+                                        #   in Loop: Header=BB1_2 Depth=1
+	imulq	%rcx, %rdi
+	addq	%rbx, %rdi
+	movq	72(%rsp), %rax                  # 8-byte Reload
+	movslq	(%rax,%rcx,4), %rax
+	movq	%rcx, 32(%rsp)                  # 8-byte Spill
+	imulq	64(%rsp), %rcx                  # 8-byte Folded Reload
+	leaq	(%rbx,%rcx,4), %rcx
+	movq	80(%rsp), %rdx                  # 8-byte Reload
+	movaps	%xmm3, %xmm5
+	xorl	%esi, %esi
+	jmp	.LBB1_4
+	.p2align	4
+.LBB1_9:                                #   in Loop: Header=BB1_4 Depth=2
+	movss	%xmm0, (%rcx,%rsi,4)
+	movaps	%xmm5, %xmm1
+	cmpunordss	%xmm5, %xmm1
+	movaps	%xmm1, %xmm2
+	andps	%xmm0, %xmm2
+	maxss	%xmm5, %xmm0
+	andnps	%xmm0, %xmm1
+	orps	%xmm2, %xmm1
+	movaps	%xmm1, %xmm5
+	incq	%rsi
+	addq	$16, %rdx
+	cmpq	%r15, %rsi
+	je	.LBB1_10
+.LBB1_4:                                #   Parent Loop BB1_2 Depth=1
+                                        # =>  This Loop Header: Depth=2
+                                        #       Child Loop BB1_7 Depth 3
+	movaps	%xmm3, %xmm0
+	cmpq	%rax, %rsi
+	jae	.LBB1_9
+# %bb.5:                                #   in Loop: Header=BB1_4 Depth=2
+	cmpb	$0, (%r10,%rsi)
+	movaps	%xmm3, %xmm0
+	je	.LBB1_9
+# %bb.6:                                # %.preheader10.i
+                                        #   in Loop: Header=BB1_4 Depth=2
+	xorps	%xmm0, %xmm0
+	xorl	%r8d, %r8d
+	.p2align	4
+.LBB1_7:                                #   Parent Loop BB1_2 Depth=1
+                                        #     Parent Loop BB1_4 Depth=2
+                                        # =>    This Inner Loop Header: Depth=3
+	movss	(%r13,%r8,4), %xmm1             # xmm1 = mem[0],zero,zero,zero
+	mulss	(%rdx,%r8,4), %xmm1
+	addss	%xmm1, %xmm0
+	incq	%r8
+	cmpq	$4, %r8
+	jne	.LBB1_7
+# %bb.8:                                #   in Loop: Header=BB1_4 Depth=2
+	mulss	%xmm4, %xmm0
+	jmp	.LBB1_9
+	.p2align	4
+.LBB1_10:                               # %._crit_edge.i
+                                        #   in Loop: Header=BB1_2 Depth=1
+	ucomiss	%xmm3, %xmm5
+	je	.LBB1_22
+# %bb.11:                               # %.preheader14.i.preheader
+                                        #   in Loop: Header=BB1_2 Depth=1
+	xorps	%xmm1, %xmm1
+	xorl	%r14d, %r14d
+	movss	%xmm5, 8(%rsp)                  # 4-byte Spill
+	.p2align	4
+.LBB1_12:                               # %.preheader14.i
+                                        #   Parent Loop BB1_2 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	movss	%xmm1, 12(%rsp)                 # 4-byte Spill
+	movss	(%rbp,%r14,4), %xmm0            # xmm0 = mem[0],zero,zero,zero
+	subss	%xmm5, %xmm0
+	callq	expf@PLT
+	movss	12(%rsp), %xmm1                 # 4-byte Reload
+                                        # xmm1 = mem[0],zero,zero,zero
+	movss	8(%rsp), %xmm5                  # 4-byte Reload
+                                        # xmm5 = mem[0],zero,zero,zero
+	movss	%xmm0, (%rbp,%r14,4)
+	addss	%xmm0, %xmm1
+	incq	%r14
+	cmpq	%r14, %r15
+	jne	.LBB1_12
+# %bb.13:                               # %.preheader12.i.preheader
+                                        #   in Loop: Header=BB1_2 Depth=1
+	xorl	%eax, %eax
+	movq	56(%rsp), %r14                  # 8-byte Reload
+	movq	24(%rsp), %rdi                  # 8-byte Reload
+	movq	16(%rsp), %r10                  # 8-byte Reload
+	movq	32(%rsp), %rcx                  # 8-byte Reload
+	movss	.LCPI1_0(%rip), %xmm3           # xmm3 = [-Inf,0.0E+0,0.0E+0,0.0E+0]
+	movss	.LCPI1_1(%rip), %xmm4           # xmm4 = [5.0E-1,0.0E+0,0.0E+0,0.0E+0]
+	.p2align	4
+.LBB1_14:                               # %.preheader12.i
+                                        #   Parent Loop BB1_2 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	movss	(%rbp,%rax,4), %xmm0            # xmm0 = mem[0],zero,zero,zero
+	divss	%xmm1, %xmm0
+	movss	%xmm0, (%rbp,%rax,4)
+	incq	%rax
+	cmpq	%rax, %r15
+	jne	.LBB1_14
+	jmp	.LBB1_15
+.LBB1_16:                               # %.preheader.i.preheader
+	xorl	%eax, %eax
+	movq	40(%rsp), %rdx                  # 8-byte Reload
+	jmp	.LBB1_17
+	.p2align	4
+.LBB1_20:                               # %._crit_edge25.i
+                                        #   in Loop: Header=BB1_17 Depth=1
+	movlps	%xmm0, (%rdx,%rax,8)
+	incq	%rax
+	addq	%rdi, %rbx
+	cmpq	%r14, %rax
+	je	.LBB1_21
+.LBB1_17:                               # %.preheader.i
+                                        # =>This Loop Header: Depth=1
+                                        #     Child Loop BB1_19 Depth 2
+	xorps	%xmm0, %xmm0
+	testq	%r15, %r15
+	jle	.LBB1_20
+# %bb.18:                               # %.lr.ph24.i
+                                        #   in Loop: Header=BB1_17 Depth=1
+	xorl	%ecx, %ecx
+	.p2align	4
+.LBB1_19:                               #   Parent Loop BB1_17 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	movss	(%rbx,%rcx,4), %xmm1            # xmm1 = mem[0],zero,zero,zero
+	shufps	$0, %xmm1, %xmm1                # xmm1 = xmm1[0,0,0,0]
+	movsd	(%r12,%rcx,8), %xmm2            # xmm2 = mem[0],zero
+	mulps	%xmm1, %xmm2
+	addps	%xmm2, %xmm0
+	incq	%rcx
+	cmpq	%rcx, %r15
+	jne	.LBB1_19
+	jmp	.LBB1_20
+.LBB1_21:                               # %table.exit
+	addq	$88, %rsp
+	popq	%rbx
+	popq	%r12
+	popq	%r13
+	popq	%r14
+	popq	%r15
+	popq	%rbp
+	retq
+.Lfunc_end1:
+	.size	_mlir_ciface_table, .Lfunc_end1-_mlir_ciface_table
+                                        # -- End function
+	.section	.rodata.cst4,"aM",@progbits,4
+	.p2align	2, 0x0                          # -- Begin function full
+.LCPI2_0:
+	.long	0xff800000                      # float -Inf
+.LCPI2_1:
+	.long	0x3f000000                      # float 0.5
+	.text
+	.globl	full
+	.p2align	4
+	.type	full,@function
+full:                                   # @full
+# %bb.0:
+	pushq	%rbp
+	pushq	%r15
+	pushq	%r14
+	pushq	%r13
+	pushq	%r12
+	pushq	%rbx
+	subq	$72, %rsp
+	movq	%rcx, %rbx
+	movq	%rsi, %r12
+	movq	336(%rsp), %r15
+	movq	296(%rsp), %rax
+	movq	%rax, 64(%rsp)                  # 8-byte Spill
+	movq	256(%rsp), %r14
+	movq	200(%rsp), %rbp
+	movq	160(%rsp), %r13
+	movq	144(%rsp), %rax
+	movq	%rax, 56(%rsp)                  # 8-byte Spill
+	movq	%rcx, %rdi
+	imulq	%r13, %rdi
+	shlq	$2, %rdi
+	callq	malloc@PLT
+	movq	%rax, 8(%rsp)                   # 8-byte Spill
+	testq	%rbx, %rbx
+	jle	.LBB2_21
+# %bb.1:                                # %.lr.ph24
+	movq	%r15, 40(%rsp)                  # 8-byte Spill
+	leaq	(,%r13,4), %rdx
+	xorl	%ecx, %ecx
+	movss	.LCPI2_0(%rip), %xmm3           # xmm3 = [-Inf,0.0E+0,0.0E+0,0.0E+0]
+	movss	.LCPI2_1(%rip), %xmm4           # xmm4 = [5.0E-1,0.0E+0,0.0E+0,0.0E+0]
+	movq	8(%rsp), %r15                   # 8-byte Reload
+	movq	%rdx, 24(%rsp)                  # 8-byte Spill
+	movq	%rbx, 48(%rsp)                  # 8-byte Spill
+	jmp	.LBB2_2
+	.p2align	4
+.LBB2_22:                               # %.lr.ph22
+                                        #   in Loop: Header=BB2_2 Depth=1
+	xorl	%esi, %esi
+	callq	memset@PLT
+	movq	24(%rsp), %rdx                  # 8-byte Reload
+	movq	32(%rsp), %rcx                  # 8-byte Reload
+	movss	.LCPI2_0(%rip), %xmm3           # xmm3 = [-Inf,0.0E+0,0.0E+0,0.0E+0]
+	movss	.LCPI2_1(%rip), %xmm4           # xmm4 = [5.0E-1,0.0E+0,0.0E+0,0.0E+0]
+.LBB2_15:                               # %.loopexit
+                                        #   in Loop: Header=BB2_2 Depth=1
+	incq	%rcx
+	addq	$16, %r12
+	addq	%rdx, %r15
+	cmpq	%rbx, %rcx
+	je	.LBB2_16
+.LBB2_2:                                # =>This Loop Header: Depth=1
+                                        #     Child Loop BB2_4 Depth 2
+                                        #       Child Loop BB2_7 Depth 3
+                                        #     Child Loop BB2_12 Depth 2
+                                        #     Child Loop BB2_14 Depth 2
+	testq	%r13, %r13
+	jle	.LBB2_15
+# %bb.3:                                # %.lr.ph
+                                        #   in Loop: Header=BB2_2 Depth=1
+	movq	%rdx, %rdi
+	imulq	%rcx, %rdi
+	movq	8(%rsp), %rsi                   # 8-byte Reload
+	addq	%rsi, %rdi
+	movq	64(%rsp), %rax                  # 8-byte Reload
+	movslq	(%rax,%rcx,4), %rax
+	movq	%rcx, 32(%rsp)                  # 8-byte Spill
+	imulq	%r13, %rcx
+	leaq	(%rsi,%rcx,4), %rcx
+	movq	56(%rsp), %r9                   # 8-byte Reload
+	movaps	%xmm3, %xmm5
+	xorl	%esi, %esi
+	jmp	.LBB2_4
+	.p2align	4
+.LBB2_9:                                #   in Loop: Header=BB2_4 Depth=2
+	movss	%xmm0, (%rcx,%rsi,4)
+	movaps	%xmm5, %xmm1
+	cmpunordss	%xmm5, %xmm1
+	movaps	%xmm1, %xmm2
+	andps	%xmm0, %xmm2
+	maxss	%xmm5, %xmm0
+	andnps	%xmm0, %xmm1
+	orps	%xmm2, %xmm1
+	movaps	%xmm1, %xmm5
+	incq	%rsi
+	addq	$16, %r9
+	cmpq	%r13, %rsi
+	je	.LBB2_10
+.LBB2_4:                                #   Parent Loop BB2_2 Depth=1
+                                        # =>  This Loop Header: Depth=2
+                                        #       Child Loop BB2_7 Depth 3
+	movaps	%xmm3, %xmm0
+	cmpq	%rax, %rsi
+	jae	.LBB2_9
+# %bb.5:                                #   in Loop: Header=BB2_4 Depth=2
+	cmpb	$0, (%r14,%rsi)
+	movaps	%xmm3, %xmm0
+	je	.LBB2_9
+# %bb.6:                                # %.preheader11
+                                        #   in Loop: Header=BB2_4 Depth=2
+	xorps	%xmm0, %xmm0
+	xorl	%r8d, %r8d
+	.p2align	4
+.LBB2_7:                                #   Parent Loop BB2_2 Depth=1
+                                        #     Parent Loop BB2_4 Depth=2
+                                        # =>    This Inner Loop Header: Depth=3
+	movss	(%r12,%r8,4), %xmm1             # xmm1 = mem[0],zero,zero,zero
+	mulss	(%r9,%r8,4), %xmm1
+	addss	%xmm1, %xmm0
+	incq	%r8
+	cmpq	$4, %r8
+	jne	.LBB2_7
+# %bb.8:                                #   in Loop: Header=BB2_4 Depth=2
+	mulss	%xmm4, %xmm0
+	jmp	.LBB2_9
+	.p2align	4
+.LBB2_10:                               # %._crit_edge
+                                        #   in Loop: Header=BB2_2 Depth=1
+	ucomiss	%xmm3, %xmm5
+	je	.LBB2_22
+# %bb.11:                               # %.lr.ph19
+                                        #   in Loop: Header=BB2_2 Depth=1
+	xorps	%xmm1, %xmm1
+	xorl	%ebx, %ebx
+	movss	%xmm5, 16(%rsp)                 # 4-byte Spill
+	.p2align	4
+.LBB2_12:                               #   Parent Loop BB2_2 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	movss	%xmm1, 20(%rsp)                 # 4-byte Spill
+	movss	(%r15,%rbx,4), %xmm0            # xmm0 = mem[0],zero,zero,zero
+	subss	%xmm5, %xmm0
+	callq	expf@PLT
+	movss	20(%rsp), %xmm1                 # 4-byte Reload
+                                        # xmm1 = mem[0],zero,zero,zero
+	movss	16(%rsp), %xmm5                 # 4-byte Reload
+                                        # xmm5 = mem[0],zero,zero,zero
+	movss	%xmm0, (%r15,%rbx,4)
+	addss	%xmm0, %xmm1
+	incq	%rbx
+	cmpq	%rbx, %r13
+	jne	.LBB2_12
+# %bb.13:                               # %.lr.ph21
+                                        #   in Loop: Header=BB2_2 Depth=1
+	xorl	%eax, %eax
+	movq	48(%rsp), %rbx                  # 8-byte Reload
+	movq	24(%rsp), %rdx                  # 8-byte Reload
+	movq	32(%rsp), %rcx                  # 8-byte Reload
+	movss	.LCPI2_0(%rip), %xmm3           # xmm3 = [-Inf,0.0E+0,0.0E+0,0.0E+0]
+	movss	.LCPI2_1(%rip), %xmm4           # xmm4 = [5.0E-1,0.0E+0,0.0E+0,0.0E+0]
+	.p2align	4
+.LBB2_14:                               #   Parent Loop BB2_2 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	movss	(%r15,%rax,4), %xmm0            # xmm0 = mem[0],zero,zero,zero
+	divss	%xmm1, %xmm0
+	movss	%xmm0, (%r15,%rax,4)
+	incq	%rax
+	cmpq	%rax, %r13
+	jne	.LBB2_14
+	jmp	.LBB2_15
+.LBB2_16:                               # %.preheader.lr.ph
+	xorl	%eax, %eax
+	movq	8(%rsp), %rcx                   # 8-byte Reload
+	movq	40(%rsp), %rsi                  # 8-byte Reload
+	jmp	.LBB2_17
+	.p2align	4
+.LBB2_20:                               # %._crit_edge26
+                                        #   in Loop: Header=BB2_17 Depth=1
+	movlps	%xmm0, (%rsi,%rax,8)
+	incq	%rax
+	addq	%rdx, %rcx
+	cmpq	%rbx, %rax
+	je	.LBB2_21
+.LBB2_17:                               # %.preheader
+                                        # =>This Loop Header: Depth=1
+                                        #     Child Loop BB2_19 Depth 2
+	xorps	%xmm0, %xmm0
+	testq	%r13, %r13
+	jle	.LBB2_20
+# %bb.18:                               # %.lr.ph25
+                                        #   in Loop: Header=BB2_17 Depth=1
+	xorl	%edi, %edi
+	.p2align	4
+.LBB2_19:                               #   Parent Loop BB2_17 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	movss	(%rcx,%rdi,4), %xmm1            # xmm1 = mem[0],zero,zero,zero
+	shufps	$0, %xmm1, %xmm1                # xmm1 = xmm1[0,0,0,0]
+	movsd	(%rbp,%rdi,8), %xmm2            # xmm2 = mem[0],zero
+	mulps	%xmm1, %xmm2
+	addps	%xmm2, %xmm0
+	incq	%rdi
+	cmpq	%rdi, %r13
+	jne	.LBB2_19
+	jmp	.LBB2_20
+.LBB2_21:                               # %._crit_edge28
+	movq	8(%rsp), %rdi                   # 8-byte Reload
+	addq	$72, %rsp
+	popq	%rbx
+	popq	%r12
+	popq	%r13
+	popq	%r14
+	popq	%r15
+	popq	%rbp
+	jmp	free@PLT                        # TAILCALL
+.Lfunc_end2:
+	.size	full, .Lfunc_end2-full
+                                        # -- End function
+	.section	.rodata.cst4,"aM",@progbits,4
+	.p2align	2, 0x0                          # -- Begin function _mlir_ciface_full
+.LCPI3_0:
+	.long	0xff800000                      # float -Inf
+.LCPI3_1:
+	.long	0x3f000000                      # float 0.5
+	.text
+	.globl	_mlir_ciface_full
+	.p2align	4
+	.type	_mlir_ciface_full,@function
+_mlir_ciface_full:                      # @_mlir_ciface_full
+# %bb.0:
+	pushq	%rbp
+	pushq	%r15
+	pushq	%r14
+	pushq	%r13
+	pushq	%r12
+	pushq	%rbx
+	subq	$72, %rsp
+	movq	8(%rdi), %rbp
+	movq	24(%rdi), %r15
+	movq	8(%rsi), %rax
+	movq	%rax, 64(%rsp)                  # 8-byte Spill
+	movq	24(%rsi), %r12
+	movq	8(%rdx), %r13
+	movq	8(%rcx), %rbx
+	movq	8(%r8), %rax
+	movq	%rax, 56(%rsp)                  # 8-byte Spill
+	movq	8(%r9), %r14
+	movq	%r15, %rdi
+	imulq	%r12, %rdi
+	shlq	$2, %rdi
+	callq	malloc@PLT
+	movq	%rax, 8(%rsp)                   # 8-byte Spill
+	testq	%r15, %r15
+	jle	.LBB3_21
+# %bb.1:                                # %.lr.ph24.i
+	movq	%r14, 40(%rsp)                  # 8-byte Spill
+	leaq	(,%r12,4), %rdx
+	xorl	%ecx, %ecx
+	movss	.LCPI3_0(%rip), %xmm3           # xmm3 = [-Inf,0.0E+0,0.0E+0,0.0E+0]
+	movss	.LCPI3_1(%rip), %xmm4           # xmm4 = [5.0E-1,0.0E+0,0.0E+0,0.0E+0]
+	movq	8(%rsp), %r14                   # 8-byte Reload
+	movq	%rdx, 24(%rsp)                  # 8-byte Spill
+	movq	%r15, 48(%rsp)                  # 8-byte Spill
+	jmp	.LBB3_2
+	.p2align	4
+.LBB3_22:                               # %.preheader12.i
+                                        #   in Loop: Header=BB3_2 Depth=1
+	xorl	%esi, %esi
+	callq	memset@PLT
+	movq	24(%rsp), %rdx                  # 8-byte Reload
+	movq	32(%rsp), %rcx                  # 8-byte Reload
+	movss	.LCPI3_0(%rip), %xmm3           # xmm3 = [-Inf,0.0E+0,0.0E+0,0.0E+0]
+	movss	.LCPI3_1(%rip), %xmm4           # xmm4 = [5.0E-1,0.0E+0,0.0E+0,0.0E+0]
+.LBB3_15:                               # %.loopexit.i
+                                        #   in Loop: Header=BB3_2 Depth=1
+	incq	%rcx
+	addq	$16, %rbp
+	addq	%rdx, %r14
+	cmpq	%r15, %rcx
+	je	.LBB3_16
+.LBB3_2:                                # =>This Loop Header: Depth=1
+                                        #     Child Loop BB3_4 Depth 2
+                                        #       Child Loop BB3_7 Depth 3
+                                        #     Child Loop BB3_12 Depth 2
+                                        #     Child Loop BB3_14 Depth 2
+	testq	%r12, %r12
+	jle	.LBB3_15
+# %bb.3:                                # %.lr.ph.i
+                                        #   in Loop: Header=BB3_2 Depth=1
+	movq	%rcx, %rdi
+	imulq	%rdx, %rdi
+	movq	8(%rsp), %rsi                   # 8-byte Reload
+	addq	%rsi, %rdi
+	movq	56(%rsp), %rax                  # 8-byte Reload
+	movslq	(%rax,%rcx,4), %rax
+	movq	%rcx, 32(%rsp)                  # 8-byte Spill
+	imulq	%r12, %rcx
+	leaq	(%rsi,%rcx,4), %rcx
+	movq	64(%rsp), %r9                   # 8-byte Reload
+	movaps	%xmm3, %xmm5
+	xorl	%esi, %esi
+	jmp	.LBB3_4
+	.p2align	4
+.LBB3_9:                                #   in Loop: Header=BB3_4 Depth=2
+	movss	%xmm0, (%rcx,%rsi,4)
+	movaps	%xmm5, %xmm1
+	cmpunordss	%xmm5, %xmm1
+	movaps	%xmm1, %xmm2
+	andps	%xmm0, %xmm2
+	maxss	%xmm5, %xmm0
+	andnps	%xmm0, %xmm1
+	orps	%xmm2, %xmm1
+	movaps	%xmm1, %xmm5
+	incq	%rsi
+	addq	$16, %r9
+	cmpq	%r12, %rsi
+	je	.LBB3_10
+.LBB3_4:                                #   Parent Loop BB3_2 Depth=1
+                                        # =>  This Loop Header: Depth=2
+                                        #       Child Loop BB3_7 Depth 3
+	movaps	%xmm3, %xmm0
+	cmpq	%rax, %rsi
+	jae	.LBB3_9
+# %bb.5:                                #   in Loop: Header=BB3_4 Depth=2
+	cmpb	$0, (%rbx,%rsi)
+	movaps	%xmm3, %xmm0
+	je	.LBB3_9
+# %bb.6:                                # %.preheader11.i
+                                        #   in Loop: Header=BB3_4 Depth=2
+	xorps	%xmm0, %xmm0
+	xorl	%r8d, %r8d
+	.p2align	4
+.LBB3_7:                                #   Parent Loop BB3_2 Depth=1
+                                        #     Parent Loop BB3_4 Depth=2
+                                        # =>    This Inner Loop Header: Depth=3
+	movss	(%rbp,%r8,4), %xmm1             # xmm1 = mem[0],zero,zero,zero
+	mulss	(%r9,%r8,4), %xmm1
+	addss	%xmm1, %xmm0
+	incq	%r8
+	cmpq	$4, %r8
+	jne	.LBB3_7
+# %bb.8:                                #   in Loop: Header=BB3_4 Depth=2
+	mulss	%xmm4, %xmm0
+	jmp	.LBB3_9
+	.p2align	4
+.LBB3_10:                               # %._crit_edge.i
+                                        #   in Loop: Header=BB3_2 Depth=1
+	ucomiss	%xmm3, %xmm5
+	je	.LBB3_22
+# %bb.11:                               # %.preheader15.i.preheader
+                                        #   in Loop: Header=BB3_2 Depth=1
+	xorps	%xmm1, %xmm1
+	xorl	%r15d, %r15d
+	movss	%xmm5, 16(%rsp)                 # 4-byte Spill
+	.p2align	4
+.LBB3_12:                               # %.preheader15.i
+                                        #   Parent Loop BB3_2 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	movss	%xmm1, 20(%rsp)                 # 4-byte Spill
+	movss	(%r14,%r15,4), %xmm0            # xmm0 = mem[0],zero,zero,zero
+	subss	%xmm5, %xmm0
+	callq	expf@PLT
+	movss	20(%rsp), %xmm1                 # 4-byte Reload
+                                        # xmm1 = mem[0],zero,zero,zero
+	movss	16(%rsp), %xmm5                 # 4-byte Reload
+                                        # xmm5 = mem[0],zero,zero,zero
+	movss	%xmm0, (%r14,%r15,4)
+	addss	%xmm0, %xmm1
+	incq	%r15
+	cmpq	%r15, %r12
+	jne	.LBB3_12
+# %bb.13:                               # %.preheader13.i.preheader
+                                        #   in Loop: Header=BB3_2 Depth=1
+	xorl	%eax, %eax
+	movq	48(%rsp), %r15                  # 8-byte Reload
+	movq	24(%rsp), %rdx                  # 8-byte Reload
+	movq	32(%rsp), %rcx                  # 8-byte Reload
+	movss	.LCPI3_0(%rip), %xmm3           # xmm3 = [-Inf,0.0E+0,0.0E+0,0.0E+0]
+	movss	.LCPI3_1(%rip), %xmm4           # xmm4 = [5.0E-1,0.0E+0,0.0E+0,0.0E+0]
+	.p2align	4
+.LBB3_14:                               # %.preheader13.i
+                                        #   Parent Loop BB3_2 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	movss	(%r14,%rax,4), %xmm0            # xmm0 = mem[0],zero,zero,zero
+	divss	%xmm1, %xmm0
+	movss	%xmm0, (%r14,%rax,4)
+	incq	%rax
+	cmpq	%rax, %r12
+	jne	.LBB3_14
+	jmp	.LBB3_15
+.LBB3_16:                               # %.preheader.i.preheader
+	xorl	%eax, %eax
+	movq	8(%rsp), %rcx                   # 8-byte Reload
+	movq	40(%rsp), %rsi                  # 8-byte Reload
+	jmp	.LBB3_17
+	.p2align	4
+.LBB3_20:                               # %._crit_edge26.i
+                                        #   in Loop: Header=BB3_17 Depth=1
+	movlps	%xmm0, (%rsi,%rax,8)
+	incq	%rax
+	addq	%rdx, %rcx
+	cmpq	%r15, %rax
+	je	.LBB3_21
+.LBB3_17:                               # %.preheader.i
+                                        # =>This Loop Header: Depth=1
+                                        #     Child Loop BB3_19 Depth 2
+	xorps	%xmm0, %xmm0
+	testq	%r12, %r12
+	jle	.LBB3_20
+# %bb.18:                               # %.lr.ph25.i
+                                        #   in Loop: Header=BB3_17 Depth=1
+	xorl	%edi, %edi
+	.p2align	4
+.LBB3_19:                               #   Parent Loop BB3_17 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	movss	(%rcx,%rdi,4), %xmm1            # xmm1 = mem[0],zero,zero,zero
+	shufps	$0, %xmm1, %xmm1                # xmm1 = xmm1[0,0,0,0]
+	movsd	(%r13,%rdi,8), %xmm2            # xmm2 = mem[0],zero
+	mulps	%xmm1, %xmm2
+	addps	%xmm2, %xmm0
+	incq	%rdi
+	cmpq	%rdi, %r12
+	jne	.LBB3_19
+	jmp	.LBB3_20
+.LBB3_21:                               # %full.exit
+	movq	8(%rsp), %rdi                   # 8-byte Reload
+	addq	$72, %rsp
+	popq	%rbx
+	popq	%r12
+	popq	%r13
+	popq	%r14
+	popq	%r15
+	popq	%rbp
+	jmp	free@PLT                        # TAILCALL
+.Lfunc_end3:
+	.size	_mlir_ciface_full, .Lfunc_end3-_mlir_ciface_full
+                                        # -- End function
+	.section	.rodata.cst4,"aM",@progbits,4
+	.p2align	2, 0x0                          # -- Begin function stream
+.LCPI4_0:
+	.long	0xff800000                      # float -Inf
+.LCPI4_1:
+	.long	0x3f000000                      # float 0.5
+.LCPI4_2:
+	.long	0x00000000                      # float 0
+	.text
+	.globl	stream
+	.p2align	4
+	.type	stream,@function
+stream:                                 # @stream
+# %bb.0:
+	pushq	%rbp
+	pushq	%r15
+	pushq	%r14
+	pushq	%r13
+	pushq	%r12
+	pushq	%rbx
+	subq	$184, %rsp
+	movq	%rcx, %rbx
+	movq	%rsi, %r14
+	movq	496(%rsp), %rbp
+	movq	448(%rsp), %rax
+	movq	%rax, 96(%rsp)                  # 8-byte Spill
+	movq	408(%rsp), %rax
+	movq	%rax, 88(%rsp)                  # 8-byte Spill
+	movq	368(%rsp), %r15
+	movq	312(%rsp), %rax
+	movq	%rax, 80(%rsp)                  # 8-byte Spill
+	movq	272(%rsp), %r12
+	movq	256(%rsp), %rax
+	movq	%rax, 72(%rsp)                  # 8-byte Spill
+	leaq	(,%rbp,4), %rdi
+	callq	malloc@PLT
+	movq	%r15, %r8
+	movq	%rax, %r15
+	movq	%rbx, 104(%rsp)                 # 8-byte Spill
+	testq	%rbx, %rbx
+	jle	.LBB4_21
+# %bb.1:                                # %.preheader9.lr.ph
+	movq	%r12, %r9
+	movq	%rbp, %rax
+	shlq	$4, %rax
+	movq	%rax, 144(%rsp)                 # 8-byte Spill
+	leaq	(,%rbp,8), %r11
+	movq	$0, (%rsp)                      # 8-byte Folded Spill
+	movss	.LCPI4_0(%rip), %xmm5           # xmm5 = [-Inf,0.0E+0,0.0E+0,0.0E+0]
+	movss	.LCPI4_1(%rip), %xmm6           # xmm6 = [5.0E-1,0.0E+0,0.0E+0,0.0E+0]
+	movq	%rbp, 136(%rsp)                 # 8-byte Spill
+	movq	%r8, 128(%rsp)                  # 8-byte Spill
+	movq	%r12, 120(%rsp)                 # 8-byte Spill
+	movq	%r11, 112(%rsp)                 # 8-byte Spill
+	jmp	.LBB4_2
+	.p2align	4
+.LBB4_20:                               # %select.end
+                                        #   in Loop: Header=BB4_2 Depth=1
+	movq	96(%rsp), %rax                  # 8-byte Reload
+	movq	(%rsp), %rcx                    # 8-byte Reload
+	movlps	%xmm0, (%rax,%rcx,8)
+	incq	%rcx
+	addq	$16, %r14
+	movq	%rcx, (%rsp)                    # 8-byte Spill
+	cmpq	104(%rsp), %rcx                 # 8-byte Folded Reload
+	je	.LBB4_21
+.LBB4_2:                                # %.preheader9
+                                        # =>This Loop Header: Depth=1
+                                        #     Child Loop BB4_4 Depth 2
+                                        #       Child Loop BB4_6 Depth 3
+                                        #         Child Loop BB4_9 Depth 4
+                                        #       Child Loop BB4_14 Depth 3
+	xorps	%xmm7, %xmm7
+	xorps	%xmm8, %xmm8
+	testq	%r9, %r9
+	jle	.LBB4_18
+# %bb.3:                                # %.lr.ph19
+                                        #   in Loop: Header=BB4_2 Depth=1
+	movq	88(%rsp), %rax                  # 8-byte Reload
+	movq	(%rsp), %rcx                    # 8-byte Reload
+	movslq	(%rax,%rcx,4), %rbx
+	movq	80(%rsp), %r12                  # 8-byte Reload
+	xorl	%esi, %esi
+	movq	72(%rsp), %rdi                  # 8-byte Reload
+	movq	%rbp, %r13
+	movaps	%xmm5, %xmm0
+	xorl	%eax, %eax
+	jmp	.LBB4_4
+	.p2align	4
+.LBB4_16:                               # %.loopexit
+                                        #   in Loop: Header=BB4_4 Depth=2
+	movq	24(%rsp), %rsi                  # 8-byte Reload
+	movq	16(%rsp), %rdi                  # 8-byte Reload
+	movq	8(%rsp), %r13                   # 8-byte Reload
+.LBB4_17:                               # %.loopexit
+                                        #   in Loop: Header=BB4_4 Depth=2
+	addq	%rbp, %r13
+	addq	144(%rsp), %rdi                 # 8-byte Folded Reload
+	subq	%rbp, %rsi
+	addq	%r11, %r12
+	movq	152(%rsp), %rax                 # 8-byte Reload
+	cmpq	%r9, %rax
+	jge	.LBB4_18
+.LBB4_4:                                #   Parent Loop BB4_2 Depth=1
+                                        # =>  This Loop Header: Depth=2
+                                        #       Child Loop BB4_6 Depth 3
+                                        #         Child Loop BB4_9 Depth 4
+                                        #       Child Loop BB4_14 Depth 3
+	cmpq	%r13, %r9
+	movq	%r13, %rcx
+	cmovbq	%r9, %rcx
+	leaq	(%rax,%rbp), %r10
+	cmpq	%r9, %r10
+	movq	%r9, %rdx
+	movq	%r10, 152(%rsp)                 # 8-byte Spill
+	cmovbq	%r10, %rdx
+	cmpq	%rdx, %rax
+	jge	.LBB4_17
+# %bb.5:                                # %.lr.ph.preheader
+                                        #   in Loop: Header=BB4_4 Depth=2
+	movq	%r13, 8(%rsp)                   # 8-byte Spill
+	movq	%rsi, 24(%rsp)                  # 8-byte Spill
+	leaq	(%rcx,%rsi), %r13
+	movq	%rdi, 16(%rsp)                  # 8-byte Spill
+	movq	%rdi, %rdx
+	movaps	%xmm5, %xmm1
+	movq	%rax, %rsi
+	jmp	.LBB4_6
+	.p2align	4
+.LBB4_11:                               #   in Loop: Header=BB4_6 Depth=3
+	movq	%rsi, %rdi
+	subq	%rax, %rdi
+	movss	%xmm2, (%r15,%rdi,4)
+	movaps	%xmm1, %xmm3
+	cmpunordss	%xmm1, %xmm3
+	movaps	%xmm3, %xmm4
+	andps	%xmm2, %xmm4
+	maxss	%xmm1, %xmm2
+	andnps	%xmm2, %xmm3
+	movaps	%xmm3, %xmm1
+	orps	%xmm4, %xmm1
+	incq	%rsi
+	addq	$16, %rdx
+	cmpq	%rcx, %rsi
+	je	.LBB4_12
+.LBB4_6:                                # %.lr.ph
+                                        #   Parent Loop BB4_2 Depth=1
+                                        #     Parent Loop BB4_4 Depth=2
+                                        # =>    This Loop Header: Depth=3
+                                        #         Child Loop BB4_9 Depth 4
+	movaps	%xmm5, %xmm2
+	cmpq	%rbx, %rsi
+	jae	.LBB4_11
+# %bb.7:                                # %.lr.ph
+                                        #   in Loop: Header=BB4_6 Depth=3
+	cmpb	$0, (%r8,%rsi)
+	movaps	%xmm5, %xmm2
+	je	.LBB4_11
+# %bb.8:                                # %.preheader
+                                        #   in Loop: Header=BB4_6 Depth=3
+	xorps	%xmm2, %xmm2
+	xorl	%edi, %edi
+	.p2align	4
+.LBB4_9:                                #   Parent Loop BB4_2 Depth=1
+                                        #     Parent Loop BB4_4 Depth=2
+                                        #       Parent Loop BB4_6 Depth=3
+                                        # =>      This Inner Loop Header: Depth=4
+	movss	(%r14,%rdi,4), %xmm3            # xmm3 = mem[0],zero,zero,zero
+	mulss	(%rdx,%rdi,4), %xmm3
+	addss	%xmm3, %xmm2
+	incq	%rdi
+	cmpq	$4, %rdi
+	jne	.LBB4_9
+# %bb.10:                               #   in Loop: Header=BB4_6 Depth=3
+	mulss	%xmm6, %xmm2
+	jmp	.LBB4_11
+	.p2align	4
+.LBB4_12:                               # %._crit_edge
+                                        #   in Loop: Header=BB4_4 Depth=2
+	ucomiss	%xmm5, %xmm1
+	je	.LBB4_16
+# %bb.13:                               #   in Loop: Header=BB4_4 Depth=2
+	movaps	%xmm0, %xmm3
+	cmpunordss	%xmm0, %xmm3
+	movaps	%xmm3, %xmm2
+	andps	%xmm1, %xmm2
+	maxss	%xmm0, %xmm1
+	andnps	%xmm1, %xmm3
+	orps	%xmm2, %xmm3
+	movaps	%xmm3, 160(%rsp)                # 16-byte Spill
+	subss	%xmm3, %xmm0
+	movaps	%xmm7, 48(%rsp)                 # 16-byte Spill
+	movaps	%xmm8, 32(%rsp)                 # 16-byte Spill
+	callq	expf@PLT
+	movaps	32(%rsp), %xmm8                 # 16-byte Reload
+	movaps	48(%rsp), %xmm7                 # 16-byte Reload
+	mulss	%xmm0, %xmm7
+	shufps	$0, %xmm0, %xmm0                # xmm0 = xmm0[0,0,0,0]
+	mulps	%xmm0, %xmm8
+	xorl	%ebp, %ebp
+	.p2align	4
+.LBB4_14:                               # %.lr.ph16
+                                        #   Parent Loop BB4_2 Depth=1
+                                        #     Parent Loop BB4_4 Depth=2
+                                        # =>    This Inner Loop Header: Depth=3
+	movaps	%xmm8, 32(%rsp)                 # 16-byte Spill
+	movaps	%xmm7, 48(%rsp)                 # 16-byte Spill
+	movss	(%r15,%rbp,4), %xmm0            # xmm0 = mem[0],zero,zero,zero
+	subss	160(%rsp), %xmm0                # 16-byte Folded Reload
+	callq	expf@PLT
+	movaps	32(%rsp), %xmm8                 # 16-byte Reload
+	movaps	48(%rsp), %xmm7                 # 16-byte Reload
+	addss	%xmm0, %xmm7
+	shufps	$0, %xmm0, %xmm0                # xmm0 = xmm0[0,0,0,0]
+	movsd	(%r12,%rbp,8), %xmm1            # xmm1 = mem[0],zero
+	mulps	%xmm0, %xmm1
+	addps	%xmm1, %xmm8
+	incq	%rbp
+	cmpq	%rbp, %r13
+	jne	.LBB4_14
+# %bb.15:                               #   in Loop: Header=BB4_4 Depth=2
+	movaps	160(%rsp), %xmm0                # 16-byte Reload
+	movq	136(%rsp), %rbp                 # 8-byte Reload
+	movq	128(%rsp), %r8                  # 8-byte Reload
+	movq	120(%rsp), %r9                  # 8-byte Reload
+	movq	112(%rsp), %r11                 # 8-byte Reload
+	movss	.LCPI4_0(%rip), %xmm5           # xmm5 = [-Inf,0.0E+0,0.0E+0,0.0E+0]
+	movss	.LCPI4_1(%rip), %xmm6           # xmm6 = [5.0E-1,0.0E+0,0.0E+0,0.0E+0]
+	jmp	.LBB4_16
+	.p2align	4
+.LBB4_18:                               # %._crit_edge20
+                                        #   in Loop: Header=BB4_2 Depth=1
+	ucomiss	.LCPI4_2(%rip), %xmm7
+	xorps	%xmm0, %xmm0
+	jbe	.LBB4_20
+# %bb.19:                               # %select.true.sink
+                                        #   in Loop: Header=BB4_2 Depth=1
+	shufps	$0, %xmm7, %xmm7                # xmm7 = xmm7[0,0,0,0]
+	divps	%xmm7, %xmm8
+	movaps	%xmm8, %xmm0
+	jmp	.LBB4_20
+.LBB4_21:                               # %._crit_edge23
+	movq	%r15, %rdi
+	addq	$184, %rsp
+	popq	%rbx
+	popq	%r12
+	popq	%r13
+	popq	%r14
+	popq	%r15
+	popq	%rbp
+	jmp	free@PLT                        # TAILCALL
+.Lfunc_end4:
+	.size	stream, .Lfunc_end4-stream
+                                        # -- End function
+	.section	.rodata.cst4,"aM",@progbits,4
+	.p2align	2, 0x0                          # -- Begin function _mlir_ciface_stream
+.LCPI5_0:
+	.long	0xff800000                      # float -Inf
+.LCPI5_1:
+	.long	0x3f000000                      # float 0.5
+.LCPI5_2:
+	.long	0x00000000                      # float 0
+	.text
+	.globl	_mlir_ciface_stream
+	.p2align	4
+	.type	_mlir_ciface_stream,@function
+_mlir_ciface_stream:                    # @_mlir_ciface_stream
+# %bb.0:
+	pushq	%rbp
+	pushq	%r15
+	pushq	%r14
+	pushq	%r13
+	pushq	%r12
+	pushq	%rbx
+	subq	$184, %rsp
+	movq	240(%rsp), %r13
+	movq	8(%rdi), %r15
+	movq	24(%rdi), %r14
+	movq	8(%rsi), %rax
+	movq	%rax, 88(%rsp)                  # 8-byte Spill
+	movq	24(%rsi), %rbx
+	movq	8(%rdx), %rax
+	movq	%rax, 80(%rsp)                  # 8-byte Spill
+	movq	8(%rcx), %r12
+	movq	8(%r8), %rax
+	movq	%rax, 72(%rsp)                  # 8-byte Spill
+	movq	8(%r9), %rax
+	movq	%rax, 96(%rsp)                  # 8-byte Spill
+	leaq	(,%r13,4), %rdi
+	callq	malloc@PLT
+	movq	%rbx, %r8
+	movq	%rax, %rbx
+	movq	%r14, 104(%rsp)                 # 8-byte Spill
+	testq	%r14, %r14
+	jle	.LBB5_21
+# %bb.1:                                # %.preheader9.lr.ph.i
+	movq	%r12, %r9
+	movq	%r13, %rax
+	shlq	$4, %rax
+	movq	%rax, 144(%rsp)                 # 8-byte Spill
+	leaq	(,%r13,8), %r11
+	movq	$0, (%rsp)                      # 8-byte Folded Spill
+	movss	.LCPI5_0(%rip), %xmm5           # xmm5 = [-Inf,0.0E+0,0.0E+0,0.0E+0]
+	movss	.LCPI5_1(%rip), %xmm6           # xmm6 = [5.0E-1,0.0E+0,0.0E+0,0.0E+0]
+	movq	%r13, 136(%rsp)                 # 8-byte Spill
+	movq	%r8, 128(%rsp)                  # 8-byte Spill
+	movq	%r12, 120(%rsp)                 # 8-byte Spill
+	movq	%r11, 112(%rsp)                 # 8-byte Spill
+	jmp	.LBB5_2
+	.p2align	4
+.LBB5_20:                               # %select.end
+                                        #   in Loop: Header=BB5_2 Depth=1
+	movq	96(%rsp), %rax                  # 8-byte Reload
+	movq	(%rsp), %rcx                    # 8-byte Reload
+	movlps	%xmm0, (%rax,%rcx,8)
+	incq	%rcx
+	addq	$16, %r15
+	movq	%rcx, (%rsp)                    # 8-byte Spill
+	cmpq	104(%rsp), %rcx                 # 8-byte Folded Reload
+	je	.LBB5_21
+.LBB5_2:                                # %.preheader9.i
+                                        # =>This Loop Header: Depth=1
+                                        #     Child Loop BB5_4 Depth 2
+                                        #       Child Loop BB5_6 Depth 3
+                                        #         Child Loop BB5_9 Depth 4
+                                        #       Child Loop BB5_14 Depth 3
+	xorps	%xmm7, %xmm7
+	xorps	%xmm8, %xmm8
+	testq	%r8, %r8
+	jle	.LBB5_18
+# %bb.3:                                # %.lr.ph19.i
+                                        #   in Loop: Header=BB5_2 Depth=1
+	movq	72(%rsp), %rax                  # 8-byte Reload
+	movq	(%rsp), %rcx                    # 8-byte Reload
+	movslq	(%rax,%rcx,4), %r12
+	movq	80(%rsp), %r14                  # 8-byte Reload
+	xorl	%esi, %esi
+	movq	88(%rsp), %rdi                  # 8-byte Reload
+	movq	%r13, %rbp
+	movaps	%xmm5, %xmm0
+	xorl	%eax, %eax
+	jmp	.LBB5_4
+	.p2align	4
+.LBB5_16:                               # %.loopexit.i
+                                        #   in Loop: Header=BB5_4 Depth=2
+	movq	24(%rsp), %rsi                  # 8-byte Reload
+	movq	16(%rsp), %rdi                  # 8-byte Reload
+	movq	8(%rsp), %rbp                   # 8-byte Reload
+.LBB5_17:                               # %.loopexit.i
+                                        #   in Loop: Header=BB5_4 Depth=2
+	addq	%r13, %rbp
+	addq	144(%rsp), %rdi                 # 8-byte Folded Reload
+	subq	%r13, %rsi
+	addq	%r11, %r14
+	movq	152(%rsp), %rax                 # 8-byte Reload
+	cmpq	%r8, %rax
+	jge	.LBB5_18
+.LBB5_4:                                #   Parent Loop BB5_2 Depth=1
+                                        # =>  This Loop Header: Depth=2
+                                        #       Child Loop BB5_6 Depth 3
+                                        #         Child Loop BB5_9 Depth 4
+                                        #       Child Loop BB5_14 Depth 3
+	cmpq	%rbp, %r8
+	movq	%rbp, %rcx
+	cmovbq	%r8, %rcx
+	leaq	(%rax,%r13), %r10
+	cmpq	%r8, %r10
+	movq	%r8, %rdx
+	movq	%r10, 152(%rsp)                 # 8-byte Spill
+	cmovbq	%r10, %rdx
+	cmpq	%rdx, %rax
+	jge	.LBB5_17
+# %bb.5:                                # %.lr.ph.i.preheader
+                                        #   in Loop: Header=BB5_4 Depth=2
+	movq	%rbp, 8(%rsp)                   # 8-byte Spill
+	movq	%rsi, 24(%rsp)                  # 8-byte Spill
+	leaq	(%rcx,%rsi), %rbp
+	movq	%rdi, 16(%rsp)                  # 8-byte Spill
+	movq	%rdi, %rdx
+	movaps	%xmm5, %xmm1
+	movq	%rax, %rsi
+	jmp	.LBB5_6
+	.p2align	4
+.LBB5_11:                               #   in Loop: Header=BB5_6 Depth=3
+	movq	%rsi, %rdi
+	subq	%rax, %rdi
+	movss	%xmm2, (%rbx,%rdi,4)
+	movaps	%xmm1, %xmm3
+	cmpunordss	%xmm1, %xmm3
+	movaps	%xmm3, %xmm4
+	andps	%xmm2, %xmm4
+	maxss	%xmm1, %xmm2
+	andnps	%xmm2, %xmm3
+	movaps	%xmm3, %xmm1
+	orps	%xmm4, %xmm1
+	incq	%rsi
+	addq	$16, %rdx
+	cmpq	%rcx, %rsi
+	je	.LBB5_12
+.LBB5_6:                                # %.lr.ph.i
+                                        #   Parent Loop BB5_2 Depth=1
+                                        #     Parent Loop BB5_4 Depth=2
+                                        # =>    This Loop Header: Depth=3
+                                        #         Child Loop BB5_9 Depth 4
+	movaps	%xmm5, %xmm2
+	cmpq	%r12, %rsi
+	jae	.LBB5_11
+# %bb.7:                                # %.lr.ph.i
+                                        #   in Loop: Header=BB5_6 Depth=3
+	cmpb	$0, (%r9,%rsi)
+	movaps	%xmm5, %xmm2
+	je	.LBB5_11
+# %bb.8:                                # %.preheader.i
+                                        #   in Loop: Header=BB5_6 Depth=3
+	xorps	%xmm2, %xmm2
+	xorl	%edi, %edi
+	.p2align	4
+.LBB5_9:                                #   Parent Loop BB5_2 Depth=1
+                                        #     Parent Loop BB5_4 Depth=2
+                                        #       Parent Loop BB5_6 Depth=3
+                                        # =>      This Inner Loop Header: Depth=4
+	movss	(%r15,%rdi,4), %xmm3            # xmm3 = mem[0],zero,zero,zero
+	mulss	(%rdx,%rdi,4), %xmm3
+	addss	%xmm3, %xmm2
+	incq	%rdi
+	cmpq	$4, %rdi
+	jne	.LBB5_9
+# %bb.10:                               #   in Loop: Header=BB5_6 Depth=3
+	mulss	%xmm6, %xmm2
+	jmp	.LBB5_11
+	.p2align	4
+.LBB5_12:                               # %._crit_edge.i
+                                        #   in Loop: Header=BB5_4 Depth=2
+	ucomiss	%xmm5, %xmm1
+	je	.LBB5_16
+# %bb.13:                               #   in Loop: Header=BB5_4 Depth=2
+	movaps	%xmm0, %xmm3
+	cmpunordss	%xmm0, %xmm3
+	movaps	%xmm3, %xmm2
+	andps	%xmm1, %xmm2
+	maxss	%xmm0, %xmm1
+	andnps	%xmm1, %xmm3
+	orps	%xmm2, %xmm3
+	movaps	%xmm3, 160(%rsp)                # 16-byte Spill
+	subss	%xmm3, %xmm0
+	movaps	%xmm7, 48(%rsp)                 # 16-byte Spill
+	movaps	%xmm8, 32(%rsp)                 # 16-byte Spill
+	callq	expf@PLT
+	movaps	32(%rsp), %xmm8                 # 16-byte Reload
+	movaps	48(%rsp), %xmm7                 # 16-byte Reload
+	mulss	%xmm0, %xmm7
+	shufps	$0, %xmm0, %xmm0                # xmm0 = xmm0[0,0,0,0]
+	mulps	%xmm0, %xmm8
+	xorl	%r13d, %r13d
+	.p2align	4
+.LBB5_14:                               # %.lr.ph16.i
+                                        #   Parent Loop BB5_2 Depth=1
+                                        #     Parent Loop BB5_4 Depth=2
+                                        # =>    This Inner Loop Header: Depth=3
+	movaps	%xmm8, 32(%rsp)                 # 16-byte Spill
+	movaps	%xmm7, 48(%rsp)                 # 16-byte Spill
+	movss	(%rbx,%r13,4), %xmm0            # xmm0 = mem[0],zero,zero,zero
+	subss	160(%rsp), %xmm0                # 16-byte Folded Reload
+	callq	expf@PLT
+	movaps	32(%rsp), %xmm8                 # 16-byte Reload
+	movaps	48(%rsp), %xmm7                 # 16-byte Reload
+	addss	%xmm0, %xmm7
+	shufps	$0, %xmm0, %xmm0                # xmm0 = xmm0[0,0,0,0]
+	movsd	(%r14,%r13,8), %xmm1            # xmm1 = mem[0],zero
+	mulps	%xmm0, %xmm1
+	addps	%xmm1, %xmm8
+	incq	%r13
+	cmpq	%r13, %rbp
+	jne	.LBB5_14
+# %bb.15:                               #   in Loop: Header=BB5_4 Depth=2
+	movaps	160(%rsp), %xmm0                # 16-byte Reload
+	movq	136(%rsp), %r13                 # 8-byte Reload
+	movq	128(%rsp), %r8                  # 8-byte Reload
+	movq	120(%rsp), %r9                  # 8-byte Reload
+	movq	112(%rsp), %r11                 # 8-byte Reload
+	movss	.LCPI5_0(%rip), %xmm5           # xmm5 = [-Inf,0.0E+0,0.0E+0,0.0E+0]
+	movss	.LCPI5_1(%rip), %xmm6           # xmm6 = [5.0E-1,0.0E+0,0.0E+0,0.0E+0]
+	jmp	.LBB5_16
+	.p2align	4
+.LBB5_18:                               # %._crit_edge20.i
+                                        #   in Loop: Header=BB5_2 Depth=1
+	ucomiss	.LCPI5_2(%rip), %xmm7
+	xorps	%xmm0, %xmm0
+	jbe	.LBB5_20
+# %bb.19:                               # %select.true.sink
+                                        #   in Loop: Header=BB5_2 Depth=1
+	shufps	$0, %xmm7, %xmm7                # xmm7 = xmm7[0,0,0,0]
+	divps	%xmm7, %xmm8
+	movaps	%xmm8, %xmm0
+	jmp	.LBB5_20
+.LBB5_21:                               # %stream.exit
+	movq	%rbx, %rdi
+	addq	$184, %rsp
+	popq	%rbx
+	popq	%r12
+	popq	%r13
+	popq	%r14
+	popq	%r15
+	popq	%rbp
+	jmp	free@PLT                        # TAILCALL
+.Lfunc_end5:
+	.size	_mlir_ciface_stream, .Lfunc_end5-_mlir_ciface_stream
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits

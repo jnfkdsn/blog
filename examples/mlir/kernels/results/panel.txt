@@ -1,0 +1,663 @@
+	.file	"LLVMDialectModule"
+	.text
+	.globl	plain                           # -- Begin function plain
+	.p2align	4
+	.type	plain,@function
+plain:                                  # @plain
+# %bb.0:
+	pushq	%r14
+	pushq	%rbx
+	movq	96(%rsp), %rax
+	movq	40(%rsp), %rcx
+	shlq	$2, %r9
+	xorl	%edx, %edx
+	jmp	.LBB0_1
+	.p2align	4
+.LBB0_6:                                #   in Loop: Header=BB0_1 Depth=1
+	incq	%rdx
+	addq	%r9, %rsi
+	cmpq	$2, %rdx
+	je	.LBB0_7
+.LBB0_1:                                # %.preheader2
+                                        # =>This Loop Header: Depth=1
+                                        #     Child Loop BB0_2 Depth 2
+                                        #       Child Loop BB0_4 Depth 3
+	movq	%rdx, %rdi
+	shlq	$4, %rdi
+	addq	%rax, %rdi
+	movq	%rcx, %r10
+	xorl	%r11d, %r11d
+	jmp	.LBB0_2
+	.p2align	4
+.LBB0_5:                                # %._crit_edge
+                                        #   in Loop: Header=BB0_2 Depth=2
+	incq	%r11
+	addq	$4, %r10
+	cmpq	$4, %r11
+	je	.LBB0_6
+.LBB0_2:                                # %.preheader
+                                        #   Parent Loop BB0_1 Depth=1
+                                        # =>  This Loop Header: Depth=2
+                                        #       Child Loop BB0_4 Depth 3
+	testq	%r8, %r8
+	jle	.LBB0_5
+# %bb.3:                                # %.lr.ph
+                                        #   in Loop: Header=BB0_2 Depth=2
+	movss	(%rdi,%r11,4), %xmm0            # xmm0 = mem[0],zero,zero,zero
+	movq	%r10, %rbx
+	xorl	%r14d, %r14d
+	.p2align	4
+.LBB0_4:                                #   Parent Loop BB0_1 Depth=1
+                                        #     Parent Loop BB0_2 Depth=2
+                                        # =>    This Inner Loop Header: Depth=3
+	movss	(%rsi,%r14,4), %xmm1            # xmm1 = mem[0],zero,zero,zero
+	mulss	(%rbx), %xmm1
+	addss	%xmm1, %xmm0
+	movss	%xmm0, (%rdi,%r11,4)
+	incq	%r14
+	addq	$16, %rbx
+	cmpq	%r14, %r8
+	jne	.LBB0_4
+	jmp	.LBB0_5
+.LBB0_7:
+	popq	%rbx
+	popq	%r14
+	retq
+.Lfunc_end0:
+	.size	plain, .Lfunc_end0-plain
+                                        # -- End function
+	.globl	_mlir_ciface_plain              # -- Begin function _mlir_ciface_plain
+	.p2align	4
+	.type	_mlir_ciface_plain,@function
+_mlir_ciface_plain:                     # @_mlir_ciface_plain
+# %bb.0:
+	pushq	%r14
+	pushq	%rbx
+	movq	8(%rdi), %rax
+	movq	32(%rdi), %rcx
+	movq	40(%rdi), %rdi
+	movq	8(%rsi), %rsi
+	movq	8(%rdx), %rdx
+	shlq	$2, %rdi
+	xorl	%r8d, %r8d
+	jmp	.LBB1_1
+	.p2align	4
+.LBB1_6:                                #   in Loop: Header=BB1_1 Depth=1
+	incq	%r8
+	addq	%rdi, %rax
+	cmpq	$2, %r8
+	je	.LBB1_7
+.LBB1_1:                                # %.preheader2.i
+                                        # =>This Loop Header: Depth=1
+                                        #     Child Loop BB1_2 Depth 2
+                                        #       Child Loop BB1_4 Depth 3
+	movq	%r8, %r9
+	shlq	$4, %r9
+	addq	%rdx, %r9
+	movq	%rsi, %r10
+	xorl	%r11d, %r11d
+	jmp	.LBB1_2
+	.p2align	4
+.LBB1_5:                                # %._crit_edge.i
+                                        #   in Loop: Header=BB1_2 Depth=2
+	incq	%r11
+	addq	$4, %r10
+	cmpq	$4, %r11
+	je	.LBB1_6
+.LBB1_2:                                # %.preheader.i
+                                        #   Parent Loop BB1_1 Depth=1
+                                        # =>  This Loop Header: Depth=2
+                                        #       Child Loop BB1_4 Depth 3
+	testq	%rcx, %rcx
+	jle	.LBB1_5
+# %bb.3:                                # %.lr.ph.i
+                                        #   in Loop: Header=BB1_2 Depth=2
+	movss	(%r9,%r11,4), %xmm0             # xmm0 = mem[0],zero,zero,zero
+	movq	%r10, %rbx
+	xorl	%r14d, %r14d
+	.p2align	4
+.LBB1_4:                                #   Parent Loop BB1_1 Depth=1
+                                        #     Parent Loop BB1_2 Depth=2
+                                        # =>    This Inner Loop Header: Depth=3
+	movss	(%rax,%r14,4), %xmm1            # xmm1 = mem[0],zero,zero,zero
+	mulss	(%rbx), %xmm1
+	addss	%xmm1, %xmm0
+	movss	%xmm0, (%r9,%r11,4)
+	incq	%r14
+	addq	$16, %rbx
+	cmpq	%r14, %rcx
+	jne	.LBB1_4
+	jmp	.LBB1_5
+.LBB1_7:                                # %plain.exit
+	popq	%rbx
+	popq	%r14
+	retq
+.Lfunc_end1:
+	.size	_mlir_ciface_plain, .Lfunc_end1-_mlir_ciface_plain
+                                        # -- End function
+	.globl	single                          # -- Begin function single
+	.p2align	4
+	.type	single,@function
+single:                                 # @single
+# %bb.0:
+	pushq	%rbp
+	pushq	%r15
+	pushq	%r14
+	pushq	%r13
+	pushq	%r12
+	pushq	%rbx
+	movb	$1, %cl
+	movq	128(%rsp), %rax
+	movq	72(%rsp), %rdx
+	xorl	%r10d, %r10d
+	jmp	.LBB2_1
+	.p2align	4
+.LBB2_7:                                # %._crit_edge
+                                        #   in Loop: Header=BB2_1 Depth=1
+	movups	%xmm0, (%rax,%rdi)
+	movl	$1, %r10d
+	testb	$1, %cl
+	movl	$0, %ecx
+	je	.LBB2_8
+.LBB2_1:                                # =>This Loop Header: Depth=1
+                                        #     Child Loop BB2_4 Depth 2
+                                        #       Child Loop BB2_6 Depth 3
+	movq	%r10, %rdi
+	shlq	$4, %rdi
+	movups	(%rax,%rdi), %xmm0
+	testq	%r8, %r8
+	jle	.LBB2_7
+# %bb.2:                                # %.lr.ph6
+                                        #   in Loop: Header=BB2_1 Depth=1
+	imulq	%r9, %r10
+	leaq	(%rsi,%r10,4), %r10
+	movl	$2, %r11d
+	movq	%rdx, %rbx
+	xorl	%r14d, %r14d
+	xorl	%r15d, %r15d
+	jmp	.LBB2_4
+	.p2align	4
+.LBB2_3:                                # %.loopexit
+                                        #   in Loop: Header=BB2_4 Depth=2
+	addq	$2, %r11
+	addq	$-2, %r14
+	addq	$8, %r10
+	addq	$32, %rbx
+	cmpq	%r8, %r15
+	jge	.LBB2_7
+.LBB2_4:                                #   Parent Loop BB2_1 Depth=1
+                                        # =>  This Loop Header: Depth=2
+                                        #       Child Loop BB2_6 Depth 3
+	movq	%r15, %r13
+	cmpq	%r11, %r8
+	movq	%r11, %r12
+	cmovbq	%r8, %r12
+	addq	$2, %r15
+	cmpq	%r8, %r15
+	movq	%r8, %rbp
+	cmovbq	%r15, %rbp
+	cmpq	%rbp, %r13
+	jge	.LBB2_3
+# %bb.5:                                # %.lr.ph.preheader
+                                        #   in Loop: Header=BB2_4 Depth=2
+	addq	%r14, %r12
+	movq	%rbx, %r13
+	xorl	%ebp, %ebp
+	.p2align	4
+.LBB2_6:                                # %.lr.ph
+                                        #   Parent Loop BB2_1 Depth=1
+                                        #     Parent Loop BB2_4 Depth=2
+                                        # =>    This Inner Loop Header: Depth=3
+	movups	(%r13), %xmm1
+	movss	(%r10,%rbp,4), %xmm2            # xmm2 = mem[0],zero,zero,zero
+	shufps	$0, %xmm2, %xmm2                # xmm2 = xmm2[0,0,0,0]
+	mulps	%xmm1, %xmm2
+	addps	%xmm2, %xmm0
+	incq	%rbp
+	addq	$16, %r13
+	cmpq	%rbp, %r12
+	jne	.LBB2_6
+	jmp	.LBB2_3
+.LBB2_8:
+	popq	%rbx
+	popq	%r12
+	popq	%r13
+	popq	%r14
+	popq	%r15
+	popq	%rbp
+	retq
+.Lfunc_end2:
+	.size	single, .Lfunc_end2-single
+                                        # -- End function
+	.globl	_mlir_ciface_single             # -- Begin function _mlir_ciface_single
+	.p2align	4
+	.type	_mlir_ciface_single,@function
+_mlir_ciface_single:                    # @_mlir_ciface_single
+# %bb.0:
+	pushq	%rbp
+	pushq	%r15
+	pushq	%r14
+	pushq	%r13
+	pushq	%r12
+	pushq	%rbx
+	movq	8(%rdi), %rax
+	movq	32(%rdi), %rcx
+	movq	40(%rdi), %rdi
+	movq	8(%rsi), %rsi
+	movq	8(%rdx), %rdx
+	movb	$1, %r8b
+	xorl	%r10d, %r10d
+	jmp	.LBB3_1
+	.p2align	4
+.LBB3_7:                                # %._crit_edge.i
+                                        #   in Loop: Header=BB3_1 Depth=1
+	movups	%xmm0, (%rdx,%r9)
+	movl	$1, %r10d
+	testb	$1, %r8b
+	movl	$0, %r8d
+	je	.LBB3_8
+.LBB3_1:                                # =>This Loop Header: Depth=1
+                                        #     Child Loop BB3_4 Depth 2
+                                        #       Child Loop BB3_6 Depth 3
+	movq	%r10, %r9
+	shlq	$4, %r9
+	movups	(%rdx,%r9), %xmm0
+	testq	%rcx, %rcx
+	jle	.LBB3_7
+# %bb.2:                                # %.lr.ph6.i
+                                        #   in Loop: Header=BB3_1 Depth=1
+	imulq	%rdi, %r10
+	leaq	(%rax,%r10,4), %r10
+	movl	$2, %r11d
+	movq	%rsi, %rbx
+	xorl	%r14d, %r14d
+	xorl	%r15d, %r15d
+	jmp	.LBB3_4
+	.p2align	4
+.LBB3_3:                                # %.loopexit.i
+                                        #   in Loop: Header=BB3_4 Depth=2
+	addq	$2, %r11
+	addq	$-2, %r14
+	addq	$8, %r10
+	addq	$32, %rbx
+	cmpq	%rcx, %r15
+	jge	.LBB3_7
+.LBB3_4:                                #   Parent Loop BB3_1 Depth=1
+                                        # =>  This Loop Header: Depth=2
+                                        #       Child Loop BB3_6 Depth 3
+	movq	%r15, %r13
+	cmpq	%r11, %rcx
+	movq	%r11, %r12
+	cmovbq	%rcx, %r12
+	addq	$2, %r15
+	cmpq	%rcx, %r15
+	movq	%rcx, %rbp
+	cmovbq	%r15, %rbp
+	cmpq	%rbp, %r13
+	jge	.LBB3_3
+# %bb.5:                                # %.lr.ph.i.preheader
+                                        #   in Loop: Header=BB3_4 Depth=2
+	addq	%r14, %r12
+	movq	%rbx, %r13
+	xorl	%ebp, %ebp
+	.p2align	4
+.LBB3_6:                                # %.lr.ph.i
+                                        #   Parent Loop BB3_1 Depth=1
+                                        #     Parent Loop BB3_4 Depth=2
+                                        # =>    This Inner Loop Header: Depth=3
+	movups	(%r13), %xmm1
+	movss	(%r10,%rbp,4), %xmm2            # xmm2 = mem[0],zero,zero,zero
+	shufps	$0, %xmm2, %xmm2                # xmm2 = xmm2[0,0,0,0]
+	mulps	%xmm1, %xmm2
+	addps	%xmm2, %xmm0
+	incq	%rbp
+	addq	$16, %r13
+	cmpq	%rbp, %r12
+	jne	.LBB3_6
+	jmp	.LBB3_3
+.LBB3_8:                                # %single.exit
+	popq	%rbx
+	popq	%r12
+	popq	%r13
+	popq	%r14
+	popq	%r15
+	popq	%rbp
+	retq
+.Lfunc_end3:
+	.size	_mlir_ciface_single, .Lfunc_end3-_mlir_ciface_single
+                                        # -- End function
+	.globl	pair                            # -- Begin function pair
+	.p2align	4
+	.type	pair,@function
+pair:                                   # @pair
+# %bb.0:
+	pushq	%r14
+	pushq	%rbx
+	movq	96(%rsp), %rax
+	movups	(%rax), %xmm0
+	movups	16(%rax), %xmm1
+	testq	%r8, %r8
+	jle	.LBB4_6
+# %bb.1:                                # %.lr.ph7
+	movq	40(%rsp), %rcx
+	leaq	(%rsi,%r9,4), %rdx
+	movl	$2, %edi
+	xorl	%r9d, %r9d
+	xorl	%r10d, %r10d
+	jmp	.LBB4_3
+	.p2align	4
+.LBB4_2:                                # %.loopexit
+                                        #   in Loop: Header=BB4_3 Depth=1
+	addq	$2, %rdi
+	addq	$-2, %r9
+	addq	$8, %rdx
+	addq	$8, %rsi
+	addq	$32, %rcx
+	cmpq	%r8, %r10
+	jge	.LBB4_6
+.LBB4_3:                                # =>This Loop Header: Depth=1
+                                        #     Child Loop BB4_5 Depth 2
+	movq	%r10, %rbx
+	cmpq	%rdi, %r8
+	movq	%rdi, %r11
+	cmovbq	%r8, %r11
+	addq	$2, %r10
+	cmpq	%r8, %r10
+	movq	%r8, %r14
+	cmovbq	%r10, %r14
+	cmpq	%r14, %rbx
+	jge	.LBB4_2
+# %bb.4:                                # %.lr.ph.preheader
+                                        #   in Loop: Header=BB4_3 Depth=1
+	addq	%r9, %r11
+	movq	%rcx, %rbx
+	xorl	%r14d, %r14d
+	.p2align	4
+.LBB4_5:                                # %.lr.ph
+                                        #   Parent Loop BB4_3 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	movups	(%rbx), %xmm2
+	movss	(%rsi,%r14,4), %xmm3            # xmm3 = mem[0],zero,zero,zero
+	shufps	$0, %xmm3, %xmm3                # xmm3 = xmm3[0,0,0,0]
+	mulps	%xmm2, %xmm3
+	addps	%xmm3, %xmm0
+	movss	(%rdx,%r14,4), %xmm3            # xmm3 = mem[0],zero,zero,zero
+	shufps	$0, %xmm3, %xmm3                # xmm3 = xmm3[0,0,0,0]
+	mulps	%xmm2, %xmm3
+	addps	%xmm3, %xmm1
+	incq	%r14
+	addq	$16, %rbx
+	cmpq	%r14, %r11
+	jne	.LBB4_5
+	jmp	.LBB4_2
+.LBB4_6:                                # %._crit_edge
+	movups	%xmm0, (%rax)
+	movups	%xmm1, 16(%rax)
+	popq	%rbx
+	popq	%r14
+	retq
+.Lfunc_end4:
+	.size	pair, .Lfunc_end4-pair
+                                        # -- End function
+	.globl	_mlir_ciface_pair               # -- Begin function _mlir_ciface_pair
+	.p2align	4
+	.type	_mlir_ciface_pair,@function
+_mlir_ciface_pair:                      # @_mlir_ciface_pair
+# %bb.0:
+	pushq	%r14
+	pushq	%rbx
+	movq	32(%rdi), %rcx
+	movq	8(%rdx), %rax
+	movups	(%rax), %xmm0
+	movups	16(%rax), %xmm1
+	testq	%rcx, %rcx
+	jle	.LBB5_6
+# %bb.1:                                # %.lr.ph7.i
+	movq	8(%rdi), %rdx
+	movq	8(%rsi), %rsi
+	movq	40(%rdi), %rdi
+	leaq	(%rdx,%rdi,4), %rdi
+	movl	$2, %r8d
+	xorl	%r9d, %r9d
+	xorl	%r10d, %r10d
+	jmp	.LBB5_3
+	.p2align	4
+.LBB5_2:                                # %.loopexit.i
+                                        #   in Loop: Header=BB5_3 Depth=1
+	addq	$2, %r8
+	addq	$-2, %r9
+	addq	$8, %rdi
+	addq	$8, %rdx
+	addq	$32, %rsi
+	cmpq	%rcx, %r10
+	jge	.LBB5_6
+.LBB5_3:                                # =>This Loop Header: Depth=1
+                                        #     Child Loop BB5_5 Depth 2
+	movq	%r10, %rbx
+	cmpq	%r8, %rcx
+	movq	%r8, %r11
+	cmovbq	%rcx, %r11
+	addq	$2, %r10
+	cmpq	%rcx, %r10
+	movq	%rcx, %r14
+	cmovbq	%r10, %r14
+	cmpq	%r14, %rbx
+	jge	.LBB5_2
+# %bb.4:                                # %.lr.ph.i.preheader
+                                        #   in Loop: Header=BB5_3 Depth=1
+	addq	%r9, %r11
+	movq	%rsi, %rbx
+	xorl	%r14d, %r14d
+	.p2align	4
+.LBB5_5:                                # %.lr.ph.i
+                                        #   Parent Loop BB5_3 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	movups	(%rbx), %xmm2
+	movss	(%rdx,%r14,4), %xmm3            # xmm3 = mem[0],zero,zero,zero
+	shufps	$0, %xmm3, %xmm3                # xmm3 = xmm3[0,0,0,0]
+	mulps	%xmm2, %xmm3
+	addps	%xmm3, %xmm0
+	movss	(%rdi,%r14,4), %xmm3            # xmm3 = mem[0],zero,zero,zero
+	shufps	$0, %xmm3, %xmm3                # xmm3 = xmm3[0,0,0,0]
+	mulps	%xmm2, %xmm3
+	addps	%xmm3, %xmm1
+	incq	%r14
+	addq	$16, %rbx
+	cmpq	%r14, %r11
+	jne	.LBB5_5
+	jmp	.LBB5_2
+.LBB5_6:                                # %pair.exit
+	movups	%xmm0, (%rax)
+	movups	%xmm1, 16(%rax)
+	popq	%rbx
+	popq	%r14
+	retq
+.Lfunc_end5:
+	.size	_mlir_ciface_pair, .Lfunc_end5-_mlir_ciface_pair
+                                        # -- End function
+	.globl	columns                         # -- Begin function columns
+	.p2align	4
+	.type	columns,@function
+columns:                                # @columns
+# %bb.0:
+	pushq	%r15
+	pushq	%r14
+	pushq	%r13
+	pushq	%r12
+	pushq	%rbx
+	movq	120(%rsp), %rax
+	movups	(%rax), %xmm0
+	movups	16(%rax), %xmm1
+	testq	%r8, %r8
+	jle	.LBB6_6
+# %bb.1:                                # %.lr.ph8
+	movq	96(%rsp), %r10
+	movq	64(%rsp), %rcx
+	leaq	(%rcx,%r10,4), %rdx
+	leaq	(%rcx,%r10,8), %rdi
+	leaq	(%r10,%r10,2), %r10
+	leaq	(%rcx,%r10,4), %r10
+	leaq	(%rsi,%r9,4), %r9
+	movl	$2, %r11d
+	xorl	%ebx, %ebx
+	xorl	%r14d, %r14d
+	jmp	.LBB6_3
+	.p2align	4
+.LBB6_2:                                # %.loopexit
+                                        #   in Loop: Header=BB6_3 Depth=1
+	addq	$2, %r11
+	addq	$-2, %rbx
+	addq	$8, %r9
+	addq	$8, %rsi
+	addq	$8, %r10
+	addq	$8, %rdi
+	addq	$8, %rdx
+	addq	$8, %rcx
+	cmpq	%r8, %r14
+	jge	.LBB6_6
+.LBB6_3:                                # =>This Loop Header: Depth=1
+                                        #     Child Loop BB6_5 Depth 2
+	movq	%r14, %r12
+	cmpq	%r11, %r8
+	movq	%r11, %r15
+	cmovbq	%r8, %r15
+	addq	$2, %r14
+	cmpq	%r8, %r14
+	movq	%r8, %r13
+	cmovbq	%r14, %r13
+	cmpq	%r13, %r12
+	jge	.LBB6_2
+# %bb.4:                                # %.lr.ph.preheader
+                                        #   in Loop: Header=BB6_3 Depth=1
+	addq	%rbx, %r15
+	xorl	%r12d, %r12d
+	.p2align	4
+.LBB6_5:                                # %.lr.ph
+                                        #   Parent Loop BB6_3 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	movss	(%r10,%r12,4), %xmm2            # xmm2 = mem[0],zero,zero,zero
+	movss	(%rdi,%r12,4), %xmm3            # xmm3 = mem[0],zero,zero,zero
+	unpcklps	%xmm2, %xmm3                    # xmm3 = xmm3[0],xmm2[0],xmm3[1],xmm2[1]
+	movss	(%rdx,%r12,4), %xmm2            # xmm2 = mem[0],zero,zero,zero
+	movss	(%rcx,%r12,4), %xmm4            # xmm4 = mem[0],zero,zero,zero
+	unpcklps	%xmm2, %xmm4                    # xmm4 = xmm4[0],xmm2[0],xmm4[1],xmm2[1]
+	movlhps	%xmm3, %xmm4                    # xmm4 = xmm4[0],xmm3[0]
+	movss	(%rsi,%r12,4), %xmm2            # xmm2 = mem[0],zero,zero,zero
+	shufps	$0, %xmm2, %xmm2                # xmm2 = xmm2[0,0,0,0]
+	mulps	%xmm4, %xmm2
+	addps	%xmm2, %xmm0
+	movss	(%r9,%r12,4), %xmm2             # xmm2 = mem[0],zero,zero,zero
+	shufps	$0, %xmm2, %xmm2                # xmm2 = xmm2[0,0,0,0]
+	mulps	%xmm4, %xmm2
+	addps	%xmm2, %xmm1
+	incq	%r12
+	cmpq	%r12, %r15
+	jne	.LBB6_5
+	jmp	.LBB6_2
+.LBB6_6:                                # %._crit_edge
+	movups	%xmm0, (%rax)
+	movups	%xmm1, 16(%rax)
+	popq	%rbx
+	popq	%r12
+	popq	%r13
+	popq	%r14
+	popq	%r15
+	retq
+.Lfunc_end6:
+	.size	columns, .Lfunc_end6-columns
+                                        # -- End function
+	.globl	_mlir_ciface_columns            # -- Begin function _mlir_ciface_columns
+	.p2align	4
+	.type	_mlir_ciface_columns,@function
+_mlir_ciface_columns:                   # @_mlir_ciface_columns
+# %bb.0:
+	pushq	%r15
+	pushq	%r14
+	pushq	%r13
+	pushq	%r12
+	pushq	%rbx
+	movq	32(%rdi), %rcx
+	movq	8(%rdx), %rax
+	movups	(%rax), %xmm0
+	movups	16(%rax), %xmm1
+	testq	%rcx, %rcx
+	jle	.LBB7_6
+# %bb.1:                                # %.lr.ph8.i
+	movq	8(%rdi), %rdx
+	movq	8(%rsi), %r8
+	movq	40(%rsi), %r9
+	movq	40(%rdi), %r10
+	leaq	(%r8,%r9,4), %rsi
+	leaq	(%r8,%r9,8), %rdi
+	leaq	(%r9,%r9,2), %r9
+	leaq	(%r8,%r9,4), %r9
+	leaq	(%rdx,%r10,4), %r10
+	movl	$2, %r11d
+	xorl	%ebx, %ebx
+	xorl	%r14d, %r14d
+	jmp	.LBB7_3
+	.p2align	4
+.LBB7_2:                                # %.loopexit.i
+                                        #   in Loop: Header=BB7_3 Depth=1
+	addq	$2, %r11
+	addq	$-2, %rbx
+	addq	$8, %r10
+	addq	$8, %rdx
+	addq	$8, %r9
+	addq	$8, %rdi
+	addq	$8, %rsi
+	addq	$8, %r8
+	cmpq	%rcx, %r14
+	jge	.LBB7_6
+.LBB7_3:                                # =>This Loop Header: Depth=1
+                                        #     Child Loop BB7_5 Depth 2
+	movq	%r14, %r12
+	cmpq	%r11, %rcx
+	movq	%r11, %r15
+	cmovbq	%rcx, %r15
+	addq	$2, %r14
+	cmpq	%rcx, %r14
+	movq	%rcx, %r13
+	cmovbq	%r14, %r13
+	cmpq	%r13, %r12
+	jge	.LBB7_2
+# %bb.4:                                # %.lr.ph.i.preheader
+                                        #   in Loop: Header=BB7_3 Depth=1
+	addq	%rbx, %r15
+	xorl	%r12d, %r12d
+	.p2align	4
+.LBB7_5:                                # %.lr.ph.i
+                                        #   Parent Loop BB7_3 Depth=1
+                                        # =>  This Inner Loop Header: Depth=2
+	movss	(%r9,%r12,4), %xmm2             # xmm2 = mem[0],zero,zero,zero
+	movss	(%rdi,%r12,4), %xmm3            # xmm3 = mem[0],zero,zero,zero
+	unpcklps	%xmm2, %xmm3                    # xmm3 = xmm3[0],xmm2[0],xmm3[1],xmm2[1]
+	movss	(%rsi,%r12,4), %xmm2            # xmm2 = mem[0],zero,zero,zero
+	movss	(%r8,%r12,4), %xmm4             # xmm4 = mem[0],zero,zero,zero
+	unpcklps	%xmm2, %xmm4                    # xmm4 = xmm4[0],xmm2[0],xmm4[1],xmm2[1]
+	movlhps	%xmm3, %xmm4                    # xmm4 = xmm4[0],xmm3[0]
+	movss	(%rdx,%r12,4), %xmm2            # xmm2 = mem[0],zero,zero,zero
+	shufps	$0, %xmm2, %xmm2                # xmm2 = xmm2[0,0,0,0]
+	mulps	%xmm4, %xmm2
+	addps	%xmm2, %xmm0
+	movss	(%r10,%r12,4), %xmm2            # xmm2 = mem[0],zero,zero,zero
+	shufps	$0, %xmm2, %xmm2                # xmm2 = xmm2[0,0,0,0]
+	mulps	%xmm4, %xmm2
+	addps	%xmm2, %xmm1
+	incq	%r12
+	cmpq	%r12, %r15
+	jne	.LBB7_5
+	jmp	.LBB7_2
+.LBB7_6:                                # %columns.exit
+	movups	%xmm0, (%rax)
+	movups	%xmm1, 16(%rax)
+	popq	%rbx
+	popq	%r12
+	popq	%r13
+	popq	%r14
+	popq	%r15
+	retq
+.Lfunc_end7:
+	.size	_mlir_ciface_columns, .Lfunc_end7-_mlir_ciface_columns
+                                        # -- End function
+	.section	".note.GNU-stack","",@progbits
