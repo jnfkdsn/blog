@@ -57,21 +57,38 @@ def compare(expected, actual, traced, require_paths):
                 raise CheckError(f"行为相符，未观察到指定的路径切换。实际 {seen}，要求 {list(target.items())}")
 
 
-def observe(obj, folder, suite, expected, *, traced=False, require_paths=False):
+def collect(stdout, expected, grouped):
+    # The single-threaded group probe writes its markers before each result row.
+    rows, chunks = [], []
+    for line in stdout.splitlines():
+        if grouped and line.startswith("chunk "):
+            try:
+                start, size = map(int, line.split()[1:])
+            except ValueError as e:
+                raise CheckError("分组记录需要起点和有效元素数") from e
+            chunks.append([start, size])
+            continue
+        if len(rows) >= len(expected):
+            raise CheckError("宿主报告了额外的调用")
+        e = expected[len(rows)]
+        row = decode(line, e)
+        row.update(name=e["name"], call=e["call"], seed=e["seed"])
+        if grouped:
+            row["chunks"], chunks = chunks, []
+        rows.append(row)
+    if chunks:
+        raise CheckError("最后一组记录缺少调用结果")
+    return rows
+
+
+def observe(obj, folder, suite, expected, *, traced=False, require_paths=False, grouped=False):
     inputs = encode(suite)
-    link_object(obj, folder, "ws_array", "arrays.c")
+    link_object(obj, folder, "ws_array", "groups.c" if grouped else "arrays.c")
     (folder / "inputs.txt").write_text(inputs, encoding="utf-8")
     dump(folder / "expected.json", expected)
     stdout = run([folder / "call"], inputs, folder / "call.log")
     (folder / "actual.txt").write_text(stdout, encoding="utf-8")
-    lines = stdout.splitlines()
-    if len(lines) != len(expected):
-        raise CheckError(f"应有 {len(expected)} 次调用，实收 {len(lines)} 行")
-    actual = []
-    for e, line in zip(expected, lines):
-        row = decode(line, e)
-        row.update(name=e["name"], call=e["call"], seed=e["seed"])
-        actual.append(row)
+    actual = collect(stdout, expected, grouped)
     dump(folder / "actual.json", actual)
     compare(expected, actual, traced, require_paths)
     if traced:
@@ -79,3 +96,4 @@ def observe(obj, folder, suite, expected, *, traced=False, require_paths=False):
         paths = [f"{r['name']}={r['path']}" for r in subset if r["seed"] == SEEDS[0]]
         print("  首组标记", " ".join(paths))
     print(f"  {folder.name}: {len(expected)} 次调用相符")
+    return actual

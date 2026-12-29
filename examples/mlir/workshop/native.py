@@ -54,7 +54,7 @@ def artifact(stdout, folder, key="artifact", suffix=".mlir"):
     return path.read_bytes()
 
 
-def request(command, stage, entry, source, folder, *, version=1, mode=None):
+def request(command, stage, entry, source, folder, *, version=1, mode=None, width=None):
     folder.mkdir()
     # Give the compiler a private copy. The checked input remains available for replay.
     src = folder / ("input.mlir" if stage == "rewrite" else "input.json")
@@ -65,6 +65,8 @@ def request(command, stage, entry, source, folder, *, version=1, mode=None):
                "input": str(src.resolve()), "output_dir": str(dest.resolve())}
     if mode is not None:
         message["mode"] = mode
+    if width is not None:
+        message["width"] = width
     payload = json.dumps(message, ensure_ascii=False) + "\n"
     (folder / "request.json").write_text(payload, encoding="utf-8")
     stderr = folder / "stderr.txt"

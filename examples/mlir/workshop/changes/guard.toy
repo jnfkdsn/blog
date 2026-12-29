@@ -1,0 +1,9 @@
+fn bump(v: i32) -> i32 {
+    return outside(v) + 1
+}
+
+fn choose(c: bool, x: i32) -> i32 {
+    var y: i32 = 7
+    if (outside(x) < 2147483647 || c) && bump(x) > 0 { y = 31 }
+    return outside(y)
+}

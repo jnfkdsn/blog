@@ -16,16 +16,23 @@ CASES = {p.stem: p for p in sorted((HERE / "arrays").glob("*.toy"))}
 POSITIVE = {"sweep", "renamed"}
 
 
-def arguments():
-    p = argparse.ArgumentParser(description=__doc__)
+def arguments(changes=None):
+    p = argparse.ArgumentParser(description=__doc__ if changes is None else "实验 10 · 新需求与旧接口")
     action = p.add_mutually_exclusive_group(required=True)
-    for name in ("list", "source", "tree", "walk"):
+    for name in ("list", "source", "tree"):
         action.add_argument("--" + name, action="store_true")
+    if changes is None:
+        action.add_argument("--walk", action="store_true")
+    else:
+        p.set_defaults(walk=False)
     action.add_argument("--object", type=Path)
-    action.add_argument("--stage", choices=["baseline", "recognize", "compare"])
+    stages = ["baseline", "compare"]
+    if changes is None:
+        stages.append("recognize")
+    action.add_argument("--stage", choices=stages)
     source = p.add_mutually_exclusive_group()
     source.add_argument("--input", type=Path)
-    source.add_argument("--case", choices=CASES)
+    source.add_argument("--case", choices=CASES if changes is None else changes)
     data = p.add_mutually_exclusive_group()
     data.add_argument("--trial", choices=trials(), action="append")
     data.add_argument("--calls", type=Path, help="一个或多个自备调用组成的 JSON 数组")
@@ -66,9 +73,13 @@ def new_folder():
 
 
 def scalar_loop(a, program):
-    if a.calls or a.trial or a.trace or a.stage in ("recognize", "compare"):
+    evolved = program.document["version"] == 4
+    if a.calls or a.trial or a.trace or a.require_paths or a.length:
+        raise CheckError("标量入口使用 --at，不接受数组选项")
+    if not evolved and a.stage in ("recognize", "compare"):
         raise CheckError("标量回边使用 --source、--stage baseline 或 --object，可指定 --at")
-    pairs = a.at or [(0, 7), (1, 7), (1, MAX - 1)]
+    a.expect_change = False
+    pairs = a.at or (program.inputs() if evolved else [(0, 7), (1, 7), (1, MAX - 1)])
     with source_limit():
         if a.source:
             for pair in pairs:
@@ -112,18 +123,20 @@ def select(a, positive):
     if a.length and not require:
         raise CheckError("自备正例请同时指定 --require-paths")
     if require:
-        return crossings(a.length or 257) + list(cases.values()), True
+        long_calls = crossings(a.length or 257, check_pair=positive and a.case == "pair")
+        return long_calls + list(cases.values()), True
     return list(cases.values()), False
 
 
-def main(a):
+def main(a, changes=None):
+    cases = CASES if changes is None else changes
     if a.list:
-        print("源文件", " ".join(CASES))
+        print("源文件", " ".join(cases))
         print("调用组", " ".join(trials()))
         return
-    name = a.case or "sweep"
-    path = a.input or CASES[name]
-    program = bind(path.read_text(encoding="utf-8"), path.name, views=True)
+    name = a.case or ("sweep" if changes is None else "gate")
+    path = a.input or cases[name]
+    program = bind(path.read_text(encoding="utf-8"), path.name, views=True, changes=changes is not None)
     if a.tree:
         print(json.dumps(program.document, indent=2, ensure_ascii=False))
         return
@@ -137,7 +150,7 @@ def main(a):
         return
     if a.at:
         raise CheckError("双视图程序请用 --trial 或 --calls")
-    positive = a.input is None and name in POSITIVE
+    positive = a.input is None and name in (POSITIVE if changes is None else {"pair"})
     if a.stage == "recognize":
         folder = new_folder()
         dump(folder / "tree.json", program.document)
@@ -161,7 +174,8 @@ def main(a):
     for mode in modes:
         dest = folder / mode
         try:
-            obj, ir = request(a.command, "arrays", entry, binding, dest, version=3, mode=mode)
+            obj, ir = request(a.command, "arrays", entry, binding, dest,
+                              version=program.document["version"], mode=mode)
             scalar.roundtrip(a.opt, ir, dest)
             array_host.observe(obj, dest, suite, expected, traced=mode == "trace",
                                require_paths=require and mode == "trace")
@@ -174,10 +188,14 @@ def main(a):
             print("本组只对照行为与单次标记，未验收路径切换。")
 
 
-if __name__ == "__main__":
+def cli(changes=None):
     try:
-        main(arguments())
+        main(arguments(changes), changes)
     except (Invalid, Unsupported, CheckError, OSError, UnicodeError, json.JSONDecodeError) as error:
         category = "invalid" if isinstance(error, Invalid) else "unsupported" if isinstance(
             error, Unsupported) else "check"
         sys.exit(f"[{category}] {error}")
+
+
+if __name__ == "__main__":
+    cli()

@@ -19,7 +19,7 @@ fn cap(c: bool, x: i32) -> i32 {
 
 给定的 IR 仍保留完整分支。下一项分析如果只看结果的定义，可能看见一个 `scf.if`，也可能只看见控制流图中的块参数。你要写一项可独立调用的 MLIR Pass，让这种条件赋值产生一个更容易识别的结果。**选定一种表示，说明下游如何从中读出上界，写出使改写成立的条件。** 这一项还不用实现加法或范围分析。
 
-[下载基于 MLIR 的编译器构造与演进 · 实验 1–8 的起步包](https://jnfkdsn.github.io/blog/examples/labs/mlir-workshop.zip)
+[下载基于 MLIR 的编译器构造与演进 · 实验 1–10 的起步包](https://jnfkdsn.github.io/blog/examples/labs/mlir-workshop.zip)
 
 已有第一项的工程就继续使用。单练时，取包里的 `cases/*.mlir` 作为输入。以下命令均从 `examples/mlir/workshop` 运行，先按[手册](../README.md)设置 LLVM/MLIR 20.1.8 的路径。
 

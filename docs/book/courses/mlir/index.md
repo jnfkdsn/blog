@@ -18,6 +18,8 @@ import ProjectMap from './ProjectMap.vue'
 
 下一步，给这份编译器加入[循环和共享视图](../../../../examples/mlir/workshop/labs/06-views.md)。输入与输出只错开一个元素，顺序执行与整体读取就可能给出不同结果。在[实验 7](../../../../examples/mlir/workshop/labs/07-recognition.md)自动识别适合张量化的计算，再在[实验 8](../../../../examples/mlir/workshop/labs/08-dispatch.md)完成缓冲化，检查同一份目标文件对每次调用选择了哪种实现。
 
+[实验 9](../../../../examples/mlir/workshop/labs/09-schedule.md)要求你给自己的候选实现调度，从实际运行的循环组追到机器码。[实验 10](../../../../examples/mlir/workshop/labs/10-evolution.md)可接着标量或数组版本做，交付一项原来不支持的新需求，同时检查旧程序和优化是否仍然成立。
+
 ## 从哪里开始
 
 - **读写和修改 IR**　从[多层表示](./representation/representations.md)读到第 8 章，再用第 9–14 章给[已有程序写变换](./rewriting/first-pass.md)。

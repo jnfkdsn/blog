@@ -1,6 +1,6 @@
 # MLIR 实验
 
-想自己设计编译器，可以从[独立实验 1–8](./workshop/README.md)接手绑定树或给定的分支 IR。接着用自己的方言表示失败、跨函数交付，再依据范围事实消除检查。接入循环后，从[共享视图](./workshop/labs/06-views.md)出发，识别张量计算并完成缓冲化与运行时分派。独立包带工具骨架和调用者。下面的随书工程另包提供，适合对读完整实现。
+想自己设计编译器，可以从[独立实验 1–10](./workshop/README.md)接手绑定树或给定的分支 IR。接着用自己的方言表示失败、跨函数交付，再依据范围事实消除检查。接入循环后，从[共享视图](./workshop/labs/06-views.md)出发，识别张量计算并完成缓冲化与运行时分派。[调度与演进](./workshop/DELIVERY.md)继续比较两种执行方式，并在扩展语言后重跑旧程序。标量路线可从实验 5 直接进入实验 10。独立包带工具骨架和调用者。下面的随书工程另包提供，适合对读完整实现。
 
 [构造、检查与执行](./ir-construction/README.md)从对象到 CPU，涉及传统编译课的树和普通图。[修改标量编译器](./scalar-compiler/README.md)接着改写这两种控制流，跟踪规则与分析，保留新的分支作为独立实践。[定义方言](./scalar-compiler/dialect/README.md)用同一个驱动读取新操作，查上界、改写比较并验证 CPU 返回值。[分析与变换](./scalar-compiler/analysis/README.md)把上界传过块、区域与调用，再用它消去比较。[跨方言转换](./scalar-compiler/conversion/README.md)从同一份源文件生成两版共享库，检查调用与事件。[缓冲化](./bufferization/README.md)只需要 `mlir-opt` 与一份输入。
 

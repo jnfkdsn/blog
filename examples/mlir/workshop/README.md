@@ -1,4 +1,4 @@
-# 基于 MLIR 的编译器构造与演进 · 实验 1–8
+# 基于 MLIR 的编译器构造与演进 · 实验 1–10
 
 [实验 1　绑定与合流](./labs/01-generation.md) · [实验 2　条件赋值的识别与改写](./labs/02-rewriting.md) · [实验 3　方言](./labs/03-dialect.md) · [实验 4　跨函数交付](./labs/04-calls.md) · [实验 5　范围分析](./labs/05-analysis.md)
 
@@ -9,6 +9,10 @@
 **从标量到张量**　[实验 6　顺序循环与共享视图](./labs/06-views.md) · [实验 7　识别张量计算](./labs/07-recognition.md) · [实验 8　缓冲化与运行时分派](./labs/08-dispatch.md)
 
 先用 `python3 arrays.py --walk` 看一次写入改变哪一轮的读取。再读[循环与数组接口 v3](./ARRAYS.md)，把顺序实现、候选和真实分派接到已有工程上。也可用 `python3 peak.py` 独立观察一次缓冲化。
+
+**调度与演进**　[实验 9　循环调度、余块与性能对照](./labs/09-schedule.md) · [实验 10　语言扩展与编译器回归](./labs/10-evolution.md)
+
+用 `python3 unroll.py` 先观察独立归约，再对照自己调度前后的目标。也可以从实验 5 直接进入实验 10 的标量路线。见[分组、计时和新需求接口](./DELIVERY.md)。
 
 下文的命令与协议专用于实验 1–2。
 

@@ -8,6 +8,26 @@ from frontend import HERE
 from native import CheckError, check_tools, run
 
 
+def lower(ir, dest):
+    buffers = dest / "buffers.mlir"
+    loops = dest / "loops.mlir"
+    run(["mlir-opt", ir, "--one-shot-bufferize", "-o", buffers])
+    run(["mlir-opt", buffers, "--buffer-deallocation-pipeline", "--convert-linalg-to-loops",
+         "-o", loops])
+    return loops
+
+
+def compile_loops(loops, dest, level="-O0"):
+    llvm = dest / "llvm.mlir"
+    text = dest / "program.ll"
+    obj = dest / "program.o"
+    run(["mlir-opt", loops, "--convert-scf-to-cf", "--convert-to-llvm",
+         "--reconcile-unrealized-casts", "-o", llvm])
+    run(["mlir-translate", "--mlir-to-llvmir", llvm, "-o", text])
+    run(["llc", level, "-filetype=obj", "-relocation-model=pic", text, "-o", obj])
+    return obj
+
+
 def main():
     check_tools()
     runs = HERE / "runs"
@@ -22,18 +42,7 @@ def main():
         dest.mkdir()
         ir = dest / "source.mlir"
         ir.write_text(source.replace("restrict writable", permission), encoding="utf-8")
-        buffers = dest / "buffers.mlir"
-        loops = dest / "loops.mlir"
-        llvm = dest / "llvm.mlir"
-        text = dest / "program.ll"
-        obj = dest / "program.o"
-        run(["mlir-opt", ir, "--one-shot-bufferize", "-o", buffers])
-        run(["mlir-opt", buffers, "--buffer-deallocation-pipeline", "--convert-linalg-to-loops",
-             "-o", loops])
-        run(["mlir-opt", loops, "--convert-scf-to-cf", "--convert-to-llvm",
-             "--reconcile-unrealized-casts", "-o", llvm])
-        run(["mlir-translate", "--mlir-to-llvmir", llvm, "-o", text])
-        run(["llc", "-O0", "-filetype=obj", "-relocation-model=pic", text, "-o", obj])
+        obj = compile_loops(lower(ir, dest), dest)
         run(["cc", "-std=c11", HERE / "host/peak.c", obj, "-o", dest / "call"])
         actual = run([dest / "call"])
         (dest / "actual.txt").write_text(actual, encoding="utf-8")

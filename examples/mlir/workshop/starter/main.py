@@ -28,10 +28,25 @@ def loops(document, output_dir, stage, mode):
     raise NotImplementedError(f"请实现 v3 {stage}，入口为 {document['entry']}")
 
 
+def schedule(document, output_dir, mode, width):
+    # Apply your schedule to the same candidate as in "dispatch".
+    raise NotImplementedError(f"请实现 {mode}，分组宽度为 {width}")
+
+
+def evolve(document, output_dir, stage, mode):
+    # Implement the change you chose. Preserve the v1-v3 entries.
+    raise NotImplementedError(f"请实现 v4 {stage} {mode}，入口为 {document['entry']}")
+
+
 def main():
     request = json.load(sys.stdin)
+    if request["version"] == 4 and request["stage"] in ("scalar", "arrays"):
+        tree = json.loads(Path(request["input"]).read_text(encoding="utf-8"))
+        return evolve(tree, Path(request["output_dir"]), request["stage"], request["mode"])
     if request["version"] == 3 and request["stage"] in ("scalar", "recognize", "arrays"):
         tree = json.loads(Path(request["input"]).read_text(encoding="utf-8"))
+        if request.get("mode") in ("scheduled", "scheduled-trace"):
+            return schedule(tree, Path(request["output_dir"]), request["mode"], request["width"])
         return loops(tree, Path(request["output_dir"]), request["stage"], request.get("mode"))
     if request["version"] == 2 and request["stage"] in ("dialect", "scalar"):
         tree = json.loads(Path(request["input"]).read_text(encoding="utf-8"))

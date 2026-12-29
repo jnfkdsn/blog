@@ -63,7 +63,7 @@ def trials():
     return {t["name"]: t for t in cases}
 
 
-def crossings(length):
+def crossings(length, *, check_pair=False):
     """Change paths, then change only the data. No trial is sent to the compiler."""
     def wide(name, n, offset):
         src = [987] + [(i * 13 + offset) % 91 - 37 for i in range(n)] + [-76, 37, 17]
@@ -71,7 +71,14 @@ def crossings(length):
     first = wide("wide", length, 0)
     # Keep offsets, lengths, n and all input values fixed. Change only the allocation of b.
     alias = trial("overlap", first["blocks"], first["a"], [0, 2, length + 1], length)
-    return [first, alias, wide("longer", length + 1, 11), wide("changed", length, 17)]
+    changed = wide("changed", length, 17)
+    if check_pair:
+        # Exercise the cap inside the required tensor route, including the last lane.
+        src = changed["blocks"][0]
+        src[1:3] = [MAX, MAX - 1]
+        if length > 2:
+            src[length] = MAX
+    return [first, alias, wide("longer", length + 1, 11), changed]
 
 
 @contextmanager

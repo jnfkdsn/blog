@@ -83,7 +83,9 @@ outline: [2, 3]
 
 **独立构造编译器**　[实验 1](../mlir/workshop/labs/01-generation.md)将有类型的绑定树交给自己的生成器。[实验 2](../mlir/workshop/labs/02-rewriting.md)给条件赋值写一项 Pass，可以直接从六份分支 IR 开始。继续用[实验 3 的方言](../mlir/workshop/labs/03-dialect.md)表达失败，在[实验 4](../mlir/workshop/labs/04-calls.md)跨函数交付，再用[实验 5 的范围分析](../mlir/workshop/labs/05-analysis.md)省去有证明的检查。
 
-[实验 6](../mlir/workshop/labs/06-views.md)把同一个标量函数放进循环，让两个窗口共享一块存储。[实验 7](../mlir/workshop/labs/07-recognition.md)判断哪些循环可以写成张量计算。[实验 8](../mlir/workshop/labs/08-dispatch.md)编译出一个能依据实参选择实现的 CPU 函数。八项共用[独立下载包](../mlir/workshop/labs/01-generation.md)。下方是带完整实现的随书工程。
+[实验 6](../mlir/workshop/labs/06-views.md)把同一个标量函数放进循环，让两个窗口共享一块存储。[实验 7](../mlir/workshop/labs/07-recognition.md)判断哪些循环可以写成张量计算。[实验 8](../mlir/workshop/labs/08-dispatch.md)编译出一个能依据实参选择实现的 CPU 函数。
+
+[实验 9](../mlir/workshop/labs/09-schedule.md)对照同一计算调度前后的主循环、余块和入口代价。[实验 10](../mlir/workshop/labs/10-evolution.md)把新的语言需求交给旧编译器。只做标量路线可以从实验 5 直接进入实验 10。十项共用[独立下载包](../mlir/workshop/labs/01-generation.md)。下方是带完整实现的随书工程。
 
 回到[选择分支](../../docs/book/courses/mlir/representation/region-results.md)。先看[结构化的选择](../mlir/ir-construction/results/choose.mlir)，再看[展开后的控制流](../mlir/ir-construction/results/choose-cf.mlir)。两条路径都能把结果交到出口，交接的位置有何变化？
 

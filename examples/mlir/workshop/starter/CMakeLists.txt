@@ -15,4 +15,4 @@ endif()
 add_executable(ws-opt driver.cpp)
 target_link_libraries(ws-opt PRIVATE MLIROptLib MLIRPass MLIRIR MLIRRewrite
   MLIRFuncDialect MLIRArithDialect MLIRControlFlowDialect MLIRSCFDialect
-  MLIRMemRefDialect MLIRBufferizationDialect MLIRLinalgDialect MLIRTensorDialect)
+  MLIRMemRefDialect MLIRBufferizationDialect MLIRLinalgDialect MLIRTensorDialect MLIRVectorDialect)
