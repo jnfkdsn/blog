@@ -8,6 +8,8 @@ outline: [2, 3]
 
 [上一项](./03-dialect.md)让一次加法能够失败。这次加法发生在另一个函数里。即使被调函数知道应该停止，调用者又怎样得知自己也不能继续？
 
+下面先看最终要接通的调用。动手时，可以把两条边界分开调试。4A 先让 C 程序调用一个自己编译的函数。4B 保持 C 接口不变，再让被调函数把结果或失败传回调用点。4C 检查转换能拒绝什么，并交付完整的基线。
+
 ```text
 fn lift(x: i32) -> i32 {
     if x > 31 { x = 31 }
@@ -74,20 +76,57 @@ python3 scalar.py --object runs/probe.o --case before --at 1 2147483647
 
 ## 由自己的编译器交付目标文件
 
-在[工程接口](../SCALAR.md)中接入 `stage=scalar`、`mode=baseline`。让实验 3 的方言出现在真实路径中，为一个确定的阶段写下[转换目标](https://jnfkdsn.github.io/blog/book/courses/mlir/conversion/target.html)。在这个阶段结束时，哪些自定义操作必须消失？函数边界是否还允许携带原类型？用一份非空输入停用一条必需的转换，保留第一处合法性失败的诊断。缺少规则却仍能通过时，检查究竟是别的规则完成了工作，还是目标允许它残留。
+### 4A　单函数的受检加法与原生调用
 
-把转换后的模块继续降到可翻译的 LLVM 方言，使用 LLVM/MLIR 20.1.8 生成 Linux x86-64 可重定位目标。保留从中间文件继续编译的命令。返回目标文件和一份能由你注册的工具读回的中间模块，下一项会从同一位置观察优化。
+还是用刚才试过宿主的 `before`。函数体只有 `return outside(x) + 1`。先让实验 3 的受检操作在这里真正参与计算。这个程序要调用给定的外部记录器，还不用约定两个用户函数之间怎样传递失败。
+
+按[标量接口](../SCALAR.md)接入 `stage=scalar`、`mode=baseline`。把这一份模块转换到可翻译的 LLVM 方言，用 LLVM/MLIR 20.1.8 生成 Linux x86-64 可重定位目标。由你的目标定义 `ws_scalar`，不要再链接实验 1 那个总是成功的适配器。返回目标文件和一份能由你注册的工具读回的中间模块。
 
 ```sh
 project="$HOME/my-mlir"
 opt="$project/runs/build/ws-opt"
+python3 scalar.py --stage baseline --case before --at 1 2147483646 --at 1 2147483647 --opt "$opt" -- python3 "$project/main.py"
+```
+
+一次编译，四次调用。打开记录目录里的 `before/baseline/actual.txt`，按顺序应该看到
+
+```text
+0 2147483647 2147483646
+0 2147483647 2147483646
+1 -177 2147483647
+1 503 2147483647
+```
+
+前两行用计算结果覆盖了两种槽初值，后两行分别保留了它们。四行都只有一次事件。换成实验 3 的 [after](../checked/after.toy)，用同一条命令只改 `--case after`。如果溢出时仍有事件，先查加法与 `outside` 的执行次序。此时还没有跨用户函数的传播问题。
+
+若已经手动编出了 `before` 的目标，可以先把上面探针命令里的 `runs/probe.o` 换成自己的文件，用 `--object` 单独检查调用。它绕过生成器和模块重读，最后要让上面的 `--stage baseline` 也跑通。
+
+### 4B　让失败跨过一次真实调用
+
+保持宿主和入口约定不变，接入辅助函数。沿用刚才的 `project` 和 `opt`，先在同一个入口里对照两份 `lift`，再让同一个函数被调用两次。
+
+```sh
 python3 scalar.py --stage baseline --case step --opt "$opt" -- python3 "$project/main.py"
 python3 scalar.py --stage baseline --case callee --opt "$opt" -- python3 "$project/main.py"
+python3 scalar.py --stage baseline --case twice --at 1 2147483646 --opt "$opt" -- python3 "$project/main.py"
+```
+
+固定 `x = 2147483647`。对 `callee`，条件为假时只收到 3，条件为真时先收到 3，再收到最大整数。两条路都溢出。若假分支正确，真分支却在这两个事件后多出一次记录，请从 `lift` 的失败出口查到 `step` 的调用点。是哪条边仍然允许执行最后的 `outside(x)`？
+
+打开 `callee/baseline/`。`inputs.txt` 每行是条件、整数和槽初值。`actual.txt` 对应行是状态、槽终值和后续所有事件。在该目录执行 `./call < inputs.txt` 就能重放。保留正确运行的版本，找到一处真实的未内联调用，确认成功结果和失败都能按你的约定越过这条边界。
+
+### 4C　转换合法性与完整交付
+
+前两步能执行，还需要知道转换漏掉某个操作时会怎样。在你选定的阶段写清[转换目标](https://jnfkdsn.github.io/blog/book/courses/mlir/conversion/target.html)。哪些自定义操作必须消失？函数边界是否还允许携带原类型？
+
+保留一份确实含有待转换操作的模块。停用一条必需的规则，确认转换在约定的阶段拒绝它，记录第一处失败。若仍能通过，检查是否有别的规则完成了工作，或目标允许它残留。直到翻译 LLVM IR 时才报错，无法证明前面的合法性检查起了作用。
+
+恢复规则，保留从中间文件继续编译的命令。在实验工程目录去掉 `--case` 和 `--at`，用同一套编译器接收全部基线程序，包括以前的 `shadow` 和 `update`。
+
+```sh
 python3 scalar.py --stage baseline --opt "$opt" -- python3 "$project/main.py"
 ```
 
-最后一条还会把以前的 `shadow`、`update` 等程序送进新入口。原来的 `check.py` 仍能单独复查早期接口。现在由你的目标定义 `ws_scalar`，不要再链接实验 1 那个总是成功的适配器。
-
-打开一份 `callee/baseline/` 记录。`inputs.txt` 每行是条件、整数和槽初值。`actual.txt` 对应行是状态、槽终值和后续所有事件。留在该目录执行 `./call < inputs.txt` 就能重放，无需解释器或编译器进程。若在失败后多收到一个值，从最后一次真实发生的 `outside` 反查控制流。若日志正确却换了状态或槽值，从调用边界两侧对读调用约定。
+旧的 `check.py` 仍能单独复查早期接口。下一项会从这次保存的中间模块所在的位置观察优化。
 
 请交付能重复生成目标的命令、一次真实的函数间失败、一次转换拒绝和你在实验 3 留下的新程序。保留这条未优化的路径。到了[实验 5](./05-analysis.md)，它和新版本都要逐次接受相同的调用。

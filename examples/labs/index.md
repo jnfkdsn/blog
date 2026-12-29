@@ -85,7 +85,9 @@ outline: [2, 3]
 
 [实验 6](../mlir/workshop/labs/06-views.md)把同一个标量函数放进循环，让两个窗口共享一块存储。[实验 7](../mlir/workshop/labs/07-recognition.md)判断哪些循环可以写成张量计算。[实验 8](../mlir/workshop/labs/08-dispatch.md)编译出一个能依据实参选择实现的 CPU 函数。
 
-[实验 9](../mlir/workshop/labs/09-schedule.md)对照同一计算调度前后的主循环、余块和入口代价。[实验 10](../mlir/workshop/labs/10-evolution.md)把新的语言需求交给旧编译器。只做标量路线可以从实验 5 直接进入实验 10。十项共用[独立下载包](../mlir/workshop/labs/01-generation.md)。下方是带完整实现的随书工程。
+[实验 9](../mlir/workshop/labs/09-schedule.md)对照同一计算调度前后的主循环、余块和入口代价。[实验 10](../mlir/workshop/labs/10-evolution.md)把新的语言需求交给旧编译器。只做标量路线可以从实验 5 直接进入实验 10。十项共用[独立下载包](../mlir/workshop/labs/01-generation.md)。
+
+[工程评审示范](../mlir/workshop/REVIEW.md)从两个 Python 表达式追到 x86-64 指令，解释为什么 IR 少了一次计算，机器码却可以完全相同。下方是带完整实现的随书工程。
 
 回到[选择分支](../../docs/book/courses/mlir/representation/region-results.md)。先看[结构化的选择](../mlir/ir-construction/results/choose.mlir)，再看[展开后的控制流](../mlir/ir-construction/results/choose-cf.mlir)。两条路径都能把结果交到出口，交接的位置有何变化？
 

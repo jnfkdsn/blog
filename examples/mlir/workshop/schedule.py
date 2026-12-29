@@ -11,13 +11,22 @@ from scalar import roundtrip
 from views import crossings, reference, trial, trials
 
 
+def long_sizes(width, blocks):
+    end = width * blocks
+    return end - 1, end, end + 1
+
+
 def boundary_suite(width, blocks):
     if not 2 <= width <= 256 or not 2 <= blocks <= 128:
         raise CheckError("请选 2–256 的分组宽度和 2–128 个完整组")
-    n = width * blocks + 1
-    suite = crossings(n)
-    for size in sorted({0, 1, width - 1, width, width + 1, 2 * width - 1, n}):
-        original = crossings(size)[0]["blocks"]
+    edges = long_sizes(width, blocks)
+    suite = crossings(edges[-1])
+    for size in sorted({0, 1, width - 1, width, width + 1, 2 * width - 1, *edges}):
+        wide = crossings(size)[0]
+        if size in edges[:-1]:
+            # Same starting offsets and input prefix as wide (the third length).
+            suite.append(dict(wide, name=f"n{size}-wide"))
+        original = wide["blocks"]
         for start in (0, 1):
             # Only move the windows. Keep logical input, output and both capacities.
             src = original[0][1:] + [911]
@@ -55,6 +64,31 @@ def verify_groups(suite, rows, width):
             raise CheckError(f"{label} 没有观察到完整的 {width} 元素组")
 
 
+def boundary_report(suite, trace, grouped, width, blocks, dest):
+    """Report what actually ran. A permitted fallback does not test a group."""
+    sizes = long_sizes(width, blocks)
+    by_name = {t["name"]: t for t in suite}
+    counts = {n: [0, 0, 0] for n in sizes}
+    with dest.open("w", encoding="utf-8") as out:
+        print("n\tname\tseed\ttrace\tscheduled-trace\tfull_groups", file=out)
+        for before, after in zip(trace, grouped, strict=True):
+            name = after["name"]
+            n = by_name[name]["n"]
+            # Only the three paired layouts. Old trials can have the same n.
+            if n not in counts or not (name == "wide" or name.startswith(f"n{n}-")):
+                continue
+            full = sum(size == width for _, size in after["chunks"])
+            print(n, name, after["seed"], before["path"], after["path"], full,
+                  sep="\t", file=out)
+            if after["path"] == 1:
+                counts[n][0] += 1
+            elif not full:
+                counts[n][1] += 1
+            else:
+                counts[n][2] += 1
+    return counts
+
+
 def arguments():
     p = argparse.ArgumentParser(description=__doc__)
     action = p.add_mutually_exclusive_group(required=True)
@@ -66,12 +100,14 @@ def arguments():
     source.add_argument("--case", choices=sorted(POSITIVE))
     source.add_argument("--input", type=Path)
     p.add_argument("--time", action="store_true")
+    p.add_argument("--require-boundaries", action="store_true",
+                   help="要求三个长边界各有至少一次调度诊断调用执行完整组")
     p.add_argument("--opt")
     p.add_argument("command", nargs=argparse.REMAINDER)
     a = p.parse_args()
     if a.command[:1] == ["--"]:
         a.command = a.command[1:]
-    if a.list and (a.opt or a.command or a.time or a.case or a.input):
+    if a.list and (a.opt or a.command or a.time or a.case or a.input or a.require_boundaries):
         p.error("--list 只需要 --width 和可选的 --blocks")
     if a.compare and not (a.opt and a.command):
         p.error("--compare 需要 --opt 和 -- 编译命令")
@@ -109,8 +145,12 @@ def main(a):
             checkpoints[mode] = roundtrip(a.opt, ir, folder)
             actual = array_host.observe(obj, folder, suite, rows, traced=trace,
                                         require_paths=trace, grouped=grouped)
+            if mode == "trace":
+                original_trace = actual
             if grouped:
                 verify_groups(suite, actual, a.width)
+                counts = boundary_report(suite, original_trace, actual, a.width,
+                                         a.blocks, root / "boundaries.tsv")
             if not trace:
                 code = run(["objdump", "-dr", folder / "program.o"])
                 (folder / "disassembly.txt").write_text(code, encoding="utf-8")
@@ -118,7 +158,17 @@ def main(a):
             raise CheckError(f"{mode} | {error}") from error
     if checkpoints["dispatch"] == checkpoints["scheduled"]:
         raise CheckError("两份无标记检查点重读后相同。请交出调度后仍能区分两版的检查点")
-    print("行为、路径和分组对照相符。请对照两版检查点和无标记目标中的实际循环。")
+    missing = []
+    for n, (fallback, partial, whole) in counts.items():
+        print(f"  n={n} 调度诊断调用次数：顺序 {fallback}，张量但无整组 {partial}，含整组 {whole}")
+        if not whole:
+            missing.append(n)
+    if missing:
+        detail = f"长度 {missing} 未观察到完整组，见 boundaries.tsv"
+        if a.require_boundaries:
+            raise CheckError(detail)
+        print("  覆盖提示", detail)
+    print("行为、指定分派和已报告的分组通过核对。请对照两版检查点和无标记目标中的实际循环。")
     if a.time:
         from timing import measure
         measure(root, ("dispatch", "scheduled"), suite[0]["n"], program)

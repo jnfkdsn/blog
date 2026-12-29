@@ -10,7 +10,7 @@ from arrays import arguments, select
 from evolve import CHANGES, regressions
 from frontend import HERE, Invalid, MAX, Unsupported, bind
 from native import CheckError, request
-from schedule import boundary_suite, verify_groups
+from schedule import boundary_report, boundary_suite, verify_groups
 from unroll import VALUES
 from views import reference, trials
 
@@ -61,6 +61,47 @@ class Scheduling(unittest.TestCase):
             collect(data, [empty, empty], False)
         with self.assertRaises(CheckError):
             compare([empty, empty], rows[:1], True, False)
+
+    def test_long_boundaries_above_a_short_input_cutoff(self):
+        for b, k in ((2, 2), (4, 32), (8, 32), (17, 5)):
+            suite = boundary_suite(b, k)
+            rows = []
+            for seed in (-177, 503):
+                for t in suite:
+                    n = t["n"]
+                    path = 2 if n >= 64 and t["name"] != "overlap" else 1
+                    chunks = [[i, min(b, n-i)] for i in range(0, n, b)] if path == 2 else []
+                    rows.append(dict(name=t["name"], seed=seed, status=0, path=path, chunks=chunks))
+            with TemporaryDirectory() as tmp:
+                report = Path(tmp) / "boundaries.tsv"
+                before = [dict(r, path=1) for r in rows]
+                counts = boundary_report(suite, before, rows, b, k, report)
+                lines = [line.split("\t") for line in report.read_text().splitlines()[1:]]
+                self.assertEqual(len(lines), 18)
+                for n in (k*b-1, k*b, k*b+1):
+                    names = {row[1] for row in lines if int(row[0]) == n}
+                    wide = "wide" if n == k*b+1 else f"n{n}-wide"
+                    self.assertEqual(names, {wide, f"n{n}-offset0", f"n{n}-offset1"})
+                    self.assertEqual(counts[n], [0, 0, 6] if n >= 64 else [6, 0, 0])
+                for size, _, _, old, new, full in lines:
+                    n = int(size)
+                    self.assertEqual((old, new, int(full)),
+                                     ("1", "2", n//b) if n >= 64 else ("1", "1", 0))
+
+    def test_partial_only_and_missing_last_group(self):
+        suite = boundary_suite(4, 32)
+        singletons = dict(name="n127-wide", seed=503, status=0, path=2,
+                          chunks=[[i, 1] for i in range(127)])
+        whole = dict(singletons, name="wide", chunks=[[i, min(4, 129-i)] for i in range(0, 129, 4)])
+        exact = dict(whole, name="n128-wide", chunks=whole["chunks"][:-1])
+        rows = [singletons, exact, whole]
+        verify_groups(suite, rows, 4)
+        with TemporaryDirectory() as tmp:
+            counts = boundary_report(suite, rows, rows, 4, 32, Path(tmp)/"trace")
+            self.assertEqual(counts, {127: [0, 1, 0], 128: [0, 0, 1], 129: [0, 0, 1]})
+        for row in (singletons, exact):
+            with self.assertRaisesRegex(CheckError, row["name"]):
+                verify_groups(suite, [dict(row, chunks=row["chunks"][:-1])], 4)
 
     def test_missing_overlap_and_oversize(self):
         suite = boundary_suite(4, 2)

@@ -85,3 +85,5 @@ return outside(6)
 选一种实际会查询你这项定义的机制，例如死代码删除，或一个决定运算能否提前的通用变换。保留开关这次处理的两份 IR，指出它询问的[接口或特性](https://jnfkdsn.github.io/blog/book/courses/mlir/dialect/traits.html)以及答案的依据。若设计中整数和失败分别由不同的结果表示，逐个查它们的使用者。仅仅看见加法还在，无法区分“必须保留”和“工具根本不了解这个操作”。
 
 请交付操作定义、注册工具、能从树生成的两份模块、一次[验证器诊断](https://jnfkdsn.github.io/blog/book/courses/mlir/dialect/verification.html)和一次通用变换的观察。自己再选一个能揭穿过强接口承诺的程序，先写下正常和失败时应有的记录。把它留给[实验 4 的独立调用者](./04-calls.md)核对。
+
+把 `before` 和 `after` 也留下。下一项先用这两个单函数程序接通 CPU 调用，再把同样的失败移到另一个函数里。

@@ -13,6 +13,7 @@
   { "slug": "mlir-dispatch", "title": "MLIR 实验 8 · 缓冲化与运行时路径选择", "source": "mlir/workshop/labs/08-dispatch.md", "pack": "mlir-workshop" },
   { "slug": "mlir-schedule", "title": "MLIR 实验 9 · 循环调度、余块与性能对照", "source": "mlir/workshop/labs/09-schedule.md", "pack": "mlir-workshop" },
   { "slug": "mlir-evolution", "title": "MLIR 实验 10 · 语言扩展与编译器回归", "source": "mlir/workshop/labs/10-evolution.md", "pack": "mlir-workshop" },
+  { "slug": "mlir-review", "title": "MLIR 工程评审示范 · 从公共子表达式消除到机器码", "source": "mlir/workshop/REVIEW.md", "pack": "mlir-workshop" },
   { "slug": "principles", "title": "AI 编译通用原理 · 独立实践", "source": "compilation-principles/labs/practice.md", "pack": "principles" },
   { "slug": "inference-research", "title": "大模型推理原理 · 独立研究实践", "source": "inference-systems/research/practice.md", "pack": "inference" },
   { "slug": "artifacts", "title": "编译产物对读", "source": "labs/artifacts.md" }
