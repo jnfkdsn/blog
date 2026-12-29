@@ -1,0 +1,82 @@
+{
+  "abi": 1,
+  "inputs": [
+    [
+      2,
+      2
+    ]
+  ],
+  "mode": "ordered_f32",
+  "returns": [
+    6
+  ],
+  "steps": [
+    {
+      "args": [
+        0
+      ],
+      "axis": 1,
+      "keepdims": true,
+      "op": "mt.reduce_sum",
+      "shape": [
+        2,
+        1
+      ]
+    },
+    {
+      "args": [],
+      "bits": [
+        1073741824
+      ],
+      "op": "mt.constant",
+      "shape": []
+    },
+    {
+      "args": [
+        2
+      ],
+      "dims": [],
+      "op": "mt.broadcast_in_dim",
+      "shape": [
+        2,
+        1
+      ]
+    },
+    {
+      "args": [
+        1,
+        3
+      ],
+      "op": "mt.div",
+      "shape": [
+        2,
+        1
+      ]
+    },
+    {
+      "args": [
+        4
+      ],
+      "dims": [
+        0,
+        1
+      ],
+      "op": "mt.broadcast_in_dim",
+      "shape": [
+        2,
+        2
+      ]
+    },
+    {
+      "args": [
+        0,
+        5
+      ],
+      "op": "mt.sub",
+      "shape": [
+        2,
+        2
+      ]
+    }
+  ]
+}

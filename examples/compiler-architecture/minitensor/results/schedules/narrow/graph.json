@@ -1,0 +1,54 @@
+{
+  "abi": 1,
+  "inputs": [
+    [
+      5,
+      3
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      3
+    ]
+  ],
+  "mode": "ordered_f32",
+  "returns": [
+    5
+  ],
+  "steps": [
+    {
+      "args": [
+        0,
+        1
+      ],
+      "op": "mt.matmul",
+      "shape": [
+        5,
+        3
+      ]
+    },
+    {
+      "args": [
+        3,
+        2
+      ],
+      "op": "mt.bias_add",
+      "shape": [
+        5,
+        3
+      ]
+    },
+    {
+      "args": [
+        4
+      ],
+      "op": "mt.relu",
+      "shape": [
+        5,
+        3
+      ]
+    }
+  ]
+}

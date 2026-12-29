@@ -285,9 +285,14 @@ def main():
                         "broadcast axis counterexample")
                 run(folder.parent / "planning", "python3", "choices.py")
                 run(folder.parent / "planning", "python3", "graph.py")
+                execution = folder.parent / "execution"
+                run(execution, "python3", "test_plan.py")
+                if args.native:
+                    run(execution, "python3", "native.py")
             elif key == "minitensor":
                 run(folder, "python3", "test_frontends.py")
                 run(folder, "python3", "test_tensors.py")
+                run(folder, "python3", "schedules.py")
             elif key == "traditional":
                 traditional(folder, args.native)
                 require(not (folder / "workshop").exists() and not (folder.parent / "mlir").exists(),

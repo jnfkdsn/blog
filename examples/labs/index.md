@@ -102,6 +102,13 @@ cd examples/compiler-architecture/planning
 python3 choices.py
 ```
 
+[执行计划、独立装载与失败恢复](../compiler-architecture/execution/README.md)先判断每次读取要找的值是否还在。用 C 客户端重放三种控制程序，再核实失败时留下了什么。
+
+```sh
+cd examples/compiler-architecture/execution
+python3 plan.py
+```
+
 [下载架构课实验包](https://jnfkdsn.github.io/blog/examples/labs/architecture.zip)
 
 <a id="minitensor"></a>
@@ -118,6 +125,8 @@ python3 check.py
 [第二阶段的多前端接入](../compiler-architecture/minitensor/FRONTENDS.md)从符号构图走到导出模型与一份共享库。可以接着[独立扩展一种新来源](../compiler-architecture/minitensor/practice/FRONTEND.md)。
 
 [第三阶段的张量语言](../compiler-architecture/minitensor/TENSORS.md)用 `python3 tensors.py` 运行三份构图与解释对照。跟踪一次实际降低后，试着[为新计算扩展语言](../compiler-architecture/minitensor/practice/TENSORS.md)。
+
+[第四阶段的优化与调度](../compiler-architecture/minitensor/OPTIMIZATION.md)用 `python3 schedules.py` 比较原图和选中实现所需的临时空间。编译后核实分配，再尝试[增加一种优化选择](../compiler-architecture/minitensor/practice/OPTIMIZATION.md)。
 
 [下载 MiniTensor 综合工程](https://jnfkdsn.github.io/blog/examples/labs/minitensor.zip)
 

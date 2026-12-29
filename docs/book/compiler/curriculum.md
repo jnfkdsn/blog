@@ -2139,26 +2139,47 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-compiler-architecture-4" class="outline-topic"><span>执行模型与运行时接口</span><a href="#course-compiler-architecture">回到课首 ↑</a></p>
 
 <details id="chapter-compiler-architecture-16" class="outline-chapter" data-keys="虚拟机、字节码">
-<summary><span>16</span><strong>生成宿主代码、解释执行计划与混合执行</strong><small>规划中</small></summary>
+<summary><span>16</span><strong>生成宿主代码、解释执行计划与混合执行</strong><small>正文</small></summary>
 <p class="chapter-points">相同内核的三种调用组织 · 对读 TVM 的字节码与编译型 VM 入口 · 生成控制逻辑后仍由运行时提供的服务 · 改变需求时谁需要重建</p>
+
+- 正文　[相同内核的三种宿主执行方式](../../book/courses/compiler-architecture/execution/hosts.md)
+- 正文　[TVM 的字节码与编译型 VM 怎样返回一个元组](../../book/courses/compiler-architecture/execution/vm-return.md)
+- 正文　[运行时服务与一次调用的状态](../../book/courses/compiler-architecture/execution/runtime.md)
+- 正文　[绑定时机与控制程序的重建范围](../../book/courses/compiler-architecture/execution/rebuild.md)
 
 </details>
 
 <details id="chapter-compiler-architecture-17" class="outline-chapter" data-keys="运行时">
-<summary><span>17</span><strong>执行计划的语义与验证</strong><small>规划中</small></summary>
+<summary><span>17</span><strong>执行计划的语义与验证</strong><small>正文</small></summary>
 <p class="chapter-points">从值依赖到分配、调用、释放和返回 · 用槽位状态解释一条指令 · 初始化、别名、覆盖和释放条件 · 证明一段计划与直接调用对应</p>
+
+- 正文　[从值依赖到分配、调用和返回](../../book/courses/compiler-architecture/execution/instructions.md)
+- 正文　[执行状态、槽位和初始化](../../book/courses/compiler-architecture/execution/state.md)
+- 正文　[别名、原位覆盖与释放条件](../../book/courses/compiler-architecture/execution/alias.md)
+- 正文　[用前缀不变量证明执行计划正确](../../book/courses/compiler-architecture/execution/proof.md)
 
 </details>
 
 <details id="chapter-compiler-architecture-18" class="outline-chapter" data-keys="abi">
-<summary><span>18</span><strong>制品、装载与调用约定</strong><small>规划中</small></summary>
+<summary><span>18</span><strong>制品、装载与调用约定</strong><small>正文</small></summary>
 <p class="chapter-points">编译进程与部署进程之间传递什么 · 符号、参数、常量和目标依赖 · 调用者与被调方分配结果的取舍 · 拿掉 Python 或编译器后的交付检查</p>
+
+- 正文　[从编译进程到部署进程的制品边界](../../book/courses/compiler-architecture/execution/artifact.md)
+- 正文　[二进制调用约定与张量参数绑定](../../book/courses/compiler-architecture/execution/abi.md)
+- 正文　[结果由谁分配，谁能继续使用](../../book/courses/compiler-architecture/execution/results.md)
+- 正文　[用独立进程检验装载与调用](../../book/courses/compiler-architecture/execution/deploy.md)
 
 </details>
 
 <details id="chapter-compiler-architecture-19" class="outline-chapter" data-keys="">
-<summary><span>19</span><strong>失败边界、回退与结果交付</strong><small>规划中</small></summary>
+<summary><span>19</span><strong>失败边界、回退与结果交付</strong><small>正文</small></summary>
 <p class="chapter-points">区分源错误、候选拒绝、装载失败与执行失败 · 部分写入和可见提交点 · 何时允许更换实现 · 从错误记录追到原程序</p>
+
+- 正文　[源程序错误、候选拒绝与运行失败](../../book/courses/compiler-architecture/execution/failure.md)
+- 正文　[部分写入、提交点与可见副作用](../../book/courses/compiler-architecture/execution/commit.md)
+- 正文　[更换实现与重试的正确性条件](../../book/courses/compiler-architecture/execution/retry.md)
+- 正文　[从运行时故障还原源操作与交付状态](../../book/courses/compiler-architecture/execution/diagnosis.md)
+- 正文　[独立实践　为一种新的返回协议设计执行计划](../../book/courses/compiler-architecture/execution/practice.md)
 
 </details>
 

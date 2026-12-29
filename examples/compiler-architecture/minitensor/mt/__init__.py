@@ -94,7 +94,7 @@ def attach(source, library):
     return Executable(source, Model(library))
 
 
-def compile(fn, *, inputs=None, output, tool=ROOT/"runs/build/mt-opt", target="cpu"):
+def compile(fn, *, inputs=None, output, tool=ROOT/"runs/build/mt-opt", target="cpu", opt="off"):
     if target != "cpu":
         raise ValueError("only the CPU backend is available")
     if isinstance(fn, Function):
@@ -105,5 +105,5 @@ def compile(fn, *, inputs=None, output, tool=ROOT/"runs/build/mt-opt", target="c
     with TemporaryDirectory() as tmp:
         path = Path(tmp) / "entry.mlir"
         path.write_text(fn.program.mlir)
-        compile_file(path, output, tool, program=fn.program)
+        compile_file(path, output, tool, program=fn.program, opt=opt)
     return attach(fn, output / "model.so")

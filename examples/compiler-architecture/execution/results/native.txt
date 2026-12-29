@@ -1,0 +1,32 @@
+client
+[libc.so.6]
+pair.so
+[libc.so.6]
+export pair_v1
+./missing.so pair_v1 exit=3
+./pair.so pair_v2 exit=4
+./pair.so pair_v1 exit=0
+[direct]
+guard: short b / partial overlap rejected before dot
+exposed stop  pc=3 dispatch=0 dot=1 post=1 commit=0 C=3,-16,7,2 Y=4,-99,-99,-99 events=0
+staged stop   pc=3 dispatch=0 dot=1 post=1 commit=0 C=-99,-99,-99,-99 Y=-99,-99,-99,-99 events=0
+observed stop pc=3 dispatch=0 dot=1 post=1 commit=0 C=-99,-99,-99,-99 Y=-99,-99,-99,-99 events=1
+unsafe retry  pc=4 dispatch=0 dot=1 post=1 commit=1 C=3,-16,7,2 Y=4,0,8,4 events=2
+new request   pc=4 dispatch=0 dot=1 post=1 commit=1 C=3,-16,7,2 Y=0,3,0,21 events=2
+wrong layout: accepted count=6, C[0,:]=15,-5
+[plan]
+guard: short b / partial overlap rejected before dot
+exposed stop  pc=3 dispatch=4 dot=1 post=1 commit=0 C=3,-16,7,2 Y=4,-99,-99,-99 events=0
+staged stop   pc=3 dispatch=4 dot=1 post=1 commit=0 C=-99,-99,-99,-99 Y=-99,-99,-99,-99 events=0
+observed stop pc=3 dispatch=4 dot=1 post=1 commit=0 C=-99,-99,-99,-99 Y=-99,-99,-99,-99 events=1
+unsafe retry  pc=4 dispatch=5 dot=1 post=1 commit=1 C=3,-16,7,2 Y=4,0,8,4 events=2
+new request   pc=4 dispatch=5 dot=1 post=1 commit=1 C=3,-16,7,2 Y=0,3,0,21 events=2
+wrong layout: accepted count=6, C[0,:]=15,-5
+[mixed]
+guard: short b / partial overlap rejected before dot
+exposed stop  pc=3 dispatch=2 dot=1 post=1 commit=0 C=3,-16,7,2 Y=4,-99,-99,-99 events=0
+staged stop   pc=3 dispatch=2 dot=1 post=1 commit=0 C=-99,-99,-99,-99 Y=-99,-99,-99,-99 events=0
+observed stop pc=3 dispatch=2 dot=1 post=1 commit=0 C=-99,-99,-99,-99 Y=-99,-99,-99,-99 events=1
+unsafe retry  pc=4 dispatch=3 dot=1 post=1 commit=1 C=3,-16,7,2 Y=4,0,8,4 events=2
+new request   pc=4 dispatch=3 dot=1 post=1 commit=1 C=3,-16,7,2 Y=0,3,0,21 events=2
+wrong layout: accepted count=6, C[0,:]=15,-5

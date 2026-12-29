@@ -1,0 +1,29 @@
+static int direct(Frame *f) {
+    int rc;
+    f->r->pc = 0;
+    if ((rc = bind_c(f))) return rc;
+    f->r->pc = 1;
+    if ((rc = dot(f))) return rc;
+    f->r->pc = 2;
+    if ((rc = bind_y(f))) return rc;
+    f->r->pc = 3;
+    if ((rc = post(f))) return rc;
+    f->r->pc = 4;
+    if ((rc = deliver(f))) return rc;
+    return 0;
+}
+
+static int region(Frame *f) {
+    int rc;
+    f->r->pc = 1;
+    if ((rc = dot(f))) return rc;
+    f->r->pc = 2;
+    if ((rc = bind_y(f))) return rc;
+    f->r->pc = 3;
+    if ((rc = post(f))) return rc;
+    return 0;
+}
+
+static const Step plan[] = {{0, bind_c}, {1, dot}, {2, bind_y}, {3, post}, {4, deliver}};
+
+static const Step mixed[] = {{0, bind_c}, {1, region}, {4, deliver}};

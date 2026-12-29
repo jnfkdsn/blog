@@ -1,0 +1,46 @@
+{
+  "facts": [
+    {
+      "live_reads": 1,
+      "returns": 0,
+      "state": "fused",
+      "value": 3
+    },
+    {
+      "live_reads": 1,
+      "returns": 0,
+      "state": "fused",
+      "value": 4
+    },
+    {
+      "live_reads": 0,
+      "returns": 1,
+      "state": "stored",
+      "value": 5
+    }
+  ],
+  "matches": [
+    {
+      "choice": "product+post",
+      "relu": 5
+    }
+  ],
+  "policy": "auto",
+  "regions": [
+    {
+      "bias": 4,
+      "pack_cost": 3,
+      "plain_cost": 3,
+      "product": 3,
+      "schedule": "scalar",
+      "tile_reject": "no full group",
+      "value": 5
+    }
+  ],
+  "scratch": [
+    [
+      2,
+      2
+    ]
+  ]
+}

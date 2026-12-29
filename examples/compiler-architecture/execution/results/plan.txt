@@ -1,0 +1,22 @@
+0 alloc c          c=_
+1 dot a w c        c=C
+2 alloc y          c=C y=_
+3 post c b y       c=C y=Y
+4 return c y       c=C y=Y -> caller
+0 alloc c          c=_
+1 dot a w c        c=C
+2 alloc y          c=C y=_
+3 post c b y       c=C y=Y
+4 free c           y=Y
+5 return y         y=Y -> caller
+0 alloc c          c=_
+1 dot a w c        c=C
+2 post! c b        c=Y
+3 return c         c=Y -> caller
+rejected: pc=2 post: c holds None, expected C
+rejected: pc=4 post: no live slot c
+rejected: pc=4 return: y holds Y, expected C
+rejected: pc=3 return: c holds Y, expected C
+offset 0: Y overlaps C
+offset 12: Y overlaps C
+offset 16: separate

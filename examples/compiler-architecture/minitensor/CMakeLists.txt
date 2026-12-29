@@ -29,7 +29,7 @@ if(MT_PRACTICE)
 else()
   set(PLACEMENT lib/Placement.cpp)
 endif()
-add_executable(mt-opt tools/mt-opt.cpp lib/Ops.cpp lib/Lower.cpp ${PLACEMENT})
+add_executable(mt-opt tools/mt-opt.cpp lib/Ops.cpp lib/Schedule.cpp lib/Lower.cpp ${PLACEMENT})
 add_dependencies(mt-opt MTInc)
 target_link_libraries(mt-opt PRIVATE MLIRFuncDialect MLIRParser MLIRSCFDialect
   MLIRArithDialect MLIRMemRefDialect MLIRSideEffectInterfaces MLIRIR MLIRSupport)

@@ -13,7 +13,7 @@ PASSES = ("--convert-scf-to-cf", "--convert-cf-to-llvm", "--convert-arith-to-llv
           "--finalize-memref-to-llvm", "--convert-func-to-llvm", "--reconcile-unrealized-casts")
 
 
-def compile_file(source, output, tool, *, program=None):
+def compile_file(source, output, tool, *, program=None, opt="off"):
     dest = Path(output).resolve()
     tool = Path(tool).resolve()
     if dest.exists():
@@ -32,15 +32,20 @@ def compile_file(source, output, tool, *, program=None):
             else:
                 run(args, cwd=path, check=True)
 
-        for action, name in (("verify", "typed.mlir"), ("graph", "graph.json"),
-                             ("lower", "loops.mlir")):
+        for action, name in (("verify", "typed.mlir"), ("graph", "graph.json")):
             invoke(tool, action, "source.mlir", save=name)
         graph = json.loads((path / "graph.json").read_text())
         if program is not None:
             if graph != program.graph:
                 raise ValueError("serialized MLIR and front-end graph differ")
             (path / "call.json").write_text(json.dumps(program.schema, indent=2) + "\n")
-        (path / "binding.inc").write_text(generate(graph))
+        scratch = None
+        if opt == "off":
+            invoke(tool, "lower", "source.mlir", save="loops.mlir")
+        else:
+            invoke(tool, "schedule", "source.mlir", opt, "schedule.json", save="loops.mlir")
+            scratch = json.loads((path / "schedule.json").read_text())["scratch"]
+        (path / "binding.inc").write_text(generate(graph, scratch))
         invoke("mlir-opt", "loops.mlir", *PASSES, "-o", "llvm.mlir")
         invoke("mlir-translate", "--mlir-to-llvmir", "llvm.mlir", "-o", "kernel.ll")
         invoke("llc", "--fp-contract=off", "-O2", "-relocation-model=pic",
@@ -56,11 +61,12 @@ def compile_file(source, output, tool, *, program=None):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("source", type=Path)
+    cli.add_argument("--opt", choices=("off", "fuse", "pack", "tile", "auto"), default="off")
     cli.add_argument("-o", "--output", type=Path, required=True)
     cli.add_argument("--tool", type=Path, default=ROOT / "runs/build/mt-opt")
     args = cli.parse_args()
     try:
-        result = compile_file(args.source, args.output, args.tool)
+        result = compile_file(args.source, args.output, args.tool, opt=args.opt)
     except (CalledProcessError, OSError) as exc:
         cli.exit(1, f"{args.source}: {exc}\n")
     print(len(result["steps"]), "expressions, returns", result["returns"], "->", args.output / "model.so")

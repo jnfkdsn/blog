@@ -1,0 +1,63 @@
+{
+  "facts": [
+    {
+      "live_reads": 1,
+      "returns": 0,
+      "state": "fused",
+      "value": 1
+    },
+    {
+      "live_reads": 1,
+      "returns": 0,
+      "state": "stored",
+      "value": 2
+    },
+    {
+      "live_reads": 1,
+      "returns": 0,
+      "state": "index",
+      "value": 3
+    },
+    {
+      "live_reads": 1,
+      "returns": 1,
+      "state": "row-output",
+      "value": 4
+    },
+    {
+      "live_reads": 1,
+      "returns": 0,
+      "state": "index",
+      "value": 5
+    },
+    {
+      "live_reads": 0,
+      "returns": 1,
+      "state": "stored",
+      "value": 6
+    }
+  ],
+  "matches": [],
+  "policy": "auto",
+  "regions": [
+    {
+      "value": 2
+    },
+    {
+      "emit_rows": true,
+      "row_div": 4,
+      "value": 6
+    }
+  ],
+  "scratch": [
+    [],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      2
+    ]
+  ]
+}

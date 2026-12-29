@@ -34,7 +34,7 @@ source.mlir → 已验证的图 ┤                  └────→ 生成�
 
 ## 五份相同形状的矩阵为什么要分开
 
-在[循环程序](./results/pair/loops.mlir)开头，`@mt_compute` 有八个参数，没有张量返回值。先按 [Lower.cpp](./lib/Lower.cpp) 里的三次 `reserve` 遍历还原它的接口。
+这里使用默认 `--opt off`，每项表达式都保留临时区。[启用调度](./OPTIMIZATION.md)后，中间参数按选中区域重新确定。在[循环程序](./results/pair/loops.mlir)开头，`@mt_compute` 有八个参数，没有张量返回值。按 [Lower.cpp](./lib/Lower.cpp) 里的三次 `reserve` 遍历还原它的接口。
 
 | 参数 | 内容 | 由谁提供 |
 |---|---|---|

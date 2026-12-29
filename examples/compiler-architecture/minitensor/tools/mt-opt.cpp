@@ -1,5 +1,7 @@
 #include "mt/Lower.h"
+#include "mt/Schedule.h"
 #include "mt/Ops.h"
+#include "llvm/Support/FileSystem.h"
 #include "mlir/IR/Verifier.h"
 #include "mlir/Parser/Parser.h"
 #include "llvm/Support/JSON.h"
@@ -94,8 +96,9 @@ static void describe(func::FuncOp f) {
 }
 
 int main(int argc, char **argv) {
-  if (argc != 3) {
-    llvm::errs() << "usage: mt-opt {verify|graph|lower} FILE.mlir\n";
+  if (argc != 3 && !(argc == 5 && StringRef(argv[1]) == "schedule")) {
+    llvm::errs() << "usage: mt-opt {verify|graph|lower} FILE.mlir\n"
+                    "       mt-opt schedule FILE.mlir {fuse|tile|pack|auto} REPORT.json\n";
     return 2;
   }
   MLIRContext context;
@@ -111,10 +114,31 @@ int main(int argc, char **argv) {
   }
   if (action == "verify") {
     module->print(llvm::outs());
-  } else if (action == "lower") {
-    auto loops = mt::lower(f);
+  } else if (action == "lower" || (action == "schedule" && argc == 5)) {
+    std::optional<mt::Schedule> plan;
+    if (action == "schedule") {
+      StringRef policy(argv[3]);
+      if (policy != "auto" && policy != "fuse" && policy != "pack" && policy != "tile") {
+        llvm::errs() << "unknown schedule policy\n";
+        return 2;
+      }
+      plan.emplace(mt::select(f, policy));
+    }
+    auto loops = mt::lower(f, plan ? &*plan : nullptr);
     if (failed(verify(*loops)))
       return 1;
+    if (plan) {
+      std::error_code error;
+      llvm::raw_fd_ostream out(argv[4], error, llvm::sys::fs::OF_None);
+      if (error) {
+        llvm::errs() << error.message() << "\n";
+        return 1;
+      }
+      out << llvm::formatv("{0:2}", llvm::json::Value(std::move(plan->report))) << "\n";
+      out.close();
+      if (out.has_error())
+        return 1;
+    }
     loops->print(llvm::outs(), OpPrintingFlags().enableDebugInfo());
   } else {
     llvm::errs() << "unknown action " << action << "\n";

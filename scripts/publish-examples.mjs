@@ -22,6 +22,7 @@ function copySelected(from, to) {
     else if (entry.isFile() && (extensions.has(extname(entry.name)) ||
       (from === join(root, 'examples/compiler-architecture/minitensor/include/mt') && ['.h', '.td'].includes(extname(entry.name))) ||
       (src === join(root, 'examples/compiler-architecture/minitensor/runtime/mt.h')) ||
+      (src === join(root, 'examples/compiler-architecture/execution/pair.h')) ||
       (from === join(root, 'examples/mlir/scalar-compiler/dialect') && ['.h', '.td', '.pdll'].includes(extname(entry.name))) ||
       (src === join(root, 'examples/mlir/tensor-compiler/structured/Lesson.td')) ||
       (src === join(root, 'examples/mlir/tensor-compiler/scheduling/Schedule.td')) ||

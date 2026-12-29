@@ -1,0 +1,52 @@
+#loc = loc("source.mlir":1:1)
+module {
+  func.func @mt_compute(%arg0: memref<5x3xf32> loc("source.mlir":1:1), %arg1: memref<3x3xf32> loc("source.mlir":1:1), %arg2: memref<3xf32> loc("source.mlir":1:1), %arg3: memref<3x3xf32> loc("source.mlir":1:1), %arg4: memref<5x3xf32> loc("source.mlir":1:1), %arg5: memref<5x3xf32> loc("source.mlir":1:1)) attributes {llvm.emit_c_interface} {
+    %c0 = arith.constant 0 : index loc(#loc1)
+    %c1 = arith.constant 1 : index loc(#loc1)
+    %c3 = arith.constant 3 : index loc(#loc1)
+    scf.for %arg6 = %c0 to %c3 step %c1 {
+      %c3_5 = arith.constant 3 : index loc(#loc1)
+      scf.for %arg7 = %c0 to %c3_5 step %c1 {
+        %0 = memref.load %arg1[%arg7, %arg6] : memref<3x3xf32> loc(#loc1)
+        memref.store %0, %arg3[%arg6, %arg7] : memref<3x3xf32> loc(#loc1)
+      } loc(#loc1)
+    } loc(#loc1)
+    %cst = arith.constant 0.000000e+00 : f32 loc(#loc1)
+    %c0_0 = arith.constant 0 : index loc(#loc1)
+    %c1_1 = arith.constant 1 : index loc(#loc1)
+    %c5 = arith.constant 5 : index loc(#loc1)
+    scf.for %arg6 = %c0_0 to %c5 step %c1_1 {
+      %c3_5 = arith.constant 3 : index loc(#loc1)
+      scf.for %arg7 = %c0_0 to %c3_5 step %c1_1 {
+        %c0_6 = arith.constant 0 : index loc(#loc1)
+        %c3_7 = arith.constant 3 : index loc(#loc1)
+        %c1_8 = arith.constant 1 : index loc(#loc1)
+        %0 = scf.for %arg8 = %c0_6 to %c3_7 step %c1_8 iter_args(%arg9 = %cst) -> (f32) {
+          %5 = memref.load %arg0[%arg6, %arg8] : memref<5x3xf32> loc(#loc1)
+          %6 = memref.load %arg3[%arg7, %arg8] : memref<3x3xf32> loc(#loc1)
+          %7 = arith.mulf %5, %6 : f32 loc(#loc1)
+          %8 = arith.addf %arg9, %7 : f32 loc(#loc1)
+          scf.yield %8 : f32 loc(#loc1)
+        } loc(#loc1)
+        %1 = memref.load %arg2[%arg7] : memref<3xf32> loc(#loc1)
+        %2 = arith.addf %0, %1 : f32 loc(#loc1)
+        %3 = arith.cmpf olt, %2, %cst : f32 loc(#loc1)
+        %4 = arith.select %3, %cst, %2 : f32 loc(#loc1)
+        memref.store %4, %arg4[%arg6, %arg7] : memref<5x3xf32> loc(#loc1)
+      } loc(#loc1)
+    } loc(#loc1)
+    %c0_2 = arith.constant 0 : index loc(#loc2)
+    %c1_3 = arith.constant 1 : index loc(#loc2)
+    %c5_4 = arith.constant 5 : index loc(#loc2)
+    scf.for %arg6 = %c0_2 to %c5_4 step %c1_3 {
+      %c3_5 = arith.constant 3 : index loc(#loc2)
+      scf.for %arg7 = %c0_2 to %c3_5 step %c1_3 {
+        %0 = memref.load %arg4[%arg6, %arg7] : memref<5x3xf32> loc(#loc2)
+        memref.store %0, %arg5[%arg6, %arg7] : memref<5x3xf32> loc(#loc2)
+      } loc(#loc2)
+    } loc(#loc2)
+    return loc(#loc2)
+  } loc(#loc)
+} loc(#loc)
+#loc1 = loc("schedules.py:21")
+#loc2 = loc("source.mlir":5:3)

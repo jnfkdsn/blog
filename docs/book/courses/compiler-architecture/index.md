@@ -28,6 +28,12 @@ description: 从部署条件推导系统分工，在 PyTorch、TVM、JAX 和 MLI
 
 [选择与执行实验](../../../../examples/compiler-architecture/planning/README.md)可分别重算图与布局、修改 MLIR 分析的保留声明、编译和调用 CPU 内核。最后试着[为新增输出和受限库重做决定](./planning/practice.md)。
 
+## 从一份执行计划到一次完整交付
+
+第 16 章用[同一对内核](./execution/hosts.md)分开宿主控制流和张量计算，沿 TVM 的两套约定找到[返回元组的位置](./execution/vm-return.md)。第 17 章把调用写成指令，[证明每一步仍能读到需要的值](./execution/proof.md)。第 18 章[独立装载](./execution/deploy.md)编好的库，第 19 章故意在后处理写出第一个数时中断，检查[什么时候允许重试](./execution/retry.md)。
+
+[执行与恢复实验](../../../../examples/compiler-architecture/execution/README.md)同时保留计划验证器和一份独立的 C 客户端。也可以直接试做[新的返回协议](./execution/practice.md)。
+
 ## 动手构造一套编译器
 
 [MiniTensor 综合工程](../../../../examples/compiler-architecture/minitensor/README.md)有自己的语言、解释器和交付接口。第一阶段从一份 MLIR 张量图生成可独立装载的 CPU 共享库。可以先用 Python 跑标量解释，再[从 SSA 追到原生入口](../../../../examples/compiler-architecture/minitensor/LOWERING.md)，最后尝试[排查一份有缺陷的降低实现](../../../../examples/compiler-architecture/minitensor/practice/README.md)。
@@ -35,6 +41,8 @@ description: 从部署条件推导系统分工，在 PyTorch、TVM、JAX 和 MLI
 [第二阶段](../../../../examples/compiler-architecture/minitensor/FRONTENDS.md)让 Python 内嵌语言和 PyTorch 导出模型共用上一个阶段的编译器，另有一项[独立前端实践](../../../../examples/compiler-architecture/minitensor/practice/FRONTEND.md)。工程用到 [MLIR 的方言定义](../mlir/dialect/clamp.md)和[缓冲区与调用](../mlir/buffers/host.md)。正课和工程可以分开学习。
 
 [第三阶段](../../../../examples/compiler-architecture/minitensor/TENSORS.md)加入等形四则、常量、显式广播、单轴归约、重塑与转置。先从一个输出位置追到轴映射与归约循环，再[为自己选择的新计算扩展编译器](../../../../examples/compiler-architecture/minitensor/practice/TENSORS.md)。
+
+[第四阶段](../../../../examples/compiler-architecture/minitensor/OPTIMIZATION.md)把原图上的使用关系接进融合、权重打包和四列乘法，比较实际循环与工作区申请，再[为共享图增加一种选择](../../../../examples/compiler-architecture/minitensor/practice/OPTIMIZATION.md)。
 
 ## 阅读目录
 
@@ -153,5 +161,37 @@ description: 从部署条件推导系统分工，在 PyTorch、TVM、JAX 和 MLI
 - [第 15 章 · 3　代码生成失败后，哪些决定需要撤销](./planning/feedback.md)　追踪 GCC 实际拒绝一种向量类型的记录，比较局部重试、区域重选与必须报告的失败。
 - [第 15 章 · 4　改变内核接口后重新证明空间上限](./planning/execute.md)　用一个实际的乘法尾处理把三次调用变成两次，沿结果、存储、汇编和运行记录逐项验证。
 - [第 15 章 · 5　独立实践　为新增输出和受限库重新选择方案](./planning/practice.md)　分别改变一条返回边和一个库入口，用可以复算的计划说明哪些决定仍然有效。
+
+### 执行模型与运行时接口
+
+
+<!-- chapter 16 生成宿主代码、解释执行计划与混合执行 -->
+
+- [第 16 章 · 1　相同内核的三种宿主执行方式](./execution/hosts.md)　固定两次计算和结果契约，分别读出直接调用、计划解释和区域混合执行中的下一步。
+- [第 16 章 · 2　TVM 的字节码与编译型 VM 怎样返回一个元组](./execution/vm-return.md)　从字节码的 ret 和 LLVM 中的返回槽反推构建端与虚拟机共享的约定。
+- [第 16 章 · 3　运行时服务与一次调用的状态](./execution/runtime.md)　把模型的固定决定和每次请求的可变状态分开，检验同一入口能否服务两次仍在使用的结果。
+- [第 16 章 · 4　绑定时机与控制程序的重建范围](./execution/rebuild.md)　替换函数、调换结果和添加观测点时，沿依赖判断哪些代码与运行时状态已经过期。
+
+<!-- chapter 17 执行计划的语义与验证 -->
+
+- [第 17 章 · 1　从值依赖到分配、调用和返回](./execution/instructions.md)　给一张图补上存储操作，区分内部释放、结果转交和原位更新。
+- [第 17 章 · 2　执行状态、槽位和初始化](./execution/state.md)　把调用写成状态转移，再将具体数组抽象成计划验证器能追踪的值。
+- [第 17 章 · 3　别名、原位覆盖与释放条件](./execution/alias.md)　反例说明为什么验证了所有槽的类型和次序，还要核对实际占用的字节与后续读取。
+- [第 17 章 · 4　用前缀不变量证明执行计划正确](./execution/proof.md)　把已初始化、最后使用和返回约定放进同一个归纳论证，明确局部计划检查能保证什么。
+
+<!-- chapter 18 制品、装载与调用约定 -->
+
+- [第 18 章 · 1　从编译进程到部署进程的制品边界](./execution/artifact.md)　从一张含函数指针的表出发，推导可交付制品必须保存的信息和装载时需要重建的状态。
+- [第 18 章 · 2　二进制调用约定与张量参数绑定](./execution/abi.md)　用一份长度正确而结果错误的权重，区分符号解析、参数表示与计算约定。
+- [第 18 章 · 3　结果由谁分配，谁能继续使用](./execution/results.md)　比较调用方预留、被调方分配与先查尺寸再执行三种接口的负担和可观察差异。
+- [第 18 章 · 4　用独立进程检验装载与调用](./execution/deploy.md)　从共享库的动态符号和依赖追到一次真实调用，分辨打开、解析、绑定和交付四种证据。
+
+<!-- chapter 19 失败边界、回退与结果交付 -->
+
+- [第 19 章 · 1　源程序错误、候选拒绝与运行失败](./execution/failure.md)　沿着同一份请求从源接口走到已执行的部分，判断哪里还能合法地换实现。
+- [第 19 章 · 2　部分写入、提交点与可见副作用](./execution/commit.md)　中断同一个后处理函数，对照结果直写、隔离暂存和对外回调留下的可见历史。
+- [第 19 章 · 3　更换实现与重试的正确性条件](./execution/retry.md)　用一次失败前缀和备用执行的组合，判断从头重算、继续执行与停止交付分别需要什么证据。
+- [第 19 章 · 4　从运行时故障还原源操作与交付状态](./execution/diagnosis.md)　合并生成代码、逻辑步骤、运行记录和外部观察，重建一次中断和一次错误重试。
+- [第 19 章 · 5　独立实践　为一种新的返回协议设计执行计划](./execution/practice.md)　独立完成返回顺序、内部值、外部回调与失败恢复共同变化时的计划设计与验证。
 
 <!-- /chapters -->

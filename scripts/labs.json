@@ -1,7 +1,7 @@
 {
   "architecture": {
     "title": "AI 编译器架构与系统设计",
-    "include": ["compiler-architecture/boundaries", "compiler-architecture/representations", "compiler-architecture/planning"],
+    "include": ["compiler-architecture/boundaries", "compiler-architecture/representations", "compiler-architecture/planning", "compiler-architecture/execution"],
     "entryTitle": "一次请求的系统边界",
     "additionalEntries": [
       {
@@ -15,6 +15,12 @@
         "folder": "compiler-architecture/planning",
         "command": "python3 choices.py",
         "expect": "改动输出和转换成本，对照搜索结果与布局选择。另可检查 MLIR 分析失效和 CPU 执行记录。"
+      },
+      {
+        "title": "执行计划、独立装载与失败恢复",
+        "folder": "compiler-architecture/execution",
+        "command": "python3 plan.py",
+        "expect": "对照三种存储计划，检查值的来源和地址重叠。可选用同一对 C 内核验证三种执行方式及重试的影响。"
       }
     ],
     "command": "python3 observe.py",
@@ -24,7 +30,7 @@
     "title": "MiniTensor 综合工程",
     "include": ["compiler-architecture/minitensor"],
     "command": "python3 check.py",
-    "expect": "解释 pair 与 fork，核对返回顺序和手算结果。接着用 python3 test_frontends.py 检查 Python 构图，用 python3 tensors.py 复算分支汇合、中心化与重塑。生成原生库还需 MLIR 20.1.8 开发环境，导入框架模型选用 PyTorch 2.7.1 CPU。"
+    "expect": "解释 pair 与 fork，核对返回顺序和手算结果。接着用 python3 test_frontends.py 检查 Python 构图，用 python3 tensors.py 复算分支汇合、中心化与重塑，用 python3 schedules.py 查工作区。生成原生库还需 MLIR 20.1.8 开发环境，导入框架模型选用 PyTorch 2.7.1 CPU。"
   },
   "traditional": {
     "title": "传统编译原理",

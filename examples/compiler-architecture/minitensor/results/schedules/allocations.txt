@@ -1,0 +1,27 @@
+one      off    3   48 B  baseline -
+one      auto   1   16 B  scalar product+post
+one      pack   2   40 B  pack product+post
+one      tile   1   16 B  scalar product+post
+pair     off    3   48 B  baseline -
+pair     auto   2   32 B  scalar post: product has another use
+pair     pack   3   56 B  pack post: product has another use
+pair     tile   2   32 B  scalar post: product has another use
+narrow   off    3  180 B  baseline -
+narrow   auto   2   96 B  pack product+post
+narrow   fuse   1   60 B  scalar product+post
+narrow   pack   2   96 B  pack product+post
+narrow   tile   1   60 B  scalar product+post
+tail     off    3  168 B  baseline -
+tail     auto   1   56 B  tile4 product+post
+tail     fuse   1   56 B  scalar product+post
+tail     pack   2  140 B  pack product+post
+tail     tile   1   56 B  tile4 product+post
+center   off    6   60 B  baseline -
+center   fuse   4   36 B  - -
+center   auto   3   28 B  - rows+quotient
+branches off    8  128 B  baseline -
+branches fuse   5   80 B  scalar,scalar product+post
+branches auto   5   80 B  scalar,scalar product+post
+center-only off    6   60 B  baseline -
+center-only fuse   4   36 B  - -
+center-only auto   2   20 B  - rows
