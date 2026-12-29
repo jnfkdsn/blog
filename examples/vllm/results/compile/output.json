@@ -1,0 +1,16 @@
+{
+  "after_pair1": {
+    "changed": 0,
+    "max_abs": 0.0
+  },
+  "after_one0": {
+    "changed": 0,
+    "max_abs": 0.0
+  },
+  "after_one1": {
+    "changed": 2044,
+    "max_abs": 20.6875
+  },
+  "same_address": true,
+  "first_view_now_equals_second_copy": true
+}

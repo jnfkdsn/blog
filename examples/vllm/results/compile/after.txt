@@ -1,0 +1,29 @@
+graph():
+    %arg0_1 : [num_users=1] = placeholder[target=arg0_1]
+    %arg1_1 : [num_users=1] = placeholder[target=arg1_1]
+    %arg2_1 : [num_users=1] = placeholder[target=arg2_1]
+    %arg3_1 : [num_users=1] = placeholder[target=arg3_1]
+    %arg4_1 : [num_users=1] = placeholder[target=arg4_1]
+    %arg5_1 : [num_users=1] = placeholder[target=arg5_1]
+    %arg6_1 : [num_users=1] = placeholder[target=arg6_1]
+    %arg7_1 : [num_users=1] = placeholder[target=arg7_1]
+    %arg8_1 : [num_users=0] = placeholder[target=arg8_1]
+    %arg9_1 : [num_users=1] = placeholder[target=arg9_1]
+    %convert_element_type : [num_users=1] = call_function[target=torch.ops.prims.convert_element_type.default](args = (%arg0_1, torch.int64), kwargs = {})
+    %embedding : [num_users=2] = call_function[target=torch.ops.aten.embedding.default](args = (%arg2_1, %convert_element_type), kwargs = {})
+    %rms_norm : [num_users=1] = call_function[target=torch.ops.vllm_ir.rms_norm.default](args = (%embedding, %arg3_1, 1e-06), kwargs = {})
+    %permute : [num_users=1] = call_function[target=torch.ops.aten.permute.default](args = (%arg4_1, [1, 0]), kwargs = {})
+    %mm : [num_users=1] = call_function[target=torch.ops.aten.mm.default](args = (%rms_norm, %permute), kwargs = {})
+    %reshape_default : [num_users=1] = call_function[target=torch.ops.aten.reshape.default](args = (%arg7_1, [-1]), kwargs = {})
+    %auto_functionalized : [num_users=1] = call_function[target=torch.ops.higher_order.auto_functionalized](args = (_C.fused_qk_norm_rope.default,), kwargs = {qkv: %mm, num_heads_q: 16, num_heads_k: 8, num_heads_v: 8, head_dim: 128, eps: 1e-06, q_weight: %arg5_1, k_weight: %arg6_1, cos_sin_cache: %arg9_1, is_neox: True, position_ids: %reshape_default, forced_token_heads_per_warp: -1})
+    %getitem_5 : [num_users=1] = call_function[target=operator.getitem](args = (%auto_functionalized, 1), kwargs = {})
+    %split_with_sizes_default : [num_users=3] = call_function[target=torch.ops.aten.split_with_sizes.default](args = (%getitem_5, [2048, 1024, 1024], -1), kwargs = {})
+    %getitem_6 : [num_users=1] = call_function[target=operator.getitem](args = (%split_with_sizes_default, 0), kwargs = {})
+    %getitem_7 : [num_users=1] = call_function[target=operator.getitem](args = (%split_with_sizes_default, 1), kwargs = {})
+    %getitem_8 : [num_users=1] = call_function[target=operator.getitem](args = (%split_with_sizes_default, 2), kwargs = {})
+    %view_6 : [num_users=1] = call_function[target=torch.ops.aten.reshape.default](args = (%getitem_7, [-1, 8, 128]), kwargs = {})
+    %view_7 : [num_users=1] = call_function[target=torch.ops.aten.reshape.default](args = (%getitem_8, [-1, 8, 128]), kwargs = {})
+    %view_4 : [num_users=1] = call_function[target=torch.ops.aten.reshape.default](args = (%getitem_6, [-1, 16, 128]), kwargs = {})
+    %empty : [num_users=1] = call_function[target=torch.ops.aten.empty.memory_format](args = ([%arg1_1, 2048],), kwargs = {dtype: torch.bfloat16, device: cuda:0, pin_memory: False})
+    %view_5 : [num_users=1] = call_function[target=torch.ops.aten.reshape.default](args = (%empty, [-1, 16, 128]), kwargs = {})
+    return (view_6, view_7, view_4, view_5, embedding)

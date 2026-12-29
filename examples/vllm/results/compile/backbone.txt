@@ -1,0 +1,52 @@
+   1 graph():
+   2     %s72 : torch.SymInt [num_users=84] = placeholder[target=s72]
+   3     %l_input_ids_ : torch.Tensor [num_users=1] = placeholder[target=L_input_ids_]
+   4     %l_self_modules_embed_tokens_parameters_weight_ : torch.nn.parameter.Parameter [num_users=1] = placeholder[target=L_self_modules_embed_tokens_parameters_weight_]
+   5     %l_self_modules_layers_modules_0_modules_input_layernorm_parameters_weight_ : torch.nn.parameter.Parameter [num_users=1] = placeholder[target=L_self_modules_layers_modules_0_modules_input_layernorm_parameters_weight_]
+   6     %l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_parameters_weight_ : vllm.model_executor.parameter.ModelWeightParameter [num_users=1] = placeholder[target=L_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_parameters_weight_]
+   7     %l_self_modules_layers_modules_0_modules_self_attn_modules_q_norm_parameters_weight_ : torch.nn.parameter.Parameter [num_users=1] = placeholder[target=L_self_modules_layers_modules_0_modules_self_attn_modules_q_norm_parameters_weight_]
+   8     %l_self_modules_layers_modules_0_modules_self_attn_modules_k_norm_parameters_weight_ : torch.nn.parameter.Parameter [num_users=1] = placeholder[target=L_self_modules_layers_modules_0_modules_self_attn_modules_k_norm_parameters_weight_]
+   9     %l_self_modules_layers_modules_0_modules_self_attn_modules_rotary_emb_buffers_cos_sin_cache_ : torch.Tensor [num_users=28] = placeholder[target=L_self_modules_layers_modules_0_modules_self_attn_modules_rotary_emb_buffers_cos_sin_cache_]
+  10     %s80 : torch.SymInt [num_users=0] = placeholder[target=s80]
+  11     %l_positions_ : torch.Tensor [num_users=28] = placeholder[target=L_positions_]
+  12     %synthetic_local_tmp_0_ : vllm.utils.torch_utils.LayerName [num_users=2] = placeholder[target=SYNTHETIC_LOCAL_tmp_0_]
+ 260     %l_self_modules_norm_parameters_weight_ : torch.nn.parameter.Parameter [num_users=1] = placeholder[target=L_self_modules_norm_parameters_weight_]
+ 261     %long : [num_users=1] = call_method[target=long](args = (%l_input_ids_,), kwargs = {})
+ 262     %hidden_states : [num_users=2] = call_function[target=torch.nn.functional.embedding](args = (%long, %l_self_modules_embed_tokens_parameters_weight_), kwargs = {})
+ 263     %_get_data_attr : [num_users=1] = call_function[target=torch._C._autograd._get_data_attr](args = (%l_self_modules_layers_modules_0_modules_input_layernorm_parameters_weight_,), kwargs = {})
+ 264     %hidden_states_1 : [num_users=1] = call_function[target=torch.ops.vllm_ir.rms_norm.default](args = (%hidden_states, %_get_data_attr, 1e-06, None), kwargs = {})
+ 265     %output_parallel : [num_users=1] = call_function[target=torch._C._nn.linear](args = (%hidden_states_1, %l_self_modules_layers_modules_0_modules_self_attn_modules_qkv_proj_parameters_weight_, None), kwargs = {})
+ 266     %split : [num_users=3] = call_method[target=split](args = (%output_parallel, [2048, 1024, 1024]), kwargs = {dim: -1})
+ 267     %q : [num_users=2] = call_function[target=operator.getitem](args = (%split, 0), kwargs = {})
+ 268     %k : [num_users=2] = call_function[target=operator.getitem](args = (%split, 1), kwargs = {})
+ 269     %v : [num_users=1] = call_function[target=operator.getitem](args = (%split, 2), kwargs = {})
+ 270     %view : [num_users=1] = call_method[target=view](args = (%q, %s72, -1, 128), kwargs = {})
+ 271     %_get_data_attr_1 : [num_users=1] = call_function[target=torch._C._autograd._get_data_attr](args = (%l_self_modules_layers_modules_0_modules_self_attn_modules_q_norm_parameters_weight_,), kwargs = {})
+ 272     %q_by_head : [num_users=1] = call_function[target=torch.ops.vllm_ir.rms_norm.default](args = (%view, %_get_data_attr_1, 1e-06, None), kwargs = {})
+ 273     %size_1 : [num_users=1] = call_method[target=size](args = (%q,), kwargs = {})
+ 274     %q_1 : [num_users=1] = call_method[target=view](args = (%q_by_head, %size_1), kwargs = {})
+ 275     %view_2 : [num_users=1] = call_method[target=view](args = (%k, %s72, -1, 128), kwargs = {})
+ 276     %_get_data_attr_2 : [num_users=1] = call_function[target=torch._C._autograd._get_data_attr](args = (%l_self_modules_layers_modules_0_modules_self_attn_modules_k_norm_parameters_weight_,), kwargs = {})
+ 277     %k_by_head : [num_users=1] = call_function[target=torch.ops.vllm_ir.rms_norm.default](args = (%view_2, %_get_data_attr_2, 1e-06, None), kwargs = {})
+ 278     %size_3 : [num_users=1] = call_method[target=size](args = (%k,), kwargs = {})
+ 279     %k_1 : [num_users=1] = call_method[target=view](args = (%k_by_head, %size_3), kwargs = {})
+ 280     %rotary_embedding_maybe_inplace : [num_users=2] = call_function[target=torch.ops.vllm_ir.rotary_embedding.maybe_inplace](args = (%l_positions_, %q_1, %k_1, 128, %l_self_modules_layers_modules_0_modules_self_attn_modules_rotary_emb_buffers_cos_sin_cache_, True), kwargs = {})
+ 281     %query_out : [num_users=1] = call_function[target=operator.getitem](args = (%rotary_embedding_maybe_inplace, 0), kwargs = {})
+ 282     %key_out : [num_users=1] = call_function[target=operator.getitem](args = (%rotary_embedding_maybe_inplace, 1), kwargs = {})
+ 283     %size_5 : [num_users=1] = call_function[target=torch.Size](args = ([%s72, 2048],), kwargs = {})
+ 284     %output : [num_users=1] = call_function[target=torch.empty](args = (%size_5,), kwargs = {dtype: torch.bfloat16, device: cuda:0})
+ 285     %query : [num_users=1] = call_method[target=view](args = (%query_out, -1, 16, 128), kwargs = {})
+ 286     %output_1 : [num_users=2] = call_method[target=view](args = (%output, -1, 16, 128), kwargs = {})
+ 287     %key : [num_users=2] = call_method[target=view](args = (%key_out, -1, 8, 128), kwargs = {})
+ 288     %value : [num_users=2] = call_method[target=view](args = (%v, -1, 8, 128), kwargs = {})
+ 289     %kv_cache_dummy_dep : [num_users=1] = call_function[target=torch.ops.vllm.unified_kv_cache_update](args = (%key, %value, %synthetic_local_tmp_0_), kwargs = {})
+ 290     %unified_attention_with_output : [num_users=0] = call_function[target=torch.ops.vllm.unified_attention_with_output](args = (%query, %key, %value, %output_1, %synthetic_local_tmp_0_), kwargs = {kv_cache_dummy_dep: %kv_cache_dummy_dep, unquantized_query: None})
+ 291     %attn_output : [num_users=1] = call_method[target=view](args = (%output_1, -1, 2048), kwargs = {})
+ 292     %output_parallel_1 : [num_users=1] = call_function[target=torch._C._nn.linear](args = (%attn_output, %l_self_modules_layers_modules_0_modules_self_attn_modules_o_proj_parameters_weight_, None), kwargs = {})
+ 293     %_get_data_attr_3 : [num_users=1] = call_function[target=torch._C._autograd._get_data_attr](args = (%l_self_modules_layers_modules_0_modules_post_attention_layernorm_parameters_weight_,), kwargs = {})
+ 294     %fused_add_rms_norm_maybe_inplace : [num_users=2] = call_function[target=torch.ops.vllm_ir.fused_add_rms_norm.maybe_inplace](args = (%output_parallel_1, %hidden_states, %_get_data_attr_3, 1e-06, None), kwargs = {})
+ 295     %hidden_states_2 : [num_users=1] = call_function[target=operator.getitem](args = (%fused_add_rms_norm_maybe_inplace, 0), kwargs = {})
+1437     %_get_data_attr_112 : [num_users=1] = call_function[target=torch._C._autograd._get_data_attr](args = (%l_self_modules_norm_parameters_weight_,), kwargs = {})
+1438     %fused_add_rms_norm_maybe_inplace_55 : [num_users=1] = call_function[target=torch.ops.vllm_ir.fused_add_rms_norm.maybe_inplace](args = (%output_parallel_111, %residual_54, %_get_data_attr_112, 1e-06, None), kwargs = {})
+1439     %hidden_states_57 : [num_users=1] = call_function[target=operator.getitem](args = (%fused_add_rms_norm_maybe_inplace_55, 0), kwargs = {})
+1440     return (hidden_states_57,)

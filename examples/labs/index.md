@@ -285,6 +285,8 @@ outline: [2, 3]
 
 用 `python3 overlap/read.py 16 --case duo --detail` 复原[两条请求的状态](../../docs/book/courses/vllm/overlap/owners.md)。第 17–19 章分别运行 `python3 overlap/read.py 17`、`18`、`19`，核对[采样等待](../../docs/book/courses/vllm/overlap/grammar.md)、[抢占后的迟到结果](../../docs/book/courses/vllm/overlap/pressure.md)与[异常传播](../../docs/book/courses/vllm/overlap/failure.md)。[独立实践四](../../docs/book/courses/vllm/overlap/practice.md)需要在独立工作副本中修改一处行为并写回归测试。
 
+第 20–25 章从 `python3 compile/read.py 20` 开始，用 `python3 compile/read.py all` 复核[主干分段](../../docs/book/courses/vllm/compile/split.md)、[融合内核](../../docs/book/courses/vllm/compile/kernel.md)、[重启复用](../../docs/book/courses/vllm/compile/reload.md)、[同批换规格](../../docs/book/courses/vllm/compile/padding.md)和[历史验证](../../docs/book/courses/vllm/compile/successor.md)。[独立实践五](../../docs/book/courses/vllm/compile/practice.md)自行选择一项编译或分派改动。
+
 有单卡环境时，按包内说明安装 vLLM 0.36.0，用自己的合成提示采集。下载包包含程序和事件记录，不含模型权重。
 
 [下载vLLM 推理引擎与编译实现实验包](https://jnfkdsn.github.io/blog/examples/labs/vllm.zip)

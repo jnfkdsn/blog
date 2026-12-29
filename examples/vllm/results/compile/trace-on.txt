@@ -1,0 +1,368 @@
+0.0 0.716 13 Memcpy HtoD (Pageable -> Device)
+2.149 0.391 13 Memcpy HtoD (Pageable -> Device)
+3.647 0.391 13 Memcpy HtoD (Pageable -> Device)
+5.145 0.391 13 Memcpy HtoD (Pageable -> Device)
+6.643 0.391 13 Memcpy HtoD (Pageable -> Device)
+119.423 0.391 13 Memcpy HtoD (Pageable -> Device)
+132.157 2.182 13 _apply_write_kernel
+161.728 0.39 13 Memcpy HtoD (Pageable -> Device)
+173.321 0.391 13 Memcpy HtoD (Pageable -> Device)
+200.482 0.391 13 Memcpy HtoD (Pageable -> Device)
+227.578 0.424 13 Memcpy HtoD (Pageable -> Device)
+289.749 1.693 13 _apply_write_kernel
+303.753 0.39 13 Memcpy HtoD (Pageable -> Device)
+337.329 0.391 13 Memcpy HtoD (Pageable -> Device)
+349.053 0.391 13 Memcpy HtoD (Pageable -> Device)
+379.829 0.391 13 Memcpy HtoD (Pageable -> Device)
+416.532 1.661 13 _apply_write_kernel
+449.653 0.39 13 Memcpy HtoD (Pageable -> Device)
+477.042 0.39 13 Memcpy HtoD (Pageable -> Device)
+499.123 0.358 13 Memcpy HtoD (Pageable -> Device)
+533.318 0.39 13 Memcpy HtoD (Pageable -> Device)
+534.816 0.391 13 Memcpy HtoD (Pageable -> Device)
+569.499 0.359 13 Memcpy HtoD (Pageable -> Device)
+580.963 0.358 13 Memcpy HtoD (Pageable -> Device)
+612.032 0.391 13 Memcpy HtoD (Pageable -> Device)
+623.593 0.359 13 Memcpy HtoD (Pageable -> Device)
+653.946 0.391 13 Memcpy HtoD (Pageable -> Device)
+665.409 0.391 13 Memcpy HtoD (Pageable -> Device)
+694.688 0.39 13 Memcpy HtoD (Pageable -> Device)
+706.086 0.358 13 Memcpy HtoD (Pageable -> Device)
+736.145 0.391 13 Memcpy HtoD (Pageable -> Device)
+781.381 0.391 13 Memcpy HtoD (Pageable -> Device)
+792.877 0.391 13 Memcpy HtoD (Pageable -> Device)
+820.266 0.358 13 Memcpy HtoD (Pageable -> Device)
+832.022 0.392 13 Memcpy HtoD (Pageable -> Device)
+861.919 0.391 13 Memcpy HtoD (Pageable -> Device)
+909.043 1.597 13 _apply_write_kernel
+936.823 0.391 13 Memcpy HtoD (Pageable -> Device)
+1078.881 1.205 13 void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<bool>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<bool>, std::array<char*, 1ul>)
+1092.624 1.075 13 void at::native::unrolled_elementwise_kernel<at::native::FillFunctor<bool>, std::array<char*, 1ul>, 4, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast>(int, at::native::FillFunctor<bool>, std::array<char*, 1ul>, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast)
+1177.103 0.358 13 Memcpy HtoD (Pageable -> Device)
+1242.074 1.108 13 void (anonymous namespace)::elementwise_kernel_with_index<int, at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const&, at::Tensor&)::{lambda()#1}::operator()() const::{lambda()#3}::operator()() const::{lambda(long)#1}>(int, at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const&, at::Tensor&)::{lambda()#1}::operator()() const::{lambda()#3}::operator()() const::{lambda(long)#1}, function_traits<at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const&, at::Tensor&)::{lambda()#1}::operator()() const::{lambda()#3}::operator()() const::{lambda(long)#1}>::result_type*)
+1276.823 1.173 13 void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<int>, std::array<char*, 1ul>)
+1328.182 0.39 13 Memcpy HtoD (Pageable -> Device)
+1401.197 2.345 13 _prepare_prefill_inputs_kernel
+1434.155 1.498 13 _prepare_pos_seq_lens_kernel
+1499.777 1.661 13 _combine_sampled_and_draft_tokens_kernel
+1593.863 2.606 13 _gather_block_tables_kernel
+1661.147 3.029 13 _compute_slot_mappings_kernel
+2302.001 3.811 13 triton_red_fused__to_copy_embedding_rms_norm_0
+2305.942 109.197 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+2415.172 2.768 13 triton_red_fused_1
+2418.005 4.104 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+2827.015 2.931 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+2831.868 18.497 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+2852.906 57.839 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+2910.81 3.811 13 triton_red_fused_fused_add_rms_norm_0
+2914.685 279.947 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+3194.534 5.406 13 triton_poi_fused_mul_silu_1
+3199.81 336.906 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+3537.237 5.699 13 triton_red_fused_fused_add_rms_norm_2
+3543.002 117.469 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+3660.536 2.67 13 triton_red_fused_3
+3663.239 5.341 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+3671.088 3.126 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+3675.712 18.694 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+3697.174 52.759 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+3749.998 3.028 13 triton_red_fused_fused_add_rms_norm_0
+3753.059 722.272 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+4475.526 7.198 13 triton_poi_fused_mul_silu_1
+4482.789 146.486 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+4629.308 4.982 13 triton_red_fused_fused_add_rms_norm_2
+4634.323 108.872 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+4743.26 2.638 13 triton_red_fused_3
+4745.963 5.243 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+4753.616 3.127 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+4758.664 18.856 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+4780.093 44.682 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+4824.841 2.898 13 triton_red_fused_fused_add_rms_norm_0
+4827.804 251.515 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+5079.222 5.503 13 triton_poi_fused_mul_silu_1
+5084.53 122.387 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+5206.982 3.517 13 triton_red_fused_fused_add_rms_norm_2
+5210.564 108.384 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+5319.013 2.638 13 triton_red_fused_3
+5321.716 4.233 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+5328.262 3.517 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+5333.212 18.596 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+5354.38 44.585 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+5399.03 2.931 13 triton_red_fused_fused_add_rms_norm_0
+5402.026 250.441 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+5652.369 5.536 13 triton_poi_fused_mul_silu_1
+5657.775 124.407 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+5782.279 3.517 13 triton_red_fused_fused_add_rms_norm_2
+5785.861 108.449 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+5894.375 2.638 13 triton_red_fused_3
+5897.078 4.233 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+5903.722 3.159 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+5908.997 18.792 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+5930.264 44.486 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+5974.816 2.93 13 triton_red_fused_fused_add_rms_norm_0
+5977.779 248.422 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+6226.07 5.537 13 triton_poi_fused_mul_silu_1
+6231.476 122.908 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+6354.45 3.517 13 triton_red_fused_fused_add_rms_norm_2
+6357.999 553.9 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+6912.16 2.736 13 triton_red_fused_3
+6914.928 5.276 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+6922.647 3.159 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+6927.304 18.921 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+6948.831 51.032 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+6999.928 3.485 13 triton_red_fused_fused_add_rms_norm_0
+7003.478 285.678 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+7289.091 5.471 13 triton_poi_fused_mul_silu_1
+7294.465 124.113 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+7418.643 3.582 13 triton_red_fused_fused_add_rms_norm_2
+7422.29 109.133 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+7531.488 2.638 13 triton_red_fused_3
+7534.191 4.364 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+7540.411 3.127 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+7545.492 18.758 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+7567.214 44.324 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+7611.603 2.963 13 triton_red_fused_fused_add_rms_norm_0
+7614.631 250.929 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+7865.463 5.504 13 triton_poi_fused_mul_silu_1
+7870.869 129.031 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+7999.932 3.55 13 triton_red_fused_fused_add_rms_norm_2
+8003.547 118.153 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+8121.765 2.703 13 triton_red_fused_3
+8124.534 4.201 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+8131.047 3.354 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+8135.9 18.889 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+8157.296 53.085 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+8210.446 2.963 13 triton_red_fused_fused_add_rms_norm_0
+8213.474 290.759 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+8504.135 5.634 13 triton_poi_fused_mul_silu_1
+8509.639 496.68 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+9006.873 6.155 13 triton_red_fused_fused_add_rms_norm_2
+9013.093 125.741 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+9138.899 2.671 13 triton_red_fused_3
+9141.603 5.145 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+9148.897 3.094 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+9154.076 18.693 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+9175.407 49.339 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+9224.812 2.963 13 triton_red_fused_fused_add_rms_norm_0
+9227.84 252.069 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+9479.779 5.471 13 triton_poi_fused_mul_silu_1
+9485.152 123.886 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+9609.07 3.583 13 triton_red_fused_fused_add_rms_norm_2
+9612.685 110.467 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+9723.217 2.671 13 triton_red_fused_3
+9725.953 4.234 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+9732.695 3.191 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+9743.799 18.89 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+9765.49 46.603 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+9812.158 2.866 13 triton_red_fused_fused_add_rms_norm_0
+9815.089 252.688 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+10067.679 5.504 13 triton_poi_fused_mul_silu_1
+10073.053 123.494 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+10196.612 3.518 13 triton_red_fused_fused_add_rms_norm_2
+10200.162 108.774 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+10309.001 2.638 13 triton_red_fused_3
+10311.704 4.234 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+10318.673 3.127 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+10323.591 18.693 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+10344.662 44.715 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+10389.441 2.964 13 triton_red_fused_fused_add_rms_norm_0
+10392.47 692.05 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+11085.041 6.644 13 triton_poi_fused_mul_silu_1
+11091.718 150.003 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+11241.787 6.187 13 triton_red_fused_fused_add_rms_norm_2
+11248.039 120.531 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+11368.667 2.606 13 triton_red_fused_3
+11371.338 5.146 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+11379.024 3.126 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+11383.648 18.824 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+11404.98 46.766 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+11451.778 2.997 13 triton_red_fused_fused_add_rms_norm_0
+11454.84 252.72 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+11707.462 5.537 13 triton_poi_fused_mul_silu_1
+11712.868 123.495 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+11836.395 3.518 13 triton_red_fused_fused_add_rms_norm_2
+11839.978 108.318 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+11948.361 2.638 13 triton_red_fused_3
+11951.064 4.331 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+11957.806 3.484 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+11963.179 18.759 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+11984.478 44.715 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+12029.225 2.996 13 triton_red_fused_fused_add_rms_norm_0
+12032.286 264.054 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+12296.21 5.536 13 triton_poi_fused_mul_silu_1
+12301.486 141.536 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+12443.054 3.55 13 triton_red_fused_fused_add_rms_norm_2
+12446.637 118.218 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+12564.888 2.67 13 triton_red_fused_3
+12567.623 4.234 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+12574.332 3.159 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+12578.989 18.791 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+12600.256 53.149 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+12653.47 2.996 13 triton_red_fused_fused_add_rms_norm_0
+12656.532 658.18 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+13314.907 5.406 13 triton_poi_fused_mul_silu_1
+13320.378 133.622 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+13454.033 4.495 13 triton_red_fused_fused_add_rms_norm_2
+13458.56 102.131 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+13560.755 2.313 13 triton_red_fused_3
+13563.133 4.397 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+13569.288 2.736 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+13574.01 15.991 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+13592.248 44.258 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+13636.572 2.507 13 triton_red_fused_fused_add_rms_norm_0
+13639.112 248.356 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+13887.338 4.722 13 triton_poi_fused_mul_silu_1
+13891.93 122.485 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+14014.447 2.996 13 triton_red_fused_fused_add_rms_norm_2
+14017.508 102.293 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+14119.867 2.279 13 triton_red_fused_3
+14122.212 3.712 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+14127.682 2.671 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+14131.688 15.73 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+14150.057 45.724 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+14195.813 2.508 13 triton_red_fused_fused_add_rms_norm_0
+14198.353 248.715 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+14446.97 4.787 13 triton_poi_fused_mul_silu_1
+14451.66 122.973 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+14574.665 2.964 13 triton_red_fused_fused_add_rms_norm_2
+14577.694 101.316 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+14679.043 2.28 13 triton_red_fused_3
+14681.355 3.648 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+14686.729 2.735 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+14691.288 15.828 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+14709.363 43.868 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+14753.263 2.508 13 triton_red_fused_fused_add_rms_norm_0
+14755.803 248.389 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+15004.062 4.787 13 triton_poi_fused_mul_silu_1
+15008.719 122.778 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+15131.529 3.029 13 triton_red_fused_fused_add_rms_norm_2
+15134.591 102.553 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+15237.21 2.279 13 triton_red_fused_3
+15239.522 3.614 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+15245.579 2.703 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+15249.618 15.827 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+15267.823 46.017 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+15313.872 2.475 13 triton_red_fused_fused_add_rms_norm_0
+15316.38 249.138 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+15565.453 4.754 13 triton_poi_fused_mul_silu_1
+15570.077 122.843 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+15692.953 3.028 13 triton_red_fused_fused_add_rms_norm_2
+15696.014 101.381 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+15797.428 2.247 13 triton_red_fused_3
+15799.708 3.582 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+15805.114 2.735 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+15809.64 15.828 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+15827.78 43.543 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+15871.388 2.442 13 triton_red_fused_fused_add_rms_norm_0
+15873.862 250.083 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+16123.815 4.722 13 triton_poi_fused_mul_silu_1
+16128.407 122.028 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+16250.468 2.996 13 triton_red_fused_fused_add_rms_norm_2
+16253.529 102.88 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+16356.441 2.247 13 triton_red_fused_3
+16358.754 3.549 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+16364.094 2.671 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+16368.068 15.762 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+16386.143 46.147 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+16432.322 2.443 13 triton_red_fused_fused_add_rms_norm_0
+16434.83 679.381 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+17114.407 5.21 13 triton_poi_fused_mul_silu_1
+17119.65 137.368 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+17257.083 4.494 13 triton_red_fused_fused_add_rms_norm_2
+17261.643 423.729 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+17685.633 2.377 13 triton_red_fused_3
+17688.075 4.527 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+17694.426 2.735 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+17698.985 15.795 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+17717.06 52.921 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+17770.014 3.029 13 triton_red_fused_fused_add_rms_norm_0
+17773.108 289.814 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+18062.791 4.788 13 triton_poi_fused_mul_silu_1
+18067.449 123.429 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+18190.943 2.996 13 triton_red_fused_fused_add_rms_norm_2
+18193.972 102.944 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+18296.949 2.279 13 triton_red_fused_3
+18299.261 3.55 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+18304.732 2.736 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+18308.803 15.763 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+18326.911 46.505 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+18373.449 2.507 13 triton_red_fused_fused_add_rms_norm_0
+18375.989 249.789 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+18625.68 4.853 13 triton_poi_fused_mul_silu_1
+18630.272 122.55 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+18752.855 2.996 13 triton_red_fused_fused_add_rms_norm_2
+18755.884 101.446 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+18857.395 2.247 13 triton_red_fused_3
+18859.675 3.615 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+18865.081 2.996 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+18869.868 15.99 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+18888.431 44.356 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+18932.853 2.54 13 triton_red_fused_fused_add_rms_norm_0
+18935.426 248.063 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+19183.391 4.657 13 triton_poi_fused_mul_silu_1
+19187.918 121.736 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+19309.686 3.029 13 triton_red_fused_fused_add_rms_norm_2
+19312.747 102.619 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+19415.399 2.247 13 triton_red_fused_3
+19417.679 3.68 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+19424.029 2.768 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+19428.197 15.698 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+19446.24 45.952 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+19492.224 2.443 13 triton_red_fused_fused_add_rms_norm_0
+19494.7 251.287 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+19745.889 4.787 13 triton_poi_fused_mul_silu_1
+19750.546 816.13 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+20567.132 5.407 13 triton_red_fused_fused_add_rms_norm_2
+20572.571 113.887 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+20686.523 2.28 13 triton_red_fused_3
+20688.835 4.495 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+20695.186 2.801 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+20699.713 15.893 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+20718.015 52.075 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+20770.123 2.54 13 triton_red_fused_fused_add_rms_norm_0
+20772.696 688.272 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+21461.163 6.22 13 triton_poi_fused_mul_silu_1
+21467.416 138.247 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+21605.695 4.463 13 triton_red_fused_fused_add_rms_norm_2
+21610.19 102.716 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+21712.971 2.248 13 triton_red_fused_3
+21715.251 4.592 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+21721.602 2.735 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+21725.706 16.022 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+21743.943 46.473 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+21790.481 2.508 13 triton_red_fused_fused_add_rms_norm_0
+21793.021 249.497 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+22042.42 4.754 13 triton_poi_fused_mul_silu_1
+22047.044 121.964 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+22169.041 2.93 13 triton_red_fused_fused_add_rms_norm_2
+22172.004 101.186 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+22273.223 2.246 13 triton_red_fused_3
+22275.535 3.582 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+22280.81 2.834 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+22285.663 15.828 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+22303.9 44.422 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+22348.387 2.475 13 triton_red_fused_fused_add_rms_norm_0
+22350.895 249.235 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+22600.065 4.755 13 triton_poi_fused_mul_silu_1
+22604.723 122.256 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+22727.012 2.996 13 triton_red_fused_fused_add_rms_norm_2
+22730.041 103.074 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+22833.148 2.247 13 triton_red_fused_3
+22835.427 3.615 13 void vllm::rotary_embedding_out_kernel<c10::BFloat16, c10::BFloat16, true>(long const*, c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16*, c10::BFloat16 const*, int, long, long, long, long, long, long, long, long, int, int, int)
+22840.866 2.703 13 void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 const*, __nv_bfloat16*, __nv_bfloat16*, long const*, long, long, long, long, long, int, int, int, float const*, float const*, int)
+22844.839 15.795 13 void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64, 128, 4, cutlass::bfloat16_t> >, true, false, false, false, true, false, false, false>(flash::Flash_fwd_params)
+22862.816 46.636 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+22909.517 2.476 13 triton_red_fused_fused_add_rms_norm_0
+22912.025 250.278 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_32x6_tn
+23162.205 4.657 13 triton_poi_fused_mul_silu_1
+23166.764 122.42 13 ampere_bf16_s16816gemm_bf16_128x64_ldg8_f2f_stages_64x3_tn
+23289.249 2.866 13 triton_red_fused_fused_add_rms_norm_2
+23293.939 1.791 13 void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)
+23297.554 3854.473 13 void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x1_tn_align8::Params)
+27153.818 2.833 13 void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<8> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const*, long)#1}>(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>, at::native::index_kernel_impl<at::native::OpaqueType<8> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const*, long)#1} const&, bool)::{lambda(int)#1}>(long, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<8> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const*, long)#1}>(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>, at::native::index_kernel_impl<at::native::OpaqueType<8> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const*, long)#1} const&, bool)::{lambda(int)#1})
+27158.084 2.573 13 void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const*, long)#1}>(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>, at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const*, long)#1} const&, bool)::{lambda(int)#1}>(long, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const*, long)#1}>(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>, at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const*, long)#1} const&, bool)::{lambda(int)#1})
+27161.992 5.504 13 _gumbel_sample_kernel
+27169.254 1.629 13 _gumbel_combine_kernel
+27172.218 1.564 13 _get_num_sampled_and_rejected_kernel
+27175.149 2.508 13 _post_update_kernel
+27234.519 1.465 17 Memcpy DtoH (Device -> Pinned)
+27236.864 1.01 17 Memcpy DtoH (Device -> Pinned)

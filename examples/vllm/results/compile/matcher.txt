@@ -1,0 +1,2 @@
+Qwen3-1.7B | separate PIECEWISE test on v0.36.0 | excerpt
+Specific pattern match: getitem_3(rotary_embedding, 0) constant_args: view -1!=16

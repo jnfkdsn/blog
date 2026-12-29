@@ -8419,38 +8419,68 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p id="topic-vllm-5" class="outline-topic"><span>vLLM 编译后端、产物复用与 CUDA Graph 分派</span><a href="#course-vllm">回到课首 ↑</a></p>
 
 <details id="chapter-vllm-20" class="outline-chapter" data-keys="">
-<summary><span>20</span><strong>模型入口与 TorchDynamo 捕获范围</strong><small>规划中</small></summary>
+<summary><span>20</span><strong>模型入口与 TorchDynamo 捕获范围</strong><small>正文</small></summary>
 <p class="chapter-points">可编译模块的选择 · 动态形状、守卫与前向上下文 · 页表和自定义算子的可见性 · 捕获中断与主动切分</p>
+
+- 正文　[vLLM 编译的是哪一段模型前向](../../book/courses/vllm/compile/backbone.md)
+- 正文　[动态行数、TorchDynamo 守卫与整图捕获](../../book/courses/vllm/compile/symbol.md)
+- 正文　[自定义注意力算子怎样取得当前批次的页表](../../book/courses/vllm/compile/context.md)
 
 </details>
 
 <details id="chapter-vllm-21" class="outline-chapter" data-keys="vllm backend">
-<summary><span>21</span><strong>VllmBackend 的分图与可重放区间</strong><small>规划中</small></summary>
+<summary><span>21</span><strong>VllmBackend 的分图与可重放区间</strong><small>正文</small></summary>
 <p class="chapter-points">KV 写入与注意力读取的图依赖 · 两版 FX 图为何都有 57 段 · 分区规则和子模块包装 · 另一种切分配置的影响</p>
+
+- 正文　[KV 写入怎样在 FX 图里先于注意力读取](../../book/courses/vllm/compile/dependency.md)
+- 正文　[VllmBackend 怎样把 28 层主干分成 57 段](../../book/courses/vllm/compile/split.md)
+- 正文　[改变旋转位置编码的切分点，重放次数怎样变化](../../book/courses/vllm/compile/cut.md)
 
 </details>
 
 <details id="chapter-vllm-22" class="outline-chapter" data-keys="qknormropefusionpass">
-<summary><span>22</span><strong>图变换、Inductor 代码与外部算子</strong><small>规划中</small></summary>
+<summary><span>22</span><strong>图变换、Inductor 代码与外部算子</strong><small>正文</small></summary>
 <p class="chapter-points">从 Qwen3 的归一化和旋转位置编码找融合机会 · QKNormRoPEFusionPass 的匹配与拒绝 · 原地更新、别名和副作用 · 从 Inductor 生成代码到 CUDA 实现 · 数值、后继状态与性能验证</p>
+
+- 正文　[QK 归一化和旋转位置编码可以怎样融合](../../book/courses/vllm/compile/pattern.md)
+- 正文　[完整 Qwen3 中的融合为何停在一个 −1 上](../../book/courses/vllm/compile/heads.md)
+- 正文　[融合算子原地写回 QKV 时，哪些值还能读](../../book/courses/vllm/compile/alias.md)
+- 正文　[沿 Inductor 的外部调用读到 CUDA 线程束](../../book/courses/vllm/compile/kernel.md)
+- 正文　[把融合前后的 KV 交换使用，如何判断改写的影响](../../book/courses/vllm/compile/cross.md)
 
 </details>
 
 <details id="chapter-vllm-23" class="outline-chapter" data-keys="">
-<summary><span>23</span><strong>编译缓存的键、复用与失效</strong><small>规划中</small></summary>
+<summary><span>23</span><strong>编译缓存的键、复用与失效</strong><small>正文</small></summary>
 <p class="chapter-points">图、编译配置与缓存身份 · 29 个可编译区间的产物去重 · 重启装载与 AOT 缓存 · 改动模型或配置后哪些对象失效</p>
+
+- 正文　[编译缓存怎样识别模型、源码与配置](../../book/courses/vllm/compile/keys.md)
+- 正文　[29 个编译区间怎样共用三份程序](../../book/courses/vllm/compile/sharing.md)
+- 正文　[重启装载 AOT 产物后，为什么还要捕获 264 次](../../book/courses/vllm/compile/reload.md)
 
 </details>
 
 <details id="chapter-vllm-24" class="outline-chapter" data-keys="cuda graph">
-<summary><span>24</span><strong>CUDA Graph 的批次描述与运行时分派</strong><small>规划中</small></summary>
+<summary><span>24</span><strong>CUDA Graph 的批次描述与运行时分派</strong><small>正文</small></summary>
 <p class="chapter-points">批次描述与候选规格 · FULL、PIECEWISE 与 NONE · 单行输入的两种分派 · 后缀重放受哪些图模式限制 · 换档后的数值与填充代价</p>
+
+- 正文　[一行提示、一行解码和一行前缀扩展怎样选图](../../book/courses/vllm/compile/desc.md)
+- 正文　[FULL、PIECEWISE 与 NONE 的候选查找和兼容条件](../../book/courses/vllm/compile/choice.md)
+- 正文　[固定 33 行输入，重放 64 行和 128 行为何会选出不同词元](../../book/courses/vllm/compile/padding.md)
+- 正文　[从词表分歧追到第一层矩阵乘法的归约精度](../../book/courses/vllm/compile/precision.md)
+- 正文　[DeepSeek-V4.1 怎样为后段解码层保留必要的提示行](../../book/courses/vllm/compile/suffix.md)
 
 </details>
 
 <details id="chapter-vllm-25" class="outline-chapter" data-keys="">
-<summary><span>25</span><strong>重放输入、工作区与失败后的执行路径</strong><small>规划中</small></summary>
+<summary><span>25</span><strong>重放输入、工作区与失败后的执行路径</strong><small>正文</small></summary>
 <p class="chapter-points">静态地址和动态页表的刷新 · 注意力计划与缓冲区寿命 · 重放、降级、重新捕获和直接报错 · 用后继请求检验缓存写入</p>
+
+- 正文　[重放没有传入张量，新的页表怎样送到 GPU](../../book/courses/vllm/compile/buffers.md)
+- 正文　[重放输出、注意力计划和工作区各能保留多久](../../book/courses/vllm/compile/lifetime.md)
+- 正文　[没有可用的图时，何时直接执行、重新捕获或报错](../../book/courses/vllm/compile/failure.md)
+- 正文　[读错历史也能选中同一个词元，怎样检验重放结果](../../book/courses/vllm/compile/successor.md)
+- 阶段实践五　[为一项编译或分派改动建立可复查的证据](../../book/courses/vllm/compile/practice.md)
 
 </details>
 

@@ -1,0 +1,36 @@
+{
+  "original": true,
+  "default": {
+    "64": {
+      "disagree_with_engine": 179,
+      "max_error": 0.0036846063121629413,
+      "disagree_with_rounded": 60
+    },
+    "128": {
+      "disagree_with_engine": 69,
+      "max_error": 0.004487201744723279,
+      "disagree_with_rounded": 14491
+    },
+    "changed": 14494,
+    "one": [
+      5,
+      505,
+      -1.2534562156361062,
+      -1.25,
+      -1.2578125
+    ]
+  },
+  "restricted": {
+    "64": {
+      "disagree_with_engine": 179,
+      "max_error": 0.0036846063121629413,
+      "disagree_with_rounded": 60
+    },
+    "128": {
+      "disagree_with_engine": 14514,
+      "max_error": 0.0036846063121629413,
+      "disagree_with_rounded": 60
+    },
+    "changed": 0
+  }
+}

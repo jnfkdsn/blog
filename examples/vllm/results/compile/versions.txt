@@ -1,0 +1,11 @@
+v0.11.2
+ 643 class submod_1(torch.nn.Module):
+ 644 def forward(self, query_2: "bf16[s72, 16, 128]", s72: "Sym(s72)", key_2: "bf16[s72, 8, 128]", value: "bf16[s72, 8, 128]", output_1: "bf16[s72, 16, 128]"):
+ 646 unified_attention_with_output = torch.ops.vllm.unified_attention_with_output(query_2, key_2, value, output_1, 'model.layers.0.self_attn.attn');  query_2 = key_2 = value = output_1 = unified_attention_with_output = None
+ 647 return ()
+
+v0.36.0
+ 544 def forward(self, key: "bf16[s72, 8, 128]", s72: "Sym(s72)", value: "bf16[s72, 8, 128]", synthetic_local_tmp_0_ : vllm_utils_torch_utils_LayerName, query: "bf16[s72, 16, 128]", output_1: "bf16[s72, 16, 128]"):
+ 546 unified_kv_cache_update: "bf16[0]" = torch.ops.vllm.unified_kv_cache_update(key, value, synthetic_local_tmp_0_)
+ 549 unified_attention_with_output = torch.ops.vllm.unified_attention_with_output(query, key, value, output_1, synthetic_local_tmp_0_, kv_cache_dummy_dep = unified_kv_cache_update, unquantized_query = None);  query = key = value = output_1 = synthetic_local_tmp_0_ = unified_kv_cache_update = unified_attention_with_output = None
+ 550 return ()

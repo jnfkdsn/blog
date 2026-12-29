@@ -1,6 +1,6 @@
 # vLLM 推理引擎与编译实现
 
-第 1–4 章跟踪一次生成如何经过引擎，第 5–9 章追踪每批输入与 KV 页的分配、共享和回收，第 10–15 章进入 Model Runner V2，复查 Qwen3 的模型前向、采样和批次差异。第 16–19 章沿同批请求复原提前提交、撤销、迟到结果与引擎失败。以下命令在 `examples/vllm` 下运行。可以先读留存记录，再决定是否需要安装 vLLM。
+第 1–4 章跟踪一次生成如何经过引擎，第 5–9 章追踪每批输入与 KV 页的分配、共享和回收，第 10–15 章进入 Model Runner V2，复查 Qwen3 的模型前向、采样和批次差异。第 16–19 章沿同批请求复原提前提交、撤销、迟到结果与引擎失败。第 20–25 章打开编译与 CUDA Graph，追踪程序复用、数值和执行期状态。以下命令在 `examples/vllm` 下运行。可以先读留存记录，再决定是否需要安装 vLLM。
 
 ## 第 1–4 章，在 CPU 上检查请求与交付
 
@@ -143,9 +143,29 @@ python3 overlap/read.py 19
 
 故障记录的前端和核心分别计数。先按进程和内部请求号配对，再看通知、等待和退出。`failure` 模拟可控的 Worker 异常，`restart` 是另起一次进程，不自动重启。独立实践需要在自己的副本中写一处行为改动和回归测试，读回程序不替读者判定自己的补丁。
 
+## 第 20–25 章，用编译产物和批次记录定位变化
+
+以下命令只读 [results/compile](results/compile)，Python 3.10 及以上标准库即可，不加载权重或编译缓存。每一章都可以单独复查。
+
+```bash
+python3 compile/read.py 20   # 行数、投影、动态形状与写后读
+python3 compile/read.py 21   # 子图编号、两种切分名
+python3 compile/read.py 22   # 独立子图、整模、设备活动、交叉历史
+python3 compile/read.py 23   # 缓存身份、子产物去重、重启
+python3 compile/read.py 24   # 图选择、数值定位、后段裁剪
+python3 compile/read.py 25   # 页表、重放输出、失败与后继
+python3 compile/read.py all
+```
+
+先看 `cold.json`。`pair0` 将 A、B 同批输入，`pair1` 继续 A，`one0/one1` 处理单项提示 D 和后继，`next0` 让新请求复用 A，追加固定的 6602。`desc` 依次为模式、准备行数、请求容量、统一查询长度、有效 LoRA 数和微批数。`answers` 记录命中数、累计生成编号与完成标记。`buffers` 对本进程看到的张量首地址编号。`parts` 每项为子图号、是否单独处理、所选算子。`counters` 拍于启动后，`final` 拍于五步之后。
+
+`backbone.txt` 和 `versions.txt` 是原图与两代引擎的首层切片。`before/edit/after.txt` 分别为同一首段在形状干预前、干预后和 Pass 后的 FX。`matcher.txt` 来自另一次单独的 PIECEWISE 诊断。`generated.txt` 是两份生成包装器的关键行。`reuse.json` 来自另一次显式头数的冷构建，记录各普通段编译序号、是否提前返回、返回对象编号。`index.json` 给出各段的键、源码与配置摘要、程序字节数。`trace-on.txt` 与 `trace-heads.txt` 是首批设备活动，列为相对开始时间、时长（均为微秒）、资源号与活动名。`timeline.json` 另存不带跟踪的整步耗时，单位为纳秒，分位值以毫秒表示。
+
+`numerics.json` 中每行与 cold 对齐，`within` 比较同一运行的 pair1 与 next0，斜线分隔的条目另行比较两种前向的 next0。`B` 固定取 12095 和 26081 两列，`kv_changes` 为 A 逐层 K 和 V 的差异个数与最大绝对差，`page_hash` 为 A 首次写入与后继消费后所见的第一页。`layers.json` 在每个观察点保存全批改变项数、最大绝对差和 B 改变项数。首次差异不等于唯一差异来源。设备测量值和这些数值摘要来自原始运行，离线命令复核关联与算术，无法从摘要还原全部分数或重新计时。
+
 ## 在本机重新采集（可选）
 
-真实记录来自单张 RTX 4060 Laptop GPU，WSL2，Python 3.12，BF16，V1、Model Runner V2，eager。上游使用 [vLLM 0.36.0](https://github.com/vllm-project/vllm/tree/770a0d5eab903ce8c34f7fd24334cb190dabae94)。模型是 [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e)。包内不带权重、CUDA 和第三方库。建议新建环境，避免改变其他课程的 PyTorch 版本。
+真实记录来自单张 RTX 4060 Laptop GPU，WSL2，Python 3.12，BF16，V1、Model Runner V2。前四个专题采用 eager，第五个专题改用 Inductor 与分段、整段设备图。上游使用 [vLLM 0.36.0](https://github.com/vllm-project/vllm/tree/770a0d5eab903ce8c34f7fd24334cb190dabae94)。模型是 [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B/tree/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e)。包内不带权重、CUDA 和第三方库。建议新建环境，避免改变其他课程的 PyTorch 版本。
 
 ```bash
 python3.12 -m venv .venv
@@ -287,3 +307,47 @@ python overlap/read.py all --root runs/overlap
 ```
 
 设备快照、事件查询与局部控制等待都改变时序，不能用这些记录计算吞吐和延迟。实验按本机单卡 v0.36.0 的配置核对。跨进程到达次序、语法准备轮数、事件查询结果和进程退出时刻都可能不同。读回断言依赖指定分支确实发生。例如 `early` 预期首项是 6602，`reuse` 预期原槽和逆序九页确实重用，`failure` 预期走终止帧分支。若没有观察到这些条件，先检查本地记录，不应把分支差异直接判作引擎缺陷。故障组会留存子进程号与合成请求编号，只使用自有的实验输入。
+
+### 第 20–25 章的单卡编译对照
+
+沿用上面的 vLLM 0.36.0、CUDA、模型和 Python 环境。每条命令启动独立进程。仅使用自己的本地权重和自己生成的可信缓存，结果保存在新的目录，重复实验另取目录。建议准备几 GB 工作空间。不要并行启动这些引擎。首次可能需编译设备代码。单进程、关闭异步调度，目的是隔离主干变化。先跑 cold 和 warm 即可复查最基本的构建与复用。
+
+```bash
+RUN=$(mktemp -d)
+mkdir "$RUN/logs"
+export VLLM_LOGGING_LEVEL=DEBUG
+for mode in cold warm; do
+  python compile/run.py "$mode" "$MODEL" --root "$RUN/runs" >"$RUN/logs/$mode.log" 2>&1 || break
+done
+cat "$RUN/runs/warm/run.json"
+```
+
+若要单独观察同一进程中的编译复用，另运行 `python compile/reuse.py "$MODEL" --root "$RUN/reuse"`。它在单独的空目录重新构建显式头数的程序，结果保存在 `$RUN/reuse/reuse.json`。不要与 `runs` 混用。
+
+以下可分开进行。`copy/foreign` 只对实验里的合成请求做内容替换。`heads` 只在当前进程改写已核对结构的两种 reshape。`on` 和 `heads` 必须各用自己的缓存，两个 cross 组等它们都完成后再跑。`bad` 故意传不存在的配置项，记录预期错误。`strict64/strict128` 分别沿用 cold 与 wide 的产物，在运行前限制 BF16 低精度归约。`layers.py` 会覆盖部分注意力结果用于定位差异，不能用于服务。
+
+```bash
+for mode in exact small wide cut overload on heads cross-on cross-heads copy foreign strict64 strict128 bad; do
+  python compile/run.py "$mode" "$MODEL" --root "$RUN/runs" >"$RUN/logs/$mode.log" 2>&1 || break
+done
+for mode in cold wide; do
+  python compile/layers.py "$mode" "$MODEL" --root "$RUN/runs" || break
+done
+python compile/projection.py "$MODEL" --root "$RUN/runs"
+python compile/output.py "$MODEL" --root "$RUN/runs"
+export VLLM_LOGGING_LEVEL=INFO
+for mode in trace trace-exact trace-on trace-heads; do
+  python compile/run.py "$mode" "$MODEL" --root "$RUN/runs" || break
+done
+python compile/report.py --root "$RUN/runs"
+```
+
+四组 trace 使用 torch.profiler，需要 CUDA 活动跟踪可用。先预热、计时，再另行采集。`report.py` 需要上面所有 run 组，读取本版特定的序列化字段和 BF16 原始文件，写入 `$RUN/runs/summary`。不必把本机结果拷回随书目录。BF16 单个元素两字节，小端。分数每行 151936 项，前缀页为 28 × 8 × 16 × 256。页布局、分段、匹配机会及选中编号均可能随环境改变。脚本对本例的固定条件有断言，若失败先保存日志、比对版本、模型和后端。
+
+另外两组实验独立运行。`boundaries.py` 调用 PyTorch 与本版本分派和校验函数。`upstream.py` 需要可信的[同版源码与测试](https://github.com/vllm-project/vllm/tree/770a0d5eab903ce8c34f7fd24334cb190dabae94/tests)和 pytest，先设置 `VLLM_SOURCE` 为源码根目录。不要在该目录内运行，以免遮住已安装的包。DeepSeek-V4.1 使用上游模型状态测试中的替身，不需要其权重。
+
+```bash
+python compile/boundaries.py
+python -m pip install pytest
+python compile/upstream.py "$VLLM_SOURCE" "$MODEL" --root "$RUN/runs"
+```

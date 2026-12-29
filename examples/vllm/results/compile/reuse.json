@@ -1,0 +1,172 @@
+{
+  "calls": [
+    {
+      "index": 0,
+      "early": false,
+      "object": 0
+    },
+    {
+      "index": 1,
+      "early": false,
+      "object": 1
+    },
+    {
+      "index": 2,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 3,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 4,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 5,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 6,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 7,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 8,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 9,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 10,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 11,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 12,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 13,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 14,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 15,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 16,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 17,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 18,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 19,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 20,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 21,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 22,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 23,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 24,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 25,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 26,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 27,
+      "early": true,
+      "object": 1
+    },
+    {
+      "index": 28,
+      "early": false,
+      "object": 2
+    }
+  ],
+  "passes": [
+    1,
+    1,
+    0
+  ],
+  "counters": {
+    "num_models_seen": 1,
+    "num_graphs_seen": 1,
+    "num_piecewise_graphs_seen": 57,
+    "num_piecewise_capturable_graphs_seen": 29,
+    "num_backend_compilations": 29,
+    "num_gpu_runner_capture_triggers": 1,
+    "num_cudagraph_captured": 264,
+    "num_inductor_compiles": 29,
+    "num_eager_compiles": 0,
+    "num_cache_entries_updated": 0,
+    "num_compiled_artifacts_saved": 3,
+    "num_compiled_artifacts_loaded": 0,
+    "num_aot_compiles": 1,
+    "num_aot_artifacts_saved": 1,
+    "num_aot_artifacts_loaded": 0,
+    "stock_torch_compile_count": 0
+  }
+}

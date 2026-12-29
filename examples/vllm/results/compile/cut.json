@@ -1,0 +1,1042 @@
+{
+  "mode": "cut",
+  "vllm": "0.36.0",
+  "torch": "2.14.0+cu130",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "cuda": "13.0",
+  "steps": [
+    {
+      "name": "pair0",
+      "replays": 29,
+      "eligible": false,
+      "uniform": null,
+      "prefill": [
+        true,
+        true
+      ],
+      "desc": [
+        "PIECEWISE",
+        64,
+        null,
+        null,
+        0,
+        1
+      ],
+      "valid": 33,
+      "ids": [
+        785,
+        1156,
+        2421,
+        2849,
+        315,
+        279,
+        2003,
+        525,
+        7014,
+        11,
+        7589,
+        11,
+        7920,
+        11,
+        7794,
+        11,
+        5501,
+        4226,
+        304,
+        825,
+        3409,
+        1172,
+        13,
+        15920,
+        3283,
+        374,
+        279,
+        6722,
+        315,
+        9625,
+        30,
+        21806,
+        25
+      ],
+      "pos": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "starts": [
+        0,
+        16,
+        33
+      ],
+      "pages": [
+        [
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "lengths": [
+        16,
+        17
+      ],
+      "writes": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "take": [
+        15,
+        32
+      ],
+      "buffers": {
+        "ids": 0,
+        "positions": 1,
+        "seq": 2,
+        "tables": 3,
+        "writes": 4,
+        "pool": 5
+      },
+      "top": [
+        6602,
+        12095
+      ],
+      "shape": [
+        2,
+        151936
+      ],
+      "answers": {
+        "A": [
+          0,
+          [
+            6602
+          ],
+          false
+        ],
+        "B": [
+          0,
+          [
+            12095
+          ],
+          true
+        ]
+      }
+    },
+    {
+      "name": "pair1",
+      "replays": 1,
+      "eligible": true,
+      "uniform": 1,
+      "prefill": [
+        false
+      ],
+      "desc": [
+        "FULL",
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "valid": 1,
+      "ids": [
+        6602
+      ],
+      "pos": [
+        16
+      ],
+      "starts": [
+        0,
+        1
+      ],
+      "pages": [
+        [
+          1,
+          3
+        ]
+      ],
+      "lengths": [
+        17
+      ],
+      "writes": [
+        48
+      ],
+      "take": [
+        0
+      ],
+      "buffers": {
+        "ids": 0,
+        "positions": 1,
+        "seq": 2,
+        "tables": 3,
+        "writes": 4,
+        "pool": 5
+      },
+      "top": [
+        11
+      ],
+      "shape": [
+        1,
+        151936
+      ],
+      "answers": {
+        "A": [
+          0,
+          [
+            6602,
+            11
+          ],
+          true
+        ]
+      }
+    },
+    {
+      "name": "one0",
+      "replays": 29,
+      "eligible": false,
+      "uniform": null,
+      "prefill": [
+        true
+      ],
+      "desc": [
+        "PIECEWISE",
+        1,
+        null,
+        null,
+        0,
+        1
+      ],
+      "valid": 1,
+      "ids": [
+        928
+      ],
+      "pos": [
+        0
+      ],
+      "starts": [
+        0,
+        1
+      ],
+      "pages": [
+        [
+          3
+        ]
+      ],
+      "lengths": [
+        1
+      ],
+      "writes": [
+        48
+      ],
+      "take": [
+        0
+      ],
+      "buffers": {
+        "ids": 0,
+        "positions": 1,
+        "seq": 2,
+        "tables": 3,
+        "writes": 4,
+        "pool": 5
+      },
+      "top": [
+        25
+      ],
+      "shape": [
+        1,
+        151936
+      ],
+      "answers": {
+        "D": [
+          0,
+          [
+            25
+          ],
+          false
+        ]
+      }
+    },
+    {
+      "name": "one1",
+      "replays": 1,
+      "eligible": true,
+      "uniform": 1,
+      "prefill": [
+        false
+      ],
+      "desc": [
+        "FULL",
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "valid": 1,
+      "ids": [
+        25
+      ],
+      "pos": [
+        1
+      ],
+      "starts": [
+        0,
+        1
+      ],
+      "pages": [
+        [
+          3
+        ]
+      ],
+      "lengths": [
+        2
+      ],
+      "writes": [
+        49
+      ],
+      "take": [
+        0
+      ],
+      "buffers": {
+        "ids": 0,
+        "positions": 1,
+        "seq": 2,
+        "tables": 3,
+        "writes": 4,
+        "pool": 5
+      },
+      "top": [
+        220
+      ],
+      "shape": [
+        1,
+        151936
+      ],
+      "answers": {
+        "D": [
+          0,
+          [
+            25,
+            220
+          ],
+          true
+        ]
+      }
+    },
+    {
+      "name": "next0",
+      "replays": 1,
+      "eligible": true,
+      "uniform": 1,
+      "prefill": [
+        true
+      ],
+      "desc": [
+        "FULL",
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "valid": 1,
+      "ids": [
+        6602
+      ],
+      "pos": [
+        16
+      ],
+      "starts": [
+        0,
+        1
+      ],
+      "pages": [
+        [
+          1,
+          3
+        ]
+      ],
+      "lengths": [
+        17
+      ],
+      "writes": [
+        48
+      ],
+      "take": [
+        0
+      ],
+      "buffers": {
+        "ids": 0,
+        "positions": 1,
+        "seq": 2,
+        "tables": 3,
+        "writes": 4,
+        "pool": 5
+      },
+      "top": [
+        11
+      ],
+      "shape": [
+        1,
+        151936
+      ],
+      "answers": {
+        "append": [
+          16,
+          [
+            11
+          ],
+          true
+        ]
+      }
+    }
+  ],
+  "requested": {
+    "backend": "inductor",
+    "compile_sizes": [],
+    "custom_ops": [
+      "none",
+      "+rotary_embedding"
+    ],
+    "pass_config": {
+      "enable_qk_norm_rope_fusion": false
+    },
+    "cudagraph_mode": "FULL_AND_PIECEWISE",
+    "prefill_cudagraph_capture_token_sizes": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128,
+      192
+    ],
+    "decode_cudagraph_capture_request_sizes": [
+      1,
+      2,
+      4
+    ],
+    "cudagraph_num_of_warmups": 1,
+    "splitting_ops": [
+      "vllm::unified_attention_with_output",
+      "vllm::unified_mla_attention_with_output",
+      "vllm::mamba_mixer2",
+      "vllm::short_conv",
+      "vllm::zaya_cca",
+      "vllm::zaya_single_forward_attention",
+      "vllm::zaya_single_forward_attend",
+      "vllm::zaya_ar_decode_attention",
+      "vllm::linear_attention",
+      "vllm::qwen_gdn_attention_core",
+      "vllm::qwen_gdn_attention_core_fused_norm_packed",
+      "vllm::qwen_gdn_attention_core_fused_norm_rocm",
+      "vllm::gdn_attention_core_xpu",
+      "vllm::olmo_hybrid_gdn_full_forward",
+      "vllm::nemotron_shortcut_gdp",
+      "vllm::nemotron_shortcut_sdsa_indexer",
+      "vllm::sparse_attn_indexer",
+      "vllm::rocm_aiter_sparse_attn_indexer",
+      "vllm::deepseek_v4_attention",
+      "vllm::hpc_rope_norm_forward",
+      "vllm::step5_csa_attention",
+      "vllm::unified_kv_cache_update",
+      "vllm::unified_mla_kv_cache_update",
+      "vllm_ir::rotary_embedding"
+    ]
+  },
+  "passes": [],
+  "parts": [
+    [
+      0,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      1,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      2,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      3,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      4,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      5,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      6,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      7,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      8,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      9,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      10,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      11,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      12,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      13,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      14,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      15,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      16,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      17,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      18,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      19,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      20,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      21,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      22,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      23,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      24,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      25,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      26,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      27,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      28,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      29,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      30,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      31,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      32,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      33,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      34,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      35,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      36,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      37,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      38,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      39,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      40,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      41,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      42,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      43,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      44,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      45,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      46,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      47,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      48,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      49,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      50,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      51,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      52,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      53,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      54,
+      false,
+      [
+        "vllm_ir.rotary_embedding.maybe_inplace"
+      ]
+    ],
+    [
+      55,
+      true,
+      [
+        "vllm.unified_kv_cache_update",
+        "vllm.unified_attention_with_output"
+      ]
+    ],
+    [
+      56,
+      false,
+      []
+    ]
+  ],
+  "startup_s": 24.6897,
+  "counters": {
+    "num_models_seen": 1,
+    "num_graphs_seen": 1,
+    "num_piecewise_graphs_seen": 57,
+    "num_piecewise_capturable_graphs_seen": 29,
+    "num_backend_compilations": 29,
+    "num_gpu_runner_capture_triggers": 1,
+    "num_cudagraph_captured": 264,
+    "num_inductor_compiles": 29,
+    "num_eager_compiles": 0,
+    "num_cache_entries_updated": 0,
+    "num_compiled_artifacts_saved": 3,
+    "num_compiled_artifacts_loaded": 0,
+    "num_aot_compiles": 1,
+    "num_aot_artifacts_saved": 1,
+    "num_aot_artifacts_loaded": 0,
+    "stock_torch_compile_count": 0
+  },
+  "graph": "FULL_AND_PIECEWISE",
+  "guards": false,
+  "split": [
+    "vllm::unified_attention_with_output",
+    "vllm::unified_mla_attention_with_output",
+    "vllm::mamba_mixer2",
+    "vllm::short_conv",
+    "vllm::zaya_cca",
+    "vllm::zaya_single_forward_attention",
+    "vllm::zaya_single_forward_attend",
+    "vllm::zaya_ar_decode_attention",
+    "vllm::linear_attention",
+    "vllm::qwen_gdn_attention_core",
+    "vllm::qwen_gdn_attention_core_fused_norm_packed",
+    "vllm::qwen_gdn_attention_core_fused_norm_rocm",
+    "vllm::gdn_attention_core_xpu",
+    "vllm::olmo_hybrid_gdn_full_forward",
+    "vllm::nemotron_shortcut_gdp",
+    "vllm::nemotron_shortcut_sdsa_indexer",
+    "vllm::sparse_attn_indexer",
+    "vllm::rocm_aiter_sparse_attn_indexer",
+    "vllm::deepseek_v4_attention",
+    "vllm::hpc_rope_norm_forward",
+    "vllm::step5_csa_attention",
+    "vllm::unified_kv_cache_update",
+    "vllm::unified_mla_kv_cache_update",
+    "vllm_ir::rotary_embedding"
+  ],
+  "ops": [
+    "none",
+    "+rotary_embedding"
+  ],
+  "inductor_partition": false,
+  "breakable": false,
+  "runner": "vllm.v1.worker.gpu.model_runner",
+  "final": {
+    "num_models_seen": 1,
+    "num_graphs_seen": 1,
+    "num_piecewise_graphs_seen": 57,
+    "num_piecewise_capturable_graphs_seen": 29,
+    "num_backend_compilations": 29,
+    "num_gpu_runner_capture_triggers": 1,
+    "num_cudagraph_captured": 264,
+    "num_inductor_compiles": 29,
+    "num_eager_compiles": 0,
+    "num_cache_entries_updated": 0,
+    "num_compiled_artifacts_saved": 3,
+    "num_compiled_artifacts_loaded": 0,
+    "num_aot_compiles": 1,
+    "num_aot_artifacts_saved": 1,
+    "num_aot_artifacts_loaded": 0,
+    "stock_torch_compile_count": 0
+  },
+  "backend": "FlashAttentionImpl"
+}

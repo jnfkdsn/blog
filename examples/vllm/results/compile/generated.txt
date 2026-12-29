@@ -1,0 +1,55 @@
+heads / crzuuhho37j5tmzddsw3vqonjzojm6jc6rbrdbi7ksyz77oezebw.py
+ 282 raw_stream0 = get_raw_stream(0)
+ 283 triton_red_fused__to_copy_embedding_rms_norm_0.run(arg0_1, arg2_1, arg3_1, buf0, buf2, s72, 2048, stream=raw_stream0)
+ 284 del arg0_1
+ 285 del arg2_1
+ 286 del arg3_1
+ 287 assert_size_stride(arg4_1, (4096, 2048), (2048, 1), 'input')
+ 288 arg4_1 = copy_if_misaligned(arg4_1)
+ 289 buf3 = empty_strided_cuda((s72, 4096), (4096, 1), torch.bfloat16)
+ 291 extern_kernels.mm(buf2, reinterpret_tensor(arg4_1, (2048, 4096), (1, 2048), 0), out=buf3)
+ 292 del arg4_1
+ 293 assert_size_stride_grouped((arg5_1, arg6_1, arg9_1, arg7_1), ((128, ), (128, ), (40960, 128), (s80, )), ((1, ), (1, ), (128, 1), (1, )), 'input')
+ 294 arg5_1 = copy_if_misaligned(arg5_1)
+ 295 arg6_1 = copy_if_misaligned(arg6_1)
+ 296 arg9_1 = copy_if_misaligned(arg9_1)
+ 297 arg7_1 = copy_if_misaligned(arg7_1)
+ 299 torch.ops._C.fused_qk_norm_rope.default(buf3, 16, 8, 8, 128, 1e-06, arg5_1, arg6_1, arg9_1, True, arg7_1, -1)
+ 300 del arg5_1
+ 301 del arg6_1
+ 302 del arg7_1
+ 303 del arg9_1
+ 305 return (reinterpret_tensor(buf3, (s72, 8, 128), (4096, 128, 1), 2048), reinterpret_tensor(buf3, (s72, 8, 128), (4096, 128, 1), 3072), reinterpret_tensor(buf3, (s72, 16, 128), (4096, 128, 1), 0), reinterpret_tensor(buf6, (s72, 16, 128), (2048, 128, 1), 0), buf0, )
+
+on / cokri6xlbqrcntoqedbqasmafs7ya6xdb2wf6lwj5vossars62wx.py
+ 600 raw_stream0 = get_raw_stream(0)
+ 601 triton_red_fused__to_copy_embedding_rms_norm_0.run(arg0_1, arg2_1, arg3_1, buf0, buf2, s72, 2048, stream=raw_stream0)
+ 602 del arg0_1
+ 603 del arg2_1
+ 604 del arg3_1
+ 605 assert_size_stride(arg4_1, (4096, 2048), (2048, 1), 'input')
+ 606 arg4_1 = copy_if_misaligned(arg4_1)
+ 607 buf3 = empty_strided_cuda((s72, 4096), (4096, 1), torch.bfloat16)
+ 609 extern_kernels.mm(buf2, reinterpret_tensor(arg4_1, (2048, 4096), (1, 2048), 0), out=buf3)
+ 610 del arg4_1
+ 611 assert_size_stride_grouped((arg5_1, arg6_1), ((128, ), (128, )), ((1, ), (1, )), 'input')
+ 612 arg5_1 = copy_if_misaligned(arg5_1)
+ 613 arg6_1 = copy_if_misaligned(arg6_1)
+ 615 buf9 = empty_strided_cuda((s72, 8, 128), (1024, 128, 1), torch.bfloat16)
+ 617 triton_red_fused_1_xnumel_0 = 16*s72
+ 618 triton_red_fused_1_xnumel_1 = 8*s72
+ 619 raw_stream0 = get_raw_stream(0)
+ 620 triton_red_fused_1.run(buf3, arg5_1, arg6_1, buf8, buf9, triton_red_fused_1_xnumel_0, triton_red_fused_1_xnumel_1, stream=raw_stream0)
+ 621 del arg5_1
+ 622 del arg6_1
+ 623 buf6 = empty_strided_cuda((s72, 16, 128), (2048, 128, 1), torch.bfloat16)
+ 624 buf7 = empty_strided_cuda((s72, 8, 128), (1024, 128, 1), torch.bfloat16)
+ 625 assert_size_stride_grouped((arg7_1, arg9_1), ((s72, ), (40960, 128)), ((1, ), (128, 1)), 'input')
+ 626 arg7_1 = copy_if_misaligned(arg7_1)
+ 627 arg9_1 = copy_if_misaligned(arg9_1)
+ 629 torch.ops._C.rotary_embedding_out.default(arg7_1, buf8, buf9, buf6, buf7, 128, arg9_1, True)
+ 630 del arg7_1
+ 631 del arg9_1
+ 632 del buf9
+ 634 return (buf7, reinterpret_tensor(buf3, (s72, 8, 128), (4096, 128, 1), 3072), buf6, reinterpret_tensor(buf13, (s72, 16, 128), (2048, 128, 1), 0), buf0, )
+ 636 runner = Runner(partitions=[])

@@ -1,0 +1,16 @@
+@import '../schedule/schedule.css';
+.ve.vc .grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(166px,100%),1fr));gap:8px;margin-block:8px;}
+.ve.vc .flow {display:grid;gap:8px;margin-block:10px;}
+.ve.vc .lane {padding:7px 10px;border-left:3px solid var(--blue);background:var(--panel);border-radius:4px 9px 9px 4px;}
+.ve.vc .lane.safe {border-color:var(--teal);}
+.ve.vc .lane.warn {border-color:var(--warm);}
+.ve.vc .metric {display:block;font-weight:600;font-size:18px;line-height:1.65;}
+.ve.vc .bottom {margin:12px 0 4px;}
+.ve.vc .code {font: 13px/1.7 var(--vp-font-family-mono);white-space:pre-wrap;}
+.ve.vc .tags {display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:7px 0;}
+.ve.vc .chip {padding:5px 9px;background:var(--panel);border:1px solid var(--edge);border-radius:6px;}
+.ve.vc .chip.mark {border-color:currentColor;color:var(--teal);}
+.ve.vc .chip.hot {background:var(--blue);color:var(--paper);}
+.ve.vc .stack {display:flex;gap:2px;min-height:16px;margin-block:10px;border-radius:6px;overflow:hidden;}
+.ve.vc .stack span {min-width:0;transition:flex-grow .2s;}
+@media (prefers-reduced-motion: reduce) {.ve.vc .stack span {transition:none;}}
