@@ -36,8 +36,8 @@ def audit(root):
         n = len(cfg["prompt"]) + step
         m = 1 if step else n
 
-        def replicated(key):
-            return max(relative(t[key], full[key][-m:]) for t in local)
+        def replicated(key, rows=m):
+            return max(relative(t[key], full[key][-rows:]) for t in local)
 
         emb = replicated("embedding")
         errors = []
@@ -48,7 +48,8 @@ def audit(root):
                 relative(t[f"kv{i}"], part)
                 for t, part in zip(local, pieces, strict=True)
             ]
-            rows.extend([replicated(f"attn{i}"), replicated(f"out{i}")])
+            kept = 1 if cfg.get("last_only") and i == c.layers - 1 else m
+            rows.extend([replicated(f"attn{i}", kept), replicated(f"out{i}", kept)])
             errors.append(rows)
         score = torch.cat([t["logits"] for t in local]).double()
         ref = full["logits"].double()

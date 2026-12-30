@@ -1,0 +1,17 @@
+@import "../replica/replica.css";
+.di .keys {display:flex;align-items:center;flex-wrap:wrap;gap:5px 13px;margin:8px 0}
+.di .keys span::before {content:"";display:inline-block;width:.7em;height:.7em;border-radius:3px;margin-right:5px;background:var(--accent)}
+.di .keys span+span::before {background:var(--warm)}
+.di .rail {height:18px;position:relative;background:var(--line);border-radius:5px;overflow:hidden;margin:6px 0}
+.di .rail i {background:var(--accent);position:absolute;height:100%;border-radius:3px}
+.di .rail i.alt {background:var(--warm)}
+.di .counts {display:grid;grid-template-columns:repeat(5,1fr);gap:3px;text-align:center;align-items:stretch;margin:10px 0}
+.di .counts > * {border-radius:6px;padding:5px 0;background:var(--vp-c-bg);border:1px solid transparent;align-content:center}
+.di .counts .hot {color:var(--accent);background:var(--tint);border-color:var(--accent)}
+.di .counts .dim {color:var(--vp-c-text-2);background:transparent}
+.di .counts .target {border-color:var(--warm);color:var(--warm)}
+.di .flow {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}
+.di .flow > span {background:var(--vp-c-bg);border-radius:6px;padding:6px 10px;border:1px solid var(--line)}
+.di .flow > b {color:var(--accent)}
+.di .flow > span.pick {color:var(--accent);border-color:var(--accent)}
+.di .flow > span.mark {color:var(--warm);border-color:var(--warm)}

@@ -44,7 +44,10 @@ def check(result, layer=0):
                     and s["rows"] == len(inputs)
                 )
                 assert s["sum_calls"] == 1 + 2 * layers - (cfg["fault"] == "skip")
-                assert s["sum_input_bytes"] == s["sum_calls"] * len(inputs) * h * 4
+                rows = s["sum_calls"] * len(inputs)
+                if cfg.get("last_only"):
+                    rows -= 2 * (len(inputs) - 1)
+                assert s["sum_input_bytes"] == rows * h * 4
                 assert s["kv_bytes"] == n * layers * heads * d * 4
                 assert s["one_cat_bytes"] == (2 * n * heads * d * 4 if i else 0)
                 value, idx = s["candidates"][r]

@@ -389,6 +389,8 @@ python3 check.py
 
 [工程说明](../distributed-inference/README.md)列出可选的 CPU 环境。`python layouts.py` 核对分片、复制与部分和。`python run.py --out runs/first` 在两个进程中生成并与独算比较。小模型无需额外权重，完整模型使用本地 Qwen3-0.6B。
 
+从第 6 章起，用 `python3 collectives/read.py` 回读[四进程环形归约](../../docs/book/courses/distributed-inference/collectives/ring.md)、[单卡重叠计时](../../docs/book/courses/distributed-inference/collectives/overlap.md)和[两组调用次序](../../docs/book/courses/distributed-inference/collectives/deadline.md)。用 `python collectives/experiment.py all --out runs/exchange` 在本机回环上运行通信实验。
+
 [下载分布式推理系统实验包](https://jnfkdsn.github.io/blog/examples/labs/distributed-inference.zip)
 
 ## 编译系统与硬件专题

@@ -1,0 +1,121 @@
+{
+  "prefill": {
+    "overlapping_pairs": {
+      "same_stream": 0,
+      "other_stream": 839
+    },
+    "same_stream_detail": [],
+    "sha256": "1078dd96ba9d28e23ca0a5e50107024850cc7a9722ac4b0a4ca35d960738dc79",
+    "ranks": 32,
+    "device": "NVIDIA H800",
+    "kernels": 4111,
+    "endpoint_count": 232,
+    "us": {
+      "any": 2107938,
+      "mm": 1238163,
+      "ep": 1539049,
+      "both": 894031
+    },
+    "first_ep_us": 1740462778218619,
+    "sample": [
+      [
+        0,
+        4652,
+        "ep",
+        16
+      ],
+      [
+        2212,
+        4160,
+        "mm",
+        7
+      ],
+      [
+        4328,
+        4429,
+        "mm",
+        7
+      ]
+    ]
+  },
+  "decode": {
+    "overlapping_pairs": {
+      "same_stream": 1,
+      "other_stream": 0
+    },
+    "same_stream_detail": [
+      [
+        [
+          87334,
+          87352,
+          1,
+          7,
+          10459
+        ],
+        [
+          87351,
+          87429,
+          1,
+          7,
+          10478
+        ]
+      ]
+    ],
+    "sha256": "6dd02bfb01ac2e0881f77003f8d8b20420c48d769df863e709623654e9ebfb62",
+    "ranks": 128,
+    "device": "NVIDIA H800",
+    "kernels": 3647,
+    "endpoint_count": 470,
+    "us": {
+      "any": 89784,
+      "mm": 33321,
+      "ep": 17059,
+      "both": 1
+    },
+    "first_ep_us": 1742522672421493,
+    "sample": [
+      [
+        0,
+        18,
+        "ep",
+        7
+      ],
+      [
+        22,
+        38,
+        "mm",
+        7
+      ],
+      [
+        43,
+        52,
+        "mm",
+        7
+      ],
+      [
+        58,
+        71,
+        "mm",
+        7
+      ],
+      [
+        76,
+        94,
+        "mm",
+        7
+      ],
+      [
+        95,
+        111,
+        "mm",
+        7
+      ],
+      [
+        121,
+        1724,
+        "ep",
+        7
+      ]
+    ]
+  }
+}

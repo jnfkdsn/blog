@@ -46,7 +46,9 @@ def elect(logits, start):
 
 
 class ReplicaShard:
-    def __init__(self, c, weights, rank, fault):
+    def __init__(self, c, weights, rank, fault, reduce=None, last_only=False):
+        self.last_only = last_only
+        self.reduce = reduce
         self.c, self.w, self.rank, self.fault = c, weights, rank, fault
         self.cache = [None] * c.layers
         self.offset = 0
@@ -62,10 +64,18 @@ class ReplicaShard:
         count = 0
         cat_bytes = 0
 
+        messages = sent = total_bytes = 0
+
         def merge(y):
-            nonlocal count
+            nonlocal count, messages, sent, total_bytes
+            total_bytes += y.nbytes
             count += 1
-            dist.all_reduce(y)
+            if self.reduce is None:
+                dist.all_reduce(y)
+            else:
+                calls, size = self.reduce(y)
+                messages += calls
+                sent += size
             return y
 
         x = merge(part)
@@ -79,14 +89,18 @@ class ReplicaShard:
 
             a = rms(x, w("input_layernorm"))
 
-            def heads(label):
-                return F.linear(a, w("self_attn." + label + "_proj")).reshape(
-                    len(ids), -1, c.dim
+            def heads(rows, label):
+                return F.linear(rows, w("self_attn." + label + "_proj")).reshape(
+                    len(rows), -1, c.dim
                 )
 
-            q = rotate(rms(heads("q"), w("self_attn.q_norm")), pos, c.theta)
-            k = rotate(rms(heads("k"), w("self_attn.k_norm")), pos, c.theta)
-            new = torch.stack((k, heads("v")), dim=2)
+            # K and V survive into later steps. Only the last layer can omit
+            # earlier queries, their residuals and the associated FFN rows.
+            last = self.last_only and layer == c.layers - 1
+            query, at = (a[-1:], pos[-1:]) if last else (a, pos)
+            q = rotate(rms(heads(query, "q"), w("self_attn.q_norm")), at, c.theta)
+            k = rotate(rms(heads(a, "k"), w("self_attn.k_norm")), pos, c.theta)
+            new = torch.stack((k, heads(a, "v")), dim=2)
             history = self.cache[layer]
             if history is not None:
                 assert len(history) == self.offset
@@ -95,7 +109,9 @@ class ReplicaShard:
                 cat_bytes = max(cat_bytes, history.nbytes + new.nbytes + joined.nbytes)
                 new = joined
             self.cache[layer] = new
-            out = attend(q, new, pos)
+            if last:
+                x = x[-1:]
+            out = attend(q, new, at)
             y = F.linear(out, w("self_attn.o_proj"))
             x = x + merge(y)
             if audit:
@@ -138,9 +154,11 @@ class ReplicaShard:
             candidates=candidates,
             sum_calls=count,
             one_cat_bytes=cat_bytes,
-            sum_input_bytes=count * x.numel() * x.element_size(),
+            sum_input_bytes=total_bytes,
             kv_bytes=sum(t.numel() * t.element_size() for t in self.cache),
         )
+        if self.reduce:
+            report.update(ring_messages=messages, ring_bytes=sent)
         if example:
             report["first_down"] = example
         return report, trace

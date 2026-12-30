@@ -1,8 +1,8 @@
-# 分布式推理系统 · 两进程生成
+# 分布式推理系统 · 两进程生成与多进程通信
 
-[第 1–5 章](https://jnfkdsn.github.io/blog/book/courses/distributed-inference/) · [第一专题实验包](https://jnfkdsn.github.io/blog/examples/labs/distributed-inference.zip)
+[第 1–10 章](https://jnfkdsn.github.io/blog/book/courses/distributed-inference/) · [前两个专题实验包](https://jnfkdsn.github.io/blog/examples/labs/distributed-inference.zip)
 
-解压后进入 `examples/distributed-inference`。按需要选择下面三种用法。所有采集都写到新的输出目录，已有目录不会被覆盖。保留 Python 的断言检查。随包只有程序和可读记录，没有模型、个人输入、二进制张量或本地环境。
+解压后进入 `examples/distributed-inference`。第 6–10 章可以直接从[通信实验](#从输入字节到等待时间)开始。所有采集都写到新的输出目录，已有目录不会被覆盖。保留 Python 的断言检查。随包只有程序和可读记录，没有模型、个人输入、二进制张量或本地环境。
 
 ## 回读一条真实续写
 
@@ -79,6 +79,76 @@ python read.py runs/heads/result.json --layer 0
 
 ## 使用范围
 
-程序只处理一个请求，最多 128 个输入编号，固定选择 1–16 次，默认 4 次，不遇 EOS 提前停止。限定两个工作者、一维 TP、无滑窗、无量化、非空词表分片、连续追加。`sum_input_bytes` 只统计每秩求和的输入，不含候选和链路开销。`rss_peak_kib` 是装载前、装载后、模型执行结束时的进程累计峰值。`one_cat_bytes` 是单层追加时输入和输出张量的合计字节。页池和四卡容量均为分析算例。
+`run.py` 只处理一个请求，最多 128 个输入编号，固定选择 1–16 次，默认 4 次，不遇 EOS 提前停止。限定两个工作者、一维 TP、无滑窗、无量化、非空词表分片、连续追加。`sum_input_bytes` 只统计每秩求和的输入，不含候选和链路开销。`rss_peak_kib` 是装载前、装载后、模型执行结束时的进程累计峰值。`one_cat_bytes` 是单层追加时输入和输出张量的合计字节。页池和四卡容量均为分析算例。
 
 若本机报 Gloo 初始化超时，先看两个工作者中最早的异常、模型目录和回环接口。Linux 默认 `GLOO_SOCKET_IFNAME=lo`。程序有 60 秒组超时和 240 秒工作进程对超时，`layouts.py` 组超时为 45 秒。慢速存储上可在启动程序中调整等待上限，重试请使用新目录。
+
+## 从输入字节到等待时间
+
+读完第 6–10 章的任一小节，都可以在同一个 `examples/distributed-inference` 目录按文件回读。以下命令只需要 Python 3.10+ 标准库。
+
+```bash
+python3 collectives/read.py blocks
+python3 collectives/read.py ring-qwen
+python3 collectives/paths.py
+python3 collectives/read.py streams
+python3 collectives/read.py intervals
+python3 collectives/read.py wait
+python3 collectives/read.py rows
+```
+
+省略 `collectives/read.py` 的选项会回读基线的六份记录。`blocks` 对照收发双方和每一步的来源，`ring-qwen` 汇总实际提交的块，`paths.py` 按给定通信图比较两种放置和词元返回，输出均为条件推算。`streams` 重算单卡配对差，`intervals` 展示公开轨迹的摘要。`wait` 核对计划、调用先后与结果，按本地时间差检查进度，`rows` 核对同一组操作序号的行身份。所有 JSON 均在 `collectives/results/`。
+
+### 运行四秩环、变长交换和两组错序
+
+先按上面的 CPU 环境安装。在同一台 Linux 主机启动真实 Gloo 进程，不占 GPU。输入、输出都在本地。每条采集命令指定一个不存在的新目录。
+
+```bash
+python collectives/experiment.py all --out runs/exchange
+python collectives/read.py blocks --file runs/exchange/blocks.json
+python collectives/read.py rows --file runs/exchange/rows.json
+python collectives/read.py wait --file runs/exchange/wait.json
+python run.py --reduction ring --out runs/tiny-ring
+python read.py runs/tiny-ring/result.json
+```
+
+`all` 也可以换成 `blocks`（四进程）、`rows`（双进程）或 `wait`（先后四对进程）。前两项用整数检查通信语义，包含一次故意错行的结果。最后一项包含一次等待环和一侧提前离开。两边均在受控子进程中，子组超时 4 秒，默认组 25 秒，父进程对每次独立运行另限 90 秒。`cycle` 预期两边报错，`leave` 预期一边报错，`restart` 在新组上应能得到 3 和 21。症状文字和计时可能不同。现场错误保存在对应的 `jsonl`，分享前注意移除本机路径等信息。若要测试自己的修改，保留超时并另起新进程。
+
+有上述本地权重时可以再跑完整模型。`--reduction ring` 只替换逐层和嵌入的求和，选词仍用同一套候选收集。`ring_messages`、`ring_bytes` 按当前进程单向提交的点对点发送统计，包含填充，未计底层协议。
+
+```bash
+python run.py --reduction ring --model "$MODEL" --out runs/full-ring
+python read.py runs/full-ring/result.json --layer 27
+python collectives/read.py ring-qwen --file runs/full-ring/result.json
+```
+
+保持模型、提示和采样规则相同，再启用第 6 章的末行裁剪。
+
+```bash
+python run.py --reduction ring --model "$MODEL" --last-only --out runs/last-ring
+python collectives/read.py ring-qwen --file runs/last-ring/result.json
+python collectives/last.py runs/full-ring runs/last-ring
+```
+
+最后一条命令使用自己的两份固定前缀运行记录，逐层比较完整键值，并报告两种实现之间的词表分数差。`--last-only` 只裁剪末层的查询及后续输出，保持原来的绝对位置编号。与独算比较时，最后一层的两项残差只查末行。随包的 `collectives/results/tail-qwen.json` 与 `last.json` 分别保留裁剪执行结果和两种实现的对比。无需权重时可对两次小模型使用相同选项进行比较，去掉两处 `--model "$MODEL"`。
+
+### 可选的单卡计时和原始公开轨迹
+
+本机单卡实验另用 Python 3.12、PyTorch 2.14.0+cu130、RTX 4060 Laptop GPU。在已有可用的 CUDA 环境中运行，无需改动上面的 CPU 环境。程序会分配矩阵和页锁定内存，先确认有足够资源。预热后采集 30 对串行与并发执行。用预先准备的独立输入检查回传和计算，只比较本次运行内的差值，不能从中推算跨 GPU 性能。
+
+```bash
+python collectives/streams.py --out pair.json
+python collectives/read.py streams --file pair.json
+```
+
+[DeepSeek 公开推理轨迹](https://github.com/deepseek-ai/profile-data/tree/449602428a1b023acb8a505d4f34fef536535db6)的原文件不随包分发。如需从原始事件复算，两份文件共约 22 MB。以下网络步骤只做下载，分析仅需标准库。第二次执行前改用新目录，或直接复用已有文件。
+
+```bash
+mkdir trace-src
+base=https://raw.githubusercontent.com/deepseek-ai/profile-data/449602428a1b023acb8a505d4f34fef536535db6
+curl -fL "$base/prefill.json" -o trace-src/prefill.json
+curl -fL "$base/decode.json" -o trace-src/decode.json
+python3 collectives/intervals.py trace-src
+```
+
+`intervals.py` 校验固定文件的 SHA-256，统计秩 0 可观察到的本地事件和区间。`sample` 中每行为相对起点、终点、类别与流号，时间单位微秒。`same_stream_detail` 的每一对记录按端点、矩阵乘排列，每条给出相对起止时刻、上下文、流号和关联编号。它们没有给出远端事件，也没有关闭重叠的对照运行。

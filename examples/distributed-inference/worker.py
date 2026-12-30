@@ -29,7 +29,12 @@ def work(rank, store_path, root, model, mode):
     )
     before = peak()
     w, shared = load(Path(model) if model else None, rank, cfg["cut"])
-    worker = ReplicaShard(c, w, rank, cfg["fault"])
+    reduce = None
+    if cfg.get("reduction") == "ring":
+        from collectives.ring import ring_sum
+
+        reduce = ring_sum
+    worker = ReplicaShard(c, w, rank, cfg["fault"], reduce, cfg.get("last_only", False))
     meta = dict(
         rank=rank,
         torch=str(torch.__version__),

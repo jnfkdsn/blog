@@ -87,6 +87,12 @@ def main():
     p.add_argument("--steps", type=int, default=4)
     p.add_argument("--cut", type=int, help="split index for all MLPs")
     p.add_argument("--fault", choices=("heads", "residual", "skip"), default=None)
+    p.add_argument(
+        "--last-only",
+        action="store_true",
+        help="only the final query and output in the last layer, keep all KV",
+    )
+    p.add_argument("--reduction", choices=("gloo", "ring"), default="gloo")
     p.add_argument("--generate-only", action="store_true")
     a = p.parse_args()
     if a.model and not (a.model / "model.safetensors").is_file():
@@ -115,6 +121,10 @@ def main():
         cut=cut,
         fault=a.fault,
     )
+    if a.last_only:
+        cfg["last_only"] = True
+    if a.reduction == "ring":
+        cfg["reduction"] = a.reduction
     save(root / "request.json", cfg)
     os.environ.setdefault("GLOO_SOCKET_IFNAME", "lo")
     os.environ.setdefault("OMP_NUM_THREADS", "2")

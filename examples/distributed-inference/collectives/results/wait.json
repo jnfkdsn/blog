@@ -1,0 +1,288 @@
+{
+  "slow": [
+    [
+      {
+        "event": "plan",
+        "us": 57279,
+        "groups": "AB"
+      },
+      {
+        "event": "enter",
+        "us": 65960,
+        "local": 0,
+        "group": "A",
+        "group_seq": 0,
+        "op": "SUM",
+        "input": 1
+      },
+      {
+        "event": "done",
+        "us": 417390,
+        "group": "A",
+        "output": 3
+      },
+      {
+        "event": "enter",
+        "us": 417552,
+        "local": 1,
+        "group": "B",
+        "group_seq": 0,
+        "op": "SUM",
+        "input": 10
+      },
+      {
+        "event": "done",
+        "us": 418272,
+        "group": "B",
+        "output": 21
+      },
+      {
+        "event": "result",
+        "us": 418350,
+        "data": "complete",
+        "torch": "2.14.0+cpu"
+      }
+    ],
+    [
+      {
+        "event": "plan",
+        "us": 57420,
+        "groups": "AB"
+      },
+      {
+        "event": "delay",
+        "us": 58586,
+        "ms": 350
+      },
+      {
+        "event": "enter",
+        "us": 409153,
+        "local": 0,
+        "group": "A",
+        "group_seq": 0,
+        "op": "SUM",
+        "input": 2
+      },
+      {
+        "event": "done",
+        "us": 410289,
+        "group": "A",
+        "output": 3
+      },
+      {
+        "event": "enter",
+        "us": 410391,
+        "local": 1,
+        "group": "B",
+        "group_seq": 0,
+        "op": "SUM",
+        "input": 11
+      },
+      {
+        "event": "done",
+        "us": 411302,
+        "group": "B",
+        "output": 21
+      },
+      {
+        "event": "result",
+        "us": 411371,
+        "data": "complete",
+        "torch": "2.14.0+cpu"
+      }
+    ]
+  ],
+  "cycle": [
+    [
+      {
+        "event": "plan",
+        "us": 64223,
+        "groups": "AB"
+      },
+      {
+        "event": "enter",
+        "us": 65482,
+        "local": 0,
+        "group": "A",
+        "group_seq": 0,
+        "op": "SUM",
+        "input": 1
+      },
+      {
+        "event": "backend_error",
+        "us": 4076493,
+        "group": "A",
+        "symptom": "timeout"
+      },
+      {
+        "event": "result",
+        "us": 4076632,
+        "data": "error",
+        "torch": "2.14.0+cpu"
+      }
+    ],
+    [
+      {
+        "event": "plan",
+        "us": 64223,
+        "groups": "BA"
+      },
+      {
+        "event": "enter",
+        "us": 65482,
+        "local": 0,
+        "group": "B",
+        "group_seq": 0,
+        "op": "SUM",
+        "input": 11
+      },
+      {
+        "event": "backend_error",
+        "us": 4076494,
+        "group": "B",
+        "symptom": "timeout"
+      },
+      {
+        "event": "result",
+        "us": 4076632,
+        "data": "error",
+        "torch": "2.14.0+cpu"
+      }
+    ]
+  ],
+  "leave": [
+    [
+      {
+        "event": "plan",
+        "us": 74388,
+        "groups": "AB"
+      },
+      {
+        "event": "enter",
+        "us": 75810,
+        "local": 0,
+        "group": "A",
+        "group_seq": 0,
+        "op": "SUM",
+        "input": 1
+      },
+      {
+        "event": "backend_error",
+        "us": 78820,
+        "group": "A",
+        "symptom": "connection"
+      },
+      {
+        "event": "result",
+        "us": 78945,
+        "data": "error",
+        "torch": "2.14.0+cpu"
+      }
+    ],
+    [
+      {
+        "event": "plan",
+        "us": 65545,
+        "groups": "AB"
+      },
+      {
+        "event": "leaving",
+        "us": 75516
+      },
+      {
+        "event": "result",
+        "us": 75701,
+        "data": "left",
+        "torch": "2.14.0+cpu"
+      }
+    ]
+  ],
+  "restart": [
+    [
+      {
+        "event": "plan",
+        "us": 62776,
+        "groups": "AB"
+      },
+      {
+        "event": "enter",
+        "us": 63926,
+        "local": 0,
+        "group": "A",
+        "group_seq": 0,
+        "op": "SUM",
+        "input": 1
+      },
+      {
+        "event": "done",
+        "us": 64538,
+        "group": "A",
+        "output": 3
+      },
+      {
+        "event": "enter",
+        "us": 64615,
+        "local": 1,
+        "group": "B",
+        "group_seq": 0,
+        "op": "SUM",
+        "input": 10
+      },
+      {
+        "event": "done",
+        "us": 65364,
+        "group": "B",
+        "output": 21
+      },
+      {
+        "event": "result",
+        "us": 65418,
+        "data": "complete",
+        "torch": "2.14.0+cpu"
+      }
+    ],
+    [
+      {
+        "event": "plan",
+        "us": 55938,
+        "groups": "AB"
+      },
+      {
+        "event": "enter",
+        "us": 64176,
+        "local": 0,
+        "group": "A",
+        "group_seq": 0,
+        "op": "SUM",
+        "input": 2
+      },
+      {
+        "event": "done",
+        "us": 65025,
+        "group": "A",
+        "output": 3
+      },
+      {
+        "event": "enter",
+        "us": 65180,
+        "local": 1,
+        "group": "B",
+        "group_seq": 0,
+        "op": "SUM",
+        "input": 11
+      },
+      {
+        "event": "done",
+        "us": 66129,
+        "group": "B",
+        "output": 21
+      },
+      {
+        "event": "result",
+        "us": 66188,
+        "data": "complete",
+        "torch": "2.14.0+cpu"
+      }
+    ]
+  ]
+}

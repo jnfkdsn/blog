@@ -1,0 +1,48 @@
+---
+description: 沿 vLLM 两阶段内核的临时下标、线程块屏障和远端信号追踪一条写后读依赖。
+keywords: 跨设备可见性、CUDA 线程块、release、acquire、vLLM
+updated: 2026-12-30
+pageClass: compact-tables
+---
+
+# 跨卡归约中，哪个线程可以读取临时结果
+
+[两阶段归约](./direct.md)把一份结果写到各卡的临时区，再由每张卡读齐。两段都在同一个内核里，没有可以插入 CUDA 流事件的两次启动。假设 GPU 0 上一个线程刚写完自己的值，GPU 1 上哪个线程能安全地读取它？
+
+答案藏在两处容易分开阅读的代码中。一处计算临时数组的下标，另一处决定同步信号发给谁。
+
+## 先算负责同一偏移的线程
+
+看[第一段与第二段的循环](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/csrc/custom_all_reduce.cuh#L34-L76)。设每个线程块有 $b$ 个线程，共 $g$ 个块。用 $t$ 表示把块号和块内线程号展平后的线程编号。线程每次跨过 $S=gb$ 个位置。
+
+第一段负责本卡分片，起点是 `start`。它处理的全局下标为 $start+t+kS$，写到临时区时先减去 `start`。因此临时区偏移为
+
+$$
+q=t+kS.
+$$
+
+第二段循环的起始下标恰好是 $t$，步长也是 $S$。它从每个来源的临时区读偏移 $q$，再加上**来源分片**的起点，才得到输出下标。只要各卡使用相同的网格和块形状，对同一偏移，生产与消费的线程编号都等于 $q\bmod S$。
+
+取一个已经进入自定义路径的四卡全连接算例，每秩输入 1.5 MiB。按 16 字节一组，共 98,304 组，每卡第一段负责 24,576 组。用 NVIDIA 分支[默认的 36 块上限](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/csrc/custom_collective_common.cuh#L34-L40)和[每块 512 线程](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/csrc/custom_all_reduce.cuh#L239-L270)，实际取 36 块，步长为 18,432。
+
+临时偏移 18,508 落在分片内，减去一步正好得到 76。也就是说，线程 76 在第二次循环负责它，属于块 0。若只在第二段把这项读取改给线程 588，地址计算可以依旧完全正确，读取却归到了块 1。
+
+## 信号以线程块为单位配对
+
+再看 NVIDIA 路径的 [`barrier_at_end`](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/csrc/custom_collective_common.cuh#L219-L244)。这一次取默认的非最终同步分支。按先后顺序跟一个值。
+
+1. 生产线程写本卡临时区。块内线程在 `__syncthreads()` 会合。负责通知对端的少数线程不能在同块写者抵达之前越过这里。
+2. 这些线程按对端编号分工，向对方的信号槽写入本轮计数。槽位带有 `blockIdx.x` 和来源秩。接收端等的是相同块号的对端信号。
+3. 对这次中间交接，[较新架构的实现](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/csrc/custom_collective_common.cuh#L160-L182)用系统范围的 release 写发布先前操作，用 acquire 读观察匹配的计数。收到信号后还有一次块内同步。普通消费线程通过这个会合点再去读远端临时值。
+
+把这个顺序从两端连起来，就能从写入一路追到读取。**块 1 收齐了通知，只能说明对端对应块已走到这里。** 上例把消费移到块 1 后，它等的信号不能保证块 0 已经交付偏移 18,508。某次碰巧读对，不足以让这次改动成立。
+
+## 相同线程号是实现保留的充分条件
+
+源码让两段用同一个 $t$，从而保留相同块号和块内位置。负责发送信号的却未必是写这份数据的那个线程。块内两次会合在证明中都起作用。不要把“相同编号”误当成 CUDA 自动提供的跨卡规则，也不能把这种逐块协议当成整个网格已经会合。
+
+## 同一个计数槽为什么不能连用两次
+
+启动处的 [`barrier_at_start`](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/csrc/custom_collective_common.cuh#L198-L217)和这里的任务也不同。进入归约内核之前就应排好本地输入生产的依赖。开始处要协调各参与者到达，中间交接却必须让内核刚写出的内容对另一设备可读。用一个“同步”概括这两件事，很容易删掉第二段真正需要的内存顺序。
+
+再看[两套信号槽](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/csrc/custom_collective_common.cuh#L52-L62)。设两边都已经向对方发了计数 1。快的一边先读到了 1，可以开始计算。慢的一边还没来得及读。如果快的一边完成这一小片工作后把同一槽改写为 2，慢的一边此后一直等“等于 1”就有可能再也等不到。把开始和结束分开存放，正是为了让这两次通知不会互相覆盖。即便两端写入的数本身都正确，信号也有最后一次使用的问题。

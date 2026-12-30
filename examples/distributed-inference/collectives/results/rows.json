@@ -1,0 +1,600 @@
+[
+  [
+    {
+      "step": 0,
+      "group_seq": 0,
+      "mode": "local",
+      "plan": [
+        "A:32",
+        "B:6"
+      ],
+      "rows": [
+        "A:32",
+        "B:6"
+      ],
+      "slots": [
+        2,
+        4
+      ],
+      "part": [
+        132,
+        206
+      ],
+      "reduced": [
+        1452,
+        2266
+      ],
+      "restored": [
+        1452,
+        2266
+      ],
+      "expected": [
+        1452,
+        2266
+      ]
+    },
+    {
+      "step": 0,
+      "group_seq": 1,
+      "mode": "correct",
+      "plan": [
+        "A:32",
+        "B:6"
+      ],
+      "rows": [
+        "A:32",
+        "B:6"
+      ],
+      "slots": [
+        2,
+        4
+      ],
+      "part": [
+        132,
+        206
+      ],
+      "reduced": [
+        1452,
+        2266
+      ],
+      "restored": [
+        1452,
+        2266
+      ],
+      "expected": [
+        1452,
+        2266
+      ]
+    },
+    {
+      "step": 0,
+      "group_seq": 2,
+      "mode": "both",
+      "plan": [
+        "A:32",
+        "B:6"
+      ],
+      "rows": [
+        "B:6",
+        "A:32"
+      ],
+      "slots": [
+        4,
+        2
+      ],
+      "part": [
+        206,
+        132
+      ],
+      "reduced": [
+        2266,
+        1452
+      ],
+      "restored": [
+        1452,
+        2266
+      ],
+      "expected": [
+        1452,
+        2266
+      ]
+    },
+    {
+      "step": 1,
+      "group_seq": 3,
+      "mode": "local",
+      "plan": [
+        "B:7",
+        "C:0"
+      ],
+      "rows": [
+        "B:7",
+        "C:0"
+      ],
+      "slots": [
+        4,
+        9
+      ],
+      "part": [
+        207,
+        300
+      ],
+      "reduced": [
+        3207,
+        2370
+      ],
+      "restored": [
+        3207,
+        2370
+      ],
+      "expected": [
+        2277,
+        3300
+      ]
+    },
+    {
+      "step": 1,
+      "group_seq": 4,
+      "mode": "correct",
+      "plan": [
+        "B:7",
+        "C:0"
+      ],
+      "rows": [
+        "B:7",
+        "C:0"
+      ],
+      "slots": [
+        4,
+        9
+      ],
+      "part": [
+        207,
+        300
+      ],
+      "reduced": [
+        2277,
+        3300
+      ],
+      "restored": [
+        2277,
+        3300
+      ],
+      "expected": [
+        2277,
+        3300
+      ]
+    },
+    {
+      "step": 1,
+      "group_seq": 5,
+      "mode": "both",
+      "plan": [
+        "B:7",
+        "C:0"
+      ],
+      "rows": [
+        "C:0",
+        "B:7"
+      ],
+      "slots": [
+        9,
+        4
+      ],
+      "part": [
+        300,
+        207
+      ],
+      "reduced": [
+        3300,
+        2277
+      ],
+      "restored": [
+        2277,
+        3300
+      ],
+      "expected": [
+        2277,
+        3300
+      ]
+    },
+    {
+      "step": 2,
+      "group_seq": 6,
+      "mode": "local",
+      "plan": [
+        "B:8",
+        "C:1"
+      ],
+      "rows": [
+        "B:8",
+        "C:1"
+      ],
+      "slots": [
+        4,
+        9
+      ],
+      "part": [
+        208,
+        301
+      ],
+      "reduced": [
+        2288,
+        3311
+      ],
+      "restored": [
+        2288,
+        3311
+      ],
+      "expected": [
+        2288,
+        3311
+      ]
+    },
+    {
+      "step": 2,
+      "group_seq": 7,
+      "mode": "correct",
+      "plan": [
+        "B:8",
+        "C:1"
+      ],
+      "rows": [
+        "B:8",
+        "C:1"
+      ],
+      "slots": [
+        4,
+        9
+      ],
+      "part": [
+        208,
+        301
+      ],
+      "reduced": [
+        2288,
+        3311
+      ],
+      "restored": [
+        2288,
+        3311
+      ],
+      "expected": [
+        2288,
+        3311
+      ]
+    },
+    {
+      "step": 2,
+      "group_seq": 8,
+      "mode": "both",
+      "plan": [
+        "B:8",
+        "C:1"
+      ],
+      "rows": [
+        "C:1",
+        "B:8"
+      ],
+      "slots": [
+        9,
+        4
+      ],
+      "part": [
+        301,
+        208
+      ],
+      "reduced": [
+        3311,
+        2288
+      ],
+      "restored": [
+        2288,
+        3311
+      ],
+      "expected": [
+        2288,
+        3311
+      ]
+    }
+  ],
+  [
+    {
+      "step": 0,
+      "group_seq": 0,
+      "mode": "local",
+      "plan": [
+        "A:32",
+        "B:6"
+      ],
+      "rows": [
+        "A:32",
+        "B:6"
+      ],
+      "slots": [
+        3,
+        8
+      ],
+      "part": [
+        1320,
+        2060
+      ],
+      "reduced": [
+        1452,
+        2266
+      ],
+      "restored": [
+        1452,
+        2266
+      ],
+      "expected": [
+        1452,
+        2266
+      ]
+    },
+    {
+      "step": 0,
+      "group_seq": 1,
+      "mode": "correct",
+      "plan": [
+        "A:32",
+        "B:6"
+      ],
+      "rows": [
+        "A:32",
+        "B:6"
+      ],
+      "slots": [
+        3,
+        8
+      ],
+      "part": [
+        1320,
+        2060
+      ],
+      "reduced": [
+        1452,
+        2266
+      ],
+      "restored": [
+        1452,
+        2266
+      ],
+      "expected": [
+        1452,
+        2266
+      ]
+    },
+    {
+      "step": 0,
+      "group_seq": 2,
+      "mode": "both",
+      "plan": [
+        "A:32",
+        "B:6"
+      ],
+      "rows": [
+        "B:6",
+        "A:32"
+      ],
+      "slots": [
+        8,
+        3
+      ],
+      "part": [
+        2060,
+        1320
+      ],
+      "reduced": [
+        2266,
+        1452
+      ],
+      "restored": [
+        1452,
+        2266
+      ],
+      "expected": [
+        1452,
+        2266
+      ]
+    },
+    {
+      "step": 1,
+      "group_seq": 3,
+      "mode": "local",
+      "plan": [
+        "B:7",
+        "C:0"
+      ],
+      "rows": [
+        "C:0",
+        "B:7"
+      ],
+      "slots": [
+        0,
+        8
+      ],
+      "part": [
+        3000,
+        2070
+      ],
+      "reduced": [
+        3207,
+        2370
+      ],
+      "restored": [
+        2370,
+        3207
+      ],
+      "expected": [
+        2277,
+        3300
+      ]
+    },
+    {
+      "step": 1,
+      "group_seq": 4,
+      "mode": "correct",
+      "plan": [
+        "B:7",
+        "C:0"
+      ],
+      "rows": [
+        "B:7",
+        "C:0"
+      ],
+      "slots": [
+        8,
+        0
+      ],
+      "part": [
+        2070,
+        3000
+      ],
+      "reduced": [
+        2277,
+        3300
+      ],
+      "restored": [
+        2277,
+        3300
+      ],
+      "expected": [
+        2277,
+        3300
+      ]
+    },
+    {
+      "step": 1,
+      "group_seq": 5,
+      "mode": "both",
+      "plan": [
+        "B:7",
+        "C:0"
+      ],
+      "rows": [
+        "C:0",
+        "B:7"
+      ],
+      "slots": [
+        0,
+        8
+      ],
+      "part": [
+        3000,
+        2070
+      ],
+      "reduced": [
+        3300,
+        2277
+      ],
+      "restored": [
+        2277,
+        3300
+      ],
+      "expected": [
+        2277,
+        3300
+      ]
+    },
+    {
+      "step": 2,
+      "group_seq": 6,
+      "mode": "local",
+      "plan": [
+        "B:8",
+        "C:1"
+      ],
+      "rows": [
+        "B:8",
+        "C:1"
+      ],
+      "slots": [
+        8,
+        0
+      ],
+      "part": [
+        2080,
+        3010
+      ],
+      "reduced": [
+        2288,
+        3311
+      ],
+      "restored": [
+        2288,
+        3311
+      ],
+      "expected": [
+        2288,
+        3311
+      ]
+    },
+    {
+      "step": 2,
+      "group_seq": 7,
+      "mode": "correct",
+      "plan": [
+        "B:8",
+        "C:1"
+      ],
+      "rows": [
+        "B:8",
+        "C:1"
+      ],
+      "slots": [
+        8,
+        0
+      ],
+      "part": [
+        2080,
+        3010
+      ],
+      "reduced": [
+        2288,
+        3311
+      ],
+      "restored": [
+        2288,
+        3311
+      ],
+      "expected": [
+        2288,
+        3311
+      ]
+    },
+    {
+      "step": 2,
+      "group_seq": 8,
+      "mode": "both",
+      "plan": [
+        "B:8",
+        "C:1"
+      ],
+      "rows": [
+        "C:1",
+        "B:8"
+      ],
+      "slots": [
+        0,
+        8
+      ],
+      "part": [
+        3010,
+        2080
+      ],
+      "reduced": [
+        3311,
+        2288
+      ],
+      "restored": [
+        2288,
+        3311
+      ],
+      "expected": [
+        2288,
+        3311
+      ]
+    }
+  ]
+]
