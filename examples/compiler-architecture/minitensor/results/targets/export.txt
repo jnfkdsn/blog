@@ -1,0 +1,11 @@
+torch 2.7.1+cpu
+reverse 1 [5, 3] mt_run_v1 == dot_kernel + post_kernel (tensor([[4., 0.],
+        [8., 4.]]), tensor([[  3., -16.],
+        [  7.,   2.]]))
+reverse 2 [5, 3] mt_run_v1 == dot_kernel + post_kernel (tensor([[10.,  0.],
+        [18.,  9.]]), tensor([[  6., -32.],
+        [ 14.,   4.]]))
+linear 1 [5] mt_run_v1 == dot_kernel + post_kernel tensor([[4., 0.],
+        [8., 4.]])
+linear 2 [5] mt_run_v1 == dot_kernel + post_kernel tensor([[10.,  0.],
+        [18.,  9.]])

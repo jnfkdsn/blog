@@ -1,0 +1,7 @@
+write after submit copy safe False mapped safe False
+write after U copy safe True mapped safe False
+write after K copy safe True mapped safe True
+(4, 5, 3) single slot False (17, ('U0', 'U1', 'D0', 'D1'), ('K0', 'K1'), {'U0': (0, 4), 'U1': (4, 8), 'K0': (4, 9), 'D0': (9, 12), 'K1': (9, 14), 'D1': (14, 17)})
+(4, 5, 3) single slot True (24, ('U0', 'D0', 'U1', 'D1'), ('K0', 'K1'), {'U0': (0, 4), 'K0': (4, 9), 'D0': (9, 12), 'U1': (12, 16), 'K1': (16, 21), 'D1': (21, 24)})
+(8, 2, 5) single slot False (26, ('U0', 'U1', 'D0', 'D1'), ('K0', 'K1'), {'U0': (0, 8), 'U1': (8, 16), 'K0': (8, 10), 'D0': (16, 21), 'K1': (16, 18), 'D1': (21, 26)})
+(8, 2, 5) single slot True (30, ('U0', 'D0', 'U1', 'D1'), ('K0', 'K1'), {'U0': (0, 8), 'K0': (8, 10), 'D0': (10, 15), 'U1': (15, 23), 'K1': (23, 25), 'D1': (25, 30)})

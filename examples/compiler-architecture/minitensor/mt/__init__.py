@@ -95,13 +95,14 @@ def attach(source, library):
 
 
 def compile(fn, *, inputs=None, output, tool=ROOT/"runs/build/mt-opt", target="cpu", opt="off"):
-    if target != "cpu":
-        raise ValueError("only the CPU backend is available")
     if isinstance(fn, Function):
         fn = trace(fn, inputs)
     elif not isinstance(fn, Source) or inputs is not None:
         raise TypeError("provide a traced source or @mt.function with input specs")
     output = Path(output)
+    if target != "cpu":
+        from targets.build import deploy
+        return deploy(fn, output, tool, target, opt)
     with TemporaryDirectory() as tmp:
         path = Path(tmp) / "entry.mlir"
         path.write_text(fn.program.mlir)

@@ -40,6 +40,12 @@ description: 从部署条件推导系统分工，在 PyTorch、TVM、JAX 和 MLI
 
 [版本实验](../../../../examples/compiler-architecture/versions/README.md)可以重放选择、等待和撤销，再用 PyTorch 检查实际能接受的批量。最后试着[为受限部署环境安排一次更新](./versions/practice.md)。
 
+## 让另一台设备接管计算
+
+第 23 章先辨认[后端能掌握哪些决定](./targets/boundaries.md)，沿元素地址推导[矩阵库的参数](./targets/library.md)。第 24 章把移动计入分区，用[一次最小割](./targets/mincut.md)处理多个读者共用的副本。第 25 章让库与自己生成的内核[在同一条流上执行](./targets/dispatch.md)。第 26 章再拆开串行次序，查明[什么时候可以覆盖输入](./targets/overwrite.md)，以及[两次请求最快何时结束](./targets/schedule.md)。
+
+[异构实验](../../../../examples/compiler-architecture/targets/README.md)可以先用标准库重建选择与调度，再对照设备实调。也可以直接尝试[为共享输入设计异构方案](./targets/practice.md)。
+
 ## 动手构造一套编译器
 
 [MiniTensor 综合工程](../../../../examples/compiler-architecture/minitensor/README.md)有自己的语言、解释器和交付接口。第一阶段从一份 MLIR 张量图生成可独立装载的 CPU 共享库。可以先用 Python 跑标量解释，再[从 SSA 追到原生入口](../../../../examples/compiler-architecture/minitensor/LOWERING.md)，最后尝试[排查一份有缺陷的降低实现](../../../../examples/compiler-architecture/minitensor/practice/README.md)。
@@ -51,6 +57,8 @@ description: 从部署条件推导系统分工，在 PyTorch、TVM、JAX 和 MLI
 [第四阶段](../../../../examples/compiler-architecture/minitensor/OPTIMIZATION.md)把原图上的使用关系接进融合、权重打包和四列乘法，比较实际循环与工作区申请，再[为共享图增加一种选择](../../../../examples/compiler-architecture/minitensor/practice/OPTIMIZATION.md)。
 
 [第五阶段](../../../../examples/compiler-architecture/minitensor/VERSIONS.md)为线性层和逐行中心化交付可独立启动的 CPU 程序。让旧请求在乘法后暂停，观察权重更新、库退役和恢复执行。可以[独立改变一项版本决策](../../../../examples/compiler-architecture/minitensor/practice/VERSIONS.md)。
+
+[第六阶段](../../../../examples/compiler-architecture/minitensor/TARGETS.md)把同一张图编成全 CPU、混合和全 GPU 三种实现。跟踪一次多返回请求和两次延迟下载的提交，再尝试[独立接入一个后端](../../../../examples/compiler-architecture/minitensor/practice/TARGETS.md)。
 
 ## 阅读目录
 
@@ -226,5 +234,37 @@ description: 从部署条件推导系统分工，在 PyTorch、TVM、JAX 和 MLI
 - [第 22 章 · 3　并发编译、验证与版本发布](./versions/publication.md)　在编译尚未结束时切换参数，比较运行时传参和冻结权重，追踪同时缺失和迟到的编译结果。
 - [第 22 章 · 4　请求一致性、版本退役与最后一次使用](./versions/retire.md)　区分请求取得快照、停止新分派、最后一次访问与实际回收，证明一次跨更新的调用仍对应同一代参数。
 - [第 22 章 · 5　独立实践　为一次在线更新重新证明服务范围](./versions/practice.md)　为会卸载专用库、同时保留旧请求的服务设计版本切换，并用不同的请求历史检验自己的主张。
+
+### 多目标后端与异构执行
+
+
+<!-- chapter 23 直接降低、外部库与子图委托 -->
+
+- [第 23 章 · 1　后端的接入位置与编译器的控制范围](./targets/boundaries.md)　让同一层分别由编译器生成、调用矩阵库、交给子图执行器，沿乘积 C 查出谁有权决定它的去留。
+- [第 23 章 · 2　行主序矩阵怎样调用列主序乘法库](./targets/library.md)　从元素地址推出交换操作数、交换输出尺寸及三个主维步长，再判断什么样的视图仍能沿用这次调用。
+- [第 23 章 · 3　后端能力、数值约定与区域接口](./targets/capability.md)　从图上的使用关系导出接口，再用两个不同的数值要求筛选候选，区分证据不足与实际算错。
+- [第 23 章 · 4　从能力查询到发射、装载与失效诊断](./targets/query.md)　把候选的成立条件写进执行计划，区分未命中、构建失败、装载失败和提交后的错误。
+
+<!-- chapter 24 异构分区与数据移动 -->
+
+- [第 24 章 · 1　异构分区中的值、位置与副本](./targets/locations.md)　把一条数据依赖展开成版本、格式、位置和就绪条件。沿三个方案确定传输清单，特别追踪被交付的乘积。
+- [第 24 章 · 2　数据移动、返回集合与端到端代价](./targets/traffic.md)　按真实副本统计启动次数和字节，推导传输开销抵消局部加速的条件，再把已驻留的权重带回模型。
+- [第 24 章 · 3　共享分支的传输复用与局部最优](./targets/shared.md)　两条分支各自留在 CPU 更快，合起来却应一起交给设备。写出一次共享上传的费用，检验逐边计价的偏差。
+- [第 24 章 · 4　二元放置的最小割与共享传输](./targets/mincut.md)　把计算费用和有方向的传输写成割容量，用辅助结点实现多个读者只付一次，再说明哪些限制会破坏这个模型。
+
+<!-- chapter 25 设备代码与宿主程序的分工 -->
+
+- [第 25 章 · 1　共同的循环表示与两条目标路径](./targets/paths.md)　从相同的并行迭代空间生成本地目标文件和设备内核，标出两条路径共用了哪些决定，又分别改变了什么。
+- [第 25 章 · 2　线程映射、尾部保护与内核抽取](./targets/mapping.md)　证明十个有效元素恰有十个写者，沿一个多余线程从并行循环追到 PTX 分支，再看外部值怎样进入内核。
+- [第 25 章 · 3　模块装载、内核参数与宿主调用约定](./targets/abi.md)　两条目标路径看起来都传三个指针，沿着第一个地址追到实际内容，说明形状、步长与启动尺寸由谁保证。
+- [第 25 章 · 4　从库调用到设备结果的执行证据](./targets/dispatch.md)　把 cuBLAS 与生成内核接到同一条流上，沿一项非方阵结果核对传输、启动、完成事件和独立数值参照。
+
+<!-- chapter 26 异步执行与资源回收 -->
+
+- [第 26 章 · 1　从串行调用恢复异步依赖图](./targets/dependencies.md)　删去不必要的全序，补上由存储复用产生的边。用已完成的事件集合重新表述顺序执行的不变量。
+- [第 26 章 · 2　复制、映射与输入缓冲区的最后一次读取](./targets/overwrite.md)　在上传前后和内核运行中分别检查主机覆写，把等待条件落实到真正被读的物理区间。
+- [第 26 章 · 3　关键路径下界、资源约束与可行调度](./targets/schedule.md)　用两次请求分别求依赖下界、资源下界与可达到的完成时间，观察多留一个工作槽能换回多少并行机会。
+- [第 26 章 · 4　完成通知、异步回收与失败后的资源寿命](./targets/lifetime.md)　区分能读、读完、可交付与可回收，沿一次先交付后到请求的执行处理共享权重和失败。
+- [第 26 章 · 5　独立实践　为共享输入设计一份可执行的异构方案](./targets/practice.md)　给一台只能暂存少量矩阵的设备分配两条分支，交代复制、映射、输出所有权和中途失败的恢复范围。
 
 <!-- /chapters -->

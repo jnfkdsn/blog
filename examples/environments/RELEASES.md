@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-30 异构执行与 MiniTensor 多目标编译
+
+放置与等待关系从 Python 3.10+ 标准库开始。设备路径用 LLVM/MLIR 20.1.8、NVPTX、CUDA 12.4，参考设备为 RTX 4060 Laptop GPU。正课接入 cuBLAS，MiniTensor 直接启动两个生成内核，另用 PyTorch 2.7.1 CPU 导出。首次装载和实际重叠未计时。
+
 ## 2026-12-30 动态形状与 MiniTensor 独立部署
 
 时间线和版本模型用 Python 3.10+，导出与批量对照复用 PyTorch 2.7.1+cpu。第五阶段新增 `mt.rows.1` 部署格式，静态内核仍用 `mt_run_v1`。重建同版 `mt-opt` 和 CPU 宿主，再用动态装载器、线程库与 C++ 运行库独立调用。部署包不含按需编译器。

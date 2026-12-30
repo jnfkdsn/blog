@@ -1,0 +1,5 @@
+(2, 3, 5) Y cpu scores [('cpu', 50), ('split', 158.75), ('cuda', 189.375)] {}
+(9, 3, 5) Y cuda scores [('cuda', 218.6875), ('cpu', 225), ('split', 290.0)] {}
+(9, 3, 5) CY cpu scores [('cpu', 225), ('cuda', 261.9375), ('split', 290.0)] {}
+(8, 257, 32) YC split scores [('split', 66112.0), ('cpu', 66304)] {'cuda': 'ordered device dot restricted to K<=256'}
+(1, 1, 1) YY cpu scores [('cpu', 3), ('split', 122.0), ('cuda', 177.3125)] {}

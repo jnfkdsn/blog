@@ -2222,26 +2222,47 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-compiler-architecture-6" class="outline-topic"><span>多目标后端与异构执行</span><a href="#course-compiler-architecture">回到课首 ↑</a></p>
 
 <details id="chapter-compiler-architecture-23" class="outline-chapter" data-keys="多后端、后端扩展">
-<summary><span>23</span><strong>直接降低、外部库与子图委托</strong><small>规划中</small></summary>
+<summary><span>23</span><strong>直接降低、外部库与子图委托</strong><small>正文</small></summary>
 <p class="chapter-points">三种接入点的责任范围 · 后端能力与可接受的语义 · 目标接管后谁掌握调度和工作区 · 能力查询、发射及不支持时的诊断</p>
+
+- 正文　[后端的接入位置与编译器的控制范围](../../book/courses/compiler-architecture/targets/boundaries.md)
+- 正文　[行主序矩阵怎样调用列主序乘法库](../../book/courses/compiler-architecture/targets/library.md)
+- 正文　[后端能力、数值约定与区域接口](../../book/courses/compiler-architecture/targets/capability.md)
+- 正文　[从能力查询到发射、装载与失效诊断](../../book/courses/compiler-architecture/targets/query.md)
 
 </details>
 
 <details id="chapter-compiler-architecture-24" class="outline-chapter" data-keys="异构分区">
-<summary><span>24</span><strong>异构分区与数据移动</strong><small>规划中</small></summary>
+<summary><span>24</span><strong>异构分区与数据移动</strong><small>正文</small></summary>
 <p class="chapter-points">在共享值的每条边上标出位置与格式 · 计算跨设备复制和回传次数 · 一个局部加速却使整图变慢的分区 · 把边界代价带回实现选择</p>
+
+- 正文　[异构分区中的值、位置与副本](../../book/courses/compiler-architecture/targets/locations.md)
+- 正文　[数据移动、返回集合与端到端代价](../../book/courses/compiler-architecture/targets/traffic.md)
+- 正文　[共享分支的传输复用与局部最优](../../book/courses/compiler-architecture/targets/shared.md)
+- 正文　[二元放置的最小割与共享传输](../../book/courses/compiler-architecture/targets/mincut.md)
 
 </details>
 
 <details id="chapter-compiler-architecture-25" class="outline-chapter" data-keys="">
-<summary><span>25</span><strong>设备代码与宿主程序的分工</strong><small>规划中</small></summary>
+<summary><span>25</span><strong>设备代码与宿主程序的分工</strong><small>正文</small></summary>
 <p class="chapter-points">从相同计算分出 CPU 和 GPU 路径 · 线程映射、尾部保护与内核抽取 · 模块、启动参数和目标特性 · 由实际调用核对设备执行</p>
+
+- 正文　[共同的循环表示与两条目标路径](../../book/courses/compiler-architecture/targets/paths.md)
+- 正文　[线程映射、尾部保护与内核抽取](../../book/courses/compiler-architecture/targets/mapping.md)
+- 正文　[模块装载、内核参数与宿主调用约定](../../book/courses/compiler-architecture/targets/abi.md)
+- 正文　[从库调用到设备结果的执行证据](../../book/courses/compiler-architecture/targets/dispatch.md)
 
 </details>
 
 <details id="chapter-compiler-architecture-26" class="outline-chapter" data-keys="">
-<summary><span>26</span><strong>异步执行与资源回收</strong><small>规划中</small></summary>
+<summary><span>26</span><strong>异步执行与资源回收</strong><small>正文</small></summary>
 <p class="chapter-points">从同步程序恢复真实依赖 · 就绪、读完、释放与结果可见 · 由关键路径下界到可行调度 · 多请求与设备错误时的资源寿命</p>
+
+- 正文　[从串行调用恢复异步依赖图](../../book/courses/compiler-architecture/targets/dependencies.md)
+- 正文　[复制、映射与输入缓冲区的最后一次读取](../../book/courses/compiler-architecture/targets/overwrite.md)
+- 正文　[关键路径下界、资源约束与可行调度](../../book/courses/compiler-architecture/targets/schedule.md)
+- 正文　[完成通知、异步回收与失败后的资源寿命](../../book/courses/compiler-architecture/targets/lifetime.md)
+- 正文　[独立实践　为共享输入设计一份可执行的异构方案](../../book/courses/compiler-architecture/targets/practice.md)
 
 </details>
 

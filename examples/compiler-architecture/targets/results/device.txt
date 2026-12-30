@@ -1,0 +1,6 @@
+NVIDIA GeForce RTX 4060 Laptop GPU sm_89
+cuBLAS 120405 GemmEx N,N (5,2,3) ld=(5,3,5) W before X
+row 0  C 28 0 -15 9 -6  Y 28 1 0 12 0
+row 1  C -48 1 11 -5 5  Y 0 2 13 0 9
+17 x (GemmEx, post_kernel 2x8, C and Y downloads, completion event)
+170 products and 170 outputs agree with CPU, _mlir_ciface_post called 17 times

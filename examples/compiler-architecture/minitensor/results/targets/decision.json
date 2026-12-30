@@ -1,0 +1,59 @@
+{
+  "requested": "cuda",
+  "selected": "cuda",
+  "plans": [
+    {
+      "route": "cpu",
+      "dot": "cpu",
+      "post": "cpu",
+      "upload": [],
+      "download": [],
+      "wire_bytes": 0,
+      "device_bytes": 0,
+      "compute": 50,
+      "transfer": 0,
+      "score": 50
+    },
+    {
+      "route": "split",
+      "dot": "cpu",
+      "post": "cuda",
+      "upload": [
+        "C",
+        "b"
+      ],
+      "download": [
+        "Y"
+      ],
+      "wire_bytes": 100,
+      "device_bytes": 100,
+      "compute": 56.5,
+      "transfer": 102.25,
+      "score": 158.75
+    },
+    {
+      "route": "cuda",
+      "dot": "cuda",
+      "post": "cuda",
+      "upload": [
+        "X",
+        "W",
+        "b"
+      ],
+      "download": [
+        "Y",
+        "C"
+      ],
+      "wire_bytes": 184,
+      "device_bytes": 184,
+      "compute": 52.375,
+      "transfer": 171.5,
+      "score": 223.875
+    }
+  ],
+  "refused": {},
+  "results": [
+    "C",
+    "Y"
+  ]
+}

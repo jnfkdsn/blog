@@ -1,0 +1,27 @@
+classic CPU fallback and static refusals OK
+target=cpu mt_run_v1 ([[9.0, 10.0, 0.0, -21.0, 13.0], [-9.0, 22.0, 9.0, -15.0, 16.0]], [[7.0, 9.0, 0.0, 0.0, 15.0], [0.0, 21.0, 9.0, 0.0, 18.0]])
+
+case 2 3 5 CY auto
+selected cpu
+route cpu requests=1
+call _mlir_ciface_dot
+call _mlir_ciface_post
+
+case 9 3 5 Y auto
+selected cpu
+route cpu requests=1
+call _mlir_ciface_dot
+call _mlir_ciface_post
+
+case 9 3 5 CY auto
+selected cpu
+route cpu requests=1
+call _mlir_ciface_dot
+call _mlir_ciface_post
+
+case 8 257 32 YC auto
+selected cpu
+route cpu requests=1
+call _mlir_ciface_dot
+call _mlir_ciface_post
+all requested paths matched their call trace and ordered_f32

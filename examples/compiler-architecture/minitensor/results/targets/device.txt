@@ -1,0 +1,180 @@
+classic CPU fallback and static refusals OK
+target=cpu mt_run_v1 ([[9.0, 10.0, 0.0, -21.0, 13.0], [-9.0, 22.0, 9.0, -15.0, 16.0]], [[7.0, 9.0, 0.0, 0.0, 15.0], [0.0, 21.0, 9.0, 0.0, 18.0]])
+
+case 2 3 5 CY auto
+selected cpu
+route cpu requests=1
+call _mlir_ciface_dot
+call _mlir_ciface_post
+returned ([[9.0, 10.0, 0.0, -21.0, 13.0], [-9.0, 22.0, 9.0, -15.0, 16.0]], [[7.0, 9.0, 0.0, 0.0, 15.0], [0.0, 21.0, 9.0, 0.0, 18.0]])
+separate rounding, subnormal and NaN OK
+selected cpu
+route cpu requests=2
+call _mlir_ciface_dot
+call _mlir_ciface_post
+call _mlir_ciface_dot
+call _mlir_ciface_post
+
+case 9 3 5 Y auto
+selected cuda
+unavailable before submission -> cpu
+route cpu requests=1
+call _mlir_ciface_dot
+call _mlir_ciface_post
+selected cuda
+route cuda requests=1
+device NVIDIA GeForce RTX 4060 Laptop GPU sm_89
+load dot_kernel
+load post_kernel
+H2D W 60
+H2D b 20
+H2D X0 108
+launch dot_kernel 0 grid=9 block=8
+launch post_kernel 0 grid=9 block=8
+D2H Y0 180
+visible 0
+released device=548 wire=368
+after submit drained
+released device=548 wire=188
+error injected stop after submission
+child exited 2
+
+case 9 3 5 CY auto
+selected cpu
+route cpu requests=1
+call _mlir_ciface_dot
+call _mlir_ciface_post
+
+case 8 257 32 YC auto
+selected split
+unavailable before submission -> cpu
+route cpu requests=1
+call _mlir_ciface_dot
+call _mlir_ciface_post
+selected split
+route split requests=1
+device NVIDIA GeForce RTX 4060 Laptop GPU sm_89
+load post_kernel
+call _mlir_ciface_dot
+H2D b 128
+H2D C0 1024
+launch post_kernel 0 grid=8 block=32
+D2H Y0 1024
+visible 0
+released device=2176 wire=2176
+
+case 2 3 5 Y split
+selected split
+route split requests=1
+device NVIDIA GeForce RTX 4060 Laptop GPU sm_89
+load post_kernel
+call _mlir_ciface_dot
+H2D b 20
+H2D C0 40
+launch post_kernel 0 grid=2 block=8
+D2H Y0 40
+visible 0
+released device=100 wire=100
+returned ([[7.0, 9.0, 0.0, 0.0, 15.0], [0.0, 21.0, 9.0, 0.0, 18.0]],)
+
+case 2 3 5 CY split
+selected split
+route split requests=1
+device NVIDIA GeForce RTX 4060 Laptop GPU sm_89
+load post_kernel
+call _mlir_ciface_dot
+H2D b 20
+H2D C0 40
+launch post_kernel 0 grid=2 block=8
+D2H Y0 40
+visible 0
+released device=100 wire=100
+returned ([[9.0, 10.0, 0.0, -21.0, 13.0], [-9.0, 22.0, 9.0, -15.0, 16.0]], [[7.0, 9.0, 0.0, 0.0, 15.0], [0.0, 21.0, 9.0, 0.0, 18.0]])
+separate rounding, subnormal and NaN OK
+selected split
+route split requests=2
+device NVIDIA GeForce RTX 4060 Laptop GPU sm_89
+load post_kernel
+call _mlir_ciface_dot
+call _mlir_ciface_dot
+H2D b 20
+H2D C0 40
+launch post_kernel 0 grid=2 block=8
+H2D C1 40
+launch post_kernel 1 grid=2 block=8
+D2H Y1 40
+visible 1 holding=0
+D2H Y0 40
+visible 0
+released device=180 wire=180
+
+case 2 3 5 Y cuda
+selected cuda
+route cuda requests=1
+device NVIDIA GeForce RTX 4060 Laptop GPU sm_89
+load dot_kernel
+load post_kernel
+H2D W 60
+H2D b 20
+H2D X0 24
+launch dot_kernel 0 grid=2 block=8
+launch post_kernel 0 grid=2 block=8
+D2H Y0 40
+visible 0
+released device=184 wire=144
+returned ([[7.0, 9.0, 0.0, 0.0, 15.0], [0.0, 21.0, 9.0, 0.0, 18.0]],)
+
+case 2 3 5 CY cuda
+selected cuda
+route cuda requests=1
+device NVIDIA GeForce RTX 4060 Laptop GPU sm_89
+load dot_kernel
+load post_kernel
+H2D W 60
+H2D b 20
+H2D X0 24
+launch dot_kernel 0 grid=2 block=8
+launch post_kernel 0 grid=2 block=8
+D2H Y0 40
+D2H C0 40
+visible 0
+released device=184 wire=184
+returned ([[9.0, 10.0, 0.0, -21.0, 13.0], [-9.0, 22.0, 9.0, -15.0, 16.0]], [[7.0, 9.0, 0.0, 0.0, 15.0], [0.0, 21.0, 9.0, 0.0, 18.0]])
+separate rounding, subnormal and NaN OK
+selected cuda
+route cuda requests=2
+device NVIDIA GeForce RTX 4060 Laptop GPU sm_89
+load dot_kernel
+load post_kernel
+H2D W 60
+H2D b 20
+H2D X0 24
+launch dot_kernel 0 grid=2 block=8
+launch post_kernel 0 grid=2 block=8
+H2D X1 24
+launch dot_kernel 1 grid=2 block=8
+launch post_kernel 1 grid=2 block=8
+D2H Y1 40
+D2H C1 40
+visible 1 holding=0
+D2H Y0 40
+D2H C0 40
+visible 0
+released device=288 wire=288
+
+case 1 1 1 YCC cuda
+selected cuda
+route cuda requests=1
+device NVIDIA GeForce RTX 4060 Laptop GPU sm_89
+load dot_kernel
+load post_kernel
+H2D W 4
+H2D b 4
+H2D X0 4
+launch dot_kernel 0 grid=1 block=8
+launch post_kernel 0 grid=1 block=8
+D2H Y0 4
+D2H C0 4
+visible 0
+released device=20 wire=20
+all requested paths matched their call trace and ordered_f32

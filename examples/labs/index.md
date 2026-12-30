@@ -116,6 +116,13 @@ cd examples/compiler-architecture/versions
 python3 study.py
 ```
 
+[异构分区、设备调用与异步调度](../compiler-architecture/targets/README.md)先重算分区与资源限制，再对照真实库、设备内核和返回记录。
+
+```sh
+cd examples/compiler-architecture/targets
+python3 placement.py
+```
+
 [下载架构课实验包](https://jnfkdsn.github.io/blog/examples/labs/architecture.zip)
 
 <a id="minitensor"></a>
@@ -136,6 +143,8 @@ python3 check.py
 [第四阶段的优化与调度](../compiler-architecture/minitensor/OPTIMIZATION.md)用 `python3 schedules.py` 比较原图和选中实现所需的临时空间。编译后核实分配，再尝试[增加一种优化选择](../compiler-architecture/minitensor/practice/OPTIMIZATION.md)。
 
 [第五阶段的动态批量与部署](../compiler-architecture/minitensor/VERSIONS.md)用同一组内核运行直接调用和顺序计划，检查参数更新时旧请求的结果。可以再做[独立版本实践](../compiler-architecture/minitensor/practice/VERSIONS.md)。
+
+[第六阶段的多目标编译](../compiler-architecture/minitensor/TARGETS.md)比较全 CPU、混合与全 GPU 调用，延迟一份下载，再[独立接入新实现](../compiler-architecture/minitensor/practice/TARGETS.md)。
 
 [下载 MiniTensor 综合工程](https://jnfkdsn.github.io/blog/examples/labs/minitensor.zip)
 

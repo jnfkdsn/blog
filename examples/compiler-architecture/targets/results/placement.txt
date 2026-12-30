@@ -1,0 +1,19 @@
+outputs Y W host
+CPU - - 0 28.0
+split Cb Y 100 33.0
+GPU XWb Y 144 25.4
+outputs Y W on both
+CPU - - 0 28.0
+split Cb Y 100 33.0
+GPU Xb Y 84 17.4
+outputs C,Y W host
+CPU - - 0 28.0
+split Cb Y 100 33.0
+GPU XWb YC 184 31.4
+outputs C,Y W on both
+CPU - - 0 28.0
+split Cb Y 100 33.0
+GPU Xb YC 124 23.4
+shared copy ([(17, (0, 0)), (20, (0, 1)), (18, (1, 0)), (15, (1, 1))], (15, {'P': 1, 'Q': 1}))
+charge per edge ([(17, (0, 0)), (20, (0, 1)), (18, (1, 0)), (21, (1, 1))], (17, {'P': 0, 'Q': 0}))
+625 movable producer comparisons OK
