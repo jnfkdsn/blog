@@ -177,4 +177,109 @@ D2H Y0 4
 D2H C0 4
 visible 0
 released device=20 wire=20
+
+case 8 3 5 Y auto
+selected cpu
+route cpu requests=1
+call _mlir_ciface_dot
+call _mlir_ciface_post
+selected cpu
+route cpu requests=1
+call _mlir_ciface_dot
+call _mlir_ciface_post
+selected cpu
+route cpu requests=2
+call _mlir_ciface_dot
+call _mlir_ciface_post
+call _mlir_ciface_dot
+call _mlir_ciface_post
+same two results, bias change refused
+
+case 8 3 5 Y split
+selected split
+route split requests=1
+device NVIDIA GeForce RTX 4060 Laptop GPU sm_89
+load post_kernel
+call _mlir_ciface_dot
+H2D b 20
+H2D C0 160
+launch post_kernel 0 grid=8 block=8
+D2H Y0 160
+visible 0
+released device=340 wire=340
+selected split
+route split requests=1
+device NVIDIA GeForce RTX 4060 Laptop GPU sm_89
+load post_kernel
+call _mlir_ciface_dot
+H2D b 20
+H2D C0 160
+launch post_kernel 0 grid=8 block=8
+D2H Y0 160
+visible 0
+released device=340 wire=340
+selected split
+route split requests=2
+device NVIDIA GeForce RTX 4060 Laptop GPU sm_89
+load post_kernel
+call _mlir_ciface_dot
+call _mlir_ciface_dot
+H2D b 20
+H2D C0 160
+launch post_kernel 0 grid=8 block=8
+H2D C1 160
+launch post_kernel 1 grid=8 block=8
+D2H Y1 160
+visible 1 holding=0
+D2H Y0 160
+visible 0
+released device=660 wire=660
+same two results, bias change refused
+
+case 8 3 5 Y cuda
+selected cuda
+route cuda requests=1
+device NVIDIA GeForce RTX 4060 Laptop GPU sm_89
+load dot_kernel
+load post_kernel
+H2D W 60
+H2D b 20
+H2D X0 96
+launch dot_kernel 0 grid=8 block=8
+launch post_kernel 0 grid=8 block=8
+D2H Y0 160
+visible 0
+released device=496 wire=336
+selected cuda
+route cuda requests=1
+device NVIDIA GeForce RTX 4060 Laptop GPU sm_89
+load dot_kernel
+load post_kernel
+H2D W 60
+H2D b 20
+H2D X0 96
+launch dot_kernel 0 grid=8 block=8
+launch post_kernel 0 grid=8 block=8
+D2H Y0 160
+visible 0
+released device=496 wire=336
+selected cuda
+route cuda requests=2
+device NVIDIA GeForce RTX 4060 Laptop GPU sm_89
+load dot_kernel
+load post_kernel
+H2D W 60
+H2D b 20
+H2D X0 96
+launch dot_kernel 0 grid=8 block=8
+launch post_kernel 0 grid=8 block=8
+H2D X1 96
+launch dot_kernel 1 grid=8 block=8
+launch post_kernel 1 grid=8 block=8
+D2H Y1 160
+visible 1 holding=0
+D2H Y0 160
+visible 0
+released device=912 wire=592
+same two results, bias change refused
 all requested paths matched their call trace and ordered_f32

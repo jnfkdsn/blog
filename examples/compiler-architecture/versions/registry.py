@@ -20,12 +20,15 @@ class Use:
     code: Code
     model: Model
 
+    @property
+    def parameters(self):
+        return self.model if self.code.frozen is None else self.code.frozen
+
     def start(self, x):
-        w = self.code.frozen or self.model
-        return x*w.w
+        return x * self.parameters.w
 
     def finish(self, product):
-        return product + self.model.bias
+        return product + self.parameters.bias
 
 
 class Registry:
@@ -86,7 +89,8 @@ def replay(frozen):
     state = r.complete(job)
     if frozen:
         assert state == "obsolete"
-        assert r.complete(r.jobs[r.key]) == "publish"
+        published = r.complete(r.jobs[r.key])
+        assert published == "publish"
     d, hit = r.acquire()
     r.retire()
     print("frozen" if frozen else "late", first, next_request, state, hit,
@@ -95,6 +99,22 @@ def replay(frozen):
           "new", b.finish(b.start(1)), "held", d.finish(d.start(1)))
 
 
+def bias_only(frozen):
+    """Compare normal dispatch with forcing the very same old entry."""
+    r = Registry(frozen)
+    r.acquire()
+    r.complete(r.jobs[r.key])
+    old, _ = r.acquire()  # the specialized version is ready before the update
+    r.update(Model(8, 2, 6))
+    current, reason = r.acquire()
+    forced = Use(old.code, r.model)  # bypass key lookup for this comparison only
+    return reason, current.finish(current.start(1)), forced.finish(forced.start(1))
+
+
 if __name__ == "__main__":
     replay(False)
     replay(True)
+    for frozen in (False, True):
+        reason, normal, forced = bias_only(frozen)
+        print("bias only", "frozen" if frozen else "late", reason,
+              "normal", normal, "force old code", forced)

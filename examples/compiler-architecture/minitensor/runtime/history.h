@@ -5,6 +5,16 @@
 static constexpr Parameters::Weight w7{2,-1, 3,2, -1,4}, w8{4,-1, 3,2, -1,4};
 static constexpr Parameters::Bias b7{1,-1}, b8{10,3};
 
+// view() describes the requested slice. Only its owner knows the capacity.
+static constexpr int maxOffset = 3;
+using Sample = std::array<float, 3*high + maxOffset>;
+
+static MtTensor sampleView(const Sample &input, int offset, int rows) {
+  require(low <= rows && rows <= high && 0 <= offset &&
+          size_t(offset) + 3*rows <= input.size(), "test input capacity");
+  return view(input.data()+offset, rows, 3);
+}
+
 static void verify(const Answer &a, MtTensor x, Entry entry,
                    Parameters::Weight w, Parameters::Bias b) {
   // The test data are finite. Separate products and sums, including the
@@ -30,13 +40,13 @@ static void verify(const Answer &a, MtTensor x, Entry entry,
 
 static void check(Service &s) {
   s.publish(7,w7,b7);
-  alignas(16) float input[25];
-  for (int i=0; i<25; ++i) input[i] = (i*7 % 11 - 4)*.25f;
+  alignas(16) Sample input;
+  for (int i=0; i<int(input.size()); ++i) input[i] = (i*7 % 11 - 4)*.25f;
   int calls = 0;
   for (int m=low; m<=high; ++m)
-    for (int offset=0; offset<4; ++offset)
+    for (int offset=0; offset<=maxOffset; ++offset)
       for (Entry entry : {Entry::Linear, Entry::Center}) {
-        auto x = view(input+offset,m,3);
+        auto x = sampleView(input,offset,m);
         auto a = s.call(entry, false, x), b = s.call(entry, true, x);
         verify(a, x, entry, w7,b7);
         verify(b, x, entry, w7,b7);
@@ -50,7 +60,7 @@ static void check(Service &s) {
         if (!a.mu.empty()) require(a.mu.front() != 1234, "shared mean");
         calls += 2;
       }
-  auto bad = view(input,2,3);
+  auto bad = sampleView(input,0,2);
   int rejected = 0;
   for (int i=0; i<6; ++i) {
     auto x = bad;
@@ -75,12 +85,12 @@ static void check(Service &s) {
 // Pause *inside* a real old request after its first product. The second
 // thread must be able to publish, rebind and retire before the first returns.
 static void history(Service &s) {
-  alignas(16) float input[25] = {1,0,0};
-  for (int i=3; i<25; ++i) input[i] = (i%7)-2;
+  alignas(16) Sample input = {1,0,0};
+  for (int i=3; i<int(input.size()); ++i) input[i] = (i%7)-2;
   const bool four = s.hasFour();
   s.publish(7,w7,b7);
   auto perform = [&](bool plan, int m, int shift, Pause pause = {}) {
-    auto x = view(input+shift,m,3);
+    auto x = sampleView(input,shift,m);
     auto a = s.call(Entry::Linear,plan,x,pause);
     bool old = a.generation == 7;
     verify(a,x,Entry::Linear,old ? w7 : w8,old ? b7 : b8);

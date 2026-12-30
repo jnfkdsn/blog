@@ -3,3 +3,6 @@
 (9, 3, 5) CY cpu scores [('cpu', 225), ('cuda', 261.9375), ('split', 290.0)] {}
 (8, 257, 32) YC split scores [('split', 66112.0), ('cpu', 66304)] {'cuda': 'ordered device dot restricted to K<=256'}
 (1, 1, 1) YY cpu scores [('cpu', 3), ('split', 122.0), ('cuda', 177.3125)] {}
+8 3 5 Y cpu single 200 separate 400 saved 0 paired 400
+8 3 5 Y cuda single 214.5 separate 429.0 saved 69.0 paired 360.0
+8 3 5 Y split single 271.25 separate 542.5 saved 33.25 paired 509.25

@@ -49,6 +49,11 @@ def query(r, target):
     return None
 
 
+def transfer_cost(nbytes):
+    """One explicit copy, including its fixed launch charge."""
+    return 32 + nbytes/16
+
+
 def schedule(r, target):
     reason = query(r, target)
     if reason:
@@ -61,7 +66,7 @@ def schedule(r, target):
     # This model charges a single cold request, never overlapping work.
     dot = r.m*r.n*r.k
     post = r.m*r.n
-    wire = sum(32 + sizes[x]/16 for x in up+down)
+    wire = sum(transfer_cost(sizes[x]) for x in up+down)
     work = (24 + dot/16 if gpu else dot) + (
         24 + post/4 if target != "cpu" else 2*post)
     return dict(route=target, dot="cuda" if gpu else "cpu",

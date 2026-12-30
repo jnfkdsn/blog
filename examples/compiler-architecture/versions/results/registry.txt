@@ -2,3 +2,5 @@ late build pending publish hit code 1 builds 1
 old 3 mixed 12 new 14 held 14
 frozen build build obsolete hit code 2 builds 2
 old 3 mixed 12 new 14 held 14
+bias only late hit normal 8 force old code 8
+bias only frozen build normal 8 force old code 3

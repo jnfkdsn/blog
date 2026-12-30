@@ -1,7 +1,7 @@
 import itertools
 import unittest
 
-from registry import Registry, Model
+from registry import Registry, Model, bias_only
 from study import bind, classify, compact, simulate
 
 
@@ -44,6 +44,10 @@ class Versions(unittest.TestCase):
         self.assertEqual(r.complete(old), "obsolete")
         self.assertEqual(r.complete(new, valid=False), "invalid")
         self.assertEqual(r.acquire()[1], "budget")
+
+    def test_bias_only(self):
+        self.assertEqual(bias_only(False), ("hit", 8, 8))
+        self.assertEqual(bias_only(True), ("build", 8, 3))
 
     def test_histories(self):
         # First request has taken a reference. Permute the update, a new

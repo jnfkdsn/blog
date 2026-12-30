@@ -4,7 +4,7 @@ from pathlib import Path
 
 import mt
 from reference.scalar import compare, interpret
-from targets.partition import Region, Unsupported, candidates, recognize, schedule
+from targets.partition import Region, Unsupported, candidates, recognize, schedule, transfer_cost
 
 
 def layer(m,k,n,order):
@@ -32,6 +32,24 @@ def reject(exception, reason, fn):
     raise AssertionError(f"accepted {reason}")
 
 
+def pair_costs():
+    """Reprice the same plans offline for two inputs with identical W and b."""
+    r = recognize(layer(8,3,5,"Y").program.graph)
+    sizes = r.sizes()
+    plans, _ = candidates(r)
+    paired = {}
+    for p in plans:
+        common = [x for x in p["upload"] if x in ("W","b")]
+        saved = sum(transfer_cost(sizes[x]) for x in common)
+        single = p["score"]
+        total = 2*single - saved
+        paired[p["route"]] = total
+        print("8 3 5 Y", p["route"], "single", single, "separate", 2*single,
+              "saved", saved, "paired", total)
+    assert plans[0]["route"] == "cpu"
+    assert paired == {"cpu":400, "split":509.25, "cuda":360}
+
+
 def static():
     for m,k,n,order,best in [(2,3,5,"Y","cpu"), (9,3,5,"Y","cuda"), (9,3,5,"CY","cpu"),
                              (8,257,32,"YC","split"),(1,1,1,"YY","cpu")]:
@@ -54,6 +72,7 @@ def static():
         assert not isinstance(e,Unsupported)
     else:
         raise AssertionError("accepted inconsistent shapes")
+    pair_costs()
 
 
 def verify_log(region, route, log, count):
@@ -93,6 +112,27 @@ def check(bundle, batch, route, **kwargs):
     for out,args in zip(values,batch,strict=True):
         compare(bundle.graph,out,interpret(bundle.graph,args))
     return values,log
+
+
+def pair_calls(build):
+    """The selector still prices a cold request. Force each other route to observe it."""
+    first = inputs(8,3,5)
+    x,w,b = first
+    second = ([[v+1 for v in row] for row in x], w, b)
+    changed = (second[0], w, [v+1 for v in b])
+    for target, route in [("auto","cpu"), ("split","split"), ("cuda","cuda")]:
+        bundle = build(8,3,5,"Y",target)
+        print("\ncase 8 3 5 Y",target)
+        singles = []
+        for request in [first,second]:
+            values, log = check(bundle,[request],route)
+            singles.extend(values)
+            print(log,end="")
+        pair, log = check(bundle,[first,second],route)
+        print(log,end="")
+        assert pair == singles and pair[0] != pair[1]
+        reject(ValueError,"different snapshots",lambda:bundle.invoke([first,changed]))
+        print("same two results, bias change refused")
 
 
 def integration(root,tool,gpu):
@@ -168,6 +208,8 @@ def integration(root,tool,gpu):
             msg = reject(RuntimeError,"injected stop",lambda:bundle.invoke([data],stop=True))
             assert "drained\nreleased" in msg and "route cpu" not in msg
             print("after submit",msg.split("block=")[-1].split("\n",1)[1])
+    if gpu:
+        pair_calls(build)
     print("all requested paths matched their call trace and ordered_f32")
 
 
