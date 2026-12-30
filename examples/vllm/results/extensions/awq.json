@@ -1,0 +1,202 @@
+{
+  "overrides": 112,
+  "empty": [
+    877604352,
+    877604352
+  ],
+  "filled": [
+    877604352,
+    879177216
+  ],
+  "before": {
+    "qweight": [
+      [
+        1024,
+        512
+      ],
+      "torch.int32"
+    ],
+    "qzeros": [
+      [
+        8,
+        512
+      ],
+      "torch.int32"
+    ],
+    "scales": [
+      [
+        8,
+        4096
+      ],
+      "torch.float16"
+    ]
+  },
+  "processed": [
+    565100032,
+    879177216
+  ],
+  "ready": [
+    667916288,
+    677708800
+  ],
+  "seconds": 10.06072513901745,
+  "params": 540098560,
+  "choice": "auto_awq",
+  "after": {
+    "qweight": [
+      [
+        1024,
+        512
+      ],
+      "torch.int32"
+    ],
+    "qzeros": [
+      [
+        8,
+        512
+      ],
+      "torch.int32"
+    ],
+    "scales": [
+      [
+        8,
+        4096
+      ],
+      "torch.float16"
+    ]
+  },
+  "method": "AutoAWQLinearMethod",
+  "kernel": "NoneType",
+  "triton": false,
+  "sm": [
+    8,
+    9
+  ],
+  "first_ms": 85.49696500995196,
+  "first": [
+    3270
+  ],
+  "requests_ms": [
+    508.1332759873476,
+    409.2579270072747,
+    349.82518100878224,
+    330.81788901472464,
+    350.2866239869036,
+    392.2013230039738,
+    398.6160400090739,
+    405.4959930072073,
+    379.9258930084761
+  ],
+  "half": {
+    "x": {
+      "peak": 0.0,
+      "rel": 0.0
+    },
+    "y": {
+      "peak": 0.2265625,
+      "rel": 0.06195909157395363
+    },
+    "logits": {
+      "peak": 4.4375,
+      "rel": 0.2377593070268631
+    }
+  },
+  "math": {
+    "peak": 0.0019021034240722656,
+    "rel": 0.00027405557921156287
+  },
+  "timing": {
+    "1": {
+      "us": [
+        56.13247871398926,
+        43.228158950805664,
+        59.412479400634766,
+        54.80959892272949,
+        54.27199840545654,
+        56.97535991668701,
+        52.81792163848877,
+        61.56288146972656,
+        61.011199951171875
+      ],
+      "median_us": 56.13247871398926,
+      "kernels": [
+        "void vllm::awq::gemm_forward_4bit_cuda_m16nXk32<128>(int, int, __half*, int*, __half*, int*, int, int, int, __half*)",
+        "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<c10::Half, at::native::func_wrapper_t<c10::Half, at::native::sum_functor<c10::Half, float, c10::Half>::operator()(at::TensorIterator&)::{lambda(float, float)#1}"
+      ],
+      "error": {
+        "peak": 0.00116729736328125,
+        "rel": 0.0002448374580126256
+      }
+    },
+    "32": {
+      "us": [
+        66.8012809753418,
+        64.45824146270752,
+        65.5187177658081,
+        65.81183910369873,
+        67.09248065948486,
+        69.18335914611816,
+        63.92320156097412,
+        66.3865613937378,
+        68.04800033569336
+      ],
+      "median_us": 66.3865613937378,
+      "kernels": [
+        "void vllm::awq::gemm_forward_4bit_cuda_m16nXk32<128>(int, int, __half*, int*, __half*, int*, int, int, int, __half*)",
+        "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<c10::Half, at::native::func_wrapper_t<c10::Half, at::native::sum_functor<c10::Half, float, c10::Half>::operator()(at::TensorIterator&)::{lambda(float, float)#1}"
+      ],
+      "error": {
+        "peak": 0.0019016265869140625,
+        "rel": 0.00027424722793512046
+      }
+    },
+    "255": {
+      "us": [
+        382.12608337402344,
+        387.71839141845703,
+        393.8035202026367,
+        392.98816680908203,
+        392.34622955322266,
+        392.4710464477539,
+        392.6969528198242,
+        393.9449691772461,
+        392.6252746582031
+      ],
+      "median_us": 392.6252746582031,
+      "kernels": [
+        "void vllm::awq::gemm_forward_4bit_cuda_m16nXk32<128>(int, int, __half*, int*, __half*, int*, int, int, int, __half*)",
+        "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<c10::Half, at::native::func_wrapper_t<c10::Half, at::native::sum_functor<c10::Half, float, c10::Half>::operator()(at::TensorIterator&)::{lambda(float, float)#1}"
+      ],
+      "error": {
+        "peak": 0.0019016265869140625,
+        "rel": 0.00027399786631576717
+      }
+    },
+    "256": {
+      "us": [
+        213.86560440063477,
+        212.74240493774414,
+        140.5337619781494,
+        128.50687980651855,
+        126.89599990844727,
+        142.37183570861816,
+        145.30816078186035,
+        143.62560272216797,
+        142.39680290222168
+      ],
+      "median_us": 142.39680290222168,
+      "kernels": [
+        "vllm::awq::dequantize_weights(int*, __half*, int*, __half*, int)",
+        "Memset (Device)",
+        "ampere_fp16_s1688gemm_fp16_128x128_ldg8_f2f_stages_32x1_nn"
+      ],
+      "error": {
+        "peak": 0.0020046234130859375,
+        "rel": 0.0002839483495336026
+      }
+    }
+  },
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "torch": "2.14.0+cu130",
+  "version": "0.36.0"
+}

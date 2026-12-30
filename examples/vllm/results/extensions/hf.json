@@ -1,0 +1,20 @@
+{
+  "ids": [
+    785,
+    1850,
+    1616,
+    311,
+    3960,
+    264,
+    501,
+    15473,
+    4128,
+    374,
+    311
+  ],
+  "layers": 28,
+  "implementation": "eager",
+  "dtype": "torch.bfloat16",
+  "transformers": "5.27.1",
+  "winner": 6588
+}

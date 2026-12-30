@@ -1,0 +1,7 @@
+{
+  "error": "ValueError",
+  "message": "Following weights were not initialized from checkpoint: {'model.layers.0.self_attn.qkv_proj.weight.k'}",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "torch": "2.14.0+cu130",
+  "version": "0.36.0"
+}

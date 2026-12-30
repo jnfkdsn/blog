@@ -1,6 +1,6 @@
 # vLLM 推理引擎与编译实现
 
-第 1–4 章跟踪一次生成如何经过引擎，第 5–9 章追踪每批输入与 KV 页的分配、共享和回收，第 10–15 章进入 Model Runner V2，复查 Qwen3 的模型前向、采样和批次差异。第 16–19 章沿同批请求复原提前提交、撤销、迟到结果与引擎失败。第 20–25 章打开编译与 CUDA Graph，追踪程序复用、数值和执行期状态。第 26–27 章换用 Qwen3.5-2B，研究混合模型的页池和前缀恢复。第 28–30 章回到 Qwen3-1.7B，验证语法掩码、投机解码与停止后的历史。第 31–32 章检验一项图分派修改，复查性能和服务回归。以下命令在 `examples/vllm` 下运行。可以先读留存记录，再决定是否需要安装 vLLM。
+第 1–4 章跟踪一次生成如何经过引擎，第 5–9 章追踪每批输入与 KV 页的分配、共享和回收，第 10–15 章进入 Model Runner V2，复查 Qwen3 的模型前向、采样和批次差异。第 16–19 章沿同批请求复原提前提交、撤销、迟到结果与引擎失败。第 20–25 章打开编译与 CUDA Graph，追踪程序复用、数值和执行期状态。第 26–27 章换用 Qwen3.5-2B，研究混合模型的页池和前缀恢复。第 28–30 章回到 Qwen3-1.7B，验证语法掩码、投机解码与停止后的历史。第 31–32 章检验一项图分派修改，复查性能和服务回归。第 33–37 章实际接入外部权重，运行嵌入、重排、图文、适配器与四位模型。以下命令在 `examples/vllm` 下运行。可以先读留存记录，再决定是否需要安装 vLLM。
 
 ## 第 1–4 章，在 CPU 上检查请求与交付
 
@@ -239,6 +239,26 @@ python3 regression/read.py 32
 - `time`、`paired` 和 `load` 使用无跟踪条件。`timeline` 另取带 Profiler 的一次跟踪，单位微秒。`pressure` 为分配与调度事件，`snapshot` 为分配器快照统计，`resumed` 单独记录抢占后的命中。`probe-ag` 与 `pressure-guard-total-partial` 是另外两次分派跟踪，`probe-scores` 为第 54 批的整行分数比较。`diverge` 在相同前缀重放时保留最大的五个原始分数。
 - `edge-71`、`edge-83`、`edge-97` 来自三个独立进程，后缀是顺序随机种子。先看 `paths` 证实执行规格，再复算每次启动内的配对差、四分位数和两个先后次序。每组报告 24 对，不将同进程的 24 次重复当作 24 次启动。
 - `stream`、`repeat` 是两轮实际计时。`frames` 包含相对发起时刻的纳秒数、编号列表、文本和结束原因。`delay_ns` 为相对预定到达的偏移。`audit` 与 `routes` 是开启核心记录的独立运行，避免用它们测服务时延。
+
+## 第 33–37 章，从文件格式到运行中的模型
+
+```bash
+python3 extensions/read.py 33
+python3 extensions/read.py 34
+python3 extensions/read.py 35
+python3 extensions/read.py 36
+python3 extensions/read.py 37
+```
+
+Python 3.10 以上，使用标准库，`all` 连读本专题。保持断言开启。结果在 `results/extensions`，按采集顺序读比按文件名查更方便。
+
+- 33　`prepare` 与 `transfer` 给文件条目、字节和单层复制。`hf` 是独立 CPU 参照的输入与设置。`native、packed、wrong` 各有对 CPU 和对相同设备原生模型的 33 处误差，`missing` 留下缺片诊断。`rel` 的分母用参照张量二范数，`peak` 在误差表中是最大绝对差，在顶层是就绪时查询到的设备分配峰值。文件不含中间层张量。
+- 34　`embed、mean、score` 中 `frames` 按前向次序保存真实词元、起点、末行、完成标记。`uid` 按首次进入执行批的顺序分配。`split.index` 从输入文本恢复原始次序。`values` 保留混批接口返回的全部向量或分数。`solo` 是每条与独算的最大分量差。额外的长文本只在 `embed` 里。
+- 35　`vision` 中的 `plans` 是调度器实际检查编码预算的记录，`chunks` 是执行端各段，`axes` 只保留观测位置。`pre` 记录预处理查询和命中增量。`enc` 记录真实视觉计算。`tail` 与 `full_tail` 用同一份输入，`cold_tail` 在相同位置更换了另一个编号。`tv` 是末行分布总变差距离。
+- 36　`lora` 与 `lora_graph` 的 `keys、lengths、hit、outputs` 按提交次序。各步的 `slots、head、tokens` 按执行次序。`gpu` 是权重槽，`cpu` 是已注册编号。`match` 逐步对照相同提示与适配器的即时独算 logits，`rounds` 是各行对应的生成轮次，从 0 开始。`other` 在存在对照时故意把基础和 22 的同长度独算参照交换。第二个进程另记真实重放编号。两个进程的请求槽和替换顺序可以不同。
+- 37　`pack4` 记录四位码、零点和步长。`half、marlin、awq` 中，`empty、filled、processed、ready` 各为当前与峰值分配字节。装载阶段从 `empty` 重置，后面预热会重新计数。`timing` 给独立层的每次平均微秒与另采的设备符号，`requests_ms` 给完整单请求的计时样本。`marlin.bad` 是组长不合法时的建层错误。
+
+复算程序针对留存配置，独立计算分段、归属、内积、码值与资源量，并交叉检查实测事件。它可以发现记录间的不一致。需要改变模型、重建隐藏状态、检验实际层调用时，请重新采集。
 
 ## 在本机重新采集（可选）
 
@@ -581,3 +601,43 @@ done
 可以用 `python3 regression/arrivals.py --seed "$SEED" > my-plan.json` 在策略定型后生成一份新的合成负载。`SEED` 自选一个没有使用过的整数，保留实际生成的文件供各条件共用。生成器默认八组，每组包括同源的两条提示、一条独立短提示和一条跨预填充分块的长提示。是否出现命中、具体怎样合批还要看执行记录。
 
 `stream` 或 `routes` 可加 `--plan my-plan.json`。采用留存记录中 `plan` 的数组结构，`case` 取不重复的简短 ASCII 名称，`kind` 为分组，`at` 为相对预定到达毫秒，`ids` 为有效的合成提示编号，`n` 为生成上限。总长不超过 1024。不要在记录中保存个人数据。`--stream` 仅按本文的示例目标计数，新问题请自行选择准则。
+
+### 第 33–37 章的模型扩展
+
+仍从 `examples/vllm` 运行。使用上方的固定环境，图文输入还需 Pillow 和 NumPy，权重读写用 safetensors。各项独立启动，单卡顺序运行。第 33 章使用 CPU 上的 Transformers 与 GPU BF16 两套实现，第 37 章切换为 FP16 激活。实验在 WSL 的 RTX 4060 Laptop GPU 上完成，未改动 vLLM 安装文件。
+
+准备所选章节的本地模型目录，变量均指向快照内带 `config.json` 的目录。运行时关闭联网取权重，下载可在另一台机器完成。
+
+| 变量 | 固定版本 | 章节 |
+|---|---|---|
+| `Q6` | [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B/tree/c1899de289a04d12100db370d81485cdf75e47ca) | 33、36、37 |
+| `EMB` | [Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/tree/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3) | 34 |
+| `RANK` | [Qwen3-Reranker-0.6B](https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/tree/e61197ed45024b0ed8a2d74b80b4d909f1255473) | 34 |
+| `MM` | [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B/tree/2fc06364715b967f1860aea9cf38778875588b17) | 35 |
+
+保留原始的 `model.safetensors`、分词器和配置。嵌入和重排保留池化相关子目录，图文保留 `preprocessor_config.json`。设 `TEMPLATE` 指向 vLLM 源码里的[重排模板](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/examples/pooling/score/template/qwen3_reranker.jinja)。不使用普通聊天模板替代它。
+
+```bash
+export PYTHONPATH="$PWD/extensions${PYTHONPATH:+:$PYTHONPATH}"
+export OMP_NUM_THREADS=2
+DATA="$PWD/runs/extensions"
+python -B extensions/port.py prepare "$Q6" --root "$DATA"
+python -B extensions/copy_rows.py "$Q6" --root "$DATA"
+for kind in hf native packed wrong missing; do
+    python -B extensions/port.py "$kind" "$Q6" --root "$DATA" || break
+done
+python -B extensions/pooling.py embed "$EMB" --root "$DATA"
+python -B extensions/pooling.py mean "$EMB" --root "$DATA"
+python -B extensions/pooling.py score "$RANK" --template "$TEMPLATE" --root "$DATA"
+python -B extensions/vision.py "$MM" --root "$DATA"
+python -B extensions/adapters.py lora "$Q6" --root "$DATA"
+python -B extensions/adapters.py lora_graph "$Q6" --root "$DATA"
+for kind in pack4 half marlin awq; do
+    python -B extensions/lowbit.py "$kind" "$Q6" --root "$DATA" || break
+done
+python -B extensions/read.py all --root "$DATA"
+```
+
+使用新目录。转换会写出约 1.50 GB 的分组文件和 0.85 GB 的四位文件，另留中间量、三组局部适配器和编译缓存。程序拒绝覆盖已有的记录或转换目录。第 33 章在 `native` 中先保存原生中间量，随后在其他进程读取，不能调换顺序。`missing` 预期拒绝缺片，程序检查原因。第 36 章使用固定种子的测试增量，只修改第一层 Q。先运行 `lora` 留下独算参照 `solo.pt`，再在同一结果目录启动 `lora_graph`。后者在主干重放之后读取词表分数，不在捕获的层内挂钩。
+
+第 37 章的 `pack4` 只做范围量化并写成 AWQ 布局，没有使用校准集。`marlin` 记录本机自动选择，`awq` 在该进程内显式替换方法作控制。真实内核名依赖设备和构建，需要 PyTorch Profiler 能记录 CUDA 活动。各组微秒数和等待时间都保留了原始样本。本程序不要求你的机器得到同样的时间。若版本、模型、前缀策略、调度次序或内核选择不同，先对照各文件的实际记录再解释章内断言。

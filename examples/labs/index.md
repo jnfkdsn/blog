@@ -355,6 +355,8 @@ python3 check.py
 
 第 31–32 章用 `python3 regression/read.py 31` 从[分派修复](../../docs/book/courses/vllm/regression/history.md)追到[同名重试](../../docs/book/courses/vllm/regression/reuse.md)。`python3 regression/read.py 32` 对照[计时与设备提交](../../docs/book/courses/vllm/regression/timeline.md)、[显存与准入](../../docs/book/courses/vllm/regression/pressure.md)和[流式交付](../../docs/book/courses/vllm/regression/service.md)。[独立实践八](../../docs/book/courses/vllm/regression/practice.md)自行选择一项引擎改动和未见负载。
 
+第 33–37 章在 `examples/vllm` 运行 `python3 extensions/read.py all`，从[装载与错序](../../docs/book/courses/vllm/extensions/compare.md)走到[分块打分](../../docs/book/courses/vllm/extensions/cursor.md)、[图片特征与前缀](../../docs/book/courses/vllm/extensions/caches.md)、[适配器切换](../../docs/book/courses/vllm/extensions/resident.md)和[四位权重验证](../../docs/book/courses/vllm/extensions/fidelity.md)。[独立实践九](../../docs/book/courses/vllm/extensions/practice.md)为一项新模型扩展设计验收。
+
 有单卡环境时，按包内说明安装 vLLM 0.36.0，用自己的合成提示采集。下载包包含程序和事件记录，不含模型权重。
 
 [下载vLLM 推理引擎与编译实现实验包](https://jnfkdsn.github.io/blog/examples/labs/vllm.zip)

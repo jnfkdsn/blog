@@ -8840,32 +8840,59 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <p id="topic-vllm-9" class="outline-topic"><span>模型接入、池化、多模态与参数适配</span><a href="#course-vllm">回到课首 ↑</a></p>
 
 <details id="chapter-vllm-33" class="outline-chapter" data-keys="">
-<summary><span>33</span><strong>接入新模型与验证权重装载</strong><small>规划中</small></summary>
+<summary><span>33</span><strong>接入新模型与验证权重装载</strong><small>正文</small></summary>
 <p class="chapter-points">外部注册与模型接口 · 参数命名、融合与切片 · 大模型分片读取、冷启动时间与峰值内存 · 从首层到整模型的参照</p>
+
+- 正文　[把一种新的权重格式接入 vLLM](../../book/courses/vllm/extensions/register.md)
+- 正文　[分组权重怎样还原成融合 QKV 投影](../../book/courses/vllm/extensions/heads.md)
+- 正文　[用逐层对照定位漏装和等形状错装](../../book/courses/vllm/extensions/compare.md)
+- 正文　[权重分成两个文件，启动时会少占一半显存吗](../../book/courses/vllm/extensions/startup.md)
 
 </details>
 
 <details id="chapter-vllm-34" class="outline-chapter" data-keys="">
-<summary><span>34</span><strong>嵌入与打分请求怎样完成</strong><small>规划中</small></summary>
+<summary><span>34</span><strong>嵌入与打分请求怎样完成</strong><small>正文</small></summary>
 <p class="chapter-points">任务路由与 Pooling 参数 · 需要保留的隐藏行 · 嵌入向量、打分与返回类型 · 哪些生成状态可以省去</p>
+
+- 正文　[嵌入、重排和生成怎样共用模型执行器](../../book/courses/vllm/extensions/pooling.md)
+- 正文　[池化的末行索引与请求完成条件](../../book/courses/vllm/extensions/cursor.md)
+- 正文　[末行池化和均值池化怎样改变检索向量](../../book/courses/vllm/extensions/vectors.md)
+- 正文　[把 yes 和 no 的词表投影化成一个打分头](../../book/courses/vllm/extensions/rerank.md)
 
 </details>
 
 <details id="chapter-vllm-35" class="outline-chapter" data-keys="">
-<summary><span>35</span><strong>多模态占位、编码预算与特征缓存</strong><small>规划中</small></summary>
+<summary><span>35</span><strong>多模态占位、编码预算与特征缓存</strong><small>正文</small></summary>
 <p class="chapter-points">图像或音频处理后的序列 · 预处理缓存和编码器调度 · 占位、特征拼接与位置 · 编码结果复用与前缀命中</p>
+
+- 正文　[一张图片怎样进入调度器的两份预算](../../book/courses/vllm/extensions/media.md)
+- 正文　[分块预填充怎样取出图片的后半段特征](../../book/courses/vllm/extensions/window.md)
+- 正文　[同为 64 行的图片，为什么后续文本的位置不同](../../book/courses/vllm/extensions/axes.md)
+- 正文　[图片预处理、编码结果和模型前缀各能复用什么](../../book/courses/vllm/extensions/caches.md)
 
 </details>
 
 <details id="chapter-vllm-36" class="outline-chapter" data-keys="">
-<summary><span>36</span><strong>多 LoRA 混批与适配器切换</strong><small>规划中</small></summary>
+<summary><span>36</span><strong>多 LoRA 混批与适配器切换</strong><small>正文</small></summary>
 <p class="chapter-points">注册、装载和活动集合 · 批内槽表到层计算 · 适配器对图分派的影响 · 相同提示下的缓存隔离</p>
+
+- 正文　[只给 Q 投影加 LoRA，哪些结果应该改变](../../book/courses/vllm/extensions/delta.md)
+- 正文　[混批时每一行怎样选中自己的适配器](../../book/courses/vllm/extensions/mapping.md)
+- 正文　[适配器换出 GPU 以后，原来的前缀还能用吗](../../book/courses/vllm/extensions/resident.md)
+- 正文　[CUDA Graph 按适配器数量分派，为什么不同权重能重放同一张图](../../book/courses/vllm/extensions/graphs.md)
 
 </details>
 
 <details id="chapter-vllm-37" class="outline-chapter" data-keys="">
-<summary><span>37</span><strong>量化 checkpoint 与内核实现选择</strong><small>规划中</small></summary>
+<summary><span>37</span><strong>量化 checkpoint 与内核实现选择</strong><small>正文</small></summary>
 <p class="chapter-points">权重格式与尺度 · 加载后的重排和额外空间 · 设备支持条件与内核调用 · 不兼容配置的处理</p>
+
+- 正文　[从一个 32 位整数还原八个四位权重](../../book/courses/vllm/extensions/bits.md)
+- 正文　[从 AWQ 文件布局到 Marlin 内核布局](../../book/courses/vllm/extensions/repack.md)
+- 正文　[配置写着 AWQ，实际执行的是哪个内核](../../book/courses/vllm/extensions/kernel.md)
+- 正文　[量化让首选词元改变，怎样区分精度损失与实现错误](../../book/courses/vllm/extensions/fidelity.md)
+- 正文　[四位权重省下的显存与实际请求耗时](../../book/courses/vllm/extensions/cost.md)
+- 阶段实践九　[给一份新模型做接入验收](../../book/courses/vllm/extensions/practice.md)
 
 </details>
 
