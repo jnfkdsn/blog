@@ -1,8 +1,8 @@
-# 分布式推理系统 · 两进程生成与多进程通信
+# 分布式推理系统 · 从两进程生成到四进程持续解码
 
-[第 1–10 章](https://jnfkdsn.github.io/blog/book/courses/distributed-inference/) · [前两个专题实验包](https://jnfkdsn.github.io/blog/examples/labs/distributed-inference.zip)
+[第 1–15 章](https://jnfkdsn.github.io/blog/book/courses/distributed-inference/) · [前三个专题实验包](https://jnfkdsn.github.io/blog/examples/labs/distributed-inference.zip)
 
-解压后进入 `examples/distributed-inference`。第 6–10 章可以直接从[通信实验](#从输入字节到等待时间)开始。所有采集都写到新的输出目录，已有目录不会被覆盖。保留 Python 的断言检查。随包只有程序和可读记录，没有模型、个人输入、二进制张量或本地环境。
+解压后进入 `examples/distributed-inference`。第 6–10 章可以直接从[通信实验](#从输入字节到等待时间)开始，第 11–15 章见[多批次的持续解码](#多批次的持续解码)。所有采集都写到新的输出目录，已有目录不会被覆盖。保留 Python 的断言检查。随包只有程序和可读记录，没有模型、个人输入、二进制张量或本地环境。
 
 ## 回读一条真实续写
 
@@ -164,3 +164,57 @@ python3 collectives/intervals.py trace-src
 ```
 
 `intervals.py` 校验固定文件的 SHA-256，统计秩 0 可观察到的本地事件和区间。`sample` 中每行为相对起点、终点、类别与流号，时间单位微秒。`same_stream_detail` 的每一对记录按端点、矩阵乘排列，每条给出相对起止时刻、上下文、流号和关联编号。它们没有给出远端事件，也没有关闭重叠的对照运行。
+
+## 多批次的持续解码
+
+第 11–15 章仍在 `examples/distributed-inference` 目录下运行。只需标准库就能查看随包的 CPU 记录和时间模型。
+
+```bash
+python3 decode/read.py
+python3 decode/schedule.py --chains 3
+```
+
+`decode/read.py` 检查 `results` 下的双进程协议、两层小模型、Qwen3 的四进程记录及同一模型换组后的结果。这里的 `results` 位于 `decode` 下。先跟着 B 从 8886 读到 11864、646。每对方括号是一个 TP 组从零开始、左闭右开的调用区间。`seq` 是正常分支，`repair_seq` 是故障后补算的分支。`dense_tv` 逐行列出正常分支与独算的 TV。`row_sum_error` 比较故障当轮两行残差的 FP32 总和，`stage_bytes` 只计常驻权重和运行结束时的 KV。`comparisons` 中的 `key` 和 `value` 只看后级第一层**本轮新增**的向量。`first` 是本轮和正常前向比较时首次不等的记录，`peak` 是该记录的最大绝对分量差。全词表 TV 及逐层误差在采集时计算，重新计算要运行下方的四进程实验。
+
+`decode/schedule.py` 给出三项资源和一条固定延迟的返回路径，`--chains` 可设为 1–8。每条独立链按就绪时刻继续，另有手工构造的部分接受、成对延迟分布、每级预算和两机切口。该程序的时间、八卡拓扑、页池和草稿分支均为给定条件下的推算。
+
+### 用两个进程对照三种通信分工
+
+按[CPU 环境](#运行两个-cpu-进程)安装 PyTorch 2.14.0+cpu。小实验不需要权重。以下程序要求 Linux 本机回环、独立进程和可写目录。每次指定新的 `--out` 目录，保留断言。
+
+```bash
+python decode/protocols.py --out runs/pair
+python3 decode/read.py runs/pair
+```
+
+- 让五个有效位置占八行。分行归约、归一化与池化之后，用未填充的五行核对。请求 C 横跨两个分片。
+- 在两个请求、八个编号上分别跑局部前二、一个均匀数的分片抽样、目标对数概率、按请求交换完整词表。固定内部坐标，不用统计频率代替概率推导。
+- 一侧没有本地请求，仍然收两行并送回。桶大小只是两侧按相同规则算出的假设规格，实际使用变长交换。回读时用标准库重算五行的归一化与池化，检查两侧行数、采样分布、专家返回值及到达记录。最后的四次阻塞归约单独计时，睡眠只为制造先后，同机单调时钟的数值每次都会变化。
+
+### 用四个进程执行完整前向
+
+```bash
+python decode/pipeline.py --out runs/pipe
+python3 decode/read.py runs/pipe/result.json
+python decode/pipeline.py --layout striped --out runs/other
+```
+
+默认两层模型，前一级为 0、1，后一级为 2、3。`striped` 改成 0、2 和 1、3。每一级内部轮流做分行归约与归一化后的收集，级间只传本片残差和共同表头。两批分别发送后才等待本轮反馈。A 的结果被丢弃，B 继续，C 加入，另一批 D、E 不变。`peak_pending` 统计持有的反馈操作数，包含已完成但还没有收尾的操作。两名首级进程各自保有一份相同的逻辑交付记录，不对外发送。
+
+若要换成 28 层 Qwen3，先准备[同一固定权重和额外依赖](#运行完整的-qwen3-06b)。选用能容纳四个 PyTorch 工作进程和后续单进程独算的主机，本次在 15 GiB 内存的 Linux 环境运行。每个 Qwen3 输出目录另有约 38 MiB 的张量记录。
+
+```bash
+python decode/pipeline.py --model "$MODEL" --out runs/full
+python decode/pipeline.py --model "$MODEL" --layout striped --out runs/full-other
+python3 decode/read.py runs/full/result.json
+```
+
+`pipeline.py` 的 `initial` 指定所有起始编号，A 沿用最初 27 项提示，再拼上四个已生成编号和两个指定输入。B 取提示的前七项。预填充先处理 A 的 32 项和 B 的 6 项，随后的两个微批各有两行。`plan` 从第 10 章读取甲批的三轮计划。每次运行包含三条分支。
+
+1. `clean` 独立生成。采样用全局最高分及并列时最小编号。
+2. `swap` 在第 1 轮甲批最后一次前级归约前交换一个进程的两行贡献。下一轮固定使用正常路径的词元。这个分支刻意绕过语义行检查，用于研究已发生的错误。
+3. `repair` 注入同样的错误，随后裁掉 B、C 受影响的位置，从合法前缀补算。补算不选词、不交付。两个故障分支只记录实际选择，不把诊断结果当成新的回复。
+
+`stage.py` 承担前向，每次调用只处理给定的一段层。`stage0-0.pt` 等四个文件仅保存在自己的输出目录。进程退出后 `audit.py` 才读取它们，逐层拼接、核对各级进度与反馈，在 12 个输入位置上各自与单进程独算比较。`independent` 分别报告最大 logit 绝对差、最大 TV、逐行隐藏向量和当次追加 KV 的最大相对二范数误差。两种布局都通过同一套独算检查。精确相等的故障对照和阈值针对这里的 CPU、输入与实现，不能直接移用到其他精度或非确定性内核。
+
+权重、同机进程和消息内容是真实执行。没有模拟 CUDA Graph 重放、NCCL 网络耗时、远端服务、迁移和多机吞吐。

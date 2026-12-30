@@ -103,12 +103,18 @@ def validate(f):
     return "equal"
 
 
-def load(path, rank, cut):
+def load(path, rank, cut, *, layers=None):
     """Read the local part of each real weight. Convert BF16 -> FP32 after slicing."""
     c = QWEN if path else SMALL
     weights = {}
 
     def take(name, dims, axis, value):
+        if (
+            layers is not None
+            and name.startswith("layers.")
+            and int(name.split(".")[1]) not in layers
+        ):
+            return
         shape = list(dims)
         if axis is not None:
             lo, hi = interval(shape[axis], rank, cut if ".mlp." in name else None)

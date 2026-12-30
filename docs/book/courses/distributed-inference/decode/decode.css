@@ -1,0 +1,13 @@
+@import "../collectives/collectives.css";
+.di .track {display:flex; position:relative; align-items:stretch; margin:6px 0 14px; min-height:28px; border-radius:5px; background:var(--line); overflow:hidden}
+.di .track > span {min-width:0; display:grid; place-items:center; background:var(--accent); color:var(--vp-c-bg); font-weight:600; border-right:1px solid var(--vp-c-bg); font-size:13px}
+.di .track > span.other {background:var(--warm)}
+.di .track > span.idle {background:transparent; color:var(--vp-c-text-2)}
+.di .legend {color:var(--vp-c-text-2); font-size:13px; margin:12px 0 4px}
+.di .tally {display:flex; justify-content:space-between; gap:4px 12px; flex-wrap:wrap; margin:6px 0; align-items:baseline}
+.di .readout strong {color:var(--accent)}
+.di .state+.state {margin-top:7px}
+.di .ticks {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;text-align:center;font-size:14px}
+.di .ticks span {border-radius:4px;border:1px solid var(--line);padding:6px 0}
+.di .ticks .active {border-color:var(--accent)}
+.di .ticks .bad {border-color:var(--warm)}

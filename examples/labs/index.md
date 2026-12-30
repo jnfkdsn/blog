@@ -391,6 +391,8 @@ python3 check.py
 
 从第 6 章起，用 `python3 collectives/read.py` 回读[四进程环形归约](../../docs/book/courses/distributed-inference/collectives/ring.md)、[单卡重叠计时](../../docs/book/courses/distributed-inference/collectives/overlap.md)和[两组调用次序](../../docs/book/courses/distributed-inference/collectives/deadline.md)。用 `python collectives/experiment.py all --out runs/exchange` 在本机回环上运行通信实验。
 
+从第 11 章起，用 `python3 decode/read.py` 检查[两级流水的真实反馈](../../docs/book/courses/distributed-inference/decode/stages.md)和[错误历史的下一轮读取](../../docs/book/courses/distributed-inference/decode/contamination.md)。`python3 decode/schedule.py` 复算时间与容量，`python decode/pipeline.py --out runs/pipe` 启动四个 CPU 进程执行两层模型。
+
 [下载分布式推理系统实验包](https://jnfkdsn.github.io/blog/examples/labs/distributed-inference.zip)
 
 ## 编译系统与硬件专题
