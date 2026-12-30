@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
+import * as sfc from 'vue/compiler-sfc'
 import { withSidebar } from 'vitepress-sidebar'
 import { readBook, buildDirectory, writeAliases } from '../../scripts/book.mjs'
 import { labRoutes } from '../../scripts/lab-pages.mjs'
@@ -21,9 +22,42 @@ let directory: ReturnType<typeof buildDirectory>
 const docPath = (path: string) => relative(docsDir, path).split(sep).join('/')
 let readingOrder: ReturnType<typeof buildReadingOrder>
 
+// plugin-vue caches every page descriptor, including the template trees
+// for highlighted code and rendered math. Only code generation needs the AST.
+const pageTemplates = new Map<string, sfc.SFCTemplateBlock>()
+const pageCompiler: typeof sfc = {
+  ...sfc,
+  parse(source, options) {
+    const result = sfc.parse(source, options)
+    const { filename, template } = result.descriptor
+    if (filename.endsWith('.md') && template) pageTemplates.set(filename, template)
+    return result
+  },
+}
+
 const vitePressConfig = defineConfig({
   base: '/blog/',
   metaChunk: true,
+  vue: process.env.NODE_ENV === 'production' ? { compiler: pageCompiler } : {},
+  vite: {
+    plugins: [{
+      name: 'release-page-asts',
+      apply: 'build',
+      enforce: 'post',
+      transform(_code, id) {
+        const template = pageTemplates.get(id)
+        if (template) {
+          delete template.ast
+          pageTemplates.delete(id)
+        }
+      },
+      buildEnd() {
+        // SSR must parse fresh templates after the client build.
+        pageTemplates.clear()
+        sfc.parseCache.clear()
+      },
+    }],
+  },
   title: 'AI 系统教材',
   description: '编译器、深度学习系统与计算机体系结构教材',
   lang: 'zh-CN',
