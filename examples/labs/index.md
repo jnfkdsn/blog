@@ -377,6 +377,16 @@ python3 check.py
 
 [下载vLLM 推理引擎与编译实现实验包](https://jnfkdsn.github.io/blog/examples/labs/vllm.zip)
 
+<a id="distributed-inference"></a>
+
+### 分布式推理系统
+
+在 `examples/distributed-inference` 运行 `python3 read.py`，沿[两进程的四次选词](../../docs/book/courses/distributed-inference/replica/feedback.md)核对 Qwen3 每轮的输入和反馈。`python3 read.py heads --layer 0` 检查[首选未变时的缓存错误](../../docs/book/courses/distributed-inference/replica/audit.md)，`python3 capacity.py` 复算[四卡容量](../../docs/book/courses/distributed-inference/replica/choices.md)。
+
+[工程说明](../distributed-inference/README.md)列出可选的 CPU 环境。`python layouts.py` 核对分片、复制与部分和。`python run.py --out runs/first` 在两个进程中生成并与独算比较。小模型无需额外权重，完整模型使用本地 Qwen3-0.6B。
+
+[下载分布式推理系统实验包](https://jnfkdsn.github.io/blog/examples/labs/distributed-inference.zip)
+
 ## 编译系统与硬件专题
 
 <a id="tvm"></a>

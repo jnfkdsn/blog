@@ -50,6 +50,7 @@ import BookIcon from '../.vitepress/theme/BookIcon.vue'
 1. [模型的一次前向](./courses/workloads/decoder/forward.md)　从输入的编号算到输出的分数，看看注意力读了哪些位置。
 2. [从连续生成到并发请求](./infra/paths/requests.md)　引入第二位用户，算一算两条请求各需要多少缓存。
 3. [vLLM 推理引擎与编译实现](./courses/vllm/index.md)　沿一次生成追到执行与交付。也可对照 [nano-vLLM 源码笔记](../notes/inference/nanovllm.md)。
+4. [分布式推理系统](./courses/distributed-inference/index.md)　让两个进程共同执行一份模型，再判断每个副本能放下多少历史。
 
 <div class="direction-links">
 

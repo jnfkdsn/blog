@@ -35,6 +35,7 @@ python3 examples/environments/check.py --profile triton
 | `inference` 推理原理 | `py310` · 回读请求 | 两层模型用 `torch-cpu`，Qwen2.5 用 `hf-qwen`。投影显存用 `torch-gpu`，外部引擎用 `vllm-sync`，Qwen3 连续前向用 `qwen3-gpu`，分页前向用 `pages-gpu` |
 | `inference-optimization` 推理执行 | `py310` · 行表、FX 图、设备时间线、生成程序、重放、内存池、在途执行与部署 | CPU 实验用 PyTorch 2.9.0。第 8–12 章编译与设备实验用 PyTorch 2.9.0+cu126，第 12 章首层测量另用 Transformers 5.5.3 和 SmolLM2-360M。第 17–20 章的 GPU 程序沿用 Qwen3、vLLM 环境，图文与递推另用 Transformers 5.8.1 和 Qwen3.5-0.8B。第 21–24 章沿用 Qwen3-1.7B、vLLM 0.11.2 和 PyTorch 2.9.0，第 21 章可另用 TensorRT 10.13.3.9。第 13–16 章另用 FlashInfer 0.5.2、vLLM 0.11.2 分派器与 CUDA Toolkit 12.4。[两轮模型复采](https://github.com/jnfkdsn/blog/blob/main/examples/inference-optimization/README.md)用 `pages-gpu`、推理原理包和 Qwen3-1.7B。采集时间线另需 Nsight Systems |
 | `vllm` 引擎源码 | `py310` · 复查输入行、显存预算、请求编号和交付 | 重新采集见[工程说明](../vllm/README.md)，`vllm-engine` 独立使用 vLLM 0.36.0、PyTorch 2.14.0+cu130 和 Qwen3-1.7B |
+| `distributed-inference` 分布式推理 | `py310` · 双进程轨迹、故障对照和容量推算 | [两进程实验](../distributed-inference/README.md)用 `replica-cpu`。完整模型另加 `replica-qwen`，本机回环通信，无需 GPU。 |
 | `inference-kernels` 推理算子 | `py310` · 回读时间线 | 按[算子实验](#kernel-options)选 `kernels-gpu`、`cuda`、`lm-hf581`、`vllm-sync`、`pages-gpu` 或 `kernels-fla` |
 | `inference-rows` 混批取行 | `py310` · 标准库 | 接回参考工程时再选择模型 |
 | `tvm` 张量编译 | `tvm` · TVM 0.20.0 和 LLVM 14 | 第 2 章加入 `torch-cpu`，第 6、7 章还需要本机 C++ 工具链 |

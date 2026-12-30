@@ -244,6 +244,7 @@ def main():
         "inference": ["已知 8 KV 7", "选出 13"],
         "inference-optimization": ["第 1 轮 AB", "64 对", "第 2 轮 CA", "A[16]", "23 对"],
         "vllm": ["核心新增 [6602]", "前端累计 [6602, 11]"],
+        "distributed-inference": ["Qwen3-0.6B normal prompt 27", "n 28 choice/ref 3538 3538", "n 30 choice/ref 264 264"],
         "inference-kernels": ["flash_fwd_splitkv_combine_kernel", "changed 686 of 7680"],
         "inference-rows": ["three ", "cache ", "boundary ", "no-start "],
         "hardware": ["y[3] before / after early overwrite = 16 24"],

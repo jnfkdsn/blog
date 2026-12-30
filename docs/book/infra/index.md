@@ -65,5 +65,6 @@ MoE 从[一次 Top-k 选择](../courses/inference-kernels/moe/routes.md)出发�
 - **想拆开一层网络**　从[一次前向](../courses/workloads/decoder/forward.md)追踪一行输入。再看[旋转位置嵌入](../courses/language-models/transformer/position.md)怎样改变注意力打分，以及 [RMSNorm](../courses/language-models/transformer/residual.md)怎样调整残差流。
 - **想看机器如何执行**　读 [GPU 的执行与存储](../../notes/hardware/gpu/index.md)，再看[分块注意力](../../notes/kernels/algorithms/flash_attention.md)如何减少中间结果的搬运。
 - **想追踪引擎**　从 [vLLM 的请求与执行](../courses/vllm/index.md)追到[流式返回与断连](../courses/vllm/entry/http.md)，也可对照 [nano-vLLM 源码笔记](../../notes/inference/nanovllm.md)。要研究实现选择，可以接着看[编译后的程序如何复用](../compiler/paths/shapes.md)。
+- **想把模型分给多张卡**　从[分布式推理系统](../courses/distributed-inference/index.md)理解张量分片，用两个 CPU 进程[执行 Qwen3](../courses/distributed-inference/replica/feedback.md)，再算[四张卡能接下哪些请求](../courses/distributed-inference/replica/choices.md)。
 
 [课程与学习路线](./curriculum.md)介绍从基础到训练、推理、强化学习和平台的安排。研究引擎时可以按问题选读 [vLLM、SGLang 或 DeepInfer 的课程规划](./curriculum.md#推理与服务)。目前可读的教材章节见[课程索引](../courses/index.md)。

@@ -397,6 +397,12 @@
     "command": "python3 trace.py",
     "expect": "从同一层注意力找出一次 40 块的启动，再看每四条请求怎样分成 40 块计算和 8 块合并。两种分组的输出有 686 个分量不同。"
   },
+  "distributed-inference": {
+    "title": "分布式推理系统",
+    "include": ["distributed-inference"],
+    "command": "python3 read.py",
+    "expect": "双进程从 27 项提示开始，连续选出 576、3538、702、264。固定前缀后四轮与独算的最高分编号一致。"
+  },
   "vllm": {
     "title": "vLLM 推理引擎与编译实现",
     "include": ["vllm"],

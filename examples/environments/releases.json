@@ -16,6 +16,7 @@
     "inference": ["py310", "torch-cpu", "hf-qwen", "torch-gpu", "vllm-sync", "qwen3-gpu", "pages-gpu"],
     "inference-optimization": ["py310", "pages-gpu"],
     "vllm": ["py310", "vllm-engine"],
+    "distributed-inference": ["py310", "replica-cpu", "replica-qwen"],
     "inference-kernels": ["py310", "kernels-gpu", "cuda", "lm-hf581", "vllm-sync", "pages-gpu", "kernels-fla"],
     "inference-rows": ["py310"],
     "gemm": ["py39", "triton", "torch-gpu"],
@@ -54,6 +55,20 @@
       "label": "Python 3.12 · JAX 0.7.2 CPU",
       "python": "3.12",
       "packages": {"jax": "0.7.2", "jaxlib": "0.7.2", "numpy": "2.2.6"}
+    },
+    "replica-cpu": {
+      "label": "双进程张量并行 · PyTorch 2.14.0 CPU 与 Gloo",
+      "python": "3.12",
+      "platform": "Linux x86_64",
+      "packages": {"torch": "2.14.0+cpu", "numpy": "2.3.5"},
+      "source": "https://github.com/pytorch/pytorch/tree/08187d9e0fba026dc8217405802ab5381dc88d90",
+      "index": "https://download.pytorch.org/whl/cpu"
+    },
+    "replica-qwen": {
+      "label": "两进程 Qwen3-0.6B 与单进程参照",
+      "extends": "replica-cpu",
+      "packages": {"transformers": "5.27.1", "safetensors": "0.8.0", "tokenizers": "0.23.3"},
+      "model": "https://huggingface.co/Qwen/Qwen3-0.6B/tree/c1899de289a04d12100db370d81485cdf75e47ca"
     },
     "torch-cpu": {
       "label": "Python 3.12 · PyTorch 2.7.1 CPU",

@@ -60,6 +60,7 @@ for (const course of [
   'inference-kernels',
   'inference-optimization',
   'vllm',
+  'distributed-inference',
   'inference-systems',
   'tensor-algebra/coordinates', 'tensor-algebra/reconstruction', 'tensor-algebra/products', 'tensor-algebra/contractions', 'tensor-algebra/algebras',
   'compilation-principles/labs', 'compilation-principles/graphs', 'compilation-principles/tensors',
