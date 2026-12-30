@@ -252,11 +252,11 @@ python3 extensions/read.py 37
 
 Python 3.10 以上，使用标准库，`all` 连读本专题。保持断言开启。结果在 `results/extensions`，按采集顺序读比按文件名查更方便。
 
-- 33　`prepare` 与 `transfer` 给文件条目、字节和单层复制。`hf` 是独立 CPU 参照的输入与设置。`native、packed、wrong` 各有对 CPU 和对相同设备原生模型的 33 处误差，`missing` 留下缺片诊断。`rel` 的分母用参照张量二范数，`peak` 在误差表中是最大绝对差，在顶层是就绪时查询到的设备分配峰值。文件不含中间层张量。
-- 34　`embed、mean、score` 中 `frames` 按前向次序保存真实词元、起点、末行、完成标记。`uid` 按首次进入执行批的顺序分配。`split.index` 从输入文本恢复原始次序。`values` 保留混批接口返回的全部向量或分数。`solo` 是每条与独算的最大分量差。额外的长文本只在 `embed` 里。
-- 35　`vision` 中的 `plans` 是调度器实际检查编码预算的记录，`chunks` 是执行端各段，`axes` 只保留观测位置。`pre` 记录预处理查询和命中增量。`enc` 记录真实视觉计算。`tail` 与 `full_tail` 用同一份输入，`cold_tail` 在相同位置更换了另一个编号。`tv` 是末行分布总变差距离。
-- 36　`lora` 与 `lora_graph` 的 `keys、lengths、hit、outputs` 按提交次序。各步的 `slots、head、tokens` 按执行次序。`gpu` 是权重槽，`cpu` 是已注册编号。`match` 逐步对照相同提示与适配器的即时独算 logits，`rounds` 是各行对应的生成轮次，从 0 开始。`other` 在存在对照时故意把基础和 22 的同长度独算参照交换。第二个进程另记真实重放编号。两个进程的请求槽和替换顺序可以不同。
-- 37　`pack4` 记录四位码、零点和步长。`half、marlin、awq` 中，`empty、filled、processed、ready` 各为当前与峰值分配字节。装载阶段从 `empty` 重置，后面预热会重新计数。`timing` 给独立层的每次平均微秒与另采的设备符号，`requests_ms` 给完整单请求的计时样本。`marlin.bad` 是组长不合法时的建层错误。
+- 33　`prepare` 与 `transfer` 给文件条目、字节和单层复制。`hf` 是独立 CPU 参照的输入与设置。`native、packed、wrong` 各有对 CPU 和对相同设备原生模型的 33 处误差，`missing` 留下缺片诊断。`rel` 的分母用参照张量二范数，`peak` 在误差表中是最大绝对差，在顶层是就绪时查询到的设备分配峰值。文件不含中间层张量。`variant` 的 `tie` 在运行后读取建模配置的标记和两份权重是否同址，`steps` 逐步对照变体增量执行、完整前向与两种 CPU 参照。
+- 34　`embed、mean、score` 中 `frames` 按前向次序保存真实词元、起点、末行、完成标记。`uid` 按首次进入执行批的顺序分配。`split.index` 从输入文本恢复原始次序。`values` 保留混批接口返回的全部向量或分数。`solo` 是每条与独算的最大分量差。两种向量模型的 `independent` 另存各次独算的词元与完整向量，用来独立核对请求顺序。额外的长文本只在 `embed` 里。
+- 35　`vision` 中的 `plans` 是调度器实际检查编码预算的记录，`chunks` 是执行端各段，`axes` 只保留观测位置。`pre` 记录预处理查询和命中增量。`enc` 记录真实视觉计算和分段摘要，`lookup` 保留各组前缀查询。`tail` 与 `full_tail` 用同一份输入，`cold_tail` 在相同位置更换了另一个编号。`tv` 是末行分布总变差距离。
+- 36　`lora` 与 `lora_graph` 的 `keys、lengths、hit、outputs` 按提交次序。各步的 `slots、head、tokens` 按执行次序。`gpu` 是权重槽，`cpu` 是已注册编号。`match` 逐步对照相同提示与适配器的即时独算 logits，`rounds` 是各行对应的生成轮次，从 0 开始。`other` 在存在对照时故意把基础和 22 的同长度独算参照交换。第二个进程另记真实重放编号。两个进程的请求槽和替换顺序可以不同。`shared` 另外按请求身份和请求内步号匹配两个同用 22 的请求与各自独算结果，检查批内换行。
+- 37　`pack4` 记录四位码、零点和步长。`half、marlin、awq` 中，`empty、filled、processed、ready` 各为当前与峰值分配字节。装载阶段从 `empty` 重置，后面预热会重新计数。`timing` 给独立层的每次平均微秒与另采的设备符号，`requests_ms` 给完整单请求的计时样本。`marlin.bad` 是组长不合法时的建层错误。`basis_marlin、basis_awq` 各自用 1024 个基向量检查第一层融合投影，保留完整比较的误差、跨界样例和向下投影的分组检查。
 
 复算程序针对留存配置，独立计算分段、归属、内积、码值与资源量，并交叉检查实测事件。它可以发现记录间的不一致。需要改变模型、重建隐藏状态、检验实际层调用时，请重新采集。
 
@@ -626,14 +626,19 @@ python -B extensions/copy_rows.py "$Q6" --root "$DATA"
 for kind in hf native packed wrong missing; do
     python -B extensions/port.py "$kind" "$Q6" --root "$DATA" || break
 done
+python -B extensions/variant.py variant "$Q6" --root "$DATA"
 python -B extensions/pooling.py embed "$EMB" --root "$DATA"
 python -B extensions/pooling.py mean "$EMB" --root "$DATA"
 python -B extensions/pooling.py score "$RANK" --template "$TEMPLATE" --root "$DATA"
 python -B extensions/vision.py "$MM" --root "$DATA"
 python -B extensions/adapters.py lora "$Q6" --root "$DATA"
 python -B extensions/adapters.py lora_graph "$Q6" --root "$DATA"
+python -B extensions/sharing.py shared "$Q6" --root "$DATA"
 for kind in pack4 half marlin awq; do
     python -B extensions/lowbit.py "$kind" "$Q6" --root "$DATA" || break
+done
+for kind in basis_marlin basis_awq; do
+    python -B extensions/basis.py "$kind" --root "$DATA" || break
 done
 python -B extensions/read.py all --root "$DATA"
 ```

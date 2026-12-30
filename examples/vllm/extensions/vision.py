@@ -38,6 +38,16 @@ def collect(llm, root):
     prob = {}
     sched = llm.llm_engine.engine_core.engine_core.scheduler
 
+    coordinator = sched.kv_cache_manager.coordinator
+
+    def lookup(call, *a, **kw):
+        _, hits = coordinator.find_longest_cache_hit_per_group(*a, **kw)
+        result = call(*a, **kw)
+        trace["lookup"] = dict(per_group=list(hits), common=result[1])
+        return result
+
+    hook(coordinator, "find_longest_cache_hit", lookup)
+
     def plan(
         call,
         request,
@@ -72,7 +82,14 @@ def collect(llm, root):
         ys = call(batch)
         for x in ys:
             features[shape, flip] = x.detach().clone()
-            trace["enc"].append(dict(shape=list(x.shape), digest=digest(x)))
+            assert len(x) == 64
+            trace["enc"].append(
+                dict(
+                    shape=list(x.shape),
+                    digest=digest(x),
+                    slices=[digest(x[:32]), digest(x[32:])],
+                )
+            )
         return ys
 
     def gather(call, *a, **kw):
@@ -200,6 +217,7 @@ def collect(llm, root):
     }
     layout.update(
         budget=llm.llm_engine.vllm_config.scheduler_config.encoder_cache_size,
+        managers=[type(m).__name__ for m in coordinator.single_type_managers],
         groups=[g.block_size for g in r.kv_cache_config.kv_cache_groups],
     )
     save(

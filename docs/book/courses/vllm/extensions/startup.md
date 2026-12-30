@@ -32,6 +32,6 @@ pageClass: compact-tables
 
 ## 能装下权重，还要能越过启动峰值
 
-两种格式在填充前，PyTorch 已分配约 1454 MiB。引擎就绪时反倒约为 1254 MiB。仅按最终 226 个具名参数估计会漏看一段生命周期。创建[输出头](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/model_executor/models/qwen3.py#L460)时先为词表分配参数，随后[改为共享输入嵌入](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/model_executor/layers/vocab_parallel_embedding.py#L95)。这张 $151936\times1024$ 的 BF16 矩阵就占 296.75 MiB。原先的存储要到不再被引用时才可回收。与此同时还会有新的 KV 缓冲和运行时分配，不能用两次读数之差反推单张矩阵的寿命。
+两种格式在填充前，PyTorch 已分配约 1454 MiB。引擎就绪时反倒约为 1254 MiB。仅按最终 226 个具名参数估计会漏看一段生命周期。这份文件在配置中要求共享，却也存放了独立的 `lm_head.weight`。引擎[暂时关闭共享](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/config/model.py#L1360-L1386)，让两份参数各自装载，避免丢弃可能不同的输出权重。待[确认内容相同](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/model_executor/model_loader/weight_tying.py#L76-L110)后再让输出头引用输入嵌入。后文的[变体记录](../../../../../examples/vllm/results/extensions/variant.json)在运行后读到配置中的共享标记仍为 `false`，此时输出头和输入嵌入的权重地址已经相同。这张 $151936\times1024$ 的 BF16 矩阵就占 296.75 MiB。原先的存储要到不再被引用时才可回收。与此同时还会有新的 KV 缓冲和运行时分配，不能用两次读数之差反推单张矩阵的寿命。
 
 记录里就绪时查询到的 `peak` 甚至小于填充前的分配量。[预热代码](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/warmup.py#L574)会重置统计量。读取峰值之前，必须知道这个计数器从何时开始。第 37 章会[在填充前重新起算](./cost.md)，把装载期和就绪后的读数分开。这也是判断量化能否让模型放进一张卡所需要的证据。

@@ -8879,12 +8879,14 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 <details id="chapter-vllm-33" class="outline-chapter" data-keys="">
 <summary><span>33</span><strong>接入新模型与验证权重装载</strong><small>正文</small></summary>
-<p class="chapter-points">外部注册与模型接口 · 参数命名、融合与切片 · 大模型分片读取、冷启动时间与峰值内存 · 从首层到整模型的参照</p>
+<p class="chapter-points">外部注册与模型接口 · 参数命名、融合与切片 · 大模型分片读取、冷启动时间与峰值内存 · 从首层到整模型的参照 · 改变 QK 归一化顺序与独立前向</p>
 
 - 正文　[把一种新的权重格式接入 vLLM](../../book/courses/vllm/extensions/register.md)
 - 正文　[分组权重怎样还原成融合 QKV 投影](../../book/courses/vllm/extensions/heads.md)
 - 正文　[用逐层对照定位漏装和等形状错装](../../book/courses/vllm/extensions/compare.md)
 - 正文　[权重分成两个文件，启动时会少占一半显存吗](../../book/courses/vllm/extensions/startup.md)
+- 正文　[在 vLLM 中实现一种新的解码层](../../book/courses/vllm/extensions/decoder.md)
+- 正文　[新模型的预填充与增量解码怎样分别验证](../../book/courses/vllm/extensions/variant.md)
 
 </details>
 
@@ -8912,23 +8914,25 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 <details id="chapter-vllm-36" class="outline-chapter" data-keys="">
 <summary><span>36</span><strong>多 LoRA 混批与适配器切换</strong><small>正文</small></summary>
-<p class="chapter-points">注册、装载和活动集合 · 批内槽表到层计算 · 适配器对图分派的影响 · 相同提示下的缓存隔离</p>
+<p class="chapter-points">注册、装载和活动集合 · 批内槽表到层计算 · 适配器对图分派的影响 · 相同提示下的缓存隔离 · 同适配器多请求的行与返回值</p>
 
 - 正文　[只给 Q 投影加 LoRA，哪些结果应该改变](../../book/courses/vllm/extensions/delta.md)
 - 正文　[混批时每一行怎样选中自己的适配器](../../book/courses/vllm/extensions/mapping.md)
+- 正文　[两条请求共用同一个 LoRA，输出行怎样归还](../../book/courses/vllm/extensions/shared.md)
 - 正文　[适配器换出 GPU 以后，原来的前缀还能用吗](../../book/courses/vllm/extensions/resident.md)
-- 正文　[CUDA Graph 按适配器数量分派，为什么不同权重能重放同一张图](../../book/courses/vllm/extensions/graphs.md)
+- 正文　[不同 LoRA 请求何时可以重放同一张 CUDA Graph](../../book/courses/vllm/extensions/graphs.md)
 
 </details>
 
 <details id="chapter-vllm-37" class="outline-chapter" data-keys="">
 <summary><span>37</span><strong>量化 checkpoint 与内核实现选择</strong><small>正文</small></summary>
-<p class="chapter-points">权重格式与尺度 · 加载后的重排和额外空间 · 设备支持条件与内核调用 · 不兼容配置的处理</p>
+<p class="chapter-points">权重格式与尺度 · 加载后的重排和额外空间 · 设备支持条件与内核调用 · 标准基逐行验证与 TP 组边界 · 不兼容配置的处理</p>
 
 - 正文　[从一个 32 位整数还原八个四位权重](../../book/courses/vllm/extensions/bits.md)
 - 正文　[从 AWQ 文件布局到 Marlin 内核布局](../../book/courses/vllm/extensions/repack.md)
 - 正文　[配置写着 AWQ，实际执行的是哪个内核](../../book/courses/vllm/extensions/kernel.md)
 - 正文　[量化让首选词元改变，怎样区分精度损失与实现错误](../../book/courses/vllm/extensions/fidelity.md)
+- 正文　[用标准基逐行验证四位矩阵，再判断能否切给多张卡](../../book/courses/vllm/extensions/basis.md)
 - 正文　[四位权重省下的显存与实际请求耗时](../../book/courses/vllm/extensions/cost.md)
 - 阶段实践九　[给一份新模型做接入验收](../../book/courses/vllm/extensions/practice.md)
 

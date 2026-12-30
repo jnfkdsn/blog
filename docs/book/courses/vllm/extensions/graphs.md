@@ -9,7 +9,7 @@ pageClass: compact-tables
 import AdapterGraphs from './AdapterGraphs.vue'
 </script>
 
-# CUDA Graph 按适配器数量分派，为什么不同权重能重放同一张图
+# 不同 LoRA 请求何时可以重放同一张 CUDA Graph
 
 两条请求都用适配器 22，与一条用 11、另一条用 22，解码时都是两行输入。在这次运行中，它们重放了两张不同的图。把第二组里的 22 改成基础模型，两行输入却仍能重放原来的图。
 

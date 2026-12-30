@@ -3,6 +3,7 @@
 import argparse
 import json
 import math
+import struct
 from pathlib import Path
 from statistics import median
 
@@ -41,6 +42,37 @@ def loading(get):
         changed[0],
     )
     print("独立实现的末行相对误差", round(n["reference"]["logits"]["rel"], 6))
+
+    trial = get("variant")
+    assert trial["ids"] == h["ids"] and trial["tie"] == dict(
+        during_build=False, shared=True
+    )
+    assert len(trial["steps"]) == 3
+    used = []
+    for i, s in enumerate(trial["steps"]):
+        n = len(h["ids"]) + i
+        assert s["position"] == (list(range(n)) if not i else [n - 1])
+        assert s["dense_positions"] == list(range(n))
+        assert len(s["slots"]) == len(s["position"]) and min(s["slots"]) >= 0
+        if i == 0:
+            base = s["slots"][0]
+            assert base % 16 == 0
+        assert n <= 16 and s["slots"] == [base + p for p in s["position"]]
+        used.extend(s["slots"])
+        assert len(set(used)) == n
+        assert s["layer"] == "model.layers.0.self_attn.attn"
+        assert s["choices"] == [s["selected"]] * 4
+        assert s["full"]["tv"] < 0.03 and s["fp32"]["tv"] < 0.03 < s["original"]["tv"]
+        for k in ("q", "k"):
+            assert s[k][0]["rel"] < 0.01 < s[k][1]["rel"]
+            assert s[k + "_gap"][0] == 0 and s[k + "_gap"][1] > 0
+        print(
+            "33　变体",
+            n,
+            s["selected"],
+            "TV 设备重算、变体和原顺序",
+            *[round(s[z]["tv"], 5) for z in ("full", "fp32", "original")],
+        )
 
 
 def pooling(get):
@@ -88,6 +120,24 @@ def pooling(get):
                 )
             assert all(d["values"][s["index"]] == s["actual"] for s in batch)
         else:
+            for j, s in enumerate(batch):
+                index = s["index"]
+                ids = lambda uid: [
+                    x
+                    for f in frames
+                    for row in f
+                    if row["uid"] == uid
+                    for x in row["ids"]
+                ]
+                ref = d["independent"][index]
+                assert ids(j) == ref["ids"] == ids(len(batch) + index)
+                diff = max(
+                    abs(x - y)
+                    for x, y in zip(d["values"][index], ref["vector"], strict=True)
+                )
+                assert (
+                    math.isclose(diff, d["solo"][index], abs_tol=1e-8) and diff < 0.004
+                )
             q, b, c = d["values"]
             assert all(
                 len(v) == 1024 and abs(math.hypot(*v) - 1) < 1e-5 for v in (q, b, c)
@@ -108,6 +158,14 @@ def media(get):
     d = get("vision")
     t = d["cases"]
     assert d["layout"]["cache_hit_alignment_tokens"] == 64
+    # Index the raw encoder outputs, independently of the consumer slices.
+    expected = {}
+    for item in t.values():
+        for enc in item["enc"]:
+            left, right = enc["slices"]
+            assert left != right
+            assert expected.setdefault(item["identity"], (left, right)) == (left, right)
+    assert t["pixels"]["lookup"]["per_group"] == [0, 0, 0, 0]
     observed = {}
     for tag, o in t.items():
         w, h = o["size"]
@@ -117,6 +175,7 @@ def media(get):
             assert o["grid"] == [[1, h // 16, w // 16]] and o["pixels"] == [256, 1536]
             assert o["enc"][0]["shape"] == [64, 1024]
         start = o["hit"]
+        assert o["lookup"]["common"] == start <= min(o["lookup"]["per_group"])
         count = 0
         for p, c in zip(o["plans"], o["chunks"], strict=True):
             assert start == p["start"] == c["first"] and p["n"] == c["length"]
@@ -127,6 +186,9 @@ def media(get):
             assert p["budget"] - p["left"] == 64 * c["scheduled"]
             count += c["scheduled"]
             if n:
+                offset = max(start, 544) - 544
+                assert n == 32 and offset in (0, 32)
+                assert c["rows"] == expected[o["identity"]][offset // 32]
                 key = (o["identity"], max(start, 544), n)
                 assert observed.setdefault(key, c["rows"]) == c["rows"]
             assert {str(start), str(end - 1)} <= set(c["axes"])
@@ -179,12 +241,13 @@ def adapters(get):
         assert 22 not in cases["c"]["steps"][0]["gpu"]
         assert 22 in cases["c"]["steps"][0]["cpu"]
         assert 22 in cases["back"]["steps"][0]["gpu"]
-        owners = {}
+        graph_specs = {}
         for label, z in cases.items():
             assert z["outputs"] == [
                 solos[pair] for pair in zip(z["keys"], z["lengths"], strict=True)
             ]
             bindings = {}
+            seen = [0] * len(z["keys"])
             for i, s in enumerate(z["steps"]):
                 ids = s["head"]
                 assert s["tokens"] == [
@@ -194,15 +257,21 @@ def adapters(get):
                 if label != "limit":
                     for slot, key in zip(s["slots"], ids, strict=True):
                         assert bindings.setdefault(slot, key) == key
-                rounds = [
-                    sum(key in old["head"] for old in z["steps"][:i]) for key in ids
-                ]
+                owners = s["owners"]
+                assert ids == [z["keys"][j] for j in owners]
+                assert len(set(owners)) == len(ids)
+                rounds = [seen[j] for j in owners]
+                for j, count in zip(owners, s["lengths"], strict=True):
+                    assert count == (1 if seen[j] else z["lengths"][j] - z["hit"][j])
+                    seen[j] += 1
                 assert rounds == s["rounds"] and len(s["match"]) == len(ids)
                 if cases is g:
                     # Compare every available opposite-adapter reference, not
                     # just the two argmax tokens. Match by ID, length and step.
-                    for key, a, b in zip(ids, s["match"], s["other"], strict=True):
-                        length = z["lengths"][z["keys"].index(key)]
+                    for j, key, a, b in zip(
+                        owners, ids, s["match"], s["other"], strict=True
+                    ):
+                        length = z["lengths"][j]
                         if key in (0, 22) and length == 33:
                             assert b is not None and a["rel"] < b["rel"]
                 if label in ("mixed", "reverse"):
@@ -231,9 +300,10 @@ def adapters(get):
                     if s["mode"] == "FULL":
                         [graph] = s["replays"]
                         spec = s["capacity"], s["case"]
-                        assert owners.setdefault(graph, spec) == spec
+                        assert graph_specs.setdefault(graph, spec) == spec
                     else:
                         assert s["mode"] == "NONE" and not s["replays"]
+            assert seen == list(map(len, z["outputs"]))
             if cases is g:
                 step = z["steps"][-1]
                 print(
@@ -267,6 +337,39 @@ def adapters(get):
     assert replay("mixed") == replay("reverse") and replay("two") == replay(
         "with_base"
     ) != replay("twice")
+
+    d = get("shared")
+    spec = d["inputs"]
+    assert spec["A"][0] == spec["B"][0] == 22 and spec["C"][0] == 11
+    assert spec["A"][1][:32] == d["prime"][1][:32] and d["hit"]["A"] == 32
+    assert spec["A"][1][:7] != spec["B"][1] and d["hit"]["B"] == 0
+    slots = {}
+    done = {n: [] for n in spec}
+    for s in d["events"]:
+        owners = s["owners"]
+        assert len(owners) == len(set(owners)) == len(set(s["slots"]))
+        assert s["head"] == [spec[k][0] for k in owners]
+        assert s["tokens"] == [
+            key for key, n in zip(s["head"], s["counts"], strict=True) for _ in range(n)
+        ]
+        for j, k in enumerate(owners):
+            i = len(done[k])
+            assert slots.setdefault(k, s["slots"][j]) == s["slots"][j]
+            assert s["rounds"][j] == i
+            assert s["counts"][j] == (1 if i else len(spec[k][1]) - d["hit"][k])
+            assert s["winners"][j] == d["outputs"]["solo" + k][i]
+            assert s["errors"][j] < 0.04
+            if k in ("A", "B") and i < 2:
+                assert s["opposite"][j] > 0.5
+            done[k].append(s["winners"][j])
+        print("36　批内请求", owners, "适配器", s["head"], "预测轮次", s["rounds"])
+    assert all(done[n] == d["outputs"][n] and len(done[n]) == spec[n][2] for n in spec)
+    assert [s["owners"] for s in d["events"]] == [
+        ["C"],
+        ["C", "B", "A"],
+        ["C", "A", "B"],
+        ["C", "A"],
+    ]
 
 
 def quant(get):
@@ -337,6 +440,49 @@ def quant(get):
             "含提示的每秒输出",
             round(16000 / median(d["requests_ms"]), 2),
         )
+
+    for tag in ["basis_marlin", "basis_awq"]:
+        d = get(tag)
+        assert d["method"] == get(tag[6:])["method"]
+        assert d["channels"] == [0, 127, 128, 255, 256, 1023]
+        assert d["columns"] == [0, 1, 2047, 2048, 3071, 3072, 4095]
+        assert d["reference"][0][:2] == t["decoded"][:2]
+        assert d["ranks"] == {str(n): 10 for n in [11, 32, 255, 256]}
+        assert d["down_projection_groups"] == {
+            "2": 12,
+            "4": 6,
+            "8": 3,
+            "16": "unaligned",
+        }
+        for n in ("255", "256"):
+            z = d["runs"][n]
+            assert (
+                z["calls"] == math.ceil(1024 / int(n)) and z["compared"] == 1024 * 4096
+            )
+            assert z["diff"]["rel"] < 0.001 and z["swapped"]["rel"] > 1
+            assert len(z["per_projection"]) == 3
+            assert (
+                max(v["peak"] for v in z["per_projection"]) == z["diff"]["peak"] < 0.001
+            )
+            assert len(z["boundary"]) == len(d["reference"]) == len(d["channels"])
+            for row, ref in zip(z["boundary"], d["reference"], strict=True):
+                assert len(ref) == len(d["columns"])
+                assert row == [
+                    struct.unpack("<e", struct.pack("<e", x))[0] for x in ref
+                ]
+                assert (
+                    max(abs(a - b) for a, b in zip(row, ref, strict=True))
+                    <= z["diff"]["peak"]
+                )
+            print(
+                "37　",
+                tag,
+                n,
+                "标准基核对",
+                z["compared"],
+                "个坐标，最大绝对差",
+                z["diff"]["peak"],
+            )
 
 
 if __name__ == "__main__":

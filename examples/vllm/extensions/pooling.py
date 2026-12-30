@@ -123,6 +123,24 @@ def run(llm, root, case, template):
             rec.update(index=which, api_error=float(diffs[which]))
         result["split"].append(rec)
     result["solo"] = (asrows(whole) - asrows(solos)).abs().amax(1).tolist()
+    if case != "score":
+        # One independent request per call, in caller order. Keep actual solo
+        # vectors so a swap of complete API rows remains visible offline.
+        result["independent"] = [
+            dict(
+                ids=sum(
+                    [
+                        row["ids"]
+                        for f in frames
+                        for row in f
+                        if row["uid"] == len(tests) + i
+                    ],
+                    [],
+                ),
+                vector=v,
+            )
+            for i, v in enumerate(solos)
+        ]
     result["values"] = whole
     save(root, case, **result)
 

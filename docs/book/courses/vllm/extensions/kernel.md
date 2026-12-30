@@ -23,7 +23,7 @@ import KernelPath from './KernelPath.vue'
 
 [控制进程](../../../../../examples/vllm/extensions/lowbit.py)只在本地进程拦截第二步，把本来会返回的 Marlin 方法改成 `AutoAWQLinearMethod`。共发生 112 次，对应 28 层各自融合后的 QKV、注意力输出、门控与上投影、下投影。它保留普通 AWQ 格式。这个实验没有改动安装目录，也没有把强制选择伪装成设备不支持时的自动回退。
 
-## 一行之差，改变了解码权重的时机
+## 从 255 行到 256 行，何时先反量化再做矩阵乘
 
 [普通实现](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/model_executor/layers/quantization/auto_awq.py#L893)在调用时还要根据输入行数做一次选择。本次未开批次不变性模式，也未启用 Triton 替代实现。让首层投影分别接收 255 和 256 行，权重不动。
 

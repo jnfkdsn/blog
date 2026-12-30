@@ -73,9 +73,25 @@ def collect(llm, root, case, tensors, requests):
         steps[-1]["replays"].append(graphs.index(g))
         return call(g, *a, **kw)
 
+    def admit(call, req, *args, **kw):
+        # One local ordinal per admitted request, even for identical prompts.
+        key = req.lora_request.lora_int_id if req.lora_request else 0
+        requested[req.request_id] = (
+            len(requested),
+            key,
+            tuple(map(int, req.prompt_token_ids)),
+        )
+        return call(req, *args, **kw)
+
+    hook(llm.llm_engine.engine_core, "add_request", admit)
+
     def mapping(call, req_ids, idx_mapping, num_scheduled_tokens, num_logits):
         z = call(req_ids, idx_mapping, num_scheduled_tokens, num_logits)
+        assert all(n == 1 for n in num_logits)
+        rows = [requested[k] for k in req_ids]
+        assert list(z[0]) == [row[1] for row in rows]
         steps[-1].update(
+            owners=[row[0] for row in rows],
             slots=idx_mapping.tolist(),
             lengths=num_scheduled_tokens.tolist(),
             head=list(map(int, z[0])),
@@ -141,11 +157,10 @@ def collect(llm, root, case, tensors, requests):
         y = call(*a, **kw)
         cur = steps[-1]
         cur.update(match=[], other=[], rounds=[])
-        for key, row in zip(cur["head"], y.detach().float().cpu(), strict=True):
-            # All replicas of a given key in this experiment advance together.
-            nth = sum(key in q["head"] for q in steps[:-1])
-            n = requested[key]
-            code = (key, n, nth)
+        for owner, row in zip(cur["owners"], y.detach().float().cpu(), strict=True):
+            _, key, prompt = list(requested.values())[owner]
+            nth = sum(owner in q["owners"] for q in steps[:-1])
+            code = (key, prompt, nth)
             cur["rounds"].append(nth)
             if code not in reference:
                 assert case == "lora" and len(cur["head"]) == 1 and len(requested) == 1
@@ -154,7 +169,7 @@ def collect(llm, root, case, tensors, requests):
             assert torch.equal(good, torch.isfinite(row))
             cur["match"].append(delta(row[good], reference[code][good]))
             # Counterfactual swaps for two same-prompt families with identical outputs.
-            other = (22 - key, n, nth)
+            other = (22 - key, prompt, nth)
             if key in (0, 22) and other in reference:
                 cur["other"].append(delta(row[good], reference[other][good]))
             else:
@@ -167,7 +182,7 @@ def collect(llm, root, case, tensors, requests):
         def send(tag, keys, lens=None):
             nonlocal steps, requested
             steps = []
-            requested = dict(zip(keys, lens or [33] * len(keys), strict=True))
+            requested = {}
             prompts = [
                 dict(prompt_token_ids=(IDS * 3)[:n]) for n in (lens or [33] * len(keys))
             ]
@@ -177,6 +192,10 @@ def collect(llm, root, case, tensors, requests):
                 lora_request=[requests[k] for k in keys],
                 use_tqdm=False,
             )
+            assert [(k, list(p)) for _, k, p in requested.values()] == [
+                (k, item["prompt_token_ids"])
+                for k, item in zip(keys, prompts, strict=True)
+            ]
             result[tag] = dict(
                 keys=keys,
                 lengths=lens or [33] * len(keys),

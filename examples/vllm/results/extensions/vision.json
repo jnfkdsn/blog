@@ -5,6 +5,12 @@
     "mamba_block_size": 576,
     "prefix_cache_retention_interval": 0,
     "budget": 576,
+    "managers": [
+      "MambaManager",
+      "MambaManager",
+      "MambaManager",
+      "FullAttentionManager"
+    ],
     "groups": [
       576,
       576,
@@ -33,7 +39,11 @@
             64,
             1024
           ],
-          "digest": "ffb99a76b52c7d6ecb722c14558be74cc117f046793afeb9d3ff4d12b0c44ce9"
+          "digest": "ffb99a76b52c7d6ecb722c14558be74cc117f046793afeb9d3ff4d12b0c44ce9",
+          "slices": [
+            "f74e8d6e9dd9d5fc0c77c0b17c41aebf18ee351255a0af8783014de3945cf5c8",
+            "82a0ef9c70a8a7fe83eb6bc3f679dc82069ac7a54c17c9f2a195d15adcaa4140"
+          ]
         }
       ],
       "chunks": [
@@ -141,6 +151,15 @@
         256,
         256
       ],
+      "lookup": {
+        "per_group": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "common": 0
+      },
       "grid": [
         [
           1,
@@ -212,6 +231,15 @@
         256,
         256
       ],
+      "lookup": {
+        "per_group": [
+          640,
+          640,
+          640,
+          640
+        ],
+        "common": 640
+      },
       "placeholder": [
         544,
         64
@@ -285,6 +313,15 @@
         256,
         256
       ],
+      "lookup": {
+        "per_group": [
+          576,
+          576,
+          576,
+          576
+        ],
+        "common": 576
+      },
       "placeholder": [
         544,
         64
@@ -314,7 +351,11 @@
             64,
             1024
           ],
-          "digest": "ffb99a76b52c7d6ecb722c14558be74cc117f046793afeb9d3ff4d12b0c44ce9"
+          "digest": "ffb99a76b52c7d6ecb722c14558be74cc117f046793afeb9d3ff4d12b0c44ce9",
+          "slices": [
+            "f74e8d6e9dd9d5fc0c77c0b17c41aebf18ee351255a0af8783014de3945cf5c8",
+            "82a0ef9c70a8a7fe83eb6bc3f679dc82069ac7a54c17c9f2a195d15adcaa4140"
+          ]
         }
       ],
       "chunks": [
@@ -368,6 +409,15 @@
         256,
         256
       ],
+      "lookup": {
+        "per_group": [
+          576,
+          576,
+          576,
+          576
+        ],
+        "common": 576
+      },
       "grid": [
         [
           1,
@@ -506,6 +556,15 @@
         256,
         256
       ],
+      "lookup": {
+        "per_group": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "common": 0
+      },
       "placeholder": [
         544,
         64
@@ -535,7 +594,11 @@
             64,
             1024
           ],
-          "digest": "7f6d543955814b594abac449221905373875214efab91a01b34db58399c17283"
+          "digest": "7f6d543955814b594abac449221905373875214efab91a01b34db58399c17283",
+          "slices": [
+            "92482702802c93623cd424b4b733f6884af74567e7c6a55be5f9decd55dc7bc6",
+            "7068d0fa1d7eeb5e2a1a905d4f55cd687b799b4aa2b158505fc6df621e77d31e"
+          ]
         }
       ],
       "chunks": [
@@ -643,6 +706,15 @@
         256,
         256
       ],
+      "lookup": {
+        "per_group": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "common": 0
+      },
       "grid": [
         [
           1,
@@ -683,7 +755,11 @@
             64,
             1024
           ],
-          "digest": "bd11258678b6e537c17b7f287349d586df10ed4c3947e8861ab562b9c595ef3b"
+          "digest": "bd11258678b6e537c17b7f287349d586df10ed4c3947e8861ab562b9c595ef3b",
+          "slices": [
+            "d6b00b9618a709744a2a9b5243d4e53119f8a972b58111148225971dc1491685",
+            "f2d1a962e2900e184d0c5fe70d2b1839d1d9c0afde6cea5aa911a079e27ba2f5"
+          ]
         }
       ],
       "chunks": [
@@ -791,6 +867,15 @@
         512,
         128
       ],
+      "lookup": {
+        "per_group": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "common": 0
+      },
       "grid": [
         [
           1,
@@ -929,6 +1014,15 @@
         256,
         256
       ],
+      "lookup": {
+        "per_group": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "common": 0
+      },
       "placeholder": [
         544,
         64
@@ -958,7 +1052,11 @@
             64,
             1024
           ],
-          "digest": "ffb99a76b52c7d6ecb722c14558be74cc117f046793afeb9d3ff4d12b0c44ce9"
+          "digest": "ffb99a76b52c7d6ecb722c14558be74cc117f046793afeb9d3ff4d12b0c44ce9",
+          "slices": [
+            "f74e8d6e9dd9d5fc0c77c0b17c41aebf18ee351255a0af8783014de3945cf5c8",
+            "82a0ef9c70a8a7fe83eb6bc3f679dc82069ac7a54c17c9f2a195d15adcaa4140"
+          ]
         }
       ],
       "chunks": [
@@ -1066,6 +1164,15 @@
         256,
         256
       ],
+      "lookup": {
+        "per_group": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "common": 0
+      },
       "grid": [
         [
           1,
@@ -1106,7 +1213,11 @@
             64,
             1024
           ],
-          "digest": "ffb99a76b52c7d6ecb722c14558be74cc117f046793afeb9d3ff4d12b0c44ce9"
+          "digest": "ffb99a76b52c7d6ecb722c14558be74cc117f046793afeb9d3ff4d12b0c44ce9",
+          "slices": [
+            "f74e8d6e9dd9d5fc0c77c0b17c41aebf18ee351255a0af8783014de3945cf5c8",
+            "82a0ef9c70a8a7fe83eb6bc3f679dc82069ac7a54c17c9f2a195d15adcaa4140"
+          ]
         }
       ],
       "chunks": [
@@ -1214,6 +1325,15 @@
         256,
         256
       ],
+      "lookup": {
+        "per_group": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "common": 0
+      },
       "grid": [
         [
           1,
