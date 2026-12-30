@@ -45,4 +45,4 @@ ONNX 1.18.0 的[版本转换器](https://onnx.ai/onnx/repo-docs/VersionConverter
 
 为什么这次能够恢复？把 $(l,d)$ 换成 $t=lD+d$。正尺寸下，这在 $[0,L)\times[0,D)$ 和 $[0,LD)$ 之间是一一对应，逆变换就是商和余数。新图的一组项既不漏也不重复，恢复形状又把每份概率放回原来的坐标。这里证明的是分组和数学结果。具体运行库若更换归约树，逐位结论要另查。
 
-[实调](../../../../../examples/compiler-architecture/evolution/migrate.py)还用非均匀分数核对了数值。三维输入给 `axis=2` 和 `axis=-1` 都指定最后一轴。两次转换都只保留一个显式指定末轴的 Softmax。两种变换的节点数不同，却恢复了同一项旧约定。
+[实调](../../../../../examples/compiler-architecture/evolution/migrate.py)还用非均匀分数核对了数值。对同一个三维输入，`axis=1` 指向非末轴，转换后有上面的四个节点。`axis=2` 与 `axis=-1` 都指向末轴，两次转换各自只留下一个 `Softmax(axis=-1)`。节点数的区别来自分组是否需要重建，与轴编号的正负无关。

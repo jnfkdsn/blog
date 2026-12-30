@@ -18,23 +18,23 @@ def scores(x, w, b):
 
 def softmax(row):
     top = max(row)
-    terms = [exp(c-top) for c in row]
+    terms = [exp(z-top) for z in row]
     total = ordered(terms)
     return [a/total for a in terms]
 
 
-def execute(c, keep, width=4):
-    if not c or not all(isfinite(v) for v in c) or width<1:
+def execute(z, keep, width=4):
+    if not z or not all(isfinite(v) for v in z) or width<1:
         raise ValueError("nonempty finite scores and a positive tile size required")
     # The small library has an exact row contract but one output, up to width 4.
-    if len(c)<=width and not keep:
-        return "library model", [softmax(c)]
-    return "generic", [softmax(c),c.copy()] if keep else [softmax(c)]
+    if len(z)<=width and not keep:
+        return "library model", [softmax(z)]
+    return "generic", [softmax(z),z.copy()] if keep else [softmax(z)]
 
 
-def in_place(c,keep):
+def in_place(z,keep):
     # This list is the private output being built. The caller sees it at return.
-    p = c.copy()
+    p = z.copy()
     m = max(p)
     total = 0.
     for j,v in enumerate(p):
@@ -42,7 +42,7 @@ def in_place(c,keep):
         total += p[j]
     for j in range(len(p)):
         p[j] /= total
-    return [p,c.copy()] if keep else [p]
+    return [p,z.copy()] if keep else [p]
 
 
 def winner(n, read, capacity):
@@ -64,37 +64,37 @@ def winner(n, read, capacity):
 
 def demo():
     for tail in (0.,2.):
-        c = list(scores([1.],[[0.,tail]],[0.,0.]))
-        print(c,softmax(c),"independent tiles",softmax(c[:1])+softmax(c[1:]))
+        z = list(scores([1.],[[0.,tail]],[0.,0.]))
+        print(z,softmax(z),"independent tiles",softmax(z[:1])+softmax(z[1:]))
     a = exp(-37.)
     print("denominator", (1.+a)+a, 1.+(a+a))
-    c = [-5.,-3.,-2.,-1.]
-    m, den = c[0], 1.
-    for v in c[1:]:
+    z = [-5.,-3.,-2.,-1.]
+    m, den = z[0], 1.
+    for v in z[1:]:
         new = max(v,m)
         den = den*exp(m-new) + exp(v-new)
         m = new
-    print(c,"ordered vs online",max(softmax(c)),1./den)
+    print(z,"ordered vs online",max(softmax(z)),1./den)
     count = 0
     for n in range(1,7):
         for items in product((-2.,0.,3.),repeat=n):
-            c = list(items)
-            p = softmax(c)
+            z = list(items)
+            p = softmax(z)
             for keep in (False,True):
-                route, result = execute(c,keep)
-                assert result==in_place(c,keep)
+                route, result = execute(z,keep)
+                assert result==in_place(z,keep)
                 assert result[0]==p and (route=="generic")==bool(keep or n>4)
                 if keep:
-                    assert result[1]==c
+                    assert result[1]==z
                     result[0][0]=999.
-                    assert result[1]==c
+                    assert result[1]==z
             for capacity in (0,n//2,n):
                 reads = []
                 def read(j):
                     reads.append(j)
-                    return c[j]
+                    return z[j]
                 i,q = winner(n,read,capacity)
-                assert i==c.index(max(c)) and pack("d",q)==pack("d",p[i])
+                assert i==z.index(max(z)) and pack("d",q)==pack("d",p[i])
                 assert reads==list(range(n))+list(range(capacity,n))
             count += 1
     print(count,"finite rows, two output modes and three storage budgets")

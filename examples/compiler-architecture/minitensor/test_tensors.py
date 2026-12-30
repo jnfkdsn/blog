@@ -8,6 +8,7 @@ import unittest
 
 import mt
 from practice.observe import check
+from reference.native import check_writes
 from reference.scalar import compare, shapes
 from tensors import cases, center
 
@@ -31,13 +32,7 @@ class Tensors(unittest.TestCase):
                 if native:
                     # Keep the public wrapper check, including the result schema.
                     compare_values(native(*args), want)
-                    # The default 0xff bytes are already a NaN. Check that the
-                    # native call also replaces two different finite contents.
-                    library = native.library
-                    inputs = library.bind(args)
-                    for fill in (-12., 19.):
-                        outputs = library.invoke(inputs, prefill=fill)
-                        compare_values([out.read() for out in outputs], want)
+                    check_writes(native.library, graph, args, want)
 
     def test_three_programs(self):
         for fn, sizes, args, expected in cases.values():

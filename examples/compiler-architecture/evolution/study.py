@@ -95,7 +95,7 @@ def check_table(table,keys):
         raise ValueError("incomplete candidate set or invalid nanoseconds")
 
 
-def analyze(name, data):
+def validate(name, data):
     if tuple(data["dims"])!=GRAPHS[name] or data["calls"]!=5:
         raise ValueError("wrong graph or repeat count")
     pilot, compiled = data["pilot"], data["build"]
@@ -107,6 +107,13 @@ def analyze(name, data):
     choices = {key:best(pilot,s) for key,(_,s) in STRATEGIES.items()}
     for row in repeat:
         check_table(row,choices.values())
+    return choices
+
+
+def analyze(name, data):
+    choices = validate(name, data)
+    pilot, compiled = data["pilot"], data["build"]
+    audit, repeat = data["audit"], data["repeat"]
     t = {c:median(row[c] for row in audit)/5 for c in ALL}
     u = best(t,ALL)
     print(name, "ns/call", " ".join(f"{c}={t[c]:.1f}" for c in ALL))

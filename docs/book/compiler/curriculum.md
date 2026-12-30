@@ -2327,7 +2327,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-compiler-architecture-32" class="outline-chapter" data-keys="独立设计">
+<details id="chapter-compiler-architecture-32" class="outline-chapter" data-keys="系统架构、独立设计">
 <summary><span>32</span><strong>从部署约束独立设计编译系统</strong><small>正文</small></summary>
 <p class="chapter-points">从调用者和机器条件提出两个可行方案 · 选择组件、表示和决策时机 · 用一个最小实现检验最危险的假设 · 更换部署条件后修订设计</p>
 
@@ -2335,6 +2335,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 - 正文　[专用机器码与可解释计划的两种分工](../../book/courses/compiler-architecture/evolution/systems.md)
 - 正文　[用可执行原型检验分数重算与计划验证](../../book/courses/compiler-architecture/evolution/probe.md)
 - 正文　[输入只能消费一次时，设计在哪一步失效](../../book/courses/compiler-architecture/evolution/redesign.md)
+- 正文　[一次评分请求穿过的编译系统](../../book/courses/compiler-architecture/evolution/service.md)
 
 </details>
 

@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 import mt
-from reference.scalar import compare, interpret
+from reference.native import check_writes
 from schedules import layer
 
 tool = None
@@ -31,16 +31,7 @@ class Schedules(unittest.TestCase):
 
     def check(self, entry, *args):
         model = entry.library
-        values = model.bind(args)
-        snapshot = [bytes(v.data) for v in values]
-        expected = interpret(model.graph, args)
-        # Unwritten 0xff is a NaN. Both initial contents must be overwritten,
-        # even when one coincides with the expected value.
-        for fill in (-12., 19.):
-            out = model.invoke(values, prefill=fill)
-            compare(model.graph, [v.read() for v in out], expected)
-            self.assertEqual(snapshot, [bytes(v.data) for v in values])
-        return out
+        return check_writes(model, model.graph, args)
 
     def test_tails_and_precision(self):
         for width in (1, 2, 3, 4, 5, 6, 7, 8, 9):

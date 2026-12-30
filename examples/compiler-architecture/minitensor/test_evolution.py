@@ -8,6 +8,8 @@ import unittest
 
 import mt
 from evolution import native, trace
+from reference.native import check_writes
+from runtime.host import Model
 
 tool = None
 
@@ -19,6 +21,22 @@ def inverse(x):
 
 class Semantics(unittest.TestCase):
     data = [[-0., 0., -4., -inf, inf, float("nan"), 6., 1e-41]]
+
+    def test_missing_store(self):
+        class NoStore(Model):
+            def __init__(self):
+                self.inputs = self.outputs = [[1]]
+
+            def run(self, *unused):
+                return 0  # Report success without touching the output.
+
+        model = NoStore()
+        self.assertTrue(isnan(model.invoke(model.bind([[-4.]]))[0].read()[0]))
+        # The second case would pass a single check with a seed of -12.
+        for op, value in [(inverse, -4.), (mt.function(lambda x: x), -12.)]:
+            graph = trace(op, (1,)).program.graph
+            with self.assertRaisesRegex(AssertionError, "output 0"):
+                check_writes(model, graph, [[value]])
 
     def test_special(self):
         inv = trace(inverse,(8,))

@@ -56,11 +56,13 @@ description: 从部署条件推导系统分工，在 PyTorch、TVM、JAX 和 MLI
 
 第 30 章把一列可以立即交付的分数换成[依赖整行的概率](./evolution/dependence.md)。第 31 章让同一个计算遇到[旧客户端](./evolution/binary.md)和[旧模型](./evolution/axis.md)。第 32 章从终端能借到的四个槽出发，设计[两套能实际调用的程序](./evolution/systems.md)。第 33 章在八种配置里查明[两套系统错过同一份实现的不同原因](./evolution/loss.md)，再用留出的图复测。
 
+想把这些决定放回一个系统，可以从[一次评分请求穿过的编译系统](./evolution/service.md)回看全课。沿着第一章的评分服务走到一次中途失败，检查 CPU 重算时必须保留的输入与参数。
+
 [系统演进实验](../../../../examples/compiler-architecture/evolution/README.md)提供原生程序和测量原表。最后可以接下[独立设计委托](./evolution/practice.md)，为分支共享、设备失效和参数替换提出自己的体系。正课到这里可以独立完成。
 
 ## 动手构造一套编译器
 
-[MiniTensor 综合工程](../../../../examples/compiler-architecture/minitensor/README.md)有自己的语言、解释器和交付接口。第一阶段从一份 MLIR 张量图生成可独立装载的 CPU 共享库。可以先用 Python 跑标量解释，再[从 SSA 追到原生入口](../../../../examples/compiler-architecture/minitensor/LOWERING.md)，最后尝试[排查一份有缺陷的降低实现](../../../../examples/compiler-architecture/minitensor/practice/README.md)。
+[MiniTensor 综合工程](../../../../examples/compiler-architecture/minitensor/README.md)有自己的语言、解释器和交付接口。[工程总图与版本复现](../../../../examples/compiler-architecture/minitensor/ARCHITECTURE.md)列出七个源码版本和能在同一输入上实际比较的路径。第一阶段从一份 MLIR 张量图生成可独立装载的 CPU 共享库。可以先用 Python 跑标量解释，再[从 SSA 追到原生入口](../../../../examples/compiler-architecture/minitensor/LOWERING.md)，最后尝试[排查一份有缺陷的降低实现](../../../../examples/compiler-architecture/minitensor/practice/README.md)。
 
 [第二阶段](../../../../examples/compiler-architecture/minitensor/FRONTENDS.md)让 Python 内嵌语言和 PyTorch 导出模型共用上一个阶段的编译器，另有一项[独立前端实践](../../../../examples/compiler-architecture/minitensor/practice/FRONTEND.md)。工程用到 [MLIR 的方言定义](../mlir/dialect/clamp.md)和[缓冲区与调用](../mlir/buffers/host.md)。正课和工程可以分开学习。
 
@@ -326,10 +328,11 @@ description: 从部署条件推导系统分工，在 PyTorch、TVM、JAX 和 MLI
 
 <!-- chapter 32 从部署约束独立设计编译系统 -->
 
-- [第 32 章 · 1　从部署条件确定编译系统的责任](./evolution/brief.md)　给一台只能保留四个分数的终端设计分类服务，从最小返回值推导仍然需要的计算。
+- [第 32 章 · 1　从部署条件确定编译系统的责任](./evolution/brief.md)　给一台最多能借到四个暂存槽的终端设计分类服务，从最小返回值推导仍然需要的计算。
 - [第 32 章 · 2　专用机器码与可解释计划的两种分工](./evolution/systems.md)　给同一项服务设计两条完整路径，沿一项运行前才知道的容量约束比较生成代码与解释计划。
 - [第 32 章 · 3　用可执行原型检验分数重算与计划验证](./evolution/probe.md)　从生成的函数和两字段计划追到同一个 C 宿主，检查每次读取和拒绝时机。
-- [第 32 章 · 4　输入只能消费一次时，设计在哪一步失效](./evolution/redesign.md)　从读权限变化推导现有两份实现的可行域，说明怎样修改部署承诺并保留原来的数值要求。
+- [第 32 章 · 4　输入只能消费一次时，设计在哪一步失效](./evolution/redesign.md)　从两遍算法的失败出发，用四个槽和两个分数标量恢复六列的原序求和。
+- [第 32 章 · 5　一次评分请求穿过的编译系统](./evolution/service.md)　回到第 1 章的评分服务，在同一张架构图上追踪部署、动态批量、参数更新、设备分派和失败恢复。
 
 <!-- chapter 33 架构选择的实验研究 -->
 

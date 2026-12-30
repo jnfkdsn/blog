@@ -9,6 +9,7 @@
   { "slug": "architecture-feedback", "title": "循环切换、帧恢复与剖面反馈", "source": "compiler-architecture/feedback/README.md", "pack": "architecture" },
   { "slug": "architecture-evolution", "title": "系统演进、版本迁移与有限空间研究", "source": "compiler-architecture/evolution/README.md", "pack": "architecture" },
   { "slug": "minitensor", "title": "MiniTensor · 从张量程序交付 CPU 共享库", "source": "compiler-architecture/minitensor/README.md", "pack": "minitensor" },
+  { "slug": "mt-architecture", "title": "MiniTensor · 工程架构、版本复现与跨阶段回归", "source": "compiler-architecture/minitensor/ARCHITECTURE.md", "pack": "minitensor" },
   { "slug": "mt-lowering", "title": "MiniTensor · 从一个 SSA 值到原生调用", "source": "compiler-architecture/minitensor/LOWERING.md", "pack": "minitensor" },
   { "slug": "mt-practice", "title": "MiniTensor 独立实践 · 定位一次错误编译", "source": "compiler-architecture/minitensor/practice/README.md", "pack": "minitensor" },
   { "slug": "mt-frontends", "title": "MiniTensor · 把两种前端接到同一份原生库", "source": "compiler-architecture/minitensor/FRONTENDS.md", "pack": "minitensor" },

@@ -13,12 +13,12 @@ const p=computed(()=>1/(1+Math.exp(last.value)))
     <div class="switches">第二列分数
       <button v-for="x in [0,2]" :key="x" :aria-pressed="last===x" @click="last=x">{{x}}</button>
     </div>
-    <div class="boxes"><div class="node now">C₀ = 0</div><div class="node" :class="{faint:prefix}">{{prefix?'C₁ 未读':'C₁ = '+last}}</div></div>
+    <div class="boxes"><div class="node now">Z₀ = 0</div><div class="node" :class="{faint:prefix}">{{prefix?'Z₁ 未读':'Z₁ = '+last}}</div></div>
     <div class="row"><strong>ReLU</strong><span>第一项已定为 0</span></div>
     <div class="row"><strong>Softmax</strong>
       <div>
         <template v-for="x in [0,2]" :key="x">
-          <div v-if="prefix||x===last">若 C₁ = {{x}}，第一项为 {{(1/(1+Math.exp(x))).toFixed(4)}}
+          <div v-if="prefix||x===last">若 Z₁ = {{x}}，第一项为 {{(1/(1+Math.exp(x))).toFixed(4)}}
             <div class="track"><i :class="{first:!prefix}" :style="{width:100/(1+Math.exp(x))+'%'}"></i></div>
           </div>
         </template>

@@ -1,0 +1,99 @@
+linear 2 static = direct = plan one 4
+center 2 static = direct = plan one 2
+linear 3 static = direct = plan one 6
+center 3 static = direct = plan one 3
+linear 4 static = direct = plan four 2
+center 4 static = direct = plan four 1
+linear 5 static = direct = plan one 10
+center 5 static = direct = plan one 5
+linear 6 static = direct = plan one 12
+center 6 static = direct = plan one 6
+linear 7 static = direct = plan one 14
+center 7 static = direct = plan one 7
+linear 8 static = direct = plan four 4
+center 8 static = direct = plan four 2
+early 7 gpu estimate 214.5 forced upload W+b parameter bytes 80
+late 8 gpu estimate 178.75 selected upload b parameter bytes 100
+done late 8
+done early 7
+retire b 20
+retire b 20
+early 9 gpu estimate 178.75 forced upload b parameter bytes 80
+late 10 gpu estimate 181.25 selected upload W parameter bytes 140
+done late 10
+done early 9
+retire W 60
+retire W 60
+early 11 gpu estimate 181.25 forced upload W parameter bytes 80
+late 12 gpu estimate 178.75 selected upload b parameter bytes 100
+done late 12
+done early 11
+retire b 20
+retire b 20
+early 13 gpu estimate 178.75 forced upload b parameter bytes 80
+late 14 gpu estimate 181.25 selected upload W parameter bytes 140
+done late 14
+done early 13
+retire W 60
+retire W 60
+early 15 gpu estimate 181.25 forced upload W parameter bytes 80
+late 16 gpu estimate 178.75 selected upload b parameter bytes 100
+done late 16
+done early 15
+retire b 20
+retire b 20
+early 17 gpu estimate 178.75 forced upload b parameter bytes 80
+late 18 gpu estimate 181.25 selected upload W parameter bytes 140
+done late 18
+done early 17
+retire W 60
+retire W 60
+early 19 gpu estimate 181.25 forced upload W parameter bytes 80
+late 20 gpu estimate 178.75 selected upload b parameter bytes 100
+done late 20
+done early 19
+retire b 20
+14 static / direct / plan cases, 14 CPU / resident replay cases
+CUDA sm_89
+early 7 gpu estimate 214.5 forced upload W+b parameter bytes 80
+late 8 gpu estimate 178.75 selected upload b parameter bytes 100
+done late 8
+done early 7
+retire b 20
+retire b 20
+early 9 gpu estimate 178.75 forced upload b parameter bytes 80
+late 10 gpu estimate 181.25 selected upload W parameter bytes 140
+done late 10
+done early 9
+retire W 60
+retire W 60
+early 11 gpu estimate 181.25 forced upload W parameter bytes 80
+late 12 gpu estimate 178.75 selected upload b parameter bytes 100
+done late 12
+done early 11
+retire b 20
+retire b 20
+early 13 gpu estimate 178.75 forced upload b parameter bytes 80
+late 14 gpu estimate 181.25 selected upload W parameter bytes 140
+done late 14
+done early 13
+retire W 60
+retire W 60
+early 15 gpu estimate 181.25 forced upload W parameter bytes 80
+late 16 gpu estimate 178.75 selected upload b parameter bytes 100
+done late 16
+done early 15
+retire b 20
+retire b 20
+early 17 gpu estimate 178.75 forced upload b parameter bytes 80
+late 18 gpu estimate 181.25 selected upload W parameter bytes 140
+done late 18
+done early 17
+retire W 60
+retire W 60
+early 19 gpu estimate 181.25 forced upload W parameter bytes 80
+late 20 gpu estimate 178.75 selected upload b parameter bytes 100
+done late 20
+done early 19
+retire b 20
+14 CPU / CUDA resident cases

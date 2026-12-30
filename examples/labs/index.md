@@ -138,7 +138,7 @@ python3 study.py
 
 ### MiniTensor 综合工程
 
-从[手写张量图](../compiler-architecture/minitensor/README.md)出发。用 Python 3.10+ 核对两张图，再用 MLIR 20.1.8 [跟踪一个值如何交给 C 程序](../compiler-architecture/minitensor/LOWERING.md)。准备接手工程时，从[定位一次错误编译](../compiler-architecture/minitensor/practice/README.md)开始。
+先看[工程总图、七个源码版本与公共回归](../compiler-architecture/minitensor/ARCHITECTURE.md)，或从[手写张量图](../compiler-architecture/minitensor/README.md)出发。用 Python 3.10+ 核对两张图，再用 MLIR 20.1.8 [跟踪一个值如何交给 C 程序](../compiler-architecture/minitensor/LOWERING.md)。准备接手工程时，从[定位一次错误编译](../compiler-architecture/minitensor/practice/README.md)开始。
 
 ```sh
 cd examples/compiler-architecture/minitensor

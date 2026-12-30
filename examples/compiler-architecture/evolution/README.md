@@ -54,7 +54,9 @@ cat runs/terminal/program.inc
 runs/terminal/winner
 ```
 
-[生成器](./specialize.py)只处理两种宽度的已知公式。对读 `compiled_6` 与 `variants_6`，在[宿主](./machine.c)中定位计划合法性、首次读取和写回。第一组输入中矩阵全零，偏置给出分数。后续改变权重。33 轮输入（权重按周期重复，合计 14 份不同权重）、两种宽度、两种访问权限、两档容量、两种执行方式，共 528 次尝试。[记录](./results/winner.txt)只展开第一组。下标 −1 是调用者的预填值，拒绝时保持不变。允许第二次读取时，用分数源的调用数核对重算量。上游单次消费语义由程序模拟，未连接实际传感器。
+[生成器](./specialize.py)只处理两种宽度的已知公式。对读 `compiled_6` 与 `variants_6`，在[宿主](./machine.c)中定位计划合法性、首次读取和写回。第一组输入中矩阵全零，偏置给出分数。后续改变权重。33 轮输入（权重按周期重复，合计 14 份不同权重）、两种宽度、两种访问权限、两档容量、两种执行方式，共 528 次尝试。[记录](./results/winner.txt)只展开第一组。拒绝时要求下标 −1 和概率 −2.5 都保持不变，且没有读取分数。允许第二次读取时，用分数源的调用数核对重算量。上游单次消费语义由程序模拟，未连接实际传感器。
+
+同一次运行还单独检验 `six_once`。这一入口只处理六列流，允许保存最大值和当前输入。对 `−DBL_MAX、−37、−0、+0、1、DBL_MAX` 的全部六列组合，先以零格请求，检查拒绝没有消费输入。再以四格请求，用另一份完整分数数组核对最早获胜列和概率的双精度位型。它不计入前面两份实现的 528 次。
 
 ## 第 33 章　按原始计时重建一次选择
 
@@ -76,5 +78,7 @@ python3 study.py --read runs/local.json
 程序按图编译八个动态库，各用独立的整数参照检查一次输出，随后分轮打乱执行顺序。计时含 Python 经 ctypes 调用、两个乘法及所选的打包，不含分配和逐项核对。数据反复使用，未模拟不同工作集的缓存状态。首次构建、操作系统调度和频率变化都会影响样本。请保留本地的反向结果。若要判断策略能否稳定选对，重新运行整个测量过程比反复读同一份计时更有用。
 
 **重新作出选择。** [后续五轮](./results/restarts.json)来自五个新进程。运行 `python3 restarts.py` 后看最后五行。每张图先列固定布局交付的编号，再列保留两种布局交付的编号。末列为两张留出图合计的准备费用之差，单位毫秒，取固定减保留。[重试程序](./restarts.py)也能用 `python3 restarts.py --measure runs/five.json` 连续重建五次，需要预先建立 `runs`，使用新的文件名。它不会把旧样本并入本地重测。
+
+**合看六轮。** 运行 `python3 restarts.py --initial results/study.json`，最后三行与[逐轮结果](./results/layout.txt)相同。`010:11.0670` 表示这一轮复查中 `010` 的中位耗时最低，固定行布局的最佳候选比它慢 11.0670 微秒。要重算自己的实验，给 `--initial` 和 `--read` 分别指定同一条件下的首轮与后五轮，避免混用两台机器的记录。
 
 [回到结课研究](https://jnfkdsn.github.io/blog/book/courses/compiler-architecture/evolution/evidence.html) · [独立设计委托](https://jnfkdsn.github.io/blog/book/courses/compiler-architecture/evolution/practice.html)

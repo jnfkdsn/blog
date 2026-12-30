@@ -5,9 +5,9 @@ import math
 from pathlib import Path
 from random import Random
 
-
 import mt
-from reference.scalar import compare, f32, interpret
+from reference.native import check_writes
+from reference.scalar import compare, f32
 from targets.partition import Unsupported
 
 
@@ -56,12 +56,7 @@ def native(src, cases, path, tool, fused):
         cells, found = scratch(dest)
         assert bool(found) == (fused and policy == "auto")
         for args in cases:
-            expected = interpret(graph, args)
-            inputs = compiled.library.bind(args)
-            before = [bytes(x.data) for x in inputs]
-            outputs = compiled.library.invoke(inputs)
-            compare(graph, [out.read() for out in outputs], expected)
-            assert before == [bytes(x.data) for x in inputs]
+            check_writes(compiled.library, graph, args)
         print(path.name, policy, "cases", len(cases), "scratch_f32", cells,
               "scale", ("returned" if found[0]["emit_rows"] else "private") if found else "-")
 
@@ -99,6 +94,7 @@ def run_all(dest, tool):
         native(source, [args,changed,args], dest/f"block{m}",tool,True)
     fallback = mt.compile(src,output=dest/"fallback",tool=tool,target="auto")
     compare(src.program.graph, fallback(x,g), (y,scale))
+    check_writes(fallback.library, src.program.graph, (x,g), (y,scale))
     print("target auto", json.loads((dest/"fallback/decision.json").read_text()))
     try:
         mt.compile(src,output=dest/"gpu",tool=tool,target="cuda")

@@ -2,11 +2,12 @@
 import argparse
 import json
 from pathlib import Path
+from statistics import median
 from subprocess import run
 import sys
 from tempfile import TemporaryDirectory
 
-from study import ROOT, GRAPHS, STRATEGIES, analyze, best
+from study import ALL, ROOT, GRAPHS, STRATEGIES, analyze, best, validate
 
 
 def create(path):
@@ -22,7 +23,7 @@ def create(path):
     return samples
 
 
-def summary(samples):
+def summary(samples, initial=None):
     if len(samples)!=5:
         raise ValueError("expected the five follow-up processes")
     records = []
@@ -40,6 +41,22 @@ def summary(samples):
     print("run start row column (fixed/varied) held-out setup fixed-varied ms")
     for record in records:
         print(*record)
+    if initial is None:
+        return
+    if set(initial)!=set(GRAPHS):
+        raise ValueError("wrong initial graphs")
+    print("six builds: fastest in U, fixed row layout loss (us/call)")
+    fixed, _ = STRATEGIES["fixed"]
+    for g in GRAPHS:
+        validate(g, initial[g])
+        losses = []
+        for db in [initial, *samples]:
+            block = db[g]
+            times = {c:median(row[c] for row in block["audit"]) for c in ALL}
+            u, r = best(times, ALL), best(times, fixed)
+            gap = (times[r]-times[u]) / (1000*block["calls"])
+            losses.append(f"{u}:{gap:.4f}")
+        print("layout", g, *losses)
 
 
 if __name__=="__main__":
@@ -47,5 +64,7 @@ if __name__=="__main__":
     group = cli.add_mutually_exclusive_group()
     group.add_argument("--measure",type=Path,help="new destination, needs cc")
     group.add_argument("--read",type=Path,default=ROOT/"results/restarts.json")
+    cli.add_argument("--initial", type=Path, help="include a matching first study.json in the layout comparison")
     opt = cli.parse_args()
-    summary(create(opt.measure) if opt.measure else json.loads(opt.read.read_text()))
+    summary(create(opt.measure) if opt.measure else json.loads(opt.read.read_text()),
+            json.loads(opt.initial.read_text()) if opt.initial else None)

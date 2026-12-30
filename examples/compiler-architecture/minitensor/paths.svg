@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 520 618">
+  <title id="title">MiniTensor 的两条代码生成路径</title>
+  <desc id="desc">三个入口共享静态图验证。通用 CPU 路径处理归一化和部署内核，受限线性图还可走多目标路径。动态批量宿主和设备常驻宿主各有自己的编译输入与运行时。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#536c7a"/>
+    </marker>
+    <style>
+      text { text-anchor:middle; font: 20px 'Noto Sans CJK SC','Microsoft YaHei',sans-serif; fill:#18394a }
+      .strong { font-weight:700 }
+      .hint { font-size:18px }
+      .in { fill:white; stroke:#abc4cf }
+      .cpu { fill:#e1f4f1; stroke:#71b5a8 }
+      .target { fill:#e9edfe; stroke:#94a7db }
+      .edge { fill:none; stroke:#536c7a; stroke-width:2; marker-end:url(#arrow) }
+    </style>
+  </defs>
+  <rect width="520" height="618" rx="16" fill="#f3f7fa"/>
+  <rect x="14" y="16" width="146" height="45" rx="8" class="in"/>
+  <rect x="169" y="16" width="161" height="45" rx="8" class="in"/>
+  <rect x="339" y="16" width="167" height="45" rx="8" class="in"/>
+  <text x="87" y="46">手写 MLIR</text>
+  <text x="250" y="46">Python 构图</text>
+  <text x="423" y="46">受限导出模型</text>
+  <path d="M87 61V88" class="edge"/><path d="M250 61V88" class="edge"/><path d="M423 61V88" class="edge"/>
+  <rect x="14" y="90" width="492" height="74" rx="8" fill="#163e51"/>
+  <text x="260" y="119" class="strong" style="fill:white">mt 方言 · 形状与操作验证</text>
+  <text x="260" y="147" class="hint" style="fill:#d3eaef">静态计算图、返回次序与数值约定</text>
+  <path d="M133 164V212" class="edge"/><path d="M387 164V212" class="edge"/>
+  <text x="191" y="195" class="hint">通用</text><text x="453" y="195" class="hint">线性图</text>
+  <rect x="14" y="214" width="238" height="90" class="cpu" rx="9"/>
+  <rect x="268" y="214" width="238" height="90" class="target" rx="9"/>
+  <text x="133" y="242" class="strong">静态 CPU 编译</text>
+  <text x="133" y="268">逐项降低或调度</text>
+  <text x="133" y="292" class="hint">包含 RMSNorm 和 MLP</text>
+  <text x="387" y="242" class="strong">多目标编译</text>
+  <text x="387" y="268">匹配乘法与后处理</text>
+  <text x="387" y="292" class="hint">按能力生成目标程序</text>
+  <path d="M133 304V333" class="edge"/><path d="M387 304V333" class="edge"/>
+  <rect x="14" y="335" width="238" height="72" class="in" rx="9"/>
+  <rect x="268" y="335" width="238" height="72" class="in" rx="9"/>
+  <text x="133" y="364" class="strong">model.so</text>
+  <text x="133" y="391">可直接调用的入口</text>
+  <text x="387" y="364" class="strong">原生宿主与目标代码</text>
+  <text x="387" y="391">CPU 或含设备的计划</text>
+  <path d="M133 407V458" class="edge"/><path d="M387 407V458" class="edge"/>
+  <text x="194" y="438" class="hint">行内核</text><text x="444" y="438" class="hint">PTX</text>
+  <rect x="14" y="460" width="238" height="96" class="cpu" rx="9"/>
+  <rect x="268" y="460" width="238" height="96" class="target" rx="9"/>
+  <text x="133" y="489" class="strong">动态批量服务</text>
+  <text x="133" y="516">线性层或行中心化</text>
+  <text x="133" y="542" class="hint">C++ 宿主分块，批量 2–8</text>
+  <text x="387" y="489" class="strong">设备驻留实验</text>
+  <text x="387" y="516">只接一种线性图</text>
+  <text x="387" y="542" class="hint">Python 宿主，8 × 3 × 5</text>
+  <text x="260" y="594" class="hint">底部两个宿主分别复用上方的特定制品。</text>
+</svg>

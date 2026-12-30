@@ -10,7 +10,7 @@ outline: [2, 3]
 
 我们将这项要求做成一门小语言的约定。你可以改输入图、重编译、在新进程里调用，再沿着生成的循环回查某个结果元素。第一阶段交付一个静态 CPU 编译器。计算来自实际解析的程序，下面的示范只选了其中一张图。
 
-[下载 MiniTensor](https://jnfkdsn.github.io/blog/examples/labs/minitensor.zip) · [编译器内部](./LOWERING.md) · [独立实践](./practice/README.md) · [架构课](https://jnfkdsn.github.io/blog/book/courses/compiler-architecture/)
+[下载 MiniTensor](https://jnfkdsn.github.io/blog/examples/labs/minitensor.zip) · [工程总图与七个版本](./ARCHITECTURE.md) · [编译器内部](./LOWERING.md) · [独立实践](./practice/README.md) · [架构课](https://jnfkdsn.github.io/blog/book/courses/compiler-architecture/)
 
 已经能从图文件生成程序，可以直接进入[第二阶段的多前端接入](./FRONTENDS.md)。它接收 Python 构图函数和受限的 PyTorch 导出模型，仍然可以把输出的图文件拿回来单独编译。
 
