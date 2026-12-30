@@ -1,0 +1,23 @@
+2.7.1+cpu
+0 A compile G1 | call G1 | emit(1) | compile G2 | call G2 => 11
+1 A call G1 | emit(3) | call G2 => 13
+2 B call G1 | emit(5) | compile G3 | call G3 => 25
+3 B call G1 | emit(7) | call G3 => 31
+4 A call G1 | emit(9) | call G2 => 19
+G1
+def forward(self, L_x_ : torch.Tensor):
+    l_x_ = L_x_
+    mul = 2 * l_x_;  l_x_ = None
+    k = mul + 1;  mul = None
+    return (k,)
+G2
+def forward(self, L_k_ : torch.Tensor):
+    l_k_ = L_k_
+    add = l_k_ + 10;  l_k_ = None
+    return (add,)
+G3
+def forward(self, L_k_ : torch.Tensor):
+    l_k_ = L_k_
+    mul = l_k_ * 3;  l_k_ = None
+    add = mul + 10;  mul = None
+    return (add,)

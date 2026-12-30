@@ -1,0 +1,12 @@
+AAABA before ('call', 'odd', 'emit', 'A', 'advance')
+enter M0(2,4) [0, 1]
+native (1, 4, 9) -> M0(3,9) [0, 1, 2]
+done 39 [0, 1, 2, 3, 4]
+AAABA after ('call', 'odd', 'emit', 'A', 'advance')
+enter M0(2,4) [0, 1]
+native (2, 4, 9) -> M1(3,9) / S2(3,9,7) [0, 1, 2, 3]
+done 39 [0, 1, 2, 3, 4]
+AAAAA after ('call', 'odd', 'emit', 'A', 'advance')
+enter M0(2,4) [0, 1]
+native None -> M0(5,25) [0, 1, 2, 3, 4]
+done 25 [0, 1, 2, 3, 4]

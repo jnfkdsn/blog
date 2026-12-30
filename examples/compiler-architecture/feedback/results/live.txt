@@ -1,0 +1,46 @@
+loop.js.txt
+[OSR - entry. function: score, osr offset: 25]
+[bailout (kind: deopt-eager, reason: wrong call target): begin. deoptimizing <addr> <JSFunction score (sfi = <addr>)>, <addr> <Code TURBOFAN>, opt id 1, bytecode offset 55, deopt exit 5, FP to SP delta 112, caller SP <addr>, pc <addr>]
+  reading input frame score => bytecode_offset=14, args=2, height=3, retval=0(#0); inputs:
+      2: <addr> ; r8 40000
+      3: <addr> ;  [fp -  72]  <addr> <FunctionContext[5]>
+      4: (optimized out)
+      5: <addr> ; rdi 39000
+  reading input frame step => bytecode_offset=55, args=3, height=4, retval=0(#0); inputs:
+      2: <addr> ; rdi 39000
+      3: <addr> ;  [fp -  88]  1521000000
+      4: <addr> ; (literal  8) <addr> <FunctionContext[5]>
+      5: 78001 ; r12 (int32)
+1600156002 40000
+score
+  257 S> <addr> @    0 : 0c                LdaZero
+         <addr> @    1 : c4                Star0
+  287 E> <addr> @   14 : 63 f8 f9 fa 01    CallUndefinedReceiver2 r2, r1, r0, [1]
+         <addr> @   19 : c4                Star0
+  281 S> <addr> @   20 : 0b f9             Ldar r1
+         <addr> @   22 : 50 03             Inc [3]
+  261 E> <addr> @   25 : 89 15 00 04       JumpLoop [21], [0], [4] (<addr> @ 4)
+
+live.js.txt
+[OSR - entry. function: score, osr offset: 47]
+[bailout (kind: deopt-eager, reason: wrong call target): begin. deoptimizing <addr> <JSFunction score (sfi = <addr>)>, <addr> <Code TURBOFAN>, opt id 1, bytecode offset 55, deopt exit 6, FP to SP delta 136, caller SP <addr>, pc <addr>]
+  reading input frame score => bytecode_offset=14, args=2, height=5, retval=0(#0); inputs:
+      2: <addr> ; r8 40000
+      3: <addr> ;  [fp -  88]  <addr> <FunctionContext[5]>
+      4: <addr> ;  [fp -  96]  1521000000
+      5: <addr> ; rdi 39000
+  reading input frame step => bytecode_offset=55, args=3, height=4, retval=0(#0); inputs:
+      2: <addr> ; rdi 39000
+      3: <addr> ;  [fp -  96]  1521000000
+      4: <addr> ; (literal  8) <addr> <FunctionContext[5]>
+      5: 78001 ; r12 (int32)
+1600156002 40000
+score
+  257 S> <addr> @    0 : 0c                LdaZero
+         <addr> @    1 : c4                Star0
+  295 E> <addr> @   14 : 63 f7 f9 fa 01    CallUndefinedReceiver2 r3, r1, r0, [1]
+         <addr> @   19 : c2                Star2
+  306 S> <addr> @   20 : 0b fa             Ldar r0
+  310 E> <addr> @   22 : 6d f8 03          TestLessThan r2, [3]
+         <addr> @   25 : 99 0e             JumpIfFalse [14] (<addr> @ 39)
+  261 E> <addr> @   47 : 89 2b 00 09       JumpLoop [43], [0], [9] (<addr> @ 4)

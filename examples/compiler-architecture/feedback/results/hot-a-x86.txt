@@ -1,0 +1,109 @@
+	.text
+	.file	"calls.c"
+	.globl	A                               # -- Begin function A
+	.p2align	4, 0x90
+	.type	A,@function
+A:                                      # @A
+	.cfi_startproc
+# %bb.0:
+	movq	%rdi, %rax
+	retq
+.Lfunc_end0:
+	.size	A, .Lfunc_end0-A
+	.cfi_endproc
+                                        # -- End function
+	.section	.text.hot.,"ax",@progbits
+	.globl	B                               # -- Begin function B
+	.p2align	4, 0x90
+	.type	B,@function
+B:                                      # @B
+	.cfi_startproc
+# %bb.0:
+	leaq	(%rdi,%rdi,2), %rax
+	retq
+.Lfunc_end1:
+	.size	B, .Lfunc_end1-B
+	.cfi_endproc
+                                        # -- End function
+	.globl	score                           # -- Begin function score
+	.p2align	4, 0x90
+	.type	score,@function
+score:                                  # @score
+	.cfi_startproc
+# %bb.0:
+	pushq	%rbp
+	.cfi_def_cfa_offset 16
+	pushq	%r15
+	.cfi_def_cfa_offset 24
+	pushq	%r14
+	.cfi_def_cfa_offset 32
+	pushq	%r13
+	.cfi_def_cfa_offset 40
+	pushq	%r12
+	.cfi_def_cfa_offset 48
+	pushq	%rbx
+	.cfi_def_cfa_offset 56
+	pushq	%rax
+	.cfi_def_cfa_offset 64
+	.cfi_offset %rbx, -56
+	.cfi_offset %r12, -48
+	.cfi_offset %r13, -40
+	.cfi_offset %r14, -32
+	.cfi_offset %r15, -24
+	.cfi_offset %rbp, -16
+	testl	%edi, %edi
+	jle	.LBB2_1
+# %bb.3:
+	movq	%rsi, %r14
+	movl	%edi, %r13d
+	movl	$1, %r12d
+	xorl	%ebx, %ebx
+	leaq	A(%rip), %rbp
+	xorl	%r15d, %r15d
+	.p2align	4, 0x90
+.LBB2_4:                                # =>This Inner Loop Header: Depth=1
+	movl	%ebx, %edi
+	callq	emit@PLT
+	movq	(%r14,%rbx,8), %rcx
+	movq	%r12, %rax
+	cmpq	%rbp, %rcx
+	jne	.LBB2_5
+.LBB2_6:                                #   in Loop: Header=BB2_4 Depth=1
+	addq	%rax, %r15
+	addq	$1, %rbx
+	addq	$2, %r12
+	cmpq	%rbx, %r13
+	jne	.LBB2_4
+	jmp	.LBB2_2
+.LBB2_5:                                #   in Loop: Header=BB2_4 Depth=1
+	movq	%r12, %rdi
+	callq	*%rcx
+	jmp	.LBB2_6
+.LBB2_1:
+	xorl	%r15d, %r15d
+.LBB2_2:
+	movq	%r15, %rax
+	addq	$8, %rsp
+	.cfi_def_cfa_offset 56
+	popq	%rbx
+	.cfi_def_cfa_offset 48
+	popq	%r12
+	.cfi_def_cfa_offset 40
+	popq	%r13
+	.cfi_def_cfa_offset 32
+	popq	%r14
+	.cfi_def_cfa_offset 24
+	popq	%r15
+	.cfi_def_cfa_offset 16
+	popq	%rbp
+	.cfi_def_cfa_offset 8
+	retq
+.Lfunc_end2:
+	.size	score, .Lfunc_end2-score
+	.cfi_endproc
+                                        # -- End function
+	.cg_profile score, emit, 6488
+	.cg_profile score, B, 100
+	.ident	"Ubuntu clang version 14.0.0-1ubuntu1.1"
+	.section	".note.GNU-stack","",@progbits
+	.addrsig

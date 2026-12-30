@@ -1,0 +1,38 @@
+*** IR Dump After PGOIndirectCallPromotion on [module] ***
+; Function Attrs: inlinehint nounwind uwtable
+define dso_local i64 @score(i32 noundef %0, i64 (i64)** noundef %1) local_unnamed_addr #0 !prof !34 {
+  br label %3
+
+3:                                                ; preds = %19, %2
+  %4 = phi i32 [ 0, %2 ], [ %22, %19 ]
+  %5 = phi i64 [ 0, %2 ], [ %21, %19 ]
+  %6 = icmp slt i32 %4, %0
+  br i1 %6, label %8, label %7, !prof !36
+
+7:                                                ; preds = %3
+  ret i64 %5
+
+8:                                                ; preds = %3
+  %9 = zext i32 %4 to i64
+  %10 = shl nuw nsw i64 %9, 1
+  %11 = or i64 %10, 1
+  call void @emit(i32 noundef %4) #2
+  %12 = getelementptr inbounds i64 (i64)*, i64 (i64)** %1, i64 %9
+  %13 = load i64 (i64)*, i64 (i64)** %12, align 8, !tbaa !37
+  %14 = icmp eq i64 (i64)* %13, @B
+  br i1 %14, label %15, label %17, !prof !41
+
+15:                                               ; preds = %8
+  %16 = call i64 @B(i64 noundef %11) #2
+  br label %19
+
+17:                                               ; preds = %8
+  %18 = call i64 %13(i64 noundef %11) #2, !prof !42
+  br label %19
+
+19:                                               ; preds = %17, %15
+  %20 = phi i64 [ %18, %17 ], [ %16, %15 ]
+  %21 = add nsw i64 %5, %20
+  %22 = add nuw nsw i32 %4, 1
+  br label %3, !llvm.loop !43
+}

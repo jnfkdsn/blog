@@ -2268,21 +2268,38 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <p id="topic-compiler-architecture-7" class="outline-topic"><span>动态编译、投机与反馈</span><a href="#course-compiler-architecture">回到课首 ↑</a></p>
 
-<details id="chapter-compiler-architecture-27" class="outline-chapter" data-keys="动态编译、投机优化、分层编译">
-<summary><span>27</span><strong>解释器、跟踪编译与分层执行</strong><small>规划中</small></summary>
+<details id="chapter-compiler-architecture-27" class="outline-chapter" data-keys="动态编译、方法编译、跟踪 jit、内联缓存、投机优化、分层编译">
+<summary><span>27</span><strong>解释器、跟踪编译与分层执行</strong><small>正文</small></summary>
 <p class="chapter-points">程序位置和解释器帧 · 方法入口编译与热路径跟踪 · 热点阈值、层级提升和投机依赖 · 编译预算耗尽后的执行</p>
+
+- 正文　[解释器的程序位置、调用帧与可暂停执行](../../book/courses/compiler-architecture/feedback/frames.md)
+- 正文　[方法编译、跟踪编译与路径守卫](../../book/courses/compiler-architecture/feedback/units.md)
+- 正文　[调用点反馈、内联缓存与投机依赖](../../book/courses/compiler-architecture/feedback/dependencies.md)
+- 正文　[分层编译的热点阈值、提升时机与预算](../../book/courses/compiler-architecture/feedback/tiers.md)
 
 </details>
 
 <details id="chapter-compiler-architecture-28" class="outline-chapter" data-keys="osr、去优化、反优化">
-<summary><span>28</span><strong>栈上替换与去优化时的状态重建</strong><small>规划中</small></summary>
+<summary><span>28</span><strong>栈上替换与去优化时的状态重建</strong><small>正文</small></summary>
 <p class="chapter-points">循环回边上的 OSR · 从机器值恢复局部变量和内联帧 · 写入前后的安全点 · 入口重选和中途恢复的正确性</p>
+
+- 正文　[栈上替换与循环的第二个入口](../../book/courses/compiler-architecture/feedback/osr.md)
+- 正文　[去优化的恢复映射与内联帧重建](../../book/courses/compiler-architecture/feedback/rebuild.md)
+- 正文　[恢复点的正确性、可见效果与守卫移动](../../book/courses/compiler-architecture/feedback/proof.md)
+- 正文　[从 V8 的字节码与执行记录定位一次去优化](../../book/courses/compiler-architecture/feedback/engine.md)
 
 </details>
 
-<details id="chapter-compiler-architecture-29" class="outline-chapter" data-keys="pgo、反馈驱动优化">
-<summary><span>29</span><strong>剖面反馈与代码布局</strong><small>规划中</small></summary>
+<details id="chapter-compiler-architecture-29" class="outline-chapter" data-keys="间接调用提升、续执行、pgo、反馈驱动优化">
+<summary><span>29</span><strong>剖面反馈与代码布局</strong><small>正文</small></summary>
 <p class="chapter-points">插桩、采样及源位置对应 · 调用目标提升、内联和热冷分离 · 旧剖面遇到分布漂移 · 分解同一批请求的编译和执行成本</p>
+
+- 正文　[剖面反馈的采集、归属与信息损失](../../book/courses/compiler-architecture/feedback/profiles.md)
+- 正文　[间接调用提升、内联与未命中路径](../../book/courses/compiler-architecture/feedback/promotion.md)
+- 正文　[基本块布局、热路径直落与冷代码](../../book/courses/compiler-architecture/feedback/layout.md)
+- 正文　[剖面漂移、首次失配与重新编译的收益](../../book/courses/compiler-architecture/feedback/drift.md)
+- 正文　[断图后的续执行与版本重选](../../book/courses/compiler-architecture/feedback/continuations.md)
+- 正文　[独立实践　为可暂停的批处理程序设计两条执行路径](../../book/courses/compiler-architecture/feedback/practice.md)
 
 </details>
 

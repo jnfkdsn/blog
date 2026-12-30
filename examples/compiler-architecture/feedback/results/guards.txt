@@ -1,0 +1,3 @@
+Recompiling function torch_dynamo_resume_in_score_at_18 in resume.py:18
+    triggered by the following guard failure(s):
+    - 1/0: ___stack0 == 'A'

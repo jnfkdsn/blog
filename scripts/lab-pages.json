@@ -6,6 +6,7 @@
   { "slug": "architecture-execution", "title": "执行计划、独立装载与失败恢复", "source": "compiler-architecture/execution/README.md", "pack": "architecture" },
   { "slug": "architecture-versions", "title": "动态形状、请求时间线与版本发布", "source": "compiler-architecture/versions/README.md", "pack": "architecture" },
   { "slug": "architecture-targets", "title": "异构分区、设备调用与异步调度", "source": "compiler-architecture/targets/README.md", "pack": "architecture" },
+  { "slug": "architecture-feedback", "title": "循环切换、帧恢复与剖面反馈", "source": "compiler-architecture/feedback/README.md", "pack": "architecture" },
   { "slug": "minitensor", "title": "MiniTensor · 从张量程序交付 CPU 共享库", "source": "compiler-architecture/minitensor/README.md", "pack": "minitensor" },
   { "slug": "mt-lowering", "title": "MiniTensor · 从一个 SSA 值到原生调用", "source": "compiler-architecture/minitensor/LOWERING.md", "pack": "minitensor" },
   { "slug": "mt-practice", "title": "MiniTensor 独立实践 · 定位一次错误编译", "source": "compiler-architecture/minitensor/practice/README.md", "pack": "minitensor" },

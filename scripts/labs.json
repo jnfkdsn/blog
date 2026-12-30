@@ -1,7 +1,7 @@
 {
   "architecture": {
     "title": "AI 编译器架构与系统设计",
-    "include": ["compiler-architecture/boundaries", "compiler-architecture/representations", "compiler-architecture/planning", "compiler-architecture/execution", "compiler-architecture/versions", "compiler-architecture/targets"],
+    "include": ["compiler-architecture/boundaries", "compiler-architecture/representations", "compiler-architecture/planning", "compiler-architecture/execution", "compiler-architecture/versions", "compiler-architecture/targets", "compiler-architecture/feedback"],
     "entryTitle": "一次请求的系统边界",
     "additionalEntries": [
       {
@@ -33,6 +33,12 @@
         "folder": "compiler-architecture/targets",
         "command": "python3 placement.py",
         "expect": "比较共享副本与逐边收费，再用 events.py 排两次请求。另可接入 cuBLAS 与生成的设备内核。"
+      },
+      {
+        "title": "循环切换、帧恢复与剖面反馈",
+        "folder": "compiler-architecture/feedback",
+        "command": "python3 study.py",
+        "expect": "复查三种恢复错误和顺序改变后的费用。可选用原生循环、V8、Clang 剖面和 PyTorch 分别核对。"
       }
     ],
     "command": "python3 observe.py",

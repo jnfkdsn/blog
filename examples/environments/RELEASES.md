@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-30 循环切换与剖面反馈
+
+[动态编译实验](../compiler-architecture/feedback/README.md)以 Python 3.10+ 解释执行，原生轨迹和调用提升使用 Ubuntu Clang 14.0.0、同版 compiler-rt、llvm-profdata-14。V8 11.3.244.8-node.34（Node 20.20.1）用于复核字节码与栈帧，PyTorch 2.7.1 CPU 用于分段复用。四条路径独立，执行策略的模型费用不来自计时。
+
 ## 2026-12-30 异构执行与 MiniTensor 多目标编译
 
 放置与等待关系从 Python 3.10+ 标准库开始。设备路径用 LLVM/MLIR 20.1.8、NVPTX、CUDA 12.4，参考设备为 RTX 4060 Laptop GPU。正课接入 cuBLAS，MiniTensor 直接启动两个生成内核，另用 PyTorch 2.7.1 CPU 导出。首次装载和实际重叠未计时。

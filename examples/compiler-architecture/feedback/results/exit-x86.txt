@@ -1,0 +1,52 @@
+0000000000001100 <trace>:
+    1100:	55                   	push   rbp
+    1101:	41 57                	push   r15
+    1103:	41 56                	push   r14
+    1105:	41 55                	push   r13
+    1107:	41 54                	push   r12
+    1109:	53                   	push   rbx
+    110a:	50                   	push   rax
+    110b:	4c 89 0c 24          	mov    QWORD PTR [rsp],r9
+    110f:	49 89 cf             	mov    r15,rcx
+    1112:	49 89 d6             	mov    r14,rdx
+    1115:	48 89 f3             	mov    rbx,rsi
+    1118:	48 8b 44 24 40       	mov    rax,QWORD PTR [rsp+0x40]
+    111d:	31 c9                	xor    ecx,ecx
+    111f:	48 39 d7             	cmp    rdi,rdx
+    1122:	7d 4d                	jge    1171 <trace+0x71>
+    1124:	4d 89 c5             	mov    r13,r8
+    1127:	48 89 fd             	mov    rbp,rdi
+    112a:	4c 8d 24 3f          	lea    r12,[rdi+rdi*1]
+    112e:	66 90                	xchg   ax,ax
+    1130:	48 89 ef             	mov    rdi,rbp
+    1133:	41 ff d5             	call   r13
+    1136:	41 80 3c 2f 41       	cmp    BYTE PTR [r15+rbp*1],0x41
+    113b:	75 23                	jne    1160 <trace+0x60>
+    113d:	48 39 2c 24          	cmp    QWORD PTR [rsp],rbp
+    1141:	74 1d                	je     1160 <trace+0x60>
+    1143:	48 83 c5 01          	add    rbp,0x1
+    1147:	4c 01 e3             	add    rbx,r12
+    114a:	48 83 c3 01          	add    rbx,0x1
+    114e:	49 83 c4 02          	add    r12,0x2
+    1152:	49 39 ee             	cmp    r14,rbp
+    1155:	75 d9                	jne    1130 <trace+0x30>
+    1157:	48 8b 44 24 40       	mov    rax,QWORD PTR [rsp+0x40]
+    115c:	31 c9                	xor    ecx,ecx
+    115e:	eb 11                	jmp    1171 <trace+0x71>
+    1160:	48 83 c5 01          	add    rbp,0x1
+    1164:	b9 02 00 00 00       	mov    ecx,0x2
+    1169:	49 89 ee             	mov    r14,rbp
+    116c:	48 8b 44 24 40       	mov    rax,QWORD PTR [rsp+0x40]
+    1171:	4c 89 30             	mov    QWORD PTR [rax],r14
+    1174:	48 89 58 08          	mov    QWORD PTR [rax+0x8],rbx
+    1178:	89 c8                	mov    eax,ecx
+    117a:	48 83 c4 08          	add    rsp,0x8
+    117e:	5b                   	pop    rbx
+    117f:	41 5c                	pop    r12
+    1181:	41 5d                	pop    r13
+    1183:	41 5e                	pop    r14
+    1185:	41 5f                	pop    r15
+    1187:	5d                   	pop    rbp
+    1188:	c3                   	ret
+
+Disassembly of section .fini:

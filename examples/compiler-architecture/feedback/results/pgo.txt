@@ -1,0 +1,51 @@
+Ubuntu clang version 14.0.0-1ubuntu1.1
+training A
+A x 63, other x 1: 100 calls, sum 4350, events 0..63 each
+Counters:
+  score:
+    Hash: 0x0a1bfc6fed398548
+    Counters: 2
+    Indirect Call Site Count: 1
+    Block counts: [6400, 100]
+    Indirect Target Results:
+	[  0, A,       6300 ] (98.44%)
+	[  0, B,        100 ] (1.56%)
+Instrumentation level: IR  entry_first = 0
+Functions shown: 1
+Total functions: 5
+Maximum function count: 6400
+Maximum internal block count: 100
+Statistics for indirect call sites profile:
+  Total number of sites: 1
+  Total number of sites with values: 1
+  Total number of profiled values: 2
+  Value sites histogram:
+	NumTargets, SiteCount
+	2, 1
+run hot-a A x 63, other x 1: 100 calls, sum 4350, events 0..63 each
+run hot-a B x 63, other x 1: 100 calls, sum 12034, events 0..63 each
+training B
+B x 63, other x 1: 100 calls, sum 12034, events 0..63 each
+Counters:
+  score:
+    Hash: 0x0a1bfc6fed398548
+    Counters: 2
+    Indirect Call Site Count: 1
+    Block counts: [6400, 100]
+    Indirect Target Results:
+	[  0, B,       6300 ] (98.44%)
+	[  0, A,        100 ] (1.56%)
+Instrumentation level: IR  entry_first = 0
+Functions shown: 1
+Total functions: 5
+Maximum function count: 6400
+Maximum internal block count: 100
+Statistics for indirect call sites profile:
+  Total number of sites: 1
+  Total number of sites with values: 1
+  Total number of profiled values: 2
+  Value sites histogram:
+	NumTargets, SiteCount
+	2, 1
+run hot-b A x 63, other x 1: 100 calls, sum 4350, events 0..63 each
+run hot-b B x 63, other x 1: 100 calls, sum 12034, events 0..63 each

@@ -288,6 +288,7 @@ def main():
                 run(folder.parent / "versions", "python3", "test_versions.py")
                 run(folder.parent / "targets", "python3", "placement.py")
                 run(folder.parent / "targets", "python3", "events.py")
+                run(folder.parent / "feedback", "python3", "test_vm.py")
                 execution = folder.parent / "execution"
                 run(execution, "python3", "test_plan.py")
                 if args.native:

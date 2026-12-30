@@ -123,6 +123,13 @@ cd examples/compiler-architecture/targets
 python3 placement.py
 ```
 
+[循环切换、帧恢复与剖面反馈](../compiler-architecture/feedback/README.md)比较写出前后的两处退出，再把一份旧剖面用在新请求上。
+
+```sh
+cd examples/compiler-architecture/feedback
+python3 study.py
+```
+
 [下载架构课实验包](https://jnfkdsn.github.io/blog/examples/labs/architecture.zip)
 
 <a id="minitensor"></a>

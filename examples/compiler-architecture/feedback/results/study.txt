@@ -1,0 +1,12 @@
+before M0(3,9) [0, 1, 2]
+call M1(3,9) / S0(3,9) [0, 1, 2]
+odd M1(3,9) / S1(3,9,7) [0, 1, 2]
+emit M1(3,9) / S2(3,9,7) [0, 1, 2, 3]
+correct 39 [0, 1, 2, 3, 4]
+duplicate 39 [0, 1, 2, 3, 3, 4]
+omission 39 [0, 1, 2, 4]
+wrong k 45 [0, 1, 2, 3, 4]
+model: generic, PGO-A, trace-A
+late one run (320, 136, 83) 100 including build (32120, 14200, 8600)
+early one run (320, 136, 524) 100 including build (32120, 14200, 52700)
+drift one run (320, 632, 524) 100 including build (32120, 63800, 52700)

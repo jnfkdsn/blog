@@ -1,0 +1,17 @@
+function A(k) { return k }
+function B(k) { return 3*k }
+const targets=Array(40000).fill(A)
+targets[39000]=B
+let next=0
+function step(i,s) {
+  const k=2*i+1
+  if (next!==i) throw Error('order')
+  ++next
+  return s+targets[i](k)
+}
+function score(n) {
+  let s=0
+  for (let i=0; i<n; i++) s=step(i,s)
+  return s
+}
+console.log(score(targets.length), next)
