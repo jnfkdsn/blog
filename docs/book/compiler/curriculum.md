@@ -2186,20 +2186,36 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-compiler-architecture-5" class="outline-topic"><span>动态形状与版本管理</span><a href="#course-compiler-architecture">回到课首 ↑</a></p>
 
 <details id="chapter-compiler-architecture-20" class="outline-chapter" data-keys="动态形状">
-<summary><span>20</span><strong>符号形状、入口约束与形状程序</strong><small>规划中</small></summary>
+<summary><span>20</span><strong>符号形状、入口约束与形状程序</strong><small>正文</small></summary>
 <p class="chapter-points">绑定符号和计算输出大小 · 数据相关尺寸为何需要另一种分配接口 · 导出约束、服务范围与候选守卫 · 重叠、空隙和装载后的实际覆盖</p>
+
+- 正文　[符号维度、形状绑定与结果分配](../../book/courses/compiler-architecture/versions/symbols.md)
+- 正文　[数据相关的输出尺寸与分配接口](../../book/courses/compiler-architecture/versions/cardinality.md)
+- 正文　[源程序、导出约束和服务入口的接受范围](../../book/courses/compiler-architecture/versions/domains.md)
+- 正文　[装载后的版本覆盖与分派优先级](../../book/courses/compiler-architecture/versions/coverage.md)
 
 </details>
 
 <details id="chapter-compiler-architecture-21" class="outline-chapter" data-keys="aot、jit">
-<summary><span>21</span><strong>部分求值、提前编译与按需特化</strong><small>规划中</small></summary>
+<summary><span>21</span><strong>部分求值、提前编译与按需特化</strong><small>正文</small></summary>
 <p class="chapter-points">AOT、JIT 和混合策略的已知信息 · 区间特化与精确尺寸版本 · 在同一批请求上核算编译预算和等待 · 检查换版本时的数值行为</p>
+
+- 正文　[部分求值与编译时机](../../book/courses/compiler-architecture/versions/staging.md)
+- 正文　[精确尺寸、区间特化与内核复用](../../book/courses/compiler-architecture/versions/specialize.md)
+- 正文　[编译预算、排队与请求完成时间](../../book/courses/compiler-architecture/versions/waiting.md)
+- 正文　[版本切换与浮点结果的一致性](../../book/courses/compiler-architecture/versions/rounding.md)
 
 </details>
 
 <details id="chapter-compiler-architecture-22" class="outline-chapter" data-keys="编译缓存">
-<summary><span>22</span><strong>编译缓存、参数快照与并发</strong><small>规划中</small></summary>
+<summary><span>22</span><strong>编译缓存、参数快照与并发</strong><small>正文</small></summary>
 <p class="chapter-points">区分代码、包装、打包数据和请求状态 · 连续布局何时仍共享存储 · 并发缺失、参数更新与代际切换 · 旧版本的最后一次使用和回收</p>
+
+- 正文　[编译缓存的身份与复用条件](../../book/courses/compiler-architecture/versions/identity.md)
+- 正文　[连续布局、存储别名与参数快照](../../book/courses/compiler-architecture/versions/snapshot.md)
+- 正文　[并发编译、验证与版本发布](../../book/courses/compiler-architecture/versions/publication.md)
+- 正文　[请求一致性、版本退役与最后一次使用](../../book/courses/compiler-architecture/versions/retire.md)
+- 正文　[独立实践　为一次在线更新重新证明服务范围](../../book/courses/compiler-architecture/versions/practice.md)
 
 </details>
 

@@ -13,6 +13,7 @@ struct Root {
   bool emitRows = false;
   bool pack = false;
   bool tile = false;
+  bool transposed = false;    // RHS is already [N,K]. Read it at [j,k].
 };
 struct Schedule {
   SmallVector<Root, 8> roots;

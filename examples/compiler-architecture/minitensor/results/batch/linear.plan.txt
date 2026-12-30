@@ -1,0 +1,5 @@
+alloc C
+call dot X W C
+call post C b Y
+free C
+return Y

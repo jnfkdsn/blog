@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-30 动态形状与 MiniTensor 独立部署
+
+时间线和版本模型用 Python 3.10+，导出与批量对照复用 PyTorch 2.7.1+cpu。第五阶段新增 `mt.rows.1` 部署格式，静态内核仍用 `mt_run_v1`。重建同版 `mt-opt` 和 CPU 宿主，再用动态装载器、线程库与 C++ 运行库独立调用。部署包不含按需编译器。
+
 ## 2026-12-30 执行计划与 MiniTensor 优化
 
 计划验证、工作区记录的复算均使用 Python 3.10+ 标准库。独立装载实验使用 Linux x86-64、GCC 11.4.0、binutils 和系统动态装载器。MiniTensor 仍用 LLVM/MLIR 20.1.8。获取新版源码后须重新构建 `mt-opt` 才能启用调度，默认 `--opt off` 保留逐项实现，公开调用仍用 `mt_run_v1`。

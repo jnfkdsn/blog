@@ -285,6 +285,7 @@ def main():
                         "broadcast axis counterexample")
                 run(folder.parent / "planning", "python3", "choices.py")
                 run(folder.parent / "planning", "python3", "graph.py")
+                run(folder.parent / "versions", "python3", "test_versions.py")
                 execution = folder.parent / "execution"
                 run(execution, "python3", "test_plan.py")
                 if args.native:

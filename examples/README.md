@@ -20,7 +20,8 @@
 | 查明参数、状态和广播轴留在哪份表示里 | [表示对照](./compiler-architecture/representations/) · [导出记录](./compiler-architecture/representations/results/exports.txt) | `python3 axes.py` |
 | 为什么没有选到预期的实现 | [图分析与布局](./compiler-architecture/planning/) · [CPU 调用记录](./compiler-architecture/planning/results/native.txt) | `python3 choices.py` |
 | 一次失败后能否重试 | [执行计划与交付](./compiler-architecture/execution/) · [失败与通知](./compiler-architecture/execution/results/native.txt) | `python3 plan.py` |
-| 自己的张量语言如何生成 CPU 程序 | [MiniTensor](./compiler-architecture/minitensor/) · [多前端](./compiler-architecture/minitensor/FRONTENDS.md) · [张量语言](./compiler-architecture/minitensor/TENSORS.md) · [优化与调度](./compiler-architecture/minitensor/OPTIMIZATION.md) · [独立实践](./compiler-architecture/minitensor/practice/README.md) | `python3 check.py` |
+| 动态批量下何时选择哪个版本 | [时间线实验](./compiler-architecture/versions/) · [发布记录](./compiler-architecture/versions/results/registry.txt) | `python3 study.py` |
+| 自己的张量语言如何生成 CPU 程序 | [MiniTensor](./compiler-architecture/minitensor/) · [多前端](./compiler-architecture/minitensor/FRONTENDS.md) · [张量语言](./compiler-architecture/minitensor/TENSORS.md) · [优化与调度](./compiler-architecture/minitensor/OPTIMIZATION.md) · [动态部署](./compiler-architecture/minitensor/VERSIONS.md) · [独立实践](./compiler-architecture/minitensor/practice/README.md) | `python3 check.py` |
 | 自己的前端要接收哪些输入 | [独立工程](./traditional/workshop/) | `python3 check.py --list` |
 | 每次进入循环头从哪里读值 | [独立工程](./traditional/workshop/) · [第 4–6 项手册](./traditional/workshop/BRIDGE.md) | `python3 bridge.py --case count --trace` |
 | 走回边时哪一个值会被覆盖 | [独立工程](./traditional/workshop/) · [后端手册](./traditional/workshop/MACHINE.md) | `python3 finish.py --case critical --trace` |

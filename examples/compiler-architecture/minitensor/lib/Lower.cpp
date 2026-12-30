@@ -226,7 +226,9 @@ OwningOpRef<ModuleOp> mt::lower(func::FuncOp input, const Schedule *plan) {
       Operation *first = root.product ? root.product : root.post;
       Value a = buffer.lookup(first->getOperand(0));
       Value w;
-      if (root.product)
+      if (root.transposed)
+        w = buffer.lookup(first->getOperand(1).getDefiningOp()->getOperand(0));
+      else if (root.product)
         w = packed ? packed : buffer.lookup(first->getOperand(1));
       auto store = [&](ValueRange ij, Value x) {
         if (root.post) {
@@ -244,7 +246,7 @@ OwningOpRef<ModuleOp> mt::lower(func::FuncOp input, const Schedule *plan) {
         visit(b, at, shape, [&](ValueRange ij) {
           Value x;
           if (root.product)
-            x = dot(b, first->getLoc(), a, w, ij, zero, root.pack);
+            x = dot(b, first->getLoc(), a, w, ij, zero, root.pack || root.transposed);
           else
             x = b.create<memref::LoadOp>(at, a, ij);
           store(ij, x);

@@ -1,7 +1,7 @@
 {
   "architecture": {
     "title": "AI 编译器架构与系统设计",
-    "include": ["compiler-architecture/boundaries", "compiler-architecture/representations", "compiler-architecture/planning", "compiler-architecture/execution"],
+    "include": ["compiler-architecture/boundaries", "compiler-architecture/representations", "compiler-architecture/planning", "compiler-architecture/execution", "compiler-architecture/versions"],
     "entryTitle": "一次请求的系统边界",
     "additionalEntries": [
       {
@@ -21,6 +21,12 @@
         "folder": "compiler-architecture/execution",
         "command": "python3 plan.py",
         "expect": "对照三种存储计划，检查值的来源和地址重叠。可选用同一对 C 内核验证三种执行方式及重试的影响。"
+      },
+      {
+        "title": "动态形状、请求时间线与版本发布",
+        "folder": "compiler-architecture/versions",
+        "command": "python3 study.py",
+        "expect": "重建服务覆盖和六次请求的等待。用 registry.py 检查更新期间的编译，再用 PyTorch 核对形状与数值。"
       }
     ],
     "command": "python3 observe.py",
@@ -30,7 +36,7 @@
     "title": "MiniTensor 综合工程",
     "include": ["compiler-architecture/minitensor"],
     "command": "python3 check.py",
-    "expect": "解释 pair 与 fork，核对返回顺序和手算结果。接着用 python3 test_frontends.py 检查 Python 构图，用 python3 tensors.py 复算分支汇合、中心化与重塑，用 python3 schedules.py 查工作区。生成原生库还需 MLIR 20.1.8 开发环境，导入框架模型选用 PyTorch 2.7.1 CPU。"
+    "expect": "解释 pair 与 fork，核对返回顺序和手算结果。接着用 python3 test_frontends.py 检查 Python 构图，用 python3 tensors.py 复算分支汇合、中心化与重塑，用 python3 schedules.py 查工作区。第五阶段用 batch.py 生成独立 CPU 部署包。构建原生库需要 MLIR 20.1.8 开发环境，导入框架模型选用 PyTorch 2.7.1 CPU。"
   },
   "traditional": {
     "title": "传统编译原理",

@@ -61,6 +61,20 @@ class Schedules(unittest.TestCase):
                 self.check(entry, [[1, 0, -1]], [list(range(n)), [-1]*n, [1]*n], [2]*n)
                 self.check(entry, [[float("inf"), -1, 1]], [[0]*n]*3, [0]*n)
 
+    def test_prepacked(self):
+        def fused(x, p, b):
+            return mt.relu(mt.bias_add(x @ mt.transpose(p), b))
+
+        def exposed(x, p, b):
+            w = mt.transpose(p)
+            return mt.relu(mt.bias_add(x @ w, b)), w
+
+        for body, folded in ((fused, True), (exposed, False)):
+            fn, plan, _ = self.build(body, [(2,3), (5,3), (5,)])
+            self.assertEqual(plan["facts"][0]["state"], "index" if folded else "stored")
+            self.assertEqual(plan["regions"][-1]["schedule"] == "prepacked", folded)
+            self.check(fn, [[1,-1,.1], [2,4,-5]], [[i,-1,2] for i in range(5)], [1]*5)
+
     def test_edges(self):
         def graph(x, w, b):
             c = x @ w

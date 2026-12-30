@@ -1,0 +1,378 @@
+{
+  "format": "mt.rows.1",
+  "language": "mt.static.3",
+  "abi": "mt_run_v1",
+  "mode": "ordered_f32",
+  "target": "x86_64-linux",
+  "order": "dense CPU f32",
+  "dependencies": [
+    "glibc",
+    "libm",
+    "libstdc++",
+    "libgcc_s"
+  ],
+  "parameters": "mutable by whole snapshot, W[3,2] b[2], none frozen",
+  "bind": {
+    "M": "X.size[0]",
+    "range": [
+      2,
+      8
+    ],
+    "X": [
+      "M",
+      3
+    ]
+  },
+  "outputs": {
+    "linear": [
+      [
+        "M",
+        2
+      ]
+    ],
+    "center": [
+      [
+        "M",
+        3
+      ],
+      [
+        "M",
+        1
+      ]
+    ]
+  },
+  "priority": [
+    "four",
+    "one"
+  ],
+  "variants": {
+    "four": {
+      "rows": 4,
+      "X_alignment": 16,
+      "required": false,
+      "graphs": {
+        "dot": {
+          "abi": 1,
+          "mode": "ordered_f32",
+          "inputs": [
+            [
+              4,
+              3
+            ],
+            [
+              2,
+              3
+            ]
+          ],
+          "steps": [
+            {
+              "op": "mt.transpose",
+              "args": [
+                1
+              ],
+              "shape": [
+                3,
+                2
+              ]
+            },
+            {
+              "op": "mt.matmul",
+              "args": [
+                0,
+                2
+              ],
+              "shape": [
+                4,
+                2
+              ]
+            }
+          ],
+          "returns": [
+            3
+          ]
+        },
+        "post": {
+          "abi": 1,
+          "mode": "ordered_f32",
+          "inputs": [
+            [
+              4,
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "steps": [
+            {
+              "op": "mt.bias_add",
+              "args": [
+                0,
+                1
+              ],
+              "shape": [
+                4,
+                2
+              ]
+            },
+            {
+              "op": "mt.relu",
+              "args": [
+                2
+              ],
+              "shape": [
+                4,
+                2
+              ]
+            }
+          ],
+          "returns": [
+            3
+          ]
+        },
+        "center": {
+          "abi": 1,
+          "mode": "ordered_f32",
+          "inputs": [
+            [
+              4,
+              3
+            ]
+          ],
+          "steps": [
+            {
+              "op": "mt.reduce_sum",
+              "args": [
+                0
+              ],
+              "shape": [
+                4,
+                1
+              ],
+              "axis": 1,
+              "keepdims": true
+            },
+            {
+              "op": "mt.constant",
+              "args": [],
+              "shape": [],
+              "bits": [
+                1077936128
+              ]
+            },
+            {
+              "op": "mt.broadcast_in_dim",
+              "args": [
+                2
+              ],
+              "shape": [
+                4,
+                1
+              ],
+              "dims": []
+            },
+            {
+              "op": "mt.div",
+              "args": [
+                1,
+                3
+              ],
+              "shape": [
+                4,
+                1
+              ]
+            },
+            {
+              "op": "mt.broadcast_in_dim",
+              "args": [
+                4
+              ],
+              "shape": [
+                4,
+                3
+              ],
+              "dims": [
+                0,
+                1
+              ]
+            },
+            {
+              "op": "mt.sub",
+              "args": [
+                0,
+                5
+              ],
+              "shape": [
+                4,
+                3
+              ]
+            }
+          ],
+          "returns": [
+            6,
+            4
+          ]
+        }
+      }
+    },
+    "one": {
+      "rows": 1,
+      "X_alignment": 4,
+      "required": true,
+      "graphs": {
+        "dot": {
+          "abi": 1,
+          "mode": "ordered_f32",
+          "inputs": [
+            [
+              1,
+              3
+            ],
+            [
+              3,
+              2
+            ]
+          ],
+          "steps": [
+            {
+              "op": "mt.matmul",
+              "args": [
+                0,
+                1
+              ],
+              "shape": [
+                1,
+                2
+              ]
+            }
+          ],
+          "returns": [
+            2
+          ]
+        },
+        "post": {
+          "abi": 1,
+          "mode": "ordered_f32",
+          "inputs": [
+            [
+              1,
+              2
+            ],
+            [
+              2
+            ]
+          ],
+          "steps": [
+            {
+              "op": "mt.bias_add",
+              "args": [
+                0,
+                1
+              ],
+              "shape": [
+                1,
+                2
+              ]
+            },
+            {
+              "op": "mt.relu",
+              "args": [
+                2
+              ],
+              "shape": [
+                1,
+                2
+              ]
+            }
+          ],
+          "returns": [
+            3
+          ]
+        },
+        "center": {
+          "abi": 1,
+          "mode": "ordered_f32",
+          "inputs": [
+            [
+              1,
+              3
+            ]
+          ],
+          "steps": [
+            {
+              "op": "mt.reduce_sum",
+              "args": [
+                0
+              ],
+              "shape": [
+                1,
+                1
+              ],
+              "axis": 1,
+              "keepdims": true
+            },
+            {
+              "op": "mt.constant",
+              "args": [],
+              "shape": [],
+              "bits": [
+                1077936128
+              ]
+            },
+            {
+              "op": "mt.broadcast_in_dim",
+              "args": [
+                2
+              ],
+              "shape": [
+                1,
+                1
+              ],
+              "dims": []
+            },
+            {
+              "op": "mt.div",
+              "args": [
+                1,
+                3
+              ],
+              "shape": [
+                1,
+                1
+              ]
+            },
+            {
+              "op": "mt.broadcast_in_dim",
+              "args": [
+                4
+              ],
+              "shape": [
+                1,
+                3
+              ],
+              "dims": [
+                0,
+                1
+              ]
+            },
+            {
+              "op": "mt.sub",
+              "args": [
+                0,
+                5
+              ],
+              "shape": [
+                1,
+                3
+              ]
+            }
+          ],
+          "returns": [
+            6,
+            4
+          ]
+        }
+      }
+    }
+  }
+}

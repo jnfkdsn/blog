@@ -101,6 +101,14 @@ mt::Schedule mt::select(func::FuncOp input, StringRef policy) {
           result.inlineMap.insert(bc);
         }
     }
+    if (root.product && policy == "auto") {
+      Value rhs = root.product->getOperand(1);
+      if (auto t = rhs.getDefiningOp<TransposeOp>(); t && exclusive(rhs)) {
+        absorbed.insert(t);
+        result.inlineMap.insert(t);
+        root.transposed = true;
+      }
+    }
     reverseRoots.push_back(root);
   }
   for (auto &op : input.front().without_terminator()) {
@@ -144,7 +152,7 @@ mt::Schedule mt::select(func::FuncOp input, StringRef policy) {
       double tile = (5.0 * (n / 4) + plain * (n % 4)) / n;
       StringRef block = slots >= 128 ? "descriptor limit" :
                         n == 1 || k == 1 ? "no strided traversal" : "";
-      bool choose = policy == "auto";
+      bool choose = policy == "auto" && !r.transposed;
       r.tile = n >= 4 && (policy == "tile" || (choose && tile < plain));
       r.pack = block.empty() && (policy == "pack" ||
                         (choose && packed < (r.tile ? tile : plain)));
@@ -154,7 +162,10 @@ mt::Schedule mt::select(func::FuncOp input, StringRef policy) {
         reserve(RankedTensorType::get({n, k}, w.getElementType()));
       }
       region["product"] = id.lookup(prod->getResult(0));
-      region["schedule"] = r.tile ? "tile4" : r.pack ? "pack" : "scalar";
+      region["schedule"] = r.transposed ? "prepacked" :
+                           r.tile ? "tile4" : r.pack ? "pack" : "scalar";
+      if (r.transposed)
+        region["rhs"] = id.lookup(prod->getOperand(1).getDefiningOp()->getOperand(0));
       region["plain_cost"] = plain;
       if (block.empty())
         region["pack_cost"] = packed;

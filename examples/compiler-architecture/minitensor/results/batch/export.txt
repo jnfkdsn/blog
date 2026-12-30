@@ -1,0 +1,7 @@
+torch 2.7.1+cpu
+2 saved one 4 first column [4.0, 8.0]
+2 latest one 4 first column [5.0, 12.0]
+5 saved one 10 first column [4.0, 8.0]
+5 latest one 10 first column [5.0, 12.0]
+8 saved four 4 first column [4.0, 8.0]
+8 latest four 4 first column [5.0, 12.0]

@@ -34,6 +34,12 @@ description: 从部署条件推导系统分工，在 PyTorch、TVM、JAX 和 MLI
 
 [执行与恢复实验](../../../../examples/compiler-architecture/execution/README.md)同时保留计划验证器和一份独立的 C 客户端。也可以直接试做[新的返回协议](./execution/practice.md)。
 
+## 同一份服务怎样应对不断变化的请求
+
+第 20 章让[两份输入共用一个批量符号](./versions/symbols.md)，再[撤掉一份库](./versions/coverage.md)，查谁还能接住七行数据。第 21 章在[六次请求的时间线](./versions/waiting.md)里改变编译时机。第 22 章让一次参数更新发生在[编译尚未完成](./versions/publication.md)、[旧请求还没返回](./versions/retire.md)的时候。
+
+[版本实验](../../../../examples/compiler-architecture/versions/README.md)可以重放选择、等待和撤销，再用 PyTorch 检查实际能接受的批量。最后试着[为受限部署环境安排一次更新](./versions/practice.md)。
+
 ## 动手构造一套编译器
 
 [MiniTensor 综合工程](../../../../examples/compiler-architecture/minitensor/README.md)有自己的语言、解释器和交付接口。第一阶段从一份 MLIR 张量图生成可独立装载的 CPU 共享库。可以先用 Python 跑标量解释，再[从 SSA 追到原生入口](../../../../examples/compiler-architecture/minitensor/LOWERING.md)，最后尝试[排查一份有缺陷的降低实现](../../../../examples/compiler-architecture/minitensor/practice/README.md)。
@@ -43,6 +49,8 @@ description: 从部署条件推导系统分工，在 PyTorch、TVM、JAX 和 MLI
 [第三阶段](../../../../examples/compiler-architecture/minitensor/TENSORS.md)加入等形四则、常量、显式广播、单轴归约、重塑与转置。先从一个输出位置追到轴映射与归约循环，再[为自己选择的新计算扩展编译器](../../../../examples/compiler-architecture/minitensor/practice/TENSORS.md)。
 
 [第四阶段](../../../../examples/compiler-architecture/minitensor/OPTIMIZATION.md)把原图上的使用关系接进融合、权重打包和四列乘法，比较实际循环与工作区申请，再[为共享图增加一种选择](../../../../examples/compiler-architecture/minitensor/practice/OPTIMIZATION.md)。
+
+[第五阶段](../../../../examples/compiler-architecture/minitensor/VERSIONS.md)为线性层和逐行中心化交付可独立启动的 CPU 程序。让旧请求在乘法后暂停，观察权重更新、库退役和恢复执行。可以[独立改变一项版本决策](../../../../examples/compiler-architecture/minitensor/practice/VERSIONS.md)。
 
 ## 阅读目录
 
@@ -193,5 +201,30 @@ description: 从部署条件推导系统分工，在 PyTorch、TVM、JAX 和 MLI
 - [第 19 章 · 3　更换实现与重试的正确性条件](./execution/retry.md)　用一次失败前缀和备用执行的组合，判断从头重算、继续执行与停止交付分别需要什么证据。
 - [第 19 章 · 4　从运行时故障还原源操作与交付状态](./execution/diagnosis.md)　合并生成代码、逻辑步骤、运行记录和外部观察，重建一次中断和一次错误重试。
 - [第 19 章 · 5　独立实践　为一种新的返回协议设计执行计划](./execution/practice.md)　独立完成返回顺序、内部值、外部回调与失败恢复共同变化时的计划设计与验证。
+
+### 动态形状与版本管理
+
+
+<!-- chapter 20 符号形状、入口约束与形状程序 -->
+
+- [第 20 章 · 1　符号维度、形状绑定与结果分配](./versions/symbols.md)　从一次批量变化推导形状程序，检查两个输入里的同一个符号怎样限制实参和存储。
+- [第 20 章 · 2　数据相关的输出尺寸与分配接口](./versions/cardinality.md)　筛选后的行数何时才能确定？沿计数、分配和写入比较两份合法的调用约定。
+- [第 20 章 · 3　源程序、导出约束和服务入口的接受范围](./versions/domains.md)　同一份导出程序会放过批量 1，又会拒绝可广播的残差。用实调区分四种判断。
+- [第 20 章 · 4　装载后的版本覆盖与分派优先级](./versions/coverage.md)　数清 28 类请求各由哪个实现负责，证明更换优先级和移除一个库会分别改变什么。
+
+<!-- chapter 21 部分求值、提前编译与按需特化 -->
+
+- [第 21 章 · 1　部分求值与编译时机](./versions/staging.md)　把批量和分块大小分别提早确定，观察剩余程序还要接收什么，再区分提前编译与按需编译。
+- [第 21 章 · 2　精确尺寸、区间特化与内核复用](./versions/specialize.md)　从分块商和余数推导剩余循环，区分一份实现能覆盖哪些形状与哪些形状值得共用它。
+- [第 21 章 · 3　编译预算、排队与请求完成时间](./versions/waiting.md)　沿六次请求重建编译和执行的时间线，同样多的编译工作为何带来不同的等待？
+- [第 21 章 · 4　版本切换与浮点结果的一致性](./versions/rounding.md)　同一行从三行批次移到四行批次，结果从零变成一个正数。逐步核对两种舍入和下游观察。
+
+<!-- chapter 22 编译缓存、参数快照与并发 -->
+
+- [第 22 章 · 1　编译缓存的身份与复用条件](./versions/identity.md)　从一次参数更新拆开计算代码、调用包装、打包数据和请求状态，推导哪些事实必须进入缓存键。
+- [第 22 章 · 2　连续布局、存储别名与参数快照](./versions/snapshot.md)　同一行转置和连续化代码有时复制、有时共享。用写后观察检验一份权重是否能独立存活。
+- [第 22 章 · 3　并发编译、验证与版本发布](./versions/publication.md)　在编译尚未结束时切换参数，比较运行时传参和冻结权重，追踪同时缺失和迟到的编译结果。
+- [第 22 章 · 4　请求一致性、版本退役与最后一次使用](./versions/retire.md)　区分请求取得快照、停止新分派、最后一次访问与实际回收，证明一次跨更新的调用仍对应同一代参数。
+- [第 22 章 · 5　独立实践　为一次在线更新重新证明服务范围](./versions/practice.md)　为会卸载专用库、同时保留旧请求的服务设计版本切换，并用不同的请求历史检验自己的主张。
 
 <!-- /chapters -->

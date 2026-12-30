@@ -1,0 +1,15 @@
+BEG {'B': 2, 'E': 3, 'G': 23, '-': 0}
+EBG {'E': 4, 'B': 1, 'G': 23, '-': 0}
+GBE {'G': 28, 'B': 0, 'E': 0, '-': 0}
+BE {'B': 2, 'E': 3, '-': 23}
+EG {'E': 4, 'G': 24, '-': 0}
+G {'G': 28, '-': 0}
+policy  versions  before  compiler  blocked  end  sum(response)
+base GGGGGG 0 0 0 36 66
+range RRRRRR 8 8 0 24 24
+ahead EEEGGE 10 10 0 26 26
+block EEEGGE 0 10 10 30 62
+  select [0, 12, 14, 16, 22, 28] end [12, 14, 16, 22, 28, 30]
+async GGEGGE 0 10 0 28 46
+  select [0, 6, 12, 14, 20, 26] end [6, 12, 14, 20, 26, 28]
+failed GGGGGG 0 10 0 36 66

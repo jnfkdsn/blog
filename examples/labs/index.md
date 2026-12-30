@@ -109,6 +109,13 @@ cd examples/compiler-architecture/execution
 python3 plan.py
 ```
 
+[动态形状与版本发布](../compiler-architecture/versions/README.md)用同一串请求比较编译等待和排队，改变更新时间后再查哪些代码能继续使用。
+
+```sh
+cd examples/compiler-architecture/versions
+python3 study.py
+```
+
 [下载架构课实验包](https://jnfkdsn.github.io/blog/examples/labs/architecture.zip)
 
 <a id="minitensor"></a>
@@ -127,6 +134,8 @@ python3 check.py
 [第三阶段的张量语言](../compiler-architecture/minitensor/TENSORS.md)用 `python3 tensors.py` 运行三份构图与解释对照。跟踪一次实际降低后，试着[为新计算扩展语言](../compiler-architecture/minitensor/practice/TENSORS.md)。
 
 [第四阶段的优化与调度](../compiler-architecture/minitensor/OPTIMIZATION.md)用 `python3 schedules.py` 比较原图和选中实现所需的临时空间。编译后核实分配，再尝试[增加一种优化选择](../compiler-architecture/minitensor/practice/OPTIMIZATION.md)。
+
+[第五阶段的动态批量与部署](../compiler-architecture/minitensor/VERSIONS.md)用同一组内核运行直接调用和顺序计划，检查参数更新时旧请求的结果。可以再做[独立版本实践](../compiler-architecture/minitensor/practice/VERSIONS.md)。
 
 [下载 MiniTensor 综合工程](https://jnfkdsn.github.io/blog/examples/labs/minitensor.zip)
 

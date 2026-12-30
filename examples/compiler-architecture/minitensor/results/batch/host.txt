@@ -1,0 +1,15 @@
+plan 7 g=7 version=one calls=14 first=3
+direct 8+4B g=7 version=one calls=16 first=0
+paused after dot g=7 packs=1
+direct 8 g=8 version=four calls=4 first=14
+plan 4 g=8 version=four calls=2 first=14
+after retire 8 g=8 version=one calls=16 first=14
+before resume: g7=1 four=1 g8 packs=1
+old plan 8 g=7 version=four calls=4 first=3
+after join: g7=0 four=0
+ordered reference: 56
+rebind post (off): 56
+rejected: five bad plans and one manifest
+missing: four=0 checked=112 invalid=12 packs=0
+wrong graph: four=0 checked=112 invalid=12 packs=0
+required missing / wrong graph: refused service
