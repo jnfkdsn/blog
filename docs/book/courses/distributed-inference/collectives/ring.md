@@ -1,7 +1,7 @@
 ---
 description: 沿一块追踪四个秩的贡献和最终副本，再推导任意规模下的收发下标。
 keywords: Ring AllReduce、ReduceScatter、AllGather、NCCL
-updated: 2026-12-30
+updated: 2026-12-31
 pageClass: compact-tables
 ---
 
@@ -9,7 +9,7 @@ pageClass: compact-tables
 import RingWalk from "./RingWalk.vue"
 </script>
 
-# 环形 AllReduce 的六轮传输与逐块正确性证明
+# 四秩环形 AllReduce 的六轮传输与正确性证明
 
 四个进程各有八个数，要逐坐标求和，并让四人都得到完整答案。把进程排成一圈，规定每人只能向后继发送。若把四份输入都送去秩 0，秩 3 通往 0 的这条边会很忙，其他边又要等着传回结果。
 

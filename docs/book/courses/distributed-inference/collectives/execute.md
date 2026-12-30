@@ -1,7 +1,7 @@
 ---
 description: 以真实工作进程交换块，检查临时缓冲、消息标签、填充和全模型的后继选择。
 keywords: Gloo、非阻塞通信、缓冲复用、填充、Qwen3
-updated: 2026-12-30
+updated: 2026-12-31
 pageClass: compact-tables
 ---
 
@@ -70,4 +70,4 @@ python read.py runs/full-ring/result.json --layer 27
 
 再运行一次，增加 `--last-only`，输出改用 `runs/last-ring`。运行 `python collectives/last.py runs/full-ring runs/last-ring`，直接比较两轮采集的原始张量。第 6 章[推导的末层裁剪](./contract.md)在这里把每秩首轮发送量降到 6,090,752 字节，发出的块数仍是 114。后面三轮本来就只有一个新位置，没有可省的行。
 
-未裁剪的四个选择与[原程序](../../../../../examples/distributed-inference/results/qwen.json)相同。按独算前缀另跑的四轮，完整词表最大绝对误差均小于 $2.4\times10^{-5}$。手写环走的是本机 CPU 回环。这个实验检验了归约和后继消费，原生后端究竟用哪种算法、换到 GPU 后能否更快，仍需要另外的证据。
+未裁剪的四个选择与[原程序](../../../../../examples/distributed-inference/results/qwen.json)相同。按独算前缀另跑的四轮，完整词表最大绝对误差均小于 $2.4\times10^{-5}$。手写环走的是本机 CPU 回环。这个实验检验了归约和后继消费，原生后端究竟用哪种算法、换到 GPU 后能否更快，仍需要另外的证据。[第 9 章](./latency.md)会用这份发送记录估计从预填充到单行解码能省多少等待。

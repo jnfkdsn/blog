@@ -1,9 +1,13 @@
 ---
 description: 沿 vLLM 两阶段内核的临时下标、线程块屏障和远端信号追踪一条写后读依赖。
-keywords: 跨设备可见性、CUDA 线程块、release、acquire、vLLM
-updated: 2026-12-30
+keywords: 跨设备同步、线程块屏障、跨设备可见性、CUDA 线程块、release、acquire、vLLM
+updated: 2026-12-31
 pageClass: compact-tables
 ---
+
+<script setup>
+import SignalOrder from "./SignalOrder.vue"
+</script>
 
 # 跨卡归约中，哪个线程可以读取临时结果
 
@@ -33,11 +37,19 @@ $$
 
 1. 生产线程写本卡临时区。块内线程在 `__syncthreads()` 会合。负责通知对端的少数线程不能在同块写者抵达之前越过这里。
 2. 这些线程按对端编号分工，向对方的信号槽写入本轮计数。槽位带有 `blockIdx.x` 和来源秩。接收端等的是相同块号的对端信号。
-3. 对这次中间交接，[较新架构的实现](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/csrc/custom_collective_common.cuh#L160-L182)用系统范围的 release 写发布先前操作，用 acquire 读观察匹配的计数。收到信号后还有一次块内同步。普通消费线程通过这个会合点再去读远端临时值。
+3. 对这次中间交接，[计算能力 7.0 及以上的编译分支](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/csrc/custom_collective_common.cuh#L160-L182)用系统范围的 release 写发布先前操作，用 acquire 读观察匹配的计数。收到信号后还有一次块内同步。普通消费线程通过这个会合点再去读远端临时值。
 
-把这个顺序从两端连起来，就能从写入一路追到读取。**块 1 收齐了通知，只能说明对端对应块已走到这里。** 上例把消费移到块 1 后，它等的信号不能保证块 0 已经交付偏移 18,508。某次碰巧读对，不足以让这次改动成立。
+## 把一次写和一次读连起来
+
+把 GPU 编号取成组内秩。先看块 0，只跟踪 GPU 0 向 GPU 1 发出的一次通知。源码用 `threadIdx.x` 选对端，所以 GPU 0 的块内线程 1 负责通知 GPU 1。它写入 **GPU 1 上的信号槽** `end[0][0]`，两个下标依次是块号和来源秩。GPU 1 中检查来源 0 的是块内线程 0。真正要读数据的线程 76 不必自己轮询信号。
+
+<SignalOrder />
+
+切到线程 588。它的块内编号仍是 76，块号却是 1。考虑下面一种允许的执行次序。令 GPU 0 的块 0 尚未写出那项数据，而各卡的块 1 都已到达中间屏障。GPU 1 的块 1 能从 `end[1][0]` 读到正确的计数，完成会合，接着读取 GPU 0 的偏移 18,508。此时它可能取到旧值。**所有信号都按约定送到了，缺的是从块 0 的写者通往块 1 的读者的那条依赖。**
 
 ## 相同线程号是实现保留的充分条件
+
+[源码注释](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/csrc/custom_all_reduce.cuh#L61-L65)特别要求两段保持相同的 `tid`。图中线程 77 是用来分析这条要求的假设改动。按 [PTX 的内存同步与因果顺序](https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#memory-synchronization)，同块屏障、对同一槽的系统范围发布与获取、接收块的屏障可以依次建立先后关系。只看这次中间结果的读取，线程 77 也参加了接收块的会合。若它在会合后读同一地址，写入仍先于读取。若要真的修改内核，还必须重排其余工作，避免重复写或漏写输出。
 
 源码让两段用同一个 $t$，从而保留相同块号和块内位置。负责发送信号的却未必是写这份数据的那个线程。块内两次会合在证明中都起作用。不要把“相同编号”误当成 CUDA 自动提供的跨卡规则，也不能把这种逐块协议当成整个网格已经会合。
 

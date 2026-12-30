@@ -1,7 +1,7 @@
 ---
 description: 在同一通信图上改变 TP 组的位置，沿两级前向和词元反馈分别计算两个方向的跨机字节。
-keywords: 张量并行、流水线、拓扑映射、有向割、反馈
-updated: 2026-12-30
+keywords: TP、PP、拓扑、张量并行、流水线、拓扑映射、有向割、反馈
+updated: 2026-12-31
 pageClass: compact-tables
 ---
 

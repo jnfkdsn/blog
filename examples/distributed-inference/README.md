@@ -13,12 +13,17 @@ python3 read.py
 python3 read.py fixture --layer 0
 python3 read.py heads --layer 0
 python3 read.py all
+python3 check_records.py
 python3 capacity.py
 ```
 
 默认读取 `results/qwen.json`。先看 `free` 中实际送回的编号。前缀从 27 项增长到 30 项，依次选出 576、3538、702、264。`fixed` 每次输入独算参照上一步的选择。`gap` 来自完整参照词表，`error` 是完整词表最大绝对 logit 差，`TV` 是总变差。指定 `--layer` 显示该层两片键值、注意力残差和整个块输出的相对二范数误差。两种残差输出均报告两侧较大值。`heads` 翻转了第一层一侧的旧头，第二轮 TV 约为 0.034，而四次选词都没有变。
 
-回读程序检查输入、下标范围、候选、调用次数和字节，重算小模型局部相加。层误差与全词表距离取自采集时的逐项比较。要独立重算距离，需要运行下方的完整采集。`capacity.py` 另用假设的四卡预算推算页数，和本机内存无关。
+回读程序检查输入和词元编号范围，核对每轮两份候选、选中编号、调用次数和字节。对现有连续切分，它核对 `channels` 是否精确覆盖约定的两个半开区间。若在实践中改为逐层非连续分片，须相应更换这项检查。小模型还逐项比对第一层末行的残差副本，按实际选择的正常、漏归约或重复残差分支重算两侧加法。
+
+`check_records.py` 先读正常记录，再在内存中分别制造七处错误。包括秩 1 的残差被改写、通道重叠或缺口、槽号错误、双方同时退回旧位置或重用操作序号、局部贡献改动相互抵消。各次应报告 `rejected` 并指出相应字段。它检验回读能否发现这些错误，不会改写磁盘记录。保留 Python 的断言，勿使用 `-O`。
+
+层误差与全词表距离取自采集时的逐项比较。要独立重算距离，需要运行下方的完整采集。`capacity.py` 另用假设的四卡预算推算页数，和本机内存无关。
 
 ## 运行两个 CPU 进程
 
@@ -91,13 +96,20 @@ python read.py runs/heads/result.json --layer 0
 python3 collectives/read.py blocks
 python3 collectives/read.py ring-qwen
 python3 collectives/paths.py
+python3 collectives/fabric.py
 python3 collectives/read.py streams
 python3 collectives/read.py intervals
 python3 collectives/read.py wait
 python3 collectives/read.py rows
 ```
 
-省略 `collectives/read.py` 的选项会回读基线的六份记录。`blocks` 对照收发双方和每一步的来源，`ring-qwen` 汇总实际提交的块，`paths.py` 按给定通信图比较两种放置和词元返回，输出均为条件推算。`streams` 重算单卡配对差，`intervals` 展示公开轨迹的摘要。`wait` 核对计划、调用先后与结果，按本地时间差检查进度，`rows` 核对同一组操作序号的行身份。所有 JSON 均在 `collectives/results/`。
+省略 `collectives/read.py` 的选项会回读基线的六份记录。`blocks` 对照收发双方和每一步的来源，`ring-qwen` 汇总实际提交的块。
+
+`paths.py` 用两秩环记录估算 57 次求和的启动与传输时间，再按给定通信图比较两种放置和词元返回。`fabric.py` 展开两条跨机消息的每条有向边，星号标出达到最大时间下界的边。两份脚本的时间均为条件推算。
+
+`streams` 逐对重算单卡耗时差，列出有重叠却更慢、节省超过交集的样本编号。`intervals` 展示公开轨迹的摘要。
+
+`wait` 核对计划、调用先后与结果，另查迟到、提前退出各自的事件和每次求和的输入。耗时和错误描述可能随机器变化。`rows` 独立重建三轮计划，逐次核对组内序号、行序、本地槽、贡献与输出。序号 3 的故意错行应当精确复现。换了工作负载，需要一起提供新的独立计划。所有 JSON 均在 `collectives/results/`。
 
 ### 运行四秩环、变长交换和两组错序
 

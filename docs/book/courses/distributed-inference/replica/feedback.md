@@ -1,7 +1,7 @@
 ---
 description: 从提示嵌入走到末行投影，复核每轮 57 次求和与一次候选交换，再看下一轮怎样消费刚选出的编号。
-keywords: Qwen3-0.6B、Gloo、双进程推理、增量解码、AllReduce、AllGather
-updated: 2026-12-30
+keywords: TP、张量并行、Qwen3-0.6B、Gloo、双进程推理、增量解码、AllReduce、AllGather
+updated: 2026-12-31
 pageClass: compact-tables
 ---
 

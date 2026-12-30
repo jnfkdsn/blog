@@ -1,7 +1,7 @@
 ---
 description: 核对 Qwen3 的文件形状、通道范围、归一化参数与共享词表，让同一张表同时承担输入查找和输出投影。
-keywords: safetensors、权重切分、Qwen3、共享词表、嵌入、VocabParallelEmbedding
-updated: 2026-12-30
+keywords: TP、张量并行、safetensors、权重切分、Qwen3、共享词表、嵌入、VocabParallelEmbedding
+updated: 2026-12-31
 pageClass: compact-tables
 ---
 

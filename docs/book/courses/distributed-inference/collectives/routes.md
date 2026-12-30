@@ -1,7 +1,7 @@
 ---
 description: 区分 NVLink 交换路径、PCIe 对等访问、GPUDirect RDMA 与主机中转，定位共享资源。
-keywords: NVSwitch、NVLink、PCIe、NUMA、GPUDirect RDMA、NIC
-updated: 2026-12-30
+keywords: 拓扑、nvidia-smi、NVSwitch、NVLink、PCIe、NUMA、GPUDirect RDMA、NIC
+updated: 2026-12-31
 pageClass: compact-tables
 ---
 

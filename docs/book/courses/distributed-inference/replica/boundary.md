@@ -1,11 +1,11 @@
 ---
 description: 从归一化分母中的平方和推导通信条件，再检查下一层能否直接消费这种布局。
-keywords: RMSNorm、序列并行、ReduceScatter、部分和、归一化
-updated: 2026-12-30
+keywords: TP、张量并行、RMSNorm、序列并行、ReduceScatter、部分和、归一化
+updated: 2026-12-31
 pageClass: compact-tables
 ---
 
-# 按行切、按隐藏维切和保留部分和，RMSNorm 各需要什么
+# 三种张量布局下，RMSNorm 需要哪些通信
 
 每层注意力和前馈结束时，我们都让两边得到一份完整的隐藏状态。若接下来只是加残差、做归一化，能否让每人各留一半？同样是“一半”，按词元行分开，和按行内的特征分开，答案差很多。
 

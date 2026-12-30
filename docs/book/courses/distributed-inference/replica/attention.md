@@ -1,7 +1,7 @@
 ---
 description: 把查询头、键值头、位置旋转和输出投影对应起来，推导哪些通信可以省略，哪些历史必须留在本地。
-keywords: GQA、RoPE、KV Cache、输出投影、Qwen3、因果掩码
-updated: 2026-12-30
+keywords: TP、张量并行、GQA、RoPE、KV Cache、输出投影、Qwen3、因果掩码
+updated: 2026-12-31
 pageClass: compact-tables
 ---
 

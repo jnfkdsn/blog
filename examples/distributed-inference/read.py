@@ -12,17 +12,74 @@ def read(p):
     return json.loads(p.read_text(encoding="utf8"))
 
 
+def first_down(a, b, fault, mode, i, cut, width, h):
+    """Check the last row of layer 0 in the small model."""
+    x, y = a["first_down"], b["first_down"]
+    for term, size in ((x, cut), (y, width - cut)):
+        assert len(term["z"]) == size and all(map(isfinite, term["z"]))
+        for key in ("partial", "residual", "result"):
+            assert len(term[key]) == h and all(map(isfinite, term[key]))
+    for j in range(h):
+        u, v = x["partial"][j], y["partial"][j]
+        a0, a1 = x["residual"][j], y["residual"][j]
+        # The same first attention sum was delivered to both CPU ranks.
+        assert a0 == a1, (mode, i, "residual replica", j, a0, a1)
+        if fault == "skip":
+            expected = a0 + u, a1 + v
+        elif fault == "residual":
+            both = (a0 + u) + (a1 + v)
+            expected = both, both
+        else:
+            expected = a0 + (u + v), a1 + (u + v)
+        for r, target in enumerate(expected):
+            actual = (x, y)[r]["result"][j]
+            assert isclose(actual, target, rel_tol=1e-5, abs_tol=2e-6), (
+                mode,
+                i,
+                r,
+                "result",
+                j,
+                actual,
+                target,
+            )
+
+
 def check(result, layer=0):
     cfg = result["request"]
+    assert cfg["model"] in ("fixture", "Qwen3-0.6B") and "free" in result
     real = cfg["model"] == "Qwen3-0.6B"
+    cut, width = cfg["cut"], 3072 if real else 12
+    assert type(cut) is int and 0 < cut < width, "invalid cut"
     layers, h, vocab, heads, d = (
         (28, 1024, 151936, 8, 128) if real else (2, 8, 17, 4, 4)
     )
+
+    def valid_token(k):
+        return type(k) is int and 0 <= k < vocab
+
+    assert 1 <= len(cfg["prompt"]) <= 128 and all(map(valid_token, cfg["prompt"]))
+    assert type(cfg["steps"]) is int and 1 <= cfg["steps"] <= 16
+    assert cfg["fault"] in (None, "heads", "skip", "residual")
+    assert ("fixed" in result) == ("audit" in result)
+    if "audit" in result:
+        oracle = result["audit"]["oracle"]["tokens"]
+        assert len(oracle) == len(result["audit"]["steps"]) == cfg["steps"]
+        assert all(map(valid_token, oracle))
     print(cfg["model"], cfg["fault"] or "normal", "prompt", len(cfg["prompt"]))
     for mode in ("free", "fixed"):
         if mode not in result:
             continue
         left, right = result[mode]
+        assert [left["rank"], right["rank"]] == [0, 1]
+        # Each interval is half-open. Check the declared split, not just the total.
+        assert left["channels"] == [0, cut] and right["channels"] == [cut, width], (
+            mode,
+            "channels",
+            left["channels"],
+            right["channels"],
+            cut,
+            width,
+        )
         assert left["kv_heads"] == [0, heads // 2] and right["kv_heads"] == [
             heads // 2,
             heads,
@@ -50,26 +107,15 @@ def check(result, layer=0):
                 assert s["sum_input_bytes"] == rows * h * 4
                 assert s["kv_bytes"] == n * layers * heads * d * 4
                 assert s["one_cat_bytes"] == (2 * n * heads * d * 4 if i else 0)
-                value, idx = s["candidates"][r]
-                lo, hi = result[mode][r]["vocabulary"]
-                assert isfinite(value) and lo <= idx < hi
+                assert valid_token(s["token"]) and all(map(valid_token, s["input"]))
+                assert len(s["candidates"]) == 2
+                for proposal, shard in zip(s["candidates"], (left, right), strict=True):
+                    value, idx = proposal
+                    lo, hi = shard["vocabulary"]
+                    assert isfinite(value) and valid_token(idx) and lo <= idx < hi
             assert a["token"] == max(a["candidates"], key=lambda x: (x[0], -x[1]))[1]
             if not real:
-                x, y = a["first_down"], b["first_down"]
-                for j in range(h):
-                    left_term, right_term = x["partial"][j], y["partial"][j]
-                    z = x["residual"][j]
-                    if cfg["fault"] == "skip":
-                        expected = z + left_term, z + right_term
-                    else:
-                        both = (
-                            (2 if cfg["fault"] == "residual" else 1) * z
-                            + left_term
-                            + right_term
-                        )
-                        expected = both, both
-                    for t, u in zip((x, y), expected, strict=True):
-                        assert isclose(t["result"][j], u, rel_tol=1e-5, abs_tol=2e-6)
+                first_down(a, b, cfg["fault"], mode, i, cut, width, h)
             if mode == "free":
                 inputs = [a["token"]]
                 print(
@@ -87,6 +133,13 @@ def check(result, layer=0):
                     and row["length"] == n
                     and row["actual"] == a["token"]
                 )
+                for kind in ("actual", "oracle"):
+                    first, second = row[kind + "_top2"]
+                    assert (
+                        valid_token(first) and valid_token(second) and first != second
+                    )
+                    choice = row["actual" if kind == "actual" else "expected"]
+                    assert valid_token(choice) and first == choice
                 assert 0 <= row["tv"] <= 1 and row["max_logit"] >= 0
                 if row["margin"] > 2 * row["max_logit"]:
                     assert row["expected"] == row["actual"]
