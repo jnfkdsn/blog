@@ -119,6 +119,13 @@ async def trials(client, engine, audit, custom):
     cli = engine.engine_core
     sent = []
     abort = asyncio.Event()
+    resets = {}
+
+    async def cold(when):
+        resets[when] = await engine.reset_prefix_cache()
+        if resets[when] is not True:
+            raise RuntimeError(f"prefix cache reset failed {when}")
+
     if audit:
         stop = cli.abort_requests_async
 
@@ -207,20 +214,20 @@ async def trials(client, engine, audit, custom):
     for i in range(2):
         r = await send(f"warm{i}", "warm", 0, one, 4)
         assert r["status"] == "done", r
-    await engine.reset_prefix_cache()
+    await cold("after_warmup")
     if audit:
         epoch = time.perf_counter_ns()
         report.append(await send("cut", "cut", 0, one, 128, True, "repeat"))
         await asyncio.wait_for(abort.wait(), timeout=10)
         retry = list(range(900, 933))
         report.append(await send("retry", "retry", 0, retry, 4, request="repeat"))
-        await engine.reset_prefix_cache()
+        await cold("before_reference")
         report.append(await send("reference", "reference", 0, retry, 4))
         await asyncio.sleep(0.2)
     else:
         epoch = time.perf_counter_ns() + 20_000_000
         report = await asyncio.gather(*(send(**row) for row in custom))
-    return dict(requests=report, aborts=sent)
+    return dict(requests=report, aborts=sent, resets=resets)
 
 
 async def serve(conf, a, out):

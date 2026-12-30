@@ -4,7 +4,7 @@ from pathlib import Path
 import argparse
 import json
 from math import ceil
-from statistics import median
+from statistics import median, quantiles
 
 DATA = Path(__file__).resolve().parents[1] / "results/regression"
 MIB = 2**20
@@ -328,7 +328,10 @@ def client(row):
 
 def audit(m):
     d = load("audit-" + m)
+    assert d["resets"] == {"after_warmup": True, "before_reference": True}
     cut, retry, ref = d["requests"]
+    assert retry["usage"] == ref["usage"] == [33, 4, 0]
+    assert [r["case"] for r in d["requests"]] == ["cut", "retry", "reference"]
     events = d["core"]
     assert cut["external"] == retry["external"] != ref["external"]
     assert cut["status"] == "closed" and ids(cut) == [12095] and "done_ns" not in cut
@@ -348,7 +351,22 @@ def audit(m):
     ]
     (i, key), (j, new) = attempts
     assert key == old != new
-    for e in [events[i], events[j]]:
+    # Identify the *first* execution by identity before checking its width.
+    refs = [
+        (n, e, u)
+        for n, e in enumerate(events)
+        if e["event"] == "execute"
+        for u in e["counts"]
+        if u.startswith(ref["external"] + "-")
+    ]
+    assert refs
+    k, first, ref_id = refs[0]
+    assert j < k and {u for _, _, u in refs} == {ref_id}
+    assert first["counts"] == {ref_id: 33}
+    assert [t for e in events[k:] for t in e.get("sent", {}).get(ref_id, [])] == ids(
+        ref
+    )
+    for e in [events[i], events[j], first]:
         assert (e["path"], e["replays"]) == (
             (["NONE", 33], 0) if m == "guard" else (["PIECEWISE", 64], 29)
         )
@@ -361,9 +379,9 @@ def audit(m):
     late = [e for e in events[stop:] if e["event"] == "confirm" and old in e["ids"]]
     for e in events:
         if e["event"] == "confirm":
-            assert set(e["sent"]).issubset(
-                e["ids"]
-            ), "delivered to a request outside this batch"
+            assert set(e["sent"]).issubset(e["ids"]), (
+                "delivered to a request outside this batch"
+            )
     assert len(late) == 2 and all(not e["sent"] for e in late)
     assert any(new in e["active"] for e in late)
     assert [t for e in events[:stop] for t in e.get("sent", {}).get(old, [])] == ids(
@@ -409,7 +427,43 @@ def report(name, d):
     return rows
 
 
+def edge(d):
+    assert set(d["paths"]) == {"85", "86", "43+42", "43+43"}
+    assert len(d["pairs"]) == 96
+    for tag, paths in d["paths"].items():
+        width = sum(map(int, tag.split("+")))
+        base = [["PIECEWISE", 128]]
+        assert paths == {"ag": base, "guard": [["NONE", 85]] if width == 85 else base}
+        samples = [r for r in d["pairs"] if r["case"] == tag]
+        assert [r["trial"] for r in samples] == list(range(24))
+        groups = {"ag": [], "guard": []}
+        for r in samples:
+            assert sorted(r["order"]) == ["ag", "guard"]
+            assert r["ag"]["tokens"] == r["guard"]["tokens"]
+            tokens = r["ag"]["tokens"]
+            assert set(tokens) == {str(i) for i in range(len(tag.split("+")))}
+            assert all(len(v) == 1 for v in tokens.values())
+            assert min(r["ag"]["ns"], r["guard"]["ns"]) > 0
+            groups[r["order"][0]].append((r["guard"]["ns"] - r["ag"]["ns"]) / 1e6)
+        assert len(groups["ag"]) == len(groups["guard"]) == 12
+        delta = groups["ag"] + groups["guard"]
+        print(
+            d["seed"],
+            tag,
+            "quartiles ms",
+            [round(x, 3) for x in quantiles(delta, method="inclusive")],
+            "faster",
+            sum(x < 0 for x in delta),
+            "AG first / Guard first",
+            [round(median(v), 3) for v in groups.values()],
+        )
+
+
 def times():
+    for seed in (71, 83, 97):
+        rec = load(f"edge-{seed}")
+        assert rec["seed"] == seed
+        edge(rec)
     for m in ("se", "ae", "sg", "ag", "guard"):
         t = load("time-" + m)["times_ns"]["pair"]
         assert len(t) == 21 and all(

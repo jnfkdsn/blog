@@ -4,11 +4,11 @@
       "case": "cut",
       "kind": "cut",
       "intent_ms": 0,
-      "delay_ns": 8046,
+      "delay_ns": 9178,
       "n": 128,
       "frames": [
         [
-          45274003,
+          28043271,
           [
             12095
           ],
@@ -19,17 +19,17 @@
       "status": "closed",
       "http": 200,
       "external": "cmpl-repeat",
-      "closed_ns": 45274003
+      "closed_ns": 28043271
     },
     {
       "case": "retry",
       "kind": "retry",
       "intent_ms": 0,
-      "delay_ns": 46101949,
+      "delay_ns": 28958461,
       "n": 4,
       "frames": [
         [
-          53512002,
+          55579245,
           [
             198
           ],
@@ -37,7 +37,7 @@
           null
         ],
         [
-          71480634,
+          73416925,
           [
             220
           ],
@@ -45,7 +45,7 @@
           null
         ],
         [
-          89162974,
+          91445228,
           [
             16
           ],
@@ -53,7 +53,7 @@
           null
         ],
         [
-          107161407,
+          109600055,
           [
             13
           ],
@@ -69,17 +69,17 @@
         4,
         0
       ],
-      "done_ns": 107286654
+      "done_ns": 109785967
     },
     {
       "case": "reference",
       "kind": "reference",
       "intent_ms": 0,
-      "delay_ns": 154493699,
+      "delay_ns": 140096419,
       "n": 4,
       "frames": [
         [
-          27752421,
+          27443686,
           [
             198
           ],
@@ -87,7 +87,7 @@
           null
         ],
         [
-          46143423,
+          43674650,
           [
             220
           ],
@@ -95,7 +95,7 @@
           null
         ],
         [
-          63682919,
+          58938349,
           [
             16
           ],
@@ -103,7 +103,7 @@
           null
         ],
         [
-          80909303,
+          75580291,
           [
             13
           ],
@@ -119,14 +119,18 @@
         4,
         0
       ],
-      "done_ns": 81055652
+      "done_ns": 75881964
     }
   ],
   "aborts": [
     [
-      "cmpl-repeat-0-aa3acbf0"
+      "cmpl-repeat-0-8a7740bf"
     ]
   ],
+  "resets": {
+    "after_warmup": true,
+    "before_reference": true
+  },
   "mode": "guard",
   "task": "audit",
   "async_scheduling": true,
@@ -140,7 +144,7 @@
     {
       "event": "execute",
       "counts": {
-        "cmpl-warm0-0-b834cc01": 33
+        "cmpl-warm0-0-8c774a6e": 33
       },
       "path": [
         "NONE",
@@ -152,7 +156,7 @@
     {
       "event": "execute",
       "counts": {
-        "cmpl-warm0-0-b834cc01": 1
+        "cmpl-warm0-0-8c774a6e": 1
       },
       "path": [
         "FULL",
@@ -164,22 +168,22 @@
     {
       "event": "confirm",
       "ids": [
-        "cmpl-warm0-0-b834cc01"
+        "cmpl-warm0-0-8c774a6e"
       ],
       "sent": {
-        "cmpl-warm0-0-b834cc01": [
+        "cmpl-warm0-0-8c774a6e": [
           12095
         ]
       },
       "free": 288,
       "active": [
-        "cmpl-warm0-0-b834cc01"
+        "cmpl-warm0-0-8c774a6e"
       ]
     },
     {
       "event": "execute",
       "counts": {
-        "cmpl-warm0-0-b834cc01": 1
+        "cmpl-warm0-0-8c774a6e": 1
       },
       "path": [
         "FULL",
@@ -191,22 +195,22 @@
     {
       "event": "confirm",
       "ids": [
-        "cmpl-warm0-0-b834cc01"
+        "cmpl-warm0-0-8c774a6e"
       ],
       "sent": {
-        "cmpl-warm0-0-b834cc01": [
+        "cmpl-warm0-0-8c774a6e": [
           198
         ]
       },
       "free": 288,
       "active": [
-        "cmpl-warm0-0-b834cc01"
+        "cmpl-warm0-0-8c774a6e"
       ]
     },
     {
       "event": "execute",
       "counts": {
-        "cmpl-warm0-0-b834cc01": 1
+        "cmpl-warm0-0-8c774a6e": 1
       },
       "path": [
         "FULL",
@@ -218,16 +222,16 @@
     {
       "event": "confirm",
       "ids": [
-        "cmpl-warm0-0-b834cc01"
+        "cmpl-warm0-0-8c774a6e"
       ],
       "sent": {
-        "cmpl-warm0-0-b834cc01": [
+        "cmpl-warm0-0-8c774a6e": [
           785
         ]
       },
       "free": 288,
       "active": [
-        "cmpl-warm0-0-b834cc01"
+        "cmpl-warm0-0-8c774a6e"
       ]
     },
     {
@@ -240,10 +244,10 @@
     {
       "event": "confirm",
       "ids": [
-        "cmpl-warm0-0-b834cc01"
+        "cmpl-warm0-0-8c774a6e"
       ],
       "sent": {
-        "cmpl-warm0-0-b834cc01": [
+        "cmpl-warm0-0-8c774a6e": [
           1156
         ]
       },
@@ -256,7 +260,7 @@
       "path": [],
       "replays": 0,
       "retired": [
-        "cmpl-warm0-0-b834cc01"
+        "cmpl-warm0-0-8c774a6e"
       ]
     },
     {
@@ -276,7 +280,7 @@
     {
       "event": "execute",
       "counts": {
-        "cmpl-warm1-0-afd64fdf": 1
+        "cmpl-warm1-0-83997484": 1
       },
       "path": [
         "FULL",
@@ -288,7 +292,7 @@
     {
       "event": "execute",
       "counts": {
-        "cmpl-warm1-0-afd64fdf": 1
+        "cmpl-warm1-0-83997484": 1
       },
       "path": [
         "FULL",
@@ -300,22 +304,22 @@
     {
       "event": "confirm",
       "ids": [
-        "cmpl-warm1-0-afd64fdf"
+        "cmpl-warm1-0-83997484"
       ],
       "sent": {
-        "cmpl-warm1-0-afd64fdf": [
+        "cmpl-warm1-0-83997484": [
           12095
         ]
       },
       "free": 288,
       "active": [
-        "cmpl-warm1-0-afd64fdf"
+        "cmpl-warm1-0-83997484"
       ]
     },
     {
       "event": "execute",
       "counts": {
-        "cmpl-warm1-0-afd64fdf": 1
+        "cmpl-warm1-0-83997484": 1
       },
       "path": [
         "FULL",
@@ -327,22 +331,22 @@
     {
       "event": "confirm",
       "ids": [
-        "cmpl-warm1-0-afd64fdf"
+        "cmpl-warm1-0-83997484"
       ],
       "sent": {
-        "cmpl-warm1-0-afd64fdf": [
+        "cmpl-warm1-0-83997484": [
           198
         ]
       },
       "free": 288,
       "active": [
-        "cmpl-warm1-0-afd64fdf"
+        "cmpl-warm1-0-83997484"
       ]
     },
     {
       "event": "execute",
       "counts": {
-        "cmpl-warm1-0-afd64fdf": 1
+        "cmpl-warm1-0-83997484": 1
       },
       "path": [
         "FULL",
@@ -354,16 +358,16 @@
     {
       "event": "confirm",
       "ids": [
-        "cmpl-warm1-0-afd64fdf"
+        "cmpl-warm1-0-83997484"
       ],
       "sent": {
-        "cmpl-warm1-0-afd64fdf": [
+        "cmpl-warm1-0-83997484": [
           785
         ]
       },
       "free": 288,
       "active": [
-        "cmpl-warm1-0-afd64fdf"
+        "cmpl-warm1-0-83997484"
       ]
     },
     {
@@ -376,10 +380,10 @@
     {
       "event": "confirm",
       "ids": [
-        "cmpl-warm1-0-afd64fdf"
+        "cmpl-warm1-0-83997484"
       ],
       "sent": {
-        "cmpl-warm1-0-afd64fdf": [
+        "cmpl-warm1-0-83997484": [
           1156
         ]
       },
@@ -392,7 +396,7 @@
       "path": [],
       "replays": 0,
       "retired": [
-        "cmpl-warm1-0-afd64fdf"
+        "cmpl-warm1-0-83997484"
       ]
     },
     {
@@ -412,7 +416,7 @@
     {
       "event": "execute",
       "counts": {
-        "cmpl-repeat-0-aa3acbf0": 33
+        "cmpl-repeat-0-8a7740bf": 33
       },
       "path": [
         "NONE",
@@ -424,7 +428,7 @@
     {
       "event": "execute",
       "counts": {
-        "cmpl-repeat-0-aa3acbf0": 1
+        "cmpl-repeat-0-8a7740bf": 1
       },
       "path": [
         "FULL",
@@ -436,22 +440,22 @@
     {
       "event": "confirm",
       "ids": [
-        "cmpl-repeat-0-aa3acbf0"
+        "cmpl-repeat-0-8a7740bf"
       ],
       "sent": {
-        "cmpl-repeat-0-aa3acbf0": [
+        "cmpl-repeat-0-8a7740bf": [
           12095
         ]
       },
       "free": 288,
       "active": [
-        "cmpl-repeat-0-aa3acbf0"
+        "cmpl-repeat-0-8a7740bf"
       ]
     },
     {
       "event": "execute",
       "counts": {
-        "cmpl-repeat-0-aa3acbf0": 1
+        "cmpl-repeat-0-8a7740bf": 1
       },
       "path": [
         "FULL",
@@ -463,17 +467,17 @@
     {
       "event": "abort",
       "ids": [
-        "cmpl-repeat-0-aa3acbf0"
+        "cmpl-repeat-0-8a7740bf"
       ],
       "before": [
-        "cmpl-repeat-0-aa3acbf0"
+        "cmpl-repeat-0-8a7740bf"
       ],
       "after": []
     },
     {
       "event": "confirm",
       "ids": [
-        "cmpl-repeat-0-aa3acbf0"
+        "cmpl-repeat-0-8a7740bf"
       ],
       "sent": {},
       "free": 291,
@@ -482,7 +486,7 @@
     {
       "event": "abort",
       "ids": [
-        "cmpl-repeat-0-aa3acbf0"
+        "cmpl-repeat-0-8a7740bf"
       ],
       "before": [],
       "after": []
@@ -490,7 +494,7 @@
     {
       "event": "execute",
       "counts": {
-        "cmpl-repeat-0-8f9ddc74": 33
+        "cmpl-repeat-0-98fdc5f9": 33
       },
       "path": [
         "NONE",
@@ -498,24 +502,24 @@
       ],
       "replays": 0,
       "retired": [
-        "cmpl-repeat-0-aa3acbf0"
+        "cmpl-repeat-0-8a7740bf"
       ]
     },
     {
       "event": "confirm",
       "ids": [
-        "cmpl-repeat-0-aa3acbf0"
+        "cmpl-repeat-0-8a7740bf"
       ],
       "sent": {},
       "free": 288,
       "active": [
-        "cmpl-repeat-0-8f9ddc74"
+        "cmpl-repeat-0-98fdc5f9"
       ]
     },
     {
       "event": "execute",
       "counts": {
-        "cmpl-repeat-0-8f9ddc74": 1
+        "cmpl-repeat-0-98fdc5f9": 1
       },
       "path": [
         "FULL",
@@ -527,22 +531,22 @@
     {
       "event": "confirm",
       "ids": [
-        "cmpl-repeat-0-8f9ddc74"
+        "cmpl-repeat-0-98fdc5f9"
       ],
       "sent": {
-        "cmpl-repeat-0-8f9ddc74": [
+        "cmpl-repeat-0-98fdc5f9": [
           198
         ]
       },
       "free": 288,
       "active": [
-        "cmpl-repeat-0-8f9ddc74"
+        "cmpl-repeat-0-98fdc5f9"
       ]
     },
     {
       "event": "execute",
       "counts": {
-        "cmpl-repeat-0-8f9ddc74": 1
+        "cmpl-repeat-0-98fdc5f9": 1
       },
       "path": [
         "FULL",
@@ -554,22 +558,22 @@
     {
       "event": "confirm",
       "ids": [
-        "cmpl-repeat-0-8f9ddc74"
+        "cmpl-repeat-0-98fdc5f9"
       ],
       "sent": {
-        "cmpl-repeat-0-8f9ddc74": [
+        "cmpl-repeat-0-98fdc5f9": [
           220
         ]
       },
       "free": 288,
       "active": [
-        "cmpl-repeat-0-8f9ddc74"
+        "cmpl-repeat-0-98fdc5f9"
       ]
     },
     {
       "event": "execute",
       "counts": {
-        "cmpl-repeat-0-8f9ddc74": 1
+        "cmpl-repeat-0-98fdc5f9": 1
       },
       "path": [
         "FULL",
@@ -581,16 +585,16 @@
     {
       "event": "confirm",
       "ids": [
-        "cmpl-repeat-0-8f9ddc74"
+        "cmpl-repeat-0-98fdc5f9"
       ],
       "sent": {
-        "cmpl-repeat-0-8f9ddc74": [
+        "cmpl-repeat-0-98fdc5f9": [
           16
         ]
       },
       "free": 288,
       "active": [
-        "cmpl-repeat-0-8f9ddc74"
+        "cmpl-repeat-0-98fdc5f9"
       ]
     },
     {
@@ -603,10 +607,10 @@
     {
       "event": "confirm",
       "ids": [
-        "cmpl-repeat-0-8f9ddc74"
+        "cmpl-repeat-0-98fdc5f9"
       ],
       "sent": {
-        "cmpl-repeat-0-8f9ddc74": [
+        "cmpl-repeat-0-98fdc5f9": [
           13
         ]
       },
@@ -619,7 +623,7 @@
       "path": [],
       "replays": 0,
       "retired": [
-        "cmpl-repeat-0-8f9ddc74"
+        "cmpl-repeat-0-98fdc5f9"
       ]
     },
     {
@@ -639,7 +643,7 @@
     {
       "event": "execute",
       "counts": {
-        "cmpl-reference-0-bee800fe": 33
+        "cmpl-reference-0-adbb3bad": 33
       },
       "path": [
         "NONE",
@@ -651,7 +655,7 @@
     {
       "event": "execute",
       "counts": {
-        "cmpl-reference-0-bee800fe": 1
+        "cmpl-reference-0-adbb3bad": 1
       },
       "path": [
         "FULL",
@@ -663,22 +667,22 @@
     {
       "event": "confirm",
       "ids": [
-        "cmpl-reference-0-bee800fe"
+        "cmpl-reference-0-adbb3bad"
       ],
       "sent": {
-        "cmpl-reference-0-bee800fe": [
+        "cmpl-reference-0-adbb3bad": [
           198
         ]
       },
       "free": 288,
       "active": [
-        "cmpl-reference-0-bee800fe"
+        "cmpl-reference-0-adbb3bad"
       ]
     },
     {
       "event": "execute",
       "counts": {
-        "cmpl-reference-0-bee800fe": 1
+        "cmpl-reference-0-adbb3bad": 1
       },
       "path": [
         "FULL",
@@ -690,22 +694,22 @@
     {
       "event": "confirm",
       "ids": [
-        "cmpl-reference-0-bee800fe"
+        "cmpl-reference-0-adbb3bad"
       ],
       "sent": {
-        "cmpl-reference-0-bee800fe": [
+        "cmpl-reference-0-adbb3bad": [
           220
         ]
       },
       "free": 288,
       "active": [
-        "cmpl-reference-0-bee800fe"
+        "cmpl-reference-0-adbb3bad"
       ]
     },
     {
       "event": "execute",
       "counts": {
-        "cmpl-reference-0-bee800fe": 1
+        "cmpl-reference-0-adbb3bad": 1
       },
       "path": [
         "FULL",
@@ -717,16 +721,16 @@
     {
       "event": "confirm",
       "ids": [
-        "cmpl-reference-0-bee800fe"
+        "cmpl-reference-0-adbb3bad"
       ],
       "sent": {
-        "cmpl-reference-0-bee800fe": [
+        "cmpl-reference-0-adbb3bad": [
           16
         ]
       },
       "free": 288,
       "active": [
-        "cmpl-reference-0-bee800fe"
+        "cmpl-reference-0-adbb3bad"
       ]
     },
     {
@@ -739,10 +743,10 @@
     {
       "event": "confirm",
       "ids": [
-        "cmpl-reference-0-bee800fe"
+        "cmpl-reference-0-adbb3bad"
       ],
       "sent": {
-        "cmpl-reference-0-bee800fe": [
+        "cmpl-reference-0-adbb3bad": [
           13
         ]
       },
@@ -755,7 +759,7 @@
       "path": [],
       "replays": 0,
       "retired": [
-        "cmpl-reference-0-bee800fe"
+        "cmpl-reference-0-adbb3bad"
       ]
     },
     {

@@ -209,16 +209,21 @@ python3 generation/read.py all
 | 记录（文件名去掉 .json） | 可以改变的条件与读法 |
 |---|---|
 | `lexicon`、`mixed` | 同一正则的不同切分。先看后端允许哪些编号，再找混批中这些掩码实际修改的行。单独调用匹配器时只指定一个 EOS，整机还会使用模型配置中的其他停止编号。 |
-| `plain`、`sync`、`async` | 三条请求的正则和提示相同。先关闭投机，再对照同步裁剪和异步占位。输出数字 0–9 对应编号 15–24。 |
+| `plain`、`sync`、`async` | 同一请求在三组中使用相同的提示与正则。先关闭投机，再对照同步裁剪和异步占位。输出数字 0–9 对应编号 15–24。 |
 | `branch`、`open` | 放宽第二位或整个后缀。查看 C 的第二轮与整组的最后一次执行。 |
 | `cities`、`direct`、`forced`、`histories` | 同一段英文的两项草稿与逐词对照。只限定文本可能改变切分，另把仅末尾编号不同的两段完整提示放进同一批。原始概率和总变差在语法掩码前计算。 |
 | `confidence` | 将 `async` 的接受长度与给定的分数配对。检查各位置参与校准的样本数、残差和与预测。 |
+| `learned` | 两套 Qwen3 权重运行六批。按 `slots` 对齐生产、写入和验证时的分数摘要。对照第二批正确与交换两行的内核复算，核查后继模型输入和最终交付。 |
 | `shift`、`kernels` | 两种草稿输入构造与验证预算、拒绝采样内核。受控调用，不需要草稿模型权重。 |
 | `limit`、`repeat`、`stop`、`conflict` | 对照 `async` 与 `limit`、`repeat` 与 `stop`。`conflict` 有意构造空掩码，A 以 error 结束是预期现象。 |
 
 `steps` 按调度先后编号，其中的 `plan`、`before` 和 `publish.state` 分别在安排之后、确认之前、调用页管理器时取得。`events` 按主机调用的实际先后排列，第一批编号为 1，对应 `steps[0]`。`forward` 在准备注意力输入时记录，`sample` 在采样后的设备状态更新入口记录。`confirm` 是确认函数返回点。它们没有对 GPU 完成时间打点。
 
-`mask.allowed` 展开打包的位集合。`*` 代表所有位都为 1，空列表代表没有合法编号。只处理当前设备 `cu` 边界内的行，未使用的槽可能保留旧值。`device.names` 是执行顺序，`slots` 是请求状态槽。`raw` 先于停止截断，`sent` 是核心交付，`return` 是离线调用的 DELTA 输出。`probe` 的命中另由 `lookup` 记录。页表只留到最后一个实际输入所在页。
+`mask.allowed` 展开打包的位集合。`*` 代表所有位都为 1，空列表代表没有合法编号。只处理当前设备 `cu` 边界内的行，未使用的槽可能保留旧值。`device.names` 是执行顺序，`slots` 是请求状态槽。`raw` 先于停止截断，`sent` 是核心交付，`return` 是离线调用的 DELTA 输出。`probe` 的命中另由 `lookup` 记录。页表只留到最后一个实际输入所在页。`device.support` 从掩码后仍为有限值的列还原，`intact` 表示屏蔽列变为负无穷，其他列保持原值。这些短请求没有中途重映射或同时共享的前缀。核对程序将每次物理页分配与该请求的后续读写、发布、释放和探测命中对齐。真正允许迁移或共享时，需另查新映射和读写权限。
+
+`kernels.samples` 的最后一组保持接受率，改变拒绝后唯一可能的输出。`buffers` 给出两份或三份缓冲时的主机与设备读数，第六轮换请求。它们分别检验内核的分布和管理器的可见性。`learned` 的两模型运行另取同步、固定预算和随机采样。公开的摘要可以核对一整行是否相同，不能恢复未公开的词表分数。`checks` 中第一个提议的 `other_qx` 取自另一条请求在同一编号上的概率。`python3 generation/read.py 29 --detail` 用它复算错行后的直接接受概率质量。实际提议仍服从原来的 `qx`。分配过量与两次输出不同是这份记录提供的反例，传入 `--root` 读重采目录时不要求它们必然重现。
+
+`produced` 与 `saved` 包含起草器实际投影和缓存的全部 19 行，`width` 只计可用提议，末批为 0。`read` 是下一批验证前取到的 16 行，`checks` 只记录从首项到首次拒绝为止的 12 项概率检验。
 
 ## 第 31–32 章，复查引擎修改与服务回归
 
@@ -232,6 +237,7 @@ python3 regression/read.py 32
 - `dispatch.json` 为两次历史提交与固定版的分派比较。每行依次为请求数、总行数、等长条件、模式、规格行数、规格请求数。前两份用当时的候选构造和选择函数，固定配置，只跑 Python 逻辑。读者程序另用容量列推导本例预期。
 - `se.json` 等五份按 `number` 对齐计划、分派、设备输入和确认。`step.out` 列为外部名、增量编号、结束标记和命中数。`device.slots` 是请求槽，`writes` 是 KV 槽。`compare.json` 中 `A@16` 指位置 16 的输入所产生的下一项分数。只公开对全词表和整页归约后的统计，重新计算这些统计需要本地采集。
 - `time`、`paired` 和 `load` 使用无跟踪条件。`timeline` 另取带 Profiler 的一次跟踪，单位微秒。`pressure` 为分配与调度事件，`snapshot` 为分配器快照统计，`resumed` 单独记录抢占后的命中。`probe-ag` 与 `pressure-guard-total-partial` 是另外两次分派跟踪，`probe-scores` 为第 54 批的整行分数比较。`diverge` 在相同前缀重放时保留最大的五个原始分数。
+- `edge-71`、`edge-83`、`edge-97` 来自三个独立进程，后缀是顺序随机种子。先看 `paths` 证实执行规格，再复算每次启动内的配对差、四分位数和两个先后次序。每组报告 24 对，不将同进程的 24 次重复当作 24 次启动。
 - `stream`、`repeat` 是两轮实际计时。`frames` 包含相对发起时刻的纳秒数、编号列表、文本和结束原因。`delay_ns` 为相对预定到达的偏移。`audit` 与 `routes` 是开启核心记录的独立运行，避免用它们测服务时延。
 
 ## 在本机重新采集（可选）
@@ -473,7 +479,7 @@ python -B hybrid/read.py all --root "$RUN35"
 
 ### 第 28–30 章的语法和投机验证
 
-使用前述 Qwen3-1.7B 的固定快照，重新确认 `MODEL` 指向它。采集环境中 XGrammar 为 0.2.9。每种引擎条件各启一个新进程，使用同一进程内的 V1 引擎和单卡 Model Runner V2。设置可写的全新目录，不覆盖既有记录。
+使用前述 Qwen3-1.7B 的固定快照，重新确认 `MODEL` 指向它。双模型对照另备 [Qwen3-0.6B 快照](https://huggingface.co/Qwen/Qwen3-0.6B/tree/c1899de289a04d12100db370d81485cdf75e47ca)，设 `DRAFT` 指向包含配置、分词器和 safetensors 的目录。留存的双模型结果无需安装或下载模型。采集环境中 XGrammar 为 0.2.9。每种引擎条件各启一个新进程，使用同一进程内的 V1 引擎和单卡 Model Runner V2。设置可写的全新目录，不覆盖既有记录。
 
 ```bash
 out=runs/generation
@@ -485,6 +491,8 @@ done
 python3 generation/shift.py --root "$out" --out "$out"
 python3 generation/confidence.py --root "$out" --out "$out"
 python3 generation/verify_gpu.py --out "$out"
+# DRAFT 指向另备的 Qwen3-0.6B 本地目录。只跑贪心组时可跳过此行，用 read.py 28 或 30。
+python3 generation/learned.py "$MODEL" "$DRAFT" --out "$out"
 python3 generation/read.py all --root "$out"
 ```
 
@@ -494,7 +502,9 @@ python3 generation/read.py all --root "$out"
 
 [预算与采样](generation/verify_gpu.py)直接调用 vLLM 的选量方法与 GPU 内核，代价曲线、置信度和采样分布由实验给定。TP 广播由单进程恒等函数代替。统计实验固定提议比例，按各单元格理论概率核查不可能事件和频数偏差。它没有验证真实草稿网络的概率校准。
 
-检查器面向随附的短请求、单卡、自回归贪心和有限的内核实验。更换词表、输入或验证规则后需相应调整检查假设。不同设备上分数、切分路径或实际分批可能有差别。先查首次分歧，不要用手改记录的办法消掉差异。
+[双模型采集](generation/learned.py)采用同步调度、eager、BF16、96 MiB KV、两步独立草稿和温度 1 的随机采样。两套权重使用相同的 `tokenizer.json`。可追加 `--tensors` 留下每批输入验证器和起草缓存的分数文件。第二批的 `controls` 用分数副本按原样和错序重放，不会改变引擎的返回。模型状态和采样的观测会增加显存占用及同步，不适合性能比较。
+
+检查器面向随附的单卡短请求与内核实验。更换词表、输入或验证规则后需相应调整检查假设。不同设备上分数、切分路径或实际分批可能有差别。先查首次分歧，不要用手改记录的办法消掉差异。
 
 ### 第 31–32 章的单卡引擎改动与本地服务
 
@@ -524,6 +534,9 @@ for m in se ae sg ag guard; do
   python regression/run.py time "$m" fixed "$MODEL"
 done
 python regression/run.py paired guard fixed "$MODEL"
+for seed in 71 83 97; do
+  python regression/edge.py "$seed" "$MODEL"
+done
 for m in se ae ag guard; do
   python regression/run.py timeline "$m" fixed "$MODEL"
 done
@@ -551,7 +564,7 @@ python regression/compare.py --burst runs/regression/pressure-ag-total-partial r
 
 `fixed` 给 KV 512 MiB，`total` 不设 KV 字节数，按总显存的 0.47 规划。观察实际页数。若更换设备，需要重新选总预算或请求规模才能接近准入边界。若不能启动，保留失败记录，先核对初始化时的空闲与预热后实测，再另立条件。`--partial` 关闭整段准入检查。复查命中时可从新的根目录另跑这一项 `pressure`，读 `resumed_lookup`。
 
-服务只在本机 `127.0.0.1` 随机端口运行。`audit` 收到第一段后主动断开，并发起同名重试。`routes` 跟踪正常到达时的合批。`stream` 不安装这些记录。反转顺序再测一轮时选另一输出目录。各轮都是新的进程。
+服务只在本机 `127.0.0.1` 随机端口运行。`audit` 收到第一段后主动断开，并发起同名重试。`resets` 记录预热后和参考请求前两次清空前缀索引的应答，任何一次失败均中止。另用 `requests[].usage` 的命中数和 `core` 中该内部身份的首次执行行数交叉核对。前缀索引清空不会卸载模型或清除编译缓存。`routes` 跟踪正常到达时的合批。`stream` 不安装这些记录。反转顺序再测一轮时选另一输出目录。各轮都是新的进程。
 
 ```bash
 for m in ag guard; do

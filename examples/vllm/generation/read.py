@@ -1,4 +1,4 @@
-"""Check the supplied short, greedy, single-rank vLLM traces (Python stdlib)."""
+"""Check the supplied single-rank generation traces (Python stdlib)."""
 
 import argparse
 import json
@@ -26,7 +26,72 @@ def verify(target, draft):
     return draft + [target[-1]]
 
 
+def pages(x):
+    """Each group has no eviction or simultaneous prefix sharing. Later probes may reuse pages."""
+    events, steps = x["events"], x["steps"]
+    alloc, release = {}, {}
+    for i, e in enumerate(events):
+        name = e[1]
+        if e[0] == "lookup":
+            assert name not in alloc and e[2] == 16 * len(e[3])
+            alloc[name] = (i, e[3])
+        elif e[0] == "free":
+            assert name in alloc and name not in release
+            assert e[2] and len(set(e[2])) == len(e[2])
+            assert all(0 < p < x["info"]["pool"] for p in e[2])
+            release[name] = (i, e[2])
+    assert set(alloc) == set(release) == set(x["inputs"])
+    for u, (start, prefix) in alloc.items():
+        end, blocks = release[u]
+        assert start < end and blocks[: len(prefix)] == prefix
+        for v, (other, _) in alloc.items():
+            if start < other < end:
+                assert set(blocks).isdisjoint(release[v][1]), (
+                    "concurrent private pages overlap"
+                )
+        for e in events:
+            if e[:2] == ["return", u]:
+                assert e[4] == 16 * len(prefix)
+    used = set()
+    slots = {}
+    for n, r in enumerate(steps, 1):
+        if not r["counts"]:
+            continue
+        forward = events.index(["forward", n])
+        d = r["device"]
+        assert len(d["names"]) == len(set(d["names"])) == len(d["tables"])
+        assert len(d["writes"]) == len(set(d["writes"]))
+        assert len(d["slots"]) == len(set(d["slots"])) == len(d["names"])
+        for i, u in enumerate(d["names"]):
+            slot = d["slots"][i]
+            assert 0 <= slot < x["options"]["max_num_seqs"]
+            assert slots.setdefault(u, slot) == slot
+            lo, hi = d["starts"][i : i + 2]
+            table = d["tables"][i]
+            assert alloc[u][0] < forward < release[u][0]
+            assert len(table) == d["positions"][hi - 1] // 16 + 1
+            assert table == release[u][1][: len(table)], "changed device page"
+            assert table[: len(alloc[u][1])] == alloc[u][1]
+            used.add(u)
+            if u in r.get("publish", {}):
+                pub = r["publish"][u]
+                # The scheduler can have reserved another page for a later batch.
+                held = pub["blocks"]
+                assert (
+                    held[: len(table)] == table and held == release[u][1][: len(held)]
+                )
+                # Include the suffix already reserved for in-flight work.
+                assert pub["limit"] <= pub["state"]["computed"] <= 16 * len(held)
+    assert used == set(alloc)
+    if "probe" in alloc:
+        # The probe repeats the first 16 confirmed inputs of A, then reads one new ID.
+        pub = [r["publish"]["A"] for r in steps if "A" in r.get("publish", {})][-1]
+        assert release["A"][0] < alloc["probe"][0]
+        assert alloc["probe"][1] == (pub["blocks"][:1] if pub["limit"] >= 16 else [])
+
+
 def replay(tag, x, detail=False):
+    pages(x)
     inputs = x["inputs"]
     events = x["events"]
 
@@ -63,6 +128,8 @@ def replay(tag, x, detail=False):
         needed = [u for u in r["counts"] if u not in ended and inputs[u]["regex"]]
         assert needed == (mask["names"] if mask else [])
         if mask:
+            assert len(d["kept"]) == len(d["masked"]) == len(d["unmasked"]) == cu[-1]
+            assert d["intact"] == [True] * cu[-1] and len(d["support"]) == cu[-1]
             assert len(mask["allowed"]) == len(needed) * (
                 3 if "speculative_config" in x["options"] else 1
             )
@@ -113,10 +180,14 @@ def replay(tag, x, detail=False):
                         assert ids == (
                             "*"
                             if not legal
-                            else [] if allowed in inputs[u]["stop"] else [allowed]
+                            else []
+                            if allowed in inputs[u]["stop"]
+                            else [allowed]
                         )
+                    assert d["support"][z] == ids
                     if ids == "*":
                         assert d["kept"][z] == 151936
+                        assert d["masked"][z] == d["unmasked"][z]
                     else:
                         assert d["kept"][z] == len(ids)
                         if ids:
@@ -125,6 +196,8 @@ def replay(tag, x, detail=False):
                             assert tag == "conflict" and r["sent"][u][1] == "error"
             elif mask:
                 assert d["masked"][j:k] == d["unmasked"][j:k]
+                assert d["kept"][j:k] == [151936] * (k - j)
+                assert d["support"][j:k] == ["*"] * (k - j)
             raw = r["raw"][u]
             target = d.get("masked", d["unmasked"])[j:k]
             assert verify(target, drafts) == d["sampled"][i] == raw
@@ -206,6 +279,9 @@ def replay(tag, x, detail=False):
                     "publish",
                     pub["limit"],
                 )
+    if hits.get("probe"):
+        producer = inputs["A"]["ids"] + delivered["A"]
+        assert producer[:hits["probe"]] == inputs["probe"]["ids"][:hits["probe"]]
     assert ended == set(inputs)
     assert returned == delivered
     rounds = [r for r in x["steps"] if r["counts"] and "probe" not in r["counts"]]
@@ -225,24 +301,45 @@ def replay(tag, x, detail=False):
 
 
 def kernels(data):
-    for s in data["samples"]:
+    base = [4 / 8, 2 / 8, 2 / 8]
+    target = [2 / 8, 3 / 8, 3 / 8]
+    cases = [
+        (base, target),
+        ([1, 0, 0], target),
+        (base, [0, 0.5, 0.5]),
+        (base, [0.25, 0.25, 0.5]),
+    ]
+    for number, (s, (proposal, goal)) in enumerate(
+        zip(data["samples"], cases, strict=True), 1
+    ):
+        assert s["q"] == proposal and s["p"] == goal
+        assert s["trials"] == 16384 and s["cached"] == (number != 2)
         p, q = ([Fraction(x) for x in s[k]] for k in ("p", "q"))
         keep = [min(a, b) for a, b in zip(p, q)]
         loss = 1 - sum(keep)
         residual = [(a - k) / loss for a, k in zip(p, keep)]
         table = s["draft_by_output"]
         n = s["trials"]
-        # Expected joint law. Impossible cells must remain exactly empty.
+        assert len(table) == 3 and all(len(row) == 3 for row in table)
+        # Compare against the tempting shortcut: remove i, then normalize p.
+        differs = False
         for i, row in enumerate(table):
             assert sum(row) == n * q[i]
             for j, value in enumerate(row):
                 prob = (keep[i] if i == j else 0) + (q[i] - keep[i]) * residual[j]
+                shortcut = keep[i] if i == j else (q[i] - keep[i]) * p[j] / (1 - p[i])
+                differs |= prob != shortcut
+                if number == 4 and (i, j) == (0, 1):
+                    assert prob == 0 and shortcut == Fraction(1, 12)
+                    print("A -> B", value, "shortcut expected", n * shortcut)
+                assert type(value) is int and value >= 0
                 if prob == 0:
                     assert not value
                 assert (
                     abs(value - n * prob)
                     < 6 * (float(n * prob * (1 - prob)) ** 0.5) + 1
                 )
+        assert differs == (number == 4)
         assert s["kept"] == sum(table[i][i] for i in range(3))
         print(
             "keep",
@@ -253,6 +350,22 @@ def kernels(data):
             "output counts",
             list(map(sum, zip(*table))),
         )
+    for depth in (2, 3):
+        trace = data["buffers"][str(depth)]
+        assert len(trace) == 8
+        for i, t in enumerate(trace):
+            first = 0 if i < 5 else 5
+            cpu = 1 if i - depth < first else trace[i - depth]["new"]
+            gpu = 1 if i == first else trace[i - 1]["new"]
+            assert (
+                t["slot"] == i % depth
+                and t["cpu"] == [cpu] * 2
+                and t["gpu"] == [gpu] * 2
+            )
+            gains = [1, 1 + cpu, 1 + cpu + cpu * cpu]
+            rates = [g / c for g, c in zip(gains, [1, 1.5, 2])]
+            assert t["rows"] == rates.index(max(rates)) + 1
+        print("D2H slots", depth, "CPU", [r["cpu"][0] for r in trace])
     for b in data["budget"]:
 
         def scores(a):
@@ -340,6 +453,117 @@ def calibrated(batch, data):
     )
 
 
+def learned(data, detail=False, *, supplied=True):
+    # Check the supplied two-request trace. Hashes are row comparisons, not logits.
+    assert (
+        data["cache_shape"] == [3, 2, 151936]
+        and data["cache_dtype"] == "torch.bfloat16"
+    )
+    assert data["speculator"] == "StandaloneARSpeculator"
+    live = {u: [] for u in data["inputs"]}
+    prior, slots = {}, {}
+    projected = proposed = presented = tested = 0
+    for t, b in enumerate(data["steps"]):
+        names = b["names"]
+        assert set(names) == {u for u, v in live.items() if len(v) < 8}
+        assert len(names) == len(set(names)) == len(set(b["slots"]))
+        assert b["starts"][0] == 0 and b["starts"][-1] == len(b["ids"]) == len(b["pos"])
+        assert b["saved"] == b["produced"]
+        if t:
+            assert b["draft_ids"] == b["ids"] and b["verify_slots"] == b["slots"]
+            assert b["offsets"] == b["starts"]
+        f = b["forward"][0]
+        for i, u in enumerate(names):
+            slot = b["slots"][i]
+            assert slots.setdefault(u, slot) == slot and 0 <= slot < 3
+            a, z = b["starts"][i : i + 2]
+            used = b["ids"][a:z]
+            sample = b["sample"][i]
+            prompt = data["inputs"][u]["ids"]
+            if not t:
+                assert used == prompt and len(sample) == 1
+                start = 0
+            else:
+                draft, hashes, start = prior[u]
+                assert used == [live[u][-1]] + draft and len(draft) == 2
+                assert b["read"][i] == hashes
+                checks = b["checks"][i]
+                assert 1 <= len(sample) <= 3 and len(checks) == min(2, len(sample))
+                for j, c in enumerate(checks):
+                    assert (c["x"], c["y"]) == (draft[j], sample[j])
+                    assert 0 < c["mass"] <= 1 and 0 < c["qx"] <= 1 and 0 < c["py"] <= 1
+                    if j < len(sample) - 1:
+                        assert (
+                            c["x"] == c["y"]
+                            and c["px"] == c["py"]
+                            and c["qx"] == c["qy"]
+                        )
+                    else:
+                        assert c["px"] < c["qx"] and 0 < c["py"] - c["qy"] <= c["mass"]
+                        if detail:
+                            print(
+                                u,
+                                "reject",
+                                draft[j],
+                                "->",
+                                sample[j],
+                                "conditional mass",
+                                (c["py"] - c["qy"]) / c["mass"],
+                            )
+            assert b["pos"][a:z] == list(range(start, start + z - a))
+            rejected = b["rejected"][i]
+            assert rejected == (3 - len(sample) if t else 0)
+            end = start + len(used) - rejected
+            assert end == b["computed"][i]
+            lo = a + i
+            hi = lo + len(used) - rejected
+            assert b["last"][i] == hi
+            assert f["ids"][lo : hi + 1] == used[: len(used) - rejected] + [sample[-1]]
+            assert f["pos"][lo : hi + 1] == list(range(start, end + 1))
+            width = b["width"]
+            writes = len(b["saved"][i])
+            assert writes == max(1, width) == len(b["forward"])
+            assert all(len(digest) == 64 for digest in b["saved"][i])
+            projected += writes
+            proposed += width
+            if t:
+                presented += len(b["read"][i])
+                tested += len(b["checks"][i])
+            if width == 2:
+                assert b["forward"][1]["ids"][i] == b["draft"][i][0]
+                assert b["forward"][1]["pos"][i] == end + 1
+            else:
+                assert width == 0 and b["draft"][i] == [-1, -1] and len(live[u]) == 7
+            prior[u] = b["draft"][i], b["saved"][i], end
+            live[u].extend(sample[: 8 - len(live[u])])
+        if t == 1:
+            assert names == data["steps"][0]["names"][::-1]
+            assert b["controls"]["same"] == b["sample"]
+            swapped = b["controls"]["swap"]
+            assert len(swapped) == len(names) == 2
+            for u, row, sample, ctrl in zip(names, b["checks"], b["sample"], swapped):
+                # First proposal only: both histories still precede the draw.
+                c = row[0]
+                other = c["other_qx"]
+                assert 0 < other <= 1 and 1 <= len(ctrl) <= 3
+                assert all(0 <= x < data["cache_shape"][-1] for x in ctrl)
+                direct = c["qx"] * min(1, c["px"] / other)
+                if supplied:
+                    # This witness is specific to the shipped scores and draws.
+                    assert len(sample) == len(ctrl) == 1 and sample != ctrl
+                    assert c["x"] != ctrl[0] and c["px"] < other < c["qx"]
+                    assert direct > c["px"]
+                if detail:
+                    print(u, c["x"], "wrong-row direct mass", direct, "target", c["px"])
+            print("second batch", names, "slots", b["slots"], b["controls"])
+    assert live == data["outputs"] and all(len(v) == 8 for v in live.values())
+    counts = (projected, proposed, presented, tested)
+    if supplied:
+        assert counts == (19, 18, 16, 12)
+    print("draft rows (projected, proposed, presented, tested)", counts)
+    print("learned drafts", len(data["steps"]), "batches", live)
+
+
 def country(load):
     test = load("histories")
     ids = test["inputs"]
@@ -398,6 +622,7 @@ def main():
         ]
     if a.chapter in ("all", "29"):
         kernels(load("kernels"))
+        learned(load("learned"), a.detail, supplied=a.root.resolve() == ROOT.resolve())
         country(load)
         calibrated(load("async")["steps"][1]["device"], load("confidence"))
         for case, pair in load("shift").items():

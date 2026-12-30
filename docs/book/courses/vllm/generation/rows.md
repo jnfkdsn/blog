@@ -52,4 +52,10 @@ import MaskOrder from './MaskOrder.vue'
 
 [Triton 内核](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/vllm/v1/worker/gpu/structured_outputs.py#L57-L99)的两个网格轴分别选择掩码行和词表片段。每片覆盖 8,192 列，最后一片需要防止越界。写入还要满足刚才推导的局部位置条件。屏蔽操作直接改写分数，`unmasked` 必须在调用前保存。本机日志显示页锁定内存不可用，缓冲池走了显式复制路径，函数名中的 UVA 不能证明本次传输方式。
 
-在 `examples/vllm` 下运行 `python3 generation/read.py 28 --detail`，先核对两轮的 `query` 与 `logits` 区间，再看 [`kept`](../../../../../examples/vllm/results/generation/mixed.json)。第一轮是 151936、1、4，第二轮是 3、151936、1。自由生成的整行一直保留，英文请求却从四个选项变成了三个。下一篇研究[后面这些掩码什么时候才能计算](./trial.md)。
+在 `examples/vllm` 下运行 `python3 generation/read.py 28 --detail`，先核对两轮的 `query` 与 `logits` 区间，再看 [`kept`](../../../../../examples/vllm/results/generation/mixed.json)。第一轮是 151936、1、4，第二轮是 3、151936、1。英文请求从四个选项变成了三个。对自由行，只要留下原本最高的那一列，即使误删其余 151,935 列，贪心结果也不会变化。列数能抓住这种错误，却抓不住另一种错误。比如把一个本来允许的低分编号换成另一个，数量和最大值都可能不变。
+
+所以[采集器](../../../../../examples/vllm/generation/capture.py)还在设备上逐列比较调用前后的分数。`support` 从实际输出的有限列恢复允许集合，独立与主机掩码按上面的行号配对。`intact` 检查输入原本全为有限值，调用后每个保留值与输入相等，其余列都变为负无穷。在这条没有其他过滤器先行屏蔽词元的路径上，自由行应当同时满足全列保留和逐项不变。若上游已有其他过滤，允许集合还要与调用前的有效列相交。
+
+14 组短请求的 80 次前向中，有掩码的批次一共覆盖 371 行预测。其中 19 行来自没有语法约束的请求，另有 3 行来自[已经结束却仍有一批在途的 A](./termination.md)。这 22 行都没有分配语法掩码，分数逐列保持不变。A 的 3 行还要在结果返回时丢弃。
+
+下一篇研究[后面这些掩码什么时候才能计算](./trial.md)。

@@ -114,6 +114,45 @@ def select_and_assign(mid_cost, prob):
     )
 
 
+def delayed_budget(depth):
+    # One persistent request at slot 1, then replace it after a full turn.
+    state = NS(
+        max_num_reqs=2,
+        num_speculative_steps=2,
+        device=torch.device("cuda:0"),
+        num_computed_tokens_np=np.array([0, 9]),
+        prefill_len=NS(np=np.array([0, 10])),
+    )
+    manager = av.AdaptiveVerificationManager(
+        state,
+        torch.zeros(3, device=state.device, dtype=torch.int32),
+        num_bonus_tokens=1,
+        max_total_logits=3,
+        max_concurrent_batches=depth,
+    )
+    # For 1/2/3 rows the synthetic total costs are 1/1.5/2.
+    manager.cost_tables = (np.zeros(2), np.array([0, 1, 1.5, 2]))
+    b = NS(num_reqs=1, idx_mapping=torch.tensor([1], device=state.device))
+    slots = np.array([1], np.int32)
+    trace = []
+    group = NS(broadcast_object=lambda value, src: value)
+    manager.add_request(1)
+    for step, c in enumerate((1 / 8, 3 / 4, 1 / 4, 7 / 8, 1 / 2, 3 / 8, 5 / 8, 1 / 8)):
+        if step == 5:
+            manager.add_request(1)
+        i = manager._stale_idx
+        before = manager._stale_confidences[i].np[1].tolist()
+        with patch.object(av, "get_tp_group", return_value=group):
+            rows = manager.get_num_tokens(np.array([3]), np.array([2]), slots)
+        # Capture the ranking input before proposing. No CPU read of an in-flight copy.
+        device = manager._confidence_probs[1].clone()
+        manager.record_confidences(torch.tensor([[c, c]], device=state.device), b)
+        trace.append(dict(slot=i, cpu=before, rows=rows, gpu=device, new=c))
+    for t in trace:
+        t["gpu"] = t["gpu"].tolist()
+    return trace
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -131,7 +170,13 @@ if __name__ == "__main__":
         torch=str(torch.__version__),
         gpu=torch.cuda.get_device_name(),
         budget=[select_and_assign(c, s) for c, s in ((3, 0.75), (3, 0.25), (4, 0.75))],
-        samples=[lottery(q, p), lottery(None, p), lottery(q, [0, 0.5, 0.5])],
+        samples=[
+            lottery(q, p),
+            lottery(None, p),
+            lottery(q, [0, 0.5, 0.5]),
+            lottery(q, [0.25, 0.25, 0.5]),
+        ],
+        buffers={str(depth): delayed_budget(depth) for depth in (2, 3)},
     )
     with (a.out / "kernels.json").open("x") as f:
         json.dump(data, f, indent=2)

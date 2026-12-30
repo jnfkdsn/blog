@@ -729,6 +729,20 @@
           16,
           16
         ],
+        "support": [
+          "*",
+          [
+            16
+          ],
+          [
+            16
+          ]
+        ],
+        "intact": [
+          true,
+          true,
+          true
+        ],
         "sampled": [
           [
             16
@@ -1078,6 +1092,34 @@
           17,
           18,
           22
+        ],
+        "support": [
+          "*",
+          "*",
+          "*",
+          [
+            17
+          ],
+          [
+            18
+          ],
+          "*",
+          [
+            17
+          ],
+          "*",
+          "*"
+        ],
+        "intact": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
         ],
         "sampled": [
           [
@@ -1448,6 +1490,32 @@
           15,
           17
         ],
+        "support": [
+          "*",
+          "*",
+          "*",
+          [
+            19
+          ],
+          "*",
+          "*",
+          [
+            18
+          ],
+          "*",
+          "*"
+        ],
+        "intact": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
         "sampled": [
           [
             16,
@@ -1749,6 +1817,26 @@
           18,
           18
         ],
+        "support": [
+          [
+            20
+          ],
+          "*",
+          "*",
+          [
+            19
+          ],
+          "*",
+          "*"
+        ],
+        "intact": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
         "sampled": [
           [
             20
@@ -2027,6 +2115,26 @@
           20,
           19,
           19
+        ],
+        "support": [
+          [
+            21
+          ],
+          "*",
+          "*",
+          [
+            20
+          ],
+          "*",
+          "*"
+        ],
+        "intact": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
         ],
         "sampled": [
           [
@@ -2309,6 +2417,26 @@
           20,
           20
         ],
+        "support": [
+          [
+            22
+          ],
+          "*",
+          "*",
+          [
+            21
+          ],
+          "*",
+          "*"
+        ],
+        "intact": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
         "sampled": [
           [
             22
@@ -2551,6 +2679,18 @@
           21,
           21
         ],
+        "support": [
+          [
+            22
+          ],
+          "*",
+          "*"
+        ],
+        "intact": [
+          true,
+          true,
+          true
+        ],
         "sampled": [
           [
             22
@@ -2782,6 +2922,14 @@
         ],
         "masked": [
           19
+        ],
+        "support": [
+          [
+            19
+          ]
+        ],
+        "intact": [
+          true
         ],
         "sampled": [
           [

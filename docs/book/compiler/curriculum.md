@@ -8769,10 +8769,11 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <summary><span>29</span><strong>投机解码的候选构造与目标模型验证</strong><small>正文</small></summary>
 <p class="chapter-points">查表、独立草稿模型、EAGLE 与 MTP · 验证行与草稿分数的对应 · 按置信度分配验证预算 · 贪心验证和随机拒绝采样 · 残差分布、额外输出与停止</p>
 
-- 正文　[ngram_gpu 怎样从已生成的历史提议下一段词元](../../book/courses/vllm/generation/lookup.md)
+- 正文　[ngram_gpu 如何从提示与生成历史中查找候选词元](../../book/courses/vllm/generation/lookup.md)
 - 正文　[目标模型如何验证草稿，为什么首次分歧后的预测要重算](../../book/courses/vllm/generation/verify.md)
 - 正文　[独立草稿模型、EAGLE 与 MTP 如何接续被修正的前缀](../../book/courses/vllm/generation/drafters.md)
 - 正文　[随机验证如何用草稿概率和残差恢复目标分布](../../book/courses/vllm/generation/residual.md)
+- 正文　[双模型投机解码中的请求换序与草稿分数](../../book/courses/vllm/generation/learned.md)
 - 正文　[vLLM 如何估计草稿的接受率，哪些位置能用于校准](../../book/courses/vllm/generation/confidence.md)
 - 正文　[自适应验证怎样决定草稿总量和每条请求的行数](../../book/courses/vllm/generation/budget.md)
 - 正文　[分块验证怎样限制词表临时空间并保持请求边界](../../book/courses/vllm/generation/chunks.md)
@@ -8799,7 +8800,7 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 
 - 正文　[CUDA Graph 分派时，两套捕获规格为何要分开查找](../../book/courses/vllm/regression/history.md)
 - 正文　[在 vLLM Worker 中修改分段图的重放条件](../../book/courses/vllm/regression/policy.md)
-- 正文　[把异步调度与图重放拆成四组对照](../../book/courses/vllm/regression/matrix.md)
+- 正文　[异步调度与编译重放对批次执行的影响](../../book/courses/vllm/regression/matrix.md)
 - 正文　[跨执行路径的正确性比较，从逻辑位置到整行 logits](../../book/courses/vllm/regression/oracle.md)
 - 正文　[取消后的同名重试与 KV 页复用测试](../../book/courses/vllm/regression/reuse.md)
 
@@ -8809,13 +8810,13 @@ GPU 整机与 ISA、SM/CU、访存层次和一致性、独立的 Tensor Core 与
 <summary><span>32</span><strong>引擎性能诊断与流式服务回归测试</strong><small>正文</small></summary>
 <p class="chapter-points">从请求时间线定位等待与显存瓶颈 · 固定 KV 容量与固定总显存的两种比较 · 流式输出、撤销和服务目标 · 陌生请求与独立修改的取舍</p>
 
-- 正文　[首项延迟的配对实验，怎样排除两次启动的差异](../../book/courses/vllm/regression/timing.md)
+- 正文　[用配对实验判断图分派修改能否降低首项延迟](../../book/courses/vllm/regression/timing.md)
 - 正文　[从 GPU 工作追到主机确认，定位首项为什么返回得晚](../../book/courses/vllm/regression/timeline.md)
 - 正文　[CUDA Graph 占用的显存如何改变 KV 页数](../../book/courses/vllm/regression/capacity.md)
 - 正文　[KV 容量不足时，等待准入和运行中抢占怎样区分](../../book/courses/vllm/regression/pressure.md)
 - 正文　[贪心输出发生分歧，怎样复算第一个不同的 token](../../book/courses/vllm/regression/divergence.md)
 - 正文　[流式响应中断后，怎样确认重试没有收到旧结果](../../book/courses/vllm/regression/stream.md)
-- 正文　[流式服务的回归判定，从预定到达到最后一帧](../../book/courses/vllm/regression/service.md)
+- 正文　[流式推理的服务回归，联合判断首段与完成时延](../../book/courses/vllm/regression/service.md)
 - 阶段实践八　[独立评估一项 vLLM 修改，决定保留还是撤回](../../book/courses/vllm/regression/practice.md)
 
 </details>

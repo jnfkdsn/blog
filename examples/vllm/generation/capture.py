@@ -157,9 +157,18 @@ class Trace:
         return z
 
     def apply(self, call, logits, b, *args, **kw):
+        before = logits.clone()
         result = call(logits, b, *args, **kw)
+        # Compare all columns, not only argmax. Leave synchronization to result().
+        finite = torch.isfinite(logits)
         self.records[self.active]["device"].update(
-            kept=torch.isfinite(logits).sum(-1), masked=logits.argmax(-1)
+            kept=finite.sum(-1),
+            masked=logits.argmax(-1),
+            support=finite,
+            intact=(
+                torch.isfinite(before)
+                & torch.where(finite, logits == before, torch.isneginf(logits))
+            ).all(-1),
         )
         return result
 
@@ -292,6 +301,12 @@ class Trace:
             if "device" not in row:
                 continue
             d = row["device"]
+            if "support" in d:
+                support = d["support"].cpu().numpy()
+                d["support"] = [
+                    "*" if row.all() else np.flatnonzero(row).tolist()
+                    for row in support
+                ]
             for k, v in d.items():
                 if torch.is_tensor(v):
                     d[k] = v.tolist()
