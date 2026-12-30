@@ -27,13 +27,19 @@ import Cut from './Cut.vue'
 
 $$
 \begin{aligned}
-I(S)&=\{v\mid \operatorname{def}(v)\notin S,\ U(v)\cap S\ne\varnothing\},\\
-O(S)&=\{v\mid \operatorname{def}(v)\in S,\,
-           (U(v)\setminus S\ne\varnothing\ \lor\ r(v)>0)\}.
+v\in I(S)\iff{}& \operatorname{def}(v)\notin S\\
+ &{}\land U(v)\cap S\ne\varnothing,\\[4pt]
+v\in O(S)\iff{}& \operatorname{def}(v)\in S\\
+ &{}\land \bigl(U(v)\setminus S\ne\varnothing\\
+ &\qquad{}\lor r(v)>0\bigr).
 \end{aligned}
 $$
 
 这里列的是不同的值。两个参数位置引用同一个值时，接口还要记住两处如何接线。若两个返回位置承诺可独立写入，交付时也可能需要两份存储。
+
+为什么一开始就要删去无用操作？把[上一章的五个节点](./demand.md)中的 $H,P,Q,R$ 全放进区域，留下 $T=H+H$ 在外。只返回 $R$ 时，$T$ 不执行，区域只需交出 $R$。改成返回 $R,T$，区域外才真的要读 $H$。尽管 $T$ 读了它两次，区域只需多交出一个值。区域本身没变，改变接口的是**区域外哪些计算仍有需求**。
+
+[实验里的 `interface`](../../../../../examples/compiler-architecture/planning/graph.py)先按返回位置求出活跃子图，再在子图上收集跨区的边。下图只保留四个节点，可以把区域缩小，看看哪些值又有了外部读者。
 
 <Cut />
 

@@ -1,0 +1,6 @@
+first Y [[4.0, 0.0], [8.0, 4.0]]
+bias_add off 3 allocations 48 B per call | baseline
+bias_add auto 1 allocations 16 B per call | fused fused stored
+expanded off 4 allocations 64 B per call | baseline
+expanded auto 3 allocations 48 B per call | stored index stored stored
+13 inputs x 4 variants x (model + probe): identical output bytes

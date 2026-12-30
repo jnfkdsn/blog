@@ -10,6 +10,13 @@ class SuccessPaths(unittest.TestCase):
             self.assertIn("caller", verify(program, ("Y",))[-1])
         self.assertIn("pc = 3;", emit())
 
+    def test_recompute_after_overwrite(self):
+        prefix = INPLACE[:-1]  # c now holds Y, while a and w are still readable
+        with self.assertRaisesRegex(ValueError, "holds Y, expected C"):
+            verify(prefix + (("return", "c", "c"),))
+        redo = prefix + (("alloc", "d"), ("dot", "a", "w", "d"), ("return", "d", "c"))
+        self.assertIn("c=Y d=C -> caller", verify(redo)[-1])
+
     def test_versions(self):
         for bad in [PAIR[:-1], PAIR + (("free", "c"),), PAIR[1:],
                     PAIR[:1] + PAIR[2:], PAIR[:1] + PAIR, PAIR[:2] + PAIR[1:],

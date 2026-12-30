@@ -4,6 +4,8 @@
 ('P',) [('P', 1, 2), ('R', 1, 0), ('T', 1, 0), ('P', 2, 1), ('Q', 1, 0), ('H', 4, 3), ('H', 3, 2), ('H', 2, 1)] H uses 1
 ('P', 'P') [('P', 1, 2)] H uses 1
 return changes 24336 agree with recomputation
+return ('R',) live HPQR HPQR out R
+return ('R', 'T') live HPQRT HPQR out HR
 HP in  out HP acyclic
 HQ in  out HQ acyclic
 HR in PQ out HR cycle

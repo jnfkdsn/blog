@@ -29,7 +29,15 @@ class Tensors(unittest.TestCase):
             for args, want in rows:
                 compare_values(source.reference(*args), want)
                 if native:
+                    # Keep the public wrapper check, including the result schema.
                     compare_values(native(*args), want)
+                    # The default 0xff bytes are already a NaN. Check that the
+                    # native call also replaces two different finite contents.
+                    library = native.library
+                    inputs = library.bind(args)
+                    for fill in (-12., 19.):
+                        outputs = library.invoke(inputs, prefill=fill)
+                        compare_values([out.read() for out in outputs], want)
 
     def test_three_programs(self):
         for fn, sizes, args, expected in cases.values():

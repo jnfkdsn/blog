@@ -35,9 +35,22 @@ def update(graph, count, before, after):
     return +count, trace
 
 
+def live_graph(graph, returns):
+    """Keep the pure, single-result operations demanded by these return slots."""
+    count = rebuild(graph, returns)
+    if not count.keys() <= graph.keys():
+        raise ValueError("undefined return")
+    return {v: args for v, args in graph.items() if count[v]}
+
+
 def interface(graph, region, returns):
-    inputs = {v for u in region for v in graph[u] if v not in region}
-    outside = {v for u in graph if u not in region for v in graph[u]}
+    """Find the cut even when the source graph still contains dead consumers."""
+    returns = tuple(returns)
+    live = live_graph(graph, returns)
+    if not region or not region <= live.keys():
+        raise ValueError("expected a nonempty region of live operations")
+    inputs = {v for u in region for v in live[u] if v not in region}
+    outside = {v for u in live if u not in region for v in live[u]}
     return inputs, region & (outside | set(returns))
 
 
@@ -74,11 +87,19 @@ def main():
             assert update(GRAPH, old, before, after)[0] == rebuild(GRAPH, after)
     print("return changes", len(lists)**2, "agree with recomputation")
 
-    diamond = {v: GRAPH[v] for v in "HPQR"}
-    for k in range(2, 5):
+    region = set("HPQR")
+    for roots, expected in [(("R",), {"R"}), (("R", "T"), {"H", "R"})]:
+        active = live_graph(GRAPH, roots)
+        cut = interface(GRAPH, region, roots)
+        assert cut == interface(active, region, roots) == (set(), expected)
+        print("return", roots, "live", "".join(active), "HPQR out", "".join(sorted(cut[1])))
+
+    roots = ("R",)
+    diamond = live_graph(GRAPH, roots)
+    for k in range(2, len(diamond) + 1):
         for names in combinations(diamond, k):
             region = set(names)
-            external, outputs = interface(diamond, region, ["R"])
+            external, outputs = interface(GRAPH, region, roots)
             order = contract(diamond, [region] + [{n} for n in diamond if n not in region])
             print("".join(names), "in", "".join(sorted(external)), "out", "".join(sorted(outputs)),
                   "cycle" if order is None else "acyclic")

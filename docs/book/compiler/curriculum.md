@@ -2109,7 +2109,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 - 正文　[张量布局怎样改变库调用的成本](../../book/courses/compiler-architecture/planning/formats.md)
 - 正文　[线性链布局选择的动态规划](../../book/courses/compiler-architecture/planning/chain.md)
 - 正文　[共享转换为何会颠倒全图的选择](../../book/courses/compiler-architecture/planning/shared.md)
-- 正文　[全图选择需要记住多大的边界](../../book/courses/compiler-architecture/planning/frontier.md)
+- 正文　[分支计算图中的布局选择与活跃边界](../../book/courses/compiler-architecture/planning/frontier.md)
 
 </details>
 
