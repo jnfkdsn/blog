@@ -224,7 +224,7 @@ class Builder:
                 out = (m, n)
             case "mt.bias_add", [(m, n), (d,)] if n == d:
                 out = (m, n)
-            case "mt.relu", [s]:
+            case ("mt.relu" | "mt.rsqrt"), [s]:
                 out = s
             case ("mt.add" | "mt.sub" | "mt.mul" | "mt.div"), [a, b] if a == b:
                 out = a
@@ -276,6 +276,11 @@ def matmul(a, b):
 
 def bias_add(a, b):
     return expr("mt.bias_add", a, b)
+
+
+def rsqrt(a):
+    """Ordered f32 division by a separately rounded square root."""
+    return expr("mt.rsqrt", a)
 
 
 def relu(a):

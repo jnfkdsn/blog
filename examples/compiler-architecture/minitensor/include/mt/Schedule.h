@@ -10,6 +10,9 @@ struct Root {
   Operation *post = nullptr;   // bias added before this relu
   Operation *product = nullptr;
   Operation *rowDiv = nullptr;
+  // Recovered two-pass sum-of-squares region. Preserve the real operands.
+  Operation *rowRsqrt = nullptr;
+  Value input, divisor, epsilon, gamma;
   bool emitRows = false;
   bool pack = false;
   bool tile = false;

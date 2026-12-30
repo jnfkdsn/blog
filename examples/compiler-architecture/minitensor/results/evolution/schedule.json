@@ -1,0 +1,109 @@
+{
+  "facts": [
+    {
+      "live_reads": 1,
+      "returns": 0,
+      "state": "fused",
+      "value": 2
+    },
+    {
+      "live_reads": 1,
+      "returns": 0,
+      "state": "fused",
+      "value": 3
+    },
+    {
+      "live_reads": 1,
+      "returns": 0,
+      "state": "stored",
+      "value": 4
+    },
+    {
+      "live_reads": 1,
+      "returns": 0,
+      "state": "index",
+      "value": 5
+    },
+    {
+      "live_reads": 1,
+      "returns": 0,
+      "state": "fused",
+      "value": 6
+    },
+    {
+      "live_reads": 1,
+      "returns": 0,
+      "state": "stored",
+      "value": 7
+    },
+    {
+      "live_reads": 1,
+      "returns": 0,
+      "state": "index",
+      "value": 8
+    },
+    {
+      "live_reads": 1,
+      "returns": 0,
+      "state": "fused",
+      "value": 9
+    },
+    {
+      "live_reads": 1,
+      "returns": 1,
+      "state": "row-output",
+      "value": 10
+    },
+    {
+      "live_reads": 1,
+      "returns": 0,
+      "state": "index",
+      "value": 11
+    },
+    {
+      "live_reads": 1,
+      "returns": 0,
+      "state": "fused",
+      "value": 12
+    },
+    {
+      "live_reads": 1,
+      "returns": 0,
+      "state": "index",
+      "value": 13
+    },
+    {
+      "live_reads": 0,
+      "returns": 1,
+      "state": "stored",
+      "value": 14
+    }
+  ],
+  "matches": [],
+  "policy": "auto",
+  "regions": [
+    {
+      "value": 4
+    },
+    {
+      "value": 7
+    },
+    {
+      "emit_rows": true,
+      "row_rsqrt": 10,
+      "value": 14
+    }
+  ],
+  "scratch": [
+    [],
+    [],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      5
+    ]
+  ]
+}

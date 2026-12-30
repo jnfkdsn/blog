@@ -20,7 +20,7 @@ python3 examples/environments/check.py --profile triton
 
 | 实验包 | 第一步 | 何时需要增加环境 |
 |---|---|---|
-| `architecture` 编译器架构 | `py310` · 系统边界、表示对照、图与布局、执行计划、请求时间线 | 分别选 `torch-cpu`、`tvm`、`jax-cpu`。广播到汇编使用 `mlir`、`native`，分析缓存用 `mlir-build`，列向量与装载实验用 x86-64 GCC 11.4.0 和 binutils。设备对照另用支持 NVPTX 的 MLIR 和 CUDA 12.4、cuBLAS。动态编译的原生与剖面对照用 Linux x86-64、`clang14`、compiler-rt 和 llvm-profdata-14，V8 记录用 Node 20.20.1 |
+| `architecture` 编译器架构 | `py310` · 系统边界、表示对照、图与布局、执行计划、请求时间线 | 分别选 `torch-cpu`、`tvm`、`jax-cpu`。广播到汇编使用 `mlir`、`native`，分析缓存用 `mlir-build`，列向量与装载实验用 x86-64 GCC 11.4.0 和 binutils。设备对照另用支持 NVPTX 的 MLIR 和 CUDA 12.4、cuBLAS。动态编译的原生与剖面对照用 Linux x86-64、`clang14`、compiler-rt 和 llvm-profdata-14，V8 记录用 Node 20.20.1。模型迁移可选 ONNX 1.18.0 与 ONNX Runtime 1.22.0 CPU，布局复测用 GCC 11.4.0 |
 | `minitensor` 综合工程 | `py310` · 文件解释、符号构图与调度记录 | `mlir-build` 与 `native` 生成 CPU 库和复测工作区。部署宿主用 Linux x86-64、C++17、pthread 与动态装载。导入框架模型另需 `torch-cpu`。多目标静态试算用标准库，实调另需带 NVPTX 的 MLIR 和 CUDA Driver API（参考 CUDA 12.4） |
 | `traditional` 传统编译原理 | `py39` · Python 3.9+ | 打印汇编仍用标准库。链接与执行用 `native`，比较加载和向量化用 `clang14`，块参数对照用 LLVM 20 的三个工具和 Clang |
 | `workshop` 独立工程 | `py39` · Python 3.9+ | 图、优化、分配检查用标准库。第 11 项执行生成代码，另查 `native` |

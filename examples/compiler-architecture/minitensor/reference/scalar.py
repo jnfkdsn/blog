@@ -1,7 +1,7 @@
 """Independent row-major interpreter for the file form of the source graph."""
 from ctypes import c_float
 from itertools import product
-from math import copysign, inf, isnan, nan, prod
+from math import copysign, inf, isnan, nan, prod, sqrt
 from struct import pack, unpack
 
 
@@ -34,7 +34,7 @@ def shapes(graph):
                 out = [m, n]
             case "mt.bias_add", [[m, n], [d]] if n == d:
                 out = [m, n]
-            case "mt.relu", [s]:
+            case ("mt.relu" | "mt.rsqrt"), [s]:
                 out = s
             case ("mt.add" | "mt.sub" | "mt.mul" | "mt.div"), [a, b] if a == b:
                 out = a
@@ -108,6 +108,8 @@ def evaluate(step, types, values):
     x, source = values[args[0]], types[args[0]]
     if op == "mt.reshape":
         return x[:]   # values always follow logical row order
+    if op == "mt.rsqrt":
+        return [nan if a < 0 else divide(1., f32(sqrt(a))) for a in x]
     if op == "mt.relu":
         return [0.0 if a < 0.0 else a for a in x]
     if op == "mt.transpose":

@@ -52,6 +52,12 @@ description: 从部署条件推导系统分工，在 PyTorch、TVM、JAX 和 MLI
 
 [动态编译实验](../../../../examples/compiler-architecture/feedback/README.md)既可以手动推进程序，也可以对照 V8 的字节码、Clang 的剖面和 PyTorch 的守卫。最后把只读表换成[只能取一次的输入](./feedback/practice.md)，为它重新设计执行方式。
 
+## 需求变化以后，怎样检验原来的设计
+
+第 30 章把一列可以立即交付的分数换成[依赖整行的概率](./evolution/dependence.md)。第 31 章让同一个计算遇到[旧客户端](./evolution/binary.md)和[旧模型](./evolution/axis.md)。第 32 章从终端能借到的四个槽出发，设计[两套能实际调用的程序](./evolution/systems.md)。第 33 章在八种配置里查明[两套系统错过同一份实现的不同原因](./evolution/loss.md)，再用留出的图复测。
+
+[系统演进实验](../../../../examples/compiler-architecture/evolution/README.md)提供原生程序和测量原表。最后可以接下[独立设计委托](./evolution/practice.md)，为分支共享、设备失效和参数替换提出自己的体系。正课到这里可以独立完成。
+
 ## 动手构造一套编译器
 
 [MiniTensor 综合工程](../../../../examples/compiler-architecture/minitensor/README.md)有自己的语言、解释器和交付接口。第一阶段从一份 MLIR 张量图生成可独立装载的 CPU 共享库。可以先用 Python 跑标量解释，再[从 SSA 追到原生入口](../../../../examples/compiler-architecture/minitensor/LOWERING.md)，最后尝试[排查一份有缺陷的降低实现](../../../../examples/compiler-architecture/minitensor/practice/README.md)。
@@ -65,6 +71,8 @@ description: 从部署条件推导系统分工，在 PyTorch、TVM、JAX 和 MLI
 [第五阶段](../../../../examples/compiler-architecture/minitensor/VERSIONS.md)为线性层和逐行中心化交付可独立启动的 CPU 程序。让旧请求在乘法后暂停，观察权重更新、库退役和恢复执行。可以[独立改变一项版本决策](../../../../examples/compiler-architecture/minitensor/practice/VERSIONS.md)。
 
 [第六阶段](../../../../examples/compiler-architecture/minitensor/TARGETS.md)把同一张图编成全 CPU、混合和全 GPU 三种实现。跟踪一次多返回请求和两次延迟下载的提交，再尝试[独立接入一个后端](../../../../examples/compiler-architecture/minitensor/practice/TARGETS.md)。
+
+[第七阶段](../../../../examples/compiler-architecture/minitensor/EVOLUTION.md)让新的归一化计算进入带残差的两层 MLP。在另一张线性图上，让[设备参数跨请求驻留](../../../../examples/compiler-architecture/minitensor/RESIDENCY.md)。最后[独立提出并实现新的跨组件改动](../../../../examples/compiler-architecture/minitensor/practice/EVOLUTION.md)。
 
 ## 阅读目录
 
@@ -298,5 +306,37 @@ description: 从部署条件推导系统分工，在 PyTorch、TVM、JAX 和 MLI
 - [第 29 章 · 4　剖面漂移、首次失配与重新编译的收益](./feedback/drift.md)　让两批请求具有相同的目标频率却在不同位置首次失配，分解三种实现的整批成本和重编译条件。
 - [第 29 章 · 5　断图后的续执行与版本重选](./feedback/continuations.md)　在一次 torch.compile 调用中改变宿主回调的返回值，沿守卫、FX 图和事件区分分段重编译与帧恢复。
 - [第 29 章 · 6　独立实践　为可暂停的批处理程序设计两条执行路径](./feedback/practice.md)　给出一次会消耗输入的路由调用，独立决定专用路径、恢复信息和要收集的反馈，再用两种分布检验设计。
+
+### 系统演进与研究
+
+
+<!-- chapter 30 新计算语义怎样改变旧架构 -->
+
+- [第 30 章 · 1　从逐点后处理到逐行 Softmax](./evolution/dependence.md)　只改变最后一列的分数，观察第一列何时才能交付，再从下标推导一整行需要的状态。
+- [第 30 章 · 2　领域操作、分解与实现选择的时机](./evolution/lowering.md)　沿两份会产生相同概率的图，判断何时仍能识别整行语义，哪些中间结果必须保留。
+- [第 30 章 · 3　旧目标的实现覆盖与通用路径](./evolution/coverage.md)　把行宽、数值约定和返回分数的要求一起放进能力查询，检验加入新操作后的可执行范围。
+- [第 30 章 · 4　融合后的存储寿命与旧优化的反例](./evolution/audit.md)　比较整行留存、借用输出和重新计算三种实现，用额外返回值检查旧的覆写证明。
+
+<!-- chapter 31 接口演进与版本兼容 -->
+
+- [第 31 章 · 1　源代码、模型语义与二进制兼容](./evolution/interfaces.md)　从一次升级中分开检查旧源码、保存的模型、编译入口和已链接的调用者。
+- [第 31 章 · 2　旧客户端加载新库时需要什么](./evolution/binary.md)　把一个客户端只编译一次，分别交给旧库、移除旧符号的新库和带布局适配的兼容库。
+- [第 31 章 · 3　ONNX Softmax 的版本迁移与轴语义](./evolution/axis.md)　在两代算子规范中固定相同的 axis，找出校验成功却归一化范围不同的输入。
+- [第 31 章 · 4　制品迁移、计划失效与跨版本故障定位](./evolution/migration.md)　沿一个缩小到两个数的失败模型，区分要保持的数据、要重建的代码和必须作废的执行计划。
+
+<!-- chapter 32 从部署约束独立设计编译系统 -->
+
+- [第 32 章 · 1　从部署条件确定编译系统的责任](./evolution/brief.md)　给一台只能保留四个分数的终端设计分类服务，从最小返回值推导仍然需要的计算。
+- [第 32 章 · 2　专用机器码与可解释计划的两种分工](./evolution/systems.md)　给同一项服务设计两条完整路径，沿一项运行前才知道的容量约束比较生成代码与解释计划。
+- [第 32 章 · 3　用可执行原型检验分数重算与计划验证](./evolution/probe.md)　从生成的函数和两字段计划追到同一个 C 宿主，检查每次读取和拒绝时机。
+- [第 32 章 · 4　输入只能消费一次时，设计在哪一步失效](./evolution/redesign.md)　从读权限变化推导现有两份实现的可行域，说明怎样修改部署承诺并保留原来的数值要求。
+
+<!-- chapter 33 架构选择的实验研究 -->
+
+- [第 33 章 · 1　怎样为架构实验定义一个可穷举的实现空间](./evolution/space.md)　把保留中间布局的主张缩成八份可执行程序，说明最快候选究竟能代表什么。
+- [第 33 章 · 2　表示、搜索与最终选择的损失分解](./evolution/loss.md)　在同一张测量表上，两套系统交付相同的代码，却在三个不同的位置失去机会。
+- [第 33 章 · 3　编译预算、试跑噪声与独立复测](./evolution/budget.md)　从原始计时重建三次试跑和一次选择，再用相同的时间上限改变可交付集合。
+- [第 33 章 · 4　留出程序、请求分布与架构结论的适用范围](./evolution/evidence.md)　把两个选择器放到未用于定名单的图上，分开计算构建费用和调用收益，找出足以翻转结论的条件。
+- [第 33 章 · 5　独立结课设计　交付一套能应对条件变化的编译系统](./evolution/practice.md)　为带共享前处理的评分服务提出两种架构，用一项可运行的对照和未见负载检验自己的选择。
 
 <!-- /chapters -->

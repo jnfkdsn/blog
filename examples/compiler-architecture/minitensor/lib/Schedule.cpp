@@ -65,6 +65,61 @@ mt::Schedule mt::select(func::FuncOp input, StringRef policy) {
     }
     return true;
   };
+  // Match ((x * broadcast(rsqrt(sum(x*x)/d + e))) * broadcast(g)).
+  // Validate the entire region before changing the schedule. Values returned
+  // by the graph cannot disappear, even if they have just one internal user.
+  auto matchNorm = [&](Root &r) {
+    if (policy != "auto" || !isa<MulOp>(r.op))
+      return false;
+    auto outer = r.op;
+    auto inner = outer->getOperand(0).getDefiningOp<MulOp>();
+    auto weights = outer->getOperand(1).getDefiningOp<BroadcastOp>();
+    if (!inner || !weights || weights.getDims() != ArrayRef<int64_t>({1}))
+      return false;
+    auto x = inner->getOperand(0);
+    auto spread = inner->getOperand(1).getDefiningOp<BroadcastOp>();
+    if (!spread || spread.getDims() != ArrayRef<int64_t>({0, 1}) ||
+        typeOf(weights->getOperand(0)).getDimSize(0) != typeOf(x).getDimSize(1))
+      return false;
+    auto inv = spread->getOperand(0).getDefiningOp<RsqrtOp>();
+    if (!inv || reads.lookup(inv->getResult(0)) != 1)
+      return false;
+    auto add = inv->getOperand(0).getDefiningOp<AddOp>();
+    if (!add)
+      return false;
+    auto div = add->getOperand(0).getDefiningOp<DivOp>();
+    auto eps = add->getOperand(1).getDefiningOp<BroadcastOp>();
+    if (!div || !eps || typeOf(eps->getOperand(0)).getRank())
+      return false;
+    auto sum = div->getOperand(0).getDefiningOp<SumOp>();
+    auto denom = div->getOperand(1).getDefiningOp<BroadcastOp>();
+    if (!sum || !denom || typeOf(denom->getOperand(0)).getRank() ||
+        sum->getAttrOfType<IntegerAttr>("axis").getInt() != 1 ||
+        !sum->getAttrOfType<BoolAttr>("keepdims").getValue())
+      return false;
+    auto square = sum->getOperand(0).getDefiningOp<MulOp>();
+    if (!square || square->getOperand(0) != x || square->getOperand(1) != x)
+      return false;
+    Operation *parts[] = {inner, weights, spread, add, div, eps, sum, denom, square};
+    for (auto *p : parts)
+      if (!exclusive(p->getResult(0)))
+        return false;
+    for (auto *p : parts) {
+      absorbed.insert(p);
+      if (isa<BroadcastOp>(p))
+        result.inlineMap.insert(p);
+    }
+    r.rowRsqrt = inv;
+    r.input = x;
+    r.divisor = denom->getOperand(0);
+    r.epsilon = eps->getOperand(0);
+    r.gamma = weights->getOperand(0);
+    r.emitRows = returns.lookup(inv->getResult(0)) != 0;
+    if (r.emitRows)
+      rowResults.insert(inv);
+    absorbed.insert(inv);
+    return true;
+  };
   SmallVector<Root, 8> reverseRoots;
   for (auto &op : llvm::reverse(input.front().without_terminator())) {
     Value v = op.getResult(0);
@@ -94,7 +149,8 @@ mt::Schedule mt::select(func::FuncOp input, StringRef policy) {
       }
     } else if (isa<MatmulOp>(op)) {
       root.product = &op;
-    } else if (isa<AddOp, SubOp, MulOp, DivOp>(op) && !matchRow(root)) {
+    } else if (isa<AddOp, SubOp, MulOp, DivOp>(op) &&
+               !matchRow(root) && !matchNorm(root)) {
       for (auto x : op.getOperands())
         if (auto bc = x.getDefiningOp<BroadcastOp>(); bc && exclusive(x)) {
           absorbed.insert(bc);
@@ -134,6 +190,13 @@ mt::Schedule mt::select(func::FuncOp input, StringRef policy) {
   for (Root r : llvm::reverse(reverseRoots)) {
     Value v = r.op->getResult(0);
     llvm::json::Object region{{"value", id.lookup(v)}};
+    if (r.rowRsqrt) {
+      Value scale = r.rowRsqrt->getResult(0);
+      region["row_rsqrt"] = id.lookup(scale);
+      region["emit_rows"] = r.emitRows;
+      if (r.emitRows)
+        reserve(typeOf(scale));
+    }
     if (r.rowDiv) {
       Value q = r.rowDiv->getResult(0);
       region["row_div"] = id.lookup(q);

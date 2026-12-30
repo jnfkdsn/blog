@@ -1,0 +1,14 @@
+rsqrt 6 two steps 0.40824827551841736 one final rounding 0.40824830532073975
+Y [[0.0, 0.0, 0.0, 0.0, -0.0], [0.3015111982822418, 1.8090672492980957, 0.3015111982822418, 3.6181344985961914, 1.5075559616088867]] scale [[316.227783203125], [0.3015111982822418]]
+norm off cases 26 scratch_f32 64 scale -
+norm auto cases 26 scratch_f32 12 scale private
+both off cases 26 scratch_f32 64 scale -
+both auto cases 26 scratch_f32 14 scale returned
+one off cases 1 scratch_f32 22 scale -
+one auto cases 1 scratch_f32 16 scale -
+block1 off cases 3 scratch_f32 69 scale -
+block1 auto cases 3 scratch_f32 30 scale returned
+block4 off cases 3 scratch_f32 270 scale -
+block4 auto cases 3 scratch_f32 114 scale returned
+target auto {'requested': 'auto', 'selected': 'classic CPU', 'reason': 'need X,W,b -> matmul -> bias_add -> relu'}
+target cuda refused need X,W,b -> matmul -> bias_add -> relu

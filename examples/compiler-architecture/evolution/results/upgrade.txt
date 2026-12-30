@@ -1,0 +1,3 @@
+old 0x1.b440a9740f45dp-4 0x1.b440a9740f45dp-4 0x1.92efd5a2fc2e9p-1 0x1.70c3e5f682bdap-4 0x1.f534335ca4bcfp-3 0x1.549a766a0679p-1
+new rejected before main: missing prob_v1
+wrapped 0x1.b440a9740f45dp-4 0x1.b440a9740f45dp-4 0x1.92efd5a2fc2e9p-1 0x1.70c3e5f682bdap-4 0x1.f534335ca4bcfp-3 0x1.549a766a0679p-1

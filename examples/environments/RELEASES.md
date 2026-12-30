@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-30 系统演进与 MiniTensor 第七阶段
+
+[正课](../compiler-architecture/evolution/README.md)用 Python 3.10+ 复算。模型升级用 Python 3.12、NumPy 1.26.4、ONNX 1.18.0、ONNX Runtime 1.22.0 CPU，原生对照与布局计时用 Linux x86-64、GCC 11.4.0。[第七阶段](../compiler-architecture/minitensor/EVOLUTION.md)需用当前工程重建 MLIR 20.1.8 工具。[设备驻留](../compiler-architecture/minitensor/RESIDENCY.md)沿用 CUDA 12.4 与 sm_89，实调只覆盖固定线性图。
+
 ## 2026-12-30 循环切换与剖面反馈
 
 [动态编译实验](../compiler-architecture/feedback/README.md)以 Python 3.10+ 解释执行，原生轨迹和调用提升使用 Ubuntu Clang 14.0.0、同版 compiler-rt、llvm-profdata-14。V8 11.3.244.8-node.34（Node 20.20.1）用于复核字节码与栈帧，PyTorch 2.7.1 CPU 用于分段复用。四条路径独立，执行策略的模型费用不来自计时。

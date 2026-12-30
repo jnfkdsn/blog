@@ -88,7 +88,7 @@ static LogicalResult inferAndCheck(Operation *op) {
     if (cast<RankedTensorType>(op->getOperand(0).getType()).getNumElements() != result.getNumElements())
       return op->emitOpError("reshape changes element count");
     return success();
-  } else if (!isa<ReluOp>(op)) {
+  } else if (!isa<ReluOp, RsqrtOp>(op)) {
     return op->emitOpError("missing shape rule");
   }
   auto want = RankedTensorType::get(dims, Float32Type::get(op->getContext()));
@@ -101,6 +101,7 @@ static LogicalResult inferAndCheck(Operation *op) {
 
 LogicalResult MatmulOp::verify() { return inferAndCheck(*this); }
 LogicalResult BiasAddOp::verify() { return inferAndCheck(*this); }
+LogicalResult RsqrtOp::verify() { return inferAndCheck(*this); }
 LogicalResult ReluOp::verify() { return inferAndCheck(*this); }
 LogicalResult AddOp::verify() { return inferAndCheck(*this); }
 LogicalResult SubOp::verify() { return inferAndCheck(*this); }

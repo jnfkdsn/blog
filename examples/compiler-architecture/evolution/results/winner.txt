@@ -1,0 +1,17 @@
+4 repeat slots=0 code reads=8 index=1 p=0.4576403
+4 repeat slots=0 plan reads=8 index=1 p=0.4576403
+4 repeat slots=4 code reads=8 index=1 p=0.4576403
+4 repeat slots=4 plan reads=4 index=1 p=0.4576403
+4 once slots=0 code reads=0 index=-1 p=0.0000000
+4 once slots=0 plan reads=0 index=-1 p=0.0000000
+4 once slots=4 code reads=0 index=-1 p=0.0000000
+4 once slots=4 plan reads=4 index=1 p=0.4576403
+6 repeat slots=0 code reads=12 index=1 p=0.3889057
+6 repeat slots=0 plan reads=12 index=1 p=0.3889057
+6 repeat slots=4 code reads=12 index=1 p=0.3889057
+6 repeat slots=4 plan reads=8 index=1 p=0.3889057
+6 once slots=0 code reads=0 index=-1 p=0.0000000
+6 once slots=0 plan reads=0 index=-1 p=0.0000000
+6 once slots=4 code reads=0 index=-1 p=0.0000000
+6 once slots=4 plan reads=0 index=-1 p=0.0000000
+528 attempts checked

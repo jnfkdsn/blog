@@ -10,6 +10,7 @@ from tools.binding import generate
 
 ROOT = Path(__file__).resolve().parent
 PASSES = ("--convert-scf-to-cf", "--convert-cf-to-llvm", "--convert-arith-to-llvm",
+          "--convert-math-to-llvm",
           "--finalize-memref-to-llvm", "--convert-func-to-llvm", "--reconcile-unrealized-casts")
 
 

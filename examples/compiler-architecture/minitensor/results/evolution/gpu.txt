@@ -1,0 +1,36 @@
+separate CUDA calls 1008
+CUDA sm_89
+history stable
+cold 7 gpu estimate 214.5 cpu
+A 7 gpu estimate 214.5 forced upload W+b parameter bytes 80
+B 7 gpu estimate 145.5 selected upload - parameter bytes 80
+done B 7
+C 7 gpu estimate 145.5 selected upload - parameter bytes 80
+done C 7
+done A 7
+first row A,C [7.0, 9.0, 0.0, 0.0, 15.0] [7.0, 9.0, 0.0, 0.0, 15.0]
+wire 848 peak parameters 80 retained 80 parameter waits 6
+CUDA sm_89
+history bias
+cold 7 gpu estimate 214.5 cpu
+A 7 gpu estimate 214.5 forced upload W+b parameter bytes 80
+B 7 gpu estimate 145.5 selected upload - parameter bytes 80
+done B 7
+C 8 gpu estimate 178.75 selected upload b parameter bytes 100
+done C 8
+done A 7
+retire b 20
+first row A,C [7.0, 9.0, 0.0, 0.0, 15.0] [15.0, 17.0, 8.0, 0.0, 23.0]
+wire 868 peak parameters 100 retained 80 parameter waits 6
+CUDA sm_89
+history weight
+cold 7 gpu estimate 214.5 cpu
+A 7 gpu estimate 214.5 forced upload W+b parameter bytes 80
+B 7 gpu estimate 145.5 selected upload - parameter bytes 80
+done B 7
+C 8 gpu estimate 181.25 selected upload W parameter bytes 140
+done C 8
+done A 7
+retire W 60
+first row A,C [7.0, 9.0, 0.0, 0.0, 15.0] [13.0, 15.0, 6.0, 0.0, 21.0]
+wire 908 peak parameters 140 retained 80 parameter waits 6

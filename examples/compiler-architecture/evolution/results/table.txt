@@ -1,0 +1,24 @@
+start ns/call 000=56710.0 001=75559.4 010=45643.0 011=52528.0 100=86445.6 101=64818.6 110=63204.4 111=55249.6
+  fixed U R S q 010 000 000 000 loss 11067.0 0.0 0.0 setup_ns 118282025 repeat_ns 55993.4
+    prefix by 150 ms ['000', '100', '001'] pick 000
+  varied U R S q 010 010 011 000 loss 0.0 6885.0 4182.0 setup_ns 129810547 repeat_ns 55993.4
+    prefix by 150 ms ['000', '011', '110'] pick 000
+  repeat fixed-varied ns 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+row ns/call 000=45040.6 001=50693.4 010=47454.8 011=56105.6 100=99338.8 101=52390.8 110=103188.4 111=58488.4
+  fixed U R S q 000 000 000 000 loss 0.0 0.0 0.0 setup_ns 154098162 repeat_ns 45236.0
+    prefix by 150 ms ['000', '100'] pick 000
+  varied U R S q 000 000 000 000 loss 0.0 0.0 0.0 setup_ns 127890721 repeat_ns 45236.0
+    prefix by 150 ms ['000', '011', '110'] pick 000
+  repeat fixed-varied ns 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+column ns/call 000=110087.8 001=110528.2 010=111031.0 011=110224.8 100=115522.6 101=117064.0 110=108490.0 111=116332.8
+  fixed U R S q 110 000 000 000 loss 1597.8 0.0 0.0 setup_ns 177221421 repeat_ns 109514.4
+    prefix by 150 ms ['000', '100'] pick 000
+  varied U R S q 110 110 110 110 loss 0.0 0.0 0.0 setup_ns 158870016 repeat_ns 108321.8
+    prefix by 150 ms ['000', '011'] pick 000
+  repeat fixed-varied ns 4633.0 5927.2 -10252.4 24710.0 -752.2 -2501.2 1429.4
+(8, 8) fixed modeled_ms 332.558
+(8, 8) varied modeled_ms 287.989
+(4000, 80) fixed modeled_ms 521.025
+(4000, 80) varied modeled_ms 476.37
+(80, 4000) fixed modeled_ms 772.996
+(80, 4000) varied modeled_ms 723.667

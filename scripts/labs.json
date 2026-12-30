@@ -1,7 +1,7 @@
 {
   "architecture": {
     "title": "AI 编译器架构与系统设计",
-    "include": ["compiler-architecture/boundaries", "compiler-architecture/representations", "compiler-architecture/planning", "compiler-architecture/execution", "compiler-architecture/versions", "compiler-architecture/targets", "compiler-architecture/feedback"],
+    "include": ["compiler-architecture/boundaries", "compiler-architecture/representations", "compiler-architecture/planning", "compiler-architecture/execution", "compiler-architecture/versions", "compiler-architecture/targets", "compiler-architecture/feedback", "compiler-architecture/evolution"],
     "entryTitle": "一次请求的系统边界",
     "additionalEntries": [
       {
@@ -39,6 +39,12 @@
         "folder": "compiler-architecture/feedback",
         "command": "python3 study.py",
         "expect": "复查三种恢复错误和顺序改变后的费用。可选用原生循环、V8、Clang 剖面和 PyTorch 分别核对。"
+      },
+      {
+        "title": "系统演进、版本迁移与有限空间研究",
+        "folder": "compiler-architecture/evolution",
+        "command": "python3 rows.py",
+        "expect": "比较两种归一化次序与读取权限。再用 python3 study.py 复算八种实现的损失。"
       }
     ],
     "command": "python3 observe.py",
@@ -48,7 +54,7 @@
     "title": "MiniTensor 综合工程",
     "include": ["compiler-architecture/minitensor"],
     "command": "python3 check.py",
-    "expect": "解释 pair 与 fork，核对返回顺序和手算结果。接着用 python3 test_frontends.py 检查 Python 构图，用 python3 tensors.py 复算分支汇合、中心化与重塑，用 python3 schedules.py 查工作区。第五阶段用 batch.py 生成独立 CPU 部署包。第六阶段用 python3 test_targets.py 比较多目标候选，设备实调另需 CUDA。构建原生库需要 MLIR 20.1.8 开发环境，导入框架模型选用 PyTorch 2.7.1 CPU。"
+    "expect": "解释 pair 与 fork，核对返回顺序和手算结果。接着用 python3 test_frontends.py 检查 Python 构图，用 python3 tensors.py 复算分支汇合、中心化与重塑，用 python3 schedules.py 查工作区。第五阶段用 batch.py 生成独立 CPU 部署包。第六阶段用 python3 test_targets.py 比较多目标候选，设备实调另需 CUDA。第七阶段用 python3 evolution.py 和 python3 residency.py 对照归一化与设备参数寿命。构建原生库需要 MLIR 20.1.8 开发环境，导入框架模型选用 PyTorch 2.7.1 CPU。"
   },
   "traditional": {
     "title": "传统编译原理",

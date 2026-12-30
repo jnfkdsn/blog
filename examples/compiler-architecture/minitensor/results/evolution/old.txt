@@ -1,0 +1,4 @@
+linear outputs agree, same plan True
+center outputs agree, same plan True
+before norm loc("evolution.py:16"): error: unregistered operation 'mt.rsqrt' found in dialect ('mt') that does not allow unknown operations
+now norm accepted

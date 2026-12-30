@@ -130,6 +130,8 @@ cd examples/compiler-architecture/feedback
 python3 study.py
 ```
 
+[系统演进与研究](../compiler-architecture/evolution/README.md)用 `python3 rows.py` 检验归一化的读取条件，用 `python3 study.py` 复算八种实现的差距。另可直接运行旧客户端、新库与模型版本迁移实验。
+
 [下载架构课实验包](https://jnfkdsn.github.io/blog/examples/labs/architecture.zip)
 
 <a id="minitensor"></a>
@@ -152,6 +154,8 @@ python3 check.py
 [第五阶段的动态批量与部署](../compiler-architecture/minitensor/VERSIONS.md)用同一组内核运行直接调用和顺序计划，检查参数更新时旧请求的结果。可以再做[独立版本实践](../compiler-architecture/minitensor/practice/VERSIONS.md)。
 
 [第六阶段的多目标编译](../compiler-architecture/minitensor/TARGETS.md)比较全 CPU、混合与全 GPU 调用，延迟一份下载，再[独立接入新实现](../compiler-architecture/minitensor/practice/TARGETS.md)。
+
+[第七阶段](../compiler-architecture/minitensor/EVOLUTION.md)用 `python3 evolution.py` 查看 RMSNorm 的两步舍入。另用 `python3 residency.py` 推演[设备参数的使用与释放](../compiler-architecture/minitensor/RESIDENCY.md)。实调需要另行构建。最后可以[独立交付一项新需求](../compiler-architecture/minitensor/practice/EVOLUTION.md)。
 
 [下载 MiniTensor 综合工程](https://jnfkdsn.github.io/blog/examples/labs/minitensor.zip)
 

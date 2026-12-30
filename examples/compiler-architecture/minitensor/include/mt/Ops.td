@@ -14,6 +14,7 @@ def MatmulOp : TensorExpr<"matmul", (ins RankedTensorOf<[F32]>:$lhs,
                                         RankedTensorOf<[F32]>:$rhs)>;
 def BiasAddOp : TensorExpr<"bias_add", (ins RankedTensorOf<[F32]>:$input,
                                            RankedTensorOf<[F32]>:$bias)>;
+def RsqrtOp : TensorExpr<"rsqrt", (ins RankedTensorOf<[F32]>:$input)>;
 def ReluOp : TensorExpr<"relu", (ins RankedTensorOf<[F32]>:$input)>;
 
 class Pointwise<string name> : TensorExpr<name, (ins RankedTensorOf<[F32]>:$lhs,

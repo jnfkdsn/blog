@@ -290,6 +290,8 @@ def main():
                 run(folder.parent / "targets", "python3", "placement.py")
                 run(folder.parent / "targets", "python3", "events.py")
                 run(folder.parent / "feedback", "python3", "test_vm.py")
+                run(folder.parent / "evolution", "python3", "rows.py")
+                run(folder.parent / "evolution", "python3", "study.py")
                 execution = folder.parent / "execution"
                 run(execution, "python3", "test_plan.py")
                 if args.native:
@@ -299,6 +301,8 @@ def main():
                 run(folder, "python3", "test_tensors.py")
                 run(folder, "python3", "schedules.py")
                 run(folder, "python3", "test_targets.py")
+                run(folder, "python3", "evolution.py")
+                run(folder, "python3", "residency.py")
             elif key == "traditional":
                 traditional(folder, args.native)
                 require(not (folder / "workshop").exists() and not (folder.parent / "mlir").exists(),

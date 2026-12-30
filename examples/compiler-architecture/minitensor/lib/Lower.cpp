@@ -2,6 +2,7 @@
 #include "mt/Ops.h"
 #include "mt/Schedule.h"
 #include "mlir/Dialect/Arith/IR/Arith.h"
+#include "mlir/Dialect/Math/IR/Math.h"
 #include "mlir/Dialect/MemRef/IR/MemRef.h"
 #include "mlir/Dialect/SCF/IR/SCF.h"
 
@@ -139,9 +140,48 @@ static SmallVector<Value> sourceIndex(OpBuilder &b, Operation &op,
   return {i, j};
 }
 
+static Value reciprocalRoot(OpBuilder &b, Location at, Value x) {
+  Value one = b.create<arith::ConstantFloatOp>(at, APFloat(1.f), b.getF32Type());
+  Value root = b.create<math::SqrtOp>(at, x);
+  return b.create<arith::DivFOp>(at, one, root);
+}
+
+// For each row carry the ordered sum, then reread x for the output.
+// Only a scale that escapes the region needs a separate buffer.
+static void normalize(OpBuilder &b, const mt::Root &r, DenseMap<Value, Value> &buf,
+                      Value dst, Value rows, Value zero, ArrayRef<int64_t> shape) {
+  auto loc = r.op->getLoc();
+  auto index = [&](int64_t n) -> Value { return b.create<arith::ConstantIndexOp>(loc, n); };
+  Value d = b.create<memref::LoadOp>(loc, buf.lookup(r.divisor), ValueRange{});
+  Value eps = b.create<memref::LoadOp>(loc, buf.lookup(r.epsilon), ValueRange{});
+  Value start = index(0), end = index(shape[1]), step = index(1);
+  Value data = buf.lookup(r.input);
+  visit(b, loc, {shape[0]}, [&](ValueRange i) {
+    auto sum = b.create<scf::ForOp>(loc, start, end, step, ValueRange{zero},
+        [&](OpBuilder &inner, Location at, Value j, ValueRange acc) {
+          Value x = inner.create<memref::LoadOp>(at, data, ValueRange{i[0], j});
+          Value sq = inner.create<arith::MulFOp>(at, x, x);
+          Value next = inner.create<arith::AddFOp>(at, acc[0], sq);
+          inner.create<scf::YieldOp>(at, next);
+        });
+    Value q = b.create<arith::DivFOp>(loc, sum.getResult(0), d);
+    Value shift = b.create<arith::AddFOp>(loc, q, eps);
+    Value scale = reciprocalRoot(b, loc, shift);
+    if (rows)
+      b.create<memref::StoreOp>(loc, scale, rows, ValueRange{i[0], start});
+    visit(b, loc, {shape[1]}, [&](ValueRange j) {
+      Value x = b.create<memref::LoadOp>(loc, data, ValueRange{i[0], j[0]});
+      Value g = b.create<memref::LoadOp>(loc, buf.lookup(r.gamma), j);
+      Value scaled = b.create<arith::MulFOp>(loc, x, scale);
+      Value y = b.create<arith::MulFOp>(loc, scaled, g);
+      b.create<memref::StoreOp>(loc, y, dst, ValueRange{i[0], j[0]});
+    });
+  });
+}
+
 OwningOpRef<ModuleOp> mt::lower(func::FuncOp input, const Schedule *plan) {
   auto *ctx = input.getContext();
-  ctx->loadDialect<arith::ArithDialect, memref::MemRefDialect, scf::SCFDialect>();
+  ctx->loadDialect<math::MathDialect, arith::ArithDialect, memref::MemRefDialect, scf::SCFDialect>();
   OpBuilder b(ctx);
   auto loc = input.getLoc();
   OwningOpRef<ModuleOp> result(ModuleOp::create(loc));
@@ -199,6 +239,13 @@ OwningOpRef<ModuleOp> mt::lower(func::FuncOp input, const Schedule *plan) {
     Value dst = storage.values[next++];
     Value zero = b.create<arith::ConstantFloatOp>(at, APFloat(0.f), b.getF32Type());
     auto shape = cast<MemRefType>(dst.getType()).getShape();
+    if (root.rowRsqrt) {
+      normalize(b, root, buffer, dst, rows, zero, shape);
+      if (rows)
+        buffer[root.rowRsqrt->getResult(0)] = rows;
+      buffer[op.getResult(0)] = dst;
+      continue;
+    }
     if (auto *div = root.rowDiv) {
       auto *sum = div->getOperand(0).getDefiningOp();
       auto *spread = div->getOperand(1).getDefiningOp();
@@ -297,7 +344,9 @@ OwningOpRef<ModuleOp> mt::lower(func::FuncOp input, const Schedule *plan) {
       } else {
         auto ix = sourceIndex(b, op, src, ij);
         Value x = b.create<memref::LoadOp>(at, src, ix);
-        if (isa<ReluOp>(op)) {
+        if (isa<RsqrtOp>(op)) {
+          out = reciprocalRoot(b, at, x);
+        } else if (isa<ReluOp>(op)) {
           Value neg = b.create<arith::CmpFOp>(at, arith::CmpFPredicate::OLT, x, zero);
           out = b.create<arith::SelectOp>(at, neg, zero, x);
         } else {

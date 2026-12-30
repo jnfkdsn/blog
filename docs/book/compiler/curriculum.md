@@ -2305,27 +2305,48 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <p id="topic-compiler-architecture-8" class="outline-topic"><span>系统演进与研究</span><a href="#course-compiler-architecture">回到课首 ↑</a></p>
 
-<details id="chapter-compiler-architecture-30" class="outline-chapter" data-keys="">
-<summary><span>30</span><strong>新计算语义怎样改变旧架构</strong><small>规划中</small></summary>
+<details id="chapter-compiler-architecture-30" class="outline-chapter" data-keys="softmax">
+<summary><span>30</span><strong>新计算语义怎样改变旧架构</strong><small>正文</small></summary>
 <p class="chapter-points">从逐点消费者转到跨列归一化 · 领域操作、分解与库实现的竞争 · 在旧目标上保留通用路径 · 检验已有优化的隐含假设</p>
 
+- 正文　[从逐点后处理到逐行 Softmax](../../book/courses/compiler-architecture/evolution/dependence.md)
+- 正文　[领域操作、分解与实现选择的时机](../../book/courses/compiler-architecture/evolution/lowering.md)
+- 正文　[旧目标的实现覆盖与通用路径](../../book/courses/compiler-architecture/evolution/coverage.md)
+- 正文　[融合后的存储寿命与旧优化的反例](../../book/courses/compiler-architecture/evolution/audit.md)
+
 </details>
 
-<details id="chapter-compiler-architecture-31" class="outline-chapter" data-keys="">
-<summary><span>31</span><strong>接口演进与版本兼容</strong><small>规划中</small></summary>
+<details id="chapter-compiler-architecture-31" class="outline-chapter" data-keys="版本迁移、二进制兼容">
+<summary><span>31</span><strong>接口演进与版本兼容</strong><small>正文</small></summary>
 <p class="chapter-points">源级兼容、可重编和二进制兼容 · 旧模型遇到新运行时或新设备 · 数据、代码和计划的迁移 · 缩减跨版本故障</p>
 
+- 正文　[源代码、模型语义与二进制兼容](../../book/courses/compiler-architecture/evolution/interfaces.md)
+- 正文　[旧客户端加载新库时需要什么](../../book/courses/compiler-architecture/evolution/binary.md)
+- 正文　[ONNX Softmax 的版本迁移与轴语义](../../book/courses/compiler-architecture/evolution/axis.md)
+- 正文　[制品迁移、计划失效与跨版本故障定位](../../book/courses/compiler-architecture/evolution/migration.md)
+
 </details>
 
-<details id="chapter-compiler-architecture-32" class="outline-chapter" data-keys="">
-<summary><span>32</span><strong>从部署约束独立设计编译系统</strong><small>规划中</small></summary>
+<details id="chapter-compiler-architecture-32" class="outline-chapter" data-keys="独立设计">
+<summary><span>32</span><strong>从部署约束独立设计编译系统</strong><small>正文</small></summary>
 <p class="chapter-points">从调用者和机器条件提出两个可行方案 · 选择组件、表示和决策时机 · 用一个最小实现检验最危险的假设 · 更换部署条件后修订设计</p>
 
+- 正文　[从部署条件确定编译系统的责任](../../book/courses/compiler-architecture/evolution/brief.md)
+- 正文　[专用机器码与可解释计划的两种分工](../../book/courses/compiler-architecture/evolution/systems.md)
+- 正文　[用可执行原型检验分数重算与计划验证](../../book/courses/compiler-architecture/evolution/probe.md)
+- 正文　[输入只能消费一次时，设计在哪一步失效](../../book/courses/compiler-architecture/evolution/redesign.md)
+
 </details>
 
-<details id="chapter-compiler-architecture-33" class="outline-chapter" data-keys="">
-<summary><span>33</span><strong>架构选择的实验研究</strong><small>规划中</small></summary>
+<details id="chapter-compiler-architecture-33" class="outline-chapter" data-keys="候选搜索、实验归因">
+<summary><span>33</span><strong>架构选择的实验研究</strong><small>正文</small></summary>
 <p class="chapter-points">用小图穷举区分表示、搜索和估价损失 · 固定编译预算比较两种策略 · 在留出的程序和请求分布上复测 · 给出能推翻原判断的结果</p>
+
+- 正文　[怎样为架构实验定义一个可穷举的实现空间](../../book/courses/compiler-architecture/evolution/space.md)
+- 正文　[表示、搜索与最终选择的损失分解](../../book/courses/compiler-architecture/evolution/loss.md)
+- 正文　[编译预算、试跑噪声与独立复测](../../book/courses/compiler-architecture/evolution/budget.md)
+- 正文　[留出程序、请求分布与架构结论的适用范围](../../book/courses/compiler-architecture/evolution/evidence.md)
+- 正文　[独立结课设计　交付一套能应对条件变化的编译系统](../../book/courses/compiler-architecture/evolution/practice.md)
 
 </details>
 

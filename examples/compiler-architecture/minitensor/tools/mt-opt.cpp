@@ -27,7 +27,7 @@ static LogicalResult checkModule(ModuleOp module) {
     if (!mt::supported(t))
       return f.emitError("expected positive static f32 arguments of rank 0 to 2 and representable size");
   for (auto &op : f.front()) {
-    if (!isa<mt::MatmulOp, mt::BiasAddOp, mt::ReluOp, mt::AddOp, mt::SubOp,
+    if (!isa<mt::MatmulOp, mt::BiasAddOp, mt::ReluOp, mt::RsqrtOp, mt::AddOp, mt::SubOp,
              mt::MulOp, mt::DivOp, mt::ConstantOp, mt::BroadcastOp, mt::MaxOp,
              mt::SumOp, mt::TransposeOp, mt::ReshapeOp, func::ReturnOp>(op))
       return op.emitOpError("not in the MiniTensor v1 operation set");

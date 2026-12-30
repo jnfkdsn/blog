@@ -22,6 +22,8 @@ outline: [2, 3]
 
 [第六阶段的多目标编译](./TARGETS.md)把一张图交给 CPU、GPU 或两个目标共同执行。可以核对两次请求的实际传输与完成通知，再尝试[接入另一种实现](./practice/TARGETS.md)。
 
+[第七阶段](./EVOLUTION.md)为 RMSNorm 增加一项有序浮点操作，把它接进带残差的 MLP。另在旧图上做[跨请求驻留实验](./RESIDENCY.md)，再[独立交付一项架构改动与研究](./practice/EVOLUTION.md)。
+
 ## 不装编译器，先当一次调用者
 
 完整解压。在含 `examples` 的目录运行以下命令。用 Python 3.10 或更高版本的标准库即可。

@@ -8,7 +8,7 @@ from mtc import ROOT, compile_file
 from reference.scalar import interpret
 from runtime.host import Model
 from .ir import (Builder, Input, Result, TensorSpec, Value, active, bias_add,
-                 broadcast_in_dim, constant, matmul, reduce_max, reduce_sum, relu,
+                 broadcast_in_dim, constant, matmul, reduce_max, reduce_sum, relu, rsqrt,
                  reshape, transpose)
 
 
