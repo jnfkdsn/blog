@@ -13,13 +13,53 @@ def read(path):
 
 def pair(root):
     rows = [read(root / f"{j}.json") for j in (0, 1)]
+    pair_records(rows)
+
+
+def pair_records(rows):
+    assert len(rows) == 2
     normalized = []
-    for i in range(5):
-        x = [4 * (4 * i + j) for j in range(1, 5)]
+    for i in range(1, 6):
+        x = [i + 2, 1 - i, i + 2, 1]
         scale = (sum(v * v for v in x) / len(x) + 1e-6) ** -0.5
         normalized.append([scale * v for v in x])
     pooled = normalized[:2] + [[sum(column) / 3 for column in zip(*normalized[2:])]]
     for rank, r in enumerate(rows):
+        seq = r["sequence"]
+        before = seq["before_norm"]
+        assert before["part"] == [
+            [i, 1, 0, -1] if rank == 0 else [0, -i, 2, 1] for i in range(1, 6)
+        ], "part"
+        owners = range(4 * rank, min(4 * rank + 4, 5))
+        for key in ("reduced", "residual", "u"):
+            assert len(before[key]) == len(owners)
+        for j, k in enumerate(owners):
+            reduced = [
+                a + b
+                for a, b in zip(
+                    *(w["sequence"]["before_norm"]["part"][k] for w in rows),
+                    strict=True,
+                )
+            ]
+            residual = [2, 0, k + 1, 1]
+            assert before["reduced"][j] == reduced, "reduced"
+            assert before["residual"][j] == residual, "residual"
+            assert before["u"][j] == [a + b for a, b in zip(reduced, residual)], "u"
+        for ref, observed in zip(normalized, seq["rows"], strict=True):
+            assert all(
+                isclose(x, y, abs_tol=1e-6) for x, y in zip(ref, observed, strict=True)
+            )
+        control = seq["collinear"]
+        assert sorted(control) == ["missing", "no_rank1", "own", "repeated"]
+        assert all(0 <= v < 1e-6 for v in control.values())
+        print(
+            "rank",
+            rank,
+            "before RMSNorm",
+            before["u"],
+            "collinear max errors",
+            seq["collinear"],
+        )
         assert r["sequence"]["counts"] == [1, 1, 3]
         assert r["sequence"]["ids"] == [[0, 1, 2, 2], [2, -1, -1, -1]][rank]
         for ref, observed in zip(pooled, r["sequence"]["mean"], strict=True):
@@ -58,6 +98,8 @@ def pair(root):
         print("rank", rank, "sample", choice, "target logp", s["target_logp"][rank], e)
     for i, (a, b) in enumerate(zip(*(r["arrival"] for r in rows), strict=True)):
         enter = max(a[0], b[0])
+        # Same host and clock. A blocking CPU sum needs both contributions.
+        assert enter <= min(a[1], b[1]), "arrival"
         print(
             "step",
             i,
@@ -90,7 +132,11 @@ def check(report):
     seq = [4 * half + 1, 4 * half]
     deliveries = []
     assert len(report["messages"]) == 6 and report["peak_pending"] == 2
-    print(report["model"], report["ranks"], "vs dense", report["independent"])
+    independent = report["independent"]
+    for key in ("kv_rel", "hidden_rel"):
+        assert 0 <= independent[key] < 0.003, key
+    assert 0 <= independent["logit_abs"] < float("inf")
+    print(report["model"], report["ranks"], "vs dense", independent)
     for i, ev in enumerate(report["messages"]):
         t, b = divmod(i, 2)
         assert (ev["step"], ev["batch"]) == (t, b)

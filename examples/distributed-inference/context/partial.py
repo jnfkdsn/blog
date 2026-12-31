@@ -52,12 +52,16 @@ def exchange(blocks, recv_rows, ledger=None):
     return result.split(recv_rows)
 
 
-def by_head(q_local, kv, mask):
+def by_head(q_local, kv, mask, record=None):
     """AllGather Q, return normalized fragments to the owner of each query head."""
     q = [torch.empty_like(q_local) for _ in range(2)]
     dist.all_gather(q, q_local.contiguous())
     local = partial(torch.cat(q, 1), kv, mask)
-    recv = exchange(local.chunk(2, 1), [len(q_local)] * 2)
+    ledger = []
+    recv = exchange(local.chunk(2, 1), [len(q_local)] * 2, ledger)
+    if record is not None:
+        # Two ranks. Each sends one copy of its Q to the other rank.
+        record.update(query=q_local.nbytes, answer=ledger[0][0])
     return merge(torch.stack(recv))
 
 

@@ -391,9 +391,9 @@ python3 check.py
 
 从第 6 章起，用 `python3 collectives/read.py` 回读[四进程环形归约](../../docs/book/courses/distributed-inference/collectives/ring.md)、[单卡重叠计时](../../docs/book/courses/distributed-inference/collectives/overlap.md)和[两组调用次序](../../docs/book/courses/distributed-inference/collectives/deadline.md)。用 `python collectives/experiment.py all --out runs/exchange` 在本机回环上运行通信实验。
 
-从第 11 章起，用 `python3 decode/read.py` 检查[两级流水的真实反馈](../../docs/book/courses/distributed-inference/decode/stages.md)和[错误历史的下一轮读取](../../docs/book/courses/distributed-inference/decode/contamination.md)。`python3 decode/schedule.py` 复算时间与容量，`python decode/pipeline.py --out runs/pipe` 启动四个 CPU 进程执行两层模型。
+从第 11 章起，用 `python3 decode/read.py` 检查[两级流水的真实反馈](../../docs/book/courses/distributed-inference/decode/stages.md)和[错误历史的下一轮读取](../../docs/book/courses/distributed-inference/decode/contamination.md)。`python3 decode/schedule.py` 复算时间与容量，`python decode/pipeline.py --out runs/pipe` 启动四个 CPU 进程执行两层模型。用 `python3 decode/plans.py` 比较[两机八卡的四种部署](../../docs/book/courses/distributed-inference/decode/choice.md)，时长为给定条件。
 
-从第 16 章起，运行 `python3 context/read.py` 回读[跨进程的注意力合并](../../docs/book/courses/distributed-inference/context/lse.md)和 [Qwen3 换布局后的四轮预测](../../docs/book/courses/distributed-inference/context/resume.md)。`python3 context/boundaries.py` 复算恢复边界与迁移预算。可在 CPU 上另跑双进程实验，或用单张 GPU 核对打包与页地址。
+从第 16 章起，运行 `python3 context/read.py` 回读[跨进程的注意力合并](../../docs/book/courses/distributed-inference/context/lse.md)和 [Qwen3 换布局后的四轮预测](../../docs/book/courses/distributed-inference/context/resume.md)。`python3 context/boundaries.py` 复算恢复边界与迁移预算。可在 CPU 上另跑双进程实验，或用单张 GPU 核对打包与页地址。对照连续三步的发送量，判断[同一条历史是否值得搬迁](../../docs/book/courses/distributed-inference/context/decision.md)。`context/stress.py` 用单卡检验[大公共偏移对归并的影响](../../docs/book/courses/distributed-inference/context/packing.md)。
 
 [下载分布式推理系统实验包](https://jnfkdsn.github.io/blog/examples/labs/distributed-inference.zip)
 

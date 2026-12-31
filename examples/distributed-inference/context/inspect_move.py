@@ -54,6 +54,17 @@ def compare(root, model):
                 continue
             assert b["sent"] == ((n + r) // 2) * (c.kv_heads // 2) * unit
             assert b["reserved"] == 16 * c.kv_heads * unit
+            assert len(b["traffic"]) == 3 * c.layers
+            for j, row in enumerate(b["traffic"]):
+                t = n + j // c.layers
+                assert row == dict(
+                    position=t,
+                    layer=j % c.layers,
+                    new_kv=int(t % 2 != r) * c.kv_heads * c.dim * 4,
+                    query=c.q_heads // 2 * c.dim * 4,
+                    answer=c.q_heads // 2 * (c.dim + 1) * 4,
+                    ordered=b["trace"][t - n + 1][f"kv{j%c.layers}"].nbytes,
+                )
             assert b["writes"] == [
                 [j, i, ((2, 0, 3, 1), (1, 3, 0, 2))[r][j // 8], (j // 2) % 4]
                 for j in range(n, n + 3)
@@ -111,8 +122,25 @@ def compare(root, model):
             cp=tv(fixed, truth["logits"]),
             same_prefix=tv(fixed, base),
             fault=tv(fixed, bad),
+            fault_tp=tv(base, bad),
+            fault_dense=tv(truth["logits"], bad),
             greedy=[int(x.argmax()) for x in [truth["logits"], base, fixed, bad]],
         )
+        if j == 0:
+            assert torch.equal(base, fixed) and torch.equal(base, bad)
+        else:
+            # Bytes per rank over all layers, for one fixed-prefix run.
+            row["traffic"] = []
+            for w in workers:
+                entries = w["fixed"]["traffic"][(j - 1) * c.layers : j * c.layers]
+                size = {
+                    k: sum(x[k] for x in entries)
+                    for k in ("new_kv", "query", "answer", "ordered")
+                }
+                size["heads_cache"] = sum(
+                    w["heads"]["trace"][j][f"kv{i}"].nbytes for i in range(c.layers)
+                )
+                row["traffic"].append(size)
         for m, k in zip(
             ["heads", "fixed", "duplicate"], row["greedy"][1:], strict=True
         ):

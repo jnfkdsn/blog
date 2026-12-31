@@ -2,7 +2,7 @@
 description: 用 Qwen3 的 27 项历史构造发送矩阵，分清原地保留、远端传输、复制与目标布局。
 keywords: KV 重分片、AllToAllv、源与目标交集、迁移、变长交换
 updated: 2026-12-31
-pageClass: compact-tables
+pageClass: compact-tables cp-values
 ---
 
 <script setup>
@@ -36,9 +36,9 @@ U&=28\times 2\times128\times4\\
 \end{aligned}
 $$
 
-按来源列出整条请求的交集大小，单位为 $U$。
+目标 0 取 14 个偶数位置，目标 1 取 13 个奇数位置。按来源列出整条请求的交集大小，单位为 $U$。
 
-| 来源 | 目标 0，14 个偶数位置 | 目标 1，13 个奇数位置 | 原有 |
+| 来源 | 目标 0 偶数位置 | 目标 1 奇数位置 | 原有 |
 |---|---:|---:|---:|
 | 秩 0，头 0–3 | 56 | 52 | 108 |
 | 秩 1，头 4–7 | 56 | 52 | 108 |

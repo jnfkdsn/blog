@@ -1,6 +1,6 @@
 ---
 description: 沿长历史 MQA 的一次前向计算查询、返回值和新增键值的传输量，区分每步消息和累计读取。
-keywords: DCP、查询收集、KV 追加、小消息、分布式解码
+keywords: 长上下文、DCP、查询收集、KV 追加、小消息、分布式解码
 updated: 2026-12-31
 pageClass: compact-tables
 ---

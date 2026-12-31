@@ -20,18 +20,64 @@ def gather(x):
     return torch.stack(items)
 
 
+def collinear():
+    """Control: every error below changes the input to RMSNorm."""
+    x = torch.arange(1, 21).float().view(5, 4)
+
+    def norm(z):
+        return torch.nn.functional.rms_norm(z, (4,), eps=1e-6)
+
+    ref = norm(4 * x)
+    error = {}
+    for name, wrong in dict(
+        missing=3 * x,
+        repeated=5 * x,
+        own=torch.cat([2 * x[:4], 3 * x[4:]]),
+        no_rank1=2 * x,
+    ).items():
+        assert not torch.equal(wrong, 4 * x)
+        error[name] = (norm(wrong) - ref).abs().max().item()
+    return error
+
+
 def sequence(rank):
-    # C crosses a shard boundary. A and B have 1 position each. Poison padding.
+    # A and B have 1 position each. C crosses the shard boundary.
     ids = torch.tensor([0, 1, 2, 2, 2, -1, -1, -1])
-    x = torch.arange(1, 33).float().view(8, 4)
-    x[ids < 0] = torch.nan
-    part = x * (rank + 1)
+    i = torch.arange(1, 9).float()
+    i[ids < 0] = torch.nan
+    one = torch.ones_like(i)
+    zero = torch.zeros_like(i)
+    part = torch.stack(
+        [i, one, zero, -one] if rank == 0 else [zero, -i, 2 * one, one], 1
+    )
+    part[ids < 0] = torch.nan
+    # Build only the residual rows this rank owns.
+    j = i.chunk(2)[rank]
+    residual = torch.stack([2 + 0 * j, 0 * j, j, 1 + 0 * j], 1)
     shard = torch.empty(4, 4)
     dist.reduce_scatter_single(shard, part)
-    residual = shard + x.chunk(2)[rank]
-    local = torch.nn.functional.rms_norm(residual, (4,), eps=1.0e-6)
+    u = shard + residual
+
+    # Independent dense formulas. Check each quantity before any normalization.
+    valid = list(range(1, 6))
+    keep = slice(4 * rank, 4 * rank + 4)
+    expected = {
+        "part": [[r, 1, 0, -1] if rank == 0 else [0, -r, 2, 1] for r in valid],
+        "reduced": [[r, 1 - r, 2, 0] for r in valid],
+        "residual": [[2, 0, r, 1] for r in valid],
+        "u": [[r + 2, 1 - r, r + 2, 1] for r in valid],
+    }
+    observed = {}
+    for name, tensor in dict(part=part, reduced=shard, residual=residual, u=u).items():
+        ref = expected[name] if name == "part" else expected[name][keep]
+        observed[name] = tensor[: len(ref)].tolist()
+        assert observed[name] == ref, name
+        assert torch.isnan(tensor[len(ref) :]).all()
+    local = torch.nn.functional.rms_norm(u, (4,), eps=1.0e-6)
     rows = gather(local).flatten(0, 1)
-    ref = torch.nn.functional.rms_norm(4 * x[:5], (4,), eps=1.0e-6)
+    ref = torch.nn.functional.rms_norm(
+        torch.tensor(expected["u"]).float(), (4,), eps=1e-6
+    )
     torch.testing.assert_close(rows[:5], ref)
     assert torch.isnan(rows[5:]).all()
     # Exclude padding BEFORE addition. A zero weight would not mask NaN.
@@ -44,7 +90,14 @@ def sequence(rank):
     dist.all_reduce(counts)
     mean = counts[:, :4] / counts[:, 4:]
     torch.testing.assert_close(mean, torch.stack([ref[0], ref[1], ref[2:].mean(0)]))
-    return dict(ids=ids.tolist(), counts=counts[:, 4].tolist(), mean=mean.tolist())
+    return dict(
+        ids=ids.tolist(),
+        counts=counts[:, 4].tolist(),
+        mean=mean.tolist(),
+        before_norm=observed,
+        rows=rows[:5].tolist(),
+        collinear=collinear(),
+    )
 
 
 def sample(rank):

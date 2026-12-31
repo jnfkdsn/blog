@@ -61,6 +61,7 @@ def worker(rank, root, model, uri):
                     sent=bank.sent,
                     writes=bank.writes,
                     reserved=bank.pool.nbytes,
+                    traffic=bank.traffic,
                 )
             branches[mode] = result
         torch.save(branches, root / f"rank{rank}.pt")

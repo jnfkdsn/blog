@@ -11,7 +11,7 @@ const sums=computed(()=>counts.value.reduce((a,v,j)=>{a[rank(j)]+=v;return a},[0
   <figure class="di cp" data-demo="Triangle">
     <div class="choose"><button v-for="(s,i) in ['连续切分','首尾配对']" :key="s" :aria-pressed="i===mode" @click="mode=i">{{s}}</button></div>
     <div class="choose"><button v-for="(s,i) in ['全新提示','已有 32 项','窗口 5']" :key="s" :aria-pressed="i===scene" @click="scene=i">{{s}}</button></div>
-    <div class="legend">按位置 0–15 排列 · 每格上方是进程，下方是可见键数</div>
+    <div class="legend">新增行的绝对位置 {{ scene === 1 ? '32–47' : '0–15' }} · 每格上方是进程，下方是可见键数</div>
     <div class="matrix" style="grid-template-columns:repeat(8,1fr)"><span v-for="(v,j) in counts" :key="j" :class="rank(j)%2?'orange':'blue'">P{{rank(j)}}<b>{{v}}</b></span></div>
     <div class="bars"><template v-for="(s,j) in sums" :key="j"><span>秩 {{j}}</span><div class="bar"><i :class="{extra:j%2}" :style="{width:(100*s/Math.max(...sums))+'%'}"></i></div><b>{{s}}</b></template></div>
     <div class="readout" aria-live="polite">{{sums.join(' / ')}}　合计 {{sums.reduce((a,b)=>a+b)}}</div>

@@ -1,6 +1,6 @@
 ---
 description: 从未归一化的分子与分母推导稳定的合并公式，解释交换、结合、空片和树形归约的条件。
-keywords: 在线 Softmax、分布式注意力、局部最大值、树形归约、FlashAttention
+keywords: 长上下文、在线 Softmax、分布式注意力、局部最大值、树形归约、FlashAttention
 updated: 2026-12-31
 pageClass: compact-tables
 ---

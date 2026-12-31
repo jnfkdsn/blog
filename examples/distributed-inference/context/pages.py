@@ -33,6 +33,7 @@ class Pages:
             # Keep metadata and length. Substitute position 2 for 0 in layer 0 only.
             self.put(0, 0, self.get(0, 2))
         self.writes = []
+        self.traffic = []
 
     def get(self, i, t):
         owner, page, slot = address(t)
@@ -51,12 +52,15 @@ class Pages:
         owner, page, slot = address(t)
         # Only the destination gets two head halves. Source order defines the heads.
         blocks = [new if r == owner else new[:0] for r in range(2)]
-        recv = exchange(blocks, [int(self.rank == owner)] * 2)
+        ledger = []
+        recv = exchange(blocks, [int(self.rank == owner)] * 2, ledger)
         if self.rank == owner:
             self.put(i, t, torch.cat(recv, 1)[0])
             self.writes.append([t, i, page, slot])
         self.n[i] += 1
         local = self.ordered(i)
         assert torch.isfinite(local).all()
-        out, _ = by_head(q, local, torch.ones((1, len(local)), dtype=torch.bool))
+        row = dict(position=t, layer=i, new_kv=ledger[0][0], ordered=local.nbytes)
+        out, _ = by_head(q, local, torch.ones((1, len(local)), dtype=torch.bool), row)
+        self.traffic.append(row)
         return out.flatten(1), local

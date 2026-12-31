@@ -1,6 +1,6 @@
 ---
 description: 从共享历史和分头输出的不同维度推导值投影能否跨过归并，以及缩短消息所需的权重。
-keywords: MLA、潜向量、吸收、值投影、DeepSeek、V Up Projection
+keywords: 长上下文、MLA、潜向量、吸收、值投影、DeepSeek、V Up Projection
 updated: 2026-12-31
 pageClass: compact-tables
 ---

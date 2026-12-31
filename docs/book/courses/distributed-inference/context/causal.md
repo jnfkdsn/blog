@@ -1,6 +1,6 @@
 ---
 description: 从可见配对数推导首尾配对，加入前缀命中、滑窗和变长打包后重新检验均衡条件。
-keywords: 预填充上下文并行、PCP、因果负载、首尾配对、Zigzag、变长序列
+keywords: 长上下文、预填充上下文并行、PCP、因果负载、首尾配对、Zigzag、变长序列
 updated: 2026-12-31
 pageClass: compact-tables
 ---

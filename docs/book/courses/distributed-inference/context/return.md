@@ -1,6 +1,6 @@
 ---
 description: 逐次计算两种 DCP 归并的发送量、接收缓冲与依赖，对照 vLLM 的两条实现路径。
-keywords: DCP、AG-RS、AllGather、ReduceScatter、All-to-All、vLLM
+keywords: 长上下文、DCP、AG-RS、AllGather、ReduceScatter、All-to-All、vLLM
 updated: 2026-12-31
 pageClass: compact-tables
 ---

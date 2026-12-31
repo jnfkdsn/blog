@@ -15,3 +15,12 @@
 .di.cp .wide {display:grid;grid-template-columns:1fr 1fr;gap:7px;text-align:center}
 .di.cp .legend {margin-top:8px}
 @container(max-width:345px){.di.cp .matrix span{font-size:12px}.di.cp .bars{font-size:13px;gap:4px}}
+
+/* Keep the digits of a token ID or an error measurement on the same line. */
+@media (max-width:480px) {
+  .cp-values.compact-tables .vp-doc :is(th, td) {
+    overflow-wrap: normal;
+    font-variant-numeric: tabular-nums;
+    padding-inline: 4px;
+  }
+}

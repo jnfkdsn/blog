@@ -1,6 +1,6 @@
 ---
 description: 沿四个进程跟踪块归属和局部摘要，推导每秩流量、双缓冲与因果跳块的限制。
-keywords: 环形注意力、Ring Attention、Pass-KV、环形通信、双缓冲、预填充
+keywords: 长上下文、环形注意力、Ring Attention、Pass-KV、环形通信、双缓冲、预填充
 updated: 2026-12-31
 pageClass: compact-tables
 ---
