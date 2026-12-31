@@ -1,5 +1,5 @@
 ---
-description: 为两种部署分别搜索微批和调度，改变专家速度、偏斜与网络，再对读两项研究的实验与上限。
+description: 分别为合并与分离部署选择微批数和调度策略，改变专家速度、偏斜与网络，再对读两项研究的实验与上限。
 keywords: AFD、MegaScale-Infer、部署搜索、基线、成本
 updated: 2026-12-31
 pageClass: compact-tables ep-values
@@ -9,7 +9,9 @@ pageClass: compact-tables ep-values
 import AfdSweep from "./AfdSweep.vue"
 </script>
 
-# 同样四张卡，合并部署与分离部署各在什么条件下胜出
+# 同样四张卡，注意力与前馈分开部署何时更快
+
+<span id="同样四张卡-合并部署与分离部署各在什么条件下胜出"></span>
 
 [MegaScale-Infer](https://arxiv.org/abs/2504.02263v1)在一组部署上报告了分离后的吞吐收益。[关于 AFD 局限的研究](https://arxiv.org/abs/2602.09721v1)却指出，给专家组扩容有时很难提高设备利用率，而且负载变化可能让分离方案更吃亏。要判断两者在什么条件下同时成立，先给它们一份相同的待完成工作。
 

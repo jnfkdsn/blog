@@ -19,7 +19,7 @@ python3 capacity.py
 
 默认读取 `results/qwen.json`。先看 `free` 中实际送回的编号。前缀从 27 项增长到 30 项，依次选出 576、3538、702、264。`fixed` 每次输入独算参照上一步的选择。`gap` 来自完整参照词表，`error` 是完整词表最大绝对 logit 差，`TV` 是总变差。指定 `--layer` 显示该层两片键值、注意力残差和整个块输出的相对二范数误差。两种残差输出均报告两侧较大值。`heads` 翻转了第一层一侧的旧头，第二轮 TV 约为 0.034，而四次选词都没有变。
 
-回读程序检查输入和词元编号范围，核对每轮两份候选、选中编号、调用次数和字节。对现有连续切分，它核对 `channels` 是否精确覆盖约定的两个半开区间。若在实践中改为逐层非连续分片，须相应更换这项检查。小模型还逐项比对第一层末行的残差副本，按实际选择的正常、漏归约或重复残差分支重算两侧加法。
+回读程序检查输入和词元编号范围，核对每轮两份候选、选中编号、调用次数和字节。对现有连续切分，它核对 `channels` 是否精确覆盖约定的两个半开区间。若在实践中改为逐层非连续分片，须相应更换这项检查。若首层的分配数量也有变化，`first_down` 中的 `cut` 和 `width - cut` 也要与首层的实际分工对应。小模型还逐项比对第一层末行的残差副本，按实际选择的正常、漏归约或重复残差分支重算两侧加法。
 
 `check_records.py` 先读正常记录，再在内存中分别制造错误。包括秩 1 的残差被改写、通道重叠或缺口、槽号错误、双方同时退回旧位置或重用操作序号、局部贡献改动相互抵消。第 11 章还能试验残差和归约出错但总和不变，第 13、14 章能查出缓存相对误差越界和阻塞归约在对端进入前就已返回，第 21 章能试验故障提前出现、编号越界、TV 互相矛盾、写到相邻槽和发送方向错置。各次应报告 `rejected` 并指出相应字段。它检验回读能否发现这些错误，不会改写磁盘记录。保留 Python 的断言，勿使用 `-O`。
 
@@ -97,6 +97,7 @@ python3 collectives/read.py blocks
 python3 collectives/read.py ring-qwen
 python3 collectives/paths.py
 python3 collectives/fabric.py
+python3 collectives/chunks.py --chunks 2
 python3 collectives/read.py streams
 python3 collectives/read.py intervals
 python3 collectives/read.py wait
@@ -106,6 +107,8 @@ python3 collectives/read.py rows
 省略 `collectives/read.py` 的选项会回读基线的六份记录。`blocks` 对照收发双方和每一步的来源，`ring-qwen` 汇总实际提交的块。
 
 `paths.py` 用两秩环记录估算 57 次求和的启动与传输时间，再按给定通信图比较两种放置和词元返回。`fabric.py` 展开两条跨机消息的每条有向边，星号标出达到最大时间下界的边。两份脚本的时间均为条件推算。
+
+`chunks.py` 保持计算量和净载荷不变，分别用两个和一个源端输出槽推算时间线。对齐第二块的开算、发送和消费，查清等待在哪一步缩短。把 `--chunks` 改成 3，比较两张时间线的变化。末行还给出 1–16 块中各自的最优切分。这里的微秒来自给定服务时间。
 
 `streams` 逐对重算单卡耗时差，列出有重叠却更慢、节省超过交集的样本编号。`intervals` 展示公开轨迹的摘要。
 
@@ -172,6 +175,8 @@ python3 collectives/intervals.py trace-src
 ```bash
 python3 decode/read.py
 python3 decode/schedule.py --chains 3
+python3 decode/schedule.py --rounds 3 1
+python3 decode/schedule.py --pages 58 --budgets 734 802
 python3 decode/plans.py
 python3 decode/plans.py --chains 2
 ```
@@ -179,6 +184,8 @@ python3 decode/plans.py --chains 2
 `decode/read.py` 检查 `results` 下的双进程协议、两层小模型、Qwen3 的四进程记录及同一模型换组后的结果。这里的 `results` 位于 `decode` 下。先跟着 B 从 8886 读到 11864、646。每对方括号是一个 TP 组从零开始、左闭右开的调用区间。`seq` 是正常分支，`repair_seq` 是故障后补算的分支。`dense_tv` 逐行列出正常分支与独算的 TV。`row_sum_error` 比较故障当轮两行残差的 FP32 总和，`stage_bytes` 只计常驻权重和运行结束时的 KV。`comparisons` 中的 `key` 和 `value` 只看后级第一层**本轮新增**的向量。`first` 是本轮和正常前向比较时首次不等的记录，`peak` 是该记录的最大绝对分量差。全词表 TV 及逐层误差在采集时计算，重新计算要运行下方的四进程实验。
 
 `decode/schedule.py` 给出三项资源和一条固定延迟的返回路径，`--chains` 可设为 1–8。每条独立链按就绪时刻继续，另有手工构造的部分接受、成对延迟分布、每级预算和两机切口。该程序的时间、八卡拓扑、页池和草稿分支均为给定条件下的推算。
+
+`--rounds` 给出两个副本还需等几轮才有空位，比较本地命中、异地重算、排队后取回与提前取回四个首词时刻。`--pages` 指定两级都要容纳的逻辑页数，`--budgets` 依次给出首级和末级每秩的 MiB 预算。程序先反推所有可行切点，再用 27 种切分逐项核对。保持总预算不变，试试 `768 768` 和 `733 803`。表中的 `None` 表示权重已放不下，0 表示放下权重但放不下一整页。
 
 `decode/plans.py` 对同一批请求比较四种八卡排法。A、B、C、D 分别为两份两级 TP2、两份单级 TP4、一份两级 TP4、四份单级 TP2。`GiB` 两项为单卡权重和缓存预留，`bytes` 为每微批全组 TP 归约、跨级正向和反馈的发送量。给定时间以 0.25 毫秒为一格，输出统一转为毫秒。`loop` 不含排队，`period` 是每副本平均启动间隔，`gap` 是同一条链连续两次返回的间隔。`together` 和 `apart` 分别让首级 TP 成员的额外耗时重合与错开。每个副本按相同的周期运行，逐链求相邻返回间隔，比较最后两个百批窗口逐项相等后输出最后一个窗口的直方图。它只用于推算给定时长下的选择。
 
@@ -351,16 +358,24 @@ python3 transfer/read.py
 python3 transfer/mix.py --wire 5 --trace
 python3 transfer/tiles.py
 python3 transfer/tiers.py
+python3 transfer/tiers.py --slots 2 --cost-f 2
+python3 transfer/adapt.py --rates 1 4 1
+python3 transfer/safety.py --order BAC
 python3 transfer/stream.py
 python3 transfer/credits.py --pages 4
 python3 transfer/ledger.py
 ```
 
 - `read.py` 回读 [P 到 D](./transfer/results/handoff.json)和[特征装配](./transfer/results/media.json)的实际观测。前一份先核对与第 21 章相同的输入，检查每组读取、复制、开始使用与归还的顺序。后一份由数值输入重建红蓝两幅图的内容指纹，从词元编号定位占位区间，再重建两套网格中的每个坐标。完整词表距离来自采集时的张量，随包摘要不足以重新计算。
-- `mix.py` 给两种部署同样的到达和输出任务。`mixed` 让旧请求分处两卡，`mixed-pair` 预先放在同卡，`split` 分离执行。加 `--trace` 后按设备分别列出卡号、起止毫秒、提示行数与解码请求名。程序末尾另列两份提示到达的分离时间线，固定交接 5 ms。试着把 `--wire` 改成 0 或 1。`tiles.py` 先复查目标地址，再算一槽、两槽与四槽的最早时刻。`tiers.py` 改变取回路径，枚举保留哪些前缀块。`stream.py` 检查分段音频的两个边界值和音画可交付进度。
+- `mix.py` 给两种部署同样的到达和输出任务。`mixed` 让旧请求分处两卡，`mixed-pair` 预先放在同卡，`split` 分离执行。加 `--trace` 后按设备分别列出卡号、起止毫秒、提示行数与解码请求名。程序末尾另列两份提示到达的分离时间线，固定交接 5 ms。试着把 `--wire` 改成 0 或 1。`tiles.py` 先复查目标地址，再算一槽、两槽与四槽的最早时刻。`stream.py` 检查分段音频的两个边界值、切点 7 和 8 对下采样中心的影响及音画可交付进度。
+- `tiers.py` 先比较主机、远端和重算路径，再用树形动态规划分配缓存页。`a` 和 `e` 两行分别是各自子树的最优节省时间，`by slots given to a` 依次给 a 子树零页到全部页，`recovered` 是回溯出的保留集合。另用穷举逐个前缀回放。改变 `--cost-f`（每次命中 f 省几毫秒）或 `--ef`（走 ef 的请求数），观察最优集合何时改变。
+- `adapt.py` 默认三次实际带宽为 1、4、4 MiB/ms。改动最后一个数，比较做选择时的预测和最后的余量。用 `--deadline 5` 观察所有档位都赶不上预测期限时在哪一步停止。档位、带宽和时限是推演条件。
+- `safety.py` 在同一初始状态下分别试给 C 零份资源、单独一页、单独一个暂存槽和两者一起。每对数依次表示页与槽。`--order` 只决定优先检查谁，每一步仍须满足该请求的剩余需求。比较 `ABC` 与 `BAC` 的完成顺序和最终判断。
 - `credits.py` 比较严格排队和允许小请求绕行，调到六页再看重试。`ledger.py` 读取第 21、26 章所用的原始摘要，计算共同空间预算，再复算一条独立双图请求的前两次交付。这些时间、资源和失败序列均为模型推演。
 
-### 可选的完整采集
+<a id="可选的完整采集"></a>
+
+### 可选采集　双进程 KV 读取与单卡视觉特征交接
 
 以下两项采集共用 Python 3.12 和 CUDA 13 版 PyTorch。实测 Linux x86-64、Python 3.12.4。单独准备环境，不改前几个专题的 CPU 环境。两项互不依赖，图像实验不用安装 NIXL。请保留断言，不加 `-O`，输出目录每次用新名称。
 

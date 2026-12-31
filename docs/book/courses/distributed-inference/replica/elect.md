@@ -1,7 +1,7 @@
 ---
 description: 证明贪心选择只需局部最大项，处理跨片并列，并用真实记录说明为什么这还算不出首两名分差。
 keywords: 分布式 argmax、贪心解码、词表并行、并列分数、top-2
-updated: 2026-12-30
+updated: 2026-12-31
 pageClass: compact-tables
 ---
 
@@ -9,7 +9,9 @@ pageClass: compact-tables
 import VocabularyVote from "./VocabularyVote.vue"
 </script>
 
-# 每人只报一个候选，能确定全局第一名吗
+# 词表分片后，每片只报一个候选就能选出全局第一名吗
+
+<span id="每人只报一个候选-能确定全局第一名吗"></span>
 
 在第二次预测中，秩 0 报出编号 3538，得分 16.7571。秩 1 报出编号 93345，得分 9.8122。这两个数足够决定下一项。它们却给人一种错觉，仿佛 3538 领先第二名将近 7 分。实际上，完整词表的前两名只差约 0.049 分。
 

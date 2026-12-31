@@ -82,24 +82,67 @@ def grid(striped, batches):
     return cut
 
 
-def capacity(split):
-    # FP32, TP2. Independent budgets AFTER fixed scratch and reserves.
+# FP32, TP2, budgets in MiB after deducting scratch and other reservations.
+MIB = 2**20
+TABLE = 75968 * 4096
+LAYER = 30 * MIB + 9216
+PAGE = 16 * 4096
+
+
+def capacity(split, budgets=(768, 768), verbose=True):
+    """None if even the weights do not fit. A zero page capacity is different."""
     sizes = []
     for s, layers in enumerate([split, 28 - split]):
-        weights = 75968 * 4096 + layers * (30 * 2**20 + 9216) + 4096 * s
-        per_token = layers * 4096
-        pages = (768 * 2**20 - weights) // (16 * per_token)
+        weights = TABLE + LAYER * layers + 4096 * s
+        left = budgets[s] * MIB - weights
+        if left < 0:
+            return None
+        pages = left // (PAGE * layers)
         sizes.append(pages)
-        print(
-            "stage", s, "weight B", weights, "KV B/position", per_token, "pages", pages
-        )
+        if verbose:
+            print("stage", s, "weight B", weights, "KV B/position", layers * 4096, "pages", pages)
     return min(sizes)
 
+
+def feasible(budgets, pages):
+    """Intersect constraints on the FIRST stage, leaving at least one layer per stage."""
+    limits = [(b * MIB - TABLE - s * 4096) // (LAYER + pages * PAGE)
+              for s, b in enumerate(budgets)]
+    lo, hi = max(1, 28 - limits[1]), min(27, limits[0])
+    return list(range(lo, hi + 1))
+
+
+def route(rounds=(3, 1), ms=(3, 4), fetch=6):
+    # Full batches until the indicated round. No later arrivals or interference.
+    q0, q1 = [n * t for n, t in zip(rounds, ms)]
+    return {"local": q0 + 4, "recompute": q1 + 16,
+            "fetch after wait": q1 + fetch + 4, "prefetch": max(q1, fetch) + 4}
 
 if __name__ == "__main__":
     p = ArgumentParser()
     p.add_argument("--chains", type=int, default=2, choices=range(1, 9))
+    p.add_argument("--pages", type=int, help="common page target (default 58)")
+    p.add_argument("--budgets", nargs=2, type=int, metavar=("LEFT", "RIGHT"))
+    p.add_argument("--rounds", nargs=2, type=int, metavar=("LOCAL", "REMOTE"))
     args = p.parse_args()
+    if args.pages is not None and args.budgets is None:
+        args.budgets = (768, 768)
+    if args.pages is None:
+        args.pages = 58
+    if min([args.pages, *(args.budgets or []), *(args.rounds or [])]) < 0:
+        p.error("negative pages, budgets or remaining rounds")
+    if args.rounds:
+        print("first token ms", route(args.rounds))
+    if args.budgets:
+        possible = feasible(args.budgets, args.pages)
+        all_cuts = {k: capacity(k, args.budgets, False) for k in range(1, 28)}
+        valid = {k: n for k, n in all_cuts.items() if n is not None}
+        assert possible == [k for k, n in valid.items() if n >= args.pages]
+        print("first-stage layers at target", args.pages, possible)
+        print("common pages by cut (None = weights exceed budget)", all_cuts)
+        print("best common pages", max(valid.values(), default=None))
+    if args.rounds or args.budgets:
+        raise SystemExit(0)
     for chain, spans, end in timeline(args.chains, 6):
         print(chain, spans, "feedback", end)
     print(

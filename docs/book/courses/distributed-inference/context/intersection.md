@@ -1,6 +1,6 @@
 ---
 description: 用 Qwen3 的 27 项历史构造发送矩阵，分清原地保留、远端传输、复制与目标布局。
-keywords: KV 重分片、AllToAllv、源与目标交集、迁移、变长交换
+keywords: KV 重分片、AllToAllv、源与目标交集、迁移、变长交换、Resharding
 updated: 2026-12-31
 pageClass: compact-tables cp-values
 ---

@@ -1,6 +1,6 @@
 ---
 description: 保持请求和设备不变，给两种配置同时选分块，比较达标条件、重叠驻留和服务容量。
-keywords: DistServe、混部、分离部署、PD 分离、达标吞吐、goodput
+keywords: DistServe、混部、分离部署、PD 分离、达标吞吐、goodput、PD Disaggregation
 updated: 2026-12-31
 pageClass: compact-tables ep-values
 ---
@@ -38,7 +38,7 @@ import PairChoice from "./PairChoice.vue"
 
 [配套程序](../../../../../examples/distributed-inference/transfer/mix.py)会计算所有交付时刻。运行 `python3 transfer/mix.py --wire 0 --trace`，可以核对就绪与开批同时发生时的取舍。它还会尝试 128 和 64 行。段长过小，固定开销和重复调度会把首词拖得很晚。
 
-## 再来一份提示，空出来的 P 有了用途
+## 预填充与解码分离后，第二条提示为何能按时返回首词 {#再来一份提示-空出来的-p-有了用途}
 
 保持旧批和 N 不变，时刻 13 再来一条 M，同样有 1024 行、要四项输出。两条新请求的首词各限 9 毫秒，第一次间隔允许 10 毫秒，其余所有间隔限 4 毫秒。输出生成即交付，通用副本一旦接纳就当地续写，不做迁移。
 

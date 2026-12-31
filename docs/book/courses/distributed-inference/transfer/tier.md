@@ -1,6 +1,6 @@
 ---
 description: 用多条复制队列计算分层取回与重算的交点，讨论预取、排队、放置和卸载成本。
-keywords: KV 卸载、预取、Mooncake、缓存层次、重算
+keywords: KV 卸载、预取、Mooncake、缓存层次、重算、KV Offload
 updated: 2026-12-31
 pageClass: compact-tables ep-values
 ---

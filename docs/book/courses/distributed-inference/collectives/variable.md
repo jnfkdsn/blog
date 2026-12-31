@@ -1,7 +1,7 @@
 ---
 description: 实跑四进程变长交换，先交换行数，再按来源确定写入偏移。
-keywords: All-to-All、变长交换、前缀和、Gloo、空输入
-updated: 2026-12-30
+keywords: All-to-All、变长交换、前缀和、Gloo、空输入、Alltoallv、A2A
+updated: 2026-12-31
 pageClass: compact-tables
 ---
 

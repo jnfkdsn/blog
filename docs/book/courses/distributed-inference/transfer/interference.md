@@ -1,6 +1,6 @@
 ---
 description: 从投影、注意力和批次边界解释长提示的干扰，推导分块预填充怎样改变首词和解码间隔。
-keywords: 混批、分块预填充、Sarathi-Serve、干扰
+keywords: 混批、分块预填充、Sarathi-Serve、干扰、Chunked Prefill
 updated: 2026-12-31
 pageClass: compact-tables ep-values
 ---

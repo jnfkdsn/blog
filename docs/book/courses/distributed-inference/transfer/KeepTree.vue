@@ -1,28 +1,58 @@
 <script setup>
 import "../experts/experts.css"
 import { computed, ref } from "vue"
-const pick = ref(0)
-const labels = ["留 a b c","留 b c f","留 a e f","留 a b e f"]
-const paths=[['abc',5],['ad',4],['ef',6]]
-const kept=computed(()=>['abc','bcf','aef','abef'][pick.value])
-const used=computed(()=>paths.map(([s])=>s.split('').filter((_,i)=>s.slice(0,i+1).split('').every(c=>kept.value.includes(c))).length))
-const savings=computed(()=>used.value.reduce((v,n,i)=>v+n*paths[i][1],0))
-</script>
 
+const paths = [['abc',5], ['ad',4], ['ef',6]]
+const price = ref(2)
+const kept = ref('ae')
+function toggle(v) {
+  kept.value = kept.value.includes(v) ? kept.value.replace(v, '') : [...kept.value, v].sort().join('')
+}
+function prefix(path, pages) {
+  let n = 0
+  while (n < path.length && pages.includes(path[n])) ++n
+  return path.slice(0, n)
+}
+function score(pages) {
+  return paths.reduce((sum, [path, n]) => {
+    const hit = prefix(path, pages)
+    return sum + n * (hit.length + (hit.includes('f') ? price.value - 1 : 0))
+  }, 0)
+}
+// Enumerate all subsets so the comparison is independent of the recurrence.
+const choices = Array.from({length:64}, (_, mask) =>
+  [...'abcdef'].filter((v, i) => mask & (1 << i)).join(''))
+const best = computed(() => choices.filter(s => s.length === kept.value.length)
+  .reduce((a,b) => score(a) >= score(b) ? a : b))
+const gain = computed(() => score(kept.value))
+</script>
 <template>
   <figure class="di cp ep" data-demo="KeepTree">
-    <div class="choose">
-      <button v-for="(label,i) in labels" :key="label" :aria-pressed="pick===i" @click="pick=i">{{ label }}</button>
+    <div class="choose" role="group" aria-label="每次命中 f 的节省">
+      <button v-for="n in [1,2]" :key="n" :aria-pressed="price===n" @click="price=n">f 省 {{n}} ms</button>
     </div>
-
-    <div class="note">每行一类请求 · 同字母表示同一块</div>
-    <template v-for="([path,n],j) in paths" :key="path">
-      {{n}} 次 × 命中 {{used[j]}} 块
+    <div class="choose" role="group" aria-label="保留方案">
+      <button v-for="s in ['a','ae','af','ef','abc','aef','bcf']" :key="s"
+              :aria-pressed="kept===s" @click="kept=s">留 {{s}}</button>
+    </div>
+    <div class="note">点击一块即可增删。两个 a 属于同一页。</div>
+    <div v-for="([path,n]) in paths" :key="path">
+      {{n}} 次请求 · 每次省 {{prefix(path,kept).length + (prefix(path,kept).includes('f') ? price - 1 : 0)}} ms
       <div class="cells">
-        <div v-for="(c,i) in path.split('')" :key="c" :class="i<used[j]?'on':kept.includes(c)?'mark':''">{{c}} {{i<used[j]?'✓':kept.includes(c)?'×':'·'}}</div>
+        <button v-for="(v,i) in path" :key="v" :aria-pressed="kept.includes(v)"
+                :class="{mark:kept.includes(v) && i>=prefix(path,kept).length}"
+                @click="toggle(v)">
+          {{v}} {{i<prefix(path,kept).length?'✓':kept.includes(v)?'×':'·'}}
+        </button>
       </div>
-    </template>
-    <div class="readout" aria-live="polite">占 {{kept.length}} 个位置，节省 {{savings}} ms。</div>
-    <figcaption>✓ 为可用前缀，× 为保留但缺少祖先，点表示未保留。最后一项放宽容量到四块。</figcaption>
+    </div>
+    <div class="readout" aria-live="polite">
+      留 {{kept.length}} 页，节省 {{gain}} ms。<br>
+      {{score(best)===gain?'已达最优。':'同样容量，留 '+best+' 能省 '+score(best)+' ms。'}}
+    </div>
+    <figcaption>✓ 可用，× 已保留却缺少祖先，· 未保留。每次改变选择后，用所有相同页数的组合核对最大节省。</figcaption>
   </figure>
 </template>
+<style scoped>
+.di.ep .cells button.mark { color:var(--warm); border-color:var(--warm); background:var(--vp-c-warning-soft) }
+</style>

@@ -1,7 +1,7 @@
 ---
 description: 让两份部分和分别交给整行与分片消费者，比较三种集合通信的语义和 DTensor 的表示。
-keywords: 分布式张量、DTensor、AllGather、AllReduce、ReduceScatter、重分布
-updated: 2026-12-30
+keywords: 分布式张量、DTensor、AllGather、AllReduce、ReduceScatter、重分布、归约散射
+updated: 2026-12-31
 pageClass: compact-tables
 ---
 
@@ -29,7 +29,7 @@ pageClass: compact-tables
 
 若 $f$ 是逐项平方，就不能让每边先平方再归约。以第一个分量为例，$(-2)^2+(-3)^2=13$，少了交叉项 $2(-2)(-3)=12$。只要先把**同一坐标**的加数凑齐，就可以立刻平方，其他坐标可以留给别人。
 
-## 在 DTensor 中声明这份约定
+## 用 DTensor 声明部分和与目标布局 {#在-dtensor-中声明这份约定}
 
 [双进程程序](../../../../../examples/distributed-inference/layouts.py)用 PyTorch 的一维设备网格表示这两个进程。`y` 在每个进程里存的是局部贡献。下面两种调用从同一个 `part` 出发。
 

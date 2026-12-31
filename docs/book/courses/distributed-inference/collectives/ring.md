@@ -1,6 +1,6 @@
 ---
 description: 沿一块追踪四个秩的贡献和最终副本，再推导任意规模下的收发下标。
-keywords: Ring AllReduce、ReduceScatter、AllGather、NCCL
+keywords: Ring AllReduce、ReduceScatter、AllGather、NCCL、环形归约
 updated: 2026-12-31
 pageClass: compact-tables
 ---
