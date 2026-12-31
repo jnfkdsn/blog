@@ -8,7 +8,7 @@ description: 复算四位整数与浮点舍入，对读两个加法器的进位�
 
 [下载教学处理器实验包](https://jnfkdsn.github.io/blog/examples/labs/processor.zip) · [从波形读两次乘法](https://jnfkdsn.github.io/blog/book/courses/computer-architecture/circuits/trace.html)
 
-若要运行程序或观察整机，请读同一实验包的[从机器字到多周期电路](./MACHINE.md)和[五级流水与按序提交](./PIPELINE.md)。
+若要运行程序或观察整机，请读同一实验包的[从机器字到多周期电路](./MACHINE.md)、[五级流水与按序提交](./PIPELINE.md)和[缓存与主存请求](./STORAGE.md)。
 
 ## 先用 Python 读一份真实记录
 

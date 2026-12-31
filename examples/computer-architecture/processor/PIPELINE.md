@@ -6,7 +6,7 @@ description: 用同一份机器字比较多周期与五级流水，追踪一次�
 
 求和程序第一次读到 3 时，紧随其后的加法已经等了一拍。这一拍在哪里产生？如果端口还要再等三拍，旧的写回会不会跟着重复？下面的实验把五级状态、操作数、端口握手和提交事件放在同一行。
 
-[下载教学处理器实验包](https://jnfkdsn.github.io/blog/examples/labs/processor.zip) · [前一阶段的映像与工具](./MACHINE.md) · [第 11 章](https://jnfkdsn.github.io/blog/book/courses/computer-architecture/pipeline/overlap.html) · [独立实践](https://jnfkdsn.github.io/blog/book/courses/computer-architecture/pipeline/practice.html)
+[下载教学处理器实验包](https://jnfkdsn.github.io/blog/examples/labs/processor.zip) · [前一阶段的映像与工具](./MACHINE.md) · [接入数据缓存](./STORAGE.md) · [第 11 章](https://jnfkdsn.github.io/blog/book/courses/computer-architecture/pipeline/overlap.html) · [独立实践](https://jnfkdsn.github.io/blog/book/courses/computer-architecture/pipeline/practice.html)
 
 <a id="先让同一个程序跑两遍"></a>
 

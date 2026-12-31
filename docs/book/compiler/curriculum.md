@@ -6813,44 +6813,73 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 
 <p id="topic-computer-architecture-4" class="outline-topic"><span>存储层次与数据移动</span><a href="#course-computer-architecture">回到课首 ↑</a></p>
 
-<details id="chapter-computer-architecture-16" class="outline-chapter" data-keys="">
-<summary><span>16</span><strong>存储阵列、局部性与传输单位</strong><small>规划中</small></summary>
+<details id="chapter-computer-architecture-16" class="outline-chapter" data-keys="存储层次、sram、时间局部性">
+<summary><span>16</span><strong>存储阵列、局部性与传输单位</strong><small>正文</small></summary>
 <p class="chapter-points"><b>一位数据保存在何处</b>　寄存器、SRAM 与 DRAM 的读写和刷新 · 阵列、行列选择、端口与容量</p>
 <p class="chapter-points"><b>搬运的单位</b>　从字节地址到行内偏移 · 时间、空间局部性 · 有效字节与跨层传输字节</p>
 <p class="chapter-points"><b>三种读流</b>　顺序读取、固定步长和指针追逐 · 已知地址、依赖地址与可提前发出的请求</p>
 
+- 正文　[存储阵列的行列选择与多端口读写](../../book/courses/computer-architecture/storage/array.md)
+- 正文　[SRAM 与 DRAM 的读出、恢复和刷新](../../book/courses/computer-architecture/storage/cells.md)
+- 正文　[字节地址、缓存行与突发传输](../../book/courses/computer-architecture/storage/units.md)
+- 正文　[局部性与缓存行的有效利用](../../book/courses/computer-architecture/storage/locality.md)
+- 正文　[顺序访问、固定步长与指针追逐](../../book/courses/computer-architecture/storage/streams.md)
+
 </details>
 
-<details id="chapter-computer-architecture-17" class="outline-chapter" data-keys="缓存、cache、组相联">
-<summary><span>17</span><strong>缓存映射与替换</strong><small>规划中</small></summary>
+<details id="chapter-computer-architecture-17" class="outline-chapter" data-keys="缓存、cache、组相联、lru、复用距离">
+<summary><span>17</span><strong>缓存映射与替换</strong><small>正文</small></summary>
 <p class="chapter-points"><b>一次命中需要哪些证据</b>　行号、组号、标记、有效位 · 并行标签比较和数据选择</p>
 <p class="chapter-points"><b>映射与替换</b>　直接映射、组相联与全相联 · 替换状态的更新 · 总字节相同时的冲突反例</p>
 <p class="chapter-points"><b>缺失归因</b>　冷启动、容量和冲突 · 用同容量全相联 LRU 重放作参照 · 怎样区分步长和工作集效应</p>
 
+- 正文　[由字节地址推导组索引、标签与命中条件](../../book/courses/computer-architecture/storage/mapping.md)
+- 正文　[相联度与组冲突的硬件代价](../../book/courses/computer-architecture/storage/ways.md)
+- 正文　[LRU 替换与复用距离的命中判据](../../book/courses/computer-architecture/storage/replacement.md)
+- 正文　[首次、容量与冲突未命中怎样区分](../../book/courses/computer-architecture/storage/causes.md)
+
 </details>
 
-<details id="chapter-computer-architecture-18" class="outline-chapter" data-keys="">
-<summary><span>18</span><strong>写策略与多级缓存</strong><small>规划中</small></summary>
+<details id="chapter-computer-architecture-18" class="outline-chapter" data-keys="写分配、amat、写回缓存">
+<summary><span>18</span><strong>写策略与多级缓存</strong><small>正文</small></summary>
 <p class="chapter-points"><b>写命中与写缺失</b>　写直达、写回 · 写分配与绕过 · 部分写如何保留同一行的其他字</p>
 <p class="chapter-points"><b>比对多个副本</b>　脏行逐出 · 写缓冲与可见值 · 结束时主动排空的额外流量</p>
 <p class="chapter-points"><b>多级访问代价</b>　逐层条件未命中率 · 从互斥路径推平均时间 · 串行查找公式在哪里失效</p>
 
+- 正文　[写直达与写回，写分配与绕过](../../book/courses/computer-architecture/storage/writes.md)
+- 正文　[写缓冲中的读后写依赖与字节合并](../../book/courses/computer-architecture/storage/forwarding.md)
+- 正文　[脏行逐出与程序可见的内存](../../book/courses/computer-architecture/storage/dirty.md)
+- 正文　[多级缓存的局部未命中率与平均访问时间](../../book/courses/computer-architecture/storage/average.md)
+- 正文　[把阻塞缓存接回五级流水线](../../book/courses/computer-architecture/storage/port.md)
+
 </details>
 
-<details id="chapter-computer-architecture-19" class="outline-chapter" data-keys="访存并行性">
-<summary><span>19</span><strong>从缓存缺失到主存回应</strong><small>规划中</small></summary>
+<details id="chapter-computer-architecture-19" class="outline-chapter" data-keys="访存并行性、mshr、dram、little 定律、内存级并行性">
+<summary><span>19</span><strong>从缓存缺失到主存回应</strong><small>正文</small></summary>
 <p class="chapter-points"><b>未命中在等什么</b>　记录缺失的行和等待者 · 同行请求合并、填充与唤醒 · 阻塞与非阻塞缓存</p>
 <p class="chapter-points"><b>存储体的行缓冲</b>　打开、列访问与预充电 · 行命中和行冲突</p>
 <p class="chapter-points"><b>从一个存储体到多个通道</b>　地址交织与共享总线 · 突发传输、排队和返回路径</p>
 <p class="chapter-points"><b>在途数量与带宽</b>　独立请求和依赖链 · 从请求占用时间推所需并发 · 服务能力和返回路径的限制</p>
 
+- 正文　[非阻塞缓存与缺失状态寄存器 MSHR](../../book/courses/computer-architecture/storage/misses.md)
+- 正文　[DRAM 行缓冲与激活、列访问、预充电](../../book/courses/computer-architecture/storage/dram.md)
+- 正文　[地址交织、存储体并行与通道仲裁](../../book/courses/computer-architecture/storage/banks.md)
+- 正文　[从在途请求数推导带宽上限](../../book/courses/computer-architecture/storage/bandwidth.md)
+- 正文　[独立请求和指针链的完成时间](../../book/courses/computer-architecture/storage/chains.md)
+
 </details>
 
-<details id="chapter-computer-architecture-20" class="outline-chapter" data-keys="">
-<summary><span>20</span><strong>分块、步长与真实工作集</strong><small>规划中</small></summary>
+<details id="chapter-computer-architecture-20" class="outline-chapter" data-keys="分块优化">
+<summary><span>20</span><strong>分块、步长与真实工作集</strong><small>正文</small></summary>
 <p class="chapter-points"><b>二维程序的地址流</b>　从行距和访问次序算复用距离 · 边界块与同时活跃的行</p>
 <p class="chapter-points"><b>分块的两个限制</b>　按容量选择块 · 分组占用和相联度 · 改变填充能否消除冲突</p>
 <p class="chapter-points"><b>把地址交回执行模型</b>　相同提交次数下的等待 · 缓存重放和真实依赖 · 用独立流对照串行访问</p>
+
+- 正文　[矩阵行距与组内复用距离](../../book/courses/computer-architecture/storage/stride.md)
+- 正文　[分块工作集、边界与行尾填充](../../book/courses/computer-architecture/storage/tiles.md)
+- 正文　[分块循环的指令数、流水气泡与填充等待](../../book/courses/computer-architecture/storage/machine.md)
+- 正文　[用填充延迟推导分块选择的临界点](../../book/courses/computer-architecture/storage/tradeoff.md)
+- 阶段实践四　[区分容量、映射与请求并发的限制](../../book/courses/computer-architecture/storage/practice.md)
 
 </details>
 

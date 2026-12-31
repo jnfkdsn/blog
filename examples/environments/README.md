@@ -22,7 +22,7 @@ python3 examples/environments/check.py --profile triton
 |---|---|---|
 | `architecture` 编译器架构 | `py310` · 系统边界、表示对照、图与布局、执行计划、请求时间线 | 分别选 `torch-cpu`、`tvm`、`jax-cpu`。广播到汇编使用 `mlir`、`native`，分析缓存用 `mlir-build`，列向量与装载实验用 x86-64 GCC 11.4.0 和 binutils。设备对照另用支持 NVPTX 的 MLIR 和 CUDA 12.4、cuBLAS。动态编译的原生与剖面对照用 Linux x86-64、`clang14`、compiler-rt 和 llvm-profdata-14，V8 记录用 Node 20.20.1。模型迁移可选 ONNX 1.18.0 与 ONNX Runtime 1.22.0 CPU，布局复测用 GCC 11.4.0 |
 | `minitensor` 综合工程 | `py310` · 文件解释、符号构图与调度记录 | `mlir-build` 与 `native` 生成 CPU 库和复测工作区。部署宿主用 Linux x86-64、C++17、pthread 与动态装载。导入框架模型另需 `torch-cpu`。多目标静态试算用标准库，实调另需带 NVPTX 的 MLIR 和 CUDA Driver API（参考 CUDA 12.4） |
-| `processor` 教学处理器 | `py310` · Python 3.10+ | 部件复算、单周期、多周期和[五级流水](../computer-architecture/processor/PIPELINE.md)模型只需标准库。仿真及波形用 `iverilog`（含 `vvp`）。自写汇编另用 `rv32-tools`，含 LLVM 14 与 LLD 14 |
+| `processor` 教学处理器 | `py310` · Python 3.10+ | 部件复算、单周期、多周期、[五级流水](../computer-architecture/processor/PIPELINE.md)和[缓存与主存](../computer-architecture/processor/STORAGE.md)模型只需标准库。仿真及波形用 `iverilog`（含 `vvp`）。自写汇编另用 `rv32-tools`，含 LLVM 14 与 LLD 14 |
 | `traditional` 传统编译原理 | `py39` · Python 3.9+ | 打印汇编仍用标准库。链接与执行用 `native`，比较加载和向量化用 `clang14`，块参数对照用 LLVM 20 的三个工具和 Clang |
 | `workshop` 独立工程 | `py39` · Python 3.9+ | 图、优化、分配检查用标准库。第 11 项执行生成代码，另查 `native` |
 | `semantics` 程序语义 | `py310` · Python 3.10+ | 运行求值、代换与测试都用标准库 |

@@ -413,6 +413,8 @@ python3 check.py
 
 [五级流水与按序提交](../computer-architecture/processor/PIPELINE.md)用同一段程序追踪指令重叠，比较独立和共享端口，看哪个空位会推迟提交。还可以让同一次加载在两份时间表中失败，再核对留下的寄存器值。
 
+[缓存与主存请求](../computer-architecture/processor/STORAGE.md)在五级机上追一条脏行从写入到逐出的全过程。用矩阵行距和分块改变等待时间，再独立调节并发请求的前驱、缺失表和存储体。
+
 [下载教学处理器实验包](https://jnfkdsn.github.io/blog/examples/labs/processor.zip)
 
 <a id="tvm"></a>

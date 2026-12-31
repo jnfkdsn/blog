@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-31 教学处理器的缓存与主存请求
+
+[存储实验](../computer-architecture/processor/STORAGE.md)使用 Python 3.10+ 标准库，在原有五级机上加入阻塞数据缓存，另用带前驱的只读请求研究并发。两份新映像由 LLVM 14 与 LLD 14 链接。随书数据是模型执行记录。
+
 ## 2026-12-31 教学处理器的五级流水
 
 [五级流水与按序提交](../computer-architecture/processor/PIPELINE.md)沿用机器映像和顺序参考，Python 3.10+ 标准库可以逐拍对照，另附五份汇编和相应映像。复现这些记录无需安装仿真器。

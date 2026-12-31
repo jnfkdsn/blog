@@ -15,7 +15,7 @@
 
 | 先观察什么 | 工作目录和手册 | 第一次运行 |
 |---|---|---|
-| 乘法器和处理器何时交付结果 | [教学处理器](./computer-architecture/processor/) · [乘法器采样](./computer-architecture/processor/results/multiply.json) · [整机实验](./computer-architecture/processor/MACHINE.md) · [五级流水](./computer-architecture/processor/PIPELINE.md) | `python3 run.py` |
+| 乘法器和处理器何时交付结果 | [教学处理器](./computer-architecture/processor/) · [乘法器采样](./computer-architecture/processor/results/multiply.json) · [整机实验](./computer-architecture/processor/MACHINE.md) · [五级流水](./computer-architecture/processor/PIPELINE.md) · [缓存与主存请求](./computer-architecture/processor/STORAGE.md) | `python3 run.py` |
 | 作用域里的同名变量 | [传统编译器](./traditional/) | `python3 -m toycc programs/shadow.toy --run true 10` |
 | 从数值、日志和调用记录还原系统边界 | [架构实验](./compiler-architecture/boundaries/) · [VM 实调](./compiler-architecture/boundaries/results/tvm-deploy.txt) | `python3 observe.py` |
 | 查明参数、状态和广播轴留在哪份表示里 | [表示对照](./compiler-architecture/representations/) · [导出记录](./compiler-architecture/representations/results/exports.txt) | `python3 axes.py` |
