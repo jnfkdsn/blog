@@ -51,7 +51,7 @@ def report(run, seq=None):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("image", nargs="?", default="sum", help="sum, nested, plus, hand or a JSON path")
+    p.add_argument("image", nargs="?", default="sum", help="sum, nested, plus, hand, revisit or a JSON path")
     p.add_argument(
         "--wait",
         nargs=2,

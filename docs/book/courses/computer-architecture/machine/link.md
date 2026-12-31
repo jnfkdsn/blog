@@ -46,9 +46,11 @@ ret
 
 ```sh
 python3 tools/link.py images/nested.s images/twice.s \
-    --state images/nested.json --out local.json
-python3 machine.py local.json
+    --state images/nested.json --out nested-local.json
+python3 machine.py nested-local.json
 ```
+
+链接工具只新建文件。若已有 `nested-local.json`，请在两条命令中换用同一个新文件名。
 
 工具保留输入参数和初始数据，重新取得链接后的入口和代码。它只接受本实验能装入的简单布局。把目标文件的头部、符号表或重定位表一起抄到指令内存里，取回的前四个字节就已经错了。
 

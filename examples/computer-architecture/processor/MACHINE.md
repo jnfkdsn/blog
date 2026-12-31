@@ -48,9 +48,20 @@ python3 machine.py sum --wait 2 1 --fail 2 0x2300 --seq 12
 
 [执行入口](./machine.py)正常结束返回 0，已对齐的处理器故障记录返回 1，达到多周期观察上限返回 2。`--limit` 默认 10000，接受 1 到 100000。截到 63 和 64 拍可以比较写前与写后的记录，两者都尚未执行完整个程序。若出现 Python 异常或仿真断言失败，先看报错，不能仅据退出码判断为一次预期故障。
 
+## 让同一条加载收到两种回应
+
+[两条指令的循环](./images/revisit.json)从 `0x2000` 加载一个字到 x0，再跳回入口。比较下面两次运行。
+
+```sh
+python3 machine.py revisit --fail 1 0x2000 --seq 2
+python3 machine.py revisit --fail 1 0x2000 --seq 2 --wait 2 1
+```
+
+第一次加载已成功，虽然没有寄存器写入，表中仍有 `R 2000`。跳转也提交了，所以第二次加载的**指令序号是 2，事务号是 1**。两次运行都在这次访问上收到 `response` 故障，退出码为 1。等候时间改变的是故障出现的拍号。去掉 `--fail` 后循环不会主动结束，可以用 `--limit 20` 观察一段前缀。
+
 ## 装入字节与改变输入
 
-[手算的两个机器字](./images/hand.json)给出了最短的例子。`python3 machine.py hand` 应返回 a0 为 6。[装入器](./platform32.py)也可直接读你指定的 JSON 文件。复制 [sum.json](./images/sum.json) 到工作目录的 `local.json`，改动参数后用 `python3 machine.py local.json` 执行。
+[手算的两个机器字](./images/hand.json)给出了最短的例子。`python3 machine.py hand` 应返回 a0 为 6。[装入器](./platform32.py)也可直接读你指定的 JSON 文件。复制 [sum.json](./images/sum.json) 到工作目录的 `sum-local.json`，改动参数后用 `python3 machine.py sum-local.json` 执行。
 
 | 字段 | 格式与约定 |
 |---|---|
@@ -80,7 +91,9 @@ python3 tools/link.py images/nested.s images/twice.s \
 python3 machine.py linked.json
 ```
 
-[链接工具](./tools/link.py)调用汇编器生成 RV32 目标文件，再从 `0x1000` 链接，以 `_start` 为入口，关闭链接松弛。仅处理自己用本工具构建的简单程序。按示例关闭压缩指令，使用单个可装入的 `.text`，不依赖额外数据段、系统调用或库启动代码。工具确认入口与布局后提取指令。`--state` 只复用参数和数据，省略时两者为空。目标文件中带重定位的字节不能替代最终映像。
+[链接工具](./tools/link.py)不会覆盖已有的 `linked.json`。重复实验时请在两条命令中换用同一个新文件名。
+
+工具调用汇编器生成 RV32 目标文件，再从 `0x1000` 链接，以 `_start` 为入口，关闭链接松弛。仅处理自己用本工具构建的简单程序。按示例关闭压缩指令，使用单个可装入的 `.text`，不依赖额外数据段、系统调用或库启动代码。工具确认入口与布局后提取指令。`--state` 只复用参数和数据，省略时两者为空。目标文件中带重定位的字节不能替代最终映像。
 
 ## 读一条指令的四种实现
 
