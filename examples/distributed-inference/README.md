@@ -1,8 +1,8 @@
-# 分布式推理系统 · 从两进程生成到专家并行
+# 分布式推理系统 · 从两进程生成到跨阶段交接
 
-[第 1–27 章](https://jnfkdsn.github.io/blog/book/courses/distributed-inference/) · [前五个专题实验包](https://jnfkdsn.github.io/blog/examples/labs/distributed-inference.zip)
+[第 1–32 章](https://jnfkdsn.github.io/blog/book/courses/distributed-inference/) · [前六个专题实验包](https://jnfkdsn.github.io/blog/examples/labs/distributed-inference.zip)
 
-解压后进入 `examples/distributed-inference`。第 6–10 章可以直接从[通信实验](#从输入字节到等待时间)开始，第 11–15 章见[多批次的持续解码](#多批次的持续解码)，第 16–21 章见[长上下文与历史重分片](#长上下文与历史重分片)，第 22–27 章见[专家并行](#专家并行中的动态工作量)。所有采集都写到新的输出目录，已有目录不会被覆盖。保留 Python 的断言检查。随包只有程序和可读记录，没有模型、个人输入、二进制张量或本地环境。
+解压后进入 `examples/distributed-inference`。第 6–10 章可以直接从[通信实验](#从输入字节到等待时间)开始，第 11–15 章见[多批次的持续解码](#多批次的持续解码)，第 16–21 章见[长上下文与历史重分片](#长上下文与历史重分片)，第 22–27 章见[专家并行](#专家并行中的动态工作量)，第 28–32 章见[跨阶段交接](#跨阶段交接)。所有采集都写到新的输出目录，已有目录不会被覆盖。保留 Python 的断言检查。随包只有程序和可读记录，没有模型、个人输入、二进制张量或本地环境。
 
 ## 回读一条真实续写
 
@@ -341,3 +341,55 @@ python3 experts/intervals.py --raw runs/h800
 ```
 
 [第 26 章](../../docs/book/courses/distributed-inference/experts/shared-link.md)与[第 27 章](../../docs/book/courses/distributed-inference/experts/compare-afd.md)的 `budget.py` 只用假设时长。`pipeline` 返回每批三段起止时间。`handoff` 的元组为专家到达、历史就绪、词元交付与是否同时满足时限。`sweep` 先给等间隔启动的最优值，再按总时长、注意力卡数、微批数打印放宽限制后的候选。注意力卡数为 0 表示合并部署。在 `q=2.25` 一组，检查是否仅改变启动次序就能改变部署选择。可改成自己的设备服务曲线，先检查工作区和权重是否放得下。
+
+## 跨阶段交接
+
+从 [第 28 章](https://jnfkdsn.github.io/blog/book/courses/distributed-inference/transfer/interference.html)开始。位置均从 0 计数。在 `examples/distributed-inference` 下用 Python 3.10 或更新版本，以下程序仅用标准库。
+
+```bash
+python3 transfer/read.py
+python3 transfer/mix.py --wire 5 --trace
+python3 transfer/tiles.py
+python3 transfer/tiers.py
+python3 transfer/stream.py
+python3 transfer/credits.py --pages 4
+python3 transfer/ledger.py
+```
+
+- `read.py` 回读 [P 到 D](./transfer/results/handoff.json)和[特征装配](./transfer/results/media.json)的实际观测。前一份先核对与第 21 章相同的输入，检查每组读取、复制、开始使用与归还的顺序。后一份由数值输入重建红蓝两幅图的内容指纹，从词元编号定位占位区间，再重建两套网格中的每个坐标。完整词表距离来自采集时的张量，随包摘要不足以重新计算。
+- `mix.py` 给两种部署同样的到达和输出任务。`mixed` 让旧请求分处两卡，`mixed-pair` 预先放在同卡，`split` 分离执行。加 `--trace` 后按设备分别列出卡号、起止毫秒、提示行数与解码请求名。程序末尾另列两份提示到达的分离时间线，固定交接 5 ms。试着把 `--wire` 改成 0 或 1。`tiles.py` 先复查目标地址，再算一槽、两槽与四槽的最早时刻。`tiers.py` 改变取回路径，枚举保留哪些前缀块。`stream.py` 检查分段音频的两个边界值和音画可交付进度。
+- `credits.py` 比较严格排队和允许小请求绕行，调到六页再看重试。`ledger.py` 读取第 21、26 章所用的原始摘要，计算共同空间预算，再复算一条独立双图请求的前两次交付。这些时间、资源和失败序列均为模型推演。
+
+### 可选的完整采集
+
+以下两项采集共用 Python 3.12 和 CUDA 13 版 PyTorch。实测 Linux x86-64、Python 3.12.4。单独准备环境，不改前几个专题的 CPU 环境。两项互不依赖，图像实验不用安装 NIXL。请保留断言，不加 `-O`，输出目录每次用新名称。
+
+```bash
+python3.12 -m venv "$HOME/.venvs/transfer"
+source "$HOME/.venvs/transfer/bin/activate"
+python -m pip install --index-url https://download.pytorch.org/whl/cu130 torch==2.14.0
+python -m pip install numpy==2.4.6 transformers==5.27.1 huggingface-hub==2.8.0 tokenizers==0.23.3 safetensors==0.8.0 pillow==13.0.0
+```
+
+**双进程读取 KV。** 用本页开头的 Qwen3-0.6B 固定快照。每个进程在 CPU 上加载一份 FP32 模型，需有足够的主机内存，本次主机有 16 GiB。安装 NIXL 1.5.2 对应的 cu13 包。随包的 [安装清单](./transfer/nixl.txt)取自[固定版本 vLLM 的 KV 连接器依赖](https://github.com/vllm-project/vllm/blob/770a0d5eab903ce8c34f7fd24334cb190dabae94/requirements/test/kv_connectors_cuda.txt#L1920-L1933)，这里只补装两个轮子。要求能加载 CUDA 13 运行库与 UCX，允许本地回环。若使用 WSL，请确保驱动库目录可见。数据经过主机内存，未使用 GPU 间传输。
+
+```bash
+export MODEL="$HOME/models/qwen3-0.6b"
+python -m pip install --only-binary=:all: --no-deps --require-hashes -r transfer/nixl.txt
+python transfer/handoff.py --model "$MODEL" --out runs/pd
+python transfer/read.py --kv runs/pd/handoff.json
+```
+
+`bulk` 按层读取完整提示，`window` 用两个七层槽，`prefix` 从实际压紧的十六行缓存继续。`expired` 模拟版本过期，`int8` 在两端转换格式。`swap` 只在隔离的错误对照中继续使用已经查出错层的历史。这个程序只允许本机父子进程间交换元数据，不能作为远程服务使用。每次提交可能立即完成。比较第 1 到第 4 次预测时用相同前缀，即使负对照偏离也不改变下一个输入。完整重算文件 `reference.pt` 有四行，其他同名张量按末尾对齐。模型首次生成 576 的两条重算路径留四行，直接消费 576 的路径留三行。
+
+**图像特征。** 使用 [Qwen3.5-0.8B 的固定快照](https://huggingface.co/Qwen/Qwen3.5-0.8B/tree/2fc06364715b967f1860aea9cf38778875588b17)。本次在一张 RTX 4060 Laptop GPU 上用 BF16 和 eager 注意力，卷积与递推使用 Transformers 内置的 PyTorch 路径。无需外部媒体数据。脚本生成两组固定 RGB 数值，实际编码后经主机字节重组。没有分别部署 E、P、D。
+
+```bash
+export VISION="$HOME/models/qwen3.5-0.8b"
+hf download Qwen/Qwen3.5-0.8B --revision 2fc06364715b967f1860aea9cf38778875588b17 \
+  --local-dir "$VISION" --include "*.json" --include "*.safetensors"
+python transfer/media.py --model "$VISION" --out runs/rgb
+python transfer/read.py --media runs/rgb/media.json
+```
+
+已有快照可略去下载。单个分片的 SHA-256 为 `04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696`。`rows1.pt` 至 `rows3.pt` 各含四行，依次为原生、按片段装配、颠倒两幅、只换网格。`next1.pt` 至 `next3.pt` 各含三行，依次为含首项的完整重算、正确位置增量和错误位置增量。`next` 中编号 248046 是消息结束标记，分词器默认略去特殊标记，解码文字为空。不同设备、后端和精度可能改变差值。要检查交接，先核对特征和坐标，再在同一环境内比较分布。

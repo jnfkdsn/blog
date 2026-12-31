@@ -397,6 +397,8 @@ python3 check.py
 
 从第 22 章起，用 `python3 experts/read.py` 追踪[三进程分发与回送](../../docs/book/courses/distributed-inference/experts/dispatch.md)，再用 `python3 experts/balance.py` 为[热点选择副本](../../docs/book/courses/distributed-inference/experts/replication.md)。`experts/intervals.py` 回读 [H800 轨迹](../../docs/book/courses/distributed-inference/experts/timeline.md)，`experts/budget.py` 推算[分离部署的适用条件](../../docs/book/courses/distributed-inference/experts/compare-afd.md)。
 
+第 28–32 章用 `python3 transfer/read.py` 回读[两个进程如何接力续写](../../docs/book/courses/distributed-inference/transfer/nixl.md)与[两幅图像的特征装配](../../docs/book/courses/distributed-inference/transfer/pieces.md)。用 `python3 transfer/ledger.py` 比较[同时占用的空间与链路](../../docs/book/courses/distributed-inference/transfer/joint.md)，再推到[第二个词元的交付时刻](../../docs/book/courses/distributed-inference/transfer/ledger.md)。
+
 [下载分布式推理系统实验包](https://jnfkdsn.github.io/blog/examples/labs/distributed-inference.zip)
 
 ## 编译系统与硬件专题
