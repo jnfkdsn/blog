@@ -35,7 +35,7 @@ import BoundProof from './BoundProof.vue'
 
 <BoundProof />
 
-## 两种失去证明的方式
+## 上界改变或返回值未知，为什么必须保留比较 {#两种失去证明的方式}
 
 把第一段的两个 99 都换成 100，第二段不动。[border](../../../../../examples/mlir/scalar-compiler/conversion/results/border-high.mlir) 的真边仍然有 7 这个上界，假边却能交出 100。`below ⊔ any = any`。这里不光是求解器算不出来，输入 `(false,120)` 确实会让末尾比较为假。
 

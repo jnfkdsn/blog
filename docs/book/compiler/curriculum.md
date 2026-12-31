@@ -1967,7 +1967,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <p id="topic-compiler-architecture-1" class="outline-topic"><span>组织编译系统</span><a href="#course-compiler-architecture">回到课首 ↑</a></p>
 
-<details id="chapter-compiler-architecture-1" class="outline-chapter" data-keys="">
+<details id="chapter-compiler-architecture-1" class="outline-chapter" data-keys="编译器设计">
 <summary><span>1</span><strong>从部署需求划定编译系统的边界</strong><small>正文</small></summary>
 <p class="chapter-points">一次模型调用涉及的程序与进程 · 训练更新、离线部署与设备委托 · 由调用者可见的结果、状态和失败方式确定系统责任</p>
 
@@ -1977,7 +1977,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-compiler-architecture-2" class="outline-chapter" data-keys="整图编译、断图">
+<details id="chapter-compiler-architecture-2" class="outline-chapter" data-keys="整图编译、断图、图中断、图捕获">
 <summary><span>2</span><strong>逐算子执行、图分段与整图编译</strong><small>正文</small></summary>
 <p class="chapter-points">计算区域由谁确定 · 在同一段 PyTorch 程序中加入宿主观察 · 分段处要交还哪些值和控制权 · 回退与已发生的效果</p>
 
@@ -2000,7 +2000,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 </details>
 
 <details id="chapter-compiler-architecture-4" class="outline-chapter" data-keys="">
-<summary><span>4</span><strong>从模型到一次可追踪的 CPU 调用</strong><small>正文</small></summary>
+<summary><span>4</span><strong>从 TVM Relax 模型到 CPU 制品的装载与调用</strong><small>正文</small></summary>
 <p class="chapter-points">沿一份 Relax 程序找到图、内核、分配和调用 · 对照宿主直接调用与虚拟机执行 · 多返回一个值改变了哪份产物 · 重建完整的系统边界图</p>
 
 - 正文　[从 Relax 函数到可装载的 CPU 制品](../../book/courses/compiler-architecture/boundaries/relax.md)
@@ -2018,12 +2018,12 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 - 正文　[内嵌语言中的静态值、符号张量与运行时数据](../../book/courses/compiler-architecture/language/stages.md)
 - 正文　[显式构图、运算符重载与程序捕获](../../book/courses/compiler-architecture/language/capture.md)
-- 正文　[从 JAX 的跟踪、降低与编译读出调用签名](../../book/courses/compiler-architecture/language/jax.md)
+- 正文　[JAX 跟踪、降低和编译各阶段的调用签名](../../book/courses/compiler-architecture/language/jax.md)
 - 正文　[数据依赖的分支与宿主副作用](../../book/courses/compiler-architecture/language/control.md)
 
 </details>
 
-<details id="chapter-compiler-architecture-6" class="outline-chapter" data-keys="torch.export">
+<details id="chapter-compiler-architecture-6" class="outline-chapter" data-keys="torch.export、图导入">
 <summary><span>6</span><strong>模型导入与源接口还原</strong><small>正文</small></summary>
 <p class="chapter-points">torch.export 的参数、缓冲区和用户实参 · 按重载和类型翻译 · 同一扁平图的元组与字典结果 · 重复引用、视图和状态更新的处理</p>
 
@@ -2052,7 +2052,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 - 正文　[基础算子的坐标语义与计算结构](../../book/courses/compiler-architecture/language/operators.md)
 - 正文　[线性层的领域语义与算子分解](../../book/courses/compiler-architecture/language/linear.md)
 - 正文　[提前分解、延迟分解与整项委托](../../book/courses/compiler-architecture/language/timing.md)
-- 正文　[融合区域的外部使用与多结果交付](../../book/courses/compiler-architecture/language/fusion.md)
+- 正文　[融合库的输出限制与交付中间结果的代价](../../book/courses/compiler-architecture/language/fusion.md)
 
 </details>
 
@@ -2069,18 +2069,18 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <p id="topic-compiler-architecture-3" class="outline-topic"><span>分析、优化与实现选择</span><a href="#course-compiler-architecture">回到课首 ↑</a></p>
 
-<details id="chapter-compiler-architecture-10" class="outline-chapter" data-keys="pass 管线">
-<summary><span>10</span><strong>优化管线的三种组织方式</strong><small>正文</small></summary>
+<details id="chapter-compiler-architecture-10" class="outline-chapter" data-keys="pass 管线、等价图、规则重写、代价函数">
+<summary><span>10</span><strong>优化管线中的改写顺序、候选搜索与等价饱和</strong><small>正文</small></summary>
 <p class="chapter-points">固定 Pass 序列、规则驱动的改写和候选搜索 · 优化次序怎样改变可见机会 · 迭代终止、预算和回退位置</p>
 
 - 正文　[优化管线怎样决定一个实现能否被选中](../../book/courses/compiler-architecture/planning/pipeline.md)
 - 正文　[局部改写的冲突、终止与固定点](../../book/courses/compiler-architecture/planning/rewrite.md)
 - 正文　[候选搜索为何要保留暂时更贵的程序](../../book/courses/compiler-architecture/planning/search.md)
-- 正文　[完整程序与等价类怎样保存优化机会](../../book/courses/compiler-architecture/planning/alternatives.md)
+- 正文　[等价饱和与共享计算图的候选提取](../../book/courses/compiler-architecture/planning/alternatives.md)
 
 </details>
 
-<details id="chapter-compiler-architecture-11" class="outline-chapter" data-keys="分析失效">
+<details id="chapter-compiler-architecture-11" class="outline-chapter" data-keys="分析失效、增量分析、递增分析">
 <summary><span>11</span><strong>图分析的共享与失效</strong><small>正文</small></summary>
 <p class="chapter-points">从返回边和内部消费者推导需求 · 操作提供的性质与全图事实 · 改一条使用边后的失效范围 · 用重算结果检查增量维护</p>
 
@@ -2091,18 +2091,18 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-compiler-architecture-12" class="outline-chapter" data-keys="算子融合">
+<details id="chapter-compiler-architecture-12" class="outline-chapter" data-keys="算子融合、图融合">
 <summary><span>12</span><strong>区域选择与多输出融合</strong><small>正文</small></summary>
 <p class="chapter-points">从匹配到合法的子图接口 · 逐点链、归约后处理和分支汇合 · 保留共享值、复制计算与放弃融合 · 检查覆盖与成环风险</p>
 
-- 正文　[融合区域要向外提供哪些值](../../book/courses/compiler-architecture/planning/interface.md)
+- 正文　[从定义与使用关系推导融合区域的输入和输出](../../book/courses/compiler-architecture/planning/interface.md)
 - 正文　[收缩子图后的依赖环](../../book/courses/compiler-architecture/planning/cycles.md)
 - 正文　[逐点融合与归约后处理的计算位置](../../book/courses/compiler-architecture/planning/epilogue.md)
 - 正文　[从区域候选到可执行的全图分区](../../book/courses/compiler-architecture/planning/cover.md)
 
 </details>
 
-<details id="chapter-compiler-architecture-13" class="outline-chapter" data-keys="布局选择">
+<details id="chapter-compiler-architecture-13" class="outline-chapter" data-keys="布局选择、布局优化">
 <summary><span>13</span><strong>布局、库调用与候选的联合选择</strong><small>正文</small></summary>
 <p class="chapter-points">局部最快的乘法怎样引入全图重排 · 线性链动态规划及其证明 · 共享转换为何打破逐边计价 · 在小图上核对不同选择次序</p>
 
@@ -2124,7 +2124,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-compiler-architecture-15" class="outline-chapter" data-keys="">
+<details id="chapter-compiler-architecture-15" class="outline-chapter" data-keys="算子调度">
 <summary><span>15</span><strong>调度、代码生成与优化反馈</strong><small>正文</small></summary>
 <p class="chapter-points">独立列向量化与归约重排 · 资源、尾部和库内核限制 · 代码生成失败后怎样撤销局部选择 · 核对实际执行的循环和入口</p>
 
@@ -2160,7 +2160,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-compiler-architecture-18" class="outline-chapter" data-keys="abi">
+<details id="chapter-compiler-architecture-18" class="outline-chapter" data-keys="abi、独立装载">
 <summary><span>18</span><strong>制品、装载与调用约定</strong><small>正文</small></summary>
 <p class="chapter-points">编译进程与部署进程之间传递什么 · 符号、参数、常量和目标依赖 · 调用者与被调方分配结果的取舍 · 拿掉 Python 或编译器后的交付检查</p>
 
@@ -2185,7 +2185,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <p id="topic-compiler-architecture-5" class="outline-topic"><span>动态形状与版本管理</span><a href="#course-compiler-architecture">回到课首 ↑</a></p>
 
-<details id="chapter-compiler-architecture-20" class="outline-chapter" data-keys="动态形状">
+<details id="chapter-compiler-architecture-20" class="outline-chapter" data-keys="动态形状、形状推断、形状守卫、形状推导">
 <summary><span>20</span><strong>符号形状、入口约束与形状程序</strong><small>正文</small></summary>
 <p class="chapter-points">绑定符号和计算输出大小 · 数据相关尺寸为何需要另一种分配接口 · 导出约束、服务范围与候选守卫 · 重叠、空隙和装载后的实际覆盖</p>
 
@@ -2207,7 +2207,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-compiler-architecture-22" class="outline-chapter" data-keys="编译缓存">
+<details id="chapter-compiler-architecture-22" class="outline-chapter" data-keys="编译缓存、并发编译">
 <summary><span>22</span><strong>编译缓存、参数快照与并发</strong><small>正文</small></summary>
 <p class="chapter-points">区分代码、包装、打包数据和请求状态 · 连续布局何时仍共享存储 · 并发缺失、参数更新与代际切换 · 旧版本的最后一次使用和回收</p>
 
@@ -2232,7 +2232,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-compiler-architecture-24" class="outline-chapter" data-keys="异构分区">
+<details id="chapter-compiler-architecture-24" class="outline-chapter" data-keys="异构分区、图切分">
 <summary><span>24</span><strong>异构分区与数据移动</strong><small>正文</small></summary>
 <p class="chapter-points">在共享值的每条边上标出位置与格式 · 计算跨设备复制和回传次数 · 一个局部加速却使整图变慢的分区 · 把边界代价带回实现选择</p>
 
@@ -2279,7 +2279,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-compiler-architecture-28" class="outline-chapter" data-keys="osr、去优化、反优化">
+<details id="chapter-compiler-architecture-28" class="outline-chapter" data-keys="osr、去优化、反优化、循环切换、逆优化">
 <summary><span>28</span><strong>栈上替换与去优化时的状态重建</strong><small>正文</small></summary>
 <p class="chapter-points">循环回边上的 OSR · 从机器值恢复局部变量和内联帧 · 写入前后的安全点 · 入口重选和中途恢复的正确性</p>
 
@@ -2298,7 +2298,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 - 正文　[间接调用提升、内联与未命中路径](../../book/courses/compiler-architecture/feedback/promotion.md)
 - 正文　[基本块布局、热路径直落与冷代码](../../book/courses/compiler-architecture/feedback/layout.md)
 - 正文　[剖面漂移、首次失配与重新编译的收益](../../book/courses/compiler-architecture/feedback/drift.md)
-- 正文　[断图后的续执行与版本重选](../../book/courses/compiler-architecture/feedback/continuations.md)
+- 正文　[PyTorch 断图后的续执行与版本重选](../../book/courses/compiler-architecture/feedback/continuations.md)
 - 正文　[独立实践　为可暂停的批处理程序设计两条执行路径](../../book/courses/compiler-architecture/feedback/practice.md)
 
 </details>
@@ -2327,15 +2327,15 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-compiler-architecture-32" class="outline-chapter" data-keys="系统架构、独立设计">
-<summary><span>32</span><strong>从部署约束独立设计编译系统</strong><small>正文</small></summary>
-<p class="chapter-points">从调用者和机器条件提出两个可行方案 · 选择组件、表示和决策时机 · 用一个最小实现检验最危险的假设 · 更换部署条件后修订设计</p>
+<details id="chapter-compiler-architecture-32" class="outline-chapter" data-keys="系统架构、独立设计、编译器架构设计、原型验证、评分服务">
+<summary><span>32</span><strong>部署约束下的编译器架构设计与原型验证</strong><small>正文</small></summary>
+<p class="chapter-points">从分类输出推导分数的计算与保存需求 · 专用代码和解释计划的选择时机 · 用原型验证重算、掩码和拒绝条件 · 单次读取与浮点次序 · 评分服务跨版本、跨设备的重试条件</p>
 
-- 正文　[从部署条件确定编译系统的责任](../../book/courses/compiler-architecture/evolution/brief.md)
-- 正文　[专用机器码与可解释计划的两种分工](../../book/courses/compiler-architecture/evolution/systems.md)
-- 正文　[用可执行原型检验分数重算与计划验证](../../book/courses/compiler-architecture/evolution/probe.md)
-- 正文　[输入只能消费一次时，设计在哪一步失效](../../book/courses/compiler-architecture/evolution/redesign.md)
-- 正文　[一次评分请求穿过的编译系统](../../book/courses/compiler-architecture/evolution/service.md)
+- 正文　[分类推理的输出语义与计算需求](../../book/courses/compiler-architecture/evolution/brief.md)
+- 正文　[生成专用代码，还是由运行时解释执行计划](../../book/courses/compiler-architecture/evolution/systems.md)
+- 正文　[用可执行原型验证重算策略与计划合法性](../../book/courses/compiler-architecture/evolution/probe.md)
+- 正文　[单次读取约束下的 Softmax 算法重构](../../book/courses/compiler-architecture/evolution/redesign.md)
+- 正文　[综合案例　评分服务的端到端执行与故障恢复](../../book/courses/compiler-architecture/evolution/service.md)
 
 </details>
 
@@ -2481,7 +2481,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-mlir-6" class="outline-chapter" data-keys="scf.for">
+<details id="chapter-mlir-6" class="outline-chapter" data-keys="scf.for、循环携带变量">
 <summary><span>6</span><strong>循环携带的值</strong><small>正文</small></summary>
 <p class="chapter-points">以正数之和推导前缀不变量 · scf.for 的初值、迭代参数、回传和结果 · 空输入与原样回传的错误循环 · 展开为 CFG 时的索引和值 · scf.while 两个区域可传递不同类型序列 · 从空张量到完整矩阵的覆盖不变量</p>
 
@@ -2553,7 +2553,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-mlir-12" class="outline-chapter" data-keys="rewriting、patternrewriter">
+<details id="chapter-mlir-12" class="outline-chapter" data-keys="rewriting、patternrewriter、folding">
 <summary><span>12</span><strong>改写模式、折叠与规范化</strong><small>正文</small></summary>
 <p class="chapter-points">在 PatternRewriter 中匹配、修改和通知 · 匹配失败为什么不能留下半次修改 · fold 能交还已有值、属性或原地更新的哪些结果 · 比较小 Pass 与规范化的日志 · 同一终态怎样由不同机制得到</p>
 
@@ -2576,7 +2576,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-mlir-14" class="outline-chapter" data-keys="pass、mlir 架构、passmanager、分析失效">
+<details id="chapter-mlir-14" class="outline-chapter" data-keys="pass、mlir 架构、passmanager、分析失效、编译流水线">
 <summary><span>14</span><strong>Pass 管线与分析失效</strong><small>正文</small></summary>
 <p class="chapter-points">从注册到 OperationPass、管线锚点与嵌套 · 并行运行对可见对象和写入范围的限制 · AnalysisManager 按谁缓存，何时重新求值 · 显式保留一项错误结论与全量重算对照 · 交换小 Pass 和规范化的顺序，沿失败信号、诊断与 IR 转储回查</p>
 
@@ -2593,7 +2593,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 <p id="topic-mlir-3" class="outline-topic"><span>把一项新语义做成方言</span><a href="#course-mlir">回到课首 ↑</a></p>
 
 <details id="chapter-mlir-15" class="outline-chapter" data-keys="dialect、ods、ir 验证">
-<summary><span>15</span><strong>从语义到操作定义</strong><small>正文</small></summary>
+<summary><span>15</span><strong>用 ODS 定义和验证整数限幅操作</strong><small>正文</small></summary>
 <p class="chapter-points">把整数限幅与带饱和的算术区分开 · 从 my.add 实例读回 ODS、生成的声明与定义、链接和注册 · 为 my.clamp 规定位宽、边界和非法区间 · 构造器、结构约束、验证顺序及诊断定位</p>
 
 - 正文　[整数限幅的语义与边界](../../book/courses/mlir/dialect/clamp.md)
@@ -2605,7 +2605,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-mlir-16" class="outline-chapter" data-keys="">
+<details id="chapter-mlir-16" class="outline-chapter" data-keys="属性字典">
 <summary><span>16</span><strong>变长操作数分组与 MLIR 自定义语法</strong><small>正文</small></summary>
 <p class="chapter-points">两组变长操作数如何恢复各自边界 · 可选段、结果段与分段属性 · 通用装配形式和自定义解析打印的往返条件 · 默认值、省略和 Properties 的存放与访问 · 用空段及歧义反例检验</p>
 
@@ -2632,7 +2632,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 </details>
 
 <details id="chapter-mlir-18" class="outline-chapter" data-keys="">
-<summary><span>18</span><strong>带 Region 的新操作</strong><small>正文</small></summary>
+<summary><span>18</span><strong>带 Region 的操作设计、验证与控制流</strong><small>正文</small></summary>
 <p class="chapter-points">先规定执行一次的入口、捕获、参数、yield 与结果，再加入可以跳过的出口 · 分层验证与跨区域约束 · 合法嵌套不等于真实控制流 · 在父操作、区域和终结操作之间交接数据</p>
 
 - 正文　[单块 Region 的入口参数、捕获与返回](../../book/courses/mlir/dialect/scope.md)
@@ -2677,7 +2677,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 - 正文　[共享表达式上的加零改写](../../book/courses/mlir/dialect/sharing.md)
 - 正文　[从 DRR 树模式到生成的 C++ 改写](../../book/courses/mlir/dialect/drr.md)
 - 正文　[从 PDLL 到 PDL 和匹配解释器](../../book/courses/mlir/dialect/pdl.md)
-- 正文　[三种改写的对照与匹配错误定位](../../book/courses/mlir/dialect/pattern-checks.md)
+- 正文　[C++、DRR 与 PDLL 的匹配结果和错误定位](../../book/courses/mlir/dialect/pattern-checks.md)
 - 正文　[独立实践　定义并验证一条区间选择操作](../../book/courses/mlir/dialect/practice.md)
 
 参阅　[声明式改写：DRR、PDL 与 PDLL](../../notes/compile/mlir/compiler/transforms/declarative_patterns.md) · [自定义操作与 Dialect 接入](../../notes/compile/mlir/compiler/ir_definition/dialect_basics.md)
@@ -2686,7 +2686,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <p id="topic-mlir-4" class="outline-topic"><span>让分析决定一次变换</span><a href="#course-mlir">回到课首 ↑</a></p>
 
-<details id="chapter-mlir-22" class="outline-chapter" data-keys="">
+<details id="chapter-mlir-22" class="outline-chapter" data-keys="支配性">
 <summary><span>22</span><strong>支配、活跃性与别名查询</strong><small>正文</small></summary>
 <p class="chapter-points">块内次序、块间支配与区域类型 · 沿边使用与区域的活跃范围 · 比较相同地址和相同内存内容 · 从 AliasAnalysis、ModRef 到转发的剩余条件 · 查询前后改一次 IR，定位过期结论</p>
 
@@ -2713,7 +2713,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-mlir-24" class="outline-chapter" data-keys="区域分支">
+<details id="chapter-mlir-24" class="outline-chapter" data-keys="区域分支、上下文敏感性、调用摘要">
 <summary><span>24</span><strong>区域分支、调用与稀疏传播的边界</strong><small>正文</small></summary>
 <p class="chapter-points">将同一合流写成 cf、scf.if 和带出口的自定义操作 · 逐位对应后继输入、传递值和内部产生的结果 · 由零次执行与回传推导两条流 · 已知直接调用、外部声明与未知目标的保守路径 · 关掉一份接口模型，区分求解器没有边与传递函数没有结论</p>
 
@@ -2721,11 +2721,11 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 - 正文　[区域分支的前驱、入口参数与操作结果](../../book/courses/mlir/analysis/regions.md)
 - 正文　[scf.for 的零轮路径与回传方程](../../book/courses/mlir/analysis/carry.md)
 - 正文　[直接调用、外部声明与间接调用的返回值](../../book/courses/mlir/analysis/calls.md)
-- 正文　[同一个被调函数为什么会混入另一次调用的事实](../../book/courses/mlir/analysis/contexts.md)
+- 正文　[上下文不敏感分析为何会混合不同调用点的信息](../../book/courses/mlir/analysis/contexts.md)
 
 </details>
 
-<details id="chapter-mlir-25" class="outline-chapter" data-keys="">
+<details id="chapter-mlir-25" class="outline-chapter" data-keys="循环不变式外提">
 <summary><span>25</span><strong>从查询到 CSE、DCE 和 LICM</strong><small>正文</small></summary>
 <p class="chapter-points">对同一张候选表分别问表达式相同、定义可用和期间无干扰 · 对照 region 内外的读写、递归效果和未知操作 · 回到有符号除法解释删除与外提的差异 · 核查真实变换的判定和未采用的充分条件</p>
 
@@ -2799,7 +2799,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 - 正文　[旧操作数与适配器中的新值](../../book/courses/mlir/conversion/adaptor.md)
 - 正文　[源物化与目标物化的方向](../../book/courses/mlir/conversion/material.md)
-- 正文　[未实现的转换与真实计算](../../book/courses/mlir/conversion/casts.md)
+- 正文　[临时类型转换何时能消去，何时需要实际运算](../../book/courses/mlir/conversion/casts.md)
 - 正文　[完整转换之后为什么仍有范围类型](../../book/courses/mlir/conversion/closure.md)
 
 参阅　[混合表示与边界衔接](../../notes/compile/mlir/compiler/conversion/materialization.md)
@@ -2914,11 +2914,11 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-mlir-39" class="outline-chapter" data-keys="bufferization">
+<details id="chapter-mlir-39" class="outline-chapter" data-keys="bufferization、缓冲区别名、原地缓冲化、destination-style">
 <summary><span>39</span><strong>缓冲化中的复用、分配与复制</strong><small>正文</small></summary>
 <p class="chapter-points">目的操作数为什么只是候选 · 分别变化旧读、输入写权限和局部覆盖 · 识别写入后仍需读旧值的路径 · 沿结果反查 One-Shot 的决定 · 保留别名和版本推导</p>
 
-- 正文　[缓冲化中的三个决定，复用、分配与复制](../../book/courses/mlir/buffers/reuse.md)
+- 正文　[原地缓冲化的条件与新缓冲区的初始化](../../book/courses/mlir/buffers/reuse.md)
 - 正文　[从定义、写入和读取判定版本冲突](../../book/courses/mlir/buffers/versions.md)
 - 正文　[One-Shot 怎样为操作数选择缓冲](../../book/courses/mlir/buffers/analysis.md)
 - 正文　[切片别名与保守复制](../../book/courses/mlir/buffers/windows.md)
@@ -2942,7 +2942,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-mlir-41" class="outline-chapter" data-keys="所有权">
+<details id="chapter-mlir-41" class="outline-chapter" data-keys="所有权、内存释放">
 <summary><span>41</span><strong>跨函数的缓冲区所有权与释放</strong><small>正文</small></summary>
 <p class="chapter-points">调用者的借用与返回别名 · 跨分支交接每个分配的释放责任 · 循环携带新旧缓冲区时谁还持有它 · 分开 One-Shot 与所有权驱动的释放流程 · 由最后一次访问追到真正释放或交还的地方</p>
 
@@ -2970,7 +2970,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-mlir-43" class="outline-chapter" data-keys="">
+<details id="chapter-mlir-43" class="outline-chapter" data-keys="llvm翻译">
 <summary><span>43</span><strong>从 LLVM 方言到 LLVM IR</strong><small>正文</small></summary>
 <p class="chapter-points">块参数与 PHI、指针与地址计算 · DataLayout、索引位宽和描述符字段 · 复算一次带步长访问 · 操作转换与翻译注册的不同职责 · 从残留方言定位失败</p>
 
@@ -3026,7 +3026,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-mlir-47" class="outline-chapter" data-keys="tilinginterface">
+<details id="chapter-mlir-47" class="outline-chapter" data-keys="tilinginterface、分块融合">
 <summary><span>47</span><strong>分块与融合的实现</strong><small>正文</small></summary>
 <p class="chapter-points">从结果位置回到迭代域，用 TilingInterface 接入自定义操作 · 构造切片、局部计算、结果和回写 · 对照逐元素内联与生产者融合 · 接口拒绝步长 2 时检查缺少的能力 · 增加外部结果后重新计算复用、工作和存储</p>
 
@@ -3074,7 +3074,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 - 正文　[把一次分块实现为 Transform 扩展操作](../../book/courses/mlir/scheduling/extension.md)
 - 正文　[变换操作的句柄效果与三种执行结果](../../book/courses/mlir/scheduling/effects.md)
 - 正文　[序列中的失败传播与 alternatives 的作用域](../../book/courses/mlir/scheduling/alternatives.md)
-- 正文　[从一次静态复制到四次运行时调用](../../book/courses/mlir/scheduling/costs.md)
+- 正文　[分块循环如何把一处复制放大为四次 memrefCopy 调用](../../book/courses/mlir/scheduling/costs.md)
 - 正文　[同一调用者下比较直接 Pass、调度脚本与融合](../../book/courses/mlir/scheduling/compare.md)
 - 正文　[独立实践　为多出口程序设计一项有条件的调度](../../book/courses/mlir/scheduling/practice.md)
 
@@ -3111,7 +3111,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-mlir-53" class="outline-chapter" data-keys="向量降低">
+<details id="chapter-mlir-53" class="outline-chapter" data-keys="向量降低、向量化">
 <summary><span>53</span><strong>从向量 IR 到机器指令的归因</strong><small>正文</small></summary>
 <p class="chapter-points">从同一标量程序定位自动向量化 · 比较两种显式路径与目标特性 · 区分生成的循环与可执行路径 · 用错位、保护页和同入口测量核对目标选择</p>
 
@@ -3119,7 +3119,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 - 正文　[LLVM 循环向量化的运行时检查与余数](../../book/courses/mlir/vectors/automatic.md)
 - 正文　[掩码访存在两种 x86 目标上的指令选择](../../book/courses/mlir/vectors/machine.md)
 - 正文　[尾部的动态路径、哨兵与保护页](../../book/courses/mlir/vectors/bounds.md)
-- 正文　[同一计算的四组实测与性能归因](../../book/courses/mlir/vectors/measure.md)
+- 正文　[逐点计算的四种实现与向量化性能归因](../../book/courses/mlir/vectors/measure.md)
 - 正文　[独立实践　为相邻元素计算选择向量化方案](../../book/courses/mlir/vectors/practice.md)
 
 参阅　[调度选择与性能解释](../../notes/compile/mlir/compiler/optimization/performance.md)
@@ -3141,7 +3141,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-mlir-55" class="outline-chapter" data-keys="">
+<details id="chapter-mlir-55" class="outline-chapter" data-keys="bank冲突">
 <summary><span>55</span><strong>设备存储与数据搬运</strong><small>正文</small></summary>
 <p class="chapter-points">从转置访问推导线程与数据映射 · 内存空间、实际分配和拷贝 · 全局、组内与线程私有存储的寿命 · 标出每个共享槽的写者、填充值与读者</p>
 
@@ -3174,7 +3174,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 - 正文　[NVVM 目标属性、设备序列化与 PTX 镜像](../../book/courses/mlir/device/image.md)
 - 正文　[从 memref 形参到启动参数指针数组](../../book/courses/mlir/device/parameters.md)
 - 正文　[宿主目标文件的链接与 CUDA 驱动调用](../../book/courses/mlir/device/runtime.md)
-- 正文　[用启动参数干预追踪末项的来源](../../book/courses/mlir/device/probe.md)
+- 正文　[改变启动参数，验证 GPU 核函数的边界处理](../../book/courses/mlir/device/probe.md)
 
 参阅　[Host 与 Device 编译及启动](../../notes/compile/mlir/compiler/targets/host_device.md)
 
@@ -3188,7 +3188,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 - 正文　[矩阵块的容量约束与 K 维分段](../../book/courses/mlir/device/capacity.md)
 - 正文　[矩阵流水的就绪事件与缓冲区归还](../../book/courses/mlir/device/flags.md)
 - 正文　[从 HIVM 矩阵操作到库调用与目标约束](../../book/courses/mlir/device/contracts.md)
-- 正文　[独立实践　改变帧边界后的设备程序交付](../../book/courses/mlir/device/practice.md)
+- 正文　[专题实践　变长记录的分帧、补位与设备交付](../../book/courses/mlir/device/practice.md)
 
 参阅　[NPU 表示与执行约束](../../notes/compile/mlir/compiler/targets/npu_constraints.md) · [参数存储、类型身份与接口消费](../../notes/compile/mlir/compiler/ir_definition/storage_interfaces.md)
 
@@ -3196,8 +3196,8 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <p id="topic-mlir-11" class="outline-topic"><span>开发调试与交付工具</span><a href="#course-mlir">回到课首 ↑</a></p>
 
-<details id="chapter-mlir-59" class="outline-chapter" data-keys="">
-<summary><span>59</span><strong>从失败管线回到源码</strong><small>正文</small></summary>
+<details id="chapter-mlir-59" class="outline-chapter" data-keys="误编译">
+<summary><span>59</span><strong>误编译的复现、源码定位与回归测试</strong><small>正文</small></summary>
 <p class="chapter-points">区分诊断、崩溃、错算和性能回退 · 从逐 Pass 转储构造最小复现与缩减判据 · 回查注册、生成定义与实现 · 验收一项修复确实消除了原故障</p>
 
 - 正文　[编译成功，返回值为什么变了](../../book/courses/mlir/tools/failure.md)
@@ -3266,7 +3266,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-mlir-64" class="outline-chapter" data-keys="">
+<details id="chapter-mlir-64" class="outline-chapter" data-keys="量化">
 <summary><span>64</span><strong>量化类型与整数实现</strong><small>正文</small></summary>
 <p class="chapter-points">还原存储整数、表达值、尺度、零点与量化轴 · 对照类型、属性和显式操作 · 在重标度边界检验舍入与饱和 · 分清仅有类型转换和已经实现整数计算的产物</p>
 
@@ -3298,7 +3298,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <p id="topic-mlir-13" class="outline-topic"><span>领域表示与研究方法</span><a href="#course-mlir">回到课首 ↑</a></p>
 
-<details id="chapter-mlir-66" class="outline-chapter" data-keys="mlir 编译器走读、表示选择">
+<details id="chapter-mlir-66" class="outline-chapter" data-keys="mlir 编译器走读、表示选择、warp">
 <summary><span>66</span><strong>领域方言的设计与通用编译基础设施</strong><small>正文</small></summary>
 <p class="chapter-points">为带区域的同一计算比较专用循环树与可扩展操作 · 逐一接入控制、效果和分块接口 · 变更使用者时哪些证明或实现需要重写 · 沿真实 Triton 编译追踪通用与专用变换，再换一个系统检验解释 · 从一条对齐承诺追到运行时分派</p>
 
@@ -3325,8 +3325,8 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-mlir-68" class="outline-chapter" data-keys="">
-<summary><span>68</span><strong>在何处失去了一次优化机会</strong><small>正文</small></summary>
+<details id="chapter-mlir-68" class="outline-chapter" data-keys="漏优化">
+<summary><span>68</span><strong>漏优化的定位、消融实验与代价测量</strong><small>正文</small></summary>
 <p class="chapter-points">复现一个早降与保留结构的差异 · 用独立使用者、未知操作和反向依赖拆出拒绝原因 · 联合消融规则与表示 · 固定相同的转置语义和目标，改变布局策略 · 改变 IR 规模和编辑范围，测量编译时间、峰值内存与重算量 · 分开报告可证范围、编译代价与实际交付</p>
 
 - 正文　[用联合消融定位一次比较消除](../../book/courses/mlir/research/ablation.md)
@@ -3339,11 +3339,11 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-mlir-69" class="outline-chapter" data-keys="动态窗口">
-<summary><span>69</span><strong>独立设计一种可扩展的编译路径</strong><small>正文</small></summary>
+<details id="chapter-mlir-69" class="outline-chapter" data-keys="动态窗口、可扩展的编译路径">
+<summary><span>69</span><strong>独立设计　音频窗口的编译路径与接口扩展</strong><small>正文</small></summary>
 <p class="chapter-points">从两类窗口调用者定义接口 · 选择现有操作或新语义，保留能观察错误的参照 · 给出一个此前没见过的使用者，报告扩展涉及哪些组件 · 向外部调用者交付可运行结果与拒绝条件 · 开放设计题</p>
 
-- 正文　[独立设计　让音频窗口支持两种调用者](../../book/courses/mlir/research/windows.md)
+- 正文　[独立设计　音频窗口的编译路径与接口扩展](../../book/courses/mlir/research/windows.md)
 
 </details>
 
@@ -3363,8 +3363,8 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-mlir-71" class="outline-chapter" data-keys="">
-<summary><span>71</span><strong>矩阵乘法从计算块到机器</strong><small>正文</small></summary>
+<details id="chapter-mlir-71" class="outline-chapter" data-keys="矩阵乘法">
+<summary><span>71</span><strong>矩阵乘加的分块、微内核与指令选择</strong><small>正文</small></summary>
 <p class="chapter-points">从非零初值和 K 余块检查归约 · 比较两份分块或展开调度 · 跟踪累加器和操作数到目标代码 · 分离非整除尺寸、输入布局与指令选择对结果和成本的影响</p>
 
 - 正文　[矩阵乘加的非零初值与 K 余块](../../book/courses/mlir/kernels/panel.md)
@@ -6626,7 +6626,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 
 </details>
 
-<details id="chapter-computer-architecture-3" class="outline-chapter" data-keys="加法器">
+<details id="chapter-computer-architecture-3" class="outline-chapter" data-keys="加法器、超前进位加法器、先行进位">
 <summary><span>3</span><strong>加法器与整数运算单元</strong><small>正文</small></summary>
 <p class="chapter-points"><b>从一位到一个字</b>　半加与全加 · 生成、传递与进位递推 · 分组前瞻的深度和代价</p>
 <p class="chapter-points"><b>加减与比较</b>　用同一个加法器做减法 · 进位、借位和有符号溢出 · 有符号比较为什么不能只取差的最高位</p>
@@ -6639,7 +6639,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 
 </details>
 
-<details id="chapter-computer-architecture-4" class="outline-chapter" data-keys="浮点加法">
+<details id="chapter-computer-architecture-4" class="outline-chapter" data-keys="浮点加法、非规格化数">
 <summary><span>4</span><strong>浮点数据通路</strong><small>正文</small></summary>
 <p class="chapter-points"><b>表示与间距</b>　符号、指数、有效数 · 正规数与次正规数的衔接 · 有符号零、无穷和 NaN</p>
 <p class="chapter-points"><b>浮点加法的硬件步骤</b>　对阶与相消 · 规格化 · 保护位、舍入位、粘滞位与舍入到最近偶数</p>
@@ -6652,7 +6652,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 
 </details>
 
-<details id="chapter-computer-architecture-5" class="outline-chapter" data-keys="时序电路、关键路径">
+<details id="chapter-computer-architecture-5" class="outline-chapter" data-keys="时序电路、关键路径、时钟偏斜">
 <summary><span>5</span><strong>寄存器、时钟与状态机</strong><small>正文</small></summary>
 <p class="chapter-points"><b>从反馈到状态</b>　锁存器、边沿触发和寄存器使能 · 读懂时钟沿前后的两份状态</p>
 <p class="chapter-points"><b>寄存器堆与存储阵列</b>　译码、选行和读写口 · 同拍读写约定 · 组合读和同步读</p>
@@ -6665,7 +6665,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 - 正文　[建立时间、保持时间与时钟周期](../../book/courses/computer-architecture/circuits/clock.md)
 - 正文　[多拍乘法器的状态、不变量与握手](../../book/courses/computer-architecture/circuits/multiply.md)
 - 正文　[从 RTL 波形核对两次连续乘法](../../book/courses/computer-architecture/circuits/trace.md)
-- 阶段实践一　[改变乘法器的工作节奏](../../book/courses/computer-architecture/circuits/practice.md)
+- 阶段实践一　[改进乘法器的单次延迟或整批吞吐率](../../book/courses/computer-architecture/circuits/practice.md)
 
 </details>
 
@@ -6697,16 +6697,16 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 
 </details>
 
-<details id="chapter-computer-architecture-8" class="outline-chapter" data-keys="">
+<details id="chapter-computer-architecture-8" class="outline-chapter" data-keys="受检加法">
 <summary><span>8</span><strong>函数调用与二进制接口</strong><small>正文</small></summary>
-<p class="chapter-points"><b>链接地址的生存期</b>　直接调用、间接跳转与返回 · 第二次调用覆盖了什么</p>
+<p class="chapter-points"><b>调用指令与返回地址的保存</b>　直接调用、间接跳转与返回 · 第二次调用覆盖了什么</p>
 <p class="chapter-points"><b>调用约定与栈帧</b>　参数、局部值和保存责任 · 栈对齐 · 在嵌套调用中追踪旧返回地址和活跃值</p>
-<p class="chapter-points"><b>选读　跨目标的函数结果</b>　同一份受检整数加法 · 机器回绕与语言错误 · 寄存器约定和运行环境分别决定什么</p>
+<p class="chapter-points"><b>选读　两种指令集的溢出处理</b>　同一份受检整数加法 · 机器回绕与语言错误 · 寄存器约定和运行环境分别决定什么</p>
 
 - 正文　[调用与返回的两条地址通路](../../book/courses/computer-architecture/machine/links.md)
 - 正文　[栈帧与跨调用活跃值](../../book/courses/computer-architecture/machine/frame.md)
 - 正文　[二进制接口与寄存器的保存责任](../../book/courses/computer-architecture/machine/abi.md)
-- 正文　[选读　同一份受检加法的两种目标代码](../../book/courses/computer-architecture/machine/checked.md)
+- 正文　[选读　RV32I 与 x86-64 怎样实现受检加法](../../book/courses/computer-architecture/machine/checked.md)
 
 </details>
 
@@ -6735,16 +6735,16 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 - 正文　[一次存储在哪个时钟沿生效](../../book/courses/computer-architecture/machine/store.md)
 - 正文　[从 RTL 波形辨认一次加载](../../book/courses/computer-architecture/machine/rtl.md)
 - 正文　[按提交次序核对不同的处理器](../../book/courses/computer-architecture/machine/compare.md)
-- 正文　[从指令数、每条指令的周期数到执行时间](../../book/courses/computer-architecture/machine/cycles.md)
-- 阶段实践二　[用自写程序检验两台处理器](../../book/courses/computer-architecture/machine/practice.md)
+- 正文　[指令数、CPI 与处理器执行时间](../../book/courses/computer-architecture/machine/cycles.md)
+- 阶段实践二　[用自写程序对照单周期机与多周期机](../../book/courses/computer-architecture/machine/practice.md)
 
 </details>
 
 <p id="topic-computer-architecture-3" class="outline-topic"><span>流水执行与程序顺序</span><a href="#course-computer-architecture">回到课首 ↑</a></p>
 
-<details id="chapter-computer-architecture-11" class="outline-chapter" data-keys="五级流水线">
+<details id="chapter-computer-architecture-11" class="outline-chapter" data-keys="五级流水线、流水线加速比">
 <summary><span>11</span><strong>流水分级与运行时间</strong><small>正文</small></summary>
-<p class="chapter-points"><b>切开一条长路径</b>　五级的边界 · 级间寄存器到底要传哪些信息 · 有效位与空操作</p>
+<p class="chapter-points"><b>五级流水的分界与级间寄存器</b>　组合逻辑的拆分 · 数据和控制信号的逐级传递 · 有效位与空操作</p>
 <p class="chapter-points"><b>一串独立指令</b>　填充、稳态和排空 · 首条延迟与启动间隔 · 有限长度的周期数</p>
 <p class="chapter-points"><b>重新分级</b>　不平衡的阶段与寄存器开销 · 比较单周期、多周期和流水的运行时间</p>
 
@@ -6755,11 +6755,11 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 
 </details>
 
-<details id="chapter-computer-architecture-12" class="outline-chapter" data-keys="数据冒险">
+<details id="chapter-computer-architecture-12" class="outline-chapter" data-keys="数据冒险、加载使用冒险、数据前递">
 <summary><span>12</span><strong>操作数就绪与数据冒险</strong><small>正文</small></summary>
 <p class="chapter-points"><b>先找最近一次定义</b>　双写同一寄存器 · 真依赖与名称复用 · 无效字段和零寄存器</p>
 <p class="chapter-points"><b>由使用时刻推导旁路</b>　算术结果、加载结果与分支比较 · 写存储的地址和数据可在不同级使用</p>
-<p class="chapter-points"><b>加载后继</b>　冻结前级与插入气泡 · 停顿期间旧写回离开流水</p>
+<p class="chapter-points"><b>加载使用冒险与气泡插入</b>　冻结取指和译码，让加载继续前进 · 停顿期间旧写回离开流水</p>
 <p class="chapter-points"><b>指令次序与发射时间</b>　调动第二次加载的前提 · 从各操作数的最早就绪时刻推出两份时间表</p>
 
 - 正文　[寄存器依赖与最近一次有效写入](../../book/courses/computer-architecture/pipeline/definitions.md)
@@ -6770,7 +6770,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 
 </details>
 
-<details id="chapter-computer-architecture-13" class="outline-chapter" data-keys="控制冒险">
+<details id="chapter-computer-architecture-13" class="outline-chapter" data-keys="控制冒险、分支代价">
 <summary><span>13</span><strong>控制冒险和错误路径</strong><small>正文</small></summary>
 <p class="chapter-points"><b>下一条指令何时确定</b>　顺序取指与等待判定 · 分支方向、目标和重定向代价</p>
 <p class="chapter-points"><b>冲刷与取消</b>　有效位怎样挡住错误写 · 错误路径取到结束标记或故障 · 从目标重新填充</p>
@@ -6796,11 +6796,11 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 
 </details>
 
-<details id="chapter-computer-architecture-15" class="outline-chapter" data-keys="精确异常">
+<details id="chapter-computer-architecture-15" class="outline-chapter" data-keys="精确异常、按序提交">
 <summary><span>15</span><strong>提交顺序与精确异常</strong><small>正文</small></summary>
 <p class="chapter-points"><b>架构前缀</b>　从逐拍记录恢复每条指令的更新 · 取指地址与架构下一 PC · 动态编号与提交序号</p>
 <p class="chapter-points"><b>故障现场</b>　老指令完成、出错指令不写、年轻指令取消 · 跳转未对齐与目标取指失败</p>
-<p class="chapter-points"><b>机器之间的对应</b>　用一次状态更新作归纳 · 最终数组会漏掉哪些错误 · 进展的外部条件 · 指令重排的异常边界</p>
+<p class="chapter-points"><b>流水线与顺序机的对应及进展条件</b>　用一次状态更新作归纳 · 最终数组会漏掉哪些错误 · 进展的外部条件 · 指令重排的异常边界</p>
 
 - 正文　[从提交记录恢复程序状态](../../book/courses/computer-architecture/pipeline/prefix.md)
 - 正文　[精确异常与故障指令的归属](../../book/courses/computer-architecture/pipeline/fault.md)

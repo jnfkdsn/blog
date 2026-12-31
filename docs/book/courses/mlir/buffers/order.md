@@ -39,7 +39,7 @@ A 需要原始 X 中的四个数，B 只需要 X 的形状。假定输入按行�
 
 [访问次序选项](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Dialect/Bufferization/Transforms/OneShotAnalysis.cpp#L1134-L1175)只改变分析先考虑谁。执行时两版仍先做加一，再做填充。在两份诊断中，冲突的写都是 `fill`，读都是对 A 的返回。被标 `false` 的使用却换了位置。冲突标记指出哪些事件不允许共用，它没有规定必须牺牲哪一边。
 
-## 这两份实现真的相同吗
+## 输出相同，工作空间内容不同，仍然等价吗 {#这两份实现真的相同吗}
 
 [实调结果](../../../../../examples/mlir/tensor-compiler/buffers/results/choices.txt)中，A、B 分别完全相同，传入的工作空间却在一版留下 `[3,5,7,9]`，另一版留下四个 20。两种实现符合本节的调用约定。若调用者要求 X 保持原样，这两种方案都不可交付。若要求 X 最后必须装着 A，也不能靠“这次正好采用正向分析”来实现接口。
 

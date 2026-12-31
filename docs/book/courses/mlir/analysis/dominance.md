@@ -1,7 +1,7 @@
 ---
 title: 支配关系与 SSA 值的可用位置
 description: 从一个分支合流点读出 dominates 和 properlyDominates 的差别，再检查嵌套区域。
-keywords: DominanceInfo、支配、严格支配、SSACFG、Graph Region、IsolatedFromAbove
+keywords: DominanceInfo、支配、严格支配、SSACFG、Graph Region、IsolatedFromAbove、支配性
 updated: 2026-12-27
 pageClass: compact-tables mlir-analysis
 ---

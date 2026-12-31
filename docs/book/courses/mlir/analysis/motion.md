@@ -1,7 +1,7 @@
 ---
 title: 循环不变量外提怎样改变执行次数
 description: 跟随 LICM 的工作队列，逐项核查操作数、可推测性和可观察的调用次数。
-keywords: 循环不变代码外提、LICM、LoopLikeOpInterface、moveLoopInvariantCode、循环不变量外提、可推测执行
+keywords: 循环不变代码外提、LICM、LoopLikeOpInterface、moveLoopInvariantCode、循环不变量外提、可推测执行、循环不变式外提
 updated: 2026-12-27
 pageClass: compact-tables mlir-analysis
 ---

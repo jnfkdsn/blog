@@ -8,7 +8,9 @@ description: 用同一份机器字比较多周期与五级流水，追踪一次�
 
 [下载教学处理器实验包](https://jnfkdsn.github.io/blog/examples/labs/processor.zip) · [前一阶段的映像与工具](./MACHINE.md) · [第 11 章](https://jnfkdsn.github.io/blog/book/courses/computer-architecture/pipeline/overlap.html) · [独立实践](https://jnfkdsn.github.io/blog/book/courses/computer-architecture/pipeline/practice.html)
 
-## 先让同一个程序跑两遍
+<a id="先让同一个程序跑两遍"></a>
+
+## 用同一份求和程序对照多周期机与五级流水机
 
 解压整包，在有 `examples` 的目录下开始。所有现成程序只需 Python 3.10+ 标准库。下面的源码链接便于查阅，单独下载一个文件无法运行整机。
 
@@ -34,7 +36,9 @@ x5=0/RF x6=3/W3  #2 1008->100c x6=00000003 R[2000]=00000003
 
 默认取指口独立，W 写内存时 M 不发新访问。`--one-port` 还让数据侧优先于取指。三个时刻都从 F 首次持有入口地址的第 1 拍开始计。最后提交以前的拍数可与[提交空拍图](https://jnfkdsn.github.io/blog/book/courses/computer-architecture/pipeline/account.html)对读。这个实现是 Python 逐拍模型，前一阶段的 SystemVerilog 实现仍是多周期核。两者都没有给出芯片时钟频率。
 
-## 一行里有几个不同的编号
+<a id="一行里有几个不同的编号"></a>
+
+## 怎样读逐拍记录中的拍号、动态指令编号和 PC
 
 [`pipeline.py`](./pipeline.py) 把沿前五个位置、当拍计算和沿上事件并排打印。令 `--json` 指向一个尚不存在的文件，可以保留未被 `--window` 裁剪的记录。
 
@@ -64,7 +68,9 @@ python3 pipeline.py clash --wait 1 2 --fail 0 0x2000 --window 5 9
 
 只改变事务 0 在地址 `2000` 的回应。第 8 拍端口返回失败，3 号分支和两条年轻存储同时被取消。第 9 拍 W 报告 `1004 response`。在这一条命令后，终端退出码为 1，表示模拟的程序出错。正常结束为 0。`--limit` 用完观察拍数返回 2，参数错误也返回 2，二者有不同提示。与参考或内部约束不符则返回 3，并指出首次检出的拍号和各级身份。
 
-## 同一笔读失败，两次现场
+<a id="同一笔读失败-两次现场"></a>
+
+## 提前加载后，同一次读失败保留了哪些提交
 
 [原顺序](./images/pair.s)和[提前加载](./images/early.s)各有 6 条指令。先运行前两行比较正常执行。末两行分别单独运行，预期都以故障结束。
 

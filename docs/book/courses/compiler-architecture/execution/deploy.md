@@ -1,7 +1,7 @@
 ---
 title: 用独立进程检验装载与调用
 description: 从共享库的动态符号和依赖追到一次真实调用，分辨打开、解析、绑定和交付四种证据。
-keywords: 独立部署、Linux、共享库、动态链接、dlopen、dlsym、运行时依赖
+keywords: 独立部署、Linux、共享库、动态链接、dlopen、dlsym、运行时依赖、独立装载
 updated: 2026-12-30
 pageClass: compact-tables
 ---
@@ -24,7 +24,7 @@ deploy/
 
 再用 `nm -D --defined-only pair.so` 查动态导出，能读到 `pair_v1`。内核 `dot` 和 `post` 没有作为公共符号导出。把内核留在库内，让装载者只依赖一次完整调用的接口，日后就可以在允许的条件下更换内部划分。
 
-## 分开制造两种失败
+## 分别触发动态库装载失败和入口符号查找失败 {#分开制造两种失败}
 
 [客户端](../../../../../examples/compiler-architecture/execution/client.c)用 [dlopen](https://man7.org/linux/man-pages/man3/dlopen.3.html) 打开文件。`RTLD_NOW` 要求在这次装载返回前处理所需的未定义符号。应用自己接下来要查的那个名字，仍要显式请求。
 

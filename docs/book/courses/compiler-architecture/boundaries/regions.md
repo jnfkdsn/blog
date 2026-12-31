@@ -1,7 +1,7 @@
 ---
 title: 逐算子执行、图捕获与编译区域
 description: 把源代码、交给后端的图和实际调用画在三层，判断各自能够说明什么。
-keywords: 即时执行、eager、图分段、整图编译、捕获、算子融合
+keywords: 即时执行、eager、图分段、整图编译、捕获、算子融合、图捕获
 updated: 2026-12-29
 pageClass: compact-tables
 ---

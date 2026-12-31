@@ -10,7 +10,7 @@ pageClass: compact-tables mlir-rewrite
 
 给 `RemoveZero` 写一项回归测试，输入是 `@twice`，最后用 FileCheck 验证 `x+x`。假设模式失效了，这项测试一定会报错吗？
 
-## 只改变一个开关
+## 启用折叠后，加零模式少命中几次 {#只改变一个开关}
 
 [模式工具](../../../../../examples/mlir/scalar-compiler/src/pattern.cpp)从同一份模板生成了几个 Pass。这里比较其中两个。它们都只装入 `RemoveZero`，都关掉常量合并和区域简化。`course-pattern` 关闭折叠，`course-fold` 则允许它。两次都保留驱动的平凡死操作清理。
 
@@ -66,7 +66,7 @@ done
 | 先规范化，再运行自定义模式 | 1 | 0 |
 | 先运行自定义模式，再规范化 | 4 | 1 |
 
-## 在工作表里找缺少的那一次
+## 加零操作为什么在模式匹配前就消失了 {#在工作表里找缺少的那一次}
 
 [贪心驱动的内层循环](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Transforms/Utils/GreedyPatternRewriteDriver.cpp#L436-L615)取出一个操作，先看能否直接删掉，再在允许时尝试折叠，随后才把仍待处理的根交给模式匹配。第二行中，加零在轮到模式之前已经折叠成形参。第三行中，等自定义 Pass 拿到函数时，连那条加法都已经不存在。
 

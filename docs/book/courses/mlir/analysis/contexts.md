@@ -1,7 +1,7 @@
 ---
-title: 同一个被调函数为什么会混入另一次调用的事实
+title: 上下文不敏感分析为何会混合不同调用点的信息
 description: 为恒等函数加一个调用者，沿着共用形参与返回格找出精度损失的位置。
-keywords: 上下文不敏感、上下文敏感、实参合流、函数摘要、过程间分析
+keywords: 上下文不敏感、上下文敏感、实参合流、函数摘要、过程间分析、上下文敏感性、调用摘要
 updated: 2026-12-27
 pageClass: compact-tables mlir-analysis
 ---
@@ -10,7 +10,9 @@ pageClass: compact-tables mlir-analysis
 import CallMerge from './CallMerge.vue'
 </script>
 
-# 同一个被调函数为什么会混入另一次调用的事实
+# 上下文不敏感分析为何会混合不同调用点的信息
+
+<span id="同一个被调函数为什么会混入另一次调用的事实"></span>
 
 `@inner` 里有一条限幅。即使合流弄丢了一些输入信息，它仍能把范围重新限制住。把函数换成最简单的恒等函数，反倒更容易看清调用分析的精度。
 
@@ -33,7 +35,7 @@ return %bit : i32
 
 <CallMerge />
 
-## 第一个丢失区别的位置
+## 不同调用点的信息在哪里合流 {#第一个丢失区别的位置}
 
 先只保留 `@small`。`@id` 私有，已知的实参只有 20，格状态为 $B$。第零个返回操作数就是形参 `%v`，所以调用结果也是 $B$。[实际对照](../../../../../examples/mlir/scalar-compiler/analysis/results/scope-of-call.txt)里删掉最后一个函数后，`small` 一行出现 `proved`。
 
@@ -41,7 +43,7 @@ return %bit : i32
 
 如果把 `@id` 改成对外公开，即使当前文件里仍只有一个调用点，分析也得考虑外部调用者。本版本的[初始化](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Analysis/DataFlow/DeadCodeAnalysis.cpp#L136-L185)会为公开符号登记未知来源。只枚举文件里的直接调用，覆盖不了这个接口的所有合法用法。
 
-## 比为每个调用点复制一份分析更便宜的办法
+## 用函数摘要保留不同调用点的输入差异 {#比为每个调用点复制一份分析更便宜的办法}
 
 恒等函数可以用一个很短的摘要表示。设 $X$ 是某次调用传入的抽象值，它的输出就是
 

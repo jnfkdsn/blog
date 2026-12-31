@@ -25,7 +25,7 @@ pageClass: compact-tables mlir-buffers
 
 表中只数相应函数体的 `memref.alloc` 和 `memref.copy`。最后一行就是[第 39 章改变偏置输入输出关系](./copies.md)的版本。[实调](../../../../../examples/mlir/tensor-compiler/buffers/results/variants.txt)还检查了可写版本中 D 的一个位置。两次都得到 Z 的元素 19，传入的 D 却分别留下 19 和 15。只读版本调用后这里应当仍是 10。比较变换代价以前，先写清允许观察哪一种行为。
 
-## 同一条边，另一端是谁
+## 调用者怎样释放被调函数返回的两个缓冲区 {#同一条边-另一端是谁}
 
 在[`@probe`](../../../../../examples/mlir/tensor-compiler/buffers/results/owned.mlir) 中，四个输入都取自全局常量。调用只读版 `@both` 后，本函数读两个结果各一格，返回它们的和。这里终于可以看到两块结果的终点。
 

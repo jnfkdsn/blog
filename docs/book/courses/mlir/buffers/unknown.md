@@ -23,7 +23,7 @@ runs/buffer-opt --no-model inputs/add.mlir \
 
 这与[驱动](../../../../../examples/mlir/tensor-compiler/buffers/model.cpp)中另外两项注册有关。`registry.insert` 让工具认识所需方言，扩展回调把模型挂到操作上。模型还会引入原始程序里没出现过的 `scf.for`。本驱动在加载 My 方言的扩展时预先加载 SCF，并注册 SCF 自己的缓冲化模型。编写常规 Pass 时应在 `getDependentDialects` 中声明会产生的方言。仅把方言名字放进注册表，并不保证它已在改写开始前加载。
 
-## 接受暂时的边界
+## 允许未知操作时，张量与缓冲区在哪里转换 {#接受暂时的边界}
 
 给上面的参数串追加 `allow-unknown-ops`。在本版[部分转换结果](../../../../../examples/mlir/tensor-compiler/buffers/results/unknown.mlir)中，`@step` 大致变成
 

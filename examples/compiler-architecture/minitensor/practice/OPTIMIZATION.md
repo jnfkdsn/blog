@@ -1,10 +1,12 @@
 ---
-title: 独立实践 · 为共享计算图增加优化选择
+title: MiniTensor 独立实践 · 为共享计算图增加优化选择
 description: 在不改变原程序行为的条件下，扩展一种候选或选择策略，追踪它从匹配到执行的全过程。
 outline: [2, 3]
 ---
 
-# 独立实践 · 为共享计算图增加优化选择
+# MiniTensor 独立实践 · 为共享计算图增加优化选择
+
+<span id="独立实践-·-为共享计算图增加优化选择"></span>
 
 [工程手册](../OPTIMIZATION.md) · [下载 MiniTensor](https://jnfkdsn.github.io/blog/examples/labs/minitensor.zip)
 

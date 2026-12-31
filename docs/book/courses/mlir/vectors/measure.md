@@ -1,7 +1,7 @@
 ---
-title: 同一计算的四组实测与性能归因
+title: 逐点计算的四种实现与向量化性能归因
 description: 用完整轮次比较小输入、整块、尾部和大工作集，判断实测能支持哪些原因。
-keywords: 微基准、benchmark、性能建模、测量、缓存、算术强度、消融、计时
+keywords: 微基准、benchmark、性能建模、测量、缓存、算术强度、消融、计时、向量化
 updated: 2026-12-28
 pageClass: compact-tables mlir-vectors
 ---
@@ -10,7 +10,9 @@ pageClass: compact-tables mlir-vectors
 import Samples from './Samples.vue'
 </script>
 
-# 同一计算的四组实测与性能归因
+# 逐点计算的四种实现与向量化性能归因
+
+<span id="同一计算的四组实测与性能归因"></span>
 
 现在可以先做一个预测。给 65 536 个数，这个长度同时是 4 和 8 的倍数。auto、masked 和 split 都能用四路算术，全程没有残缺的块。若决定时间的只有算术指令一次能处理几项，三者应当相近。
 
@@ -34,7 +36,7 @@ import Samples from './Samples.vue'
 
 单位为纳秒每次调用，表中取近似值。[完整统计](../../../../../examples/mlir/tensor-compiler/vectors/timings.txt)还保留了最小值、最大值和长度 1 024 的一组。
 
-## 用整除长度排除一种解释
+## 输入恰好分成完整向量块，为什么仍有性能差距 {#用整除长度排除一种解释}
 
 在 65 536 项时，masked 用时约为 auto 的 7.9 倍，比标量版也长。**即使完全没有尾项，这个差距依然存在。** 因而“最后一块只用到一部分通道”解释不了主要现象。
 

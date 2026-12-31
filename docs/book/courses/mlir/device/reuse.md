@@ -1,7 +1,7 @@
 ---
 title: 循环流水中缓冲槽的最后读取与复用
 description: 从三行数据第一次复用同一缓冲区推导双缓冲的依赖，再比较单槽与三槽需要的空间和等待。
-keywords: 软件流水、双缓冲、流水级数、循环携带依赖、最后读取、反依赖
+keywords: 软件流水、双缓冲、流水级数、循环携带依赖、最后读取、反依赖、异步流水
 updated: 2026-12-28
 pageClass: compact-tables mlir-device
 ---

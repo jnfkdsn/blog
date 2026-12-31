@@ -48,7 +48,7 @@ import BroadcastMap from './BroadcastMap.vue'
 
 可以在[逐元素转换代码](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Conversion/TosaToLinalg/TosaToLinalg.cpp#L873-L969)中找到这几项决定。确定目标形状、准备输入、构造访问映射和填充标量区，在这个实现里是可以分别追踪的工作。
 
-## 下一个算法只需要其中一部分信息
+## 分块计算需要读取输入的哪些位置 {#下一个算法只需要其中一部分信息}
 
 假设下游要一次生成第 1、2 列的两行结果。迭代块为 $D=\{0,1\}\times\{1,2\}$。第二张映射 $f$ 决定 B 的需求集合
 

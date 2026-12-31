@@ -1,7 +1,7 @@
 ---
 title: 声明式装配格式与手写解析打印
 description: 把一个未解析的 SSA 名还原成输入边，再检查两条打印路径能否往返。
-keywords: assemblyFormat、hasCustomAssemblyFormat、OpAsmParser、OpAsmPrinter、resolveOperand、往返
+keywords: assemblyFormat、hasCustomAssemblyFormat、OpAsmParser、OpAsmPrinter、resolveOperand、往返、自定义语法
 updated: 2026-12-27
 pageClass: compact-tables mlir-dialect
 ---

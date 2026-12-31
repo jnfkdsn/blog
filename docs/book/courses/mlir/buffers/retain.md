@@ -1,7 +1,7 @@
 ---
 title: bufferization.dealloc 怎样保留仍在使用的分配
 description: 推导候选缓冲、所有权条件和保留列表如何共同决定释放与责任交接。
-keywords: retain、bufferization.dealloc、运行时别名检查、活跃性
+keywords: retain、bufferization.dealloc、运行时别名检查、活跃性、内存释放
 updated: 2026-12-28
 pageClass: compact-tables mlir-buffers
 ---
@@ -23,7 +23,7 @@ import Retain from './Retain.vue'
 
 按[操作定义](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir/Dialect/Bufferization/IR/BufferizationOps.td#L567-L600)，`a` 和 `b` 是候选的基底，两个 `i1` 条件分别表示当前块是否负责它们。`retain` 列出仍要保留的视图。返回值 `next` 也是 `i1`，告诉后续代码本次操作为 `r` 传出了怎样的责任。
 
-## 交给后继什么责任
+## 后继块保留的视图怎样影响释放责任 {#交给后继什么责任}
 
 先让 a 与 b 来自两次不同的分配。若 r 是 a 的子视图，a 所在的分配不能释放。若 `ownA` 为真，当前块的责任要沿着 r 继续传递。若 `ownA` 为假，r 仍可访问，但这里没有释放责任需要转交。
 

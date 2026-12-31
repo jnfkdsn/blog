@@ -1,12 +1,14 @@
 ---
-title: 未实现的转换与真实计算
+title: 临时类型转换何时能消去，何时需要实际运算
 description: 沿 unrealized_conversion_cast 查找活跃使用者，判别往返消解、推迟物化和缺失的表示转换。
 keywords: builtin.unrealized_conversion_cast、reconcile-unrealized-casts、buildMaterializations、残留 cast
 updated: 2026-12-27
 pageClass: compact-tables mlir-conversion
 ---
 
-# 未实现的转换与真实计算
+# 临时类型转换何时能消去，何时需要实际运算
+
+<span id="未实现的转换与真实计算"></span>
 
 把 `@both` 的命令再加上 `--course-bridge=defer`。保留旧定义时，原本该取整数的位置出现了这样一行。
 
@@ -16,7 +18,7 @@ pageClass: compact-tables mlir-conversion
 
 这条操作把两端暂时接成类型一致的 IR。它没有说明如何取整数。把类型换成描述符和指针，这个操作同样不会自行决定该取哪个字段。要判断能否消掉它，先看它的结果被谁使用。
 
-## 一个可以直接接回的往返
+## 消去首尾类型相同的往返转换 {#一个可以直接接回的往返}
 
 [`@cancel`](../../../../../examples/mlir/scalar-compiler/conversion/inputs/roundtrip.mlir) 有两条临时转换，中间没有读取或计算。
 

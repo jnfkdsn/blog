@@ -1,7 +1,7 @@
 ---
 title: 矩阵转置的线程映射与共享内存布局
 description: 由相邻线程的地址差推导分块转置，再解释多留一列怎样改变存储体冲突。
-keywords: 转置、线程布局、合并访存、共享内存、bank conflict、padding、数据布局
+keywords: 转置、线程布局、合并访存、共享内存、bank conflict、padding、数据布局、bank冲突
 updated: 2026-12-28
 pageClass: compact-tables mlir-device
 ---
@@ -42,7 +42,7 @@ $$
 
 边缘上两次条件也要交换。先写共享槽的条件是 $r_0+u<M$ 且 $c_0+v<N$。后读它的线程交换了 u、v，写出的条件是 $c_0+u<N$ 且 $r_0+v<M$。代入生产者坐标就能验证，每次有效读取一定有写者。这里无效槽可以不填，屏障仍让整组参加。回看分组交换，最后一个有效输出会消费一个超出输入的槽，那里的零就不能省。
 
-## 内部按列读的代价
+## 共享内存按列读取时的存储体冲突 {#内部按列读的代价}
 
 单独看 32 个线程沿 v 变化，假定它们属于同一个 warp，每项 f32 占一个 32 位字。采用[有 32 个存储体的共享内存模型](https://docs.nvidia.com/cuda/archive/12.4.1/cuda-c-best-practices-guide/index.html#shared-memory-in-matrix-multiplication-c-aat)。行距为 P 个字，忽略共同起点，读取 $S[v,u]$ 落到
 

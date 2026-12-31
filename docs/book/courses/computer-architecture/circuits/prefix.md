@@ -1,7 +1,7 @@
 ---
 title: 分组前瞻与并行前缀加法器
 description: 把一段位对进位的作用写成函数，利用复合的结合律同时求出每一位的进位。
-keywords: 超前进位、CLA、生成与传递、并行前缀、结合律
+keywords: 超前进位、CLA、生成与传递、并行前缀、结合律、超前进位加法器、先行进位
 updated: 2026-12-31
 pageClass: compact-tables
 ---

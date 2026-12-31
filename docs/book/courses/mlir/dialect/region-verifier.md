@@ -33,7 +33,7 @@ if (entry.empty() || !isa<YieldOp>(entry.back()))
 
 从左到右的短路很重要。只在知道有块以后取 `front()`，知道参数个数以后才取第零个。守住这些条件，验证器面对错误 IR 也能给出诊断。
 
-## 实际报错的可能是另一处
+## 入口参数出错时，哪一层验证先报错 {#实际报错的可能是另一处}
 
 现在给入口块多加一个不用的 i32 参数。预期手写验证报告 `requires one i32 entry argument`，实际[记录](../../../../../examples/mlir/scalar-compiler/dialect/results/rejected.txt)先出现了下面这句。
 

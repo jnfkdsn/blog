@@ -1,5 +1,5 @@
 ---
-title: 从一次静态复制到四次运行时调用
+title: 分块循环如何把一处复制放大为四次 memrefCopy 调用
 description: 沿分块前后的初值和局部累加器，逐块核对 memrefCopy 的来源、次数与元素数。
 keywords: memrefCopy、静态与动态计数、拷贝、缓冲化、融合代价、证据边界
 updated: 2026-12-28
@@ -10,7 +10,9 @@ pageClass: compact-tables mlir-scheduling
 import CopySites from './CopySites.vue'
 </script>
 
-# 从一次静态复制到四次运行时调用
+# 分块循环如何把一处复制放大为四次 memrefCopy 调用
+
+<span id="从一次静态复制到四次运行时调用"></span>
 
 再看 [`@product` 的分块融合版本](../../../../../examples/mlir/tensor-compiler/scheduling/results/product.mlir)。四块输出已经证明能拼回正确答案。若问这份调度有没有消除中间矩阵，得先说明在找哪一份矩阵。
 

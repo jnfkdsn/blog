@@ -31,7 +31,7 @@ func.func @args(%p: memref<2xi32>, %q: memref<2xi32>, %v: i32) -> i32 {
 
 [调用代码](../../../../../examples/mlir/scalar-compiler/analysis/check.py)在 `queries` 中分配两块存储，第一次传 `p,q`，第二次传 `p,p`。[CPU 分别返回 6 和 12](../../../../../examples/mlir/scalar-compiler/analysis/results/execution.txt)。两次读取的地址一直相同。发生变化的是，中间那次写入有没有碰到这个地址。
 
-## 把三种相同分开
+## SSA 值、访问位置与内存内容分别怎样判等 {#把三种相同分开}
 
 **同一个 SSA 值**。两条 load 的基址都来自 `%p`，下标都来自 `%i`。那次 store 不会把 `%p` 的定义换掉。
 

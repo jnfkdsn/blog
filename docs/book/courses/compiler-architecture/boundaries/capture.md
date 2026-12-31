@@ -1,7 +1,7 @@
 ---
 title: 从 torch.compile 的后端入口观察断图
 description: 在同一函数中开关宿主回调和整图要求，对照收到的 FX 图、两次执行和一次捕获失败。
-keywords: torch.compile、Dynamo、FX、graph break、fullgraph、编译缓存
+keywords: torch.compile、Dynamo、FX、graph break、fullgraph、编译缓存、图中断
 updated: 2026-12-29
 pageClass: compact-tables
 ---
@@ -14,7 +14,7 @@ import CaptureTrace from './CaptureTrace.vue'
 
 这次让 PyTorch 的 Dynamo 充当前端。它跟踪 Python 函数中的张量计算，构造图，并在需要时安排图外的 Python 代码继续执行。我们自己给 `torch.compile` 写一个后端。每当 Dynamo 把图交过来，就收下图和示例输入，交回一个直接执行这张图的函数。这样既能看见前端如何分段，也能在图实际执行时留下记录。
 
-## 在两个时刻记录事件
+## 分别记录 FX 图编译与执行事件 {#在两个时刻记录事件}
 
 这是[实验程序](../../../../../examples/compiler-architecture/boundaries/capture.py)中后端的简化写法。`gm` 是一个 FX GraphModule，即一份带有可调用 Python 表达的计算图。
 

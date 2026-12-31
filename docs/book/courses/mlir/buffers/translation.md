@@ -1,7 +1,7 @@
 ---
 title: 操作转换与 LLVM IR 翻译的失败边界
 description: 沿一次翻译追查两次失败，判断哪些临时转换能消去，哪些还需要指定运算。
-keywords: mlir-translate、LLVMTranslationDialectInterface、unrealized_conversion_cast、类型桥接、reconcile-unrealized-casts、convert-arith-to-llvm、符号扩展、零扩展
+keywords: mlir-translate、LLVMTranslationDialectInterface、unrealized_conversion_cast、类型桥接、reconcile-unrealized-casts、convert-arith-to-llvm、符号扩展、零扩展、LLVM翻译
 updated: 2026-12-28
 pageClass: compact-tables mlir-buffers
 ---
@@ -18,7 +18,7 @@ pageClass: compact-tables mlir-buffers
 | 再执行 `convert-arith-to-llvm` | 10 | 在临时类型转换处失败 |
 | 再执行 `reconcile-unrealized-casts` | 0 | 得到 [LLVM IR](../../../../../examples/mlir/tensor-compiler/buffers/results/scalar.ll) |
 
-## 输入还没读完
+## 缺少 Arith 方言注册，为什么解析就会失败 {#输入还没读完}
 
 第一步只用 `convert-func-to-llvm` 和 `convert-cf-to-llvm`。最先报错的函数很短，`@width` 接收一个 `index`，加一后返回。本次函数转换为它选定的入口和返回类型都是 `i64`，中间的加法仍在使用 `index`。
 
@@ -52,7 +52,7 @@ llvm.return %3 : i64
 
 第三步清理之后，随书驱动重新翻译，并与直接使用通用 LLVM 转换管线得到的 `scalar.ll` 逐字核对。两条路径在这份输入上得到了相同的 LLVM IR。
 
-## 输入能读，语义仍然悬空
+## 临时类型转换没有指定零扩展或符号扩展 {#输入能读-语义仍然悬空}
 
 换成[另一份函数](../../../../../examples/mlir/tensor-compiler/buffers/inputs/bridge.mlir)。先运行刚才成功的清理步骤，再打开输出。这条转换仍在原处。
 

@@ -1,7 +1,7 @@
 ---
 title: 只改返回边时，需求怎样增量更新
 description: 从一个操作开始或停止执行推导需求变化，用完整重算检查增量结果。
-keywords: 增量维护、工作队列、失效范围、引用计数、全量重算
+keywords: 增量维护、工作队列、失效范围、引用计数、全量重算、增量分析、递增分析
 updated: 2026-12-30
 pageClass: compact-tables
 ---

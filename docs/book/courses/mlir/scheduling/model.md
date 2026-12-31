@@ -51,7 +51,7 @@ return TilingResult{{local}, {local.getResult()}, {slice}};
 
 打开[第二份输出](../../../../../examples/mlir/tensor-compiler/scheduling/results/chain.mlir)。先在内层找到 `my.add_one` 的输入切片，再看 `linalg.generic` 的 `ins`。平方读取的是刚才局部加一的结果。原本位于循环外的整张量加一已经消失。若换成转置，反向入口还须把请求的两轴换回来。
 
-## 两种模型怎样接力
+## 分块模型与缓冲化模型如何衔接 {#两种模型怎样接力}
 
 [调度工具](../../../../../examples/mlir/tensor-compiler/scheduling/driver.cpp)在加载 My 方言时附加分块模型。它保留下来的局部操作仍名为 `my.add_one`。下一进程 [`buffer-opt`](../../../../../examples/mlir/tensor-compiler/buffers/model.cpp)重新读入这份 IR，附加缓冲化模型，这时才在块内产生加一的标量循环。新切片的界与循环归纳变量有关，工具也注册了推断这些值边界的接口。
 

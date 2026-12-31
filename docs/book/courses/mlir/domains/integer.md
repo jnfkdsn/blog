@@ -1,7 +1,7 @@
 ---
 title: 从 tosa.rescale 到可执行的整数加法
 description: 在两次转换之间定位标量缩放，沿整数指令核对位宽，并用精确分数检验全部输入对。
-keywords: tosa.rescale、tosa.apply_scale、量化整数加法、零扩展、符号扩展、整数后端
+keywords: tosa.rescale、tosa.apply_scale、量化整数加法、零扩展、符号扩展、整数后端、量化、量化加法
 updated: 2026-12-29
 pageClass: compact-tables mlir-domains
 ---
@@ -60,7 +60,7 @@ $$
 
 两次缩放中都能找到 `shli` 与 `shrui` 从 1 构造舍入偏置 8192，再由 `addi` 和 `shrsi` 实现带偏置的算术右移。商可以安全缩回 32 位，最后用 `maxsi`、`minsi` 在各自的区间内限幅，才截为八位。这与[通用缩放模式](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Conversion/TosaToArith/TosaToArith.cpp#L59-L118)一致。
 
-## 给整数实现一个独立的裁判
+## 用精确分数检验整数加法的舍入与限幅 {#给整数实现一个独立的裁判}
 
 [宿主程序](../../../../../examples/mlir/domains/native.py)把 $u$ 固定成一整行，让 $v$ 从 0 取到 255，调用一次编译后的共享库。遍历 256 行，覆盖全部 65,536 对输入。参考端用精确分数分别解码，做实数加法，最后在输出格点上舍入并限幅。它不使用实现中的乘数、移位或整数扩展。
 

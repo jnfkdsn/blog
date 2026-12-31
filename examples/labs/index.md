@@ -95,7 +95,7 @@ cd examples/compiler-architecture/representations
 python3 axes.py
 ```
 
-[分析、优化与实现选择](../compiler-architecture/planning/README.md)从一次图搜索开始。还可以修改一次返回边，检查 MLIR 分析何时失效，再从 CPU 调用中找出两块矩阵就够用的原因。
+[从图分区、布局选择到 CPU 内核验证](../compiler-architecture/planning/README.md)这一组实验从图搜索开始。还可以修改一次返回边，检查 MLIR 分析何时失效，再从 CPU 调用中找出两块矩阵就够用的原因。
 
 ```sh
 cd examples/compiler-architecture/planning

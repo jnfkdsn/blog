@@ -10,7 +10,7 @@ pageClass: compact-tables mlir-kernels
 
 要验证一个微内核，最容易遗漏的有时是调用者自己做的事。若先调用 `plain`，再把它刚写过的 $C$ 原样交给 `pair`，两次累加用了不同初值。若准备转置布局时只交换形状字段，两个入口看到的又可能是不同矩阵。
 
-## 让四个函数回答同一个问题
+## 用统一输入和参照结果检验四个矩阵内核 {#让四个函数回答同一个问题}
 
 从 [MLIR 实验包](../../../../../examples/labs/index.md#mlir) 解压出 `examples/mlir/kernels`。[手册](../../../../../examples/mlir/kernels/README.md)列出工具版本和命令。只复算时运行 `python3 check.py`。要生成和调用实际函数，运行 `python3 check.py --build`。
 

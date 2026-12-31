@@ -12,7 +12,7 @@ pageClass: compact-tables
 
 流给提交的工作安排次序。让乘法与后处理使用同一条流，先提交的乘法完成写入以后，后提交的内核才能消费这些数据。若库使用一条流，手写启动使用另一条，主机上这两行代码的先后本身不能提供同样的保证。
 
-## 一份实际的宿主程序
+## 在同一条 CUDA 流上调用 cuBLAS 和自写核函数 {#一份实际的宿主程序}
 
 [源文件](../../../../../examples/compiler-architecture/targets/dispatch.cpp)先初始化运行时，建一条非阻塞流，通过 [`cublasSetStream`](https://docs.nvidia.com/cuda/archive/12.4.1/cublas/index.html) 把库句柄绑定到它。驱动 API 装入设备模块后，宿主在这条流上安排如下工作。
 

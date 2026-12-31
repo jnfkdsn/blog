@@ -1,7 +1,7 @@
 ---
 title: 栈上替换与循环的第二个入口
 description: 沿一轮解释执行把活跃值交给原生循环，从前缀和、日志与回边推导 OSR 入口的条件。
-keywords: 栈上替换、OSR、循环回边、入口桩、活跃值、循环不变量
+keywords: 栈上替换、OSR、循环回边、入口桩、活跃值、循环不变量、循环切换
 updated: 2026-12-30
 pageClass: compact-tables
 ---

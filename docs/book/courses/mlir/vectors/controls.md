@@ -1,7 +1,7 @@
 ---
 title: 怎样区分显式向量化与 LLVM 自动向量化
 description: 用同一段计算构造四条路径，固定中端与后端条件，沿 C 调用入口取证。
-keywords: 向量化归因、LLVM Loop Vectorizer、SLP、opt、llc、性能对照
+keywords: 向量化归因、LLVM Loop Vectorizer、SLP、opt、llc、性能对照、向量化、自动向量化
 updated: 2026-12-28
 pageClass: compact-tables mlir-vectors
 ---

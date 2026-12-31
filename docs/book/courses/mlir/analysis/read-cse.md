@@ -23,7 +23,7 @@ memref.store %v, %q[%i] : memref<2xi32>
 
 在这里，两个局部分配仍然有效，`%i` 固定为零，访问的是普通、已初始化的元素。若第二次读取改用 `%a`，返回值仍然是最初写入 `%p[0]` 的数加上它自己。可是[运行 CSE 后的 IR](../../../../../examples/mlir/scalar-compiler/analysis/results/cse.mlir)里两次读取都在。
 
-## 从七行差异缩小查找范围
+## 别名查询能排除的写入，CSE 也能排除吗 {#从七行差异缩小查找范围}
 
 下表只计每个函数里剩下的 `memref.load`。左边用随书工具对[输入](../../../../../examples/mlir/scalar-compiler/analysis/inputs/loads.mlir)做[查询](../../../../../examples/mlir/scalar-compiler/analysis/results/memory.txt)，右边把同一输入单独交给 MLIR 20.1.8 的 `--cse`。
 
@@ -45,7 +45,7 @@ memref.store %v, %q[%i] : memref<2xi32>
 
 在这个顺序执行、对象始终有效的小程序里，排除第一种情况也就排除了后两种。反过来，`fresh` 能排除第二种，`other_index` 可以靠下标和布局排除第三种，两者都排除不了第一种。
 
-## 顺着实际调用走到停止的位置
+## 沿 CSE 源码追查阻止加载复用的写入 {#顺着实际调用走到停止的位置}
 
 [`simplifyOperation`](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Transforms/CSE.cpp#L245-L271) 对带内存效果的候选有一条窄路。操作必须提供内存效果接口且只有读效果。在表达式表中命中后，旧操作和新操作还必须处于**同一个块**。接着调用 [`hasOtherSideEffectingOpInBetween`](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Transforms/CSE.cpp#L178-L221) 扫描中间的操作。把缓存略去，核心判定如下。
 

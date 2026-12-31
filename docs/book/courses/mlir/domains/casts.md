@@ -1,7 +1,7 @@
 ---
 title: 量化转换、存储重解释与整数接口
 description: 对比去除函数签名中的量化类型和展开转换操作，找出决定码值的那条指令。
-keywords: quant.qcast、quant.dcast、quant.scast、strip-func-quant-types、lower-quant-ops、fptoui
+keywords: quant.qcast、quant.dcast、quant.scast、strip-func-quant-types、lower-quant-ops、fptoui、量化
 updated: 2026-12-29
 pageClass: compact-tables mlir-domains
 ---

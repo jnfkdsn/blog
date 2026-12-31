@@ -1,7 +1,7 @@
 ---
 title: 按轴量化如何生成参数索引
 description: 在按列解码与矩阵转置中追踪参数归属，从逐轴类型读到 Linalg 的两次向量访问。
-keywords: 按轴量化、per-axis、per-channel、quantizedDimension、转置、Linalg
+keywords: 按轴量化、per-axis、per-channel、quantizedDimension、转置、Linalg、量化、逐轴量化
 updated: 2026-12-29
 pageClass: compact-tables mlir-domains
 ---
@@ -32,7 +32,7 @@ $$
 
 这里再次遇到第 63 章的[广播](./axes.md)。同一列不同行取同一对参数，等价于把两条参数向量各自按列广播。在这一步，转换器必须理解量化轴。在下一步，调度器仅靠映射就可以知道同列有复用机会。可以从[按轴转换的实现](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Dialect/Quant/Transforms/LowerQuantOps.cpp#L485-L565)找出这两种表示的交接位置。
 
-## 转置时要跟着元素走的东西
+## 转置后，量化轴和参数索引怎样变化 {#转置时要跟着元素走的东西}
 
 现在转置存储码，$Q'[j,i]=Q[i,j]$。希望先转置再解码，得到的值和先解码再转置相同。那么新位置 $(j,i)$ 应当使用哪一对参数？
 

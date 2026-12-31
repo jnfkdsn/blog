@@ -1,7 +1,7 @@
 ---
 title: Triton 的地址计算与线程布局
 description: 从一项转置读推回 TTIR 下标，手算读写两套布局中同一元素的持有线程。
-keywords: Triton、TTIR、TTGIR、Blocked Layout、线程布局、掩码、convert_layout
+keywords: Triton、TTIR、TTGIR、Blocked Layout、线程布局、掩码、convert_layout、warp、lane
 updated: 2026-12-29
 pageClass: compact-tables mlir-research
 ---
@@ -34,7 +34,7 @@ tl.store(dst + 32 * i + j, value)
 
 这次即使只有两列有效，输入仍有完整的 1024 项，调用期间也没有其他线程写它。只观察结果和输入是否被改动，可能分不出这两种实现。核对第 34 项可以抓住填充值错误，无法证明某条加载指令没有执行。
 
-## 从分布参数推导读写两端的线程编号
+## 从线程布局推导读写两端的 warp 与 lane 编号 {#从分布参数推导读写两端的线程编号}
 
 在 [TTGIR](../../../../../examples/mlir/research/results/normal.ttgir) 里，沿 `tt.load` 的结果走向 `tt.store`，中间出现了 `ttg.convert_layout`。两端的张量形状和元素类型完全一样，变化集中在下面四项。
 

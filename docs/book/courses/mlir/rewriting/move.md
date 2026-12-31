@@ -24,7 +24,7 @@ pageClass: compact-tables mlir-rewrite
 return %a : i32
 ```
 
-## 从旧位置向外看
+## 移出区域后，操作数和结果还满足支配关系吗 {#从旧位置向外看}
 
 `%neg` 的两个输入在区域外定义。`scf.if` 的区域允许直接引用这些值，这种引用常称为捕获。`%neg` 自己在真分支内定义，只有真分支的 `yield` 直接读它。外面的返回操作读的是 `%a`。即使本次输入为负，两个值也仍有不同的定义。
 
@@ -37,7 +37,7 @@ runs/build/objects late inputs/distance.mlir
 
 第二条故意失败。把 [moveOpBefore](../../../../../examples/mlir/scalar-compiler/src/objects.cpp) 的第二个参数从 `choice` 换成 `ret`，新的插入点在整个 `scf.if` 之后。虽然它还在 `return` 之前，真分支使用 `%neg` 时已经太迟。诊断 `does not dominate this use` 指向的使用在内部。看见这种错误，先沿着包含关系找到与定义同层的那条操作。
 
-## 现在多算了一次什么
+## 移出分支后，哪条路径多执行了取负 {#现在多算了一次什么}
 
 | 输入 | 原来执行的运算 | 外提后执行的运算 | 交出的值 |
 |---|---|---|---:|

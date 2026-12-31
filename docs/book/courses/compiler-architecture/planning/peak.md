@@ -42,7 +42,7 @@ import Slots from './Slots.vue'
 
 把 $H,P$ 仍放在 0 和 1，另用 2 保存 $Q$。乘法结束后便可放弃旧 $H$，汇合仍把结果写到 1。三块就能实现。
 
-## 按实际参数对读
+## 用实际地址核对缓冲区复用 {#按实际参数对读}
 
 取 $M=N=2$。在 [CPU 记录](../../../../../examples/compiler-architecture/planning/results/native.txt)中，宿主按数组的实际首地址编号。下列两行来自同一个标量实现，右边是只统计这些矩阵所得的字节数。
 

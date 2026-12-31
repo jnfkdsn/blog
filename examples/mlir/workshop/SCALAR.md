@@ -12,7 +12,9 @@ python3 scalar.py --source --input checked/double.toy --at 1 -1073741824
 python3 -m unittest test_workshop test_checked
 ```
 
-## 树上多了什么
+<a id="树上多了什么"></a>
+
+## 绑定树 v2 新增的加法和函数调用节点
 
 保留 [v1 的语句与表达式](./README.md#绑定树-v1)。模块有唯一的 `(bool, i32) -> i32` 入口，可以有一个 `(i32) -> i32` 辅助函数。函数按定义顺序给出，入口名看 `entry`。只允许入口调用辅助函数，次数不限，两个函数都能调用 `outside`。每个函数的声明编号从 0 开始。`span` 使用源文件中的半开字符区间。下列两个节点只省略了 `span`。
 

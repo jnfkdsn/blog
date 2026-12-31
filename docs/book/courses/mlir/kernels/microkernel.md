@@ -2,7 +2,7 @@
 title: 单行与双行微内核如何共享 B 的向量
 description: 沿输出列做向量化，在两个循环层次传递部分和，算出并排更新两行能省下的读取。
 keywords: 微内核、microkernel、向量化、行分块、scf.for、iter_args、寄存器分块
-updated: 2026-12-29
+updated: 2026-12-31
 pageClass: compact-tables mlir-kernels
 ---
 
@@ -16,8 +16,7 @@ import PanelUse from './PanelUse.vue'
 
 $$
 \begin{bmatrix}3\\0\end{bmatrix}
-\begin{bmatrix}2&-2&3&1\end{bmatrix}
-=
+\begin{bmatrix}2&-2&3&1\end{bmatrix} =
 \begin{bmatrix}6&-6&9&3\\0&0&0&0\end{bmatrix}.
 $$
 

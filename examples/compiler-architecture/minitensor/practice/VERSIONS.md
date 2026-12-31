@@ -1,10 +1,12 @@
 ---
-title: 独立实践 · 改变服务中的一项版本决策
+title: MiniTensor 独立实践 · 改变服务中的一项版本决策
 description: 为同一串请求设计另一种代码、参数或计划复用方式，给出失效条件与在途请求的证据。
 outline: [2, 3]
 ---
 
-# 独立实践 · 改变服务中的一项版本决策
+# MiniTensor 独立实践 · 改变服务中的一项版本决策
+
+<span id="独立实践-·-改变服务中的一项版本决策"></span>
 
 [下载起步工程](https://jnfkdsn.github.io/blog/examples/labs/minitensor.zip) · [第五阶段手册](../VERSIONS.md) · [原生调用](../runtime/service.cpp) · [按需编译](../on_demand.py)
 

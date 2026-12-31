@@ -72,7 +72,7 @@ tree = base = fast (7, [120, 99, 7])
 
 两次真分支只准有常量和 `yield`，假分支只准有 `yield`。模式只替换第二项，第一项和比较若还有别的使用者，仍可保留。随后 `--canonicalize` 再清理死去的定义。此时[两次限幅](../../../../../examples/mlir/scalar-compiler/conversion/results/decide-high.mlir)分别写在外层与条件区域里。
 
-## 两份不能这样归并的输入
+## 哪些比较与赋值不能合并为限幅操作 {#两份不能这样归并的输入}
 
 [constant.toy](../../../../../examples/mlir/scalar-compiler/conversion/inputs/constant.toy) 比较的是 99，超过后却赋成 7。输入 120 时直接改成限到 99 就错了。[effect.toy](../../../../../examples/mlir/scalar-compiler/conversion/inputs/effect.toy) 倒是赋成 99，但分支中还调用了 `outside`。只交出正确整数仍会丢一条记录。
 

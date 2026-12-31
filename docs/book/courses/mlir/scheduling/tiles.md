@@ -22,7 +22,7 @@ $$
 
 [现成的调度](../../../../../examples/mlir/tensor-compiler/scheduling/schedules/product.mlir)先分块最后一步，再把乘法移到块内。第 49 章再打开这份调度。现在只看结果。
 
-## 同样形状的两张表
+## 同形的初值张量和分块结果如何分工 {#同样形状的两张表}
 
 [原程序](../../../../../examples/mlir/tensor-compiler/scheduling/inputs/product.mlir)用两个 `tensor.empty`，一个给 `fill` 作目的，另一个用来组装 Y。经过公共子表达式消除，[分块后的 IR](../../../../../examples/mlir/tensor-compiler/scheduling/results/product.mlir)里只剩一个 `%0`，这两处都用它。
 
@@ -49,7 +49,7 @@ $$
 
 <Assembly />
 
-## 右下角这一轮
+## 右下角余块的实际高度与宽度 {#右下角这一轮}
 
 两个 `affine.min` 分别取 $h=\min(3-r,2)$ 和 $w=\min(5-c,3)$。在 $(r,c)=(2,3)$ 处，h 为 1，w 为 2。沿着[内层的四个切片](../../../../../examples/mlir/tensor-compiler/scheduling/results/product.mlir)读一遍。
 

@@ -2,7 +2,9 @@
 
 从完整实验包里的 `examples/mlir/scalar-compiler/dialect` 开始。这里沿用第九章的驱动和第八章的 CPU 调用者。保留相邻工程，不必先做前面的独立题。
 
-## 用同一组输入检查两种说法
+<a id="用同一组输入检查两种说法"></a>
+
+## 用临界输入检查限幅上界与比较结果
 
 先看 [bounds.mlir](./inputs/bounds.mlir)。输入先被限制在一个闭区间里，然后与 100 做有符号小于比较。`known` 的上端为 99，`border` 的上端为 100。把 100 调进两个函数，分别预测它们应该返回的整数。只用 Python 3 标准库就可以复算[随书的调用记录](./results/comparisons.txt)。
 
@@ -52,7 +54,9 @@ gen=../runs/dialect/dialect
 
 [执行记录](./results/execution.txt)的方括号记录 `outside` 的调用实参。`guarded` 两个输入依次为条件、整数。`same` 把加数换成了零。[调用者](../../ir-construction/run.py)把条件放进 i32 包装入口，在 IR 内恢复 i1。`--my-expand` 不保证所有 `my` 操作都已消失，送到后续工具前还要检查实际 IR。换用 [join](./inputs/join.mlir) 比较两种入口的[执行结果](./results/join.txt)，确认直接定义上的查询会留下两次比较。本组没有实现整个方言到 LLVM 的转换。
 
-### 第 19.5 节随文实验
+<a id="第-19-5-节随文实验"></a>
+
+### 第 19.5 节　为范围接口增加保守上界
 
 在工程副本中按正文修改 `Passes.cpp`，保留原来的三个选项，增加 `coarse`。只改 `Bounds::getMaximum` 给出的上界和选项定义，别改执行限幅的代码。先用上面的 `--build --compare` 完成初次构建，再修改、重编译。
 

@@ -1,7 +1,7 @@
 ---
 title: 去优化的恢复映射与内联帧重建
 description: 同样交回两个机器整数，区分写出前后两处退出，恢复局部值、等待返回的外帧和正在执行的内帧。
-keywords: 去优化、反优化、状态重建、帧状态、内联、重物化、恢复映射、deoptimization
+keywords: 去优化、反优化、状态重建、帧状态、内联、重物化、恢复映射、deoptimization、逆优化
 updated: 2026-12-30
 pageClass: compact-tables
 ---
@@ -23,7 +23,7 @@ import Rebuild from './Rebuild.vue'
 
 第一份只需恢复一层栈帧，第二份却要恢复两层。一份[先检查调用目标](../../../../../examples/compiler-architecture/feedback/results/a-before.c)，另一份[先写出事件](../../../../../examples/compiler-architecture/feedback/results/a-after.c)。
 
-## 同一对值，两种继续方式
+## 同一组活跃值如何在不同程序位置恢复执行 {#同一对值-两种继续方式}
 
 按生成的 C 来读，每轮先令 $p=i+1$，然后做一次检查和一次写出，最后才把 A 的结果 $k$ 加到 $s$ 上。两份代码把检查和写出排成了不同的次序。
 

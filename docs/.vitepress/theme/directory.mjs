@@ -17,6 +17,9 @@ function term(raw) {
     const name = compact(original)
     if (name === key) return 3
     if (!name.includes(key)) return 0
+    // A search starting with 量化 should not start halfway through 向量化
+    // or 标量化. Check every occurrence to keep e.g. 向量化与量化方案.
+    if (key.startsWith('量化') && !name.replace(/(?<!面)向量化|标量化/g, ' ').includes(key)) return 0
     if (!token || token.test(original)) return 2
     // Short acronyms inside other words are misleading (TMA in Softmax).
     return key.length <= 3 || key.includes('.') ? 0 : 1

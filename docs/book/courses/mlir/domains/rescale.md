@@ -1,7 +1,7 @@
 ---
 title: 量化加法的重标度、舍入与饱和
 description: 为输入输出尺度不同的加法推导定点乘法，确定正负半格和饱和边界的结果。
-keywords: requantization、重标度、定点乘法、舍入、饱和、算术右移、tosa.rescale
+keywords: requantization、重标度、定点乘法、舍入、饱和、算术右移、tosa.rescale、量化
 updated: 2026-12-29
 pageClass: compact-tables mlir-domains
 ---

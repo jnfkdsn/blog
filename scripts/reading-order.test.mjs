@@ -51,6 +51,25 @@ test('directory links to published sections and ranks introductory lessons above
   assert(paths('W4').some(p => p.endsWith('/precision/groups.html')))
   assert(paths('W8').some(p => p.endsWith('/precision/int8.html')))
 
+  const inCourse = (slug, query) => directReadings(catalog.filter(c => c.slug === slug), query)
+  const quantTerm = directoryQuery('量化')
+  for (const text of ['循环向量化', '标量化']) assert.equal(quantTerm.match(text), 0)
+  assert.equal(directoryQuery('量化方案').match('向量化方案'), 0)
+  assert.equal(directoryQuery('量化方案').match('向量化与量化方案'), 2)
+  for (const text of ['按轴量化', '向量化与量化', '向量量化', '面向量化模型']) assert(quantTerm.match(text), text)
+  const quant = inCourse('mlir', '量化')
+  assert(quant[0]?.link.includes('/domains/grid.html'))
+  assert(!find('量化').some(r => r.link.endsWith('/buffers/loops.html') || r.link.includes('/mlir/vectors/')))
+  assert(inCourse('mlir', '向量化')[0]?.link.includes('/vectors/'))
+  for (const [slug, term, path] of [
+    ['mlir', '循环携带变量', 'representation/loop-carried-values'],
+    ['mlir', '误编译', 'tools/failure'],
+    ['compiler-architecture', '图融合', 'planning/interface'],
+    ['compiler-architecture', '增量分析', 'planning/update'],
+    ['computer-architecture', '时钟偏斜', 'circuits/clock'],
+    ['computer-architecture', '超前进位加法器', 'circuits/prefix'],
+  ]) assert(inCourse(slug, term).some(r => r.link.includes('/' + path + '.html')), term)
+
   for (const [query, file] of Object.entries({
     BPE: 'bpe', 教师强制: 'teacher-forcing', 权重绑定: 'tying',
     迭代支配边界: 'placement', 封闭基本块: 'sealed', 工作队列: 'fixed-point', 临界边: 'copies',

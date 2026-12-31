@@ -1,7 +1,7 @@
 ---
 title: LLVM 循环向量化的运行时检查与余数
 description: 从两份相同的 LLVM 输入追到两组四路运算，推导向量入口条件和标量收尾。
-keywords: Loop Vectorizer、向量宽度、交错因子、别名检查、循环展开、运行时分派、标量尾循环
+keywords: Loop Vectorizer、向量宽度、交错因子、别名检查、循环展开、运行时分派、标量尾循环、向量化
 updated: 2026-12-28
 pageClass: compact-tables mlir-vectors
 ---

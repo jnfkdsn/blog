@@ -21,7 +21,7 @@ pageClass: compact-tables mlir-buffers
 
 最后一行的加法没有无溢出标志，按 32 位回绕。块数本身装得下，在求它的途中却丢掉了最高位。这就是[实际调用](../../../../../examples/mlir/tensor-compiler/buffers/results/numbers.txt)里一个非空任务被算成零块的原因。
 
-## 先拿出第一项
+## 从最后一项的下标推导无符号向上整除 {#先拿出第一项}
 
 对 $n>0$，把元素从零编号到 $n-1$。最后一项所在块的编号为 $\lfloor(n-1)/4\rfloor$，总数比编号多一。于是有
 

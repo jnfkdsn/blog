@@ -18,7 +18,7 @@ import Gep from './Gep.vue'
 
 在 [`@at` 的 LLVM 方言](../../../../../examples/mlir/tensor-compiler/buffers/results/views.mlir)里，这行代码变成了几次字段提取、两次整数乘法、一次整数加法、两次指针运算和一次加载。先遮住加载，顺着两次 `getelementptr` 找它的位置。
 
-## 先移动到视图原点
+## 用偏移量定位视图原点 {#先移动到视图原点}
 
 ```mlir
 %8 = llvm.extractvalue %7[1] : !llvm.struct<(ptr, ptr, i64, array<2 x i64>, array<2 x i64>)>
@@ -28,7 +28,7 @@ import Gep from './Gep.vue'
 
 `%8` 是 aligned，`%9` 是 offset。`!llvm.ptr` 本身没有写所指的元素类型，末尾的 `i32` 给这次地址运算指定单位。用本机的 4 字节元素，偏移 2 使 `%10` 指向距数据指针 8 字节的地方。这一步尚未读取数组。
 
-## 再施加坐标
+## 用坐标与步长计算元素地址 {#再施加坐标}
 
 两条步长从字段 `[4,0]` 与 `[4,1]` 取出。第二个 GEP 用的是 $i\,s_0+j\,s_1$。将这部分切换到[翻译后的拼写](../../../../../examples/mlir/tensor-compiler/buffers/results/views.ll)，`%19` 对应前面的 `%10`，`%7` 和 `%8` 这回是两个坐标。
 

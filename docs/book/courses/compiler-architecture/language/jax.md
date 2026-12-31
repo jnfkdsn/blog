@@ -1,12 +1,14 @@
 ---
-title: 从 JAX 的跟踪、降低与编译读出调用签名
+title: JAX 跟踪、降低和编译各阶段的调用签名
 description: 把同一个乘数分别作为静态整数和动态标量，逐层核对 jaxpr、StableHLO 和可执行对象留下的实参。
 keywords: JAX、jaxpr、分阶段编译、StableHLO、static_argnums、AOT
 updated: 2026-12-29
 pageClass: compact-tables
 ---
 
-# 从 JAX 的跟踪、降低与编译读出调用签名
+# JAX 跟踪、降低和编译各阶段的调用签名
+
+<span id="从-jax-的跟踪、降低与编译读出调用签名"></span>
 
 一个函数有两个参数，编译后有几个？用 $f(x,k)=xk+1$ 做一次可以逐层核对的实验。固定 `x` 为两个 32 位整数，乘数先取 3。两个版本第一次都得到 `[7,10]`。
 
@@ -23,7 +25,7 @@ fixed(x)
 
 这里的 `trace`、`lower`、`compile` 把通常连着发生的工作拆开了。以下摘录来自 [JAX 0.7.2 的 CPU 实验](../../../../../examples/compiler-architecture/representations/staging.py)。程序在函数中多记了一次宿主事件，用来定位 Python 执行的时刻。
 
-## 跟踪留下了什么
+## jaxpr 如何区分静态参数与运行时输入 {#跟踪留下了什么}
 
 `static_argnums=(1,)` 把从零计数的第二个参数指定为静态参数。跟踪时 Python 收到普通整数 3。传给 `x` 的是带有形状和类型信息的跟踪值。对它做乘法和加法，JAX 记下两个基本操作。
 
@@ -53,7 +55,7 @@ general(x, jnp.int32(4))
 
 现在乘法读 `b`，而 `b` 的值由调用者提供。跟踪时给过一个 3，生成的程序仍然允许乘 4。**提供一次样本和允许编译器固定它的值是两项不同的决定。**
 
-## 降低把标量怎样参与向量运算写了出来
+## StableHLO 怎样广播常量和标量形参 {#降低把标量怎样参与向量运算写了出来}
 
 看 [固定乘数的 StableHLO](../../../../../examples/compiler-architecture/representations/results/fixed.mlir)，入口只剩 `tensor<2xi32>`。乘数从常量操作得到。
 
@@ -67,7 +69,7 @@ general(x, jnp.int32(4))
 
 降低前后，同一个决定保留了两次痕迹。跟踪记录里的常量与形参之分，变成了目标操作读取的不同来源。
 
-## 编译后的对象还接受什么
+## 已编译函数的参数与调用条件 {#编译后的对象还接受什么}
 
 | 本次调用 | 输出 | 哪个量在变 |
 |---|---|---|

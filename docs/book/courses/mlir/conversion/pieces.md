@@ -1,7 +1,7 @@
 ---
 title: 一个 SSA 结果怎样替换成一组值
 description: 为 pack 和两个投影实现一对多转换，辨认参数分组与分量下标。
-keywords: 1:N、OneToNOpAdaptor、replaceOpWithMultiple、tuple、分量、my.pack
+keywords: 1:N、OneToNOpAdaptor、replaceOpWithMultiple、tuple、分量、my.pack、一对多转换
 updated: 2026-12-27
 pageClass: compact-tables mlir-conversion
 ---
@@ -18,7 +18,7 @@ pageClass: compact-tables mlir-conversion
 
 源 IR 只有一个 `%p`。我们选定的表示是有次序的两个 SSA 值 `[%x,%y]`。于是取第一项的指令可以直接用 `%x`，取第二项用 `%y`。让两项都活着，就能检查两个使用者有没有各自找到所需的值。
 
-## 两层列表各数什么
+## 旧结果与替换值为什么需要两层列表 {#两层列表各数什么}
 
 给 `pack` 的替换应写成 `[[x,y]]`。外层长度是旧结果数，这里只有 1。内层长度是**这个旧结果**在新表示下需要的值数，这里是 2。
 

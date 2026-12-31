@@ -1,7 +1,7 @@
 ---
 title: 切片别名与保守复制
 description: 对照相交和分离的窗口，提前读取一个标量，辨认省掉的是哪次复制。
-keywords: tensor.extract_slice、tensor.insert_slice、子集、别名分析、保守性、memref.copy
+keywords: tensor.extract_slice、tensor.insert_slice、子集、别名分析、保守性、memref.copy、缓冲区别名
 updated: 2026-12-28
 pageClass: compact-tables mlir-buffers
 ---
@@ -38,7 +38,7 @@ return X, v
 
 第二次复制在做源程序明确要求的更新。第一次复制却是为了让旧读绕开将被写入的那块分配。把两次都归为“没有原地执行”会漏掉一个事实，Y 确实沿用了 X。
 
-## 为什么提取这一侧会得到 false
+## 为什么 extract_slice 的来源被标成非原地 {#为什么提取这一侧会得到-false}
 
 [诊断](../../../../../examples/mlir/tensor-compiler/buffers/results/window-4-trace.mlir)中，`insert_slice` 的目的使用标成 `true`，提取切片的来源标成 `false`。若再把切片接回同一存储，就把末尾的读与已经接受的写连在了一起。提取操作自身并没有写内存，它可能**引入一条别名关系**。
 

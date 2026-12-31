@@ -17,7 +17,9 @@ opt=../runs/analysis/course-opt
 
 `--build` 在 `../runs/analysis` 配置 `COURSE_WITH_FLOW=ON`、构建 `course-opt`、运行各组对照。新生成的 IR、轨迹和可执行实验的中间文件在 `../runs/analysis/observed`。`--compare` 还会逐份核对 `results` 下的文本，使用单线程驱动，避免并行输出混排。若使用其他构建，先查具体差异。SSA 打印名和工作项次序不能当成跨版本保证。
 
-## 在哪里读事实
+<a id="在哪里读事实"></a>
+
+## 别名查询和数据流传播的源码与记录
 
 [Queries.cpp](./Queries.cpp) 负责查询和两项刻意改变测试程序的编辑。[Flow.cpp](./Flow.cpp) 中 `Forward` 和 `Fact` 提供一项标量性质，`Watch` 只记录轨迹。`--course-solve` 启动求解 Pass。其余数据流开关是该进程的选项，`--course-replace` 单独使用不会触发求解。IR 写到标准输出，记录写到标准错误。
 

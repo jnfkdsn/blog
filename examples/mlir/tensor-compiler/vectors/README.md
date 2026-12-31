@@ -26,7 +26,9 @@ python3 check.py --build --compare
 
 任取一条构建命令即可。两者都在 `runs/` 生成新文件并调用实际程序。第二条另对照随书的 35 份文本，略去行末空白。构建配置、符号编号和汇编注释都可能带来文本差异，请先定位首处变化。不要关闭 Python 或 C 的断言。每次从当前输入重建，不要求先编译此前各章的工具。
 
-## 三次对照
+<a id="三次对照"></a>
+
+## 对照向量传送、归约与尾块处理
 
 **传送与边界。** 在 [window.mlir](./inputs/window.mlir) 中找到 `%gate`。从转置前的窗推到转置后的有效元素，先写出 `turn` 的六项和 `patch` 中允许修改的位置。核对 [展开后的传送](./results/transfer.mlir) 和 [调用结果](./results/windows.txt)。驱动还把使用处的掩码类型换成另一种形状，要求验证器报错。另用 [shape.mlir](./inputs/shape.mlir) 看数组与一维向量在 [LLVM IR](./results/shape.ll) 中怎样组合。
 

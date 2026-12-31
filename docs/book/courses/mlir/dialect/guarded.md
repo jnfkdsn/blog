@@ -45,7 +45,7 @@ import ScopePaths from './ScopePaths.vue'
 
 这里有两件有助于核对的细节。原来的 `my.yield` 可能直接交出入口参数，所以要在映射参数以后读取它现在交出的值。实现又按后序处理嵌套操作，在搬动块之前，里面的 `my.add` 已经变成 `arith.addi`。在[实际展开](../../../../../examples/mlir/scalar-compiler/dialect/results/scope.mlir)里可以逐条找回这些位置。
 
-## 只比较结果会漏掉什么
+## 无条件执行区域再选择结果，会改变什么行为 {#只比较结果会漏掉什么}
 
 若总是先执行区域，最后用 `arith.select` 从加法结果和原输入中选一个，对上面这段总能返回的测试代码，整数结果也会正确。可是在假分支上，多调用了一次 `outside`。
 

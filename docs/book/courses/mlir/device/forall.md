@@ -38,7 +38,7 @@ scf.forall (%b) in (3) {
 
 <Geometry />
 
-## 六个线程的两个判断
+## 线程范围与数组边界为什么需要分别检查 {#六个线程的两个判断}
 
 [四线程结果](../../../../../examples/mlir/tensor-compiler/device/results/threads-4.mlir)中每个线程都对应一次原循环迭代，主体只需要检查 $4b+t<10$。在[六线程结果](../../../../../examples/mlir/tensor-compiler/device/results/threads-6.mlir)中，先判断 $t<4$，进去之后才计算 i 和检查 $i<10$。两道判断来自两个不同的集合。
 

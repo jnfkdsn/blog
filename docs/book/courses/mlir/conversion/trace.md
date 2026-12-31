@@ -10,7 +10,7 @@ pageClass: compact-tables mlir-conversion
 
 同一次运行里，可以找到两个看似冲突的观察。模式打印了 `try limit -> opaque_clamp`，监听器却没有打印 `insert my.opaque_clamp`。换到 `staged`，它又打印了 `insert my.clamp`，但最后的程序没有这条操作。
 
-## 三份记录各能回答什么
+## 模式日志、改写通知和最终 IR 各能证明什么 {#三份记录各能回答什么}
 
 在 [Lower.cpp](../../../../../examples/mlir/scalar-compiler/conversion/Lower.cpp) 里，`try` 是普通的标准错误输出，写在模式自己的代码里。重写器能撤销 IR，不能从终端里收回一行字。同理，更新一个全局计数器或把指针放进自己的缓存，都不会自动随候选撤销。
 

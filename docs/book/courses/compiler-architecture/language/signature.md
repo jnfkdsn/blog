@@ -1,7 +1,7 @@
 ---
 title: torch.export 的图签名与参数绑定
 description: 沿签名找出权重、偏置和输入，再看两个形参为何可能只用到一个。
-keywords: torch.export、ExportedProgram、graph_signature、参数提升、缓冲区、call_spec、实参关系、导出假设
+keywords: torch.export、ExportedProgram、graph_signature、参数提升、缓冲区、call_spec、实参关系、导出假设、图导入
 updated: 2026-12-29
 pageClass: compact-tables
 ---

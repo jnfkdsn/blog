@@ -1,8 +1,8 @@
 ---
 title: 用联合消融定位一次比较消除
 description: 固定 60 个比较位置，交叉改变限幅的表示与传递规则，先独立计算真正可以替换的数量。
-keywords: 消融实验、优化机会、阶段顺序、降低、StaticBounds、MinSIOp、因子实验
-updated: 2026-12-29
+keywords: 消融实验、优化机会、阶段顺序、降低、StaticBounds、MinSIOp、因子实验、漏优化
+updated: 2026-12-31
 pageClass: compact-tables mlir-research
 ---
 
@@ -11,6 +11,8 @@ import Ablation from './Ablation.vue'
 </script>
 
 # 用联合消融定位一次比较消除
+
+[第 59 章](../tools/failure.md)追查的两份程序给出了不同的返回值。这次即使所有返回值都对，仍有一个问题值得追查。有些比较对全部合法输入都返回真，这轮优化后的 IR 却仍把比较结果交给 `return`。要确认一次**漏优化**，得先证明哪些比较可以省，再去数实现实际省了哪些。
 
 [第 26 章](../analysis/lowering.md)里，先把限幅展开成两个算术操作，优化器就漏掉了一处比较。补上有符号最小值的规则，那次优化又回来了。凭这两个观察，编译器作者可以提出两条不同的建议。有人会尽量延后展开，有人会尽早把操作统一到 Arith 上，再集中改进分析。
 

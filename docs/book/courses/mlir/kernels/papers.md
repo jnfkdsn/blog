@@ -16,7 +16,7 @@ pageClass: compact-tables mlir-kernels
 
 这里少了一件事。若此时只有那两个标量，还写不出所有概率。单独做 Softmax 时，仍要取得各项分数。做 Attention 时，下游只要加权和。把同一种更新从一个标量推广到每个值分量，就能在读分数时消化掉该键对最终输出的贡献。这是在线归一化可以跨过下一次矩阵乘法的原因。
 
-## 两代算法分别让什么跨块保留
+## 两代 FlashAttention 算法保留的跨块状态 {#两代算法分别让什么跨块保留}
 
 在 [FlashAttention，NeurIPS 2022](https://proceedings.neurips.cc/paper/2022/hash/67d57c32e20fd0a7a302cb81d36e40d5-Abstract.html) 算法 1 中，外层走 $K,V$ 块，内层走查询块。假设要更新的查询块上次保存的是归一化输出 $O_{\rm old}$。对其中一行，有 $u_{\rm old}=d_{\rm old}O_{\rm old}$。若新块的局部分子是 $u_B$，本次写回要算
 

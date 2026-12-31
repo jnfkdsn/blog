@@ -1,10 +1,12 @@
 ---
-title: 分析、优化与实现选择
+title: 从图分区、布局选择到 CPU 内核验证
 description: 用返回边、布局代价、MLIR 分析缓存和一段实际 CPU 循环，复查从图到内核的决定。
 outline: [2, 3]
 ---
 
-# 分析、优化与实现选择
+# 从图分区、布局选择到 CPU 内核验证
+
+<span id="分析、优化与实现选择"></span>
 
 [正课第 10 章](https://jnfkdsn.github.io/blog/book/courses/compiler-architecture/planning/pipeline) · [下载架构实验](https://jnfkdsn.github.io/blog/examples/labs/architecture.zip) · [独立实践](https://jnfkdsn.github.io/blog/book/courses/compiler-architecture/planning/practice)
 

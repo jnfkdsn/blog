@@ -1,7 +1,7 @@
 ---
 title: 均匀量化的存储码、尺度与零点
 description: 从一个字节能表示的数轴出发，推导同参数加法为什么要减一次零点。
-keywords: 均匀量化、仿射量化、quant.uniform、storage type、expressed type、scale、zero point
+keywords: 均匀量化、仿射量化、quant.uniform、storage type、expressed type、scale、zero point、量化
 updated: 2026-12-29
 pageClass: compact-tables mlir-domains
 ---

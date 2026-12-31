@@ -31,7 +31,7 @@ import Lifetimes from './Lifetimes.vue'
 
 <Flags />
 
-## 第一轮为什么不会一直等
+## 双缓冲的首轮等待如何解除 {#第一轮为什么不会一直等}
 
 若每次装载前都等计算侧归还，第一轮还没有发生过计算，该等谁？[外层初始化](https://github.com/Ascend/AscendNPU-IR/blob/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/lib/Template/include/Macro/core/gemm_core.h#L93-L100)在进入循环之前就为两个半区发出 M → MTE1 的空闲通知。因此首轮和稳态使用同样的等待。末尾的[配对等待](https://github.com/Ascend/AscendNPU-IR/blob/37c6ebc33d1789500014e6a7b2b62164b3cb566b/bishengir/lib/Template/include/Macro/core/gemm_core.h#L158-L165)收回这些通知。
 

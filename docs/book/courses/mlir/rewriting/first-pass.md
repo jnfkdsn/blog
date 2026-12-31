@@ -38,7 +38,7 @@ fn update(c: bool, x: i32) -> i32 {
 
 要重新生成整个分支，必须了解两种交接方式。要把 `%a` 的**每一个使用位置**改为读取 `%x`，两份程序可以共用一次操作。第二章见过的统一操作数表示，现在决定了这段代码可以写得多小。
 
-## 先让工具读进两份输入
+## 让同一工具读入两种控制流表示 {#先让工具读进两份输入}
 
 从[实验中心](../../../../../examples/labs/index.md#mlir)取完整的 MLIR 包，进入 `examples/mlir/scalar-compiler`。按[手册](../../../../../examples/mlir/scalar-compiler/README.md)设置 `LLVM` 后执行下面的命令。复现版本为 LLVM/MLIR 20.1.8。只读时可直接对照[普通图输出](../../../../../examples/mlir/scalar-compiler/results/cf-0-direct.mlir)和[结构化输出](../../../../../examples/mlir/scalar-compiler/results/scf-0-direct.mlir)。
 
@@ -60,7 +60,7 @@ registry.insert<mlir::arith::ArithDialect, mlir::func::FuncDialect,
 
 `MlirOptMain` 用这个注册表建立读写 IR 所需的环境。只注册前三种方言时，结构化版本照样能读入，普通图到了 `cf.cond_br` 就会失败。哪怕优化只查看加法，**输入中其余操作也得先读进来**。而 `registerDirect()` 把一个可以按名字选用的变换交给工具。保留它并不会让工具自动优化。
 
-## 把一次变换交给函数
+## 把 Pass 的作用范围定在 func.func {#把一次变换交给函数}
 
 Pass 是由管理器调度的一次编译工作。这里将工作范围定为一个 `func.func`，在它内部递归寻找加法。
 

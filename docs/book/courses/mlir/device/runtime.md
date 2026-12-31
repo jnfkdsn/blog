@@ -31,7 +31,7 @@ nm -u exchange.o
 
 驱动启动接口接收的是参数指针数组。MLIR 包装层还收到了字段总数。[这版 CUDA 实现](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/ExecutionEngine/CudaRuntimeWrappers.cpp#L151-L197)没有把最后的计数再传给驱动，也不会替调用者逐一验证字段。错用一版参数表不能指望运行库总能报出清楚的“参数数量错误”。
 
-## 选择下一条检查
+## 怎样区分链接、装载和启动阶段的问题 {#选择下一条检查}
 
 若 `nm` 中出现 `mgpuLaunchKernel`，应先问你检查的是尚待链接的目标文件还是最终程序。若驱动拒绝装载，读 JIT 诊断，核对实际传入的镜像。装载成功却查不到名称，就去比对 PTX 的 `.entry` 与宿主用的字符串。能启动而末项不对，再回到全局坐标、打包字段和尾部生产者。
 

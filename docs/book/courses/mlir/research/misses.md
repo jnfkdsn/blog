@@ -1,7 +1,7 @@
 ---
 title: 从传播事实区分分析缺口与改写缺口
 description: 把漏掉的十八处比较逐项分类，在不改变事实的条件下推导还能恢复多少次优化。
-keywords: 优化诊断、抽象域、阈值、整数范围分析、InferIntRangeInterface、谓词蕴含
+keywords: 优化诊断、抽象域、阈值、整数范围分析、InferIntRangeInterface、谓词蕴含、漏优化
 updated: 2026-12-29
 pageClass: compact-tables mlir-research
 ---
@@ -32,7 +32,7 @@ direct_100_101 final lhs=any   rhs=any   keep
 
 第二行其实足够。左侧至多 99，自然小于 101。[现有改写](../../../../../examples/mlir/scalar-compiler/analysis/Flow.cpp)却要求阈值**等于** 100，因而一律保留。第三行连左侧的 `below` 都没有。此时只改成接受更大的阈值也无济于事。
 
-## 一个可以精确计算的改进上限
+## 固定分析精度时，最多还能消去多少比较 {#一个可以精确计算的改进上限}
 
 只看上一节已经有上界来源的三种路径，在每条路径上分别数。表内列出符合条件的上限 $u$。
 

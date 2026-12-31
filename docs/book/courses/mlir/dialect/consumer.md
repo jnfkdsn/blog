@@ -45,7 +45,7 @@ rw.replaceOpWithNewOp<arith::ConstantIntOp>(cmp, 1, 1);
 
 [无模型](../../../../../examples/mlir/scalar-compiler/dialect/results/off.mlir)留下两次比较。[准确模型](../../../../../examples/mlir/scalar-compiler/dialect/results/exact.mlir)只把第一处改成真。[故意报错上界的模型](../../../../../examples/mlir/scalar-compiler/dialect/results/wrong.mlir)把这两个非单点闭区间的上端都减了 1，于是第二处也改成了真。三份 IR 全能通过验证。查看最后一种输出时，单看 `arith.constant true` 无从判断究竟是优化误用了正确的上界，还是模型根本没给出正确的数。要同时看查询结果和判定条件。
 
-## 执行时用另一份依据
+## 为什么执行限幅不能依赖待验证的接口 {#执行时用另一份依据}
 
 这里有个很容易破坏实验的细节。若接下来的代码生成也拿接口报告的上界去执行限幅，模型的谎言就会同时改变两个环节。[展开代码](../../../../../examples/mlir/scalar-compiler/dialect/Passes.cpp)直接读取原始属性，按有符号最大与最小值实现限幅。比较结果零扩展到 i32，便于由普通 C 调用。每一条路径再与输入属性规定的数学结果核对。
 

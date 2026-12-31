@@ -1,7 +1,7 @@
 ---
 title: 矩阵乘法向量化后的乘积与归约轴
 description: 从一块 2×3 输出推到 2×3×4 个乘积位置，解释三种输入形状和空归约。
-keywords: vector.multi_reduction、向量收缩、Linalg、初值、归约维
+keywords: vector.multi_reduction、向量收缩、Linalg、初值、归约维、向量化、矩阵乘法向量化
 updated: 2026-12-28
 pageClass: compact-tables mlir-vectors
 ---

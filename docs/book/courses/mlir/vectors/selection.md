@@ -46,7 +46,7 @@ if (maskOp)
 
 每个函数有 $2\times3$ 次这样的归约。[翻译后的 LLVM IR](../../../../../examples/mlir/tensor-compiler/vectors/results/dot.ll) 中可以找到 `llvm.vp.reduce.add.v4i32`。它依次接收初值、乘积、掩码和显式向量长度 4。最后一个参数允许考察四个位置，是否计入各项还要看掩码。
 
-## 一个可以分辨两条路径的细节
+## 从初值加入的位置区分专用点积和通用拆分 {#一个可以分辨两条路径的细节}
 
 再用同一条调度处理[不带掩码的完整块](../../../../../examples/mlir/tensor-compiler/vectors/inputs/full.mlir)。这次[专用点积模式](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/lib/Dialect/Vector/Transforms/LowerVectorContract.cpp#L760-L783)能够匹配。[结果](../../../../../examples/mlir/tensor-compiler/vectors/results/full.mlir)仍有六次归约，但每次只合并乘积。六项拼成矩阵后，最后一条 `arith.addi` 才把旧部分和整块加回来。对照上面 `%30` 的最后一个操作数，差别就在**初值什么时候进入加法**。对这里的整数相加，两种写法等价。
 

@@ -21,7 +21,7 @@ func.func @lookup() -> i32 {
 }
 ```
 
-## 同一批操作组成两种关系
+## IR 中的包含关系与使用关系 {#同一批操作组成两种关系}
 
 沿包含关系，模块里放着函数，函数的区域里有块，块里依次放着两条常量、一条加法和一条返回。销毁模块会递归销毁它包含的操作。
 
@@ -44,7 +44,7 @@ MlirOperation f = mlirBlockGetFirstOperation(body);
 
 因此收尾只需要一次 `mlirModuleDestroy(m)`，随后就不能通过 `top`、`body`、`f` 继续访问这棵树。哪怕有另一份保存了相同指针的 C 结构体，模块也不会为它多活一轮。若要独立保存整个模块，可以趁它还有效时克隆顶层操作，在同一上下文中另行管理副本。若只克隆一条加法，克隆出来的操作仍可能引用原块的两个常量。
 
-## 对照函数的契约
+## 从 C API 的函数约定判断对象所有权 {#对照函数的契约}
 
 [`mlir-c/IR.h`](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/include/mlir-c/IR.h) 分别说明了创建、取得、转移和销毁的责任。[C API 约定](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/docs/CAPI.md)中的 `Create`、`Get`、`Owned` 能帮助读者定位需要细读的接口。真正要问的是一次调用前后谁有权销毁对象。
 

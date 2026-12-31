@@ -24,7 +24,7 @@ import DivisionPaths from './DivisionPaths.vue'
 
 `%lo` 为 0，`%step` 为 1，累加器初值为 0。本节只取非负的小上界。当 $n>0$ 且除法有定义时，每次的商都是同一个整数 $q$。执行完 $i$ 次迭代，两版的累加值同为 $i q$ 的低 32 位。这对照了把多次除法缩为一次的情形。
 
-## 从零次变为一次
+## 循环执行零次时，外提为何会引入一次除法 {#从零次变为一次}
 
 当 $n=0$ 时，原来连第一次除法都没有。若 $x=1,d=0$，原程序返回 0。外提后会先求 `1 / 0`。[arith.divsi 的语义](https://mlir.llvm.org/docs/Dialects/ArithOps/#arithdivsi-arithdivsiop)对这次执行没有定义。不能指望“最终没用这个商”让已经执行过的除法消失。
 

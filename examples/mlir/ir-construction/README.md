@@ -94,7 +94,9 @@ runs/build/model inputs/names.mlir --rename
 
 `growth.txt` 统计 0–6 组嵌套选择中末尾调用在两个模块内的静态份数，不运行放大后的函数。`python3 -B pair.py "$LLVM"` 可单独复算第六章 `inputs/pair.mlir` 及两个改动版本，取两个标量投影，按本机 64 位 index 比较，见 `results/pair.txt`。
 
-## 一棵树，两种生成方式
+<a id="一棵树-两种生成方式"></a>
+
+## 从同一棵语法树分别生成 CF 和 SCF
 
 ```sh
 runs/build/from_tree cf < runs/trees.json

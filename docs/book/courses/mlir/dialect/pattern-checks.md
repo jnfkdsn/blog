@@ -1,12 +1,14 @@
 ---
-title: 三种改写的对照与匹配错误定位
+title: C++、DRR 与 PDLL 的匹配结果和错误定位
 description: 让一条语法正确的规则删错操作数，在实际返回值上找到反例。
 keywords: 模式诊断、匹配失败、反例、等价性检验、GreedyRewriteConfig、原生约束
 updated: 2026-12-27
 pageClass: compact-tables mlir-dialect
 ---
 
-# 三种改写的对照与匹配错误定位
+# C++、DRR 与 PDLL 的匹配结果和错误定位
+
+<span id="三种改写的对照与匹配错误定位"></span>
 
 把三种实现放进同一个驱动，先确保每次只有被比较的那一种进入模式集。实验还把 `GreedyRewriteConfig::fold` 设为假，避免折叠抢先消掉目标。贪心驱动仍能清理无用操作，因此保留本章开头的多结果返回。
 
@@ -51,7 +53,7 @@ return %x, %p, %x, %l, %s : i32, i32, i32, i32, i32
 
 若规则正确，拿一条 `x + 1` 来试却匹配失败，反而是应有的行为。C++ 里可以沿着 `failure()` 回看判断。生成的 DRR 代码有对应的 `notifyMatchFailure`。在解释器方言里，可以沿原生条件的失败边找到本次尝试结束的位置。一次合法的不匹配不应让整个编译失败。
 
-## 把名字改成另一个已经绑定的名字
+## 零值约束绑定到错误的操作数会怎样 {#把名字改成另一个已经绑定的名字}
 
 现在只把 PDLL 的 `IsZero(z)` 改为 `IsZero(x)`，仍然用 `x` 替换整条加法。两个名字都是合法的 `Value`，模式可以编译。让它看[一个只有一条加法的函数](../../../../../examples/mlir/scalar-compiler/dialect/inputs/side.mlir)。
 

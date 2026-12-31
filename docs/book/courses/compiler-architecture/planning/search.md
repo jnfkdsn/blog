@@ -1,7 +1,7 @@
 ---
 title: 候选搜索为何要保留暂时更贵的程序
 description: 手算一次按代价排序的搜索，区分搜索预算、剪枝阈值和可用的回退实现。
-keywords: 图搜索、代价模型、回溯、剪枝、编译预算、TASO
+keywords: 图搜索、代价模型、回溯、剪枝、编译预算、TASO、代价函数
 updated: 2026-12-30
 pageClass: compact-tables
 ---

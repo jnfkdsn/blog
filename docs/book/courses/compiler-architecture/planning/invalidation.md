@@ -21,7 +21,7 @@ auto &fact = getAnalysis<Demand>();
 
 在这段 [MLIR 20.1.8 程序](../../../../../examples/compiler-architecture/planning/cache.cpp)里，分析结果和产生它的函数关联。若已有可以复用的 `Demand`，查询直接返回它。否则管理器构造一份新的结果并缓存。构造函数每运行一次就递增一个计数，查询时还绕开缓存再数一次实际操作数。
 
-## 两次运行只差一行声明
+## 错误地保留分析缓存会产生什么结果 {#两次运行只差一行声明}
 
 第一轮的修改 Pass 在 `setOperand` 后直接结束。第二轮故意追加
 

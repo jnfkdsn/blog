@@ -12,7 +12,7 @@ pageClass: compact-tables mlir-conversion
 
 对同一项数学运算，交给分析器两种下层表示。第一种把 `my.opaque_clamp` 展开为整数最大、最小值。第二种在相同位置改用[两个外部调用](../../../../../examples/mlir/scalar-compiler/conversion/inputs/library.mlir)，实现放在独立编译的 [library.c](../../../../../examples/mlir/scalar-compiler/conversion/library.c) 里。
 
-## 什么时候可以重新推出来
+## 从展开后的整数运算重新推导上界 {#什么时候可以重新推出来}
 
 看[整数版](../../../../../examples/mlir/scalar-compiler/conversion/results/inline.mlir)。最后一条 `minsi` 的一个操作数始终不超过 99 时，即使另一个操作数完全未知，两者的较小值也必然小于 100。已有的最小值转移规则足以得到 `below`。所以在这一版上，即使先展开再分析，仍能消除 `@known` 的比较。
 

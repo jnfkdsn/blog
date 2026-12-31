@@ -52,7 +52,7 @@ return success();
 
 [实验](../../../../../examples/mlir/scalar-compiler/dialect/inputs/patterns.mlir)返回五项就是为了让这些使用存在。若只返回第一项，驱动可能直接清理无用代码，我们也就失去了检验拒绝条件的机会。
 
-## 右边刚变成零时
+## 改写产生新的零值后，哪些操作能再次匹配 {#右边刚变成零时}
 
 再看[一组相互依赖的匹配](../../../../../examples/mlir/scalar-compiler/dialect/inputs/revisit.mlir)。`z` 是常量零，`a = my.add z, z`，`b = my.add x, a`，`c = my.add a, n`。三个结果一起返回。初始时 `b` 的右侧由另一条 `my.add` 定义，`m_Zero()` 在这里还看不到一个常量。消掉 `a` 以后，`b` 的右侧和 `c` 的左侧都变成了零。
 

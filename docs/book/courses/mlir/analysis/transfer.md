@@ -20,7 +20,7 @@ enum Kind { Empty, Yes, Any };
 
 把 `Fact` 装进 `dataflow::Lattice<Fact>` 得到 `State`。这个外层对象有锚点，保存当前的 `Fact`，还知道状态变化时怎样通知依赖者。若想改成能区分十六种余数的集合，就需要重新选择表示、相等比较和合流，不能继续照搬“取较大编号”。
 
-## 一条操作会收到什么
+## 稀疏分析如何使用操作数的格状态 {#一条操作会收到什么}
 
 稀疏基类处理控制流，普通有结果的操作才来到 [`Forward::visitOperation`](../../../../../examples/mlir/scalar-compiler/analysis/Flow.cpp)。用 `%next = arith.addi %t, %step` 为例，`args[0]` 和 `args[1]` 指向输入格，`out[0]` 指向 `%next` 的格。即使两项操作数是同一个值，操作数位置仍有两个。
 

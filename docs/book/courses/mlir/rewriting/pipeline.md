@@ -1,7 +1,7 @@
 ---
 title: Pass 注册、管线嵌套与并行边界
 description: 沿 course-direct 的运行入口，决定哪些修改可以交给函数，哪些必须回到模块。
-keywords: PassManager、OperationPass、PassWrapper、PassRegistration、锚点、并行调度
+keywords: PassManager、OperationPass、PassWrapper、PassRegistration、锚点、并行调度、编译流水线
 updated: 2026-12-27
 pageClass: compact-tables mlir-rewrite
 ---

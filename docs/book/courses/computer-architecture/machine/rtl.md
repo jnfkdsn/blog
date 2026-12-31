@@ -14,7 +14,7 @@ import CycleView from './CycleView.vue'
 
 在[多周期整机图](./phases.md)中，选择 LW 的第 15 拍和第 16 拍，可以分别看到读回数据进入 `value` 和寄存器堆。打开波形时，最容易读错的一刻恰好是加载完成的那个沿。沿后 PC 已经变成 `100c`，阶段变成 F，指令寄存器里却可能仍是 `1008` 处的加载。到底该把这次写入算给谁？
 
-## 先看时钟沿的左侧
+## 从沿前信号判断本拍将更新哪些状态 {#先看时钟沿的左侧}
 
 [多周期核](../../../../../examples/computer-architecture/processor/rtl/core.sv)把上一专题的[整数运算部件](../../../../../examples/computer-architecture/processor/rtl/word.sv)和[寄存器堆](../../../../../examples/computer-architecture/processor/rtl/registers.sv)接在一起。指令和数据存储由[试验台](../../../../../examples/computer-architecture/processor/tests/cpu.sv)提供。程序装入完成后的第一个执行沿编号为 1。
 

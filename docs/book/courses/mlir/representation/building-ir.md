@@ -108,7 +108,7 @@ Value y = add.getResult();
 
 整数属性（Attribute）把“具体是几”记在常量操作里。加法的两个输入位置都要求引用值（Value），所以传给加法的是 `x` 和 `one`。`b.create<arith::ConstantOp>` 返回操作的类型化句柄，这里用它初始化 `Value`，取的就是它唯一的结果。这里特意把加法的这一步拆开了。
 
-## 一条加法，三个 C++ 变量
+## 从 C++ 操作对象取得加法的 SSA 结果 {#一条加法-三个-c-变量}
 
 ```text
           arith::AddIOp add

@@ -1,7 +1,7 @@
 ---
 title: 源程序、导出约束和服务入口的接受范围
 description: 同一份导出程序会放过批量 1，又会拒绝可广播的残差。用实调区分四种判断。
-keywords: torch.export、动态形状、符号约束、运行时守卫、广播
+keywords: torch.export、动态形状、符号约束、运行时守卫、广播、形状守卫
 updated: 2026-12-30
 pageClass: compact-tables
 ---

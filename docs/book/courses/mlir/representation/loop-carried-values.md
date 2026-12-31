@@ -1,6 +1,6 @@
 ---
 description: 从零次迭代到最后一次回传，追踪正数之和。再用同样的推理检查第一章分块写出的矩阵。
-keywords: scf.for、iter_args、loop invariant、循环携带值、scf.condition、tensor.insert_slice
+keywords: scf.for、iter_args、loop invariant、循环携带值、scf.condition、tensor.insert_slice、循环携带变量
 title: 循环携带的值
 updated: 2026-12-16
 pageClass: compact-tables mlir-intro

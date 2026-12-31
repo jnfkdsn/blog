@@ -1,7 +1,7 @@
 ---
 title: 逐元素内联、块内融合与外部结果
 description: 比较合并标量区域与保留局部矩阵乘法，沿两个函数出口核对实际生成的工作。
-keywords: Linalg fusion、elementwise fusion、DPS、生产者融合、重复计算、外部输出、matmul
+keywords: Linalg fusion、elementwise fusion、DPS、生产者融合、重复计算、外部输出、matmul、分块融合
 updated: 2026-12-28
 pageClass: compact-tables mlir-scheduling
 ---

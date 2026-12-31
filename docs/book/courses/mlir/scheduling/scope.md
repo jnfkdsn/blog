@@ -51,7 +51,7 @@ transform.foreach %functions : !transform.any_op {
 
 这个组织依赖一个具体前提，两个函数都恰有一组想处理的计算。若模块后来加了一个只做形状检查的辅助函数，匹配 `func.func` 也会选中它。若同一函数有三段逐元素计算，函数边界也不足以决定选哪一个。生产环境常要继续按属性、结构或定义使用链筛选，或在动手前显式检查数量。单看 `!transform.any_op` 的类型无法知道关联的基数。
 
-## 现在能走多远
+## 改为逐函数调度后，融合为何仍然失败 {#现在能走多远}
 
 拿同一份原输入重试，[第二条诊断](../../../../../examples/mlir/tensor-compiler/scheduling/results/diagnostics.txt)已经变成 `could not find next producer to fuse into container`。这次确实找到了一条内层循环，只是没有在那个范围内找到所选乘法的合适使用者。
 

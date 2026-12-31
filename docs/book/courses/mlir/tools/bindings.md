@@ -58,7 +58,7 @@ old.erase()
 
 这是一项保守的接口约定。绑定无需精确追踪每个 C++ Pass 删除了什么，代价是有些还存在的操作也必须重新查找。将 `invalidate_ops` 关掉并不能使底层对象免遭删除。只为省去重新查找就关掉保护，会把问题变成脚本无法可靠判断的对象寿命问题。
 
-## 离开 with 会发生什么
+## 退出 Python 上下文后，哪些对象仍然有效 {#离开-with-会发生什么}
 
 脚本在 `with ir.Context(), ir.Location.unknown()` 外再次验证模块，得到真。离开作用域撤销的是构造新对象时可用的默认上下文和位置。脚本仍持有模块，绑定也维持了它所需的上下文引用。可对照[对象生存期说明](https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/mlir/docs/Bindings/Python.md)与[实测记录](../../../../../examples/mlir/tools/results/edit.txt)。
 

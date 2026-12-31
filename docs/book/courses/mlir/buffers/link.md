@@ -8,7 +8,7 @@ pageClass: compact-tables mlir-buffers
 
 # JIT 装载与 AOT 链接中的运行库依赖
 
-## 先约定一个能在两条路径上相认的结果
+## 用同一个返回值对照 JIT 和 AOT 入口 {#先约定一个能在两条路径上相认的结果}
 
 [`@probe`](../../../../../examples/mlir/tensor-compiler/buffers/inputs/probe.mlir)不接收参数。它在模块中准备常量张量，调用 `@both`，返回 C 与 Z 在位置 $(1,0)$ 的和。把数值从头算一遍。
 
