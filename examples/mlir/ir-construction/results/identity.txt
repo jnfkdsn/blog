@@ -1,0 +1,17 @@
+objects.mlir vs add.mlir
+handle  context=1 type=1 func=1 arg=1 structure=1
+local   context=1 type=1 func=0 arg=0 structure=1
+remote  context=0 type=0 func=0 arg=0
+file    context=1 type=1 func=0 arg=0 structure=1
+
+objects.mlir vs return-x.mlir
+handle  context=1 type=1 func=1 arg=1 structure=1
+local   context=1 type=1 func=0 arg=0 structure=1
+remote  context=0 type=0 func=0 arg=0
+file    context=1 type=1 func=0 arg=0 structure=0
+
+objects.mlir vs commuted.mlir
+handle  context=1 type=1 func=1 arg=1 structure=1
+local   context=1 type=1 func=0 arg=0 structure=1
+remote  context=0 type=0 func=0 arg=0
+file    context=1 type=1 func=0 arg=0 structure=0

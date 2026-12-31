@@ -106,14 +106,58 @@ def observe(lib, name, *args, types=None):
     return result, [lib.argument(i) for i in range(n)]
 
 
-def exercise(bin_dir, built, pair):
+def check_construction(bin_dir, built, commuted):
+    """Compare three properties of an IR: identity, structure and behaviour."""
+    wrong = run(BUILD / "build", "--return-x")
+    save("return-x.mlir", wrong)
+    original = "../runs/results/add.mlir"
+    identity = run(BUILD / "identity", "objects.mlir", original)
+    compared = run(BUILD / "identity", "objects.mlir", OUT / "return-x.mlir")
+    swapped = run(BUILD / "identity", "objects.mlir", RUN / "commuted.mlir")
+    assert [line.split() for line in identity.splitlines()] == [
+        "handle context=1 type=1 func=1 arg=1 structure=1".split(),
+        "local context=1 type=1 func=0 arg=0 structure=1".split(),
+        "remote context=0 type=0 func=0 arg=0".split(),
+        "file context=1 type=1 func=0 arg=0 structure=1".split()]
+    # Compare whole functions in 20.1.8, not two additions sharing their inputs.
+    assert compared.strip().endswith("structure=0") and swapped.strip().endswith("structure=0")
+    save("identity.txt", "objects.mlir vs add.mlir\n" + identity +
+         "\nobjects.mlir vs return-x.mlir\n" + compared +
+         "\nobjects.mlir vs commuted.mlir\n" + swapped)
+
+    placed = run(BUILD / "placement", original)
+    assert re.findall(r"in-block=(\d) uses\(y\)=(\d)", placed) == [
+        ("1", "1"), ("1", "3"), ("1", "2"), ("0", "2"), ("1", "2")]
+    assert "before-return=1 def-before-user=1" in placed
+    save("placement.mlir", placed)
+    save("late.txt", run(BUILD / "placement", original, "--late",
+                         error="does not dominate this use"))
+
+    # Each add_one is compiled into its own library.
     add = compile_cpu(bin_dir, "add", built)
+    changed = compile_cpu(bin_dir, "ret_x", wrong, keep_cf=False)
+    reverse = compile_cpu(bin_dir, "commuted", commuted, keep_cf=False)
+    twice = compile_cpu(bin_dir, "twice", placed, keep_cf=False)
+    rows = [f"{'x':>12} {'add_one':>12} {'return-x':>12} {'commuted':>12} {'double_next':>12}"]
+    for x in [10, 0, -3, 2**31 - 2, -(2**31) + 1]:
+        ok = observe(add, "add_one", x, types=(ct.c_int32,))
+        bad = observe(changed, "add_one", x, types=(ct.c_int32,))
+        rev = observe(reverse, "add_one", x, types=(ct.c_int32,))
+        assert ok == rev == (x + 1, []) and bad == (x, [])
+        doubled = "-"
+        if -(2**31) <= 2 * (x + 1) < 2**31:
+            result = observe(twice, "double_next", x, types=(ct.c_int32,))
+            assert result == (2 * (x + 1), [])
+            doubled = str(result[0])
+        rows.append(f"{x:12} {ok[0]:12} {bad[0]:12} {rev[0]:12} {doubled:>12}")
+    save("calls.txt", "\n".join(rows))
+
+
+def exercise(bin_dir, pair):
     choice = compile_cpu(bin_dir, "choose", pair)
     variants = compile_cpu(bin_dir, "choices", (HERE / "inputs" / "choices.mlir").read_text())
     regions = compile_cpu(bin_dir, "regions", (HERE / "inputs" / "regions.mlir").read_text())
     values = [10, 0, -3, 2**31 - 2, -(2**31) + 1]
-    for x in values:
-        assert observe(add, "add_one", x, types=(ct.c_int32,)) == (x + 1, [])
     rows = []
     for x, cond in product(values, [True, False]):
         expected = x + int(cond)
@@ -159,10 +203,13 @@ def main(prefix):
     run("cmake", "-S", HERE, "-B", BUILD, "-G", "Ninja",
         "-DMLIR_DIR=" + str(prefix / "lib/cmake/mlir"))
     run("cmake", "--build", BUILD, "-j2")
-    tiled = run(opt, "product.mlir", "--transform-preload-library=transform-library-paths=tile.mlir",
-                "--transform-interpreter", "--canonicalize", "--cse", "--verify-each")
-    assert tiled.count("scf.for") == 2 and tiled.count("linalg.matmul") == 1
-    save("tiled.mlir", tiled)
+    for schedule, output in [("tile-only", "tile-only"), ("tile", "tiled")]:
+        tiled = run(opt, "product.mlir",
+                    f"--transform-preload-library=transform-library-paths={schedule}.mlir",
+                    "--transform-interpreter", "--canonicalize", "--cse", "--verify-each")
+        assert tiled.count("scf.for") == 2 and tiled.count("linalg.matmul") == 1
+        assert (tiled.index("linalg.matmul") < tiled.index("scf.for")) == (schedule == "tile-only")
+        save(output + ".mlir", tiled)
     generic = run(opt, "--mlir-print-op-generic", "objects.mlir")
     save("objects-generic.mlir", generic)
     save("objects-printed.mlir", run(opt, ir=generic))
@@ -182,6 +229,7 @@ def main(prefix):
     save("slots.txt", observed)
     built = run(BUILD / "build")
     save("add.mlir", built)
+    check_construction(bin_dir, built, commuted)
     debug = run(BUILD / "build", "--locations")
     save("locations.mlir", debug)
     run(opt, ir=debug)
@@ -190,6 +238,10 @@ def main(prefix):
     assert source[1][17] == "+" and source[1][19] == "1" and source[2][2:] == "return y"
     pair = run(BUILD / "choose")
     save("choose.mlir", pair)
+    choices = run(BUILD / "inspect", OUT / "choose.mlir")
+    assert choices.count("argument 1: uses=2 users=2 distinct=2") == 2
+    assert choices.count("operand 1 <- arith.constant result 0 [i32 one]") == 2
+    save("choose-slots.txt", choices)
     errors = [
         run(BUILD / "build", "--unfinished", error="block with no terminator"),
         run(opt, "bad.mlir", error="does not dominate this use"),
@@ -197,11 +249,17 @@ def main(prefix):
         run(opt, "regions.mlir", "--one-shot-bufferize=bufferize-function-boundaries",
             error="without unique scf.yield"),
     ]
+    mixed = subprocess.run([BUILD / "build", "--mixed-width"], text=True,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    assert mixed.returncode == 1 and mixed.stdout.startswith("before verify: i32, i64 -> i32\n")
+    assert "requires the same type for all operands and results" in mixed.stdout
+    errors.append(mixed.stdout.strip())
     save("diagnostics.txt", "\n".join(errors))
-    exercise(bin_dir, built, pair)
+    exercise(bin_dir, pair)
     print(version.strip())
-    print("OK: C++ build, object/print round trip, tiling IR, four expected rejections.")
-    print("CPU: 5 increments, 10 input pairs x 8 functions, 25 signed comparisons,")
+    print("OK: identity, placement, object/print round trip, two schedules, six expected rejections.")
+    print("CPU: 5 increments vs return-x and commuted, 3 doubles after increment,")
+    print("10 input pairs x 8 functions, 25 signed comparisons,")
     print("5 ordinary tags and one reproduced wide-tag mismatch. Results in runs/results/.")
 
 

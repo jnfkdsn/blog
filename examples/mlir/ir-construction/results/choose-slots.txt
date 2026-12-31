@@ -1,0 +1,10 @@
+@choose_increment  arith.addi
+  operand 0 <- block argument 1
+  operand 1 <- arith.constant result 0 [i32 one]
+  argument 0: uses=1 users=1 distinct=1
+  argument 1: uses=2 users=2 distinct=2
+@choose_scf  arith.addi
+  operand 0 <- block argument 1
+  operand 1 <- arith.constant result 0 [i32 one]
+  argument 0: uses=1 users=1 distinct=1
+  argument 1: uses=2 users=2 distinct=2

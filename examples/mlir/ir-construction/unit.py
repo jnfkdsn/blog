@@ -282,7 +282,8 @@ def matrices(bin_dir):
     free = ct.CDLL(None).free
     free.argtypes, free.restype = [ct.c_void_p], None
     rows = []
-    for tag, path in [("original", HERE / "inputs" / "product.mlir"), ("tiled", OUT / "tiled.mlir")]:
+    for tag, path in [("original", HERE / "inputs" / "product.mlir"),
+                      ("tile_only", OUT / "tile-only.mlir"), ("tiled", OUT / "tiled.mlir")]:
         native = compile_cpu(bin_dir, tag, path.read_text(), tensor=True)
         fn = native._mlir_ciface_product
         fn.argtypes, fn.restype = [ct.POINTER(Matrix)] * 3, None
@@ -304,7 +305,7 @@ def matrices(bin_dir):
             finally:
                 free(out.base)
     save("matrices.txt", "\n".join(rows))
-    print("CPU: two loop variants, first_square, direct and indirect calls, 90 matrix elements")
+    print("CPU: two loop variants, first_square, direct and indirect calls, 135 matrix elements")
 
 
 if __name__ == "__main__":

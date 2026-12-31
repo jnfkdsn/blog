@@ -6,6 +6,13 @@
 using namespace mlir;
 
 int main(int argc, char **argv) {
+  StringRef mode = argc > 1 ? argv[1] : "";
+  if (argc > 2 || (!mode.empty() && mode != "--locations" &&
+                   mode != "--unfinished" && mode != "--return-x" &&
+                   mode != "--mixed-width")) {
+    llvm::errs() << "usage: build [--locations|--unfinished|--return-x|--mixed-width]\n";
+    return 2;
+  }
   MLIRContext ctx;
   ctx.loadDialect<func::FuncDialect, arith::ArithDialect>();
   OpBuilder b(&ctx);
@@ -22,23 +29,28 @@ int main(int argc, char **argv) {
   Value x = entry->getArgument(0);
 
   b.setInsertionPointToEnd(entry);
-  auto attr = b.getI32IntegerAttr(1);
+  auto attr = mode == "--mixed-width" ? b.getI64IntegerAttr(1) : b.getI32IntegerAttr(1);
   Value one = b.create<arith::ConstantOp>(at(2, 20), attr);
   auto add = b.create<arith::AddIOp>(at(2, 18), x, one);
   Operation *op = add.getOperation();
   Value y = add.getResult();
+  if (mode == "--mixed-width") {
+    llvm::outs() << "before verify: " << x.getType() << ", " << one.getType()
+                 << " -> " << y.getType() << "\n";
+    llvm::outs().flush();
+  }
   if (add.getLhs() != op->getOperand(0) ||
       add.getRhs() != op->getOperand(1) ||
       y != op->getResult(0) ||
       y.getDefiningOp() != op)
     return 1;
-  if (argc == 1 || StringRef(argv[1]) != "--unfinished")
-    b.create<func::ReturnOp>(at(3, 3), y);
+  if (mode != "--unfinished")
+    b.create<func::ReturnOp>(at(3, 3), mode == "--return-x" ? x : y);
 
   if (failed(verify(*mod)))
     return 1;
   OpPrintingFlags flags;
-  if (argc > 1 && StringRef(argv[1]) == "--locations")
+  if (mode == "--locations")
     flags.enableDebugInfo();
   mod->print(llvm::outs(), flags);
   llvm::outs() << "\n";

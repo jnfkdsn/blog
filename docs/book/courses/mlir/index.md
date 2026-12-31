@@ -12,7 +12,7 @@ import ProjectMap from './ProjectMap.vue'
 
 读到 `%c = linalg.matmul …`，能认出这里在做矩阵乘法。若把它展开为循环，就能逐项追查谁读了哪个地址。想写一个只交换循环次序的变换，希望看见循环。想把小块矩阵乘法交给专用指令，又希望一眼认出那块计算。MLIR 允许我们把两者留在同一段程序里。
 
-**想动手写编译器，第 3 章就能[构造第一个函数](./representation/building-ir.md)，第 8 章可以[让语法树生成 IR](./representation/from-tree.md)。** 想先看一次完整运行，可以先打开[第 34 章的调用记录](./conversion/front.md#先编译一次-decide-toy)，再回来看每一步从哪里来。
+前三章可以跟着一个函数动手。先看[条件分支里的加法](./representation/representations.md#把两层表示缩小到一次选择)，再写一个工具[沿定义找到加法用的常量](./representation/ir-model.md#回到那条加法)。第 3 章[用 C++ 建起同一段计算](./representation/building-ir.md)，把加法移出原来的块，看看谁还在使用它。第 8 章可以[让语法树生成 IR](./representation/from-tree.md)。想先看一次完整运行，可以先打开[第 34 章的调用记录](./conversion/front.md#先编译一次-decide-toy)。
 
 准备独立写一份编译器，可以另取[基于 MLIR 的编译器构造与演进](../../../../examples/mlir/workshop/labs/01-generation.md)的起步包。从绑定树生成第一个可调用的函数，或直接接手分支 IR，[实现自己的条件赋值改写](../../../../examples/mlir/workshop/labs/02-rewriting.md)。接着给受检加法[定义方言](../../../../examples/mlir/workshop/labs/03-dialect.md)，沿真实调用[传播失败](../../../../examples/mlir/workshop/labs/04-calls.md)，由[范围分析](../../../../examples/mlir/workshop/labs/05-analysis.md)判断哪一处检查可以省去。
 
@@ -69,9 +69,9 @@ import ProjectMap from './ProjectMap.vue'
 
 ### 读懂并构造一段 IR
 
-- [第 1 章　MLIR 如何在同一段程序里保留多层表示](./representation/representations.md)　同一个模块里可以既有循环又有矩阵乘法。再看一条选择如何改写成跳转，仍然交出原来的结果。
-- [第 2 章　MLIR 的对象模型与定义使用关系](./representation/ir-model.md)　从加法的两个输入位置找到定义，再把程序换种格式打印。
-- [第 3 章　用 OpBuilder 构造第一个 MLIR 函数](./representation/building-ir.md)　从函数签名建起入口块，在 C++ 里写下加法和返回。
+- [第 1 章　MLIR 如何在同一段程序里保留多层表示](./representation/representations.md)　给乘二分块，再把矩阵乘加移入循环。对照三份 IR，追查哪个操作提供完整结果。
+- [第 2 章　MLIR 的对象模型与定义使用关系](./representation/ir-model.md)　从加法的操作数查到定义和使用链。把模块重新解析，区分对象身份、类型相等与结构对应。
+- [第 3 章　用 OpBuilder 构造第一个 MLIR 函数](./representation/building-ir.md)　用 C++ 构造加一函数，再移动一条仍有两处使用的加法。追踪插入点、所有权和验证失败的位置。
 - [第 4 章　SSA 与块参数](./representation/values-ssa.md)　让不同的边把原值和新值交给同一个出口。
 - [第 5 章　scf.if 怎样从选中的区域取得结果](./representation/region-results.md)　把两侧装进一次选择，再追踪展开后的结果和调用。
 - [第 6 章　循环携带的值](./representation/loop-carried-values.md)　从零次迭代到最后一次回传，追踪正数之和。再用同样的推理检查第一章分块写出的矩阵。

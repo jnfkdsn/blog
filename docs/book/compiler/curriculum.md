@@ -2431,9 +2431,9 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <p id="topic-mlir-1" class="outline-topic"><span>读懂并构造一段 IR</span><a href="#course-mlir">回到课首 ↑</a></p>
 
-<details id="chapter-mlir-1" class="outline-chapter" data-keys="">
+<details id="chapter-mlir-1" class="outline-chapter" data-keys="多层中间表示">
 <summary><span>1</span><strong>MLIR 如何在同一段程序里保留多层表示</strong><small>正文</small></summary>
-<p class="chapter-points">外层已经有循环，为什么还留着矩阵乘法 · 统一的操作模型与多层表示 · 从条件赋值到一个模块，谁构造 IR，谁选 Pass，谁调用函数 · 从树、共享值与控制流看同一次选择 · 方言和抽象层次的区别</p>
+<p class="chapter-points">从整张矩阵到逐元素分块与生产者融合 · 由输出块推导输入切片与累加初值 · 操作、方言与抽象层次 · 由选择结果到汇合参数 · 构造、变换与调用</p>
 
 - 正文　[MLIR 如何在同一段程序里保留多层表示](../../book/courses/mlir/representation/representations.md)
 
@@ -2441,9 +2441,9 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-mlir-2" class="outline-chapter" data-keys="operation">
+<details id="chapter-mlir-2" class="outline-chapter" data-keys="operation、opoperand、mlircontext、operationequivalence">
 <summary><span>2</span><strong>MLIR 的对象模型与定义使用关系</strong><small>正文</small></summary>
-<p class="chapter-points">沿 Module、函数、Region、Block 找到一条 Operation · 从两个操作数槽回到同一个 Value · 结果与块参数、包含关系与使用关系 · 用通用形式拆开自定义语法，重新解析后怎样辨认同一段计算</p>
+<p class="chapter-points">从 Operation、Region、Block 找到一条加法 · 操作结果与块参数 · 操作数槽和 SSA 使用链 · 通用打印格式与矩阵乘加的区域 · MLIRContext 中的类型唯一化、对象身份与重解析后的结构对应</p>
 
 - 正文　[MLIR 的对象模型与定义使用关系](../../book/courses/mlir/representation/ir-model.md)
 
@@ -2451,9 +2451,9 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 </details>
 
-<details id="chapter-mlir-3" class="outline-chapter" data-keys="opbuilder">
+<details id="chapter-mlir-3" class="outline-chapter" data-keys="insertionguard、owningopref、operationstate、opbuilder">
 <summary><span>3</span><strong>用 OpBuilder 构造第一个 MLIR 函数</strong><small>正文</small></summary>
-<p class="chapter-points">函数签名和入口参数 · 同一 MLIRContext 里的类型、常量属性与源位置 · 用 Builder 设置插入点，创建记录源位置的加法和返回操作 · 将缺少终结操作的中间状态与最终验证失败分开</p>
+<p class="chapter-points">从签名到入口块参数 · 常量属性与值 · 从 OperationState 到结果类型推断和插入点 · 终结操作与诊断 · 结构验证与错译 · 对象所有权、插入点恢复和定义支配使用</p>
 
 - 正文　[用 OpBuilder 构造第一个 MLIR 函数](../../book/courses/mlir/representation/building-ir.md)
 

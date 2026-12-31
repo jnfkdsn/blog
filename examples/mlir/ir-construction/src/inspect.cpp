@@ -1,6 +1,8 @@
 #include "mlir/IR/BuiltinOps.h"
 #include "mlir/Dialect/Arith/IR/Arith.h"
+#include "mlir/Dialect/ControlFlow/IR/ControlFlowOps.h"
 #include "mlir/Dialect/Func/IR/FuncOps.h"
+#include "mlir/Dialect/SCF/IR/SCF.h"
 #include "mlir/Parser/Parser.h"
 #include "llvm/ADT/SmallPtrSet.h"
 #include "llvm/Support/raw_ostream.h"
@@ -22,15 +24,18 @@ int main(int argc, char **argv) {
     return 2;
   }
   MLIRContext ctx;
-  ctx.loadDialect<func::FuncDialect, arith::ArithDialect>();
+  ctx.loadDialect<func::FuncDialect, arith::ArithDialect,
+                  cf::ControlFlowDialect, scf::SCFDialect>();
   auto mod = parseSourceFile<ModuleOp>(argv[1], &ctx);
   if (!mod)
     return 1;
 
-  // The inputs to this exercise are single-block functions with one addition.
+  // Report each addition, then count uses of the enclosing function's inputs.
   mod->walk([](arith::AddIOp add) {
     auto &out = llvm::outs();
     auto fn = add->getParentOfType<func::FuncOp>();
+    if (!fn)
+      return;
     out << "@" << fn.getName() << "  " << add->getName() << "\n";
     for (OpOperand &slot : add->getOpOperands()) {
       Value v = slot.get();
@@ -43,18 +48,17 @@ int main(int argc, char **argv) {
       }
       out << "\n";
     }
-    if (fn.getNumArguments() == 0)
-      return;
-    Value x = fn.getArgument(0);
-    unsigned uses = 0, users = 0;
-    llvm::SmallPtrSet<Operation *, 4> distinct;
-    for (OpOperand &use : x.getUses())
-      ++uses;
-    for (Operation *user : x.getUsers()) {
-      distinct.insert(user);
-      ++users;
+    for (BlockArgument x : fn.getArguments()) {
+      unsigned uses = 0, users = 0;
+      llvm::SmallPtrSet<Operation *, 4> distinct;
+      for (OpOperand &use : x.getUses())
+        ++uses;
+      for (Operation *user : x.getUsers()) {
+        distinct.insert(user);
+        ++users;
+      }
+      out << "  argument " << x.getArgNumber() << ": uses=" << uses
+          << " users=" << users << " distinct=" << distinct.size() << "\n";
     }
-    out << "  argument 0: uses=" << uses << " users=" << users
-        << " distinct=" << distinct.size() << "\n";
   });
 }
