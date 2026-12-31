@@ -395,6 +395,8 @@ python3 check.py
 
 从第 16 章起，运行 `python3 context/read.py` 回读[跨进程的注意力合并](../../docs/book/courses/distributed-inference/context/lse.md)和 [Qwen3 换布局后的四轮预测](../../docs/book/courses/distributed-inference/context/resume.md)。`python3 context/boundaries.py` 复算恢复边界与迁移预算。可在 CPU 上另跑双进程实验，或用单张 GPU 核对打包与页地址。对照连续三步的发送量，判断[同一条历史是否值得搬迁](../../docs/book/courses/distributed-inference/context/decision.md)。`context/stress.py` 用单卡检验[大公共偏移对归并的影响](../../docs/book/courses/distributed-inference/context/packing.md)。
 
+从第 22 章起，用 `python3 experts/read.py` 追踪[三进程分发与回送](../../docs/book/courses/distributed-inference/experts/dispatch.md)，再用 `python3 experts/balance.py` 为[热点选择副本](../../docs/book/courses/distributed-inference/experts/replication.md)。`experts/intervals.py` 回读 [H800 轨迹](../../docs/book/courses/distributed-inference/experts/timeline.md)，`experts/budget.py` 推算[分离部署的适用条件](../../docs/book/courses/distributed-inference/experts/compare-afd.md)。
+
 [下载分布式推理系统实验包](https://jnfkdsn.github.io/blog/examples/labs/distributed-inference.zip)
 
 ## 编译系统与硬件专题

@@ -1,0 +1,92 @@
+{
+  "prefill": {
+    "device": "NVIDIA H800",
+    "ranks": 32,
+    "events": 4111,
+    "endpoints_by_stream": {
+      "16": 232
+    },
+    "gemms": 1197,
+    "first": [
+      107883,
+      112535
+    ],
+    "near": [
+      110095,
+      112043
+    ],
+    "pair_us": 1948,
+    "ep_us": 1539049,
+    "gemm_us": 1238163,
+    "both_us": 894031,
+    "any_us": 1883181,
+    "phases": {
+      "dispatch": {
+        "events": 116,
+        "covered_us": 532860,
+        "with_gemm_us": 326303
+      },
+      "combine": {
+        "events": 116,
+        "covered_us": 1006189,
+        "with_gemm_us": 567728
+      }
+    },
+    "first_gemms": [
+      [
+        110095,
+        112043
+      ],
+      [
+        112211,
+        112312
+      ]
+    ],
+    "phase_overlap_us": 0,
+    "transposes": 116,
+    "transpose_us": 2949,
+    "narrower_us": 1235214,
+    "narrower_with_ep_us": 893798
+  },
+  "decode": {
+    "device": "NVIDIA H800",
+    "ranks": 128,
+    "events": 3647,
+    "endpoints_by_stream": {
+      "7": 468,
+      "16": 2
+    },
+    "gemms": 1196,
+    "first": [
+      6234,
+      6252
+    ],
+    "near": [
+      6256,
+      6272
+    ],
+    "pair_us": 0,
+    "ep_us": 17059,
+    "gemm_us": 33321,
+    "both_us": 1,
+    "any_us": 50379,
+    "phases": {
+      "dispatch": {
+        "events": 235,
+        "covered_us": 11921,
+        "with_gemm_us": 1
+      },
+      "combine": {
+        "events": 235,
+        "covered_us": 5138,
+        "with_gemm_us": 0
+      }
+    },
+    "first_gemms": [],
+    "phase_overlap_us": 0,
+    "transposes": 0,
+    "transpose_us": 0,
+    "narrower_us": 33321,
+    "narrower_with_ep_us": 1
+  }
+}

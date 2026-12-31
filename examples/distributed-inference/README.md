@@ -1,8 +1,8 @@
-# 分布式推理系统 · 从两进程生成到长上下文重分片
+# 分布式推理系统 · 从两进程生成到专家并行
 
-[第 1–21 章](https://jnfkdsn.github.io/blog/book/courses/distributed-inference/) · [前四个专题实验包](https://jnfkdsn.github.io/blog/examples/labs/distributed-inference.zip)
+[第 1–27 章](https://jnfkdsn.github.io/blog/book/courses/distributed-inference/) · [前五个专题实验包](https://jnfkdsn.github.io/blog/examples/labs/distributed-inference.zip)
 
-解压后进入 `examples/distributed-inference`。第 6–10 章可以直接从[通信实验](#从输入字节到等待时间)开始，第 11–15 章见[多批次的持续解码](#多批次的持续解码)，第 16–21 章见[长上下文与历史重分片](#长上下文与历史重分片)。所有采集都写到新的输出目录，已有目录不会被覆盖。保留 Python 的断言检查。随包只有程序和可读记录，没有模型、个人输入、二进制张量或本地环境。
+解压后进入 `examples/distributed-inference`。第 6–10 章可以直接从[通信实验](#从输入字节到等待时间)开始，第 11–15 章见[多批次的持续解码](#多批次的持续解码)，第 16–21 章见[长上下文与历史重分片](#长上下文与历史重分片)，第 22–27 章见[专家并行](#专家并行中的动态工作量)。所有采集都写到新的输出目录，已有目录不会被覆盖。保留 Python 的断言检查。随包只有程序和可读记录，没有模型、个人输入、二进制张量或本地环境。
 
 ## 回读一条真实续写
 
@@ -286,3 +286,58 @@ python3 context/read.py runs/offset/stress.json
 `placement` 单独在同一张卡上执行每一个逻辑秩的本地长度与槽位函数。`merge` 运行真实打包与解包内核，中间用本地转置代替进程间交换。最后两组故意用错对数底或忽略掩码。`process_peak_delta` 是预热后再跑四组检查期间，PyTorch 跟踪的 GPU 活跃分配峰值相对运行前的增量，包含两片模拟输入、中间换轴和输出，不等于一个工作进程的工作区。没有启动引擎、跨卡 NCCL 或多机服务。
 
 `stress.py` 运行同一版本的打包和归并内核，单独使用两个非空的单键片。`context/results/stress.json` 中 `offsets` 是公共分数，`pairs` 是原始值对。每种精度的 `inputs` 是实际存下的值，`relative` 是用这些输入按等权直接相加取平均的参照。`outputs` 每行对应一个偏移，每列对应一个值对。回读还从返回的 `global_lse` 推算权重和，核对内核输出是否符合本版本的计算顺序。这里要复现偏差，运行核对通过不表示各组都接近参照。人工设置的分数范围不代表模型中出现的范围。
+
+## 专家并行中的动态工作量
+
+在 `examples/distributed-inference` 下运行。Python 3.10 以上仅用标准库可以读完这组随包记录和条件推算。想改路由或改物理表，按下文另跑三进程。
+
+```bash
+python3 experts/read.py
+python3 experts/balance.py
+python3 experts/intervals.py
+python3 experts/budget.py
+```
+
+[第 22 章的 16 行](../../docs/book/courses/distributed-inference/experts/picks.md)来自 Qwen3.6-35B-A3B 的首层真实选择。`results/routes.json` 在 `experts` 目录下，保存完整输入编号和按选择次序排列的专家 ID。四秩两节点是假设。`read.py` 分别按连续 64 位一组与对 4 取余，计算任务数、按秩去重后行数和按目的机器去重的行数。
+
+### 换位前后的三进程执行
+
+沿用本课 CPU 环境，安装 Python 3.12 与 PyTorch 2.14.0+cpu。在 Linux 本机回环上用 Gloo，无需额外启动器。输出写入尚不存在的新目录。
+
+```bash
+python experts/exchange.py --out runs/ep
+python3 experts/read.py --run runs/ep
+```
+
+[第 23 章](../../docs/book/courses/distributed-inference/experts/dispatch.md)从 `cases.py` 的四个请求开始。`input0.pt` 等文件只给对应进程准备本地权重和输入。`oracle.pt` 是独算所用的完整数据。`rank0.pt` 等文件保留实际接收张量和返回值。`exchange.json` 与随包的 `experts/results/small.json` 使用同一格式。先看 `runs`。
+
+- `base` 为变长交换，`padded` 将每对秩的消息填到两行。`sent` 包括对角线，记录有效行，`splits` 记录实际发送槽数。`received` 逐目的秩列出去程整数头。前六列是版本、批号、实例、尝试、位置、源行。随后每两列为一项选择的逻辑专家和本地槽。来源由接收区段确定，系数另传。`work` 的每项保存物理槽、接收行与选择下标。`back` 逐来源秩给出实际取回的回程头。
+- `flip` 只交换 B 的两个专家，系数次序不动。`wrong` 故意按去程位置使用反序的结果。`next_out` 和 `next_wrong` 用两种输出分别做下一次路由和计算，系数仍沿用每行的两列常数。`relative` 对照各分支自己输入上的独算。不要用第二次独算通过来判断第一次回送正确。
+- [第 25 章](../../docs/book/courses/distributed-inference/experts/epoch.md)在 `worker` 中先分发第 5 批，再在秩 1、2 间对传专家 2 和 4。`new` 为先完成的第 6 批，`late` 是保留旧表后再完成的第 5 批。`slot_error` 与 `scale_error` 是两个错误对照下，**回送前**的局部结果相对正确值的最大绝对差。
+
+回读脚本针对书中预设输入，重建段长、完整整数头、展开次序和带身份的回程，不会从几个误差标量恢复全部向量。可先在 `complete` 改同一段的排列，再独立更新预期次序，保留逐项的身份检查和主进程的数值参照。实验固定三个进程、同一层、一次只有一个合法的全组调用次序，未实现在线服务或失效恢复。
+
+### 可选的 Qwen3.6 实跑
+
+[首层实验](../../docs/book/courses/distributed-inference/experts/replay-ep.md)沿用[语言模型实验包](https://jnfkdsn.github.io/blog/examples/labs/language-models.zip)中的 `examples/language-models/experts`。只用其中的 `q.json`、`weights.py`、`mixers.py` 和 `hybrid.py`。在本仓内可直接设 `LM=../language-models/experts`，分开下载时把 LM 改成另一个包解压后的相应目录。该目录提供固定版本的读取与首层前缀实现。没有权重也可以运行本节最上面的四条命令。
+
+```bash
+LM=../language-models/experts
+python "$LM/weights.py" q runs/q36
+python experts/exchange.py --out runs/ep-q --qwen "$LM" runs/q36
+python3 experts/read.py --run runs/ep-q
+```
+
+第一条 Python 命令从 [Qwen 模型仓库](https://huggingface.co/Qwen/Qwen3.6-35B-A3B/tree/345d467b117d1fd5eda9b879a5988de9ae5f47a7)按范围取回 40 份切片，需要 curl 和支持分段下载的网络，已有缓存会校验后复用。本机已有全部官方分片时也可追加 `--local 分片目录`。接下来两条不访问网络。此次只重放两个末行的八位路由专家。`experts/results/qwen.json` 中 `crossed` 交换专家 11 的两项系数，`after_side` 则在正确路径加回共享分支和残差后与独算比较。不同 CPU 的微小舍入差异不要求逐位一致。
+
+### 上游算法与 H800 轨迹
+
+[装箱与分派](../../docs/book/courses/distributed-inference/experts/minimax.md)的 `balance.py` 默认穷举小规模问题，另给出复制后的整数流和延迟切换。若已有可信的 [EPLB 固定版本](https://github.com/deepseek-ai/EPLB/tree/d52c72d5b2f2fb4c41afbf8eb21366820239913d)，在 CPU 环境给 `python experts/balance.py --eplb` 追加包含 `eplb.py` 的目录。它会核对文件版本，逐一对照 210 组装箱，并打印四逻辑组的分层映射。
+
+[区间分析](../../docs/book/courses/distributed-inference/experts/timeline.md)默认只回读算出的统计量与首个片段。如要重做全量统计，在 [DeepSeek 原始记录](https://github.com/deepseek-ai/profile-data/tree/449602428a1b023acb8a505d4f34fef536535db6)下载 `prefill.json` 和 `decode.json`，放在同一个目录，如 `runs/h800`。`intervals.py` 会先核对散列，再取秩 0 的 GPU 区间并集。两次运行都使用模拟均衡路由。
+
+```bash
+python3 experts/intervals.py --raw runs/h800
+```
+
+[第 26 章](../../docs/book/courses/distributed-inference/experts/shared-link.md)与[第 27 章](../../docs/book/courses/distributed-inference/experts/compare-afd.md)的 `budget.py` 只用假设时长。`pipeline` 返回每批三段起止时间。`handoff` 的元组为专家到达、历史就绪、词元交付与是否同时满足时限。`sweep` 先给等间隔启动的最优值，再按总时长、注意力卡数、微批数打印放宽限制后的候选。注意力卡数为 0 表示合并部署。在 `q=2.25` 一组，检查是否仅改变启动次序就能改变部署选择。可改成自己的设备服务曲线，先检查工作区和权重是否放得下。

@@ -1,0 +1,19 @@
+@import "../context/context.css";
+.di.ep .choose button {flex:1 1 auto;line-height:1.5;min-height:40px}
+.di.ep .choose button[aria-pressed=true] {font-weight:600}
+.di.ep .cells {display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:5px;margin:6px 0 12px}
+.di.ep .cells>* {text-align:center;border:1px solid var(--line);border-radius:6px;line-height:1.45;padding:6px 1px;min-width:0}
+.di.ep .cells .on, .di.ep .on {color:var(--accent);border-color:var(--accent);background-color:var(--tint)}
+.di.ep .mark {color:var(--warm);background:var(--vp-c-warning-soft)}
+.di.ep .segments {display:flex;min-height:32px;gap:1px;padding-right:2px;margin:5px 0 10px}
+.di.ep .segments span {min-width:0;display:grid;place-items:center;background:var(--tint);color:var(--accent);font-size:13px;border-radius:4px;line-height:1.3}
+.di.ep .segments span:nth-child(even){background:var(--vp-c-warning-soft);color:var(--warm)}
+.di.ep .segments span.gap {background:var(--line);color:var(--vp-c-text-2)}
+.di.ep .ruler {position:relative; height:30px; margin:5px 0 9px; background-color:var(--vp-c-bg); border-radius:5px}
+.di.ep .ruler i {position:absolute;top:0;bottom:0; border-radius:4px; display:grid;place-content:center; font-weight:600;font-size:13px;line-height:1.2; background:var(--tint);color:var(--accent);border:1px solid var(--accent); font-style:normal}
+.di.ep .ruler i.alt {border-color:var(--warm);background:var(--vp-c-warning-soft);color:var(--warm)}
+.di.ep .metric {font-size:1.15em;color:var(--accent);font-weight:650}
+.di.ep .state {padding:9px}
+.di.ep .note { font-size:13px;color:var(--vp-c-text-2); margin:11px 0 3px}
+@container (max-width:355px){.di.ep .cells{gap:3px;font-size:13px}.di.ep .choose button{font-size:14px}.di.ep .ruler i{font-size:12px}}
+@media (max-width:540px){.ep-values.compact-tables .vp-doc :is(th,td){overflow-wrap:normal;font-variant-numeric:tabular-nums;padding:6px 4px;line-height:1.55;font-size:13px;word-break:normal}}
