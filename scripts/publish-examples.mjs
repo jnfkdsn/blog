@@ -21,7 +21,8 @@ function copySelected(from, to) {
     if (entry.isDirectory()) copySelected(src, dst)
     else if (entry.isFile() && (extensions.has(extname(entry.name)) ||
       (from === join(root, 'examples/computer-architecture/processor/rtl') && extname(entry.name) === '.sv') ||
-      src === join(root, 'examples/computer-architecture/processor/tests/bench.sv') ||
+      (from === join(root, 'examples/computer-architecture/processor/tests') && ['bench.sv', 'cpu.sv'].includes(entry.name)) ||
+      (from === join(root, 'examples/computer-architecture/processor/images') && extname(entry.name) === '.s') ||
       (from === join(root, 'examples/compiler-architecture/minitensor/include/mt') && ['.h', '.td'].includes(extname(entry.name))) ||
       (from === join(root, 'examples/compiler-architecture/minitensor/runtime') && ['mt.h', 'frame.h', 'history.h'].includes(entry.name)) ||
       (src === join(root, 'examples/compiler-architecture/execution/pair.h')) ||

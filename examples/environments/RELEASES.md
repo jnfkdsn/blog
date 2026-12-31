@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-31 教学处理器的指令执行
+
+[从机器字到多周期电路](../computer-architecture/processor/MACHINE.md)附有手写和已链接的 RV32 子集映像。用 Python 3.10+ 可核对指令参考、单周期与多周期模型。Icarus Verilog 11.0 用于多周期 RTL 仿真，LLVM 14.0.0 与 LLD 14.0.0 用于重建映像。两个扩展可分别安装。
+
 ## 2026-12-31 教学处理器的运算部件
 
 [数字电路与运算部件](../computer-architecture/processor/README.md)随附 15 拍采样和精确算术对照，Python 3.10+ 可直接复算。作者另用 Icarus Verilog 11.0 在 1、4、5、32 位下仿真。拍数只说明控制与交接，记录不包含布局布线后的时延。

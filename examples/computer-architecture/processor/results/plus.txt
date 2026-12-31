@@ -1,0 +1,36 @@
+
+part0.o:	file format elf32-littleriscv
+
+Disassembly of section .text:
+
+00000000 <_start>:
+       0: b3 02 b5 00  	add	t0, a0, a1
+       4: 33 a3 a2 00  	slt	t1, t0, a0
+       8: b3 a3 05 00  	slt	t2, a1, zero
+       c: 63 18 73 00  	bne	t1, t2, 0x1c <overflow>
+      10: 13 85 02 00  	addi	a0, t0, 0
+      14: 93 05 00 00  	addi	a1, zero, 0
+      18: 67 80 00 00  	jalr	zero, 0(ra)
+
+0000001c <overflow>:
+      1c: 13 05 00 00  	addi	a0, zero, 0
+      20: 93 05 20 00  	addi	a1, zero, 2
+      24: 67 80 00 00  	jalr	zero, 0(ra)
+
+linked.elf:	file format elf32-littleriscv
+
+Disassembly of section .text:
+
+00001000 <_start>:
+    1000: b3 02 b5 00  	add	t0, a0, a1
+    1004: 33 a3 a2 00  	slt	t1, t0, a0
+    1008: b3 a3 05 00  	slt	t2, a1, zero
+    100c: 63 18 73 00  	bne	t1, t2, 0x101c <overflow>
+    1010: 13 85 02 00  	addi	a0, t0, 0
+    1014: 93 05 00 00  	addi	a1, zero, 0
+    1018: 67 80 00 00  	jalr	zero, 0(ra)
+
+0000101c <overflow>:
+    101c: 13 05 00 00  	addi	a0, zero, 0
+    1020: 93 05 20 00  	addi	a1, zero, 2
+    1024: 67 80 00 00  	jalr	zero, 0(ra)

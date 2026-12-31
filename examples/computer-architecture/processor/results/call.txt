@@ -1,0 +1,21 @@
+spec / single / multi / RTL
+seq  pc    word      next   register          memory [mask=f]
+  0  1000  ff010113  1004   x2=00008ff0
+  1  1004  00112623  1008   -                 W 8ffc=00001800
+  2  1008  00a12423  100c   -                 W 8ff8=00000007
+  3  100c  018000ef  1024   x1=00001010
+  4  1024  00a50533  1028   x10=0000000e
+  5  1028  00008067  1010   -
+  6  1010  00812283  1014   x5=00000007       R 8ff8=00000007
+  7  1014  00550533  1018   x10=00000015
+  8  1018  00c12083  101c   x1=00001800       R 8ffc=00001800
+  9  101c  01010113  1020   x2=00009000
+ 10  1020  00008067  1800   -
+ 11  1800  end
+end: commits=11 accesses=4 a0=00000015 a1=00000000
+cycles to last commit: single=11 multi=48; end probe excluded
+cycle  seq  pc    phase  transaction / effect
+   15    3  100c  F
+   16    3  100c  D
+   17    3  100c  X
+   18    3  100c  W      commit

@@ -6672,43 +6672,71 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 <p id="topic-computer-architecture-2" class="outline-topic"><span>指令集与处理器构造</span><a href="#course-computer-architecture">回到课首 ↑</a></p>
 
 <details id="chapter-computer-architecture-6" class="outline-chapter" data-keys="指令集体系结构">
-<summary><span>6</span><strong>程序可见的机器状态</strong><small>规划中</small></summary>
+<summary><span>6</span><strong>程序可见的机器状态</strong><small>正文</small></summary>
 <p class="chapter-points"><b>指令的可见效果</b>　PC、整数寄存器与字节内存 · 先读旧值再计算写入 · 顺序地址和控制转移</p>
 <p class="chapter-points"><b>一次迭代改变了什么</b>　加载、运算、地址递增与剩余次数 · 入口检查与向后分支 · 这段循环在长度为零时为何仍有一次写</p>
 <p class="chapter-points"><b>指令集的设计选择</b>　寄存器数量、指令长度与读写次数 · 比较显式加载和内存操作数 · 区分 ISA 与执行环境</p>
 
+- 正文　[从一段求和程序认识 PC、寄存器与内存](../../book/courses/computer-architecture/machine/machine-state.md)
+- 正文　[一条指令的状态转移与故障](../../book/courses/computer-architecture/machine/effects.md)
+- 正文　[循环回边、执行次数与循环不变量](../../book/courses/computer-architecture/machine/loop.md)
+- 正文　[指令集、执行环境与微架构的分工](../../book/courses/computer-architecture/machine/isa.md)
+
 </details>
 
 <details id="chapter-computer-architecture-7" class="outline-chapter" data-keys="rv32i、指令编码">
-<summary><span>7</span><strong>RV32I 的指令编码与寻址</strong><small>规划中</small></summary>
+<summary><span>7</span><strong>RV32I 的指令编码与寻址</strong><small>正文</small></summary>
 <p class="chapter-points"><b>从字段恢复指令</b>　操作码、功能位、源与目的寄存器 · R、I、S 型和符号扩展 · 指令字节序</p>
 <p class="chapter-points"><b>目标地址的来历</b>　手拼 B、J 型位移 · 负位移与当前 PC · JALR 的低位和目标对齐</p>
 <p class="chapter-points"><b>从文本到映像</b>　伪指令展开 · 符号与重定位 · 对读目标文件和最终反汇编 · 识别教学子集以外的合法指令</p>
 
+- 正文　[小端字节序与指令字段](../../book/courses/computer-architecture/machine/fields.md)
+- 正文　[立即数的符号扩展与基址寻址](../../book/courses/computer-architecture/machine/immediate.md)
+- 正文　[分支与跳转的目标地址](../../book/courses/computer-architecture/machine/targets.md)
+- 正文　[从汇编、重定位到可装入的程序](../../book/courses/computer-architecture/machine/link.md)
+
 </details>
 
 <details id="chapter-computer-architecture-8" class="outline-chapter" data-keys="">
-<summary><span>8</span><strong>函数调用与二进制接口</strong><small>规划中</small></summary>
+<summary><span>8</span><strong>函数调用与二进制接口</strong><small>正文</small></summary>
 <p class="chapter-points"><b>链接地址的生存期</b>　直接调用、间接跳转与返回 · 第二次调用覆盖了什么</p>
 <p class="chapter-points"><b>调用约定与栈帧</b>　参数、局部值和保存责任 · 栈对齐 · 在嵌套调用中追踪旧返回地址和活跃值</p>
 <p class="chapter-points"><b>选读　跨目标的函数结果</b>　同一份受检整数加法 · 机器回绕与语言错误 · 寄存器约定和运行环境分别决定什么</p>
 
+- 正文　[调用与返回的两条地址通路](../../book/courses/computer-architecture/machine/links.md)
+- 正文　[栈帧与跨调用活跃值](../../book/courses/computer-architecture/machine/frame.md)
+- 正文　[二进制接口与寄存器的保存责任](../../book/courses/computer-architecture/machine/abi.md)
+- 正文　[选读　同一份受检加法的两种目标代码](../../book/courses/computer-architecture/machine/checked.md)
+
 </details>
 
 <details id="chapter-computer-architecture-9" class="outline-chapter" data-keys="数据通路">
-<summary><span>9</span><strong>单周期处理器的数据通路</strong><small>规划中</small></summary>
+<summary><span>9</span><strong>单周期处理器的数据通路</strong><small>正文</small></summary>
 <p class="chapter-points"><b>从加载指令画出通路</b>　取指和寄存器读取 · 立即数和有效地址 · 数据读出及写回选择</p>
 <p class="chapter-points"><b>共享硬件</b>　加入算术、存储和分支 · 从状态转移填控制表 · 端口数量与不关心项的使用条件</p>
 <p class="chapter-points"><b>时钟下的整机</b>　选择信号与数据的最迟到达时间 · 计算最慢路径 · 单步对照参考执行</p>
 
+- 正文　[从一次加载构造单周期数据通路](../../book/courses/computer-architecture/machine/datapath.md)
+- 正文　[数据选择与写使能的控制表](../../book/courses/computer-architecture/machine/control.md)
+- 正文　[下一 PC 的选择与单步正确性](../../book/courses/computer-architecture/machine/next-pc.md)
+- 正文　[从信号到达时间求整机时钟周期](../../book/courses/computer-architecture/machine/timing.md)
+
 </details>
 
 <details id="chapter-computer-architecture-10" class="outline-chapter" data-keys="数据通路与控制器">
-<summary><span>10</span><strong>多周期控制与存储握手</strong><small>规划中</small></summary>
+<summary><span>10</span><strong>多周期控制与存储握手</strong><small>正文</small></summary>
 <p class="chapter-points"><b>跨拍保存的值</b>　复用加法器 · 指令寄存器、旧 PC、有效地址与待写数据 · 状态转移和控制字</p>
 <p class="chapter-points"><b>可变延迟端口</b>　请求、授权与回应 · 等待时保持有效载荷 · 同拍回应和失败</p>
 <p class="chapter-points"><b>一次存储何时生效</b>　区分请求被接受、获知成功和提交写入 · 识别重复生效与漏写</p>
 <p class="chapter-points"><b>RTL 的一条指令</b>　沿前采样与沿后状态 · 在不同等待脚本下核对提交 · 哪些时间不能由功能仿真得出</p>
+
+- 正文　[多周期控制与跨拍存活的值](../../book/courses/computer-architecture/machine/phases.md)
+- 正文　[存储端口的请求、接受与回应](../../book/courses/computer-architecture/machine/protocol.md)
+- 正文　[一次存储在哪个时钟沿生效](../../book/courses/computer-architecture/machine/store.md)
+- 正文　[从 RTL 波形辨认一次加载](../../book/courses/computer-architecture/machine/rtl.md)
+- 正文　[按提交次序核对不同的处理器](../../book/courses/computer-architecture/machine/compare.md)
+- 正文　[从指令数、每条指令的周期数到执行时间](../../book/courses/computer-architecture/machine/cycles.md)
+- 阶段实践二　[用自写程序检验两台处理器](../../book/courses/computer-architecture/machine/practice.md)
 
 </details>
 

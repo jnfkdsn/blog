@@ -282,6 +282,8 @@ def main():
                 continue
             output = run(folder, *shlex.split(lab["command"]))
             require(all(s in output for s in expected[key]), key + ": " + output[:300])
+            if key == "processor":
+                run(folder, "python3", "check_machine.py")
             if key == "architecture":
                 require("same result 44 of 256" in run(folder.parent / "representations", "python3", "axes.py"),
                         "broadcast axis counterexample")

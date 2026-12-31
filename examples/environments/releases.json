@@ -1,7 +1,7 @@
 {
   "edition": "2026-12-29",
   "labs": {
-    "processor": ["py310", "iverilog"],
+    "processor": ["py310", "iverilog", "rv32-tools"],
     "architecture": ["py310", "torch-cpu", "tvm", "jax-cpu", "mlir", "mlir-build", "native"],
     "minitensor": ["py310", "mlir-build", "native", "torch-cpu"],
     "traditional": ["py39", "native", "clang14", "mlir"],
@@ -26,6 +26,7 @@
     "inductor": ["py39", "torch-gpu"]
   },
   "profiles": {
+    "rv32-tools": {"label": "RV32 汇编与链接", "tools": {"llvm-mc-14": "14.0.0", "llvm-objdump-14": "14.0.0", "ld.lld-14": "14.0.0"}},
     "iverilog": {"label": "Icarus Verilog 11.0", "tools": {"iverilog": "11.0", "vvp": "11.0"}},
     "py39": {"label": "Python 3.9+ 标准库", "minimum": "3.9"},
     "py310": {"label": "Python 3.10+ 标准库", "minimum": "3.10"},

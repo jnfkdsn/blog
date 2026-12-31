@@ -8,6 +8,8 @@ description: 复算四位整数与浮点舍入，对读两个加法器的进位�
 
 [下载教学处理器实验包](https://jnfkdsn.github.io/blog/examples/labs/processor.zip) · [从波形读两次乘法](https://jnfkdsn.github.io/blog/book/courses/computer-architecture/circuits/trace.html)
 
+若要运行程序或观察整机，请读同一实验包的[从机器字到多周期电路](./MACHINE.md)。
+
 ## 先用 Python 读一份真实记录
 
 解压后从含 `examples` 的目录开始。Python 3.10 及以上版本即可，无第三方依赖。
@@ -27,7 +29,7 @@ python3 run.py
 
 [检查程序](./run.py)对第 i 位的输入进位，取 x 和 y 的低 i 位，用数学整数加法加上初始进位，再取第 i 位。这个办法不需要复写两种进位结构。比较信号 `lt`、`ltu` 只在减法时解释为有符号和无符号小于。
 
-[寄存器堆](./rtl/registers.sv)有两个组合读口，一个同步写口。读 [multiply.json](./results/multiply.json) 的 `qa` 和 `qb` 可以看到，前两拍往位置 3 写入 5、9，读口 A 在前三次采样依次读到 0、5、9。第三拍试图向位置 0 写 15，读口 B 仍读到 0。四个部件在测试台中并列接受激励，尚未接成执行指令的整机。
+[寄存器堆](./rtl/registers.sv)有两个组合读口，一个同步写口。读 [multiply.json](./results/multiply.json) 的 `qa` 和 `qb` 可以看到，前两拍往位置 3 写入 5、9，读口 A 在前三次采样依次读到 0、5、9。第三拍试图向位置 0 写 15，读口 B 仍读到 0。四个部件在测试台中并列接受激励，这里单独检查各自的输入输出。整机另行接入寄存器堆与字运算单元。
 
 ## 一列记录对应哪一个沿
 

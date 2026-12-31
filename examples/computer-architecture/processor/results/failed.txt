@@ -1,0 +1,24 @@
+spec / single / multi / RTL
+seq  pc    word      next   register          memory [mask=f]
+  0  1000  00000293  1004   x5=00000000
+  1  1004  00058c63  1008   -
+  2  1008  00052303  100c   x6=00000003       R 2000=00000003
+  3  100c  006282b3  1010   x5=00000003
+  4  1010  00d50533  1014   x10=00002004
+  5  1014  fff58593  1018   x11=00000001
+  6  1018  fe0598e3  1008   -
+  7  1008  00052303  100c   x6=00000005       R 2004=00000005
+  8  100c  006282b3  1010   x5=00000008
+  9  1010  00d50533  1014   x10=00002008
+ 10  1014  fff58593  1018   x11=00000000
+ 11  1018  fe0598e3  101c   -
+ 12  101c  response bad=00002300
+response: commits=12 accesses=2 a0=00002008 a1=00000000
+cycle  seq  pc    phase  transaction / effect
+   57   12  101c  F
+   58   12  101c  D
+   59   12  101c  X
+   60   12  101c  M      #2 W 2300 req=1 grant=0 reply=0
+   61   12  101c  M      #2 W 2300 req=1 grant=0 reply=0
+   62   12  101c  M      #2 W 2300 req=1 grant=1 reply=0
+   63   12  101c  M      #2 W 2300 req=0 grant=0 reply=1 response

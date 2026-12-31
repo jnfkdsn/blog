@@ -401,9 +401,11 @@ python3 check.py
 
 <a id="processor"></a>
 
-### 教学处理器 · 数字电路与运算部件
+### 教学处理器 · 运算部件与整机
 
-从[计算机组成与体系结构基础](../../docs/book/courses/computer-architecture/index.md)进入[实验手册](../computer-architecture/processor/README.md)，用精确算术检查两种进位网络，读一次连续请求的波形。安装仿真器后还能修改 RTL 并生成自己的记录。
+从[计算机组成与体系结构基础](../../docs/book/courses/computer-architecture/index.md)进入[数字电路与运算部件](../computer-architecture/processor/README.md)，用精确算术检查两种进位网络，读一次连续请求的波形。安装仿真器后还能修改 RTL 并生成自己的记录。
+
+[从机器字到多周期电路](../computer-architecture/processor/MACHINE.md)把同一段求和程序交给指令参考、单周期机与多周期机，沿着一笔写请求核对接受、回应与提交。可以另行仿真整机或链接自己的程序。
 
 [下载教学处理器实验包](https://jnfkdsn.github.io/blog/examples/labs/processor.zip)
 
