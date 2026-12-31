@@ -6847,7 +6847,7 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 <p class="chapter-points"><b>多级访问代价</b>　逐层条件未命中率 · 从互斥路径推平均时间 · 串行查找公式在哪里失效</p>
 
 - 正文　[写直达与写回，写分配与绕过](../../book/courses/computer-architecture/storage/writes.md)
-- 正文　[写缓冲中的读后写依赖与字节合并](../../book/courses/computer-architecture/storage/forwarding.md)
+- 正文　[写缓冲中的先写后读依赖与字节合并](../../book/courses/computer-architecture/storage/forwarding.md)
 - 正文　[脏行逐出与程序可见的内存](../../book/courses/computer-architecture/storage/dirty.md)
 - 正文　[多级缓存的局部未命中率与平均访问时间](../../book/courses/computer-architecture/storage/average.md)
 - 正文　[把阻塞缓存接回五级流水线](../../book/courses/computer-architecture/storage/port.md)

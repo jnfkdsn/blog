@@ -12,7 +12,7 @@ import JumpProbe from './JumpProbe.vue'
 
 # 调用与返回的两条地址通路
 
-希望计算 $x+\operatorname{twice}(x)$，其中 twice 是另一个人写好的函数。它接收 a0 中的 x，返回时把 $2x$ 放在 a0 里。先假定原来的 x 另有地方保存。下面这段程序能回到最初调用它的人那里吗？
+希望计算 $x+\operatorname{twice}(x)$，其中 twice 是另一个人写好的函数。它接收 a0 中的 x，返回时把 $2x$ 放在 a0 里。假定原来的 x 另有地方保存。先试一段故意省去返回地址恢复的代码。它沿用[链接例子](./link.md)中两处函数的位置，却把外层结尾缩短了。它能回到最初调用它的人那里吗？
 
 ```asm
 100c    jal  ra, twice
