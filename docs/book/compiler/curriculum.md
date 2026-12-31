@@ -6743,43 +6743,71 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 <p id="topic-computer-architecture-3" class="outline-topic"><span>流水执行与程序顺序</span><a href="#course-computer-architecture">回到课首 ↑</a></p>
 
 <details id="chapter-computer-architecture-11" class="outline-chapter" data-keys="五级流水线">
-<summary><span>11</span><strong>流水分级与运行时间</strong><small>规划中</small></summary>
+<summary><span>11</span><strong>流水分级与运行时间</strong><small>正文</small></summary>
 <p class="chapter-points"><b>切开一条长路径</b>　五级的边界 · 级间寄存器到底要传哪些信息 · 有效位与空操作</p>
 <p class="chapter-points"><b>一串独立指令</b>　填充、稳态和排空 · 首条延迟与启动间隔 · 有限长度的周期数</p>
 <p class="chapter-points"><b>重新分级</b>　不平衡的阶段与寄存器开销 · 比较单周期、多周期和流水的运行时间</p>
 
+- 正文　[从多周期处理器到五级流水线](../../book/courses/computer-architecture/pipeline/overlap.md)
+- 正文　[级间寄存器、有效位与数据通路](../../book/courses/computer-architecture/pipeline/registers.md)
+- 正文　[填充、稳态、排空与有限批次的 CPI](../../book/courses/computer-architecture/pipeline/rate.md)
+- 正文　[流水分级、寄存器开销与运行时间](../../book/courses/computer-architecture/pipeline/partition.md)
+
 </details>
 
 <details id="chapter-computer-architecture-12" class="outline-chapter" data-keys="数据冒险">
-<summary><span>12</span><strong>操作数就绪与数据冒险</strong><small>规划中</small></summary>
+<summary><span>12</span><strong>操作数就绪与数据冒险</strong><small>正文</small></summary>
 <p class="chapter-points"><b>先找最近一次定义</b>　双写同一寄存器 · 真依赖与名称复用 · 无效字段和零寄存器</p>
 <p class="chapter-points"><b>由使用时刻推导旁路</b>　算术结果、加载结果与分支比较 · 写存储的地址和数据可在不同级使用</p>
 <p class="chapter-points"><b>加载后继</b>　冻结前级与插入气泡 · 停顿期间旧写回离开流水</p>
 <p class="chapter-points"><b>指令次序与发射时间</b>　调动第二次加载的前提 · 从各操作数的最早就绪时刻推出两份时间表</p>
 
+- 正文　[寄存器依赖与最近一次有效写入](../../book/courses/computer-architecture/pipeline/definitions.md)
+- 正文　[旁路网络与操作数的最早使用时刻](../../book/courses/computer-architecture/pipeline/bypass.md)
+- 正文　[加载使用冒险与气泡插入](../../book/courses/computer-architecture/pipeline/load-use.md)
+- 正文　[分支、存储地址与存储数据的使用点](../../book/courses/computer-architecture/pipeline/consumers.md)
+- 正文　[指令重排与最早发射时间](../../book/courses/computer-architecture/pipeline/schedule.md)
+
 </details>
 
 <details id="chapter-computer-architecture-13" class="outline-chapter" data-keys="控制冒险">
-<summary><span>13</span><strong>控制冒险和错误路径</strong><small>规划中</small></summary>
+<summary><span>13</span><strong>控制冒险和错误路径</strong><small>正文</small></summary>
 <p class="chapter-points"><b>下一条指令何时确定</b>　顺序取指与等待判定 · 分支方向、目标和重定向代价</p>
 <p class="chapter-points"><b>冲刷与取消</b>　有效位怎样挡住错误写 · 错误路径取到结束标记或故障 · 从目标重新填充</p>
 <p class="chapter-points"><b>提前判定的代价</b>　少冲刷一条和多等一个操作数 · 改变判定位置对周期的影响</p>
 
+- 正文　[分支方向、目标地址与顺序取指](../../book/courses/computer-architecture/pipeline/direction.md)
+- 正文　[冲刷、有效位与错误路径上的写入](../../book/courses/computer-architecture/pipeline/squash.md)
+- 正文　[错误路径上的取指故障与结束标记](../../book/courses/computer-architecture/pipeline/markers.md)
+- 正文　[提前判定分支的收益与代价](../../book/courses/computer-architecture/pipeline/early-branch.md)
+
 </details>
 
 <details id="chapter-computer-architecture-14" class="outline-chapter" data-keys="">
-<summary><span>14</span><strong>结构冲突和可变延迟</strong><small>规划中</small></summary>
+<summary><span>14</span><strong>结构冲突和可变延迟</strong><small>正文</small></summary>
 <p class="chapter-points"><b>共享资源</b>　单一端口上的取指和访存 · 乘法器的忙周期与接受间隔</p>
 <p class="chapter-points"><b>从局部等待到整条流水</b>　授权前后需要保持的状态 · 前级冻结、后级排空 · 写提交和下一次数据请求争用</p>
 <p class="chapter-points"><b>多种控制同时成立</b>　分支遇到更老的未完成访存 · 重放成功与失败回应 · 解释不能简单相加的停顿</p>
 
+- 正文　[结构冒险与存储端口仲裁](../../book/courses/computer-architecture/pipeline/ports.md)
+- 正文　[资源预约与启动间隔的下界](../../book/courses/computer-architecture/pipeline/resources.md)
+- 正文　[访存背压、流水保持与控制优先级](../../book/courses/computer-architecture/pipeline/backpressure.md)
+- 正文　[从提交空拍核算流水线的周期数](../../book/courses/computer-architecture/pipeline/account.md)
+
 </details>
 
 <details id="chapter-computer-architecture-15" class="outline-chapter" data-keys="精确异常">
-<summary><span>15</span><strong>提交顺序与精确异常</strong><small>规划中</small></summary>
+<summary><span>15</span><strong>提交顺序与精确异常</strong><small>正文</small></summary>
 <p class="chapter-points"><b>架构前缀</b>　从逐拍记录恢复每条指令的更新 · 取指地址与架构下一 PC · 动态编号与提交序号</p>
 <p class="chapter-points"><b>故障现场</b>　老指令完成、出错指令不写、年轻指令取消 · 跳转未对齐与目标取指失败</p>
 <p class="chapter-points"><b>机器之间的对应</b>　用一次状态更新作归纳 · 最终数组会漏掉哪些错误 · 进展的外部条件 · 指令重排的异常边界</p>
+
+- 正文　[从提交记录恢复程序状态](../../book/courses/computer-architecture/pipeline/prefix.md)
+- 正文　[精确异常与故障指令的归属](../../book/courses/computer-architecture/pipeline/fault.md)
+- 正文　[按序提交的正确性证明](../../book/courses/computer-architecture/pipeline/proof.md)
+- 正文　[有限等待与流水线的进展](../../book/courses/computer-architecture/pipeline/progress.md)
+- 正文　[指令重排的异常边界与可观察状态](../../book/courses/computer-architecture/pipeline/motion.md)
+- 阶段实践三　[修改五级流水线并检验提交顺序](../../book/courses/computer-architecture/pipeline/practice.md)
 
 </details>
 

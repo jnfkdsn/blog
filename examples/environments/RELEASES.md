@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-31 教学处理器的五级流水
+
+[五级流水与按序提交](../computer-architecture/processor/PIPELINE.md)沿用机器映像和顺序参考，Python 3.10+ 标准库可以逐拍对照，另附五份汇编和相应映像。复现这些记录无需安装仿真器。
+
 ## 2026-12-31 教学处理器的指令执行
 
 [从机器字到多周期电路](../computer-architecture/processor/MACHINE.md)附有手写和已链接的 RV32 子集映像。用 Python 3.10+ 可核对指令参考、单周期与多周期模型。Icarus Verilog 11.0 用于多周期 RTL 仿真，LLVM 14.0.0 与 LLD 14.0.0 用于重建映像。两个扩展可分别安装。

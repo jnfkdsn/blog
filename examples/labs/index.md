@@ -409,6 +409,8 @@ python3 check.py
 
 [从机器字到多周期电路](../computer-architecture/processor/MACHINE.md)把同一段求和程序交给指令参考、单周期机与多周期机，沿着一笔写请求核对接受、回应与提交。可以另行仿真整机或链接自己的程序。
 
+[五级流水与按序提交](../computer-architecture/processor/PIPELINE.md)用同一段程序追踪指令重叠，比较独立和共享端口，看哪个空位会推迟提交。还可以让同一次加载在两份时间表中失败，再核对留下的寄存器值。
+
 [下载教学处理器实验包](https://jnfkdsn.github.io/blog/examples/labs/processor.zip)
 
 <a id="tvm"></a>

@@ -3,7 +3,7 @@
     "title": "教学处理器 · 运算部件与整机",
     "include": ["computer-architecture/processor"],
     "command": "python3 run.py",
-    "expect": "核对算术与乘法器采样。用 python3 machine.py sum 对读顺序参考和两台处理器。另可仿真 RTL 与导出波形。"
+    "expect": "核对算术与乘法器采样。用 python3 machine.py sum 对读单周期与多周期机，用 python3 pipeline.py sum 观察五级流水与提交。另可仿真多周期 RTL。"
   },
   "architecture": {
     "title": "AI 编译器架构与系统设计",

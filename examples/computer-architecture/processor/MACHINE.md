@@ -6,7 +6,7 @@ description: 从手写机器字和 LLVM 链接的程序开始，追踪一条指�
 
 本实验给你一台能读机器字、运行函数和报告故障的小型处理器。最短的程序只有八个字节。最长的一次观察可以从汇编里的一行，经过目标文件的重定位，一直追到寄存器写入的时钟沿。
 
-[下载教学处理器实验包](https://jnfkdsn.github.io/blog/examples/labs/processor.zip) · [运算部件手册](./README.md) · [从循环认识机器状态](https://jnfkdsn.github.io/blog/book/courses/computer-architecture/machine/machine-state.html) · [独立实践](https://jnfkdsn.github.io/blog/book/courses/computer-architecture/machine/practice.html)
+[下载教学处理器实验包](https://jnfkdsn.github.io/blog/examples/labs/processor.zip) · [运算部件手册](./README.md) · [五级流水与按序提交](./PIPELINE.md) · [从循环认识机器状态](https://jnfkdsn.github.io/blog/book/courses/computer-architecture/machine/machine-state.html) · [独立实践](https://jnfkdsn.github.io/blog/book/courses/computer-architecture/machine/practice.html)
 
 ## 先找出哪一条指令写了 8
 
