@@ -1,0 +1,17 @@
+@import "../decode/decode.css";
+.di.cp .matrix {display:grid;gap:3px;align-items:stretch;margin:8px 0 14px}
+.di.cp .matrix span {display:grid;place-content:center;min-width:0;font-size:13px;border:1px solid var(--line);padding:3px 0;border-radius:4px}
+.di.cp .matrix .blue {background:var(--tint);color:var(--accent);border-color:var(--accent)}
+.di.cp .matrix .orange {background:var(--vp-c-warning-soft);color:var(--warm);border-color:var(--warm)}
+.di.cp .matrix .mute {color:var(--vp-c-text-3)}
+.di.cp .matrix .picked {outline:2px solid var(--vp-c-text-1);outline-offset:-2px}
+.di.cp .bars {display:grid;grid-template-columns:minmax(45px,auto) 1fr minmax(34px,auto);gap:3px 10px;align-items:center;margin:8px 0}
+.di.cp .bars b {text-align:right}
+.di.cp .value {font-size:1.12em;font-weight:600;line-height:1.75;color:var(--accent)}
+.di.cp .hot {color:var(--warm)}
+.di.cp .state span + span {margin-left:.5em}
+.di.cp .path {display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;justify-content:center;margin:14px 0}
+.di.cp .path span {padding:6px 10px;border:1px solid var(--line);background:var(--vp-c-bg);border-radius:6px}
+.di.cp .wide {display:grid;grid-template-columns:1fr 1fr;gap:7px;text-align:center}
+.di.cp .legend {margin-top:8px}
+@container(max-width:345px){.di.cp .matrix span{font-size:12px}.di.cp .bars{font-size:13px;gap:4px}}

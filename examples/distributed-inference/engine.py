@@ -52,6 +52,7 @@ class ReplicaShard:
         self.c, self.w, self.rank, self.fault = c, weights, rank, fault
         self.cache = [None] * c.layers
         self.offset = 0
+        self.partition = None  # Optional position-sharded attention after handoff.
 
     def step(self, ids, audit=False):
         c = self.c
@@ -101,17 +102,22 @@ class ReplicaShard:
             q = rotate(rms(heads(query, "q"), w("self_attn.q_norm")), at, c.theta)
             k = rotate(rms(heads(a, "k"), w("self_attn.k_norm")), pos, c.theta)
             new = torch.stack((k, heads(a, "v")), dim=2)
-            history = self.cache[layer]
-            if history is not None:
-                assert len(history) == self.offset
-                joined = torch.cat((history, new))
-                # Live tensor payload of ONE layer's cat operands and result.
-                cat_bytes = max(cat_bytes, history.nbytes + new.nbytes + joined.nbytes)
-                new = joined
-            self.cache[layer] = new
+            if self.partition is None:
+                history = self.cache[layer]
+                if history is not None:
+                    assert len(history) == self.offset
+                    joined = torch.cat((history, new))
+                    # Live payload of ONE layer's cat operands and result.
+                    cat_bytes = max(
+                        cat_bytes, history.nbytes + new.nbytes + joined.nbytes
+                    )
+                    new = joined
+                self.cache[layer] = new
+                out = attend(q, new, at)
+            else:
+                out, self.cache[layer] = self.partition.append(layer, q, new, pos)
             if last:
                 x = x[-1:]
-            out = attend(q, new, at)
             y = F.linear(out, w("self_attn.o_proj"))
             x = x + merge(y)
             if audit:

@@ -393,6 +393,8 @@ python3 check.py
 
 从第 11 章起，用 `python3 decode/read.py` 检查[两级流水的真实反馈](../../docs/book/courses/distributed-inference/decode/stages.md)和[错误历史的下一轮读取](../../docs/book/courses/distributed-inference/decode/contamination.md)。`python3 decode/schedule.py` 复算时间与容量，`python decode/pipeline.py --out runs/pipe` 启动四个 CPU 进程执行两层模型。
 
+从第 16 章起，运行 `python3 context/read.py` 回读[跨进程的注意力合并](../../docs/book/courses/distributed-inference/context/lse.md)和 [Qwen3 换布局后的四轮预测](../../docs/book/courses/distributed-inference/context/resume.md)。`python3 context/boundaries.py` 复算恢复边界与迁移预算。可在 CPU 上另跑双进程实验，或用单张 GPU 核对打包与页地址。
+
 [下载分布式推理系统实验包](https://jnfkdsn.github.io/blog/examples/labs/distributed-inference.zip)
 
 ## 编译系统与硬件专题

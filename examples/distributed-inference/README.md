@@ -1,8 +1,8 @@
-# 分布式推理系统 · 从两进程生成到四进程持续解码
+# 分布式推理系统 · 从两进程生成到长上下文重分片
 
-[第 1–15 章](https://jnfkdsn.github.io/blog/book/courses/distributed-inference/) · [前三个专题实验包](https://jnfkdsn.github.io/blog/examples/labs/distributed-inference.zip)
+[第 1–21 章](https://jnfkdsn.github.io/blog/book/courses/distributed-inference/) · [前四个专题实验包](https://jnfkdsn.github.io/blog/examples/labs/distributed-inference.zip)
 
-解压后进入 `examples/distributed-inference`。第 6–10 章可以直接从[通信实验](#从输入字节到等待时间)开始，第 11–15 章见[多批次的持续解码](#多批次的持续解码)。所有采集都写到新的输出目录，已有目录不会被覆盖。保留 Python 的断言检查。随包只有程序和可读记录，没有模型、个人输入、二进制张量或本地环境。
+解压后进入 `examples/distributed-inference`。第 6–10 章可以直接从[通信实验](#从输入字节到等待时间)开始，第 11–15 章见[多批次的持续解码](#多批次的持续解码)，第 16–21 章见[长上下文与历史重分片](#长上下文与历史重分片)。所有采集都写到新的输出目录，已有目录不会被覆盖。保留 Python 的断言检查。随包只有程序和可读记录，没有模型、个人输入、二进制张量或本地环境。
 
 ## 回读一条真实续写
 
@@ -218,3 +218,61 @@ python3 decode/read.py runs/full/result.json
 `stage.py` 承担前向，每次调用只处理给定的一段层。`stage0-0.pt` 等四个文件仅保存在自己的输出目录。进程退出后 `audit.py` 才读取它们，逐层拼接、核对各级进度与反馈，在 12 个输入位置上各自与单进程独算比较。`independent` 分别报告最大 logit 绝对差、最大 TV、逐行隐藏向量和当次追加 KV 的最大相对二范数误差。两种布局都通过同一套独算检查。精确相等的故障对照和阈值针对这里的 CPU、输入与实现，不能直接移用到其他精度或非确定性内核。
 
 权重、同机进程和消息内容是真实执行。没有模拟 CUDA Graph 重放、NCCL 网络耗时、远端服务、迁移和多机吞吐。
+
+## 长上下文与历史重分片
+
+第 16–21 章有四组互相校验的实验。所有命令都在 `examples/distributed-inference` 下运行。优先从随包数据读起，再选择要改动的部分。没有多卡也能独立执行前三组。
+
+### 随包结果与手算
+
+```bash
+python3 context/read.py
+python3 context/boundaries.py --length 27 --stripe 1
+```
+
+两条命令只用标准库。`read.py` 核对 `context/results` 下两进程的工作划分、掩码、分段扫描、目标槽、收发量和选词，并复核单卡的地址与误差记录。摘要没有全部张量，重新计算数值差异要用下面的采集命令。`boundaries.py` 分别计算首尾配对、恢复边界和 27 项交接预算。两个参数只改变开头的条带算例，输出的本地页号是逻辑页号。给定容量与预留是假设条件。
+
+若已安装 PyTorch，可再运行 `python context/partial.py`。把相同分数从 0 提高到 1024 和 $2^{24}$，看用已舍入的全局 LSE 反算权重和直接归一化相对指数有什么区别。这个构造不需要 GPU、进程组或模型。
+
+### 预填充、单头长历史与递推边界
+
+沿用[双进程环境](#运行两个-cpu-进程)。Linux，PyTorch 2.14.0+cpu，允许 Gloo 通过本机回环通信。给每次采集选一个新的输出目录。
+
+```bash
+python context/routes.py --out runs/routes
+python3 context/read.py runs/routes
+```
+
+- `packed` 的每一行记录窗口、逐查询可见数和三种路径的最大绝对分量误差。顺序为收齐 KV、发出 Q 并交回局部结果、沿头转置再转回。`useful` 按同一顺序计三条路径的有效配对数，包含查询头。`exchanges` 给出每条路径的调用列表，每次记录三个字节数，依次是发向另一进程的切片、含自发自收的完整发送张量、完整接收张量。后两者相加只表示这一对缓冲同时存在时的大小。两进程各做一次交换就能取得对侧的块。这里未模拟多轮环的通信重叠。
+- `swapped` 用 A 的同一行对照交换位置 0、9 前后，全可见与宽度 3 时的两个最大差。
+- `windows` 是单独的一层 MQA。用 `--length 32769` 改动这一层的总长度，范围 5–131072。两端各有 4 个查询头，按位置分摊 1 个 KV 头。输入为随机 FP32，按完整 KV 另算 FP64 对照。`stored` 只计分给本秩的有效 KV。完整参照另占内存。窗口 0 专门表示全遮蔽，约定零输出及负无穷 LSE，不与未定义的概率分布比较。
+- `segment` 把窗口和递推组合成 3 阶整数矩阵，各进程只从本地三项构造一份，交换段变换后恢复逐项状态。
+
+### 真正迁移一次模型的 KV
+
+```bash
+python context/move.py --out runs/move
+python3 context/read.py runs/move/result.json
+```
+
+先跑固定权重的两层小模型。要运行本课同一份 28 层模型，再按[完整 Qwen3-0.6B](#运行完整的-qwen3-06b)准备依赖和本地目录。每个工作进程只加载自己的权重。两者退出后，单进程才会加载未分片的模型。
+
+```bash
+python context/move.py --model "$MODEL" --out runs/move-qwen
+python3 context/read.py runs/move-qwen/result.json
+```
+
+`move.py` 先让改布局与不改布局两种程序分别自由生成，再用后者的词元固定输入，重跑正确迁移和一次错误注入。输入为内置的 9 项或 27 项提示，随后追加 3 次。`pages.py` 每层每个进程预留四张四槽页，持有奇偶位置的全部头。这个实现只处理单条请求、单行追加，演示有意保留全部源与中间张量。扩展长度时先改页池和独立校验，不能仅替换提示。
+
+`rank0.pt` 和 `rank1.pt` 保留在新目录中。`inspect_move.py` 重组全部位置、头和逐层记录，核对每次完整前缀独算。`result.json` 中 `sent` 为每个源一次搬运的远端 KV 载荷，不计打包、自发自收、协议和后续执行。`writes` 依次记录全局位置、进程、物理页与槽内偏移。各层映射相同，摘要只列一层。`steps` 中 `tp`、`cp` 分别对完整独算求全词表 TV，`same_prefix` 在同一前缀上比较两种正确布局，`fault` 单独比较正常迁移与故障。`first` 是这步最新一行首次出现差异的记录名。`kv_rel` 在所有层完整历史上取最大相对二范数误差，`hidden_rel` 比较末行注意力和层输出残差。阈值针对这些固定例子。建议先把每个进程保留的原始记录大小与示例的容量推导分开看。
+
+### 可选的单卡 vLLM 内核核对
+
+这组另用独立的 GPU 环境。在具备可用 CUDA、Triton 和 **vLLM 0.36.0** 的环境中运行。采集时为 Linux、Python 3.12、PyTorch 2.14.0+cu130、RTX 4060 Laptop GPU。该脚本直接调用这个版本的私有接口，不要覆盖前面的 CPU 环境。没有相应环境时可以直接查 `context/results/device.json`。
+
+```bash
+python context/device.py --out runs/local-device
+python3 context/read.py runs/local-device/device.json
+```
+
+`placement` 单独在同一张卡上执行每一个逻辑秩的本地长度与槽位函数。`merge` 运行真实打包与解包内核，中间用本地转置代替进程间交换。最后两组故意用错对数底或忽略掩码。`process_peak_delta` 是预热后再跑四组检查期间，PyTorch 跟踪的 GPU 活跃分配峰值相对运行前的增量，包含两片模拟输入、中间换轴和输出，不等于一个工作进程的工作区。没有启动引擎、跨卡 NCCL 或多机服务。
