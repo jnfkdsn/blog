@@ -38,7 +38,8 @@ def inspect(name):
         actual = None
         if path:
             try:
-                data = subprocess.check_output([path, "--version"], stderr=subprocess.STDOUT,
+                flag = "-V" if tool in ("iverilog", "vvp") else "--version"
+                data = subprocess.check_output([path, flag], stderr=subprocess.STDOUT,
                                                text=True, errors="replace", timeout=10)
                 if tool == "nvcc":
                     match = re.search(r"\bV(\d+\.\d+\.\d+)", data)

@@ -1,5 +1,6 @@
 [
   { "slug": "index", "title": "按课程选实验", "source": "labs/index.md" },
+  { "slug": "processor", "title": "教学处理器 · 数字电路与运算部件", "source": "computer-architecture/processor/README.md", "pack": "processor" },
   { "slug": "architecture", "title": "一次请求的系统边界", "source": "compiler-architecture/boundaries/README.md", "pack": "architecture" },
   { "slug": "architecture-ir", "title": "分阶段求值、模型导入与表示对照", "source": "compiler-architecture/representations/README.md", "pack": "architecture" },
   { "slug": "architecture-plan", "title": "分析、优化与实现选择", "source": "compiler-architecture/planning/README.md", "pack": "architecture" },

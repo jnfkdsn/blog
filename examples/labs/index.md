@@ -397,6 +397,14 @@ python3 check.py
 
 ## 编译系统与硬件专题
 
+<a id="processor"></a>
+
+### 教学处理器 · 数字电路与运算部件
+
+从[计算机组成与体系结构基础](../../docs/book/courses/computer-architecture/index.md)进入[实验手册](../computer-architecture/processor/README.md)，用精确算术检查两种进位网络，读一次连续请求的波形。安装仿真器后还能修改 RTL 并生成自己的记录。
+
+[下载教学处理器实验包](https://jnfkdsn.github.io/blog/examples/labs/processor.zip)
+
 <a id="tvm"></a>
 
 ### TVM 与 Relax

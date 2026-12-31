@@ -1,0 +1,14 @@
+little / big: 0x80001234 0x34120080
+4 bits: 256 pairs, sign alone wrong 64 prefix checks 2048
+13 x 11 (p,u,v): (0, 13, 11) (13, 26, 5) (39, 52, 2) (39, 104, 1) (143, 208, 0)
+17/16 -> 1
+19/16 -> 5/4
+59/32 -> 15/8
+31/16 -> 2
+binary32: separate 0.0 one rounding -1.4901161193847656e-08
+recorded trace: completed / cancelled (2, 0)
+live RTL: 15 edges checked
+W=1: 22 edges, 4 products, 2 resets with work pending
+W=4: 1922 edges, 256 products, 2 resets with work pending
+W=5: 1002 edges, 116 products, 2 resets with work pending
+W=32: 4144 edges, 116 products, 2 resets with work pending

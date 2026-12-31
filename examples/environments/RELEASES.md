@@ -2,6 +2,10 @@
 
 [按实验选环境](./README.md) · [清单、模型修订和完整提交号](./releases.json)
 
+## 2026-12-31 教学处理器的运算部件
+
+[数字电路与运算部件](../computer-architecture/processor/README.md)随附 15 拍采样和精确算术对照，Python 3.10+ 可直接复算。作者另用 Icarus Verilog 11.0 在 1、4、5、32 位下仿真。拍数只说明控制与交接，记录不包含布局布线后的时延。
+
 ## 2026-12-30 系统演进与 MiniTensor 第七阶段
 
 [正课](../compiler-architecture/evolution/README.md)用 Python 3.10+ 复算。模型升级用 Python 3.12、NumPy 1.26.4、ONNX 1.18.0、ONNX Runtime 1.22.0 CPU，原生对照与布局计时用 Linux x86-64、GCC 11.4.0。[第七阶段](../compiler-architecture/minitensor/EVOLUTION.md)需用当前工程重建 MLIR 20.1.8 工具。[设备驻留](../compiler-architecture/minitensor/RESIDENCY.md)沿用 CUDA 12.4 与 sm_89，实调只覆盖固定线性图。

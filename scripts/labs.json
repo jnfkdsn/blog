@@ -1,4 +1,10 @@
 {
+  "processor": {
+    "title": "教学处理器 · 数字电路与运算部件",
+    "include": ["computer-architecture/processor"],
+    "command": "python3 run.py",
+    "expect": "核对 256 对四位输入与 15 个时钟沿的采样。安装 Icarus Verilog 后可另行编译电路并保存波形。"
+  },
   "architecture": {
     "title": "AI 编译器架构与系统设计",
     "include": ["compiler-architecture/boundaries", "compiler-architecture/representations", "compiler-architecture/planning", "compiler-architecture/execution", "compiler-architecture/versions", "compiler-architecture/targets", "compiler-architecture/feedback", "compiler-architecture/evolution"],

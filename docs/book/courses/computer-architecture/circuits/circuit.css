@@ -1,0 +1,23 @@
+.ckt{--wire:var(--vp-c-divider);--ink:var(--vp-c-text-1);--mute:var(--vp-c-text-2);--sel:var(--vp-c-brand-1);--tint:var(--vp-c-brand-soft);margin:1.6rem 0;padding:clamp(10px,2vw,19px);border:1px solid var(--wire);border-radius:12px;background:var(--vp-c-bg-soft);color:var(--ink);font-size:14px;line-height:1.6;font-variant-numeric:tabular-nums}
+.ckt .top,.ckt .bar{display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;margin-bottom:12px}
+.ckt .top{font-weight:650;justify-content:space-between}
+.ckt .bar label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ckt button{border:1px solid var(--wire);background:var(--vp-c-bg);padding:4px 10px;min-height:34px;border-radius:7px;color:var(--ink);font:inherit;cursor:pointer}
+.ckt button:disabled{opacity:.45;cursor:default}
+.ckt button[aria-pressed=true],.ckt button:hover:not(:disabled),.ckt .hot{color:var(--sel);background:var(--tint);border-color:var(--sel)}
+.ckt :focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+.ckt input[type=range]{min-width:0;width:min(145px,45vw);accent-color:var(--sel)}
+.ckt input[type=checkbox]{accent-color:var(--sel)}
+.ckt .small{font-size:13px;font-weight:400;color:var(--mute)}
+.ckt .answer{padding:10px 12px;margin-top:12px;background:var(--vp-c-bg);border-radius:8px;border-left:3px solid var(--sel);overflow-wrap:anywhere}
+.ckt .mono,.ckt .tile{font-family:var(--vp-font-family-mono),monospace}
+.ckt .grid{display:grid;gap:5px;align-items:stretch;text-align:center}
+.ckt .tile{border:1px solid var(--wire);border-radius:6px;padding:5px 1px;display:grid;place-content:center;min-width:0}
+.ckt .tile.hot{border-color:var(--sel)}
+.ckt .grid>*{min-width:0}
+.ckt svg{width:100%;height:auto;overflow:visible}
+.ckt svg text{fill:var(--ink);font:14px var(--vp-font-family-base)}
+.ckt svg .line{stroke:var(--mute);fill:none;stroke-width:1.6}
+.ckt svg .on{stroke:var(--sel);fill:none;stroke-width:2.5}
+.ckt .two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:520px){.ckt .two{grid-template-columns:1fr}.ckt .bar{gap:6px}.ckt .grid{gap:3px}.ckt .grid button{padding:4px 0}.ckt .small{font-size:12px}}

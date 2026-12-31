@@ -14,7 +14,7 @@ import CurriculumFinder from "../../.vitepress/theme/CurriculumFinder.vue"
 
 <span id="全书目录"></span>
 
-全书分 8 部，62 门课，共 1058 个规划章题。展开课程看专题，点章名查看知识点和阅读材料。想从已有文章开始，可以[按课程阅读](../courses/index.md)，也可以从[方向首页](./index.md)选路线。
+全书分 8 部，63 门课，共 1088 个规划章题。展开课程看专题，点章名查看知识点和阅读材料。想从已有文章开始，可以[按课程阅读](../courses/index.md)，也可以从[方向首页](./index.md)选路线。
 
 <CurriculumFinder />
 
@@ -6590,6 +6590,302 @@ GPU 执行与测量、矩阵与逐行算子、注意力、稀疏与递推状态�
 </details>
 
 ## 6　并行计算与体系结构
+
+<details id="course-computer-architecture" class="outline-course" data-keys="计算机组成原理、计算机体系结构">
+<summary>计算机组成与体系结构基础 <small>· 30 章</small></summary>
+
+从位和电路构造能执行程序的处理器，核对流水、缓存、虚拟存储与 DMA，解释并行机器的正确性、时间和资源限制　[进入课程](../courses/computer-architecture/index.md)
+
+<nav class="topic-jumps" aria-label="计算机组成与体系结构基础的专题"><a href="#topic-computer-architecture-1">数字电路与运算部件</a><a href="#topic-computer-architecture-2">指令集与处理器构造</a><a href="#topic-computer-architecture-3">流水执行与程序顺序</a><a href="#topic-computer-architecture-4">存储层次与数据移动</a><a href="#topic-computer-architecture-5">地址空间与设备访问</a><a href="#topic-computer-architecture-6">并行机器与定量分析</a></nav>
+
+<p id="topic-computer-architecture-1" class="outline-topic"><span>数字电路与运算部件</span><a href="#course-computer-architecture">回到课首 ↑</a></p>
+
+<details id="chapter-computer-architecture-1" class="outline-chapter" data-keys="补码">
+<summary><span>1</span><strong>位串、字节和地址</strong><small>正文</small></summary>
+<p class="chapter-points"><b>位权、字宽与整数范围</b>　由开关组合数推可表示范围 · 同一位串的无符号值与补码值 · 最小负数取反再加一</p>
+<p class="chapter-points"><b>改变位宽</b>　零扩展、符号扩展和截断 · 逻辑移位、算术移位与舍弃的低位</p>
+<p class="chapter-points"><b>内存中的一个字</b>　从连续字节恢复整数 · 大小端和位编号 · 数组下标、字节偏移与对齐</p>
+
+- 正文　[无符号整数与补码的位权](../../book/courses/computer-architecture/circuits/bits.md)
+- 正文　[整数扩展、截断与移位](../../book/courses/computer-architecture/circuits/width.md)
+- 正文　[字节序、数组地址与对齐](../../book/courses/computer-architecture/circuits/bytes.md)
+
+</details>
+
+<details id="chapter-computer-architecture-2" class="outline-chapter" data-keys="数字逻辑">
+<summary><span>2</span><strong>从布尔函数到组合电路</strong><small>正文</small></summary>
+<p class="chapter-points"><b>数字抽象</b>　从连续电压到两个允许区间 · 反相器、噪声容限和扇出</p>
+<p class="chapter-points"><b>真值表与逻辑等价</b>　与或非、异或 · 从输出为真的行构造函数 · 化简前后的穷举核对</p>
+<p class="chapter-points"><b>数据选择与控制</b>　多路选择器、译码器和使能 · 将一位选择扩成字通路 · 多个输出共享中间结果</p>
+<p class="chapter-points"><b>传播延迟</b>　同一函数的串接和树形实现 · 扇入、扇出和最长路径 · 瞬时变化与稳定输出</p>
+
+- 正文　[数字信号、电平恢复与噪声容限](../../book/courses/computer-architecture/circuits/voltage.md)
+- 正文　[真值表与布尔函数化简](../../book/courses/computer-architecture/circuits/logic.md)
+- 正文　[多路选择器、译码器与共享通路](../../book/courses/computer-architecture/circuits/select.md)
+- 正文　[传播延迟、关键路径与组合逻辑毛刺](../../book/courses/computer-architecture/circuits/delay.md)
+
+</details>
+
+<details id="chapter-computer-architecture-3" class="outline-chapter" data-keys="加法器">
+<summary><span>3</span><strong>加法器与整数运算单元</strong><small>正文</small></summary>
+<p class="chapter-points"><b>从一位到一个字</b>　半加与全加 · 生成、传递与进位递推 · 分组前瞻的深度和代价</p>
+<p class="chapter-points"><b>加减与比较</b>　用同一个加法器做减法 · 进位、借位和有符号溢出 · 有符号比较为什么不能只取差的最高位</p>
+<p class="chapter-points"><b>乘法的部分积</b>　无符号移位加法和结果宽度 · 串行累加与树形压缩 · 只需低半部时可以省去什么</p>
+
+- 正文　[全加器与逐位进位](../../book/courses/computer-architecture/circuits/adder.md)
+- 正文　[分组前瞻与并行前缀加法器](../../book/courses/computer-architecture/circuits/prefix.md)
+- 正文　[共用加法器完成减法、比较与溢出判断](../../book/courses/computer-architecture/circuits/subtract.md)
+- 正文　[整数乘法的部分积与结果位宽](../../book/courses/computer-architecture/circuits/partial.md)
+
+</details>
+
+<details id="chapter-computer-architecture-4" class="outline-chapter" data-keys="浮点加法">
+<summary><span>4</span><strong>浮点数据通路</strong><small>正文</small></summary>
+<p class="chapter-points"><b>表示与间距</b>　符号、指数、有效数 · 正规数与次正规数的衔接 · 有符号零、无穷和 NaN</p>
+<p class="chapter-points"><b>浮点加法的硬件步骤</b>　对阶与相消 · 规格化 · 保护位、舍入位、粘滞位与舍入到最近偶数</p>
+<p class="chapter-points"><b>乘法与融合乘加</b>　中间积保留多少位 · 一次与两次舍入的可观察差别 · 拆成多级对结果和吞吐的不同影响</p>
+
+- 正文　[浮点数的有效数、指数与表示间距](../../book/courses/computer-architecture/circuits/float.md)
+- 正文　[有符号零、无穷与 NaN 的运算规则](../../book/courses/computer-architecture/circuits/special.md)
+- 正文　[浮点加法的对阶、规格化与最近偶数舍入](../../book/courses/computer-architecture/circuits/round.md)
+- 正文　[浮点乘法与融合乘加的舍入位置](../../book/courses/computer-architecture/circuits/fused.md)
+
+</details>
+
+<details id="chapter-computer-architecture-5" class="outline-chapter" data-keys="时序电路、关键路径">
+<summary><span>5</span><strong>寄存器、时钟与状态机</strong><small>正文</small></summary>
+<p class="chapter-points"><b>从反馈到状态</b>　锁存器、边沿触发和寄存器使能 · 读懂时钟沿前后的两份状态</p>
+<p class="chapter-points"><b>寄存器堆与存储阵列</b>　译码、选行和读写口 · 同拍读写约定 · 组合读和同步读</p>
+<p class="chapter-points"><b>建立与保持</b>　从发射沿到捕获沿 · 最慢路径限制周期，最快路径也可能出错 · 时钟偏差如何改变余量</p>
+<p class="chapter-points"><b>多拍乘法器</b>　由部分积不变量推寄存器传送 · 数据通路和状态机 · 启动间隔</p>
+<p class="chapter-points"><b>第一次读 RTL 波形</b>　组合赋值与沿触发更新 · 在忙和结果未取走时加入第二次请求</p>
+
+- 正文　[从锁存器到边沿触发的寄存器](../../book/courses/computer-architecture/circuits/state.md)
+- 正文　[寄存器堆的读写端口与同址访问](../../book/courses/computer-architecture/circuits/registers.md)
+- 正文　[建立时间、保持时间与时钟周期](../../book/courses/computer-architecture/circuits/clock.md)
+- 正文　[多拍乘法器的状态、不变量与握手](../../book/courses/computer-architecture/circuits/multiply.md)
+- 正文　[从 RTL 波形核对两次连续乘法](../../book/courses/computer-architecture/circuits/trace.md)
+- 阶段实践一　[改变乘法器的工作节奏](../../book/courses/computer-architecture/circuits/practice.md)
+
+</details>
+
+<p id="topic-computer-architecture-2" class="outline-topic"><span>指令集与处理器构造</span><a href="#course-computer-architecture">回到课首 ↑</a></p>
+
+<details id="chapter-computer-architecture-6" class="outline-chapter" data-keys="指令集体系结构">
+<summary><span>6</span><strong>程序可见的机器状态</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>指令的可见效果</b>　PC、整数寄存器与字节内存 · 先读旧值再计算写入 · 顺序地址和控制转移</p>
+<p class="chapter-points"><b>一次迭代改变了什么</b>　加载、运算、地址递增与剩余次数 · 入口检查与向后分支 · 这段循环在长度为零时为何仍有一次写</p>
+<p class="chapter-points"><b>指令集的设计选择</b>　寄存器数量、指令长度与读写次数 · 比较显式加载和内存操作数 · 区分 ISA 与执行环境</p>
+
+</details>
+
+<details id="chapter-computer-architecture-7" class="outline-chapter" data-keys="rv32i、指令编码">
+<summary><span>7</span><strong>RV32I 的指令编码与寻址</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>从字段恢复指令</b>　操作码、功能位、源与目的寄存器 · R、I、S 型和符号扩展 · 指令字节序</p>
+<p class="chapter-points"><b>目标地址的来历</b>　手拼 B、J 型位移 · 负位移与当前 PC · JALR 的低位和目标对齐</p>
+<p class="chapter-points"><b>从文本到映像</b>　伪指令展开 · 符号与重定位 · 对读目标文件和最终反汇编 · 识别教学子集以外的合法指令</p>
+
+</details>
+
+<details id="chapter-computer-architecture-8" class="outline-chapter" data-keys="">
+<summary><span>8</span><strong>函数调用与二进制接口</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>链接地址的生存期</b>　直接调用、间接跳转与返回 · 第二次调用覆盖了什么</p>
+<p class="chapter-points"><b>调用约定与栈帧</b>　参数、局部值和保存责任 · 栈对齐 · 在嵌套调用中追踪旧返回地址和活跃值</p>
+<p class="chapter-points"><b>选读　跨目标的函数结果</b>　同一份受检整数加法 · 机器回绕与语言错误 · 寄存器约定和运行环境分别决定什么</p>
+
+</details>
+
+<details id="chapter-computer-architecture-9" class="outline-chapter" data-keys="数据通路">
+<summary><span>9</span><strong>单周期处理器的数据通路</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>从加载指令画出通路</b>　取指和寄存器读取 · 立即数和有效地址 · 数据读出及写回选择</p>
+<p class="chapter-points"><b>共享硬件</b>　加入算术、存储和分支 · 从状态转移填控制表 · 端口数量与不关心项的使用条件</p>
+<p class="chapter-points"><b>时钟下的整机</b>　选择信号与数据的最迟到达时间 · 计算最慢路径 · 单步对照参考执行</p>
+
+</details>
+
+<details id="chapter-computer-architecture-10" class="outline-chapter" data-keys="数据通路与控制器">
+<summary><span>10</span><strong>多周期控制与存储握手</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>跨拍保存的值</b>　复用加法器 · 指令寄存器、旧 PC、有效地址与待写数据 · 状态转移和控制字</p>
+<p class="chapter-points"><b>可变延迟端口</b>　请求、授权与回应 · 等待时保持有效载荷 · 同拍回应和失败</p>
+<p class="chapter-points"><b>一次存储何时生效</b>　区分请求被接受、获知成功和提交写入 · 识别重复生效与漏写</p>
+<p class="chapter-points"><b>RTL 的一条指令</b>　沿前采样与沿后状态 · 在不同等待脚本下核对提交 · 哪些时间不能由功能仿真得出</p>
+
+</details>
+
+<p id="topic-computer-architecture-3" class="outline-topic"><span>流水执行与程序顺序</span><a href="#course-computer-architecture">回到课首 ↑</a></p>
+
+<details id="chapter-computer-architecture-11" class="outline-chapter" data-keys="五级流水线">
+<summary><span>11</span><strong>流水分级与运行时间</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>切开一条长路径</b>　五级的边界 · 级间寄存器到底要传哪些信息 · 有效位与空操作</p>
+<p class="chapter-points"><b>一串独立指令</b>　填充、稳态和排空 · 首条延迟与启动间隔 · 有限长度的周期数</p>
+<p class="chapter-points"><b>重新分级</b>　不平衡的阶段与寄存器开销 · 比较单周期、多周期和流水的运行时间</p>
+
+</details>
+
+<details id="chapter-computer-architecture-12" class="outline-chapter" data-keys="数据冒险">
+<summary><span>12</span><strong>操作数就绪与数据冒险</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>先找最近一次定义</b>　双写同一寄存器 · 真依赖与名称复用 · 无效字段和零寄存器</p>
+<p class="chapter-points"><b>由使用时刻推导旁路</b>　算术结果、加载结果与分支比较 · 写存储的地址和数据可在不同级使用</p>
+<p class="chapter-points"><b>加载后继</b>　冻结前级与插入气泡 · 停顿期间旧写回离开流水</p>
+<p class="chapter-points"><b>指令次序与发射时间</b>　调动第二次加载的前提 · 从各操作数的最早就绪时刻推出两份时间表</p>
+
+</details>
+
+<details id="chapter-computer-architecture-13" class="outline-chapter" data-keys="控制冒险">
+<summary><span>13</span><strong>控制冒险和错误路径</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>下一条指令何时确定</b>　顺序取指与等待判定 · 分支方向、目标和重定向代价</p>
+<p class="chapter-points"><b>冲刷与取消</b>　有效位怎样挡住错误写 · 错误路径取到结束标记或故障 · 从目标重新填充</p>
+<p class="chapter-points"><b>提前判定的代价</b>　少冲刷一条和多等一个操作数 · 改变判定位置对周期的影响</p>
+
+</details>
+
+<details id="chapter-computer-architecture-14" class="outline-chapter" data-keys="">
+<summary><span>14</span><strong>结构冲突和可变延迟</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>共享资源</b>　单一端口上的取指和访存 · 乘法器的忙周期与接受间隔</p>
+<p class="chapter-points"><b>从局部等待到整条流水</b>　授权前后需要保持的状态 · 前级冻结、后级排空 · 写提交和下一次数据请求争用</p>
+<p class="chapter-points"><b>多种控制同时成立</b>　分支遇到更老的未完成访存 · 重放成功与失败回应 · 解释不能简单相加的停顿</p>
+
+</details>
+
+<details id="chapter-computer-architecture-15" class="outline-chapter" data-keys="精确异常">
+<summary><span>15</span><strong>提交顺序与精确异常</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>架构前缀</b>　从逐拍记录恢复每条指令的更新 · 取指地址与架构下一 PC · 动态编号与提交序号</p>
+<p class="chapter-points"><b>故障现场</b>　老指令完成、出错指令不写、年轻指令取消 · 跳转未对齐与目标取指失败</p>
+<p class="chapter-points"><b>机器之间的对应</b>　用一次状态更新作归纳 · 最终数组会漏掉哪些错误 · 进展的外部条件 · 指令重排的异常边界</p>
+
+</details>
+
+<p id="topic-computer-architecture-4" class="outline-topic"><span>存储层次与数据移动</span><a href="#course-computer-architecture">回到课首 ↑</a></p>
+
+<details id="chapter-computer-architecture-16" class="outline-chapter" data-keys="">
+<summary><span>16</span><strong>存储阵列、局部性与传输单位</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>一位数据保存在何处</b>　寄存器、SRAM 与 DRAM 的读写和刷新 · 阵列、行列选择、端口与容量</p>
+<p class="chapter-points"><b>搬运的单位</b>　从字节地址到行内偏移 · 时间、空间局部性 · 有效字节与跨层传输字节</p>
+<p class="chapter-points"><b>三种读流</b>　顺序读取、固定步长和指针追逐 · 已知地址、依赖地址与可提前发出的请求</p>
+
+</details>
+
+<details id="chapter-computer-architecture-17" class="outline-chapter" data-keys="缓存、cache、组相联">
+<summary><span>17</span><strong>缓存映射与替换</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>一次命中需要哪些证据</b>　行号、组号、标记、有效位 · 并行标签比较和数据选择</p>
+<p class="chapter-points"><b>映射与替换</b>　直接映射、组相联与全相联 · 替换状态的更新 · 总字节相同时的冲突反例</p>
+<p class="chapter-points"><b>缺失归因</b>　冷启动、容量和冲突 · 用同容量全相联 LRU 重放作参照 · 怎样区分步长和工作集效应</p>
+
+</details>
+
+<details id="chapter-computer-architecture-18" class="outline-chapter" data-keys="">
+<summary><span>18</span><strong>写策略与多级缓存</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>写命中与写缺失</b>　写直达、写回 · 写分配与绕过 · 部分写如何保留同一行的其他字</p>
+<p class="chapter-points"><b>比对多个副本</b>　脏行逐出 · 写缓冲与可见值 · 结束时主动排空的额外流量</p>
+<p class="chapter-points"><b>多级访问代价</b>　逐层条件未命中率 · 从互斥路径推平均时间 · 串行查找公式在哪里失效</p>
+
+</details>
+
+<details id="chapter-computer-architecture-19" class="outline-chapter" data-keys="访存并行性">
+<summary><span>19</span><strong>从缓存缺失到主存回应</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>未命中在等什么</b>　记录缺失的行和等待者 · 同行请求合并、填充与唤醒 · 阻塞与非阻塞缓存</p>
+<p class="chapter-points"><b>存储体的行缓冲</b>　打开、列访问与预充电 · 行命中和行冲突</p>
+<p class="chapter-points"><b>从一个存储体到多个通道</b>　地址交织与共享总线 · 突发传输、排队和返回路径</p>
+<p class="chapter-points"><b>在途数量与带宽</b>　独立请求和依赖链 · 从请求占用时间推所需并发 · 服务能力和返回路径的限制</p>
+
+</details>
+
+<details id="chapter-computer-architecture-20" class="outline-chapter" data-keys="">
+<summary><span>20</span><strong>分块、步长与真实工作集</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>二维程序的地址流</b>　从行距和访问次序算复用距离 · 边界块与同时活跃的行</p>
+<p class="chapter-points"><b>分块的两个限制</b>　按容量选择块 · 分组占用和相联度 · 改变填充能否消除冲突</p>
+<p class="chapter-points"><b>把地址交回执行模型</b>　相同提交次数下的等待 · 缓存重放和真实依赖 · 用独立流对照串行访问</p>
+
+</details>
+
+<p id="topic-computer-architecture-5" class="outline-topic"><span>地址空间与设备访问</span><a href="#course-computer-architecture">回到课首 ↑</a></p>
+
+<details id="chapter-computer-architecture-21" class="outline-chapter" data-keys="">
+<summary><span>21</span><strong>特权边界与异常入口</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>谁可以改变机器状态</b>　用户态与特权态 · 受保护的控制状态 · 系统调用和返回</p>
+<p class="chapter-points"><b>如何进入处理程序</b>　同步异常与异步中断 · 保存原因、故障地址和恢复点 · 精确边界与外部请求</p>
+<p class="chapter-points"><b>返回还是重试</b>　修复映射后重做一次访问 · 已经生效的操作能否再执行 · 处理器与操作系统的分工</p>
+
+</details>
+
+<details id="chapter-computer-architecture-22" class="outline-chapter" data-keys="页表、虚拟存储、缺页">
+<summary><span>22</span><strong>页表、翻译与访问权限</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>地址翻译</b>　页号和页内偏移 · 两个虚拟页对应同一物理页 · 由映射决定保护与共享</p>
+<p class="chapter-points"><b>多级页表</b>　单级表的空间 · 实算两级索引、页表项地址和叶子权限 · 稀疏分配和大页</p>
+<p class="chapter-points"><b>翻译失败</b>　未映射、权限不足和可修复缺页 · 页表遍历本身的访存</p>
+<p class="chapter-points"><b>对读 Sv32</b>　叶子位置与页大小 · 虚拟与物理地址的不同位宽 · 一份真实格式的两条翻译路径</p>
+
+</details>
+
+<details id="chapter-computer-architecture-23" class="outline-chapter" data-keys="tlb">
+<summary><span>23</span><strong>TLB 与缓存的配合</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>一次加载的两条查找</b>　TLB 标签、权限和覆盖范围 · TLB 未命中、缺页与数据未命中的区别</p>
+<p class="chapter-points"><b>并行翻译与索引</b>　哪些地址位不受翻译影响 · 别名和同名 · 地址空间切换、失效与旧映射</p>
+<p class="chapter-points"><b>跨页访问的对照</b>　行边界和页边界 · 固定组分布改变页数 · 改变页大小时还改变了什么</p>
+
+</details>
+
+<details id="chapter-computer-architecture-24" class="outline-chapter" data-keys="存储器映射 i/o">
+<summary><span>24</span><strong>外设、总线与通知</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>设备寄存器</b>　存储器映射 I/O · 有副作用的读写为什么不能随意重复 · 命令与状态</p>
+<p class="chapter-points"><b>一次总线传输</b>　主设备与从设备 · 仲裁、背压与队列 · 请求接受、设备执行与完成记录</p>
+<p class="chapter-points"><b>轮询和中断</b>　从通知回查完成队列 · 合并通知与批处理 · 延迟和处理器开销</p>
+
+</details>
+
+<details id="chapter-computer-architecture-25" class="outline-chapter" data-keys="dma">
+<summary><span>25</span><strong>DMA 与缓冲区所有权</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>三个地址空间</b>　CPU 虚拟地址、物理页与 DMA 地址 · IOMMU 和设备可达范围 · 映射与解除映射</p>
+<p class="chapter-points"><b>交接数据和描述符</b>　一致与流式映射的使用条件 · 缓存维护、写入次序与门铃 · 设备能看到哪一份内容</p>
+<p class="chapter-points"><b>回收缓冲区</b>　读写完成的证据 · 多个在途请求与描述符世代</p>
+<p class="chapter-points"><b>迟到的完成通知</b>　超时和取消时仍须保留的对象 · 识别旧通知与阻止旧写入</p>
+
+</details>
+
+<p id="topic-computer-architecture-6" class="outline-topic"><span>并行机器与定量分析</span><a href="#course-computer-architecture">回到课首 ↑</a></p>
+
+<details id="chapter-computer-architecture-26" class="outline-chapter" data-keys="">
+<summary><span>26</span><strong>指令、数据与线程并行</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>独立指令链</b>　展开与交错 · 延迟隐藏和寄存器需求 · 并行度怎样受供数限制</p>
+<p class="chapter-points"><b>数据并行和线程并行</b>　向量通道、掩码与尾部 · 工作切分与归并 · 稀疏的活跃通道</p>
+<p class="chapter-points"><b>从通用核到专用阵列</b>　相同点积的元素流、广播和部分和 · 片上复用与显式搬运 · 后续机器各自解决的问题</p>
+
+</details>
+
+<details id="chapter-computer-architecture-27" class="outline-chapter" data-keys="">
+<summary><span>27</span><strong>共享内存里的值与次序</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>同一行的多个副本</b>　读共享、获得写权限与失效 · 独立数据落在同一行 · 原子读改写</p>
+<p class="chapter-points"><b>从一个位置到两个位置</b>　同址一致性不能决定跨址顺序 · 数据和标志的消息传递 · 观察者实际读到了哪次写</p>
+<p class="chapter-points"><b>同步保证的范围</b>　发布与获取的配对 · 完成等待与可见性的不同职责 · 语言、指令与设备作用域</p>
+
+</details>
+
+<details id="chapter-computer-architecture-28" class="outline-chapter" data-keys="延迟与吞吐">
+<summary><span>28</span><strong>延迟、吞吐与加速比</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>运行时间的三项来源</b>　动态指令数、CPI 与周期时间 · 区分首项延迟、稳态吞吐和整批完成时间</p>
+<p class="chapter-points"><b>性能界</b>　关键路径与资源需求 · 计算和传输的重叠范围 · 固定工作量下的串行比例和加速比</p>
+<p class="chapter-points"><b>从周期反查代价</b>　同时发生的等待如何归因 · 等待减少而总时间增加的实例</p>
+
+</details>
+
+<details id="chapter-computer-architecture-29" class="outline-chapter" data-keys="">
+<summary><span>29</span><strong>功耗、能量与面积预算</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>能量从哪里来</b>　电容充放电、活动率、电压与频率 · 漏电和运行时间 · 功率、总能量与每项工作能耗</p>
+<p class="chapter-points"><b>固定预算的选择</b>　扩宽执行、加缓存或复制核心 · 有效利用率和数据搬运 · 面积、功耗限制及敏感性</p>
+<p class="chapter-points"><b>模型需要哪些测量</b>　分清假设参数、仿真活动与实测功率 · 未测部分如何影响比较</p>
+
+</details>
+
+<details id="chapter-computer-architecture-30" class="outline-chapter" data-keys="">
+<summary><span>30</span><strong>从执行记录检验机器模型</strong><small>规划中</small></summary>
+<p class="chapter-points"><b>解释一台可控的机器</b>　同一程序的结果、提交、数据端口与总时间 · 从首次预测偏差回查假设</p>
+<p class="chapter-points"><b>对照主机上的真实程序</b>　核对生成指令和输入 · 区分冷启动与重复执行 · 为两种解释构造相反预测</p>
+<p class="chapter-points"><b>在新程序上检验预测</b>　换步长或依赖关系以前写下预测 · 说明误差范围与尚不能区分的原因</p>
+<p class="chapter-points"><b>结课实践</b>　独立修改一项机器设计 · 用自选程序检验效果 · 给出迁移到另一台机器时需要重查的条件</p>
+
+</details>
+
+</details>
 
 <details id="course-parallel-algorithms" class="outline-course" data-keys="工作与跨度、Scan、扫描、通信下界、并行算法、跨度、红蓝石子、I/O 复杂度、通信规避">
 <summary>并行算法 <small>· 11 章</small></summary>
